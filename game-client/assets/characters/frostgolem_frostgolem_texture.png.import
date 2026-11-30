@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cl4w8fl2opwgi"
-path="res://.godot/imported/frostgolem_frostgolem_texture.png-f473c1dda19a9d9c3dbbe710d78d42c3.ctex"
+path.s3tc="res://.godot/imported/frostgolem_frostgolem_texture.png-f473c1dda19a9d9c3dbbe710d78d42c3.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d07c78e5e4d44ddae42e444b66604047"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/frostgolem_frostgolem_texture.png"
-dest_files=["res://.godot/imported/frostgolem_frostgolem_texture.png-f473c1dda19a9d9c3dbbe710d78d42c3.ctex"]
+dest_files=["res://.godot/imported/frostgolem_frostgolem_texture.png-f473c1dda19a9d9c3dbbe710d78d42c3.s3tc.ctex"]
 
 [params]
 

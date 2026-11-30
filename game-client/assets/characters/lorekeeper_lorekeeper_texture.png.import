@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://copjegny1sgkm"
-path="res://.godot/imported/lorekeeper_lorekeeper_texture.png-87a0976ced0d38412dea24938269a1d6.ctex"
+path.s3tc="res://.godot/imported/lorekeeper_lorekeeper_texture.png-87a0976ced0d38412dea24938269a1d6.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d45ad38c6345b12823309ec81f73e548"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/lorekeeper_lorekeeper_texture.png"
-dest_files=["res://.godot/imported/lorekeeper_lorekeeper_texture.png-87a0976ced0d38412dea24938269a1d6.ctex"]
+dest_files=["res://.godot/imported/lorekeeper_lorekeeper_texture.png-87a0976ced0d38412dea24938269a1d6.s3tc.ctex"]
 
 [params]
 

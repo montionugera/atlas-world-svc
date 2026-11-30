@@ -26,6 +26,7 @@ namespace AtlasWorld.Client.World
         private readonly HashSet<string> _activeProjectiles = new();
         private readonly HashSet<string> _seenProjectiles = new();
         private readonly List<string> _expiredProjectiles = new();
+        private readonly List<Node3D> _detachedDissolvingRoots = new();
 
         private string _ownPlayerId = "";
         private bool _localMoveHeld;
@@ -98,10 +99,15 @@ namespace AtlasWorld.Client.World
                 return;
             }
 
-            _views.Remove(id); // out of the pool first — later OnChange becomes a no-op
-            _interp.RemoveEntity(id); // linger the buffer briefly to absorb a late patch
+            _views.Remove(id);
+            _interp.RemoveEntity(id);
             if (GodotObject.IsInstanceValid(view.Root))
-                view.Root.QueueFree();
+            {
+                if (view.TryDetachDeathDissolve())
+                    _detachedDissolvingRoots.Add(view.Root);
+                else
+                    view.Root.QueueFree();
+            }
         }
 
         /// <summary>Local move-input intent (from PlayerController / VerticalSliceRoot) — gates own-player dead reckoning.</summary>
@@ -378,6 +384,12 @@ namespace AtlasWorld.Client.World
                 if (GodotObject.IsInstanceValid(view.Root))
                     view.Root.QueueFree();
             }
+            foreach (Node3D detached in _detachedDissolvingRoots)
+            {
+                if (GodotObject.IsInstanceValid(detached))
+                    detached.QueueFree();
+            }
+            _detachedDissolvingRoots.Clear();
             _views.Clear();
             _lastHeadings.Clear();
             _activeProjectiles.Clear();
@@ -418,9 +430,13 @@ namespace AtlasWorld.Client.World
                 // "is the server telling us this entity is moving right now", not the render lag.
                 if (_interp.TryGetNewest(kv.Key, now, out PoseSample newestRemote, out _))
                     kv.Value.UpdateAnimation(newestRemote.Vel);
+                if (!kv.Value.Alive)
+                    kv.Value.StepDeathDissolve((float)delta);
             }
 
             _interp.TickCleanup(now);
+            if (_detachedDissolvingRoots.Count > 0)
+                _detachedDissolvingRoots.RemoveAll(n => !GodotObject.IsInstanceValid(n));
 
             if (_debugInterp)
                 DebugTick(delta, now, delayedCursor);

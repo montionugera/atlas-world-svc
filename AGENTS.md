@@ -56,3 +56,10 @@ all tool-result bytes were full-size image reads** (world-map PNGs under
 - **Cap sessions at ~50 steps or ~100K context.** Every step re-processes the
   whole context (a 1,161-step session here burned ~404M tokens). At a verified
   milestone, hand off to a fresh session instead of riding to compaction.
+
+## Project-local 3D skills & work discovery
+
+Single source of truth lives under `.agents/skills/` (symlinked into `.claude/skills/` and `.cursor/skills/` so AGY, Codex, Claude Code, and Cursor all auto-discover them):
+- `godot-asset-integration` — Godot 4.7 import presets, VRAM `compress/mode=2`, and `python3 .agents/skills/godot-asset-integration/scripts/audit_godot_imports.py`
+- `env-architecture-3d`, `prop-weapon-3d`, `creature-monster-3d`, `vfx-shader-godot` — 3D authoring, 1m unit contract (`docs/unit-contract.md`), budgets, and `atlas-3d` MCP QA
+- Observatory discoverability endpoints (`scripts/atlas_world_web/routes.py`): `GET /api/work-index` (`F-*` backlog/release status) and `GET /api/assets/provenance` (3D `.glb` provenance & budgets).

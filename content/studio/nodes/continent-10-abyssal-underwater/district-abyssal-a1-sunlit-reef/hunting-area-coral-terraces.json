@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-coral-terraces",
+  "name": "Coral Terraces",
+  "map_id": null,
+  "parent_district_id": "district-abyssal-a1-sunlit-reef",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Stepped pink-and-teal reef shelves teeming with armored reef fish.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    27,
+    30
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Coral Terraces within Floor A1 · Sunlit Reef, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor A1 · Sunlit Reef by landmarks characteristic of Abyssal Sea — Underwater Realm at Lv 27-30.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Coral Terraces once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor A1 · Sunlit Reef (district-abyssal-a1-sunlit-reef) under continent-10-abyssal-underwater at grid [1, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Abyssal Sea — Underwater Realm visual identity within Floor A1 · Sunlit Reef at Lv 27-30."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-abyssal-a1-sunlit-reef.grid_nodes at [1, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-turquoise-plate-trigger",
+      "monster_id": "mob-turquoise-plate-trigger",
+      "monster_name": "Turquoise Plate-Trigger",
+      "spawn_count": 11,
+      "respawn_seconds": 11.5,
+      "level": 27,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-turquoise-gill-plate",
+          "item_name": "Turquoise Gill Plate",
+          "drop_chance_percent": 42.0
+        },
+        {
+          "item_id": "item-reef-salt-chunk",
+          "item_name": "Coarse Reef Salt",
+          "drop_chance_percent": 30.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-turquoise-plate-trigger",
+        "card_name": "Turquoise Plate-Trigger Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Physical Defense +6, Damage from Fish -10%"
+      }
+    },
+    {
+      "spawn_id": "spawn-staghorn-polyp-sentry",
+      "monster_id": "mob-staghorn-polyp-sentry",
+      "monster_name": "Staghorn Polyp-Sentry",
+      "spawn_count": 9,
+      "respawn_seconds": 14.0,
+      "level": 29,
+      "element": "Earth",
+      "size": "Medium",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-pink-staghorn-branch",
+          "item_name": "Pink Staghorn Branch",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-calcified-polyp-core",
+          "item_name": "Calcified Polyp Core",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-staghorn-polyp-sentry",
+        "card_name": "Staghorn Polyp-Sentry Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "VIT +2, Physical Defense +5"
+      }
+    },
+    {
+      "spawn_id": "spawn-shell-cracker-mantis",
+      "monster_id": "mob-shell-cracker-mantis",
+      "monster_name": "Shell-Cracker Mantis",
+      "spawn_count": 8,
+      "respawn_seconds": 15.0,
+      "level": 30,
+      "element": "Water",
+      "size": "Small",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-iridescent-mantis-claw",
+          "item_name": "Iridescent Mantis Claw",
+          "drop_chance_percent": 34.0
+        },
+        {
+          "item_id": "item-chitin-shimmer-flake",
+          "item_name": "Shimmer Chitin Flake",
+          "drop_chance_percent": 24.0
+        },
+        {
+          "item_id": "item-reef-amber-shard",
+          "item_name": "Reef Amber Shard",
+          "drop_chance_percent": 8.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-shell-cracker-mantis",
+        "card_name": "Shell-Cracker Mantis Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Physical Attack +12, Critical Rate +4"
+      }
+    }
+  ]
+}

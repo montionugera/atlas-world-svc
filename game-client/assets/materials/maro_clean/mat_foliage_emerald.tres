@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_v3_foliage_tree.gdshader" id="1_shd"]
+[ext_resource type="Texture2D" path="res://assets/textures/env/maro-clean/leaf_cluster_emerald.png" id="2_leaf"]
+
+[resource]
+resource_name = "mat_foliage_emerald"
+shader = ExtResource("1_shd")
+shader_parameter/albedo_texture = ExtResource("2_leaf")
+shader_parameter/tint_color = Color(0.94, 0.97, 0.70, 1.0)
+shader_parameter/shadow_tint = Color(0.20, 0.46, 0.54, 1.0)
+shader_parameter/bounce_tint = Color(0.18, 0.40, 0.34, 1.0)
+shader_parameter/backlight_color = Color(0.86, 0.92, 0.42, 1.0)
+shader_parameter/backlight_strength = 0.66
+shader_parameter/wrap_amount = 0.42
+shader_parameter/rim_strength = 0.34
+shader_parameter/bounce_lift = 0.06
+shader_parameter/alpha_scissor = 0.30
+shader_parameter/albedo_gamma = 1.02
+shader_parameter/albedo_saturation = 0.82
+shader_parameter/aerial_haze_strength = 0.58
+shader_parameter/wind_strength = 0.65

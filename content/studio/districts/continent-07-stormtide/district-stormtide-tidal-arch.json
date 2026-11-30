@@ -1,0 +1,189 @@
+{
+  "schema_version": "1.0.0",
+  "id": "district-stormtide-tidal-arch",
+  "name": "Tidal Atoll & Trench Rim",
+  "parent_continent_id": "continent-07-stormtide",
+  "status": "mystery",
+  "core_rationale": "Eastern sea-arch terraces and trench rim of Stormtide (Lv 46-55) leading to Underwater A1.",
+  "local_conflict": "Tidal sea-drakes and the Tidal Atoll Leviathan guard the eastern sea-arches and trench gate.",
+  "level_band_label": "Levels 46 to 55",
+  "level_range": [
+    46,
+    55
+  ],
+  "ecological_monster_families": [
+    "fish",
+    "elemental",
+    "construct"
+  ],
+  "grid_dimensions": {
+    "columns": 3,
+    "rows": 2
+  },
+  "grid_nodes": [
+    {
+      "node_id": "town-trench-rim-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        46,
+        52
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-storm-sea-arch-terraces",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        46,
+        52
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-mvp-tidal-atoll-leviathan",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        0
+      ],
+      "floor_index": -1,
+      "level_range": [
+        50,
+        53
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-gale-break-reef-flats",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        46,
+        51
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-maelstrom-causeway-shoals",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        49,
+        55
+      ],
+      "is_starter_town": false
+    }
+  ],
+  "portal_edges": [],
+  "mystery_hook": {
+    "in_world_rumor": "Reef pilots whisper that the circular reef ring is actually the fossilized crown of a sea-serpent.",
+    "visual_silhouette": "Natural stone sea-arches battered by turquoise surf beside a descending abyssal staircase.",
+    "unanswered_question": "What ancient covenant binds the Trench Rim beacon to the Glazed Domes far below?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Belongs to continent-07-stormtide and extends the sealed regional frontier for Lv 46-55."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Natural stone sea-arches battered by turquoise surf beside a descending abyssal staircase."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: district scale metrics for 1.05m characters will be bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 5 unique nodes registered inside 3x2 grid."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Preserves district and all child nodes in Mystery status with complete mystery_hook."
+    }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "map_position": {
+      "x": 74,
+      "y": 48
+    },
+    "elevation_band": 2,
+    "biome": "Spray-drenched coral reef flats, wave-carved limestone sea-arches, and churning maelstrom shoals guarding the Trench Stairs into the Underwater Realm.",
+    "climate": {
+      "temperature": "cool",
+      "moisture": "wet"
+    },
+    "weather": [
+      {
+        "name": "Sea-Arch Thunder Squall",
+        "when": "high tide",
+        "feel": "Thunderheads crackle over limestone arches while ocean spray leaps high enough to drench the terrace roads."
+      },
+      {
+        "name": "Eye-of-Storm Calm",
+        "when": "brief noon intervals",
+        "feel": "Sudden glassy stillness settles inside the coral atoll ring, letting travelers peer deep into the Abyssal Trench."
+      },
+      {
+        "name": "Trench Mist Upwelling",
+        "when": "night",
+        "feel": "Cool brine mist drifts up Thalassor's Trench Stairs, smelling faintly of deep-sea kelp and ozone."
+      }
+    ],
+    "water": "Swirling tidal eddies race beneath massive natural sea-arches around a deep cerulean ocean trench drop-off.",
+    "far_landmark": "The colossal twin limestone Sea-Arches frame the churning Tidal Atoll and the descending stone rim of Thalassor's Trench Stairs.",
+    "discovery_hooks": [
+      "A wave-hollowed sea-arch pillar etched with ancient diver depth-markers leading down toward Underwater A1.",
+      "Brass storm-buoys anchored on the reef flats that chime faster whenever the Tidal Atoll Leviathan surfaces.",
+      "Coral-encrusted gatehouse ruins flanking the physical stairhead of Thalassor's Trench Stairs."
+    ],
+    "encounter_bands": {
+      "starter": null,
+      "main": [
+        46,
+        55
+      ],
+      "identity": "Eastern sea-arches, Tidal Atoll Leviathan MVP & Trench gate",
+      "chapter": null,
+      "status": "proposed"
+    },
+    "gameplay": {
+      "new_player": "Reef-flat causeway hunts and pressure-seal briefing for Lv 46-55 adventurers.",
+      "veteran_return": "Deep-reef bronze salvaging, trench-dive gear crafting, and Tidal Atoll Leviathan MVP hunts.",
+      "party_content": "3-5: Maelstrom Causeway Shoals clears; 4-6: Tidal Atoll Leviathan MVP & Abyssal descent prep.",
+      "cross_race_reason": "Joint expedition staging for the physical descent into Underwater Realm A1.",
+      "party_hub_role": "coordinated_combat",
+      "status": "proposed"
+    },
+    "status": "proposed"
+  }
+}

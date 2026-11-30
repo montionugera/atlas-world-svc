@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0.0",
+  "id": "continent-12-astral-sky-tower",
+  "name": "Astral Sky Tower",
+  "status": "mystery",
+  "core_rationale": "Colossal three-tier physically climbable celestial tower (S1-S3) rooted on Astral's northeastern rim, ascending via exterior spiral ramparts, staircases, and sky-bridges from Cloud-Break Base through the Mid-Spire Ring to the Zenith Crown with zero teleport warps.",
+  "parent_world_history_causes": {
+    "world_history_id": "world-history-cradle-of-embers",
+    "god_patron_ids": [
+      "god-angel"
+    ],
+    "war_scar_ids": [
+      "scar-architect-seal-lattice",
+      "scar-divine-citadel-pillars"
+    ],
+    "causal_summary": "Seraphiel's celestial sanctuary rises as one continuous alabaster-and-gold tower anchored into Astral's star-crystal cliffs, climbed physically along exterior spiral ramparts and arched sky-bridges."
+  },
+  "level_band": {
+    "min_level": 30,
+    "max_level": 55
+  },
+  "climate_profile": {
+    "macro_biome": "Colossal climbable alabaster-and-gold spire piercing from cloud-break terraced ramparts through a concentric mid-spire ring to a starlight stratospheric crown",
+    "weather_phenomena": [
+      "Upward cloud-stream drafts buoying wooden airship piers on Floor S1",
+      "Inverted silver waterfall spray refracting halo arcs across Floor S2 hanging gardens",
+      "Golden sun-halo glares sweeping across brass astrolabe cloisters",
+      "Thin stratospheric star-winds humming through interlocking zenith astrolabe rings on Floor S3"
+    ],
+    "skybox_palette": "Radiant azure-gold sky sea dotted with drifting cumulus shelves and celestial halos"
+  },
+  "civilization_style": {
+    "culture_archetype": "Skyship riggers, astrolabe cloister scribes, and alabaster wing-guards",
+    "architecture_motif": "Airship wooden moorings, gilded astrolabe rings, and alabaster colonnade stairs",
+    "character_scale_adaptation": "Sky-bridges measure 4.5m wide (>= 3.5m law) with 0.15m alabaster risers and 0.60m navigation desks for 1.05m adventurers."
+  },
+  "travel_links": [
+    {
+      "target_continent_id": "continent-09-astral",
+      "travel_mode": "spiral_sky_descent",
+      "hub_name": "Starfall Anchorage Camp",
+      "status": "locked_by_mystery",
+      "unlock_rationale": "Descended and climbed physically via continuous exterior spiral stone stairs rooted into Astral's northeastern crystal rim at Sky-Spire Base Camp with zero teleport warps."
+    },
+    {
+      "target_continent_id": "continent-03-shattered-halo",
+      "travel_mode": "airship",
+      "hub_name": "Starfall Anchorage Pier",
+      "status": "locked_by_mystery",
+      "unlock_rationale": "Cantilevered wooden airship moorings on Floor S1's eastern horn connect physically to The Shattered Halo sky-lanes once Cloud-Break updraft beacons are lit."
+    }
+  ],
+  "district_ids": [
+    "district-sky-s1-crescent-arc",
+    "district-sky-s2-ring-atoll",
+    "district-sky-s3-zenith-crown"
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Airship captains say climbers on the outer spiral ramparts of Floor S1 can still hear Astral's crystal winds echoing far below the cloud-break.",
+    "visual_silhouette": "A colossal continuous alabaster-and-gold spiral tower rooted in Astral's cliffs, climbing through clouds to a concentric mid-spire ring and starlight crown.",
+    "unanswered_question": "What ancient celestial counterweight keeps the colossal tower standing upright above Astral's faultline without cracking its base?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Directly inherits god-angel and scar-architect-seal-lattice from world-history-cradle-of-embers."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "A colossal continuous alabaster-and-gold spiral tower rooted in Astral's cliffs, climbing through clouds to a concentric mid-spire ring and starlight crown."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: full 1.05m character scale metrics and prop kits will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: organizes 3 Mystery district(s) for Lv 30-55 progression without district_links."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains all districts and nodes in Mystery status behind Fog of Lore with complete mystery_hook."
+    }
+  }
+}

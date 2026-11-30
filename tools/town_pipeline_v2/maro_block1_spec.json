@@ -1,0 +1,211 @@
+{
+  "name": "MaroBell_Block1_RiversideMarketPlaza_Spike",
+  "version": "2.1",
+  "scale_contract": {
+    "player_height_m": 1.30,
+    "door_height_range_m": [2.4, 3.2],
+    "house_1f_height_range_m": [7.2, 8.8],
+    "house_2f_height_range_m": [10.4, 12.8],
+    "min_door_apron_width_m": 3.5,
+    "min_walkway_clear_m": 3.5,
+    "max_step_up_m": 0.32
+  },
+  "elevations": {
+    "river_y": 0.00,
+    "riverbed_y": -2.20,
+    "dock_deck_y": 1.15,
+    "promenade_y": 2.40,
+    "plaza_y": 4.80,
+    "sanctuary_y": 10.62
+  },
+  "paving_zones": [
+    { "id": "promenade", "x0": -30.0, "x1": 28.0, "z0": 14.6, "z1": 24.0, "y": 2.40 },
+    { "id": "promenade_west_apron", "x0": -28.0, "x1": -3.7, "z0": 6.0, "z1": 14.6, "y": 2.40 },
+    { "id": "promenade_east_apron", "x0": 3.7, "x1": 26.5, "z0": 6.0, "z1": 14.6, "y": 2.40 },
+    { "id": "upper_plaza", "x0": -24.0, "x1": 26.5, "z0": -20.0, "z1": 6.0, "y": 4.80 },
+    { "id": "sanctuary_terrace", "x0": -34.0, "x1": 34.0, "z0": -56.0, "z1": -33.3, "y": 10.62 }
+  ],
+  "stairs": [
+    {
+      "id": "grand_stair_center",
+      "cx": 0.0, "width": 7.4,
+      "z_bot": 14.6, "z_top": 6.0,
+      "y_bot": 2.40, "y_top": 4.80,
+      "steps": 15
+    },
+    {
+      "id": "east_terrace_stair",
+      "cx": 23.2, "width": 3.8,
+      "z_bot": 14.6, "z_top": 6.0,
+      "y_bot": 2.40, "y_top": 4.80,
+      "steps": 15
+    },
+    {
+      "id": "dock_landing_stair",
+      "cx": -2.0, "width": 3.4,
+      "z_top": 24.0, "z_bot": 27.6,
+      "y_top": 2.40, "y_bot": 1.15,
+      "steps": 8
+    },
+    {
+      "id": "sanctuary_grand_stair",
+      "cx": 0.0, "width": 7.6,
+      "z_bot": -19.8, "z_top": -33.4,
+      "y_bot": 4.80, "y_top": 10.62,
+      "steps": 26
+    }
+  ],
+  "garden_beds": [
+    { "id": "bed_plaza_sw", "x0": -23.5, "x1": -15.5, "z0": 1.2, "z1": 5.4, "y": 4.80 },
+    { "id": "bed_plaza_nw", "x0": -23.5, "x1": -17.5, "z0": -19.5, "z1": -12.5, "y": 4.80 },
+    { "id": "bed_plaza_ne", "x0": 18.2, "x1": 25.5, "z0": -19.5, "z1": -12.5, "y": 4.80 },
+    { "id": "bed_stair_w", "x0": -9.5, "x1": -4.1, "z0": 6.2, "z1": 11.0, "y": 2.40 },
+    { "id": "bed_stair_e", "x0": 4.1, "x1": 8.0, "z0": 6.2, "z1": 11.0, "y": 2.40 },
+    { "id": "bed_west_flank", "x0": -36.0, "x1": -24.5, "z0": -20.0, "z1": 14.0, "y": 4.80 },
+    { "id": "bed_east_flank", "x0": 26.8, "x1": 38.0, "z0": -20.0, "z1": 14.0, "y": 4.80 }
+  ],
+  "building_lots": [
+    {
+      "id": "Lot_PromBakery_WW_1F",
+      "prefab": "maro_v2_house_1f_b.glb",
+      "scale_class": "1F",
+      "size": [7.4, 7.8, 6.2],
+      "x": -22.8, "y": 2.40, "z": 9.8,
+      "yaw_deg": 0.0,
+      "door_local_z": 3.1,
+      "front_road": "promenade"
+    },
+    {
+      "id": "Lot_RiversideInn_W_2F",
+      "prefab": "maro_v2_house_2f_b.glb",
+      "scale_class": "2F",
+      "size": [8.6, 11.4, 7.4],
+      "x": -14.6, "y": 2.40, "z": 10.0,
+      "yaw_deg": 0.0,
+      "door_local_z": 3.7,
+      "front_road": "promenade"
+    },
+    {
+      "id": "Lot_RiversideTownhouse_E_2F",
+      "prefab": "maro_v2_house_2f_a.glb",
+      "scale_class": "2F",
+      "size": [8.4, 11.6, 7.0],
+      "x": 12.6, "y": 2.40, "z": 10.0,
+      "yaw_deg": 0.0,
+      "door_local_z": 3.5,
+      "front_road": "promenade"
+    },
+    {
+      "id": "Lot_PlazaBoutique_W_2F",
+      "prefab": "maro_v2_house_2f_c.glb",
+      "scale_class": "2F",
+      "size": [7.8, 11.2, 7.0],
+      "x": -17.2, "y": 4.80, "z": -4.5,
+      "yaw_deg": 90.0,
+      "door_local_z": 3.5,
+      "front_road": "upper_plaza"
+    },
+    {
+      "id": "Lot_PlazaCottage_NW_1F",
+      "prefab": "maro_v2_house_1f_a.glb",
+      "scale_class": "1F",
+      "size": [7.4, 7.8, 6.2],
+      "x": -12.8, "y": 4.80, "z": -15.8,
+      "yaw_deg": 0.0,
+      "door_local_z": 3.1,
+      "front_road": "upper_plaza"
+    },
+    {
+      "id": "Lot_PlazaHall_NE_2F",
+      "prefab": "maro_v2_house_2f_b.glb",
+      "scale_class": "2F",
+      "size": [8.6, 11.4, 7.4],
+      "x": 12.8, "y": 4.80, "z": -15.2,
+      "yaw_deg": 0.0,
+      "door_local_z": 3.7,
+      "front_road": "upper_plaza"
+    },
+    {
+      "id": "Lot_PlazaShop_E_1F",
+      "prefab": "maro_v2_house_1f_b.glb",
+      "scale_class": "1F",
+      "size": [7.4, 7.8, 6.2],
+      "x": 17.4, "y": 4.80, "z": -4.5,
+      "yaw_deg": -90.0,
+      "door_local_z": 3.1,
+      "front_road": "upper_plaza"
+    }
+  ],
+  "hero_fountain": {
+    "id": "Plaza_AstrolabeFountain_Live",
+    "prefab": "maro_v2_fountain_live.glb",
+    "x": 0.0, "y": 4.80, "z": -5.2,
+    "size": [6.0, 5.4, 6.0],
+    "spout_splash_points": [
+      [1.33, 1.29, 0.0],
+      [-1.33, 1.29, 0.0],
+      [0.0, 1.29, 1.33],
+      [0.0, 1.29, -1.33]
+    ]
+  },
+  "market_stalls": [
+    { "id": "Stall_Prom_W1_Red", "prefab": "maro_v2_stall_red.glb", "x": -19.2, "y": 2.40, "z": 16.0, "yaw_deg": 0.0 },
+    { "id": "Stall_Prom_W2_Blue", "prefab": "maro_v2_stall_blue.glb", "x": -7.6, "y": 2.40, "z": 15.6, "yaw_deg": 0.0 },
+    { "id": "Stall_Prom_E1_Red", "prefab": "maro_v2_stall_red.glb", "x": 7.0, "y": 2.40, "z": 15.6, "yaw_deg": 0.0 },
+    { "id": "Stall_Plaza_W_Blue", "prefab": "maro_v2_stall_blue.glb", "x": -10.2, "y": 4.80, "z": 2.0, "yaw_deg": 180.0 },
+    { "id": "Stall_Plaza_E_Red", "prefab": "maro_v2_stall_red.glb", "x": 10.2, "y": 4.80, "z": 2.0, "yaw_deg": 180.0 }
+  ],
+  "potted_planters": [
+    { "id": "Planter_Prom_1", "x": -22.0, "y": 2.40, "z": 22.8, "yaw_deg": 0.0 },
+    { "id": "Planter_Prom_2", "x": -11.2, "y": 2.40, "z": 22.8, "yaw_deg": 0.0 },
+    { "id": "Planter_Prom_3", "x": 7.8, "y": 2.40, "z": 22.8, "yaw_deg": 0.0 },
+    { "id": "Planter_Prom_4", "x": 16.2, "y": 2.40, "z": 22.8, "yaw_deg": 0.0 },
+    { "id": "Planter_Plaza_1", "x": -5.6, "y": 4.80, "z": 4.4, "yaw_deg": 0.0 },
+    { "id": "Planter_Plaza_2", "x": 5.6, "y": 4.80, "z": 4.4, "yaw_deg": 0.0 },
+    { "id": "Planter_Plaza_NW", "x": -5.8, "y": 4.80, "z": -17.5, "yaw_deg": 0.0 },
+    { "id": "Planter_Plaza_NE", "x": 5.8, "y": 4.80, "z": -17.5, "yaw_deg": 0.0 }
+  ],
+  "garden_bushes": [
+    { "id": "Bush_BedSW_1", "bed": "bed_plaza_sw", "type": "emerald", "x": -21.2, "y": 5.15, "z": 3.4, "scale": 1.15 },
+    { "id": "Bush_BedSW_2", "bed": "bed_plaza_sw", "type": "blossom", "x": -18.5, "y": 5.15, "z": 2.9, "scale": 1.00 },
+    { "id": "Bush_BedSW_3", "bed": "bed_plaza_sw", "type": "emerald", "x": -16.8, "y": 5.15, "z": 3.8, "scale": 0.95 },
+    { "id": "Bush_BedNW_1", "bed": "bed_plaza_nw", "type": "emerald", "x": -21.4, "y": 5.15, "z": -16.2, "scale": 1.18 },
+    { "id": "Bush_BedNW_2", "bed": "bed_plaza_nw", "type": "emerald", "x": -19.4, "y": 5.15, "z": -14.8, "scale": 0.96 },
+    { "id": "Bush_BedNE_1", "bed": "bed_plaza_ne", "type": "emerald", "x": 20.4, "y": 5.15, "z": -16.4, "scale": 1.15 },
+    { "id": "Bush_BedNE_2", "bed": "bed_plaza_ne", "type": "blossom", "x": 22.8, "y": 5.15, "z": -15.2, "scale": 1.02 },
+    { "id": "Bush_StairW_1", "bed": "bed_stair_w", "type": "emerald", "x": -7.6, "y": 2.75, "z": 8.4, "scale": 1.10 },
+    { "id": "Bush_StairW_2", "bed": "bed_stair_w", "type": "blossom", "x": -5.6, "y": 2.75, "z": 8.6, "scale": 0.95 },
+    { "id": "Bush_StairE_1", "bed": "bed_stair_e", "type": "emerald", "x": 6.0, "y": 2.75, "z": 8.4, "scale": 1.08 }
+  ],
+  "garden_trees": [
+    { "id": "Tree_BedSW_Blossom", "bed": "bed_plaza_sw", "type": "blossom", "x": -21.2, "y": 5.10, "z": 3.2, "scale": 1.02 },
+    { "id": "Tree_BedNW_Emerald", "bed": "bed_plaza_nw", "type": "emerald", "x": -21.0, "y": 5.10, "z": -16.6, "scale": 1.18 },
+    { "id": "Tree_BedNE_Blossom", "bed": "bed_plaza_ne", "type": "blossom", "x": 21.8, "y": 5.10, "z": -16.8, "scale": 1.05 },
+    { "id": "Tree_WestFlank_Oak", "bed": "bed_west_flank", "type": "emerald", "x": -29.0, "y": 4.80, "z": 11.5, "scale": 1.25 },
+    { "id": "Tree_EastFlank_Oak", "bed": "bed_east_flank", "type": "emerald", "x": 29.2, "y": 4.80, "z": 10.0, "scale": 1.20 }
+  ],
+  "patrol_waypoints": [
+    { "id": "WP01_PromW", "x": -23.0, "y": 2.40, "z": 20.0 },
+    { "id": "WP02_InnDoor", "x": -14.6, "y": 2.40, "z": 18.8 },
+    { "id": "WP03_PromMidW", "x": -6.0, "y": 2.40, "z": 20.0 },
+    { "id": "WP04_DockTop", "x": -2.0, "y": 2.40, "z": 23.2 },
+    { "id": "WP05_DockDeck", "x": -2.0, "y": 1.15, "z": 29.2 },
+    { "id": "WP06_DockReturn", "x": -2.0, "y": 2.40, "z": 22.8 },
+    { "id": "WP07_StairFoot", "x": 0.0, "y": 2.40, "z": 16.0 },
+    { "id": "WP08_StairTop", "x": 0.0, "y": 4.80, "z": 4.8 },
+    { "id": "WP09_FountainS", "x": 0.0, "y": 4.80, "z": -0.6 },
+    { "id": "WP10_FountainW", "x": -6.2, "y": 4.80, "z": -5.2 },
+    { "id": "WP11_BoutiqueDoor", "x": -11.5, "y": 4.80, "z": -4.5 },
+    { "id": "WP12_CottageDoor", "x": -12.0, "y": 4.80, "z": -10.8 },
+    { "id": "WP13_FountainN", "x": 0.0, "y": 4.80, "z": -11.2 },
+    { "id": "WP13b_SancStairBot", "x": 0.0, "y": 4.80, "z": -18.5 },
+    { "id": "WP13c_SancTerrace", "x": 0.0, "y": 10.62, "z": -35.5 },
+    { "id": "WP13d_SancReturn", "x": 0.0, "y": 4.80, "z": -18.0 },
+    { "id": "WP14_HallDoor", "x": 12.2, "y": 4.80, "z": -9.8 },
+    { "id": "WP15_ShopDoor", "x": 12.5, "y": 4.80, "z": -4.5 },
+    { "id": "WP15b_PlazaSE", "x": 16.0, "y": 4.80, "z": 3.4 },
+    { "id": "WP16_EastStairTop", "x": 23.2, "y": 4.80, "z": 4.8 },
+    { "id": "WP17_EastStairBot", "x": 23.2, "y": 2.40, "z": 16.6 },
+    { "id": "WP18_EastHouseDoor", "x": 12.6, "y": 2.40, "z": 18.2 }
+  ]
+}

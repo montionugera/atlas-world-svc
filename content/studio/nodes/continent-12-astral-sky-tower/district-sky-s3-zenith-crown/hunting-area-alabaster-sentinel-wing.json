@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-alabaster-sentinel-wing",
+  "name": "Alabaster Sentinel Wing",
+  "map_id": null,
+  "parent_district_id": "district-sky-s3-zenith-crown",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "West vanguard wing guarded by towering alabaster shield-constructs.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    46,
+    51
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Alabaster Sentinel Wing within Floor S3 \u00b7 Zenith Crown, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor S3 \u00b7 Zenith Crown by landmarks characteristic of Astral Sky Tower at Lv 46-51.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Alabaster Sentinel Wing once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor S3 \u00b7 Zenith Crown (district-sky-s3-zenith-crown) under continent-12-astral-sky-tower at grid [0, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral Sky Tower visual identity within Floor S3 \u00b7 Zenith Crown at Lv 46-51."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-sky-s3-zenith-crown.grid_nodes at [0, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-alabaster-shield-construct",
+      "monster_id": "mob-alabaster-shield-construct",
+      "monster_name": "Alabaster Shield-Construct",
+      "spawn_count": 7,
+      "respawn_seconds": 18.0,
+      "level": 48,
+      "element": "Neutral",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-alabaster-buckler-plate",
+          "item_name": "Alabaster Buckler Plate",
+          "drop_chance_percent": 45.0
+        },
+        {
+          "item_id": "item-counterweight-gold-core",
+          "item_name": "Counterweight Gold Core",
+          "drop_chance_percent": 17.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-alabaster-shield-construct",
+        "card_name": "Alabaster Shield-Construct Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Neutral Resistance +12%, DEF +5"
+      }
+    },
+    {
+      "spawn_id": "spawn-ivory-spear-principality",
+      "monster_id": "mob-ivory-spear-principality",
+      "monster_name": "Ivory Spear-Principality",
+      "spawn_count": 8,
+      "respawn_seconds": 16.5,
+      "level": 50,
+      "element": "Holy",
+      "size": "Medium",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-ivory-lance-tip",
+          "item_name": "Ivory Lance Tip",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-principality-gold-braid",
+          "item_name": "Principality Gold Braid",
+          "drop_chance_percent": 15.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ivory-spear-principality",
+        "card_name": "Ivory Spear-Principality Card",
+        "drop_chance_percent": 0.008,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "ATK +20, Pierce DEF by 5%"
+      }
+    },
+    {
+      "spawn_id": "spawn-pillar-creeping-sky-vine",
+      "monster_id": "mob-pillar-creeping-sky-vine",
+      "monster_name": "Pillar-Creeping Sky-Vine",
+      "spawn_count": 10,
+      "respawn_seconds": 12.5,
+      "level": 47,
+      "element": "Earth",
+      "size": "Medium",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-gilded-tendril-fiber",
+          "item_name": "Gilded Tendril Fiber",
+          "drop_chance_percent": 49.0
+        },
+        {
+          "item_id": "item-high-altitude-sap",
+          "item_name": "High-Altitude Sap",
+          "drop_chance_percent": 25.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-pillar-creeping-sky-vine",
+        "card_name": "Pillar-Creeping Sky-Vine Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "VIT +2, Snare Resistance +25%"
+      }
+    }
+  ]
+}

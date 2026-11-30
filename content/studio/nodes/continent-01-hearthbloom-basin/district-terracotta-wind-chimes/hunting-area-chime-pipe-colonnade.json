@@ -8,7 +8,7 @@
   "parent_continent_id": "continent-01-hearthbloom-basin",
   "node_type": "hunting_area",
   "status": "canon",
-  "core_rationale": "Western ceramic bell-arch approach of Terracotta Wind-Chime Ridge at [0, 1] linking Glaze-Barge Quay to Carillon Hearth Belfry.",
+  "core_rationale": "Western ceramic bell-arch approach of Terracotta Wind-Chime Ridge at [0, 1] linking Glaze-Barge Quay to Silme Echo.",
   "is_starter_town": false,
   "grid_coordinates": [
     0,
@@ -146,7 +146,7 @@
   "quality_checklist": {
     "causal_continuity": {
       "verified": true,
-      "evidence": "Connects Glaze-Barge Quay on the west to Carillon Hearth Belfry on the east along scar-kiln-basin."
+      "evidence": "Connects Glaze-Barge Quay on the west to Silme Echo on the east along scar-kiln-basin."
     },
     "fantasy_and_wonder": {
       "verified": true,

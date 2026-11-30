@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-wyrm-bone-ossuary-cavern",
+  "name": "Wyrm-Bone Ossuary Cavern",
+  "map_id": null,
+  "parent_district_id": "district-underearth-u3-earth-wyrm-peak",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Colossal fossilized earth-wyrm ribcage hall guarding the northeast approach to the raid arena.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    47,
+    50
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Delvers warn that Wyrm-Bone Ossuary Cavern in Floor U3 · Earth-Wyrm Peak swarms with subterranean ambushes and rare ore drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of The Buried Maw at Lv 47-50.",
+    "unanswered_question": "What buried relic or elite brood guards the deepest alcove of Wyrm-Bone Ossuary Cavern?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor U3 · Earth-Wyrm Peak (district-underearth-u3-earth-wyrm-peak) under continent-11-buried-maw-underearth at grid [0, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Buried Maw hostile cavern identity at Lv 47-50."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-underearth-u3-earth-wyrm-peak.grid_nodes at [0, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-fossil-crest-bone-wyrm",
+      "monster_id": "mob-fossil-crest-bone-wyrm",
+      "monster_name": "Fossil-Crest Bone-Wyrm",
+      "spawn_count": 7,
+      "respawn_seconds": 19.0,
+      "level": 47,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Dragon",
+      "family": "dragon",
+      "item_drops": [
+        {
+          "item_id": "item-petrified-wyrm-vertebra",
+          "item_name": "Petrified Wyrm Vertebra",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-ancient-bone-crest",
+          "item_name": "Ancient Bone Crest",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-fossil-crest-bone-wyrm",
+        "card_name": "Fossil-Crest Bone-Wyrm Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Physical Attack +25, Armor Pierce +5%"
+      }
+    },
+    {
+      "spawn_id": "spawn-ossuary-tectonic-wisp",
+      "monster_id": "mob-ossuary-tectonic-wisp",
+      "monster_name": "Ossuary Tectonic-Wisp",
+      "spawn_count": 8,
+      "respawn_seconds": 17.5,
+      "level": 49,
+      "element": "Shadow",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-bone-ash-spirit-mote",
+          "item_name": "Bone-Ash Spirit Mote",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-deep-crust-obsidian-dust",
+          "item_name": "Deep-Crust Obsidian Dust",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ossuary-tectonic-wisp",
+        "card_name": "Ossuary Tectonic-Wisp Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "Magic Defense +9, Movement Speed +6%"
+      }
+    },
+    {
+      "spawn_id": "spawn-triad-seal-vanguard-colossus",
+      "monster_id": "mob-triad-seal-vanguard-colossus",
+      "monster_name": "Triad-Seal Vanguard-Colossus",
+      "spawn_count": 6,
+      "respawn_seconds": 22.0,
+      "level": 50,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-threefold-seal-fragment",
+          "item_name": "Threefold Seal Fragment",
+          "drop_chance_percent": 30.0
+        },
+        {
+          "item_id": "item-colossus-obsidian-rib",
+          "item_name": "Colossus Obsidian Rib",
+          "drop_chance_percent": 14.5
+        },
+        {
+          "item_id": "item-tectonic-core-heart",
+          "item_name": "Tectonic Core Heart",
+          "drop_chance_percent": 8.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-triad-seal-vanguard-colossus",
+        "card_name": "Triad-Seal Vanguard-Colossus Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Max HP +250, Physical & Magic Defense +8"
+      }
+    }
+  ]
+}

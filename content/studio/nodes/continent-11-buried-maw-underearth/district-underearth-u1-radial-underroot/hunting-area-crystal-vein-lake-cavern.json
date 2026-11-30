@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-crystal-vein-lake-cavern",
+  "name": "Crystal-Vein Lake Cavern",
+  "map_id": null,
+  "parent_district_id": "district-underearth-u1-radial-underroot",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Subterranean lake cavern sparkling with quartz veins and party-scale beasts.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    28,
+    32
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Crystal-Vein Lake Cavern within Floor U1 · Radial Underroot, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor U1 · Radial Underroot by landmarks characteristic of Buried Maw — Under-Earth Realm at Lv 28-32.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Crystal-Vein Lake Cavern once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor U1 · Radial Underroot (district-underearth-u1-radial-underroot) under continent-11-buried-maw-underearth at grid [2, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Buried Maw — Under-Earth Realm visual identity within Floor U1 · Radial Underroot at Lv 28-32."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-underearth-u1-radial-underroot.grid_nodes at [2, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-quartz-shell-pond-skater",
+      "monster_id": "mob-quartz-shell-pond-skater",
+      "monster_name": "Quartz-Shell Pond-Skater",
+      "spawn_count": 11,
+      "respawn_seconds": 11.5,
+      "level": 28,
+      "element": "Water",
+      "size": "Small",
+      "race": "Insect",
+      "family": "insect",
+      "item_drops": [
+        {
+          "item_id": "item-faceted-quartz-leg",
+          "item_name": "Faceted Quartz Leg",
+          "drop_chance_percent": 42.0
+        },
+        {
+          "item_id": "item-lake-film-wax",
+          "item_name": "Water-Repellent Wax",
+          "drop_chance_percent": 26.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-quartz-shell-pond-skater",
+        "card_name": "Quartz-Shell Pond-Skater Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "Movement Speed +5%, Water Resistance +10%"
+      }
+    },
+    {
+      "spawn_id": "spawn-geode-core-golem",
+      "monster_id": "mob-geode-core-golem",
+      "monster_name": "Geode-Core Golem",
+      "spawn_count": 7,
+      "respawn_seconds": 16.5,
+      "level": 30,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-raw-amethyst-cluster",
+          "item_name": "Raw Cavern Quartz",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-polished-geode-heart",
+          "item_name": "Polished Geode Heart",
+          "drop_chance_percent": 16.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-geode-core-golem",
+        "card_name": "Geode-Core Golem Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Magic Defense +8, Physical Defense +7"
+      }
+    },
+    {
+      "spawn_id": "spawn-luminous-reed-snapper",
+      "monster_id": "mob-luminous-reed-snapper",
+      "monster_name": "Luminous Reed-Snapper",
+      "spawn_count": 9,
+      "respawn_seconds": 14.0,
+      "level": 32,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-glowing-lake-reed",
+          "item_name": "Glowing Lake Reed",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-quartz-fed-root-bulb",
+          "item_name": "Quartz-Fed Root Bulb",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-luminous-reed-snapper",
+        "card_name": "Luminous Reed-Snapper Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "INT +2, Water Magic Damage +6%"
+      }
+    }
+  ]
+}

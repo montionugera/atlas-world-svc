@@ -1,0 +1,189 @@
+{
+  "schema_version": "1.0.0",
+  "id": "district-astral-star-crater",
+  "name": "Star-Lake Basin & Sky-Spire Base",
+  "parent_continent_id": "continent-09-astral",
+  "status": "mystery",
+  "core_rationale": "Inner star-lake crater and northeastern ascent staging basin of Astral (Lv 56-65).",
+  "local_conflict": "Shattered monolith wardens and the Star-Lake Sovereign guard the base of the Sky-Spire Ascent.",
+  "level_band_label": "Levels 56 to 65",
+  "level_range": [
+    56,
+    65
+  ],
+  "ecological_monster_families": [
+    "celestial",
+    "construct",
+    "elemental"
+  ],
+  "grid_dimensions": {
+    "columns": 3,
+    "rows": 2
+  },
+  "grid_nodes": [
+    {
+      "node_id": "town-sky-spire-base-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        56,
+        62
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-shattered-monolith-steppes",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        56,
+        62
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-mvp-star-lake-sovereign",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": -1,
+      "level_range": [
+        60,
+        63
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-nebula-quartz-escarpment",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        58,
+        64
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-celestial-lens-causeway",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        60,
+        65
+      ],
+      "is_starter_town": false
+    }
+  ],
+  "portal_edges": [],
+  "mystery_hook": {
+    "in_world_rumor": "Scouts at Sky-Spire Base Camp can see the crescent islands of Sky Tower S1 drifting directly overhead.",
+    "visual_silhouette": "A luminous star-lake island encircled by shattered monoliths and a spiral skyward stair.",
+    "unanswered_question": "Which seal-key awakens the spiral sky-stairs leading into Sky Tower S1?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Belongs to continent-09-astral and extends the sealed regional frontier for Lv 56-65."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "A luminous star-lake island encircled by shattered monoliths and a spiral skyward stair."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: district scale metrics for 1.05m characters will be bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 5 unique nodes registered inside 3x2 grid."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Preserves district and all child nodes in Mystery status with complete mystery_hook."
+    }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "map_position": {
+      "x": 68,
+      "y": 26
+    },
+    "elevation_band": 4,
+    "biome": "Broken obelisk steppes, translucent violet nebula-quartz cliffs, and star-lit marble causeways encircling the liquid mercury-blue Star-Lake and Sky-Spire Ascent.",
+    "climate": {
+      "temperature": "cold",
+      "moisture": "dry"
+    },
+    "weather": [
+      {
+        "name": "High-Altitude Aurora Halo",
+        "when": "continuous twilight",
+        "feel": "Thin crisp alpine air crackles with faint celestial static as golden nebula bands crown the crater zenith."
+      },
+      {
+        "name": "Quartz Resonance Breeze",
+        "when": "midday",
+        "feel": "Sharp mountain gusts strum violet quartz escarpments, filling the basin with a low glass-harp drone."
+      },
+      {
+        "name": "Star-Lake Vapor Drift",
+        "when": "pre-dawn",
+        "feel": "Luminous silver mist lifts a meter off the liquid mercury-blue lake without wetting marble steps."
+      }
+    ],
+    "water": "The central Star-Lake rests mirror-flat and mysteriously liquid in silvery mercury-blue at four thousand meters elevation.",
+    "far_landmark": "The monumental spiral marble ribbon of the Sky-Spire Ascent climbs straight out of the crater rim into the clouds toward Sky Tower S1.",
+    "discovery_hooks": [
+      "A shattered obelisk whose hovering capstone rotates slowly in sync with the Star-Lake Sovereign's vigil.",
+      "A violet nebula-quartz vein so clear it reveals faint constellations moving beneath the rock surface.",
+      "The lowest marble steps of the Sky-Spire Ascent, etched with Seraphiel's seal awaiting ascension-ready parties."
+    ],
+    "encounter_bands": {
+      "starter": null,
+      "main": [
+        56,
+        65
+      ],
+      "identity": "Inner Star-Crater, Star-Lake Sovereign MVP & Sky-Spire Ascent",
+      "chapter": null,
+      "status": "proposed"
+    },
+    "gameplay": {
+      "new_player": "Sky-Spire Base Camp high-altitude staging and monolith-steppe hunts for Lv 56-65.",
+      "veteran_return": "Star-quartz core refining, celestial weapon blessing, and Star-Lake Sovereign MVP farms.",
+      "party_content": "3-5: Celestial Lens Causeway gauntlet; 4-6: Star-Lake Sovereign MVP & Sky Tower S1 ascent prep.",
+      "cross_race_reason": "Top-tier surface parties rallying at Sky-Spire Base Camp to unlock Sky Tower S1.",
+      "party_hub_role": "coordinated_combat",
+      "status": "proposed"
+    },
+    "status": "proposed"
+  }
+}

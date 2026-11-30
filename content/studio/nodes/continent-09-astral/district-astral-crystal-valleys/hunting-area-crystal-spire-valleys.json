@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-crystal-spire-valleys",
+  "name": "Crystal-Spire Valleys",
+  "map_id": null,
+  "parent_district_id": "district-astral-crystal-valleys",
+  "parent_continent_id": "continent-09-astral",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Faceted crystal canyons patrolled by light-refracting golems and gale-stags.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    45,
+    52
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Crystal-Spire Valleys within Crystal-Spire Valleys & Crater Rim, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Crystal-Spire Valleys & Crater Rim by landmarks characteristic of Astral at Lv 45-52.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Crystal-Spire Valleys once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Crystal-Spire Valleys & Crater Rim (district-astral-crystal-valleys) under continent-09-astral at grid [0, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral visual identity within Crystal-Spire Valleys & Crater Rim at Lv 45-52."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-astral-crystal-valleys.grid_nodes at [0, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-prism-refraction-golem",
+      "monster_id": "mob-prism-refraction-golem",
+      "monster_name": "Prism-Refraction Golem",
+      "spawn_count": 7,
+      "respawn_seconds": 18.0,
+      "level": 46,
+      "element": "Holy",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-faceted-prism-core",
+          "item_name": "Faceted Prism Core",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-alabaster-joinery-pin",
+          "item_name": "Alabaster Joinery Pin",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-prism-refraction-golem",
+        "card_name": "Prism-Refraction Golem Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Shield",
+        "modifier_summary": "MDEF +6, Holy resistance +12%."
+      }
+    },
+    {
+      "spawn_id": "spawn-spire-gale-stag",
+      "monster_id": "mob-spire-gale-stag",
+      "monster_name": "Spire Gale-Stag",
+      "spawn_count": 7,
+      "respawn_seconds": 17.5,
+      "level": 49,
+      "element": "Wind",
+      "size": "Large",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-star-maned-antler",
+          "item_name": "Star-Maned Antler",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-high-valley-hoof",
+          "item_name": "High-Valley Hoof",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-spire-gale-stag",
+        "card_name": "Spire Gale-Stag Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "AGI +3, movement speed +6%."
+      }
+    },
+    {
+      "spawn_id": "spawn-choir-crystal-seraphlet",
+      "monster_id": "mob-choir-crystal-seraphlet",
+      "monster_name": "Crystal Choir-Herald",
+      "spawn_count": 10,
+      "respawn_seconds": 14.5,
+      "level": 51,
+      "element": "Holy",
+      "size": "Small",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-tuning-quartz-feather",
+          "item_name": "Tuning-Quartz Feather",
+          "drop_chance_percent": 37.0
+        },
+        {
+          "item_id": "item-astral-chime-ribbon",
+          "item_name": "Astral Chime Ribbon",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-choir-crystal-seraphlet",
+        "card_name": "Crystal Choir-Herald Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "INT +2, Heal effectiveness +8%."
+      }
+    }
+  ]
+}

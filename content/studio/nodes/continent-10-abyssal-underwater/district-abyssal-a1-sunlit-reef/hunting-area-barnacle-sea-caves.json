@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-barnacle-sea-caves",
+  "name": "Barnacle Sea-Caves",
+  "map_id": null,
+  "parent_district_id": "district-abyssal-a1-sunlit-reef",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Dark gaping underwater sea-caves and jagged coral arches teeming with deep-reef crabs.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    29,
+    32
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Veterans warn that Barnacle Sea-Caves inside Floor A1 · Sunlit Reef swarms with hostile dungeon packs and rare drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of Abyssal Underwater at Lv 29-32.",
+    "unanswered_question": "What rare elite or ancient relic waits in the deepest recess of Barnacle Sea-Caves?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor A1 · Sunlit Reef (district-abyssal-a1-sunlit-reef) under continent-10-abyssal-underwater at grid [1, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Abyssal Underwater hostile dungeon identity at Lv 29-32."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-abyssal-a1-sunlit-reef.grid_nodes at [1, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-cavern-claw-hermit",
+      "monster_id": "mob-cavern-claw-hermit",
+      "monster_name": "Cavern Claw-Hermit",
+      "spawn_count": 10,
+      "respawn_seconds": 13.0,
+      "level": 29,
+      "element": "Earth",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-spiral-conch-fragment",
+          "item_name": "Spiral Conch Fragment",
+          "drop_chance_percent": 42.0
+        },
+        {
+          "item_id": "item-heavy-hermit-claw",
+          "item_name": "Heavy Hermit Claw",
+          "drop_chance_percent": 25.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-cavern-claw-hermit",
+        "card_name": "Cavern Claw-Hermit Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Physical Defense +7, Earth Resistance +10%"
+      }
+    },
+    {
+      "spawn_id": "spawn-blind-cave-coelacanth",
+      "monster_id": "mob-blind-cave-coelacanth",
+      "monster_name": "Blind Cave-Coelacanth",
+      "spawn_count": 9,
+      "respawn_seconds": 14.0,
+      "level": 30,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-armored-cave-scale",
+          "item_name": "Armored Cave-Fish Scale",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-deep-cave-oil-gland",
+          "item_name": "Cave-Fish Oil Gland",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-blind-cave-coelacanth",
+        "card_name": "Blind Cave-Coelacanth Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Water Resistance +15%, Magic Defense +4"
+      }
+    },
+    {
+      "spawn_id": "spawn-glow-bulb-sea-anemone",
+      "monster_id": "mob-glow-bulb-sea-anemone",
+      "monster_name": "Glow-Bulb Sea-Anemone",
+      "spawn_count": 11,
+      "respawn_seconds": 12.0,
+      "level": 32,
+      "element": "Water",
+      "size": "Small",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-cyan-glow-tentacle",
+          "item_name": "Cyan Glow Tentacle",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-phosphor-polyp-jelly",
+          "item_name": "Phosphor Polyp Jelly",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-glow-bulb-sea-anemone",
+        "card_name": "Glow-Bulb Sea-Anemone Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "Max SP +60, INT +2"
+      }
+    }
+  ]
+}

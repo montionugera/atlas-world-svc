@@ -1,0 +1,98 @@
+[gd_scene load_steps=8 format=3 uid="uid://marobellv3verify01"]
+
+[ext_resource type="Script" path="res://src/World/MaroBellV3Verify.cs" id="1_verify"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-bell-v3/maro_bell_v3_terrain.glb" id="2_terrain"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-bell-v3/maro_bell_v3_water.glb" id="3_water"]
+[ext_resource type="Shader" path="res://assets/shaders/maro_sky_clouds.gdshader" id="4_sky"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky_v3"]
+shader = ExtResource("4_sky")
+shader_parameter/sky_top_color = Color(0.08, 0.38, 0.88, 1)
+shader_parameter/sky_mid_color = Color(0.32, 0.67, 0.96, 1)
+shader_parameter/horizon_color = Color(0.91, 0.94, 0.99, 1)
+shader_parameter/ground_color = Color(0.46, 0.62, 0.72, 1)
+shader_parameter/cloud_lit_color = Color(1, 0.98, 0.94, 1)
+shader_parameter/cloud_shadow_color = Color(0.56, 0.70, 0.90, 1)
+shader_parameter/sun_color = Color(1, 0.93, 0.76, 1)
+shader_parameter/sun_size = 0.034
+shader_parameter/sun_halo_strength = 0.48
+shader_parameter/cloud_coverage = 0.50
+shader_parameter/cloud_softness = 0.28
+shader_parameter/cloud_speed = 0.006
+shader_parameter/time_offset = 0.0
+
+[sub_resource type="Sky" id="Sky_v3"]
+sky_material = SubResource("ShaderMaterial_sky_v3")
+
+[sub_resource type="Environment" id="Environment_v3"]
+background_mode = 2
+sky = SubResource("Sky_v3")
+ambient_light_source = 3
+ambient_light_color = Color(0.54, 0.73, 0.98, 1)
+ambient_light_sky_contribution = 0.48
+ambient_light_energy = 0.34
+tonemap_mode = 2
+tonemap_exposure = 1.00
+tonemap_white = 4.6
+ssao_enabled = true
+ssao_radius = 2.4
+ssao_intensity = 2.15
+ssao_power = 1.45
+ssao_detail = 0.65
+ssao_horizon = 0.08
+ssil_enabled = true
+ssil_radius = 3.8
+ssil_intensity = 1.15
+ssil_sharpness = 0.80
+ssil_normal_rejection = 1.0
+glow_enabled = true
+glow_intensity = 0.28
+glow_strength = 0.65
+glow_bloom = 0.06
+glow_hdr_threshold = 1.10
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.78, 0.89, 0.98, 1)
+fog_sun_scatter = 0.62
+fog_density = 0.28
+fog_aerial_perspective = 0.44
+fog_sky_affect = 0.03
+fog_depth_begin = 135.0
+fog_depth_end = 440.0
+fog_depth_curve = 1.20
+adjustment_enabled = true
+adjustment_brightness = 1.02
+adjustment_contrast = 1.12
+adjustment_saturation = 1.12
+
+[node name="MaroBellV3Verify" type="Node3D"]
+script = ExtResource("1_verify")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_v3")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-34, 48, 0)
+light_color = Color(1, 0.92, 0.76, 1)
+light_energy = 2.06
+light_angular_distance = 0.2
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 0.45
+shadow_blur = 2.6
+directional_shadow_mode = 2
+directional_shadow_split_1 = 0.14
+directional_shadow_split_2 = 0.34
+directional_shadow_split_3 = 0.62
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 85.0
+
+[node name="FillLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-42, -135, 0)
+light_color = Color(0.50, 0.74, 1.0, 1)
+light_energy = 0.28
+shadow_enabled = false
+
+[node name="TerrainRoot" parent="." instance=ExtResource("2_terrain")]
+
+[node name="WaterRoot" parent="." instance=ExtResource("3_water")]

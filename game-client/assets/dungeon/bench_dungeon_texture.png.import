@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bynt4tw41p0ok"
-path="res://.godot/imported/bench_dungeon_texture.png-eeed1dbc6b7f872ae7cc28b7c101991d.ctex"
+path.s3tc="res://.godot/imported/bench_dungeon_texture.png-eeed1dbc6b7f872ae7cc28b7c101991d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "33c924802a36c4f3415e10bb6940e832"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/dungeon/bench_dungeon_texture.png"
-dest_files=["res://.godot/imported/bench_dungeon_texture.png-eeed1dbc6b7f872ae7cc28b7c101991d.ctex"]
+dest_files=["res://.godot/imported/bench_dungeon_texture.png-eeed1dbc6b7f872ae7cc28b7c101991d.s3tc.ctex"]
 
 [params]
 

@@ -26,7 +26,7 @@
       "target_map_id": "draft-kiln-post",
       "target_direction": "North",
       "gate_state": "fog_of_lore",
-      "lock_message": "Molten celadon glaze-vapor vents through the northern Glaze Flue; the Draft-Kiln Masons require the Bellows Counterweight Key before unbolting the northern louver."
+      "lock_message": "Molten celadon glaze-vapor vents through the northern Glaze Flue; the Daro Post Masons require the Bellows Counterweight Key before unbolting the northern louver."
     },
     "East": null,
     "West": null,
@@ -41,7 +41,7 @@
   "quality_checklist": {
     "causal_continuity": {
       "verified": true,
-      "evidence": "Forms the northern celadon exhaust louver of Ash-Bellows Trench above Draft-Kiln Post."
+      "evidence": "Forms the northern celadon exhaust louver of Ash-Bellows Trench above Daro Post."
     },
     "fantasy_and_wonder": {
       "verified": true,
@@ -53,7 +53,7 @@
     },
     "spatial_and_ecological_consistency": {
       "verified": false,
-      "evidence": "Mystery status: reserved at [1, 0] north of Draft-Kiln Post behind a fog_of_lore portal."
+      "evidence": "Mystery status: reserved at [1, 0] north of Daro Post behind a fog_of_lore portal."
     },
     "intentional_mystery_discipline": {
       "verified": true,

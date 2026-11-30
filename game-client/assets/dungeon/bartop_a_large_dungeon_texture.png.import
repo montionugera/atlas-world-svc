@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://0t256vwmuwu"
-path="res://.godot/imported/bartop_a_large_dungeon_texture.png-e7cdc977d8f5eb52b99b333cdd3f557a.ctex"
+path.s3tc="res://.godot/imported/bartop_a_large_dungeon_texture.png-e7cdc977d8f5eb52b99b333cdd3f557a.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "33c924802a36c4f3415e10bb6940e832"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/dungeon/bartop_a_large_dungeon_texture.png"
-dest_files=["res://.godot/imported/bartop_a_large_dungeon_texture.png-e7cdc977d8f5eb52b99b333cdd3f557a.ctex"]
+dest_files=["res://.godot/imported/bartop_a_large_dungeon_texture.png-e7cdc977d8f5eb52b99b333cdd3f557a.s3tc.ctex"]
 
 [params]
 

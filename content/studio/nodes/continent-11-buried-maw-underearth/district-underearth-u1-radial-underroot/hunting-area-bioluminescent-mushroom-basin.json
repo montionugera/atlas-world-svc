@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-bioluminescent-mushroom-basin",
+  "name": "Bioluminescent Mushroom Basin",
+  "map_id": null,
+  "parent_district_id": "district-underearth-u1-radial-underroot",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Glowing turquoise fungal cavern suited for open hunting and spore gathering.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    25,
+    28
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Bioluminescent Mushroom Basin within Floor U1 · Radial Underroot, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor U1 · Radial Underroot by landmarks characteristic of Buried Maw — Under-Earth Realm at Lv 25-28.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Bioluminescent Mushroom Basin once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor U1 · Radial Underroot (district-underearth-u1-radial-underroot) under continent-11-buried-maw-underearth at grid [0, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Buried Maw — Under-Earth Realm visual identity within Floor U1 · Radial Underroot at Lv 25-28."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-underearth-u1-radial-underroot.grid_nodes at [0, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-turquoise-cap-hopper",
+      "monster_id": "mob-turquoise-cap-hopper",
+      "monster_name": "Turquoise Cap-Hopper",
+      "spawn_count": 13,
+      "respawn_seconds": 9.5,
+      "level": 25,
+      "element": "Poison",
+      "size": "Small",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-glowing-turquoise-cap",
+          "item_name": "Glowing Turquoise Cap",
+          "drop_chance_percent": 46.0
+        },
+        {
+          "item_id": "item-luminous-spore-pinch",
+          "item_name": "Luminous Spore Pinch",
+          "drop_chance_percent": 30.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-turquoise-cap-hopper",
+        "card_name": "Turquoise Cap-Hopper Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "Max SP +50, Poison Resistance +10%"
+      }
+    },
+    {
+      "spawn_id": "spawn-spore-lantern-beetle",
+      "monster_id": "mob-spore-lantern-beetle",
+      "monster_name": "Spore-Lantern Beetle",
+      "spawn_count": 11,
+      "respawn_seconds": 11.0,
+      "level": 26,
+      "element": "Neutral",
+      "size": "Small",
+      "race": "Insect",
+      "family": "insect",
+      "item_drops": [
+        {
+          "item_id": "item-amber-elytra-shell",
+          "item_name": "Glowing Elytra Shell",
+          "drop_chance_percent": 41.0
+        },
+        {
+          "item_id": "item-cave-beetle-antenna",
+          "item_name": "Cave-Beetle Antenna",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-spore-lantern-beetle",
+        "card_name": "Spore-Lantern Beetle Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "AGI +2, Movement Speed +4%"
+      }
+    },
+    {
+      "spawn_id": "spawn-shale-moss-automaton",
+      "monster_id": "mob-shale-moss-automaton",
+      "monster_name": "Shale-Moss Automaton",
+      "spawn_count": 8,
+      "respawn_seconds": 14.5,
+      "level": 28,
+      "element": "Earth",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-mossy-shale-slab",
+          "item_name": "Mossy Shale Slab",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-copper-survey-gear",
+          "item_name": "Copper Survey Gear",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-shale-moss-automaton",
+        "card_name": "Shale-Moss Automaton Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Physical Defense +6, Earth Resistance +12%"
+      }
+    }
+  ]
+}

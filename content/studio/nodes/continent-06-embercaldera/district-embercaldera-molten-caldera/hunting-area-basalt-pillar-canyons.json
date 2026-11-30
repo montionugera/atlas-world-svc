@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-basalt-pillar-canyons",
+  "name": "Basalt Pillar Canyons",
+  "map_id": null,
+  "parent_district_id": "district-embercaldera-molten-caldera",
+  "parent_continent_id": "continent-06-embercaldera",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Hexagonal basalt gorges stalked by obsidian gargoyles and ember-constructs.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    48,
+    54
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Basalt Pillar Canyons within Basalt Canyons & Molten Caldera, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Basalt Canyons & Molten Caldera by landmarks characteristic of Embercaldera at Lv 48-54.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Basalt Pillar Canyons once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Basalt Canyons & Molten Caldera (district-embercaldera-molten-caldera) under continent-06-embercaldera at grid [0, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Embercaldera visual identity within Basalt Canyons & Molten Caldera at Lv 48-54."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-embercaldera-molten-caldera.grid_nodes at [0, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-hex-basalt-gargoyle",
+      "monster_id": "mob-hex-basalt-gargoyle",
+      "monster_name": "Hex-Basalt Gargoyle",
+      "spawn_count": 7,
+      "respawn_seconds": 18.5,
+      "level": 49,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-hexagonal-basalt-wing",
+          "item_name": "Hexagonal Basalt Wing",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-obsidian-column-chip",
+          "item_name": "Obsidian Column Chip",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-hex-basalt-gargoyle",
+        "card_name": "Hex-Basalt Gargoyle Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Shield",
+        "modifier_summary": "DEF +6, Earth resistance +12%."
+      }
+    },
+    {
+      "spawn_id": "spawn-canyon-slag-devil",
+      "monster_id": "mob-canyon-slag-devil",
+      "monster_name": "Canyon Slag-Devil",
+      "spawn_count": 9,
+      "respawn_seconds": 15.5,
+      "level": 51,
+      "element": "Fire",
+      "size": "Medium",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-molten-tail-barb",
+          "item_name": "Molten Tail Barb",
+          "drop_chance_percent": 37.0
+        },
+        {
+          "item_id": "item-blackened-horn-tip",
+          "item_name": "Blackened Horn Tip",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-canyon-slag-devil",
+        "card_name": "Canyon Slag-Devil Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "ATK +20, +10% damage against Construct monsters."
+      }
+    },
+    {
+      "spawn_id": "spawn-ash-entombed-warden",
+      "monster_id": "mob-ash-entombed-warden",
+      "monster_name": "Ash-Entombed Warden",
+      "spawn_count": 8,
+      "respawn_seconds": 17.5,
+      "level": 53,
+      "element": "Undead",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-cinder-bound-greaves",
+          "item_name": "Cinder-Bound Greaves",
+          "drop_chance_percent": 34.0
+        },
+        {
+          "item_id": "item-hollow-slag-mask",
+          "item_name": "Hollow Slag Mask",
+          "drop_chance_percent": 17.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ash-entombed-warden",
+        "card_name": "Ash-Entombed Warden Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "VIT +2, Max HP +240."
+      }
+    }
+  ]
+}

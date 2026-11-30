@@ -115,6 +115,7 @@ data/
 # excluded directory, so negating only the files inside would not work.
 !atelier/atlas-world-panels/js/data/
 !client/react-client/src/data/
+!game-client/assets/data/
 # ps-release-workflow (gitignored state)
 .claude/state/
 .claude/worktrees/

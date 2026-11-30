@@ -943,7 +943,10 @@ function renderWorldAtlas() {
           Midgard Connected Tile World Map <span style="font-size:14px;font-weight:600;color:#94a3b8;">(25 Distinct Connected Regions · 36 Unique Monsters)</span>
         </h1>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button class="btn" onclick="openRecord('world', 'world-history-cradle-of-embers')" style="border-color:#f5c451;background:rgba(245,196,81,0.16);color:#f5c451;font-weight:700;">
+          🌍 Living Godscar Open Map (7 Continents + 4 Realms) →
+        </button>
         <button class="btn" onclick="openMonsterDetailPage('${pinnedMob.id}')" style="border-color:#ffd166;color:#ffd166;">
           👾 Inspect Pinned: <b>${escapeHtml(pinnedMob.name)} (#${pinnedMob.code})</b> →
         </button>

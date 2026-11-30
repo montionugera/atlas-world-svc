@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-shipwreck-flats",
+  "name": "Shipwreck Flats",
+  "map_id": null,
+  "parent_district_id": "district-abyssal-a1-sunlit-reef",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Eastern sunken fleet beds guarding the trench sea-gate stairs down to Floor A2.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    29,
+    32
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Shipwreck Flats within Floor A1 · Sunlit Reef, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor A1 · Sunlit Reef by landmarks characteristic of Abyssal Sea — Underwater Realm at Lv 29-32.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Shipwreck Flats once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor A1 · Sunlit Reef (district-abyssal-a1-sunlit-reef) under continent-10-abyssal-underwater at grid [2, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Abyssal Sea — Underwater Realm visual identity within Floor A1 · Sunlit Reef at Lv 29-32."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-abyssal-a1-sunlit-reef.grid_nodes at [2, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-hull-borer-sawfish",
+      "monster_id": "mob-hull-borer-sawfish",
+      "monster_name": "Hull-Borer Sawfish",
+      "spawn_count": 8,
+      "respawn_seconds": 16.0,
+      "level": 29,
+      "element": "Neutral",
+      "size": "Large",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-serrated-rostrum-blade",
+          "item_name": "Serrated Rostrum Blade",
+          "drop_chance_percent": 34.0
+        },
+        {
+          "item_id": "item-waterlogged-oak-splinter",
+          "item_name": "Waterlogged Oak Splinter",
+          "drop_chance_percent": 30.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-hull-borer-sawfish",
+        "card_name": "Hull-Borer Sawfish Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Physical Attack +16, Armor Pierce +4%"
+      }
+    },
+    {
+      "spawn_id": "spawn-sunken-mast-barnacle-crab",
+      "monster_id": "mob-sunken-mast-barnacle-crab",
+      "monster_name": "Sunken-Mast Barnacle-Crab",
+      "spawn_count": 9,
+      "respawn_seconds": 14.5,
+      "level": 31,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-rusted-brass-pincer",
+          "item_name": "Salt-Pitted Crab Pincer",
+          "drop_chance_percent": 37.0
+        },
+        {
+          "item_id": "item-clustered-barnacle-plate",
+          "item_name": "Barnacle Armor Plate",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-sunken-mast-barnacle-crab",
+        "card_name": "Sunken-Mast Barnacle-Crab Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Physical Defense +8, VIT +1"
+      }
+    },
+    {
+      "spawn_id": "spawn-anchor-vine-hydra",
+      "monster_id": "mob-anchor-vine-hydra",
+      "monster_name": "Anchor-Vine Hydra",
+      "spawn_count": 6,
+      "respawn_seconds": 19.0,
+      "level": 32,
+      "element": "Poison",
+      "size": "Large",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-anchor-vine-stalk",
+          "item_name": "Iron-Tough Anchor Vine",
+          "drop_chance_percent": 33.0
+        },
+        {
+          "item_id": "item-corrosive-sap-sac",
+          "item_name": "Corrosive Sap Sac",
+          "drop_chance_percent": 20.0
+        },
+        {
+          "item_id": "item-tarnished-fleet-coin",
+          "item_name": "Tarnished Fleet Medallion",
+          "drop_chance_percent": 9.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-anchor-vine-hydra",
+        "card_name": "Anchor-Vine Hydra Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Poison Resistance +15%, Max HP +120"
+      }
+    }
+  ]
+}

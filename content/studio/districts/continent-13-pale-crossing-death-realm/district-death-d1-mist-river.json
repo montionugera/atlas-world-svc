@@ -1,0 +1,237 @@
+{
+  "schema_version": "1.0.0",
+  "id": "district-death-d1-mist-river",
+  "name": "Floor D1 \u00b7 Mist-River",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "status": "mystery",
+  "core_rationale": "Floor D1 of Pale Crossing (Lv 35-42) linking Pale-Lantern Save Camp across three bridges to the north-bank groves and Ashen Ferryman.",
+  "local_conflict": "Mist-reed stalkers and tomb-wraiths patrol the north bank across the three pale river bridges.",
+  "level_band_label": "Levels 35 to 42",
+  "level_range": [
+    35,
+    42
+  ],
+  "ecological_monster_families": [
+    "undead",
+    "plant",
+    "beast"
+  ],
+  "grid_dimensions": {
+    "columns": 3,
+    "rows": 3
+  },
+  "grid_nodes": [
+    {
+      "node_id": "town-pale-lantern-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        35,
+        38
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-weeping-silver-ash-groves",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        35,
+        38
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-shattered-kiln-tombs",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        37,
+        40
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-pale-mist-reed-marsh",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        39,
+        42
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-mvp-ashen-ferryman",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        0
+      ],
+      "floor_index": -1,
+      "level_range": [
+        40,
+        42
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-south-lantern-shore-flats",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        35,
+        37
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-ash-ferry-wreckage-bank",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        36,
+        39
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-drowned-cairn-crossing",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        37,
+        40
+      ],
+      "is_starter_town": false
+    }
+  ],
+  "portal_edges": [],
+  "mystery_hook": {
+    "in_world_rumor": "Lantern-tenders stack river-stone cairns on the south bank so travelers can find the return bridge in thick fog.",
+    "visual_silhouette": "A twin-bank pale mist-river crossed by three low stone bridges toward weeping silver-ash groves.",
+    "unanswered_question": "Why does the mist-river flow endlessly eastward without ever emptying into a sea?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Belongs to continent-13-pale-crossing-death-realm and extends the sealed regional frontier for Lv 35-42."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "A twin-bank pale mist-river crossed by three low stone bridges toward weeping silver-ash groves."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: district scale metrics for 1.05m characters will be bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 8 unique nodes registered inside 3x3 grid."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Preserves district and all child nodes in Mystery status with complete mystery_hook."
+    }
+  },
+  "geography": {
+    "terrain_group": "Old Wilds",
+    "map_position": {
+      "x": 24,
+      "y": 74
+    },
+    "elevation_band": 1,
+    "biome": "Twin-bank twilight riverlands divided by a milk-white mist river crossed by three low stone bridges, bordered by lantern-cairn shores, sunken ferry wrecks, weeping silver-ash groves, and reed marshes.",
+    "climate": {
+      "temperature": "cool",
+      "moisture": "wet"
+    },
+    "weather": [
+      {
+        "name": "Hushed river-fog",
+        "when": "perpetual along the water's surface",
+        "feel": "Knee-deep pale mist muffles footsteps beyond ten paces and blurs the silhouettes of the three bridges."
+      },
+      {
+        "name": "Silver-ash drift",
+        "when": "periodic, when cold drafts cross the north bank",
+        "feel": "Pale metallic leaves flutter silently down onto the cairns without rustling."
+      },
+      {
+        "name": "Lantern-halo damp",
+        "when": "near the south shore wards",
+        "feel": "Cool damp air smells faintly of tallow wax and river stone around every iron lantern post."
+      }
+    ],
+    "water": "The Pale Mist-River glides silently eastward between low slate banks, heavy with milk-white vapor and half-sunk skeletal ferry hulls.",
+    "far_landmark": "Three arched stone bridges spanning the mist-river toward the weeping silver-ash canopy and the Ossuary Stairs.",
+    "discovery_hooks": [
+      "A neatly stacked cairn beside Ash-Ferry Wreckage Bank bearing an unlit brass lantern tuned to Umbral's twilight.",
+      "Rotting ferry oars stamped with ferryman tally marks still tied to an iron ring at Drowned Cairn Crossing.",
+      "Shattered kiln-tombs on the north center terrace whose ceramic funerary urns resemble hearth-style glazes."
+    ],
+    "encounter_bands": {
+      "starter": null,
+      "main": [
+        35,
+        42
+      ],
+      "identity": "Death Realm D1 pale mist-river banks and three bridge crossings (Lv 35-42)",
+      "chapter": null,
+      "status": "proposed"
+    },
+    "gameplay": {
+      "new_player": "Physical bridge arrival from Umbral into Pale-Lantern Save Camp; Lv 35-38 shore flats and silver-ash groves",
+      "veteran_return": "Lantern-ward ferry runs, tomb-husk farming, and Ashen Ferryman MVP clears",
+      "party_content": "2-4: Shattered Kiln-Tombs and Pale Mist-Reed Marsh; 4+: North-East Plaza Ashen Ferryman",
+      "cross_race_reason": "Soul-ferry and lantern-ward outpost where adventurers crossing Umbral's mist-bridge establish safe cairn bearings",
+      "party_hub_role": "crossroads",
+      "status": "proposed"
+    },
+    "status": "proposed"
+  }
+}

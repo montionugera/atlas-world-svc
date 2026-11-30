@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-pale-vigil-causeway-ledge",
+  "name": "Pale-Vigil Causeway Ledge",
+  "map_id": null,
+  "parent_district_id": "district-death-d3-pale-sovereign",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Lantern-lit southern cliff terraces flanking the Staging Camp rally ridge.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    52,
+    56
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Pale-Vigil Causeway Ledge across Floor D3 \u00b7 Pale Sovereign, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Pale Crossing at Lv 52-56, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Pale-Vigil Causeway Ledge when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D3 \u00b7 Pale Sovereign (district-death-d3-pale-sovereign) under continent-13-pale-crossing-death-realm at grid [2, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing visual identity within Floor D3 \u00b7 Pale Sovereign at Lv 52-56."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d3-pale-sovereign.grid_nodes at [2, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-pale-lantern-executioner",
+      "monster_id": "mob-pale-lantern-executioner",
+      "monster_name": "Pale-Lantern Executioner",
+      "spawn_count": 7,
+      "respawn_seconds": 18.0,
+      "level": 54,
+      "element": "Undead",
+      "size": "Large",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-executioner-iron-lantern",
+          "item_name": "Executioner Iron Lantern",
+          "drop_chance_percent": 41.0
+        },
+        {
+          "item_id": "item-notched-greataxe-shard",
+          "item_name": "Notched Greataxe Shard",
+          "drop_chance_percent": 17.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-pale-lantern-executioner",
+        "card_name": "Pale-Lantern Executioner Card",
+        "drop_chance_percent": 0.006,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "STR +3, Physical Attack +24"
+      }
+    },
+    {
+      "spawn_id": "spawn-cold-flame-brazier-wisp",
+      "monster_id": "mob-cold-flame-brazier-wisp",
+      "monster_name": "Cold-Flame Brazier-Wisp",
+      "spawn_count": 11,
+      "respawn_seconds": 11.5,
+      "level": 53,
+      "element": "Fire",
+      "size": "Small",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-pale-cold-ember",
+          "item_name": "Pale Cold Ember",
+          "drop_chance_percent": 49.0
+        },
+        {
+          "item_id": "item-frost-soot-powder",
+          "item_name": "Frost-Soot Powder",
+          "drop_chance_percent": 23.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-cold-flame-brazier-wisp",
+        "card_name": "Cold-Flame Brazier-Wisp Card",
+        "drop_chance_percent": 0.008,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "MATK +16, Fire & Shadow Resistance +8%"
+      }
+    },
+    {
+      "spawn_id": "spawn-ridge-abyssal-hound",
+      "monster_id": "mob-ridge-abyssal-hound",
+      "monster_name": "Ridge Abyssal-Hound",
+      "spawn_count": 9,
+      "respawn_seconds": 14.5,
+      "level": 55,
+      "element": "Shadow",
+      "size": "Medium",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-obsidian-hound-rib",
+          "item_name": "Obsidian Hound Rib",
+          "drop_chance_percent": 44.0
+        },
+        {
+          "item_id": "item-vigil-ridge-mane",
+          "item_name": "Vigil-Ridge Mane",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ridge-abyssal-hound",
+        "card_name": "Ridge Abyssal-Hound Card",
+        "drop_chance_percent": 0.006,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "Movement Speed +8%, AGI +2"
+      }
+    }
+  ]
+}

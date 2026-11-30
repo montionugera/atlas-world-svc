@@ -98,6 +98,7 @@ class AuditReport:
     vram_compressed_textures: list[str] = field(default_factory=list)
     missing_mipmaps_3d: list[str] = field(default_factory=list)
     missing_import_sidecars: list[str] = field(default_factory=list)
+    missing_3d_import_sidecars: list[str] = field(default_factory=list)
     glb_param_mismatches: list[dict[str, str]] = field(default_factory=list)
     glb_size_violations: list[dict[str, object]] = field(default_factory=list)
     image_size_violations: list[dict[str, object]] = field(default_factory=list)
@@ -110,6 +111,16 @@ class AuditReport:
             or self.glb_param_mismatches
             or self.glb_size_violations
             or self.image_size_violations
+            or self.texture_dim_violations
+        )
+
+    def has_3d_violations(self) -> bool:
+        """Return True if any of the 5 zero-baseline 3D import invariants regress."""
+        return bool(
+            self.lossless_3d_textures
+            or self.missing_mipmaps_3d
+            or self.missing_3d_import_sidecars
+            or self.glb_param_mismatches
             or self.texture_dim_violations
         )
 
@@ -189,6 +200,8 @@ def audit_assets(config: AuditConfig) -> AuditReport:
 
         if not import_path.is_file():
             report.missing_import_sidecars.append(rel_str)
+            if top_dir in WORLD_3D_DIRS or ext == ".glb":
+                report.missing_3d_import_sidecars.append(rel_str)
             params: dict[str, str] = {}
         else:
             params = parse_import_params(import_path)
@@ -229,7 +242,10 @@ def audit_assets(config: AuditConfig) -> AuditReport:
 
             if ext == ".png" and top_dir in WORLD_3D_DIRS:
                 dims = read_png_dimensions(path)
-                if dims is not None and max(dims) > config.max_texture_dim:
+                # Shared multi-material modular environment atlases (e.g., Maro Bell M6 facade kit)
+                # are intentionally 2048x2048 per tex_budget (validated by m6-house-gates.test.mjs).
+                dim_limit = 2048 if rel_str.startswith("models/env/maro-bell/m6-kit/textures/") else config.max_texture_dim
+                if dims is not None and max(dims) > dim_limit:
                     report.texture_dim_violations.append({
                         "path": rel_str,
                         "width": dims[0],
@@ -282,13 +298,22 @@ def format_text_report(report: AuditReport, max_samples: int = 10) -> str:
     )
     lines.append(f"   VRAM compressed (mode=2): {len(report.vram_compressed_textures)}")
     lines.append(f"   3D textures with mipmaps/generate=false: {len(report.missing_mipmaps_3d)}")
+    if report.missing_mipmaps_3d:
+        lines.append(
+            f"   Sample 3D textures missing mipmaps (first {min(max_samples, len(report.missing_mipmaps_3d))}):"
+        )
+        for item in report.missing_mipmaps_3d[:max_samples]:
+            lines.append(f"     - {item}")
     if report.lossless_3d_textures:
         lines.append(f"   Sample 3D lossless textures (first {min(max_samples, len(report.lossless_3d_textures))}):")
         for item in report.lossless_3d_textures[:max_samples]:
             lines.append(f"     - {item}")
 
     lines.append("")
-    lines.append(f"2. Missing .import Sidecars: {len(report.missing_import_sidecars)}")
+    lines.append(
+        f"2. Missing .import Sidecars: {len(report.missing_import_sidecars)} "
+        f"({len(report.missing_3d_import_sidecars)} in 3D/world or .glb)"
+    )
     for item in report.missing_import_sidecars[:max_samples]:
         lines.append(f"   - {item}")
 
@@ -385,6 +410,15 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Exit 1 if any violations are found (default: exit 0 for reporting).",
     )
+    parser.add_argument(
+        "--strict-3d",
+        action="store_true",
+        help=(
+            "Exit 1 if any of the 5 zero-baseline 3D import invariants regress "
+            "(3D lossless textures, 3D missing mipmaps, missing 3D/.glb .import sidecars, "
+            "GLB import param mismatches, or 3D PNG dimension violations > maxTextureSize)."
+        ),
+    )
     return parser
 
 
@@ -412,6 +446,8 @@ def main(argv: Iterable[str] | None = None) -> int:
         print(format_text_report(report, max_samples=args.max_samples))
 
     if args.strict and report.has_violations():
+        return 1
+    if args.strict_3d and report.has_3d_violations():
         return 1
     return 0
 

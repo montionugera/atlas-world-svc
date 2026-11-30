@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dungeon-raid-caldera-molten-heart",
+  "name": "Caldera Molten Heart",
+  "map_id": null,
+  "parent_district_id": "district-embercaldera-molten-caldera",
+  "parent_continent_id": "continent-06-embercaldera",
+  "node_type": "dungeon",
+  "status": "mystery",
+  "core_rationale": "Crucible raid sanctum inside the Great Volcano's molten core.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    3,
+    0
+  ],
+  "floor_index": -2,
+  "level_range": [
+    57,
+    60
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Caldera Molten Heart within Basalt Canyons & Molten Caldera, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Basalt Canyons & Molten Caldera by landmarks characteristic of Embercaldera at Lv 57-60.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Caldera Molten Heart once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Basalt Canyons & Molten Caldera (district-embercaldera-molten-caldera) under continent-06-embercaldera at grid [3, 0] (floor -2)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Embercaldera visual identity within Basalt Canyons & Molten Caldera at Lv 57-60."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-embercaldera-molten-caldera.grid_nodes at [3, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

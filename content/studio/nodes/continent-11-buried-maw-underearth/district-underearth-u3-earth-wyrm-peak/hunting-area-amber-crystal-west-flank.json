@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-amber-crystal-west-flank",
+  "name": "Amber-Crystal West Flank",
+  "map_id": null,
+  "parent_district_id": "district-underearth-u3-earth-wyrm-peak",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Glowing amber-quartz cavern flank tested by thunder-charged wyrmlings.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    44,
+    48
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Amber-Crystal West Flank within Floor U3 · Earth-Wyrm Peak, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor U3 · Earth-Wyrm Peak by landmarks characteristic of Buried Maw — Under-Earth Realm at Lv 44-48.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Amber-Crystal West Flank once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor U3 · Earth-Wyrm Peak (district-underearth-u3-earth-wyrm-peak) under continent-11-buried-maw-underearth at grid [0, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Buried Maw — Under-Earth Realm visual identity within Floor U3 · Earth-Wyrm Peak at Lv 44-48."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-underearth-u3-earth-wyrm-peak.grid_nodes at [0, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-amber-spark-wyrmling",
+      "monster_id": "mob-amber-spark-wyrmling",
+      "monster_name": "Amber-Spark Wyrmling",
+      "spawn_count": 9,
+      "respawn_seconds": 15.5,
+      "level": 44,
+      "element": "Wind",
+      "size": "Medium",
+      "race": "Dragon",
+      "family": "dragon",
+      "item_drops": [
+        {
+          "item_id": "item-amber-charged-wing-scale",
+          "item_name": "Amber Wing-Scale",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-static-wyrm-whisker",
+          "item_name": "Static Wyrm Whisker",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-amber-spark-wyrmling",
+        "card_name": "Amber-Spark Wyrmling Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "Attack Speed +6%, Wind Resistance +12%"
+      }
+    },
+    {
+      "spawn_id": "spawn-quartz-arc-elemental",
+      "monster_id": "mob-quartz-arc-elemental",
+      "monster_name": "Quartz-Arc Elemental",
+      "spawn_count": 8,
+      "respawn_seconds": 16.5,
+      "level": 46,
+      "element": "Wind",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-amber-quartz-arc-prism",
+          "item_name": "Amber-Quartz Arc Prism",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-crackle-dust-phial",
+          "item_name": "Static Amber Dust",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-quartz-arc-elemental",
+        "card_name": "Quartz-Arc Elemental Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "Wind Magic Damage +8%, Cast Speed +5%"
+      }
+    },
+    {
+      "spawn_id": "spawn-resonant-crystal-sentinel",
+      "monster_id": "mob-resonant-crystal-sentinel",
+      "monster_name": "Resonant Crystal-Sentinel",
+      "spawn_count": 6,
+      "respawn_seconds": 19.5,
+      "level": 48,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-resonant-quartz-plate",
+          "item_name": "Resonant Quartz Plate",
+          "drop_chance_percent": 32.0
+        },
+        {
+          "item_id": "item-harmonized-stone-core",
+          "item_name": "Harmonized Stone Core",
+          "drop_chance_percent": 15.5
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-resonant-crystal-sentinel",
+        "card_name": "Resonant Crystal-Sentinel Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Magic Defense +11, Max SP +90"
+      }
+    }
+  ]
+}

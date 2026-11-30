@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://be47e7aojf20q"
-path="res://.godot/imported/pickaxe_gold_dungeon_texture.png-1513e3e136cbb9064210a6258f087eb3.ctex"
+path.s3tc="res://.godot/imported/pickaxe_gold_dungeon_texture.png-1513e3e136cbb9064210a6258f087eb3.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "33c924802a36c4f3415e10bb6940e832"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/dungeon/pickaxe_gold_dungeon_texture.png"
-dest_files=["res://.godot/imported/pickaxe_gold_dungeon_texture.png-1513e3e136cbb9064210a6258f087eb3.ctex"]
+dest_files=["res://.godot/imported/pickaxe_gold_dungeon_texture.png-1513e3e136cbb9064210a6258f087eb3.s3tc.ctex"]
 
 [params]
 

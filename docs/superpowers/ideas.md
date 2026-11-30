@@ -45,3 +45,25 @@ F-174 backlog (2026-11-06): NotifyHit only fires for hits the local player deals
 - F-236 follow-up (do first): Linde Lv 1-10 start has two open legacy portals into Lv 14+ maps (celadon-causeway West, loom-sanctuary East); close or convert them with the mainline-chain rework.
 - F-237 follow-up: record map polish from review: assert attribute-quote escaping in atlas-web-record-map.test.mjs; wrap/truncate long no-space labels; route edges around boxes (lines and danger mark can hide behind a box); draw portals of nodes unreached from the town; phone shrink-to-fit instead of scroll box.
 - F-239 follow-up: GEO-12 hardening (non-numeric band raises TypeError; chapter value not checked against ch0|ch1|ch2; rule applies to any continent with district_links); record-map sub-labels are ~10px on a phone.
+- F-234 P0/P1 review: `arch_segments_16`, `a2_*` and `a3_arch_only_doors` builder gates read the builder's layout record, not mesh geometry, so a geometry change that leaves the record intact passes.
+- F-234 P0/P1 review: `plot_clearance` (BVH overlap) misses a mesh wholly inside the house volume, and its `M6_` prefix skip will exempt D2-D7 from clearing each other; fix when the kit houses exist (P3).
+- F-234 P0/P1 review: `step_on_ground` samples only the 2 lowest front corners; terrain dipping between them is missed.
+- F-234 P0/P1 review: `godot-verify.sh` forces a full `--import` after every town-GLB sync although the GLB is read from disk at runtime; likely unneeded.
+- F-234 P0/P1 review: `godot-bg` does not rebuild C#, so a red proof can pass on a stale DLL; consider a rebuild or a staleness warning in `godot-bg`.
+- F-234 P0/P1 review: `m6_fastloop.sh` hides the Python traceback when the build fails (only `[M6 gate|build]` lines are grepped from build.log).
+- F-234 P0/P1 review: an `ALLOW_FAIL_EXPORT` run overwrites `env/m6/maro_bell_m6_houses.blend` with nothing guarding it.
+- F-234 P0/P1 review: the M6 sightline pre-gate's 5 rays miss partial occlusion: stall `M1_Z2_MarketStall_W_03` hides about a third of D1's ground floor in `m6_view1` and passes.
+- F-234 P2 deferred: slipped or missing roof tiles with a dark underlayer (GPT finishing item 8).
+- F-234 P2 deferred: moss on the shaded roof edge and foundation joints (GPT item 9).
+- F-234 P2 deferred: soot on the chimney cap and nearby roof (GPT item 10).
+- F-234 P2 deferred: clay chimney pots and a wider chimney cap (GPT detail list).
+- F-234 P2 deferred: thicker door voussoir ring and a worn threshold dip (GPT detail list).
+- F-234 P2 deferred: proud stone surrounds on the ground windows and a timber sill board with drip on the upper windows.
+- F-234 P2 deferred: dormer height offset and different barge details on the two dormers.
+- F-234 P2 deferred: 6-sided ridge-cap profile.
+- F-234 P2 off-goal: M5 landmark meshes export a white COLOR_0 placeholder (101 primitives in the town GLB); their paint is not in the active colour layer.
+- F-234 P2b deferred: thin vertical elements beyond the side wall / balcony silhouette (grader run 1 only).
+- F-234 P2b deferred: entrance step reads as one tall block (grader run 2 only); try two risers.
+- 2026-11-29 F-296: grey-box orbit camera has no collision; in 15% of rig-camera samples (8 yaws, slice lanes) its near plane sits inside a building or gate tower. Likely cause of the owner's corner flicker while walking; add a camera spring-arm ray in the v3 scene only (TownWalkRig is shared with v2).
+- 2026-11-30 F-300 follow-up (town v3 walls, synthetic plans only, live slice/town clean): re-review ~/.local/state/atlas-lane/f300-rereview.md — deck_intrusions checks only vertices of the overlap (diagonal cut across a deck corner evades wall_on_deck); _clip_off keeps the largest fragment and can delete a wall stretch; _offset_strip relink lacks the WALL_MITRE_LIMIT bevel on sharp convex niches; wedge lost across chained collapses; non-180° corner touches still flagged wall_joint_unmitred; keyhole court refused; weld_corners does not converge on metre-long near-coincident sliver edges.
+- 2026-11-30 F-301 follow-up: town visualizer phone lint 9 findings (app header tap targets 52x28/39x44/202x26, 13x13 layer checkboxes) pre-existing on v2; phone X/Z readout under the music dock; v3 paving bands read as one grey; v3 has no terrain/land layer and Falls/Bridges shows 0/0.

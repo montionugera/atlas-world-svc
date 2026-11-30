@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-shipwreck-sand-coves",
+  "name": "Shipwreck Sand Coves",
+  "map_id": null,
+  "parent_district_id": "district-stormtide-windmill-coves",
+  "parent_continent_id": "continent-07-stormtide",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Low-tide sand coves littered with ancient hulls and armored pelagic scavengers.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    40,
+    46
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Shipwreck Sand Coves within Windmill Cliffs & Sand Coves, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Windmill Cliffs & Sand Coves by landmarks characteristic of Stormtide at Lv 40-46.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Shipwreck Sand Coves once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Windmill Cliffs & Sand Coves (district-stormtide-windmill-coves) under continent-07-stormtide at grid [1, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Stormtide visual identity within Windmill Cliffs & Sand Coves at Lv 40-46."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-stormtide-windmill-coves.grid_nodes at [1, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-hull-armored-hermit",
+      "monster_id": "mob-hull-armored-hermit",
+      "monster_name": "Hull-Armored Hermit",
+      "spawn_count": 7,
+      "respawn_seconds": 17.5,
+      "level": 41,
+      "element": "Water",
+      "size": "Large",
+      "race": "Insect",
+      "family": "insect",
+      "item_drops": [
+        {
+          "item_id": "item-copper-sheathed-shell",
+          "item_name": "Copper-Sheathed Shell",
+          "drop_chance_percent": 41.0
+        },
+        {
+          "item_id": "item-tarred-timber-splinter",
+          "item_name": "Tarred Timber Splinter",
+          "drop_chance_percent": 27.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-hull-armored-hermit",
+        "card_name": "Hull-Armored Hermit Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Armor",
+        "modifier_summary": "DEF +6, Max HP +200."
+      }
+    },
+    {
+      "spawn_id": "spawn-wreck-razor-barracuda",
+      "monster_id": "mob-wreck-razor-barracuda",
+      "monster_name": "Wreck Razor-Barracuda",
+      "spawn_count": 10,
+      "respawn_seconds": 13.5,
+      "level": 43,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-serrated-gill-plate",
+          "item_name": "Serrated Gill Plate",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-sunken-brass-coin",
+          "item_name": "Sunken Brass Coin",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-wreck-razor-barracuda",
+        "card_name": "Wreck Razor-Barracuda Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "ATK +17, ASPD +5%."
+      }
+    },
+    {
+      "spawn_id": "spawn-sand-cove-sea-lynx",
+      "monster_id": "mob-sand-cove-sea-lynx",
+      "monster_name": "Sand-Cove Sea-Jackal",
+      "spawn_count": 9,
+      "respawn_seconds": 15.0,
+      "level": 45,
+      "element": "Neutral",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-driftwood-speckled-fur",
+          "item_name": "Driftwood-Speckled Fur",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-salt-cured-fang",
+          "item_name": "Salt-Cured Fang",
+          "drop_chance_percent": 23.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-sand-cove-sea-lynx",
+        "card_name": "Sand-Cove Sea-Jackal Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "AGI +2, FLEE +7."
+      }
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-hydrothermal-vent-terraces",
+  "name": "Hydrothermal Vent Terraces",
+  "map_id": null,
+  "parent_district_id": "district-abyssal-a3-thalassor-lair",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Scalding mineral vent shelves guarded by pressure-hardened abyssal brood.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    46,
+    49
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Hydrothermal Vent Terraces within Floor A3 · Thalassor Lair, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor A3 · Thalassor Lair by landmarks characteristic of Abyssal Sea — Underwater Realm at Lv 46-49.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Hydrothermal Vent Terraces once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor A3 · Thalassor Lair (district-abyssal-a3-thalassor-lair) under continent-10-abyssal-underwater at grid [2, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Abyssal Sea — Underwater Realm visual identity within Floor A3 · Thalassor Lair at Lv 46-49."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-abyssal-a3-thalassor-lair.grid_nodes at [2, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-scald-vent-chimney-sprite",
+      "monster_id": "mob-scald-vent-chimney-sprite",
+      "monster_name": "Scald-Vent Chimney-Sprite",
+      "spawn_count": 10,
+      "respawn_seconds": 14.0,
+      "level": 46,
+      "element": "Fire",
+      "size": "Small",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-sulfuric-steam-bead",
+          "item_name": "Sulfuric Steam Bead",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-mineral-chimney-crust",
+          "item_name": "Mineral Chimney Crust",
+          "drop_chance_percent": 27.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-scald-vent-chimney-sprite",
+        "card_name": "Scald-Vent Chimney-Sprite Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "Fire Resistance +15%, INT +2"
+      }
+    },
+    {
+      "spawn_id": "spawn-sulfur-plated-coelacanth",
+      "monster_id": "mob-sulfur-plated-coelacanth",
+      "monster_name": "Sulfur-Plated Coelacanth",
+      "spawn_count": 7,
+      "respawn_seconds": 18.5,
+      "level": 48,
+      "element": "Fire",
+      "size": "Large",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-iron-pyrite-fish-scale",
+          "item_name": "Iron-Pyrite Fish Scale",
+          "drop_chance_percent": 34.0
+        },
+        {
+          "item_id": "item-scalding-bile-gland",
+          "item_name": "Thermal Bile Gland",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-sulfur-plated-coelacanth",
+        "card_name": "Sulfur-Plated Coelacanth Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Fire Resistance +15%, Physical Defense +10"
+      }
+    },
+    {
+      "spawn_id": "spawn-pressure-valve-construct",
+      "monster_id": "mob-pressure-valve-construct",
+      "monster_name": "Pressure-Valve Construct",
+      "spawn_count": 6,
+      "respawn_seconds": 20.0,
+      "level": 49,
+      "element": "Fire",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-vent-tempered-bronze-gear",
+          "item_name": "Vent-Tempered Bronze Gear",
+          "drop_chance_percent": 32.0
+        },
+        {
+          "item_id": "item-superheated-steam-core",
+          "item_name": "Superheated Steam Core",
+          "drop_chance_percent": 14.5
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-pressure-valve-construct",
+        "card_name": "Pressure-Valve Construct Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Fire & Water Resistance +10%, VIT +2"
+      }
+    }
+  ]
+}

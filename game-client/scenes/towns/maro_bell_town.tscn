@@ -1,0 +1,3180 @@
+[gd_scene load_steps=69 format=3 uid="uid://marobelltown01"]
+
+[ext_resource type="Script" path="res://src/World/MaroBellTown.cs" id="1_ctrl"]
+[ext_resource type="Shader" path="res://assets/shaders/maro_sky_clouds.gdshader" id="2_sky"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_town_landform.glb" id="3_landform"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_town_river_water.glb" id="4_water"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_paving_pad_24x16.glb" id="5_pad24"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_paving_pad_24x12.glb" id="6_pad24x12"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_paving_pad_12x12.glb" id="7_pad12"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_paving_pad_12x4.glb" id="8_pad12x4"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_paving_pad_8x8.glb" id="9_pad8x8"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_paving_pad_6x12.glb" id="10_pad6x12"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_paving_pad_6x10.glb" id="11_pad6x10"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_paving_circle_r10.glb" id="12_padcirc"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_paving_landing_8x4.glb" id="13_padland"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_quay_seawall_8m.glb" id="14_seawall"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_retaining_wall_straight_8m.glb" id="15_wall_str"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_retaining_wall_arched_8m.glb" id="16_wall_arch"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_retaining_wall_high_8m.glb" id="17_wall_hi"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_retaining_pier_corner.glb" id="18_pier"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_retaining_pier_tall.glb" id="19_pier_tall"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_grand_stair_275cm.glb" id="20_stair275"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_side_stair_275cm.glb" id="21_side275"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_grand_stair_465cm.glb" id="22_stair465"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_bridge_three_arch.glb" id="23_bridge"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_cliff_outcrop_a.glb" id="24_cliff_a"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_cliff_outcrop_b.glb" id="25_cliff_b"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_retaining_wall_high_straight_8m.glb" id="26_wall_hstr"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_paving_quay_curve_ce.glb" id="27_quay_ce"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_paving_quay_curve_e.glb" id="28_quay_e"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/astrolabe_fountain_clean.glb" id="29_fountain"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_guild_hall_body.glb" id="30_guild_body"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_guild_hall_roof.glb" id="31_guild_roof"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_bell_sanctuary_arch.glb" id="32_sanctuary"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_townhouse_1f_a.glb" id="33_house_1fa"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_townhouse_1f_b.glb" id="34_house_1fb"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_townhouse_2f_a.glb" id="35_house_2fa"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_townhouse_2f_b.glb" id="36_house_2fb"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_townhouse_2f_c.glb" id="37_house_2fc"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/market_stall_blue_clean.glb" id="38_l2c"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/market_stall_clean.glb" id="39_l2c"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_bell_banner_clean.glb" id="40_l2c"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/street_lantern_clean.glb" id="41_l2c"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/hydrangea_planter_clean.glb" id="42_l2c"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/plaza_bench_clean.glb" id="43_l2c"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_quay_railing.glb" id="44_l2c"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_wooden_dock.glb" id="45_l2c"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_sailboat_clean.glb" id="46_l2c"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_lilypad_cluster.glb" id="47_l2c"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/tree_planter_bed_clean.glb" id="48_l2c"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/tree_emerald_fluffy.glb" id="49_l2c"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/tree_blossom_fluffy.glb" id="50_l2c"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/bush_emerald_large.glb" id="51_l2c"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/bush_blossom_small.glb" id="52_l2c"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_fallen_petals.glb" id="53_l2c"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_distant_hills.glb" id="54_l2c"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_windmill_clean.glb" id="55_l2c"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_cliff_waterfall.glb" id="56_waterfall"]
+[ext_resource type="Material" path="res://assets/materials/maro_clean/mat_roof_maro_blue.tres" id="57_roof_blue"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_sanctuary_courtyard.glb" id="58_courtyard"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_outer_districts.glb" id="59_outer"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_outer_woodlands.glb" id="60_woodlands"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_outer_house_1f_a_lod.glb" id="61_lod_1fa"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_outer_house_1f_b_lod.glb" id="62_lod_1fb"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_outer_house_2f_a_lod.glb" id="63_lod_2fa"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_outer_house_2f_b_lod.glb" id="64_lod_2fb"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_outer_house_2f_c_lod.glb" id="65_lod_2fc"]
+
+[sub_resource type="Gradient" id="Gradient_splash_fade"]
+offsets = PackedFloat32Array(0, 0.18, 0.72, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.72, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_splash_fade"]
+gradient = SubResource("Gradient_splash_fade")
+width = 64
+
+[sub_resource type="Gradient" id="Gradient_splash_radial"]
+offsets = PackedFloat32Array(0, 0.32, 0.76, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.82, 1, 1, 1, 0.16, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_splash"]
+gradient = SubResource("Gradient_splash_radial")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_splash"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.04
+emission_ring_radius = 0.14
+emission_ring_inner_radius = 0.02
+direction = Vector3(0, 1, 0)
+spread = 44.0
+initial_velocity_min = 1.25
+initial_velocity_max = 2.05
+gravity = Vector3(0, -7.2, 0)
+scale_min = 0.7
+scale_max = 1.25
+color = Color(0.97, 1, 1, 0.66)
+color_ramp = SubResource("GradientTexture1D_splash_fade")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_splash_quad"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = SubResource("GradientTexture2D_splash")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_splash"]
+material = SubResource("StandardMaterial3D_splash_quad")
+size = Vector2(0.11, 0.11)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("2_sky")
+shader_parameter/sky_top_color = Color(0.08, 0.34, 0.82, 1)
+shader_parameter/sky_mid_color = Color(0.18, 0.54, 0.92, 1)
+shader_parameter/horizon_color = Color(0.62, 0.86, 0.98, 1)
+shader_parameter/ground_color = Color(0.32, 0.58, 0.84, 1)
+shader_parameter/cloud_lit_color = Color(0.99, 0.98, 0.95, 1)
+shader_parameter/cloud_shadow_color = Color(0.48, 0.66, 0.90, 1)
+shader_parameter/sun_color = Color(1.0, 0.95, 0.82, 1)
+shader_parameter/sun_size = 0.030
+shader_parameter/sun_halo_strength = 0.34
+shader_parameter/cloud_coverage = 0.26
+shader_parameter/cloud_softness = 0.14
+shader_parameter/cloud_speed = 0.006
+shader_parameter/time_offset = 0.0
+
+[sub_resource type="Sky" id="Sky_maro"]
+sky_material = SubResource("ShaderMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_maro"]
+background_mode = 2
+sky = SubResource("Sky_maro")
+ambient_light_source = 3
+ambient_light_color = Color(0.30, 0.52, 0.92, 1)
+ambient_light_sky_contribution = 0.80
+ambient_light_energy = 0.16
+tonemap_mode = 2
+tonemap_exposure = 0.96
+tonemap_white = 11.5
+ssao_enabled = true
+ssao_radius = 2.25
+ssao_intensity = 2.75
+ssao_power = 1.65
+ssao_detail = 0.62
+ssil_enabled = false
+glow_enabled = true
+glow_intensity = 0.32
+glow_strength = 0.48
+glow_bloom = 0.018
+glow_hdr_threshold = 1.55
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.48, 0.75, 0.98, 1)
+fog_sun_scatter = 0.42
+fog_density = 0.16
+fog_aerial_perspective = 0.68
+fog_sky_affect = 0.01
+fog_depth_begin = 88.0
+fog_depth_end = 370.0
+fog_depth_curve = 1.08
+adjustment_enabled = true
+adjustment_brightness = 1.00
+adjustment_contrast = 1.08
+adjustment_saturation = 0.98
+
+[node name="MaroBellTown" type="Node3D"]
+script = ExtResource("1_ctrl")
+
+
+
+
+
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_maro")
+
+
+
+
+
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.544639, -0.431731, 0.719002, 0, 0.857167, 0.515038, -0.838671, -0.280509, 0.466847, 0, 40, 0)
+rotation_degrees = Vector3(-34, 52, 0)
+light_color = Color(1, 0.96, 0.89, 1)
+light_energy = 1.48
+light_angular_distance = 0.35
+shadow_enabled = true
+shadow_bias = 0.020
+shadow_normal_bias = 1.0
+shadow_blur = 1.55
+directional_shadow_mode = 2
+directional_shadow_split_1 = 0.12
+directional_shadow_split_2 = 0.30
+directional_shadow_split_3 = 0.60
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 240.0
+
+
+
+
+
+
+[node name="FillLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-45, -135, 0)
+light_color = Color(0.42, 0.66, 1.00, 1)
+light_energy = 0.13
+shadow_enabled = false
+
+[node name="MarketWarmLight_W" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 4.9, 19.2)
+light_color = Color(1, 0.78, 0.42, 1)
+light_energy = 1.85
+omni_range = 11.5
+omni_attenuation = 1.5
+
+[node name="PlazaLanternLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 8.2, -4.0)
+light_color = Color(1, 0.84, 0.56, 1)
+light_energy = 1.45
+omni_range = 17.0
+omni_attenuation = 1.4
+
+
+
+
+
+
+[node name="TownReflectionProbe" type="ReflectionProbe" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 14, 12)
+update_mode = 0
+intensity = 0.45
+size = Vector3(170, 64, 160)
+box_projection = true
+enable_shadows = false
+ambient_mode = 1
+max_distance = 95.0
+
+
+
+
+
+
+[node name="Layer2A_Skeleton" type="Node3D" parent="."]
+
+
+
+
+
+
+[node name="TerrainMesh" parent="Layer2A_Skeleton" instance=ExtResource("3_landform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.5, 0)
+
+
+
+
+
+
+[node name="RiverWater" parent="Layer2A_Skeleton" instance=ExtResource("4_water")]
+
+
+
+
+
+
+[node name="PavingPads" type="Node3D" parent="Layer2A_Skeleton"]
+
+
+
+
+
+
+[node name="QuayPad_SW" parent="Layer2A_Skeleton/PavingPads" instance=ExtResource("8_pad12x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -28.2, 1.99, 18.8)
+
+
+
+
+
+
+[node name="QuayPad_W" parent="Layer2A_Skeleton/PavingPads" instance=ExtResource("7_pad12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16.2, 1.99, 15.3)
+
+
+
+
+
+
+[node name="QuayPad_C" parent="Layer2A_Skeleton/PavingPads" instance=ExtResource("7_pad12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.2, 1.99, 15.3)
+
+
+
+
+
+
+[node name="QuayPad_CurveCE" parent="Layer2A_Skeleton/PavingPads" instance=ExtResource("27_quay_ce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.8, 1.99, 15.6)
+
+
+
+
+
+
+[node name="QuayPad_CurveE" parent="Layer2A_Skeleton/PavingPads" instance=ExtResource("28_quay_e")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19.8, 1.99, 17.5)
+
+
+
+
+
+
+[node name="QuayPad_BridgeN" parent="Layer2A_Skeleton/PavingPads" instance=ExtResource("10_pad6x12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 28.8, 1.99, 22)
+
+
+
+
+
+
+[node name="BridgeApproach_N" parent="Layer2A_Skeleton/PavingPads" instance=ExtResource("9_pad8x8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 35.8, 1.99, 23)
+
+
+
+
+
+
+[node name="BridgeApproach_S" parent="Layer2A_Skeleton/PavingPads" instance=ExtResource("9_pad8x8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 37.5, 1.99, 67)
+
+
+
+
+
+
+[node name="PlazaApron_S" parent="Layer2A_Skeleton/PavingPads" instance=ExtResource("5_pad24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1, 4.74, -1.5)
+
+
+
+
+
+
+[node name="PlazaApron_N" parent="Layer2A_Skeleton/PavingPads" instance=ExtResource("6_pad24x12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1, 4.74, -15.5)
+
+
+
+
+
+
+[node name="PlazaWing_W" parent="Layer2A_Skeleton/PavingPads" instance=ExtResource("10_pad6x12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14, 4.74, -3.5)
+
+
+
+
+
+
+[node name="PlazaWing_E" parent="Layer2A_Skeleton/PavingPads" instance=ExtResource("10_pad6x12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16, 4.74, -3.5)
+
+
+
+
+
+
+[node name="PlazaWalk_EastStair" parent="Layer2A_Skeleton/PavingPads" instance=ExtResource("8_pad12x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19, 4.74, 4.5)
+
+
+
+
+
+
+[node name="PlazaLanding_Main" parent="Layer2A_Skeleton/PavingPads" instance=ExtResource("13_padland")]
+transform = Transform3D(0.970296, 0, 0.241922, 0, 1, 0, -0.241922, 0, 0.970296, -5.931, 4.73, 5.313)
+
+
+
+
+
+
+[node name="PlazaLanding_East" parent="Layer2A_Skeleton/PavingPads" instance=ExtResource("13_padland")]
+transform = Transform3D(0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.951057, 23.2, 4.73, 5.569)
+
+
+
+
+
+
+[node name="PlazaDisc_Main" parent="Layer2A_Skeleton/PavingPads" instance=ExtResource("12_padcirc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1, 4.765, -4)
+
+
+
+
+
+
+[node name="MidLanding_Center" parent="Layer2A_Skeleton/PavingPads" instance=ExtResource("13_padland")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.5, 9.39, -26.35)
+
+
+
+
+
+
+[node name="SanctuaryPad_Main" parent="Layer2A_Skeleton/PavingPads" instance=ExtResource("5_pad24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 14.04, -47.9)
+
+
+
+
+
+
+[node name="RetainingWalls" type="Node3D" parent="Layer2A_Skeleton"]
+
+
+
+
+
+
+[node name="QuayWall_01" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("14_seawall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -30.1, -1.6, 21.8)
+
+
+
+
+
+
+[node name="QuayWall_02" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("14_seawall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22.3, -1.6, 21.8)
+
+
+
+
+
+
+[node name="QuayWall_03" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("14_seawall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.5, -1.6, 21.8)
+
+
+
+
+
+
+[node name="QuayWall_04" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("14_seawall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.7, -1.6, 21.8)
+
+
+
+
+
+
+[node name="QuayWall_05" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("14_seawall")]
+transform = Transform3D(0.995893, 0, -0.0905357, 0, 1, 0, 0.0905357, 0, 0.995893, 1.05, -1.6, 22.15)
+
+
+
+
+
+
+[node name="QuayWall_06" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("14_seawall")]
+transform = Transform3D(0.981074, 0, -0.193633, 0, 1, 0, 0.193633, 0, 0.981074, 8.7, -1.6, 23.25)
+
+
+
+
+
+
+[node name="QuayWall_07" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("14_seawall")]
+transform = Transform3D(0.962964, 0, -0.26963, 0, 1, 0, 0.26963, 0, 0.962964, 16.25, -1.6, 25.05)
+
+
+
+
+
+
+[node name="QuayWall_08" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("14_seawall")]
+transform = Transform3D(0.954938, 0, -0.296805, 0, 1, 0, 0.296805, 0, 0.954938, 23.7, -1.6, 27.25)
+
+
+
+
+
+
+[node name="QuayWall_09" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("14_seawall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 29, -1.6, 28.45)
+
+
+
+
+
+
+[node name="QuayPier_W" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("18_pier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -34.2, -0.95, 21.8)
+
+
+
+
+
+
+[node name="QuayPier_Curve" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("18_pier")]
+transform = Transform3D(0.961262, 0, -0.275637, 0, 1, 0, 0.275637, 0, 0.961262, 20, -0.95, 26.1)
+
+
+
+
+
+
+[node name="LowerWall_W2" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("15_wall_str")]
+transform = Transform3D(0.966235, 0, -0.257663, 0, 1, 0, 0.257663, 0, 0.966235, -20.05, 1.98, 7.2)
+
+
+
+
+
+
+[node name="LowerWall_W1" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("16_wall_arch")]
+transform = Transform3D(0.995615, 0, 0.0935477, 0, 1, 0, -0.0935477, 0, 0.995615, -12.675, 1.98, 7.85)
+
+
+
+
+
+
+[node name="LowerWall_C1" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("16_wall_arch")]
+transform = Transform3D(0.9986, 0, -0.0529059, 0, 1, 0, 0.0529059, 0, 0.9986, 1.975, 1.98, 6.8)
+
+
+
+
+
+
+[node name="LowerWall_C2" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("15_wall_str")]
+transform = Transform3D(0.999654, 0, 0.0263067, 0, 1, 0, -0.0263067, 0, 0.999654, 9.4, 1.98, 7.1)
+
+
+
+
+
+
+[node name="LowerWall_C3" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("16_wall_arch")]
+transform = Transform3D(0.999635, 0, 0.0270172, 0, 1, 0, -0.0270172, 0, 0.999635, 16.35, 1.98, 6.9)
+
+
+
+
+
+
+[node name="LowerWall_E1" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("15_wall_str")]
+transform = Transform3D(0.983453, 0, -0.181162, 0, 1, 0, 0.181162, 0, 0.983453, 28.4, 1.98, 9.1)
+
+
+
+
+
+
+[node name="LowerPier_W" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("18_pier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -23.8, 1.88, 6.2)
+
+
+
+
+
+
+[node name="LowerPier_MainW" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("18_pier")]
+transform = Transform3D(0.970296, 0, 0.241922, 0, 1, 0, -0.241922, 0, 0.970296, -9.456, 1.88, 8.202)
+
+
+
+
+
+
+[node name="LowerPier_MainE" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("18_pier")]
+transform = Transform3D(0.970296, 0, 0.241922, 0, 1, 0, -0.241922, 0, 0.970296, -1.34, 1.88, 6.694)
+
+
+
+
+
+
+[node name="LowerPier_C12" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("18_pier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.5, 1.88, 6.95)
+
+
+
+
+
+
+[node name="LowerPier_EastW" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("18_pier")]
+transform = Transform3D(0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.951057, 19.694, 1.88, 6.586)
+
+
+
+
+
+
+[node name="LowerPier_EastE" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("18_pier")]
+transform = Transform3D(0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.951057, 25.376, 1.88, 8.642)
+
+
+
+
+
+
+[node name="LowerPier_E" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("18_pier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 32.2, 1.88, 9.8)
+
+
+
+
+
+
+[node name="MidWall_W1" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("17_wall_hi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.15, 4.73, -23.6)
+
+
+
+
+
+
+[node name="MidWall_W2" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("26_wall_hstr")]
+transform = Transform3D(0.95378, 0, 0.300506, 0, 1, 0, -0.300506, 0, 0.95378, -15.65, 4.73, -22.45)
+
+
+
+
+
+
+[node name="MidWall_W3" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("17_wall_hi")]
+transform = Transform3D(0.95378, 0, 0.300506, 0, 1, 0, -0.300506, 0, 0.95378, -22.95, 4.73, -20.15)
+
+
+
+
+
+
+[node name="MidWall_RetW" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("26_wall_hstr")]
+transform = Transform3D(0.196116, 0, -0.980581, 0, 1, 0, 0.980581, 0, 0.196116, -27.35, 4.73, -22.75)
+
+
+
+
+
+
+[node name="MidWall_E1" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("17_wall_hi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.15, 4.73, -23.6)
+
+
+
+
+
+
+[node name="MidWall_E2" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("26_wall_hstr")]
+transform = Transform3D(0.95378, 0, -0.300506, 0, 1, 0, 0.300506, 0, 0.95378, 13.65, 4.73, -22.45)
+
+
+
+
+
+
+[node name="MidWall_E3" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("17_wall_hi")]
+transform = Transform3D(0.95378, 0, -0.300506, 0, 1, 0, 0.300506, 0, 0.95378, 20.95, 4.73, -20.15)
+
+
+
+
+
+
+[node name="MidWall_RetE" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("26_wall_hstr")]
+transform = Transform3D(0.196116, 0, 0.980581, 0, 1, 0, -0.980581, 0, 0.196116, 25.35, 4.73, -22.75)
+
+
+
+
+
+
+[node name="MidPier_InnerW" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("19_pier_tall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12, 4.63, -23.5)
+
+
+
+
+
+
+[node name="MidPier_InnerE" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("19_pier_tall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, 4.63, -23.5)
+
+
+
+
+
+
+[node name="MidPier_W" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("19_pier_tall")]
+transform = Transform3D(0.953717, 0, 0.300706, 0, 1, 0, -0.300706, 0, 0.953717, -26.6, 4.63, -19)
+
+
+
+
+
+
+[node name="MidPier_E" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("19_pier_tall")]
+transform = Transform3D(0.953717, 0, -0.300706, 0, 1, 0, 0.300706, 0, 0.953717, 24.6, 4.63, -19)
+
+
+
+
+
+
+[node name="SancWall_W1" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("17_wall_hi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.15, 9.38, -38.7)
+
+
+
+
+
+
+[node name="SancWall_W2" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("26_wall_hstr")]
+transform = Transform3D(0.914349, 0, 0.404926, 0, 1, 0, -0.404926, 0, 0.914349, -14.5, 9.38, -37.15)
+
+
+
+
+
+
+[node name="SancWall_RetW" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("17_wall_hi")]
+transform = Transform3D(0.0525588, 0, -0.998618, 0, 1, 0, 0.998618, 0, 0.0525588, -18.2, 9.38, -39.4)
+
+
+
+
+
+
+[node name="SancWall_E1" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("17_wall_hi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.15, 9.38, -38.7)
+
+
+
+
+
+
+[node name="SancWall_E2" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("26_wall_hstr")]
+transform = Transform3D(0.914349, 0, -0.404926, 0, 1, 0, 0.404926, 0, 0.914349, 14.5, 9.38, -37.15)
+
+
+
+
+
+
+[node name="SancWall_RetE" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("17_wall_hi")]
+transform = Transform3D(0.0525588, 0, 0.998618, 0, 1, 0, -0.998618, 0, 0.0525588, 18.2, 9.38, -39.4)
+
+
+
+
+
+
+[node name="SancPier_InnerW" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("19_pier_tall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -11.1, 9.28, -38.6)
+
+
+
+
+
+
+[node name="SancPier_InnerE" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("19_pier_tall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11.1, 9.28, -38.6)
+
+
+
+
+
+
+[node name="SancPier_W" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("19_pier_tall")]
+transform = Transform3D(0.913545, 0, 0.406737, 0, 1, 0, -0.406737, 0, 0.913545, -18, 9.28, -35.6)
+
+
+
+
+
+
+[node name="SancPier_E" parent="Layer2A_Skeleton/RetainingWalls" instance=ExtResource("19_pier_tall")]
+transform = Transform3D(0.913545, 0, -0.406737, 0, 1, 0, 0.406737, 0, 0.913545, 18, 9.28, -35.6)
+
+
+
+
+
+
+[node name="BridgeAbutments" type="Node3D" parent="Layer2A_Skeleton"]
+
+
+
+
+
+
+[node name="BridgeAbutment_PierNW" parent="Layer2A_Skeleton/BridgeAbutments" instance=ExtResource("18_pier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 32.8, -0.95, 28.4)
+
+
+
+
+
+
+[node name="BridgeAbutment_PierNE" parent="Layer2A_Skeleton/BridgeAbutments" instance=ExtResource("18_pier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 39.1, -0.95, 28.4)
+
+
+
+
+
+
+[node name="BridgeAbutment_NE" parent="Layer2A_Skeleton/BridgeAbutments" instance=ExtResource("14_seawall")]
+transform = Transform3D(0.970296, 0, 0.241922, 0, 1, 0, -0.241922, 0, 0.970296, 42.6, -1.6, 27.4)
+
+
+
+
+
+
+[node name="BridgeAbutment_WingNE" parent="Layer2A_Skeleton/BridgeAbutments" instance=ExtResource("14_seawall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 40.5, -1.5, 23.8)
+
+
+
+
+
+
+[node name="BridgeAbutment_PierSW" parent="Layer2A_Skeleton/BridgeAbutments" instance=ExtResource("18_pier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 34, -0.95, 61.5)
+
+
+
+
+
+
+[node name="BridgeAbutment_PierSE" parent="Layer2A_Skeleton/BridgeAbutments" instance=ExtResource("18_pier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 41, -0.95, 61.5)
+
+
+
+
+
+
+[node name="BridgeAbutment_SW" parent="Layer2A_Skeleton/BridgeAbutments" instance=ExtResource("14_seawall")]
+transform = Transform3D(-0.961262, 0, 0.275637, 0, 1, 0, -0.275637, 0, -0.961262, 30.35, -1.6, 61.85)
+
+
+
+
+
+
+[node name="BridgeAbutment_SE" parent="Layer2A_Skeleton/BridgeAbutments" instance=ExtResource("14_seawall")]
+transform = Transform3D(-0.961262, 0, -0.275637, 0, 1, 0, 0.275637, 0, -0.961262, 44.65, -1.6, 61.85)
+
+
+
+
+
+
+[node name="BridgeAbutment_WingSW" parent="Layer2A_Skeleton/BridgeAbutments" instance=ExtResource("14_seawall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 33, -1.5, 66.2)
+
+
+
+
+
+
+[node name="BridgeAbutment_WingSE" parent="Layer2A_Skeleton/BridgeAbutments" instance=ExtResource("14_seawall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 42, -1.5, 66.2)
+
+
+
+
+
+
+[node name="TerraceStairs" type="Node3D" parent="Layer2A_Skeleton"]
+
+
+
+
+
+
+[node name="Stair_QuayToPlaza_Main" parent="Layer2A_Skeleton/TerraceStairs" instance=ExtResource("20_stair275")]
+transform = Transform3D(0.970296, 0, 0.241922, 0, 1, 0, -0.241922, 0, 0.970296, -4.6, 1.95, 10.65)
+
+
+
+
+
+
+[node name="Stair_QuayToPlaza_East" parent="Layer2A_Skeleton/TerraceStairs" instance=ExtResource("21_side275")]
+transform = Transform3D(0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.951057, 21.5, 1.95, 10.8)
+
+
+
+
+
+
+[node name="Stair_PlazaToMid" parent="Layer2A_Skeleton/TerraceStairs" instance=ExtResource("22_stair465")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1, 4.7, -18.8)
+
+
+
+
+
+
+[node name="Stair_MidToSanctuary" parent="Layer2A_Skeleton/TerraceStairs" instance=ExtResource("22_stair465")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 9.35, -33.65)
+
+
+
+
+
+
+[node name="RiverBridge" parent="Layer2A_Skeleton" instance=ExtResource("23_bridge")]
+transform = Transform3D(0.998676, 0, 0.051447, 0, 1, 0, -0.051447, 0, 0.998676, 36.65, -2.6, 45)
+
+
+
+
+
+
+[node name="CliffOutcrops" type="Node3D" parent="Layer2A_Skeleton"]
+
+
+
+
+
+
+[node name="Cliff_Lower_W" parent="Layer2A_Skeleton/CliffOutcrops" instance=ExtResource("24_cliff_a")]
+transform = Transform3D(0.924924, 0.057566, 0.445726, -0.0549193, 0.91818, -0.0331545, -0.493963, 0.0057058, 0.838289, -26.5, 1.55, 3.8)
+
+
+
+
+
+
+[node name="Cliff_Lower_E" parent="Layer2A_Skeleton/CliffOutcrops" instance=ExtResource("24_cliff_a")]
+transform = Transform3D(-0.342363, 0.0622262, -0.999986, 0.0400748, 0.957772, 0.0565228, 0.852984, -0.0200222, -0.404021, 35, 1.55, 8.8)
+
+
+
+
+
+
+[node name="Cliff_Mid_W" parent="Layer2A_Skeleton/CliffOutcrops" instance=ExtResource("25_cliff_b")]
+transform = Transform3D(0.830218, 0.0700979, 0.62781, -0.0390145, 1.0474, -0.0573856, -0.750743, 0.0230873, 0.697253, -30.5, 4.65, -23.5)
+
+
+
+
+
+
+[node name="Cliff_Mid_E" parent="Layer2A_Skeleton/CliffOutcrops" instance=ExtResource("25_cliff_b")]
+transform = Transform3D(-0.803392, 0.0755625, -0.550591, 0.0496718, 1.1174, 0.0453642, 0.504573, 0.0103116, -0.881131, 29, 4.35, -23.5)
+
+
+
+
+
+
+[node name="Cliff_Sanc_W" parent="Layer2A_Skeleton/CliffOutcrops" instance=ExtResource("25_cliff_b")]
+transform = Transform3D(0.423321, 0.0083759, 0.846349, 0.0658923, 1.01748, -0.0321075, -0.991392, 0.0712025, 0.359254, -21.5, 10.1, -42.5)
+
+
+
+
+
+
+[node name="Cliff_Sanc_E" parent="Layer2A_Skeleton/CliffOutcrops" instance=ExtResource("25_cliff_b")]
+transform = Transform3D(-0.891654, -0.0559162, 0.255959, -0.0320476, 1.14716, 0.0647115, -0.224334, 0.0583695, -1.0266, 21.5, 10.35, -42.5)
+
+
+
+
+
+
+[node name="Cliff_Bridge_NE" parent="Layer2A_Skeleton/CliffOutcrops" instance=ExtResource("24_cliff_a")]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 49.5, -2.85, 24)
+rotation_degrees = Vector3(0, -135, 0)
+
+
+
+[node name="Cliff_Bridge_SW" parent="Layer2A_Skeleton/CliffOutcrops" instance=ExtResource("24_cliff_a")]
+transform = Transform3D(0.944246, -0.049224, 0.411816, 0.0444647, 0.918564, 0.0383894, -0.383175, -0.0147084, 1.01928, 23.5, -2.15, 64.5)
+
+
+
+
+
+
+[node name="Cliff_Bridge_SE" parent="Layer2A_Skeleton/CliffOutcrops" instance=ExtResource("24_cliff_a")]
+transform = Transform3D(-0.858788, -0.0193249, 0.389932, -0.040946, 1.03759, -0.0502425, -0.380008, -0.0681277, -0.875802, 51.5, -2.15, 64.5)
+
+
+
+
+
+
+[node name="Cliff_RiverBank_SW" parent="Layer2A_Skeleton/CliffOutcrops" instance=ExtResource("24_cliff_a")]
+transform = Transform3D(0.243429, -0.0469024, 0.957672, 0.0411422, 0.938533, 0.042747, -1.15388, 0.023569, 0.20356, -16, -2.6, 61.5)
+
+
+
+
+
+
+[node name="Cliff_RiverBank_S" parent="Layer2A_Skeleton/CliffOutcrops" instance=ExtResource("24_cliff_a")]
+transform = Transform3D(0.465777, -0.00737607, -1.00604, -0.0554423, 0.878259, -0.0390874, 0.950567, 0.0548391, 0.490677, 10.5, -2.85, 60.5)
+
+
+
+
+
+
+[node name="Cliff_WestGorge" parent="Layer2A_Skeleton/CliffOutcrops" instance=ExtResource("25_cliff_b")]
+transform = Transform3D(-0.79196, 0, -0.79196, 0, 1.05, 0, 0.79196, 0, -0.79196, -64.5, -3.2, 20.5)
+rotation_degrees = Vector3(0, -135, 0)
+
+
+
+[node name="Cliff_WestGorge_B" parent="Layer2A_Skeleton/CliffOutcrops" instance=ExtResource("25_cliff_b")]
+transform = Transform3D(0.901067, 0, 0.630934, 0, 1.15, 0, -0.630934, 0, 0.901067, -48.5, -1.5, 17.5)
+rotation_degrees = Vector3(0, 35, 0)
+
+
+
+[node name="Cliff_EastGorge_B" parent="Layer2A_Skeleton/CliffOutcrops" instance=ExtResource("25_cliff_b")]
+transform = Transform3D(0.880951, 0, -0.739206, 0, 1.2, 0, 0.739206, 0, 0.880951, 68, -1.8, 18)
+rotation_degrees = Vector3(0, -40, 0)
+
+
+
+
+
+[node name="Layer2B_Architecture" type="Node3D" parent="."]
+
+
+
+
+
+
+[node name="Hero_AstrolabeFountain" parent="Layer2B_Architecture" instance=ExtResource("29_fountain")]
+transform = Transform3D(1.18, 0, 0, 0, 1.18, 0, 0, 0, 1.18, 1, 5.225, -4)
+
+
+
+
+
+
+[node name="FountainSplash_0" type="GPUParticles3D" parent="Layer2B_Architecture/Hero_AstrolabeFountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 0.6, 0)
+cast_shadow = 0
+amount = 20
+lifetime = 0.8
+preprocess = 0.5
+fixed_fps = 30
+visibility_aabb = AABB(-1, -0.5, -1, 2, 2, 2)
+process_material = SubResource("ParticleProcessMaterial_splash")
+draw_pass_1 = SubResource("QuadMesh_splash")
+
+
+
+
+
+
+[node name="FountainSplash_1" type="GPUParticles3D" parent="Layer2B_Architecture/Hero_AstrolabeFountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -1.55)
+cast_shadow = 0
+amount = 20
+lifetime = 0.8
+preprocess = 0.5
+fixed_fps = 30
+visibility_aabb = AABB(-1, -0.5, -1, 2, 2, 2)
+process_material = SubResource("ParticleProcessMaterial_splash")
+draw_pass_1 = SubResource("QuadMesh_splash")
+
+
+
+
+
+
+[node name="FountainSplash_2" type="GPUParticles3D" parent="Layer2B_Architecture/Hero_AstrolabeFountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 0.6, 0)
+cast_shadow = 0
+amount = 20
+lifetime = 0.8
+preprocess = 0.5
+fixed_fps = 30
+visibility_aabb = AABB(-1, -0.5, -1, 2, 2, 2)
+process_material = SubResource("ParticleProcessMaterial_splash")
+draw_pass_1 = SubResource("QuadMesh_splash")
+
+
+
+
+
+
+[node name="FountainSplash_3" type="GPUParticles3D" parent="Layer2B_Architecture/Hero_AstrolabeFountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 1.55)
+cast_shadow = 0
+amount = 20
+lifetime = 0.8
+preprocess = 0.5
+fixed_fps = 30
+visibility_aabb = AABB(-1, -0.5, -1, 2, 2, 2)
+process_material = SubResource("ParticleProcessMaterial_splash")
+draw_pass_1 = SubResource("QuadMesh_splash")
+
+
+
+
+
+
+[node name="GuildHall_Body" parent="Layer2B_Architecture" instance=ExtResource("30_guild_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.95, 5.2, -17.7)
+
+
+
+
+
+
+[node name="GuildHall_WarmLight" type="OmniLight3D" parent="Layer2B_Architecture/GuildHall_Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, -1.4)
+light_color = Color(1, 0.68, 0.34, 1)
+light_energy = 3.2
+omni_range = 11.5
+omni_attenuation = 1.1
+
+
+
+
+
+
+[node name="GuildHall_Roof" parent="Layer2B_Architecture" instance=ExtResource("31_guild_roof")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.95, 5.2, -17.7)
+
+
+
+
+
+
+[node name="GreatBellSanctuary_Arch" parent="Layer2B_Architecture" instance=ExtResource("32_sanctuary")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.5, -50.2)
+
+
+
+
+
+
+[node name="House_Quay_W2_1F" parent="Layer2B_Architecture" instance=ExtResource("33_house_1fa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 2.45, 14.2)
+
+
+
+
+
+
+[node name="Townhouse1FA" parent="Layer2B_Architecture/House_Quay_W2_1F" index="0"]
+surface_material_override/4 = ExtResource("57_roof_blue")
+
+
+
+
+
+[node name="House_Quay_W_2F" parent="Layer2B_Architecture" instance=ExtResource("35_house_2fa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.9, 2.45, 13.8)
+
+
+
+
+
+
+[node name="Townhouse2FA" parent="Layer2B_Architecture/House_Quay_W_2F" index="0"]
+surface_material_override/4 = ExtResource("57_roof_blue")
+
+
+
+
+
+[node name="House_Quay_C_1F" parent="Layer2B_Architecture" instance=ExtResource("34_house_1fb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.15, 2.45, 13.2)
+
+
+
+
+
+
+[node name="House_Quay_CE_2F" parent="Layer2B_Architecture" instance=ExtResource("36_house_2fb")]
+transform = Transform3D(0.978148, 0, -0.207912, 0, 1, 0, 0.207912, 0, 0.978148, 11.8, 2.45, 14.4)
+rotation_degrees = Vector3(0, -12, 0)
+
+
+
+
+
+
+[node name="Townhouse2FB" parent="Layer2B_Architecture/House_Quay_CE_2F" index="0"]
+surface_material_override/4 = ExtResource("57_roof_blue")
+
+
+
+
+
+[node name="House_Quay_E2_2F" parent="Layer2B_Architecture" instance=ExtResource("37_house_2fc")]
+transform = Transform3D(0.961262, 0, -0.275637, 0, 1, 0, 0.275637, 0, 0.961262, 22, 2.45, 20.2)
+rotation_degrees = Vector3(0, -16, 0)
+
+
+
+
+
+
+[node name="House_Quay_Bridge_1F" parent="Layer2B_Architecture" instance=ExtResource("33_house_1fa")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.6, 2.45, 19.6)
+rotation_degrees = Vector3(0, 90, 0)
+
+
+
+
+
+
+[node name="Townhouse1FA" parent="Layer2B_Architecture/House_Quay_Bridge_1F" index="0"]
+surface_material_override/4 = ExtResource("57_roof_blue")
+
+
+
+
+
+[node name="House_Plaza_NW_2F" parent="Layer2B_Architecture" instance=ExtResource("35_house_2fa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.05, 5.2, -17)
+
+
+
+
+
+
+[node name="Townhouse2FA" parent="Layer2B_Architecture/House_Plaza_NW_2F" index="0"]
+surface_material_override/4 = ExtResource("57_roof_blue")
+
+
+
+
+
+[node name="House_Plaza_W_2F" parent="Layer2B_Architecture" instance=ExtResource("36_house_2fb")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14, 5.2, -6.58)
+rotation_degrees = Vector3(0, 90, 0)
+
+
+
+
+
+
+[node name="House_Plaza_SW_1F" parent="Layer2B_Architecture" instance=ExtResource("33_house_1fa")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14, 5.2, -0.18)
+rotation_degrees = Vector3(0, 90, 0)
+
+
+
+
+
+
+[node name="Townhouse1FA" parent="Layer2B_Architecture/House_Plaza_SW_1F" index="0"]
+surface_material_override/4 = ExtResource("57_roof_blue")
+
+
+
+
+
+[node name="House_Plaza_E_1F" parent="Layer2B_Architecture" instance=ExtResource("34_house_1fb")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16, 5.2, -6.45)
+rotation_degrees = Vector3(0, -90, 0)
+
+
+
+
+
+
+[node name="Townhouse1FB" parent="Layer2B_Architecture/House_Plaza_E_1F" index="0"]
+surface_material_override/4 = ExtResource("57_roof_blue")
+
+
+
+
+
+[node name="House_Plaza_SE_2F" parent="Layer2B_Architecture" instance=ExtResource("37_house_2fc")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16, 5.2, 0.05)
+rotation_degrees = Vector3(0, -90, 0)
+
+
+
+
+
+
+[node name="House_Plaza_Forge_2F" parent="Layer2B_Architecture" instance=ExtResource("35_house_2fa")]
+transform = Transform3D(0.913545, 0, -0.406737, 0, 1, 0, 0.406737, 0, 0.913545, 25, 6.1, -3.5)
+rotation_degrees = Vector3(0, -24, 0)
+
+
+
+
+
+
+[node name="House_Mid_W_2F" parent="Layer2B_Architecture" instance=ExtResource("35_house_2fa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.05, 9.85, -30.6)
+
+
+
+
+
+
+[node name="House_Mid_W2_1F" parent="Layer2B_Architecture" instance=ExtResource("33_house_1fa")]
+transform = Transform3D(0.951057, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.951057, -22, 9.81, -27.6)
+rotation_degrees = Vector3(0, 18, 0)
+
+
+
+
+
+
+[node name="Townhouse1FA" parent="Layer2B_Architecture/House_Mid_W2_1F" index="0"]
+surface_material_override/4 = ExtResource("57_roof_blue")
+
+
+
+
+
+[node name="House_Mid_E_2F" parent="Layer2B_Architecture" instance=ExtResource("36_house_2fb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 9.85, -30.55)
+
+
+
+
+
+
+[node name="Townhouse2FB" parent="Layer2B_Architecture/House_Mid_E_2F" index="0"]
+surface_material_override/4 = ExtResource("57_roof_blue")
+
+
+
+
+
+[node name="House_Mid_E2_2F" parent="Layer2B_Architecture" instance=ExtResource("37_house_2fc")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.1, 9.85, -28.4)
+rotation_degrees = Vector3(0, -90, 0)
+
+
+
+
+
+
+[node name="House_Mid_E3_1F" parent="Layer2B_Architecture" instance=ExtResource("33_house_1fa")]
+transform = Transform3D(0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.951057, 22, 9.814, -27.4)
+rotation_degrees = Vector3(0, -18, 0)
+
+
+
+
+
+
+[node name="House_Sanctuary_W_1F" parent="Layer2B_Architecture" instance=ExtResource("33_house_1fa")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.25, 14.5, -43.8)
+rotation_degrees = Vector3(0, 90, 0)
+
+
+
+
+
+
+[node name="House_Sanctuary_E_1F" parent="Layer2B_Architecture" instance=ExtResource("34_house_1fb")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.25, 14.5, -43.8)
+rotation_degrees = Vector3(0, -90, 0)
+
+
+
+
+
+
+[node name="House_Sanctuary_NW_2F" parent="Layer2B_Architecture" instance=ExtResource("35_house_2fa")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -9.25, 14.5, -52.2)
+rotation_degrees = Vector3(0, -90, 0)
+
+
+
+
+
+
+[node name="Townhouse2FA" parent="Layer2B_Architecture/House_Sanctuary_NW_2F" index="0"]
+surface_material_override/4 = ExtResource("57_roof_blue")
+
+
+
+
+
+[node name="House_Sanctuary_NE_2F" parent="Layer2B_Architecture" instance=ExtResource("35_house_2fa")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.25, 14.5, -52.2)
+rotation_degrees = Vector3(0, 90, 0)
+
+
+
+
+
+
+[node name="Layer2C_Dressing" type="Node3D" parent="."]
+
+
+
+
+
+[node name="MarketStalls" type="Node3D" parent="Layer2C_Dressing"]
+
+
+
+
+
+
+[node name="MarketStall_QuaySW_Blue" parent="Layer2C_Dressing/MarketStalls" instance=ExtResource("38_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.3, 2.45, 17.8)
+
+
+
+[node name="MarketStall_QuayW_Red" parent="Layer2C_Dressing/MarketStalls" instance=ExtResource("39_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 2.45, 17.8)
+
+
+
+[node name="MarketStall_QuayC_Blue" parent="Layer2C_Dressing/MarketStalls" instance=ExtResource("38_l2c")]
+transform = Transform3D(0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, 0.990268, -1.4, 2.45, 18.2)
+rotation_degrees = Vector3(0, -8, 0)
+
+
+
+
+
+
+[node name="MarketStall_QuayE_Red" parent="Layer2C_Dressing/MarketStalls" instance=ExtResource("39_l2c")]
+transform = Transform3D(0.961262, 0, -0.275637, 0, 1, 0, 0.275637, 0, 0.961262, 15.8, 2.45, 21.4)
+rotation_degrees = Vector3(0, -16, 0)
+
+
+
+
+
+[node name="MarketStall_PlazaW_Blue" parent="Layer2C_Dressing/MarketStalls" instance=ExtResource("38_l2c")]
+transform = Transform3D(-0.469472, 0, 0.882948, 0, 1, 0, -0.882948, 0, -0.469472, -8.8, 5.28, 3.8)
+rotation_degrees = Vector3(0, 118, 0)
+
+
+
+[node name="MarketStall_PlazaE_Red" parent="Layer2C_Dressing/MarketStalls" instance=ExtResource("39_l2c")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.75, 5.2, -10.4)
+rotation_degrees = Vector3(0, -90, 0)
+
+
+
+[node name="MarketStall_PlazaW2_Red" parent="Layer2C_Dressing/MarketStalls" instance=ExtResource("39_l2c")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.1, 5.245, -3.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+
+
+[node name="MarketStall_PlazaE2_Blue" parent="Layer2C_Dressing/MarketStalls" instance=ExtResource("38_l2c")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.1, 5.245, -3.2)
+rotation_degrees = Vector3(0, -90, 0)
+
+
+
+[node name="Banners" type="Node3D" parent="Layer2C_Dressing"]
+
+
+
+
+
+
+[node name="Banner_QuaySW_1" parent="Layer2C_Dressing/Banners" instance=ExtResource("40_l2c")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, -16.2, 2.45, 19.6)
+rotation_degrees = Vector3(0, -15, 0)
+
+
+
+[node name="Banner_QuayStair_W" parent="Layer2C_Dressing/Banners" instance=ExtResource("40_l2c")]
+transform = Transform3D(0.970296, 0, 0.241922, 0, 1, 0, -0.241922, 0, 0.970296, -8.4, 2.45, 15.2)
+rotation_degrees = Vector3(0, 14, 0)
+
+
+
+
+
+
+[node name="Banner_QuayStair_E" parent="Layer2C_Dressing/Banners" instance=ExtResource("40_l2c")]
+transform = Transform3D(-0.970296, 0, -0.241922, 0, 1, 0, 0.241922, 0, -0.970296, 0.2, 2.45, 14.5)
+rotation_degrees = Vector3(0, 194, 0)
+
+
+
+
+
+
+[node name="Banner_Guild_W" parent="Layer2C_Dressing/Banners" instance=ExtResource("40_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.4, 5.245, -12.6)
+
+
+
+
+
+
+[node name="Banner_Guild_E" parent="Layer2C_Dressing/Banners" instance=ExtResource("40_l2c")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 10.2, 5.2, -13.2)
+rotation_degrees = Vector3(0, 180, 0)
+
+
+
+
+
+
+[node name="Banner_PlazaStair_W" parent="Layer2C_Dressing/Banners" instance=ExtResource("40_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.6, 5.265, -11.6)
+
+
+
+
+
+
+[node name="Banner_PlazaStair_E" parent="Layer2C_Dressing/Banners" instance=ExtResource("40_l2c")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 3.1, 5.245, -11.8)
+rotation_degrees = Vector3(0, 180, 0)
+
+
+
+
+
+
+[node name="Banner_Sanctuary_W" parent="Layer2C_Dressing/Banners" instance=ExtResource("40_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 14.5, -46.8)
+
+
+
+[node name="Banner_Sanctuary_E" parent="Layer2C_Dressing/Banners" instance=ExtResource("40_l2c")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.6, 14.5, -46.8)
+rotation_degrees = Vector3(0, 180, 0)
+
+
+
+[node name="Banner_SancCourt_W" parent="Layer2C_Dressing/Banners" instance=ExtResource("40_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.85, 14.5, -54.5)
+
+
+
+[node name="Banner_SancCourt_E" parent="Layer2C_Dressing/Banners" instance=ExtResource("40_l2c")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.85, 14.5, -54.5)
+rotation_degrees = Vector3(0, 180, 0)
+
+
+
+[node name="Banner_Bridge_NW" parent="Layer2C_Dressing/Banners" instance=ExtResource("40_l2c")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 32.8, 2.55, 28.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+
+
+
+
+
+[node name="Banner_Bridge_NE" parent="Layer2C_Dressing/Banners" instance=ExtResource("40_l2c")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 39.1, 2.55, 28.4)
+rotation_degrees = Vector3(0, -90, 0)
+
+
+
+
+
+
+[node name="Banner_Bridge_SW" parent="Layer2C_Dressing/Banners" instance=ExtResource("40_l2c")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 34, 2.55, 61.5)
+rotation_degrees = Vector3(0, 90, 0)
+
+
+
+
+
+
+[node name="Banner_Bridge_SE" parent="Layer2C_Dressing/Banners" instance=ExtResource("40_l2c")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 41, 2.55, 61.5)
+rotation_degrees = Vector3(0, -90, 0)
+
+
+
+
+
+
+[node name="Banner_BridgePier_NW" parent="Layer2C_Dressing/Banners" instance=ExtResource("40_l2c")]
+transform = Transform3D(-0.052336, 0, 0.99863, 0, 1, 0, -0.99863, 0, -0.052336, 32.58, 0.85, 39.4)
+rotation_degrees = Vector3(0, 93, 0)
+
+
+
+
+
+
+[node name="Banner_BridgePier_SW" parent="Layer2C_Dressing/Banners" instance=ExtResource("40_l2c")]
+transform = Transform3D(-0.052336, 0, 0.99863, 0, 1, 0, -0.99863, 0, -0.052336, 33.17, 0.85, 50.98)
+rotation_degrees = Vector3(0, 93, 0)
+
+
+
+
+
+[node name="StreetLanterns" type="Node3D" parent="Layer2C_Dressing"]
+
+
+
+
+
+
+[node name="StreetLantern_QuayW1" parent="Layer2C_Dressing/StreetLanterns" instance=ExtResource("41_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22.2, 2.45, 20.1)
+
+
+
+
+
+
+[node name="LanternGlow" type="OmniLight3D" parent="Layer2C_Dressing/StreetLanterns/StreetLantern_QuayW1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.42, 0.42)
+light_color = Color(1, 0.68, 0.22, 1)
+light_energy = 1.8
+shadow_enabled = false
+omni_range = 5.2
+omni_attenuation = 1.2
+
+
+
+
+
+
+[node name="StreetLantern_QuayW2" parent="Layer2C_Dressing/StreetLanterns" instance=ExtResource("41_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 2.45, 20.4)
+
+
+
+
+
+[node name="StreetLantern_QuayC" parent="Layer2C_Dressing/StreetLanterns" instance=ExtResource("41_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 2.45, 20.2)
+
+
+
+
+
+[node name="LanternGlow" type="OmniLight3D" parent="Layer2C_Dressing/StreetLanterns/StreetLantern_QuayC"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.42, 0.42)
+light_color = Color(1, 0.68, 0.22, 1)
+light_energy = 1.8
+shadow_enabled = false
+omni_range = 5.2
+omni_attenuation = 1.2
+
+
+
+
+
+
+[node name="StreetLantern_QuayE" parent="Layer2C_Dressing/StreetLanterns" instance=ExtResource("41_l2c")]
+transform = Transform3D(0.961262, 0, -0.275637, 0, 1, 0, 0.275637, 0, 0.961262, 18.5, 2.45, 24)
+rotation_degrees = Vector3(0, -16, 0)
+
+
+
+
+
+
+[node name="StreetLantern_Bridge_NW" parent="Layer2C_Dressing/StreetLanterns" instance=ExtResource("41_l2c")]
+transform = Transform3D(-0.052336, 0, 0.99863, 0, 1, 0, -0.99863, 0, -0.052336, 33.34, 4.987, 39.36)
+rotation_degrees = Vector3(0, 93, 0)
+
+
+
+
+
+
+[node name="LanternGlow" type="OmniLight3D" parent="Layer2C_Dressing/StreetLanterns/StreetLantern_Bridge_NW"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.42, 0.42)
+light_color = Color(1, 0.68, 0.22, 1)
+light_energy = 1.8
+shadow_enabled = false
+omni_range = 5.2
+omni_attenuation = 1.2
+
+
+
+
+
+
+[node name="StreetLantern_Bridge_SW" parent="Layer2C_Dressing/StreetLanterns" instance=ExtResource("41_l2c")]
+transform = Transform3D(-0.052336, 0, 0.99863, 0, 1, 0, -0.99863, 0, -0.052336, 33.93, 4.987, 50.95)
+rotation_degrees = Vector3(0, 93, 0)
+
+
+
+
+
+
+[node name="LanternGlow" type="OmniLight3D" parent="Layer2C_Dressing/StreetLanterns/StreetLantern_Bridge_SW"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.42, 0.42)
+light_color = Color(1, 0.68, 0.22, 1)
+light_energy = 1.8
+shadow_enabled = false
+omni_range = 5.2
+omni_attenuation = 1.2
+
+
+
+
+
+
+[node name="StreetLantern_Bridge_NE" parent="Layer2C_Dressing/StreetLanterns" instance=ExtResource("41_l2c")]
+transform = Transform3D(0.052336, 0, -0.99863, 0, 1, 0, 0.99863, 0, 0.052336, 39.37, 4.987, 39.05)
+rotation_degrees = Vector3(0, -87, 0)
+
+
+
+
+
+
+[node name="StreetLantern_Bridge_SE" parent="Layer2C_Dressing/StreetLanterns" instance=ExtResource("41_l2c")]
+transform = Transform3D(0.052336, 0, -0.99863, 0, 1, 0, 0.99863, 0, 0.052336, 39.96, 4.987, 50.64)
+rotation_degrees = Vector3(0, -87, 0)
+
+
+
+
+
+
+[node name="StreetLantern_PlazaSW" parent="Layer2C_Dressing/StreetLanterns" instance=ExtResource("41_l2c")]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -4.4, 5.245, 1.5)
+rotation_degrees = Vector3(0, 45, 0)
+
+
+
+[node name="LanternGlow" type="OmniLight3D" parent="Layer2C_Dressing/StreetLanterns/StreetLantern_PlazaSW"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.42, 0.42)
+light_color = Color(1, 0.68, 0.22, 1)
+light_energy = 1.8
+shadow_enabled = false
+omni_range = 5.2
+omni_attenuation = 1.2
+
+
+
+
+
+
+[node name="StreetLantern_PlazaSE" parent="Layer2C_Dressing/StreetLanterns" instance=ExtResource("41_l2c")]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 6.4, 5.245, 1.6)
+rotation_degrees = Vector3(0, -45, 0)
+
+
+
+[node name="StreetLantern_PlazaNW" parent="Layer2C_Dressing/StreetLanterns" instance=ExtResource("41_l2c")]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -5.8, 5.245, -9.6)
+rotation_degrees = Vector3(0, 135, 0)
+
+
+
+[node name="StreetLantern_PlazaNE" parent="Layer2C_Dressing/StreetLanterns" instance=ExtResource("41_l2c")]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 5.6, 5.245, -8.4)
+rotation_degrees = Vector3(0, -135, 0)
+
+
+
+
+
+
+[node name="LanternGlow" type="OmniLight3D" parent="Layer2C_Dressing/StreetLanterns/StreetLantern_PlazaNE"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.42, 0.42)
+light_color = Color(1, 0.68, 0.22, 1)
+light_energy = 1.8
+shadow_enabled = false
+omni_range = 5.2
+omni_attenuation = 1.2
+
+
+
+
+
+
+[node name="StreetLantern_Mid_W" parent="Layer2C_Dressing/StreetLanterns" instance=ExtResource("41_l2c")]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -3.8, 9.85, -26.4)
+rotation_degrees = Vector3(0, 20, 0)
+
+
+
+[node name="StreetLantern_Mid_E" parent="Layer2C_Dressing/StreetLanterns" instance=ExtResource("41_l2c")]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, 3.2, 9.85, -26.4)
+rotation_degrees = Vector3(0, -20, 0)
+
+
+
+[node name="StreetLantern_SanctuaryW" parent="Layer2C_Dressing/StreetLanterns" instance=ExtResource("41_l2c")]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -5.8, 14.5, -41.4)
+rotation_degrees = Vector3(0, 15, 0)
+
+
+
+[node name="LanternGlow" type="OmniLight3D" parent="Layer2C_Dressing/StreetLanterns/StreetLantern_SanctuaryW"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.42, 0.42)
+light_color = Color(1, 0.68, 0.22, 1)
+light_energy = 1.8
+shadow_enabled = false
+omni_range = 5.2
+omni_attenuation = 1.2
+
+
+
+
+
+
+[node name="StreetLantern_SanctuaryE" parent="Layer2C_Dressing/StreetLanterns" instance=ExtResource("41_l2c")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 5.8, 14.5, -41.4)
+rotation_degrees = Vector3(0, -15, 0)
+
+
+
+[node name="StreetLantern_SancCourt_W" parent="Layer2C_Dressing/StreetLanterns" instance=ExtResource("41_l2c")]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -3.55, 14.5, -54.5)
+rotation_degrees = Vector3(0, 15, 0)
+
+
+
+[node name="StreetLantern_SancCourt_E" parent="Layer2C_Dressing/StreetLanterns" instance=ExtResource("41_l2c")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 3.55, 14.5, -54.5)
+rotation_degrees = Vector3(0, -15, 0)
+
+
+
+[node name="PlantersAndBenches" type="Node3D" parent="Layer2C_Dressing"]
+
+
+
+
+
+
+[node name="Planter_QuayFG_1" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("42_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.4, 2.45, 20.1)
+
+
+
+[node name="Planter_QuayFG_2" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("42_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.8, 2.45, 19.8)
+
+
+
+[node name="Planter_QuayW_3" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("42_l2c")]
+transform = Transform3D(0.997564, 0, 0.0697565, 0, 1, 0, -0.0697565, 0, 0.997564, -24.8, 2.45, 20.1)
+rotation_degrees = Vector3(0, 4, 0)
+
+
+
+
+
+
+[node name="Planter_QuayC_4" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("42_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15, 2.45, 20.2)
+
+
+
+
+
+
+[node name="Planter_QuayE_5" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("42_l2c")]
+transform = Transform3D(0.970296, 0, -0.241922, 0, 1, 0, 0.241922, 0, 0.970296, 7.8, 2.45, 21.6)
+rotation_degrees = Vector3(0, -14, 0)
+
+
+
+
+
+
+[node name="Planter_QuayE_6" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("42_l2c")]
+transform = Transform3D(0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.951057, 24.2, 2.45, 25.4)
+rotation_degrees = Vector3(0, -18, 0)
+
+
+
+
+
+
+[node name="Planter_Plaza_SW" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("42_l2c")]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -5.8, 5.245, 2.2)
+rotation_degrees = Vector3(0, 45, 0)
+
+
+
+[node name="Planter_Plaza_SE" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("42_l2c")]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 7.62, 5.245, 2.12)
+rotation_degrees = Vector3(0, -45, 0)
+
+
+
+[node name="Planter_Plaza_NW" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("42_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 5.245, -8.2)
+
+
+
+[node name="Planter_Plaza_NE" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("42_l2c")]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 5, 5.245, -10.8)
+rotation_degrees = Vector3(0, -135, 0)
+
+
+
+
+
+
+[node name="Planter_Guild_E" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("42_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12.2, 5.2, -13.2)
+
+
+
+
+
+
+[node name="Planter_Sanc_W" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("42_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 14.5, -41.5)
+
+
+
+[node name="Planter_Sanc_E" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("42_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 14.5, -41.5)
+
+
+
+[node name="Bench_QuayW" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("43_l2c")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -16.8, 2.45, 20.3)
+rotation_degrees = Vector3(0, 180, 0)
+
+
+
+
+
+
+[node name="Bench_QuayC" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("43_l2c")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.8, 2.45, 20.4)
+rotation_degrees = Vector3(0, 180, 0)
+
+
+
+
+
+[node name="Bench_QuayE" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("43_l2c")]
+transform = Transform3D(-0.996195, 0, 0.0871557, 0, 1, 0, -0.0871557, 0, -0.996195, 1.8, 2.45, 20.2)
+rotation_degrees = Vector3(0, 175, 0)
+
+
+
+
+
+[node name="Bench_Plaza_W" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("43_l2c")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.3, 5.245, -3.8)
+rotation_degrees = Vector3(0, 90, 0)
+
+
+
+[node name="Bench_Plaza_E" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("43_l2c")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 6.8, 5.245, -4)
+rotation_degrees = Vector3(0, -90, 0)
+
+
+
+
+
+
+[node name="Bench_Plaza_S" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("43_l2c")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 1, 5.245, 3.6)
+rotation_degrees = Vector3(0, 180, 0)
+
+
+
+
+
+
+[node name="Bench_Sanc_W" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("43_l2c")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.8, 14.5, -45.9)
+rotation_degrees = Vector3(0, 90, 0)
+
+
+
+[node name="Bench_Sanc_E" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("43_l2c")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.8, 14.5, -45.9)
+rotation_degrees = Vector3(0, -90, 0)
+
+
+
+[node name="Planter_SancCourt_W" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("42_l2c")]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -3.6, 15.62, -59.2)
+rotation_degrees = Vector3(0, 15, 0)
+
+
+
+[node name="Planter_SancCourt_E" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("42_l2c")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 3.6, 15.62, -59.2)
+rotation_degrees = Vector3(0, -15, 0)
+
+
+
+[node name="Bench_SancCourt_W" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("43_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 14.5, -53.75)
+
+
+
+[node name="Bench_SancCourt_E" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("43_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 14.5, -53.75)
+
+
+
+[node name="Planter_QuayE_7" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("42_l2c")]
+transform = Transform3D(0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, 0.990268, 6.8, 2.45, 19.8)
+rotation_degrees = Vector3(0, -8, 0)
+
+
+
+[node name="Planter_QuayE_8" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("42_l2c")]
+transform = Transform3D(0.961262, 0, -0.275637, 0, 1, 0, 0.275637, 0, 0.961262, 16.6, 2.45, 23.6)
+rotation_degrees = Vector3(0, -16, 0)
+
+
+
+[node name="Bench_QuayE2" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("43_l2c")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 26.4, 2.45, 25.8)
+rotation_degrees = Vector3(0, 180, 0)
+
+
+
+[node name="Planter_Plaza_N_W" parent="Layer2C_Dressing/PlantersAndBenches" instance=ExtResource("42_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9, 5.2, -13.6)
+
+
+
+[node name="HarborQuay" type="Node3D" parent="Layer2C_Dressing"]
+
+
+
+
+
+
+[node name="QuayRailing_01" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("44_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -32.05, 2.54, 21.8)
+
+
+
+
+
+
+[node name="QuayRailing_02" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("44_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -28.15, 2.54, 21.8)
+
+
+
+
+
+
+[node name="QuayRailing_03" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("44_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24.25, 2.54, 21.8)
+
+
+
+[node name="QuayRailing_04" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("44_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.53, 2.54, 21.8)
+
+
+
+[node name="QuayRailing_05" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("44_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.38, 2.54, 21.8)
+
+
+
+[node name="QuayRailing_06" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("44_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.65, 2.54, 21.8)
+
+
+
+
+
+
+[node name="QuayRailing_07" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("44_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.75, 2.54, 21.8)
+
+
+
+
+
+
+[node name="QuayRailing_08" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("44_l2c")]
+transform = Transform3D(0.9959, 0, -0.0904588, 0, 1, 0, 0.0904588, 0, 0.9959, -0.892, 2.54, 21.97)
+rotation_degrees = Vector3(0, -5.19, 0)
+
+
+
+
+
+
+[node name="QuayRailing_09" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("44_l2c")]
+transform = Transform3D(0.9959, 0, -0.0904588, 0, 1, 0, 0.0904588, 0, 0.9959, 1.42, 2.54, 22.19)
+rotation_degrees = Vector3(0, -5.19, 0)
+
+
+
+[node name="QuayRailing_10" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("44_l2c")]
+transform = Transform3D(0.981091, 0, -0.193549, 0, 1, 0, 0.193549, 0, 0.981091, 5.34, 2.54, 22.63)
+rotation_degrees = Vector3(0, -11.16, 0)
+
+
+
+[node name="QuayRailing_10b" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("44_l2c")]
+transform = Transform3D(0.981091, 0, -0.193549, 0, 1, 0, 0.193549, 0, 0.981091, 7.9, 2.54, 23.13)
+rotation_degrees = Vector3(0, -11.16, 0)
+
+
+
+[node name="QuayRailing_11" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("44_l2c")]
+transform = Transform3D(0.981091, 0, -0.193549, 0, 1, 0, 0.193549, 0, 0.981091, 10.32, 2.54, 23.59)
+rotation_degrees = Vector3(0, -11.16, 0)
+
+
+
+[node name="QuayRailing_12" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("44_l2c")]
+transform = Transform3D(0.962975, 0, -0.269592, 0, 1, 0, 0.269592, 0, 0.962975, 18.29, 2.54, 25.73)
+rotation_degrees = Vector3(0, -15.64, 0)
+
+
+
+[node name="QuayRailing_13" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("44_l2c")]
+transform = Transform3D(0.954916, 0, -0.296875, 0, 1, 0, 0.296875, 0, 0.954916, 21.85, 2.54, 26.7)
+rotation_degrees = Vector3(0, -17.27, 0)
+
+
+
+[node name="QuayRailing_14" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("44_l2c")]
+transform = Transform3D(0.954916, 0, -0.296875, 0, 1, 0, 0.296875, 0, 0.954916, 25.56, 2.54, 27.83)
+rotation_degrees = Vector3(0, -17.27, 0)
+
+
+
+
+
+[node name="QuayRailing_15" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("44_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 27.05, 2.54, 28.45)
+
+
+
+
+
+
+[node name="QuayDock_W" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("45_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16.45, -2.35, 24.9)
+
+
+
+
+
+
+[node name="QuayDock_E" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("45_l2c")]
+transform = Transform3D(0.962975, 0, -0.269592, 0, 1, 0, 0.269592, 0, 0.962975, 13.48, -2.35, 27.5)
+rotation_degrees = Vector3(0, -15.64, 0)
+
+
+
+
+
+
+[node name="Sailboat_QuayW" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("46_l2c")]
+transform = Transform3D(0.79094, 0, 0.38577, 0, 0.88, 0, -0.38577, 0, 0.79094, -21.5, -0.38, 34)
+rotation_degrees = Vector3(0, 26, 0)
+
+
+[node name="Sailboat_QuayE" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("46_l2c")]
+transform = Transform3D(0.80377, 0, -0.62797, 0, 1.02, 0, 0.62797, 0, 0.80377, 20.4, -0.38, 35.8)
+rotation_degrees = Vector3(0, -38, 0)
+
+
+
+[node name="Sailboat_Channel" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("46_l2c")]
+transform = Transform3D(0.35213, 0, 0.87155, 0, 0.94, 0, -0.87155, 0, 0.35213, -4.2, -0.38, 41.8)
+rotation_degrees = Vector3(0, 68, 0)
+
+
+
+
+
+
+[node name="Lilypad_QuayW1" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("47_l2c")]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -26.2, 0.01, 24.5)
+rotation_degrees = Vector3(0, 15, 0)
+
+
+
+
+
+
+[node name="Lilypad_QuayW2" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("47_l2c")]
+transform = Transform3D(0.0871557, 0, 0.996195, 0, 1, 0, -0.996195, 0, 0.0871557, -10.8, 0.01, 24.2)
+rotation_degrees = Vector3(0, 85, 0)
+
+
+
+
+
+
+[node name="Lilypad_QuayC" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("47_l2c")]
+transform = Transform3D(-0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, -0.766044, 4.2, 0.01, 25)
+rotation_degrees = Vector3(0, 140, 0)
+
+
+
+
+
+
+[node name="Lilypad_QuayE" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("47_l2c")]
+transform = Transform3D(0.766044, 0, -0.642788, 0, 1, 0, 0.642788, 0, 0.766044, 21.8, 0.01, 29.4)
+rotation_degrees = Vector3(0, -40, 0)
+
+
+
+
+
+
+[node name="Lilypad_SouthW" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("47_l2c")]
+transform = Transform3D(0.573576, 0, 0.819152, 0, 1, 0, -0.819152, 0, 0.573576, -19, 0.01, 56.8)
+rotation_degrees = Vector3(0, 55, 0)
+
+
+
+[node name="Lilypad_QuayW3" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("47_l2c")]
+transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, -30, 0.01, 24.5)
+rotation_degrees = Vector3(0, 35, 0)
+
+
+
+[node name="Lilypad_QuayE2" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("47_l2c")]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, 18, 0.01, 28.5)
+rotation_degrees = Vector3(0, -20, 0)
+
+
+
+[node name="Lilypad_QuayE3" parent="Layer2C_Dressing/HarborQuay" instance=ExtResource("47_l2c")]
+transform = Transform3D(0.5, 0, -0.866025, 0, 1, 0, 0.866025, 0, 0.5, 28, 0.01, 31)
+rotation_degrees = Vector3(0, -60, 0)
+
+
+
+
+
+[node name="TownTreesAndBushes" type="Node3D" parent="Layer2C_Dressing"]
+
+
+
+
+
+
+[node name="TreeBed_Quay_FG_W" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("48_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.7, 2.45, 18.2)
+
+
+
+[node name="Tree_Quay_FG_W" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, -32.7, 2.545, 18.2)
+
+
+
+[node name="TreeBed_Quay_C_Blossom" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("48_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 2.45, 19.2)
+
+
+
+
+
+[node name="Tree_Quay_C_Blossom" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 2.545, 19.2)
+
+
+
+
+
+[node name="TreeBed_Quay_E" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("48_l2c")]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 29.8, 2.45, 25.6)
+rotation_degrees = Vector3(0, -30, 0)
+
+
+
+
+
+[node name="Tree_Quay_E" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.883346, 0, -0.51, 0, 1.02, 0, 0.51, 0, 0.883346, 29.8, 2.545, 25.6)
+rotation_degrees = Vector3(0, -30, 0)
+
+
+
+
+
+[node name="TreeBed_Plaza_SW" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("48_l2c")]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -3.6, 5.245, -10.5)
+rotation_degrees = Vector3(0, 15, 0)
+
+
+
+[node name="Tree_Plaza_SW" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("50_l2c")]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -3.6, 5.34, -10.5)
+rotation_degrees = Vector3(0, 15, 0)
+
+
+
+[node name="Tree_Plaza_NW" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.182331, 0, 1.03405, 0, 1.05, 0, -1.03405, 0, 0.182331, -22, 7.57577, -13.5)
+rotation_degrees = Vector3(0, 80, 0)
+
+
+
+
+
+[node name="TreeBed_Plaza_NE" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("48_l2c")]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 4.6, 5.245, 4.6)
+rotation_degrees = Vector3(0, -45, 0)
+
+
+
+[node name="Tree_Plaza_NE" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("50_l2c")]
+transform = Transform3D(0.721249, 0, -0.721249, 0, 1.02, 0, 0.721249, 0, 0.721249, 4.6, 5.34, 4.6)
+rotation_degrees = Vector3(0, -45, 0)
+
+
+
+[node name="TreeBed_Plaza_SE" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("48_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 5.2, 5)
+
+
+
+[node name="Tree_Plaza_SE" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 5.295, 5)
+
+
+
+[node name="Tree_Mid_W" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("50_l2c")]
+transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, -16.6, 9.825, -27.2)
+rotation_degrees = Vector3(0, 35, 0)
+
+
+
+
+
+[node name="Tree_Mid_E" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.51, 0, -0.883346, 0, 1.02, 0, 0.883346, 0, 0.51, 28, 10.2642, -31.5)
+rotation_degrees = Vector3(0, -60, 0)
+
+
+
+
+
+[node name="Tree_Sanc_W" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("50_l2c")]
+transform = Transform3D(0.958486, 0, 0.348861, 0, 1.02, 0, -0.348861, 0, 0.958486, -20, 14.5, -48.5)
+rotation_degrees = Vector3(0, 20, 0)
+
+
+
+
+
+[node name="Tree_Sanc_E" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("50_l2c")]
+transform = Transform3D(0.924434, 0, -0.431071, 0, 1.02, 0, 0.431071, 0, 0.924434, 19.5, 14.5, -48.5)
+rotation_degrees = Vector3(0, -25, 0)
+
+
+
+
+
+[node name="Tree_Hill_QuayW" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(1.02388, 0, 0.274348, 0, 1.06, 0, -0.274348, 0, 1.02388, -42.5, 2.74462, 11.5)
+rotation_degrees = Vector3(0, 15, 0)
+
+
+
+
+
+[node name="Tree_Hill_W1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.439523, 0, 0.94256, 0, 1.04, 0, -0.94256, 0, 0.439523, -35.5, 5.16891, 2.5)
+rotation_degrees = Vector3(0, 65, 0)
+
+
+
+
+
+[node name="Tree_Hill_W2" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(-0.694211, 0, 0.827328, 0, 1.08, 0, -0.827328, 0, -0.694211, -32.2, 5.175, -11.5)
+rotation_degrees = Vector3(0, 130, 0)
+
+
+
+
+
+
+[node name="Tree_Hill_W3" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.812007, 0, -0.681355, 0, 1.06, 0, 0.681355, 0, 0.812007, -37.5, 9.14352, -26.5)
+rotation_degrees = Vector3(0, -40, 0)
+
+
+
+
+
+[node name="Tree_Hill_W4" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.0915135, 0, 1.046, 0, 1.05, 0, -1.046, 0, 0.0915135, -29, 11.1389, -37)
+rotation_degrees = Vector3(0, 85, 0)
+
+
+
+
+
+[node name="Tree_Hill_SancNW" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.960686, 0, 0.447975, 0, 1.06, 0, -0.447975, 0, 0.960686, -21.5, 14.7518, -57.5)
+rotation_degrees = Vector3(0, 25, 0)
+
+
+
+
+
+[node name="Tree_Hill_SancN" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0, 0, 1.06, 0, 1.06, 0, -1.06, 0, 0, -12.5, 15.42, -64.5)
+rotation_degrees = Vector3(0, 90, 0)
+
+
+
+
+
+[node name="Tree_Hill_SancNE" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.868301, 0, -0.607991, 0, 1.06, 0, 0.607991, 0, 0.868301, 21.5, 14.7256, -57.5)
+rotation_degrees = Vector3(0, -35, 0)
+
+
+
+
+
+[node name="Tree_Hill_E3" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.694211, 0, 0.827328, 0, 1.08, 0, -0.827328, 0, 0.694211, 35.5, 8.75548, -22.5)
+rotation_degrees = Vector3(0, 50, 0)
+
+
+
+
+
+[node name="Tree_Hill_E2" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.274348, 0, -1.02388, 0, 1.06, 0, 1.02388, 0, 0.274348, 35.5, 5.64136, -14)
+rotation_degrees = Vector3(0, -75, 0)
+
+
+
+
+
+[node name="Tree_Hill_E1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(-0.54, 0, 0.935307, 0, 1.08, 0, -0.935307, 0, -0.54, 33.5, 5.157, 1.5)
+rotation_degrees = Vector3(0, 120, 0)
+
+
+
+
+
+
+[node name="Tree_Hill_RidgeE1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.827328, 0, 0.694211, 0, 1.08, 0, -0.694211, 0, 0.827328, 56.5, 13.4148, -43.5)
+rotation_degrees = Vector3(0, 40, 0)
+
+
+
+
+
+[node name="Tree_Hill_RidgeE2" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(1.01487, 0, -0.369382, 0, 1.08, 0, 0.369382, 0, 1.01487, 64, 12.7177, -28)
+rotation_degrees = Vector3(0, -20, 0)
+
+
+
+
+
+[node name="Tree_Hill_SouthW" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.917987, 0, 0.53, 0, 1.06, 0, -0.53, 0, 0.917987, 18.5, 2.93454, 69.5)
+rotation_degrees = Vector3(0, 30, 0)
+
+
+
+
+
+[node name="Tree_Hill_SouthE" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.607991, 0, -0.868301, 0, 1.06, 0, 0.868301, 0, 0.607991, 48, 2.89287, 67.5)
+rotation_degrees = Vector3(0, -55, 0)
+
+
+
+
+
+[node name="Tree_Hill_SouthSW" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(1.0439, 0, 0.184067, 0, 1.06, 0, -0.184067, 0, 1.0439, -24.5, 2.73499, 68)
+rotation_degrees = Vector3(0, 10, 0)
+
+
+
+
+
+[node name="Tree_Hill_SouthS" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(-1.01487, 0, 0.369382, 0, 1.08, 0, -0.369382, 0, -1.01487, -3, 2.97162, 71)
+rotation_degrees = Vector3(0, 160, 0)
+
+
+
+
+
+[node name="Bush_QuayPierW_A" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("51_l2c")]
+transform = Transform3D(0.920899, 0, 0.33518, 0, 0.98, 0, -0.33518, 0, 0.920899, -35.9, 2.405, 16.5)
+rotation_degrees = Vector3(0, 20, 0)
+
+
+
+
+
+
+[node name="Bush_QuayPierW_B" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("52_l2c")]
+transform = Transform3D(0.248466, 0, 0.927289, 0, 0.96, 0, -0.927289, 0, 0.248466, -35.9, 2.405, 19.2)
+rotation_degrees = Vector3(0, 75, 0)
+
+
+
+
+
+
+[node name="Bush_LowerPierW_A" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("51_l2c")]
+transform = Transform3D(0.750724, 0, 0.629932, 0, 0.98, 0, -0.629932, 0, 0.750724, -28, 2.725, 9.2)
+rotation_degrees = Vector3(0, 40, 0)
+
+
+
+
+
+
+[node name="Bush_LowerPierW_B" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("52_l2c")]
+transform = Transform3D(-0.328339, 0, 0.902105, 0, 0.96, 0, -0.902105, 0, -0.328339, -25.2, 2.16, 8.8)
+rotation_degrees = Vector3(0, 110, 0)
+
+
+
+
+
+[node name="Bush_LowerPierE_A" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("51_l2c")]
+transform = Transform3D(0.848705, 0, -0.49, 0, 0.98, 0, 0.49, 0, 0.848705, 29.5, 2.06, 11.2)
+rotation_degrees = Vector3(0, -30, 0)
+
+
+
+
+
+[node name="Bush_LowerPierE_B" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("52_l2c")]
+transform = Transform3D(0.550633, 0, 0.786386, 0, 0.96, 0, -0.786386, 0, 0.550633, 26.5, 2.06, 11.4)
+rotation_degrees = Vector3(0, 55, 0)
+
+
+
+[node name="Bush_MidPierW_A" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("51_l2c")]
+transform = Transform3D(0.946607, 0, 0.253643, 0, 0.98, 0, -0.253643, 0, 0.946607, -33.5, 9.1, -21)
+rotation_degrees = Vector3(0, 15, 0)
+
+
+
+
+
+[node name="Bush_MidPierW_B" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("52_l2c")]
+transform = Transform3D(-0.0836695, 0, 0.956347, 0, 0.96, 0, -0.956347, 0, -0.0836695, -31.5, 5.175, -16.2)
+rotation_degrees = Vector3(0, 95, 0)
+
+
+
+
+
+
+[node name="Bush_MidPierE_A" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("51_l2c")]
+transform = Transform3D(0.692965, 0, -0.692965, 0, 0.98, 0, 0.692965, 0, 0.692965, 21, 4.785, -18.5)
+rotation_degrees = Vector3(0, -45, 0)
+
+
+
+
+
+
+[node name="Bush_MidPierE_B" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("52_l2c")]
+transform = Transform3D(0.786386, 0, 0.550633, 0, 0.96, 0, -0.550633, 0, 0.786386, 27, 5.2, -16.8)
+rotation_degrees = Vector3(0, 35, 0)
+
+
+
+
+
+[node name="Bush_SancPierW_A" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("51_l2c")]
+transform = Transform3D(0.49, 0, 0.848705, 0, 0.98, 0, -0.848705, 0, 0.49, -25.8, 10.3054, -38.8)
+rotation_degrees = Vector3(0, 60, 0)
+
+
+
+
+
+[node name="Bush_SancPierW_B" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("52_l2c")]
+transform = Transform3D(-0.735403, 0, 0.617076, 0, 0.96, 0, -0.617076, 0, -0.735403, -26.5, 14.5, -42.5)
+rotation_degrees = Vector3(0, 140, 0)
+
+
+
+
+
+[node name="Bush_SancPierE_A" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("51_l2c")]
+transform = Transform3D(0.920899, 0, -0.33518, 0, 0.98, 0, 0.33518, 0, 0.920899, 15.2, 9.46, -35)
+rotation_degrees = Vector3(0, -20, 0)
+
+
+
+
+
+[node name="Bush_SancPierE_B" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("52_l2c")]
+transform = Transform3D(0.166702, 0, 0.945415, 0, 0.96, 0, -0.945415, 0, 0.166702, 15.2, 9.46, -33.2)
+rotation_degrees = Vector3(0, 80, 0)
+
+
+
+[node name="Bush_CliffLW_1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("51_l2c")]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, -31.5, 5.575, 1.5)
+rotation_degrees = Vector3(0, 10, 0)
+
+
+
+
+
+
+[node name="Bush_CliffLW_2" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("52_l2c")]
+transform = Transform3D(0.33518, 0, 0.920899, 0, 0.98, 0, -0.920899, 0, 0.33518, -30.4, 2.725, 8.2)
+rotation_degrees = Vector3(0, 70, 0)
+
+
+
+[node name="Bush_CliffLE_1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("51_l2c")]
+transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, 32, 2.43, 14.5)
+rotation_degrees = Vector3(0, -25, 0)
+
+
+
+
+
+[node name="Bush_CliffMW_1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("51_l2c")]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -36.5, 9, -23.5)
+rotation_degrees = Vector3(0, 30, 0)
+
+
+
+
+
+[node name="Bush_CliffME_1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("51_l2c")]
+transform = Transform3D(0.642788, 0, -0.766044, 0, 1, 0, 0.766044, 0, 0.642788, 28.5, 5.175, -17)
+rotation_degrees = Vector3(0, -50, 0)
+
+
+
+
+
+
+[node name="Bush_CliffSW_1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("51_l2c")]
+transform = Transform3D(0.0871557, 0, 0.996195, 0, 1, 0, -0.996195, 0, 0.0871557, -25.5, 14.47, -44)
+rotation_degrees = Vector3(0, 85, 0)
+
+
+
+
+
+
+[node name="Bush_CliffSE_1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("51_l2c")]
+transform = Transform3D(0.819152, 0, -0.573576, 0, 1, 0, 0.573576, 0, 0.819152, 27.5, 14.4957, -43.5)
+rotation_degrees = Vector3(0, -35, 0)
+
+
+
+
+
+[node name="Bush_CliffBSW_1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("51_l2c")]
+transform = Transform3D(0.920899, 0, 0.33518, 0, 0.98, 0, -0.33518, 0, 0.920899, 27.5, 2.52452, 65.5)
+rotation_degrees = Vector3(0, 20, 0)
+
+
+
+
+
+[node name="Bush_CliffBSE_1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("51_l2c")]
+transform = Transform3D(0.49, 0, -0.848705, 0, 0.98, 0, 0.848705, 0, 0.49, 46, 2.793, 66.5)
+rotation_degrees = Vector3(0, -60, 0)
+
+
+
+
+
+
+[node name="FallenPetals_QuayC" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("53_l2c")]
+transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, -8, 2.45, 16.4)
+rotation_degrees = Vector3(0, 12, 0)
+
+
+
+
+
+
+[node name="FallenPetals_PlazaSW" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("53_l2c")]
+transform = Transform3D(0.669131, 0, 0.743145, 0, 1, 0, -0.743145, 0, 0.669131, -7.8, 5.2, 4)
+rotation_degrees = Vector3(0, 48, 0)
+
+
+
+
+
+
+[node name="FallenPetals_PlazaNE" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("53_l2c")]
+transform = Transform3D(-0.0871557, 0, 0.996195, 0, 1, 0, -0.996195, 0, -0.0871557, 11.6, 5.2, -11)
+rotation_degrees = Vector3(0, 95, 0)
+
+
+
+
+
+
+[node name="FallenPetals_MidW" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("53_l2c")]
+transform = Transform3D(0.927184, 0, 0.374607, 0, 1, 0, -0.374607, 0, 0.927184, -0.5, 9.85, -26.2)
+rotation_degrees = Vector3(0, 22, 0)
+
+
+
+
+
+[node name="FallenPetals_SancW" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("53_l2c")]
+transform = Transform3D(0.438371, 0, 0.898794, 0, 1, 0, -0.898794, 0, 0.438371, -4, 14.5, -45)
+rotation_degrees = Vector3(0, 64, 0)
+
+
+
+
+
+
+[node name="FallenPetals_SancE" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("53_l2c")]
+transform = Transform3D(0.848048, 0, -0.529919, 0, 1, 0, 0.529919, 0, 0.848048, 4, 14.5, -45)
+rotation_degrees = Vector3(0, -32, 0)
+
+
+
+
+
+
+[node name="FallenPetals_FountainW" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("53_l2c")]
+transform = Transform3D(-0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, -0.34202, -4.8, 5.245, -4)
+rotation_degrees = Vector3(0, 110, 0)
+
+
+
+
+
+
+[node name="FallenPetals_FountainE" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("53_l2c")]
+transform = Transform3D(0.258819, 0, -0.965926, 0, 1, 0, 0.965926, 0, 0.258819, 6.8, 5.245, -4)
+rotation_degrees = Vector3(0, -75, 0)
+
+
+
+
+
+
+[node name="FallenPetals_SancCourt_C" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("53_l2c")]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, 0, 14.5, -54.1)
+rotation_degrees = Vector3(0, 25, 0)
+
+
+
+
+
+[node name="Tree_CliffCover_W" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.758008, 0, 0.682513, 0, 1.02, 0, -0.682513, 0, 0.758008, -31.5, 2.75, 10.5)
+rotation_degrees = Vector3(0, 42, 0)
+
+
+
+
+
+[node name="Tree_Hill_SancNW_Inner" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("50_l2c")]
+transform = Transform3D(0.989099, 0, 0.321378, 0, 1.04, 0, -0.321378, 0, 0.989099, -8.2, 14.9162, -59.8)
+rotation_degrees = Vector3(0, 18, 0)
+
+
+
+
+
+[node name="Tree_Hill_SancNE_Inner" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("50_l2c")]
+transform = Transform3D(0.91677, 0, -0.447139, 0, 1.02, 0, 0.447139, 0, 0.91677, 8.2, 14.9067, -59.8)
+rotation_degrees = Vector3(0, -26, 0)
+
+
+
+
+
+[node name="Tree_Hill_SancCrown" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.802596, 0, 0.722661, 0, 1.08, 0, -0.722661, 0, 0.802596, 0, 16.138, -68.5)
+rotation_degrees = Vector3(0, 42, 0)
+
+
+
+
+
+[node name="Tree_Hill_SancN2" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.456428, 0, -0.978812, 0, 1.08, 0, 0.978812, 0, 0.456428, 12.5, 15.3942, -64.5)
+rotation_degrees = Vector3(0, -65, 0)
+
+
+
+
+
+[node name="Tree_Hill_WindNE_1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(1.00456, 0, 0.269172, 0, 1.04, 0, -0.269172, 0, 1.00456, 36.5, 9.8645, -37.5)
+rotation_degrees = Vector3(0, 15, 0)
+
+
+
+
+
+[node name="Tree_Hill_WindNE_2" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.669131, 0, -0.743145, 0, 1, 0, 0.743145, 0, 0.669131, 55, 12.4057, -30.5)
+rotation_degrees = Vector3(0, -48, 0)
+
+
+
+
+
+[node name="Tree_Hill_WindNE_3" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.327558, 0, 1.00812, 0, 1.06, 0, -1.00812, 0, 0.327558, 65, 15.0207, -37.5)
+rotation_degrees = Vector3(0, 72, 0)
+
+
+
+
+
+[node name="Tree_Hill_WindNW_1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.88197, 0, 0.551116, 0, 1.04, 0, -0.551116, 0, 0.88197, -43.5, 16.7018, -49)
+rotation_degrees = Vector3(0, 32, 0)
+
+
+
+
+
+[node name="Tree_Hill_WindNW_2" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.623052, 0, -0.857558, 0, 1.06, 0, 0.857558, 0, 0.623052, -60.5, 19.878, -47.0)
+rotation_degrees = Vector3(0, -54, 0)
+
+
+
+
+
+
+[node name="Tree_Hill_SouthBankW1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.964271, 0, 0.389591, 0, 1.04, 0, -0.389591, 0, 0.964271, -13, 2.76556, 68.5)
+rotation_degrees = Vector3(0, 22, 0)
+
+
+
+
+
+[node name="Tree_Hill_SouthBankE1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.825197, 0, -0.599541, 0, 1.02, 0, 0.599541, 0, 0.825197, 28, 2.72458, 69)
+rotation_degrees = Vector3(0, -36, 0)
+
+
+
+
+
+[node name="Tree_Hill_SouthBankE2" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.447975, 0, 0.960686, 0, 1.06, 0, -0.960686, 0, 0.447975, 56, 3.2501, 67.5)
+rotation_degrees = Vector3(0, 65, 0)
+
+
+
+
+
+[node name="Tree_Hill_SouthBankW2" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.970078, 0, -0.315197, 0, 1.02, 0, 0.315197, 0, 0.970078, -35.5, 2.84147, 69.5)
+rotation_degrees = Vector3(0, -18, 0)
+
+
+
+
+
+[node name="Tree_Hill_SouthBankC" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(1.01881, 0, 0.254018, 0, 1.05, 0, -0.254018, 0, 1.01881, 7.5, 3.11162, 72)
+rotation_degrees = Vector3(0, 14, 0)
+
+
+
+
+
+[node name="Tree_Hill_W5" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.835291, 0, 0.652601, 0, 1.06, 0, -0.652601, 0, 0.835291, -55, 12.6585, -32)
+rotation_degrees = Vector3(0, 38, 0)
+
+
+[node name="Tree_Hill_W6" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.748113, 0, 0.722445, 0, 1.04, 0, -0.722445, 0, 0.748113, -62, 4.02228, 10.5)
+rotation_degrees = Vector3(0, 44, 0)
+
+
+[node name="Tree_Hill_SlopeW1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.986629, 0, -0.439276, 0, 1.08, 0, 0.439276, 0, 0.986629, -68, 9.32503, -18)
+rotation_degrees = Vector3(0, -24, 0)
+
+
+[node name="Tree_Hill_SlopeW2" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.49764, 0, 0.935924, 0, 1.06, 0, -0.935924, 0, 0.49764, -66, 8.10254, -4)
+rotation_degrees = Vector3(0, 62, 0)
+
+
+[node name="Tree_Hill_SlopeW3" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(1.0432, 0, 0.279525, 0, 1.08, 0, -0.279525, 0, 1.0432, -76, 16.5636, -36)
+rotation_degrees = Vector3(0, 15, 0)
+
+
+[node name="Tree_Hill_SlopeW4" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.709278, 0, -0.787734, 0, 1.06, 0, 0.787734, 0, 0.709278, -48, 20.3702, -64)
+rotation_degrees = Vector3(0, -48, 0)
+
+
+[node name="Tree_Hill_E4" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.968358, 0, 0.431141, 0, 1.06, 0, -0.431141, 0, 0.968358, 44, 5.21773, 4)
+rotation_degrees = Vector3(0, 24, 0)
+
+
+[node name="Tree_Hill_E5" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.755307, 0, -0.729391, 0, 1.05, 0, 0.729391, 0, 0.755307, 54, 3.3352, 9.5)
+rotation_degrees = Vector3(0, -44, 0)
+
+
+[node name="Tree_Hill_E6" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.898931, 0, 0.561714, 0, 1.06, 0, -0.561714, 0, 0.898931, 74, 4.84524, 12)
+rotation_degrees = Vector3(0, 32, 0)
+
+
+[node name="Tree_Hill_SlopeE1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.763675, 0, 0.763675, 0, 1.08, 0, -0.763675, 0, 0.763675, 72, 9.94412, -18.5)
+rotation_degrees = Vector3(0, 45, 0)
+
+[node name="Tree_Hill_SlopeE2" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.917987, 0, -0.53, 0, 1.06, 0, 0.53, 0, 0.917987, 72, 9.04896, -4)
+rotation_degrees = Vector3(0, -30, 0)
+
+
+[node name="Tree_Hill_SlopeE3" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.369382, 0, 1.01487, 0, 1.08, 0, -1.01487, 0, 0.369382, 80, 17.7419, -34)
+rotation_degrees = Vector3(0, 70, 0)
+
+[node name="Tree_Hill_SlopeE4" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(1.02388, 0, -0.274348, 0, 1.06, 0, 0.274348, 0, 1.02388, 46, 19.1123, -60)
+rotation_degrees = Vector3(0, -15, 0)
+
+
+[node name="Tree_Hill_WF_W1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.918265, 0, 0.48825, 0, 1.04, 0, -0.48825, 0, 0.918265, -54.8, 3.5048, 7.2)
+rotation_degrees = Vector3(0, 28, 0)
+
+
+[node name="Tree_Hill_WF_W2" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.964271, 0, -0.389591, 0, 1.04, 0, 0.389591, 0, 0.964271, -49, 3.0315, 6)
+rotation_degrees = Vector3(0, -22, 0)
+
+
+[node name="Tree_Hill_WF_E1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.989099, 0, 0.321378, 0, 1.04, 0, -0.321378, 0, 0.989099, 47.2, 2.8461, 12.2)
+rotation_degrees = Vector3(0, 18, 0)
+
+
+[node name="Tree_Hill_WF_E2" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("49_l2c")]
+transform = Transform3D(0.868301, 0, -0.607991, 0, 1.06, 0, 0.607991, 0, 0.868301, 67.5, 4.53863, 11.5)
+rotation_degrees = Vector3(0, -35, 0)
+
+
+[node name="Bush_SancCourt_W1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("52_l2c")]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -6.8, 14.42, -58)
+rotation_degrees = Vector3(0, 20, 0)
+
+
+[node name="Bush_SancCourt_E1" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("52_l2c")]
+transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, 6.8, 14.42, -58)
+rotation_degrees = Vector3(0, -25, 0)
+
+
+[node name="Bush_SancCourt_N" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("52_l2c")]
+transform = Transform3D(1.046, 0, 0.0915135, 0, 1.05, 0, -0.0915135, 0, 1.046, 0, 15.6446, -64.9)
+rotation_degrees = Vector3(0, 5, 0)
+
+
+[node name="Bush_SancCourt_NW" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("51_l2c")]
+transform = Transform3D(0.735403, 0, 0.617076, 0, 0.96, 0, -0.617076, 0, 0.735403, -5.6, 15.55, -64.6)
+rotation_degrees = Vector3(0, 40, 0)
+
+
+[node name="Bush_SancCourt_NE" parent="Layer2C_Dressing/TownTreesAndBushes" instance=ExtResource("51_l2c")]
+transform = Transform3D(0.678823, 0, -0.678823, 0, 0.96, 0, 0.678823, 0, 0.678823, 5.6, 15.54, -64.6)
+rotation_degrees = Vector3(0, -45, 0)
+
+
+[node name="SanctuaryCourtyard" parent="Layer2C_Dressing" instance=ExtResource("58_courtyard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, -59.5)
+
+
+[node name="DistantBackdrop" type="Node3D" parent="Layer2C_Dressing"]
+
+
+
+
+
+
+[node name="DistantHills" parent="Layer2C_Dressing/DistantBackdrop" instance=ExtResource("54_l2c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+
+[node name="OuterDistricts" parent="Layer2C_Dressing/DistantBackdrop" instance=ExtResource("59_outer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="OuterWoodlands" parent="Layer2C_Dressing/DistantBackdrop" instance=ExtResource("60_woodlands")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+
+
+
+
+
+[node name="Windmill_NE" parent="Layer2C_Dressing/DistantBackdrop" instance=ExtResource("55_l2c")]
+transform = Transform3D(0.882948, 0, -0.469472, 0, 1, 0, 0.469472, 0, 0.882948, 46, 10.36, -36)
+rotation_degrees = Vector3(0, -28, 0)
+
+
+
+
+
+
+[node name="Windmill_NW" parent="Layer2C_Dressing/DistantBackdrop" instance=ExtResource("55_l2c")]
+transform = Transform3D(0.882948, 0, 0.469472, 0, 1, 0, -0.469472, 0, 0.882948, -54, 19.06, -52)
+rotation_degrees = Vector3(0, 28, 0)
+
+
+
+
+
+[node name="Waterfall_West" parent="Layer2C_Dressing/DistantBackdrop" instance=ExtResource("56_waterfall")]
+transform = Transform3D(1.06626, 0, 0.430798, 0, 1.05, 0, -0.430798, 0, 1.06626, -56, -2.4, 23.5)
+rotation_degrees = Vector3(0, 22, 0)
+
+
+[node name="Waterfall_East" parent="Layer2C_Dressing/DistantBackdrop" instance=ExtResource("56_waterfall")]
+transform = Transform3D(1.03361, 0, -0.504127, 0, 1.05, 0, 0.504127, 0, 1.03361, 59.5, -2.4, 23.5)
+rotation_degrees = Vector3(0, -26, 0)
+
+[node name="OuterSculptedHouses" type="Node3D" parent="Layer2C_Dressing/DistantBackdrop"]
+
+[node name="OuterSculptedHouse_00" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("64_lod_2fb")]
+transform = Transform3D(0.985820, 0, 0.245793, 0, 0.896000, 0, -0.245793, 0, 0.985820, -31.500, 2.790, 9.500)
+
+[node name="OuterSculptedHouse_01" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("61_lod_1fa")]
+transform = Transform3D(0.873070, 0, 0.283678, 0, 0.972000, 0, -0.283678, 0, 0.873070, -39.000, 3.440, 9.800)
+
+[node name="OuterSculptedHouse_02" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("64_lod_2fb")]
+transform = Transform3D(0.912349, 0, 0.368613, 0, 0.979000, 0, -0.368613, 0, 0.912349, -28.500, 6.736, 1.500)
+
+[node name="OuterSculptedHouse_03" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("64_lod_2fb")]
+transform = Transform3D(0.942835, 0, 0.459851, 0, 0.917000, 0, -0.459851, 0, 0.942835, -36.500, 7.019, -1.500)
+
+[node name="OuterSculptedHouse_04" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("61_lod_1fa")]
+transform = Transform3D(0.831628, 0, 0.302688, 0, 0.972000, 0, -0.302688, 0, 0.831628, -44.000, 7.024, 1.000)
+
+[node name="OuterSculptedHouse_05" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("63_lod_2fa")]
+transform = Transform3D(0.898929, 0, 0.400229, 0, 0.979000, 0, -0.400229, 0, 0.898929, -28.000, 6.640, -9.000)
+
+[node name="OuterSculptedHouse_06" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("64_lod_2fb")]
+transform = Transform3D(0.908461, 0, 0.524500, 0, 0.938000, 0, -0.524500, 0, 0.908461, -36.800, 8.840, -11.800)
+
+[node name="OuterSculptedHouse_07" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("62_lod_1fb")]
+transform = Transform3D(0.825093, 0, 0.402425, 0, 1.056000, 0, -0.402425, 0, 0.825093, -44.500, 7.223, -9.500)
+
+[node name="OuterSculptedHouse_08" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("64_lod_2fb")]
+transform = Transform3D(0.897075, 0, 0.476983, 0, 0.958000, 0, -0.476983, 0, 0.897075, -32.000, 11.740, -21.500)
+
+[node name="OuterSculptedHouse_09" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("65_lod_2fc")]
+transform = Transform3D(0.806494, 0, 0.503953, 0, 0.880000, 0, -0.503953, 0, 0.806494, -40.500, 8.172, -21.000)
+
+[node name="OuterSculptedHouse_10" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("64_lod_2fb")]
+transform = Transform3D(0.928162, 0, 0.413244, 0, 0.979000, 0, -0.413244, 0, 0.928162, -30.500, 14.040, -33.500)
+
+[node name="OuterSculptedHouse_11" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("62_lod_1fb")]
+transform = Transform3D(0.810546, 0, 0.430975, 0, 1.083000, 0, -0.430975, 0, 0.810546, -38.500, 12.699, -35.000)
+
+[node name="OuterSculptedHouse_12" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("65_lod_2fc")]
+transform = Transform3D(0.935840, 0, 0.304073, 0, 0.958000, 0, -0.304073, 0, 0.935840, -23.500, 18.740, -47.000)
+
+[node name="OuterSculptedHouse_13" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("64_lod_2fb")]
+transform = Transform3D(0.851155, 0, 0.343889, 0, 0.880000, 0, -0.343889, 0, 0.851155, -31.500, 19.427, -48.500)
+
+[node name="OuterSculptedHouse_14" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("62_lod_1fb")]
+transform = Transform3D(0.904455, 0, -0.293875, 0, 1.056000, 0, 0.293875, 0, 0.904455, 35.500, 2.498, 14.800)
+
+[node name="OuterSculptedHouse_15" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("65_lod_2fc")]
+transform = Transform3D(0.838635, 0, -0.373384, 0, 0.880000, 0, 0.373384, 0, 0.838635, 42.800, 2.723, 15.200)
+
+[node name="OuterSculptedHouse_16" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("64_lod_2fb")]
+transform = Transform3D(0.913175, 0, -0.445385, 0, 0.917000, 0, 0.445385, 0, 0.913175, 38.500, 6.240, 4.500)
+
+[node name="OuterSculptedHouse_17" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("62_lod_1fb")]
+transform = Transform3D(0.810546, 0, -0.430975, 0, 1.000000, 0, 0.430975, 0, 0.810546, 46.200, 7.132, 4.200)
+
+[node name="OuterSculptedHouse_18" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("65_lod_2fc")]
+transform = Transform3D(0.942835, 0, -0.459851, 0, 0.979000, 0, 0.459851, 0, 0.942835, 35.500, 8.728, -8.500)
+
+[node name="OuterSculptedHouse_19" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("64_lod_2fb")]
+transform = Transform3D(0.823590, 0, -0.475500, 0, 0.880000, 0, 0.475500, 0, 0.823590, 43.800, 7.238, -9.500)
+
+[node name="OuterSculptedHouse_20" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("64_lod_2fb")]
+transform = Transform3D(0.928162, 0, -0.413244, 0, 0.958000, 0, 0.413244, 0, 0.928162, 31.800, 11.640, -19.500)
+
+[node name="OuterSculptedHouse_21" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("65_lod_2fc")]
+transform = Transform3D(0.839683, 0, -0.446467, 0, 0.880000, 0, 0.446467, 0, 0.839683, 40.500, 8.169, -20.500)
+
+[node name="OuterSculptedHouse_22" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("64_lod_2fb")]
+transform = Transform3D(0.912349, 0, -0.368613, 0, 0.917000, 0, 0.368613, 0, 0.912349, 30.000, 13.940, -32.500)
+
+[node name="OuterSculptedHouse_23" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("62_lod_1fb")]
+transform = Transform3D(0.795433, 0, -0.387958, 0, 1.028000, 0, 0.387958, 0, 0.795433, 37.800, 12.639, -33.800)
+
+[node name="OuterSculptedHouse_24" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("65_lod_2fc")]
+transform = Transform3D(0.935840, 0, -0.304073, 0, 0.958000, 0, 0.304073, 0, 0.935840, 22.800, 18.740, -46.500)
+
+[node name="OuterSculptedHouse_25" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("64_lod_2fb")]
+transform = Transform3D(0.851155, 0, -0.343889, 0, 0.880000, 0, 0.343889, 0, 0.851155, 30.800, 19.200, -48.000)
+
+[node name="OuterSculptedHouse_26" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("64_lod_2fb")]
+transform = Transform3D(0.954771, 0, 0.238051, 0, 0.917000, 0, -0.238051, 0, 0.954771, -19.500, 19.144, -58.500)
+
+[node name="OuterSculptedHouse_27" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("64_lod_2fb")]
+transform = Transform3D(0.954771, 0, -0.238051, 0, 0.917000, 0, 0.238051, 0, 0.954771, 19.500, 19.107, -58.500)
+
+[node name="OuterSculptedHouse_28" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("61_lod_1fa")]
+transform = Transform3D(0.873070, 0, 0.283678, 0, 1.083000, 0, -0.283678, 0, 0.873070, -28.000, 20.085, -59.500)
+
+[node name="OuterSculptedHouse_29" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("61_lod_1fa")]
+transform = Transform3D(0.873070, 0, -0.283678, 0, 1.083000, 0, 0.283678, 0, 0.873070, 28.000, 19.977, -59.500)
+
+[node name="OuterSculptedHouse_30" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("62_lod_1fb")]
+transform = Transform3D(0.785649, 0, -0.349794, 0, 0.931000, 0, 0.349794, 0, 0.785649, 66.000, 3.460, 22.000)
+
+[node name="OuterSculptedHouse_31" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("61_lod_1fa")]
+transform = Transform3D(0.817909, 0, -0.265755, 0, 0.880000, 0, 0.265755, 0, 0.817909, 72.500, 4.157, 19.000)
+
+[node name="OuterSculptedHouse_32" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("62_lod_1fb")]
+transform = Transform3D(0.744782, 0, -0.430000, 0, 0.880000, 0, 0.430000, 0, 0.744782, 70.500, -0.810, 26.000)
+
+[node name="OuterSculptedHouse_33" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("62_lod_1fb")]
+transform = Transform3D(0.797378, 0, -0.322162, 0, 0.889000, 0, 0.322162, 0, 0.797378, 78.500, 1.026, 22.500)
+
+[node name="OuterSculptedHouse_34" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("62_lod_1fb")]
+transform = Transform3D(-0.779425, 0, 0.363452, 0, 0.889000, 0, -0.363452, 0, -0.779425, 62.000, 2.844, 62.000)
+
+[node name="OuterSculptedHouse_35" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("61_lod_1fa")]
+transform = Transform3D(-0.830696, 0, 0.222584, 0, 0.880000, 0, -0.222584, 0, -0.830696, 69.500, 1.418, 60.000)
+
+[node name="OuterSculptedHouse_36" parent="Layer2C_Dressing/DistantBackdrop/OuterSculptedHouses" instance=ExtResource("62_lod_1fb")]
+transform = Transform3D(-0.729321, 0, 0.455731, 0, 0.880000, 0, -0.455731, 0, -0.729321, 78.000, -0.529, 57.000)

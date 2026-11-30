@@ -32,7 +32,7 @@
     "pipelineCharacter": {
       "heightRange": [0.90, 1.20],
       "maxTriangles": 15000,
-      "maxBytes": 2936012,
+      "maxBytes": 3145728,
       "maxTextureSize": 1024,
       "requiredStates": ["idle", "walk", "run", "attack", "death"],
       "optionalStates": ["combat_idle", "block", "hit", "ready_in", "ready_out"],

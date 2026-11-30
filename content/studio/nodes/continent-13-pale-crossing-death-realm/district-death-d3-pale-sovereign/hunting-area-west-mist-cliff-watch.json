@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-west-mist-cliff-watch",
+  "name": "West Mist-Cliff Watch",
+  "map_id": null,
+  "parent_district_id": "district-death-d3-pale-sovereign",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Dark obsidian watch-ledges overlooking the northern void above Raid Staging Camp.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    51,
+    54
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of West Mist-Cliff Watch across Floor D3 \u00b7 Pale Sovereign, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Pale Crossing at Lv 51-54, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in West Mist-Cliff Watch when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D3 \u00b7 Pale Sovereign (district-death-d3-pale-sovereign) under continent-13-pale-crossing-death-realm at grid [0, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing visual identity within Floor D3 \u00b7 Pale Sovereign at Lv 51-54."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d3-pale-sovereign.grid_nodes at [0, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-cliffside-dread-sentinel",
+      "monster_id": "mob-cliffside-dread-sentinel",
+      "monster_name": "Cliffside Dread-Sentinel",
+      "spawn_count": 8,
+      "respawn_seconds": 15.5,
+      "level": 52,
+      "element": "Undead",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-void-weathered-halberd-tip",
+          "item_name": "Void-Weathered Halberd Tip",
+          "drop_chance_percent": 43.0
+        },
+        {
+          "item_id": "item-watch-ledge-shackle",
+          "item_name": "Watch-Ledge Shackle",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-cliffside-dread-sentinel",
+        "card_name": "Cliffside Dread-Sentinel Card",
+        "drop_chance_percent": 0.008,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "ATK +22, +10% Damage vs Large monsters"
+      }
+    },
+    {
+      "spawn_id": "spawn-void-breeze-phantom",
+      "monster_id": "mob-void-breeze-phantom",
+      "monster_name": "Void-Breeze Phantom",
+      "spawn_count": 11,
+      "respawn_seconds": 12.0,
+      "level": 51,
+      "element": "Wind",
+      "size": "Small",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-pale-void-condensate",
+          "item_name": "Pale Void Condensate",
+          "drop_chance_percent": 48.0
+        },
+        {
+          "item_id": "item-hushed-gust-crystal",
+          "item_name": "Hushed Gust Crystal",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-void-breeze-phantom",
+        "card_name": "Void-Breeze Phantom Card",
+        "drop_chance_percent": 0.008,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "AGI +2, FLEE +10"
+      }
+    },
+    {
+      "spawn_id": "spawn-crag-stalker-demon",
+      "monster_id": "mob-crag-stalker-demon",
+      "monster_name": "Crag Stalker-Demon",
+      "spawn_count": 8,
+      "respawn_seconds": 16.5,
+      "level": 54,
+      "element": "Shadow",
+      "size": "Medium",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-basalt-hooked-claw",
+          "item_name": "Basalt Hooked Claw",
+          "drop_chance_percent": 41.0
+        },
+        {
+          "item_id": "item-abyssal-ichor-phial",
+          "item_name": "Abyssal Ichor Phial",
+          "drop_chance_percent": 16.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-crag-stalker-demon",
+        "card_name": "Crag Stalker-Demon Card",
+        "drop_chance_percent": 0.006,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "ASPD +7%, Critical Rate +5"
+      }
+    }
+  ]
+}

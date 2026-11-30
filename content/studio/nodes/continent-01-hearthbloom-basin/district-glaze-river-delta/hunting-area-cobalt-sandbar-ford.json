@@ -8,7 +8,7 @@
   "parent_continent_id": "continent-01-hearthbloom-basin",
   "node_type": "hunting_area",
   "status": "canon",
-  "core_rationale": "Western shallow cobalt-glazed sandbar ford of Glaze-River Delta at [0, 1] linking Root-Train Roundhouse across the warm pottery-silt channels to Glaze-Barge Quay.",
+  "core_rationale": "Western shallow cobalt-glazed sandbar ford of Glaze-River Delta at [0, 1] linking Ondo Kiln across the warm pottery-silt channels to Glaze-Barge Quay.",
   "is_starter_town": false,
   "grid_coordinates": [
     0,
@@ -147,7 +147,7 @@
   "quality_checklist": {
     "causal_continuity": {
       "verified": true,
-      "evidence": "Connects Root-Train Roundhouse (West) to Glaze-Barge Quay (East) across Sola's southern thermal delta."
+      "evidence": "Connects Ondo Kiln (West) to Glaze-Barge Quay (East) across Sola's southern thermal delta."
     },
     "fantasy_and_wonder": {
       "verified": true,

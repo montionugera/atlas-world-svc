@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b763bxp2rapws"
-path="res://.godot/imported/colormap.png-0162b475851fcf07e7786ec479b856c9.ctex"
+path.s3tc="res://.godot/imported/colormap.png-0162b475851fcf07e7786ec479b856c9.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/characters/Textures/colormap.png"
-dest_files=["res://.godot/imported/colormap.png-0162b475851fcf07e7786ec479b856c9.ctex"]
+dest_files=["res://.godot/imported/colormap.png-0162b475851fcf07e7786ec479b856c9.s3tc.ctex"]
 
 [params]
 

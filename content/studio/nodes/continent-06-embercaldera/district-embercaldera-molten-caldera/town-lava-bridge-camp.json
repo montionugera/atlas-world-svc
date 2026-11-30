@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "town-lava-bridge-camp",
+  "name": "Lava-Bridge Camp",
+  "map_id": null,
+  "parent_district_id": "district-embercaldera-molten-caldera",
+  "parent_continent_id": "continent-06-embercaldera",
+  "node_type": "town",
+  "status": "mystery",
+  "core_rationale": "Stone-arch span camp suspended directly over the central magma channel.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    48,
+    54
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Lava-Bridge Camp within Basalt Canyons & Molten Caldera, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Basalt Canyons & Molten Caldera by landmarks characteristic of Embercaldera at Lv 48-54.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Lava-Bridge Camp once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Basalt Canyons & Molten Caldera (district-embercaldera-molten-caldera) under continent-06-embercaldera at grid [1, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Embercaldera visual identity within Basalt Canyons & Molten Caldera at Lv 48-54."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-embercaldera-molten-caldera.grid_nodes at [1, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

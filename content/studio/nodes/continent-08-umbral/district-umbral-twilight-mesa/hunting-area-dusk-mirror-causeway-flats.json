@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-dusk-mirror-causeway-flats",
+  "name": "Dusk-Mirror Causeway Flats",
+  "map_id": null,
+  "parent_district_id": "district-umbral-twilight-mesa",
+  "parent_continent_id": "continent-08-umbral",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Reflective shallow wetlands flanking the main lantern causeway between Watchtower Mesa and Junction Camp.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    52,
+    56
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Dusk-Mirror Causeway Flats across Mirror-Bog & East Twilight Mesa, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Umbral at Lv 48-54, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Dusk-Mirror Causeway Flats when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Mirror-Bog & East Twilight Mesa (district-umbral-twilight-mesa) under continent-08-umbral at grid [0, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Umbral visual identity within Mirror-Bog & East Twilight Mesa at Lv 48-54."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-umbral-twilight-mesa.grid_nodes at [0, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-mirror-bog-mimic",
+      "monster_id": "mob-mirror-bog-mimic",
+      "monster_name": "Mirror-Bog Reflection",
+      "spawn_count": 9,
+      "respawn_seconds": 16.0,
+      "level": 52,
+      "element": "Ghost",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-silvered-bog-glass",
+          "item_name": "Silvered Bog-Glass",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-inverted-star-dew",
+          "item_name": "Inverted Star-Dew",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-mirror-bog-mimic",
+        "card_name": "Mirror-Bog Reflection Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Shield",
+        "modifier_summary": "MDEF +6, Perfect Dodge +3."
+      }
+    },
+    {
+      "spawn_id": "spawn-causeway-dusk-imp",
+      "monster_id": "mob-causeway-dusk-imp",
+      "monster_name": "Causeway Dusk-Fiend",
+      "spawn_count": 10,
+      "respawn_seconds": 14.5,
+      "level": 54,
+      "element": "Shadow",
+      "size": "Small",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-amber-lantern-shard",
+          "item_name": "Amber Lantern Shard",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-mirror-mire-horn",
+          "item_name": "Mirror-Mire Horn",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-causeway-dusk-imp",
+        "card_name": "Causeway Dusk-Fiend Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "MATK +16, DEX +2."
+      }
+    },
+    {
+      "spawn_id": "spawn-flats-mist-heron",
+      "monster_id": "mob-flats-mist-heron",
+      "monster_name": "Flats Mist-Crane",
+      "spawn_count": 8,
+      "respawn_seconds": 16.5,
+      "level": 56,
+      "element": "Wind",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-silver-plume-fan",
+          "item_name": "Silver Plume Fan",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-bog-pebble-gizzard",
+          "item_name": "Bog Pebble Gizzard",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-flats-mist-heron",
+        "card_name": "Flats Mist-Crane Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "AGI +2, Cast Time -5%."
+      }
+    }
+  ]
+}

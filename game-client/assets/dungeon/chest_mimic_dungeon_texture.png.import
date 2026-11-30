@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://rv6noc7xn108"
-path="res://.godot/imported/chest_mimic_dungeon_texture.png-1e838f89c9cf6bd91fed24b0662ca1ec.ctex"
+path.s3tc="res://.godot/imported/chest_mimic_dungeon_texture.png-1e838f89c9cf6bd91fed24b0662ca1ec.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "33c924802a36c4f3415e10bb6940e832"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/dungeon/chest_mimic_dungeon_texture.png"
-dest_files=["res://.godot/imported/chest_mimic_dungeon_texture.png-1e838f89c9cf6bd91fed24b0662ca1ec.ctex"]
+dest_files=["res://.godot/imported/chest_mimic_dungeon_texture.png-1e838f89c9cf6bd91fed24b0662ca1ec.s3tc.ctex"]
 
 [params]
 

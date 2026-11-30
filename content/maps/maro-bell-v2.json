@@ -1,0 +1,1926 @@
+{
+  "version": 3,
+  "unitContract": "metres-v1",
+  "mapId": "maro-bell-v2",
+  "name": "Maro Bell v2",
+  "sourceMasterplan": "game-client/assets/data/towns/maro_bell_v2.json",
+  "seed": 2026,
+  "width": 216,
+  "height": 198,
+  "baseGroundId": "meadow_grass",
+  "chunkSizeWorld": 24,
+  "activeChunkRadius": 5,
+  "terrainAmplitude": 12,
+  "proceduralClutterDensity": 0,
+  "defaultTimeOfDayHours": 11,
+  "autoAdvanceDayNight": false,
+  "playerSpawn": {
+    "x": 85.63,
+    "y": 142.25,
+    "worldX": -22.37,
+    "worldY": 5.25,
+    "worldZ": 50.25
+  },
+  "concept": {
+    "biome": "alpine_riverside_town",
+    "recommendedLevelRange": [
+      1,
+      10
+    ],
+    "skyPreset": "golden_alpine_meadow",
+    "loreSummary": "Maro Bell — 6-district terraced riverside market town crowned by the Great Bell Sanctuary Citadel, synced directly from Town Pipeline v2 masterplan."
+  },
+  "districts": [
+    {
+      "id": "central_plaza",
+      "name": "Central Astrolabe Plaza",
+      "name_th": "จัตุรัสน้ำพุกลางเมือง",
+      "color": "#e5a93c",
+      "elevation_m": 5.2,
+      "center": [
+        0.0,
+        0.0
+      ],
+      "badge_pos": [
+        0.0,
+        0.0
+      ],
+      "radius": 13.0,
+      "icon": "compass",
+      "summary": "Compact circular inlaid compass plaza ringed by a low stone parapet where all radial streets meet the live Astrolabe Fountain."
+    },
+    {
+      "id": "sanctuary_citadel",
+      "name": "Great Bell Sanctuary",
+      "name_th": "มหาวิหารหอระฆังใหญ่",
+      "color": "#3b82f6",
+      "elevation_m": 12.4,
+      "center": [
+        18.5,
+        -49.0
+      ],
+      "badge_pos": [
+        19.2,
+        -51.5
+      ],
+      "radius": 20.5,
+      "icon": "bell",
+      "summary": "Highest battlement-walled NNE acropolis anchored by the Great Bell Sanctuary Cathedral, twin cloister wings, and terrace cottages."
+    },
+    {
+      "id": "crafting_quarter",
+      "name": "Crafting & Forge Quarter",
+      "name_th": "ย่านช่างตีเหล็กและแปรธาตุ",
+      "color": "#d97706",
+      "elevation_m": 8.4,
+      "center": [
+        -24.0,
+        -33.0
+      ],
+      "badge_pos": [
+        -19.5,
+        -26.5
+      ],
+      "radius": 20.0,
+      "icon": "hammer",
+      "summary": "Northwest hillside artisan terrace packed with smithies, kilns, and workshops overlooking the NW Cliff Waterfall gorge."
+    },
+    {
+      "id": "market_district",
+      "name": "West Market District",
+      "name_th": "ย่านตลาดการค้าตะวันตก",
+      "color": "#ef4444",
+      "elevation_m": 5.2,
+      "center": [
+        -41.0,
+        -3.5
+      ],
+      "badge_pos": [
+        -40.0,
+        -10.0
+      ],
+      "radius": 19.5,
+      "icon": "scales",
+      "summary": "Dense merchant corridor linking Central Plaza to the West River Arch Bridge with striped market stalls and townhouses."
+    },
+    {
+      "id": "adventurers_guild",
+      "name": "Adventurer's Guild",
+      "name_th": "ย่านสมาคมนักผจญภัย",
+      "color": "#6366f1",
+      "elevation_m": 5.2,
+      "center": [
+        -28.0,
+        32.0
+      ],
+      "badge_pos": [
+        -30.0,
+        31.5
+      ],
+      "radius": 19.5,
+      "icon": "guild",
+      "summary": "Southwest quarter flanking South Main Gate Avenue, anchored by the Adventurer's Guild Hall, taverns, and barracks."
+    },
+    {
+      "id": "garden_park",
+      "name": "Sakura Garden & Park",
+      "name_th": "สวนซากุระและลานพักผ่อน",
+      "color": "#ec4899",
+      "elevation_m": 5.2,
+      "center": [
+        30.0,
+        30.0
+      ],
+      "badge_pos": [
+        30.0,
+        29.0
+      ],
+      "radius": 21.0,
+      "icon": "tree",
+      "summary": "Southeast terraced blossom park with framed garden beds, cherry groves, villas, and cliff overlook stairway above the SE Waterfall."
+    },
+    {
+      "id": "hillside_residences",
+      "name": "Inn & Hillside Residences",
+      "name_th": "ย่านโรงแรมและบ้านพักบนเนิน",
+      "color": "#22c55e",
+      "elevation_m": 8.4,
+      "center": [
+        41.5,
+        -13.0
+      ],
+      "badge_pos": [
+        42.0,
+        -14.5
+      ],
+      "radius": 19.5,
+      "icon": "bed",
+      "summary": "Eastern terraced quarter of half-timbered inns and townhouses stepping up between the East Valley Gate and the Sanctuary."
+    },
+    {
+      "id": "harbor_gates",
+      "name": "South Bridge & Harbor",
+      "name_th": "สะพานประตูใต้และอ่าวแม่น้ำ",
+      "color": "#06b6d4",
+      "elevation_m": 3.2,
+      "center": [
+        -20.0,
+        79.0
+      ],
+      "badge_pos": [
+        6.5,
+        83.5
+      ],
+      "radius": 18.0,
+      "icon": "anchor",
+      "summary": "Arched stone South Main Bridge linking the Outer Forecourt Gate to the Main City Gate above the turquoise harbor basin."
+    }
+  ],
+  "groundPalettes": {
+    "promenade_cobble": "mat_v2_market_cobble",
+    "plaza_flagstone": "mat_plaza_flagstone",
+    "market_cobble": "mat_v2_market_cobble",
+    "park_stone": "mat_plaza_flagstone",
+    "terrace_slate": "mat_v2_terrace_slate",
+    "bridge_stone": "mat_ashlar"
+  },
+  "routes": [
+    {
+      "id": "ring_inner_avenue",
+      "groundId": "market_cobble",
+      "width": 5.4,
+      "clearMargin": 1,
+      "points": [
+        [
+          31.53,
+          0.0
+        ],
+        [
+          31.33,
+          4.12
+        ],
+        [
+          30.59,
+          8.2
+        ],
+        [
+          29.32,
+          12.15
+        ],
+        [
+          27.53,
+          15.89
+        ],
+        [
+          25.24,
+          19.36
+        ],
+        [
+          22.46,
+          22.46
+        ],
+        [
+          19.27,
+          25.11
+        ],
+        [
+          15.74,
+          27.25
+        ],
+        [
+          11.96,
+          28.88
+        ],
+        [
+          8.03,
+          29.97
+        ],
+        [
+          4.02,
+          30.57
+        ],
+        [
+          0.0,
+          30.69
+        ],
+        [
+          -3.99,
+          30.34
+        ],
+        [
+          -7.91,
+          29.54
+        ],
+        [
+          -11.72,
+          28.29
+        ],
+        [
+          -15.35,
+          26.59
+        ],
+        [
+          -18.75,
+          24.44
+        ],
+        [
+          -21.86,
+          21.86
+        ],
+        [
+          -24.63,
+          18.9
+        ],
+        [
+          -26.99,
+          15.58
+        ],
+        [
+          -28.88,
+          11.96
+        ],
+        [
+          -30.26,
+          8.11
+        ],
+        [
+          -31.09,
+          4.09
+        ],
+        [
+          -31.34,
+          0.0
+        ],
+        [
+          -31.0,
+          -4.08
+        ],
+        [
+          -30.05,
+          -8.05
+        ],
+        [
+          -28.55,
+          -11.82
+        ],
+        [
+          -26.54,
+          -15.32
+        ],
+        [
+          -24.1,
+          -18.49
+        ],
+        [
+          -21.34,
+          -21.34
+        ],
+        [
+          -18.31,
+          -23.86
+        ],
+        [
+          -15.03,
+          -26.03
+        ],
+        [
+          -11.53,
+          -27.85
+        ],
+        [
+          -7.84,
+          -29.25
+        ],
+        [
+          -3.98,
+          -30.2
+        ],
+        [
+          -0.0,
+          -30.64
+        ],
+        [
+          4.02,
+          -30.57
+        ],
+        [
+          8.02,
+          -29.93
+        ],
+        [
+          11.91,
+          -28.74
+        ],
+        [
+          15.59,
+          -26.99
+        ],
+        [
+          18.99,
+          -24.75
+        ],
+        [
+          22.08,
+          -22.08
+        ],
+        [
+          24.78,
+          -19.02
+        ],
+        [
+          27.08,
+          -15.64
+        ],
+        [
+          28.95,
+          -11.99
+        ],
+        [
+          30.32,
+          -8.12
+        ],
+        [
+          31.19,
+          -4.11
+        ]
+      ]
+    },
+    {
+      "id": "ring_rampart_walk",
+      "groundId": "market_cobble",
+      "width": 3.4,
+      "clearMargin": 1,
+      "points": [
+        [
+          60.08,
+          0.0
+        ],
+        [
+          59.88,
+          7.27
+        ],
+        [
+          58.8,
+          14.49
+        ],
+        [
+          56.85,
+          21.56
+        ],
+        [
+          54.01,
+          28.35
+        ],
+        [
+          50.28,
+          34.71
+        ],
+        [
+          45.69,
+          40.48
+        ],
+        [
+          40.3,
+          45.49
+        ],
+        [
+          34.25,
+          49.62
+        ],
+        [
+          27.71,
+          52.79
+        ],
+        [
+          20.87,
+          55.04
+        ],
+        [
+          13.9,
+          56.4
+        ],
+        [
+          6.92,
+          57.01
+        ],
+        [
+          0.0,
+          56.93
+        ],
+        [
+          -6.83,
+          56.23
+        ],
+        [
+          -13.53,
+          54.91
+        ],
+        [
+          -20.08,
+          52.96
+        ],
+        [
+          -26.43,
+          50.36
+        ],
+        [
+          -32.5,
+          47.08
+        ],
+        [
+          -38.2,
+          43.11
+        ],
+        [
+          -43.43,
+          38.47
+        ],
+        [
+          -48.1,
+          33.2
+        ],
+        [
+          -52.08,
+          27.34
+        ],
+        [
+          -55.29,
+          20.97
+        ],
+        [
+          -57.63,
+          14.2
+        ],
+        [
+          -59.02,
+          7.17
+        ],
+        [
+          -59.38,
+          0.0
+        ],
+        [
+          -58.69,
+          -7.13
+        ],
+        [
+          -56.93,
+          -14.03
+        ],
+        [
+          -54.16,
+          -20.54
+        ],
+        [
+          -50.52,
+          -26.51
+        ],
+        [
+          -46.21,
+          -31.9
+        ],
+        [
+          -41.43,
+          -36.7
+        ],
+        [
+          -36.35,
+          -41.03
+        ],
+        [
+          -31.0,
+          -44.92
+        ],
+        [
+          -25.41,
+          -48.42
+        ],
+        [
+          -19.51,
+          -51.44
+        ],
+        [
+          -13.29,
+          -53.92
+        ],
+        [
+          -6.77,
+          -55.72
+        ],
+        [
+          -0.0,
+          -56.77
+        ],
+        [
+          6.92,
+          -56.99
+        ],
+        [
+          13.88,
+          -56.3
+        ],
+        [
+          20.71,
+          -54.61
+        ],
+        [
+          27.27,
+          -51.97
+        ],
+        [
+          33.42,
+          -48.42
+        ],
+        [
+          39.05,
+          -44.08
+        ],
+        [
+          44.12,
+          -39.08
+        ],
+        [
+          48.58,
+          -33.53
+        ],
+        [
+          52.4,
+          -27.5
+        ],
+        [
+          55.52,
+          -21.06
+        ],
+        [
+          57.88,
+          -14.27
+        ],
+        [
+          59.4,
+          -7.21
+        ]
+      ]
+    },
+    {
+      "id": "avenue_royal_sanctuary",
+      "groundId": "plaza_flagstone",
+      "width": 6.4,
+      "clearMargin": 1,
+      "points": [
+        [
+          4.31,
+          -10.66
+        ],
+        [
+          11.61,
+          -28.74
+        ],
+        [
+          16.86,
+          -41.72
+        ]
+      ]
+    },
+    {
+      "id": "avenue_south_main_gate",
+      "groundId": "market_cobble",
+      "width": 6.6,
+      "clearMargin": 1,
+      "points": [
+        [
+          -4.68,
+          10.51
+        ],
+        [
+          -12.61,
+          28.32
+        ],
+        [
+          -24.81,
+          55.73
+        ],
+        [
+          -35.5,
+          79.5
+        ],
+        [
+          -40.0,
+          89.5
+        ],
+        [
+          -52.0,
+          105.0
+        ]
+      ]
+    },
+    {
+      "id": "avenue_west_market_bridge",
+      "groundId": "market_cobble",
+      "width": 5.8,
+      "clearMargin": 1,
+      "points": [
+        [
+          -11.46,
+          1.0
+        ],
+        [
+          -30.88,
+          2.7
+        ],
+        [
+          -64.25,
+          5.62
+        ],
+        [
+          -86.5,
+          7.6
+        ],
+        [
+          -108.0,
+          10.0
+        ]
+      ]
+    },
+    {
+      "id": "avenue_east_gate_road",
+      "groundId": "market_cobble",
+      "width": 5.8,
+      "clearMargin": 1,
+      "points": [
+        [
+          11.47,
+          0.8
+        ],
+        [
+          30.92,
+          2.16
+        ],
+        [
+          64.84,
+          4.53
+        ],
+        [
+          84.0,
+          5.5
+        ],
+        [
+          108.0,
+          12.0
+        ]
+      ]
+    },
+    {
+      "id": "avenue_nw_crafting",
+      "groundId": "market_cobble",
+      "width": 4.8,
+      "clearMargin": 1,
+      "points": [
+        [
+          -7.05,
+          -9.71
+        ],
+        [
+          -18.22,
+          -25.08
+        ],
+        [
+          -31.74,
+          -43.69
+        ]
+      ]
+    },
+    {
+      "id": "avenue_se_sakura_park",
+      "groundId": "market_cobble",
+      "width": 4.8,
+      "clearMargin": 1,
+      "points": [
+        [
+          7.71,
+          9.19
+        ],
+        [
+          19.93,
+          23.75
+        ],
+        [
+          38.63,
+          46.03
+        ]
+      ]
+    }
+  ],
+  "groundZones": [
+    {
+      "id": "bed_park_sakura_west",
+      "label": "Sakura Blossom Grove",
+      "district": "garden_park",
+      "x0": 21.4,
+      "x1": 26.4,
+      "z0": 34.4,
+      "z1": 38.8,
+      "y": 5.2
+    },
+    {
+      "id": "bed_park_sakura_east",
+      "label": "SE Cliff Blossom Garden",
+      "district": "garden_park",
+      "x0": 32.0,
+      "x1": 37.6,
+      "z0": 25.6,
+      "z1": 30.6,
+      "y": 5.2
+    },
+    {
+      "id": "bed_park_rampart_se",
+      "label": "SE Promenade Grove",
+      "district": "garden_park",
+      "x0": 26.2,
+      "x1": 30.6,
+      "z0": 41.6,
+      "z1": 45.6,
+      "y": 5.2
+    },
+    {
+      "id": "bed_park_east_pocket",
+      "label": "East Blossom Courtyard",
+      "district": "garden_park",
+      "x0": 40.3,
+      "x1": 43.7,
+      "z0": 17.0,
+      "z1": 20.4,
+      "y": 5.2
+    },
+    {
+      "id": "bed_citadel_cloister_w",
+      "label": "Sanctuary West Cloister",
+      "district": "sanctuary_citadel",
+      "x0": 3.2,
+      "x1": 6.8,
+      "z0": -39.8,
+      "z1": -36.4,
+      "y": 12.4
+    },
+    {
+      "id": "bed_citadel_cloister_e",
+      "label": "Sanctuary East Cloister",
+      "district": "sanctuary_citadel",
+      "x0": 20.6,
+      "x1": 24.0,
+      "z0": -38.0,
+      "z1": -34.6,
+      "y": 12.4
+    },
+    {
+      "id": "bed_citadel_west_grove",
+      "label": "Citadel West Grove",
+      "district": "sanctuary_citadel",
+      "x0": -9.8,
+      "x1": -6.2,
+      "z0": -47.0,
+      "z1": -43.6,
+      "y": 12.4
+    },
+    {
+      "id": "bed_craft_overlook_nw",
+      "label": "NW Gorge Pine Terrace",
+      "district": "crafting_quarter",
+      "x0": -24.4,
+      "x1": -20.8,
+      "z0": -40.8,
+      "z1": -37.2,
+      "y": 8.4
+    },
+    {
+      "id": "bed_guild_courtyard_sw",
+      "label": "Guild Courtyard Garden",
+      "district": "adventurers_guild",
+      "x0": -3.4,
+      "x1": 1.0,
+      "z0": 36.6,
+      "z1": 40.4,
+      "y": 5.2
+    },
+    {
+      "id": "bed_south_grove",
+      "label": "South Rampart Grove",
+      "district": "adventurers_guild",
+      "x0": 3.4,
+      "x1": 7.0,
+      "z0": 47.8,
+      "z1": 51.4,
+      "y": 5.2
+    },
+    {
+      "id": "bed_market_pocket_sw",
+      "label": "West Market Courtyard",
+      "district": "market_district",
+      "x0": -45.0,
+      "x1": -41.4,
+      "z0": 14.0,
+      "z1": 17.4,
+      "y": 5.2
+    }
+  ],
+  "heightTerraces": [
+    {
+      "id": "town_lower_circular_base",
+      "x": 0.69,
+      "z": 0.43,
+      "radius": 64.89,
+      "height": 5.2,
+      "falloff": 1.0
+    },
+    {
+      "id": "central_compass_plaza",
+      "x": 0.0,
+      "z": 0.0,
+      "radius": 12.81,
+      "height": 5.2,
+      "falloff": 1.0
+    },
+    {
+      "id": "hillside_mid_terrace_ring",
+      "x": 6.49,
+      "z": -29.25,
+      "radius": 60.43,
+      "height": 8.4,
+      "falloff": 1.0
+    },
+    {
+      "id": "sanctuary_crown_citadel",
+      "x": 16.2,
+      "z": -42.79,
+      "radius": 36.32,
+      "height": 12.4,
+      "falloff": 1.0
+    },
+    {
+      "id": "south_bridge_forecourt",
+      "x": -44.0,
+      "z": 86.0,
+      "radius": 17.5,
+      "height": 3.2,
+      "falloff": 1.0
+    },
+    {
+      "id": "se_cliff_overlook_terrace",
+      "x": 54.1,
+      "z": 52.2,
+      "radius": 10.08,
+      "height": 2.6,
+      "falloff": 1.0
+    }
+  ],
+  "structures": [
+    {
+      "id": "Lot_Sanctuary_Cathedral",
+      "kind": "landmark",
+      "district": "sanctuary_citadel",
+      "x": 19.4,
+      "y": 12.4,
+      "z": -48.03,
+      "rotY": -22.0,
+      "radius": 6.2,
+      "size": {
+        "x": 12.4,
+        "y": 28.0,
+        "z": 11.4
+      },
+      "label": "Sanctuary Cathedral",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_baroque_sanctuary.glb"
+    },
+    {
+      "id": "Lot_Citadel_WestChapel",
+      "kind": "2f",
+      "district": "sanctuary_citadel",
+      "x": 6.68,
+      "y": 12.4,
+      "z": -50.76,
+      "rotY": 7.3,
+      "radius": 3.6,
+      "size": {
+        "x": 7.2,
+        "y": 11.5,
+        "z": 5.8
+      },
+      "label": "Citadel WestChapel",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_a.glb"
+    },
+    {
+      "id": "Lot_Citadel_EastChapel",
+      "kind": "2f",
+      "district": "sanctuary_citadel",
+      "x": 30.45,
+      "y": 12.4,
+      "z": -41.16,
+      "rotY": -51.3,
+      "radius": 3.6,
+      "size": {
+        "x": 7.2,
+        "y": 11.5,
+        "z": 5.8
+      },
+      "label": "Citadel EastChapel",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_a.glb"
+    },
+    {
+      "id": "Lot_Citadel_Cloister_W1",
+      "kind": "1f",
+      "district": "sanctuary_citadel",
+      "x": -4.49,
+      "y": 12.4,
+      "z": -51.3,
+      "rotY": 13.3,
+      "radius": 3.5,
+      "size": {
+        "x": 7.0,
+        "y": 7.8,
+        "z": 5.8
+      },
+      "label": "Citadel Cloister W1",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_b.glb"
+    },
+    {
+      "id": "Lot_Citadel_Cloister_W2",
+      "kind": "1f",
+      "district": "sanctuary_citadel",
+      "x": -1.08,
+      "y": 12.4,
+      "z": -41.19,
+      "rotY": 54.9,
+      "radius": 3.3,
+      "size": {
+        "x": 6.6,
+        "y": 7.6,
+        "z": 5.4
+      },
+      "label": "Citadel Cloister W2",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_a.glb"
+    },
+    {
+      "id": "Lot_Citadel_Cloister_E1",
+      "kind": "2f",
+      "district": "sanctuary_citadel",
+      "x": 39.16,
+      "y": 12.4,
+      "z": -33.45,
+      "rotY": -59.2,
+      "radius": 3.6,
+      "size": {
+        "x": 7.2,
+        "y": 10.8,
+        "z": 6.0
+      },
+      "label": "Citadel Cloister E1",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_c.glb"
+    },
+    {
+      "id": "Lot_Citadel_Cloister_E2",
+      "kind": "1f",
+      "district": "sanctuary_citadel",
+      "x": 28.98,
+      "y": 12.4,
+      "z": -31.08,
+      "rotY": -83.9,
+      "radius": 3.3,
+      "size": {
+        "x": 6.6,
+        "y": 7.6,
+        "z": 5.4
+      },
+      "label": "Citadel Cloister E2",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_a.glb"
+    },
+    {
+      "id": "Lot_Craft_Forge_In1",
+      "kind": "2f",
+      "district": "crafting_quarter",
+      "x": 1.19,
+      "y": 8.4,
+      "z": -22.77,
+      "rotY": 177.0,
+      "radius": 3.8,
+      "size": {
+        "x": 7.6,
+        "y": 11.2,
+        "z": 6.2
+      },
+      "label": "Craft Forge In1",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_a.glb"
+    },
+    {
+      "id": "Lot_Craft_Smelter_In2",
+      "kind": "1f",
+      "district": "crafting_quarter",
+      "x": -8.73,
+      "y": 8.4,
+      "z": -21.06,
+      "rotY": -60.8,
+      "radius": 3.5,
+      "size": {
+        "x": 7.0,
+        "y": 7.8,
+        "z": 5.8
+      },
+      "label": "Craft Smelter In2",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_b.glb"
+    },
+    {
+      "id": "Lot_Craft_Alchemy_In3",
+      "kind": "2f",
+      "district": "crafting_quarter",
+      "x": -17.46,
+      "y": 8.4,
+      "z": -15.72,
+      "rotY": 132.0,
+      "radius": 3.6,
+      "size": {
+        "x": 7.2,
+        "y": 10.8,
+        "z": 6.0
+      },
+      "label": "Craft Alchemy In3",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_c.glb"
+    },
+    {
+      "id": "Lot_Craft_Smithy_Mid1",
+      "kind": "2f",
+      "district": "crafting_quarter",
+      "x": -14.96,
+      "y": 8.4,
+      "z": -36.66,
+      "rotY": 22.2,
+      "radius": 4.1,
+      "size": {
+        "x": 8.2,
+        "y": 11.6,
+        "z": 6.6
+      },
+      "label": "Craft Smithy Mid1",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_b.glb"
+    },
+    {
+      "id": "Lot_Craft_Kiln_Mid2",
+      "kind": "2f",
+      "district": "crafting_quarter",
+      "x": -26.98,
+      "y": 8.4,
+      "z": -28.43,
+      "rotY": 43.5,
+      "radius": 3.8,
+      "size": {
+        "x": 7.6,
+        "y": 11.2,
+        "z": 6.2
+      },
+      "label": "Craft Kiln Mid2",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_a.glb"
+    },
+    {
+      "id": "Lot_Craft_Tannery_Mid3",
+      "kind": "1f",
+      "district": "crafting_quarter",
+      "x": -33.82,
+      "y": 8.4,
+      "z": -22.82,
+      "rotY": 55.9,
+      "radius": 3.5,
+      "size": {
+        "x": 7.0,
+        "y": 7.8,
+        "z": 5.8
+      },
+      "label": "Craft Tannery Mid3",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_b.glb"
+    },
+    {
+      "id": "Lot_Craft_Foundry_Out1",
+      "kind": "2f",
+      "district": "crafting_quarter",
+      "x": -19.03,
+      "y": 8.4,
+      "z": -47.1,
+      "rotY": -16.6,
+      "radius": 3.8,
+      "size": {
+        "x": 7.6,
+        "y": 11.2,
+        "z": 6.2
+      },
+      "label": "Craft Foundry Out1",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_a.glb"
+    },
+    {
+      "id": "Lot_Craft_Mill_Out2",
+      "kind": "1f",
+      "district": "crafting_quarter",
+      "x": -35.31,
+      "y": 8.4,
+      "z": -34.7,
+      "rotY": 83.4,
+      "radius": 3.3,
+      "size": {
+        "x": 6.6,
+        "y": 7.6,
+        "z": 5.4
+      },
+      "label": "Craft Mill Out2",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_a.glb"
+    },
+    {
+      "id": "Lot_Craft_Depot_Out3",
+      "kind": "1f",
+      "district": "crafting_quarter",
+      "x": -40.79,
+      "y": 8.4,
+      "z": -28.04,
+      "rotY": -124.5,
+      "radius": 3.5,
+      "size": {
+        "x": 7.0,
+        "y": 7.8,
+        "z": 5.8
+      },
+      "label": "Craft Depot Out3",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_b.glb"
+    },
+    {
+      "id": "Lot_Market_Bakery_In1",
+      "kind": "2f",
+      "district": "market_district",
+      "x": -21.44,
+      "y": 5.2,
+      "z": -4.95,
+      "rotY": -4.0,
+      "radius": 4.1,
+      "size": {
+        "x": 8.2,
+        "y": 11.6,
+        "z": 6.6
+      },
+      "label": "Market Bakery In1",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_b.glb"
+    },
+    {
+      "id": "Lot_Market_Spice_In2",
+      "kind": "1f",
+      "district": "market_district",
+      "x": -20.93,
+      "y": 5.2,
+      "z": 7.41,
+      "rotY": -167.7,
+      "radius": 3.5,
+      "size": {
+        "x": 7.0,
+        "y": 7.8,
+        "z": 5.8
+      },
+      "label": "Market Spice In2",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_b.glb"
+    },
+    {
+      "id": "Lot_Market_Cloth_Mid1",
+      "kind": "2f",
+      "district": "market_district",
+      "x": -38.55,
+      "y": 5.2,
+      "z": -10.69,
+      "rotY": 74.5,
+      "radius": 3.8,
+      "size": {
+        "x": 7.6,
+        "y": 11.2,
+        "z": 6.2
+      },
+      "label": "Market Cloth Mid1",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_a.glb"
+    },
+    {
+      "id": "Lot_Market_Grocer_Mid2",
+      "kind": "2f",
+      "district": "market_district",
+      "x": -40.14,
+      "y": 5.2,
+      "z": -2.1,
+      "rotY": 82.0,
+      "radius": 3.6,
+      "size": {
+        "x": 7.2,
+        "y": 10.8,
+        "z": 6.0
+      },
+      "label": "Market Grocer Mid2",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_c.glb"
+    },
+    {
+      "id": "Lot_Market_Tailor_Mid3",
+      "kind": "2f",
+      "district": "market_district",
+      "x": -38.81,
+      "y": 5.2,
+      "z": 9.68,
+      "rotY": 110.8,
+      "radius": 4.1,
+      "size": {
+        "x": 8.2,
+        "y": 11.6,
+        "z": 6.6
+      },
+      "label": "Market Tailor Mid3",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_b.glb"
+    },
+    {
+      "id": "Lot_Market_Jewel_Mid4",
+      "kind": "1f",
+      "district": "market_district",
+      "x": -35.76,
+      "y": 5.2,
+      "z": 19.01,
+      "rotY": 118.0,
+      "radius": 3.5,
+      "size": {
+        "x": 7.0,
+        "y": 7.8,
+        "z": 5.8
+      },
+      "label": "Market Jewel Mid4",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_b.glb"
+    },
+    {
+      "id": "Lot_Market_Wine_Out1",
+      "kind": "1f",
+      "district": "market_district",
+      "x": -49.4,
+      "y": 5.2,
+      "z": -10.5,
+      "rotY": -102.0,
+      "radius": 3.3,
+      "size": {
+        "x": 6.6,
+        "y": 7.6,
+        "z": 5.4
+      },
+      "label": "Market Wine Out1",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_a.glb"
+    },
+    {
+      "id": "Lot_Market_Apoth_Out2",
+      "kind": "2f",
+      "district": "market_district",
+      "x": -50.95,
+      "y": 5.2,
+      "z": -2.22,
+      "rotY": 1.2,
+      "radius": 3.8,
+      "size": {
+        "x": 7.6,
+        "y": 11.2,
+        "z": 6.2
+      },
+      "label": "Market Apoth Out2",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_a.glb"
+    },
+    {
+      "id": "Lot_Market_Merc_Out3",
+      "kind": "1f",
+      "district": "market_district",
+      "x": -49.69,
+      "y": 5.2,
+      "z": 11.47,
+      "rotY": -170.9,
+      "radius": 3.5,
+      "size": {
+        "x": 7.0,
+        "y": 7.8,
+        "z": 5.8
+      },
+      "label": "Market Merc Out3",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_b.glb"
+    },
+    {
+      "id": "Lot_Market_Bazaar_Out4",
+      "kind": "1f",
+      "district": "market_district",
+      "x": -47.5,
+      "y": 5.2,
+      "z": 21.15,
+      "rotY": -66.0,
+      "radius": 3.3,
+      "size": {
+        "x": 6.6,
+        "y": 7.6,
+        "z": 5.4
+      },
+      "label": "Market Bazaar Out4",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_a.glb"
+    },
+    {
+      "id": "Lot_Market_Cobble_Out5",
+      "kind": "1f",
+      "district": "market_district",
+      "x": -47.58,
+      "y": 5.2,
+      "z": -19.71,
+      "rotY": -112.5,
+      "radius": 3.5,
+      "size": {
+        "x": 7.0,
+        "y": 7.8,
+        "z": 5.8
+      },
+      "label": "Market Cobble Out5",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_b.glb"
+    },
+    {
+      "id": "Lot_Guild_Hall_Hero",
+      "kind": "civic",
+      "district": "adventurers_guild",
+      "x": -28.39,
+      "y": 5.2,
+      "z": 28.89,
+      "rotY": 127.4,
+      "radius": 5.5,
+      "size": {
+        "x": 11.0,
+        "y": 14.5,
+        "z": 8.6
+      },
+      "label": "Guild Hall Hero",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_guild_hall.glb"
+    },
+    {
+      "id": "Lot_Guild_Tavern_In1",
+      "kind": "2f",
+      "district": "adventurers_guild",
+      "x": -14.71,
+      "y": 5.2,
+      "z": 16.63,
+      "rotY": 57.3,
+      "radius": 4.1,
+      "size": {
+        "x": 8.2,
+        "y": 11.6,
+        "z": 6.6
+      },
+      "label": "Guild Tavern In1",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_b.glb"
+    },
+    {
+      "id": "Lot_Guild_Armory_In2",
+      "kind": "2f",
+      "district": "adventurers_guild",
+      "x": -1.92,
+      "y": 5.2,
+      "z": 21.92,
+      "rotY": -104.5,
+      "radius": 3.8,
+      "size": {
+        "x": 7.6,
+        "y": 11.2,
+        "z": 6.2
+      },
+      "label": "Guild Armory In2",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_a.glb"
+    },
+    {
+      "id": "Lot_Guild_Gate_MidE",
+      "kind": "2f",
+      "district": "adventurers_guild",
+      "x": -8.55,
+      "y": 5.2,
+      "z": 38.56,
+      "rotY": -108.2,
+      "radius": 3.6,
+      "size": {
+        "x": 7.2,
+        "y": 10.8,
+        "z": 6.0
+      },
+      "label": "Guild Gate MidE",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_c.glb"
+    },
+    {
+      "id": "Lot_Guild_HallAnnex_W",
+      "kind": "1f",
+      "district": "adventurers_guild",
+      "x": -41.28,
+      "y": 5.2,
+      "z": 27.32,
+      "rotY": -56.5,
+      "radius": 3.5,
+      "size": {
+        "x": 7.0,
+        "y": 7.8,
+        "z": 5.8
+      },
+      "label": "Guild HallAnnex W",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_b.glb"
+    },
+    {
+      "id": "Lot_Guild_Barracks_SW",
+      "kind": "2f",
+      "district": "adventurers_guild",
+      "x": -36.1,
+      "y": 5.2,
+      "z": 36.73,
+      "rotY": -44.4,
+      "radius": 3.8,
+      "size": {
+        "x": 7.6,
+        "y": 11.2,
+        "z": 6.2
+      },
+      "label": "Guild Barracks SW",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_a.glb"
+    },
+    {
+      "id": "Lot_Guild_Guard_W",
+      "kind": "1f",
+      "district": "adventurers_guild",
+      "x": -27.13,
+      "y": 5.2,
+      "z": 43.42,
+      "rotY": 62.0,
+      "radius": 3.3,
+      "size": {
+        "x": 6.6,
+        "y": 7.6,
+        "z": 5.4
+      },
+      "label": "Guild Guard W",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_a.glb"
+    },
+    {
+      "id": "Lot_Guild_Stable_E",
+      "kind": "1f",
+      "district": "adventurers_guild",
+      "x": -11.67,
+      "y": 5.2,
+      "z": 48.62,
+      "rotY": -108.7,
+      "radius": 3.5,
+      "size": {
+        "x": 7.0,
+        "y": 7.8,
+        "z": 5.8
+      },
+      "label": "Guild Stable E",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_b.glb"
+    },
+    {
+      "id": "Lot_Guild_Watch_S",
+      "kind": "2f",
+      "district": "adventurers_guild",
+      "x": -0.86,
+      "y": 5.2,
+      "z": 49.49,
+      "rotY": 179.0,
+      "radius": 3.6,
+      "size": {
+        "x": 7.2,
+        "y": 10.8,
+        "z": 6.0
+      },
+      "label": "Guild Watch S",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_c.glb"
+    },
+    {
+      "id": "Lot_Park_Teahouse_In1",
+      "kind": "2f",
+      "district": "garden_park",
+      "x": 19.94,
+      "y": 5.2,
+      "z": 9.3,
+      "rotY": -115.0,
+      "radius": 3.6,
+      "size": {
+        "x": 7.2,
+        "y": 10.8,
+        "z": 6.0
+      },
+      "label": "Park Teahouse In1",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_c.glb"
+    },
+    {
+      "id": "Lot_Park_Florist_In2",
+      "kind": "1f",
+      "district": "garden_park",
+      "x": 7.7,
+      "y": 5.2,
+      "z": 21.14,
+      "rotY": 120.0,
+      "radius": 3.5,
+      "size": {
+        "x": 7.0,
+        "y": 7.8,
+        "z": 5.8
+      },
+      "label": "Park Florist In2",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_b.glb"
+    },
+    {
+      "id": "Lot_Park_Villa_Mid1",
+      "kind": "2f",
+      "district": "garden_park",
+      "x": 38.45,
+      "y": 5.2,
+      "z": 11.03,
+      "rotY": -106.1,
+      "radius": 4.1,
+      "size": {
+        "x": 8.2,
+        "y": 11.6,
+        "z": 6.6
+      },
+      "label": "Park Villa Mid1",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_b.glb"
+    },
+    {
+      "id": "Lot_Park_Cottage_Mid2",
+      "kind": "1f",
+      "district": "garden_park",
+      "x": 35.42,
+      "y": 5.2,
+      "z": 19.63,
+      "rotY": -119.0,
+      "radius": 3.3,
+      "size": {
+        "x": 6.6,
+        "y": 7.6,
+        "z": 5.4
+      },
+      "label": "Park Cottage Mid2",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_a.glb"
+    },
+    {
+      "id": "Lot_Park_Manor_Mid3",
+      "kind": "2f",
+      "district": "garden_park",
+      "x": 15.82,
+      "y": 5.2,
+      "z": 37.28,
+      "rotY": -157.0,
+      "radius": 3.8,
+      "size": {
+        "x": 7.6,
+        "y": 11.2,
+        "z": 6.2
+      },
+      "label": "Park Manor Mid3",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_a.glb"
+    },
+    {
+      "id": "Lot_Park_Pavilion_Mid4",
+      "kind": "1f",
+      "district": "garden_park",
+      "x": 7.03,
+      "y": 5.2,
+      "z": 39.88,
+      "rotY": -170.0,
+      "radius": 3.5,
+      "size": {
+        "x": 7.0,
+        "y": 7.8,
+        "z": 5.8
+      },
+      "label": "Park Pavilion Mid4",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_b.glb"
+    },
+    {
+      "id": "Lot_Park_Breeze_Out1",
+      "kind": "2f",
+      "district": "garden_park",
+      "x": 49.38,
+      "y": 5.2,
+      "z": 14.63,
+      "rotY": 73.5,
+      "radius": 3.6,
+      "size": {
+        "x": 7.2,
+        "y": 10.8,
+        "z": 6.0
+      },
+      "label": "Park Breeze Out1",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_c.glb"
+    },
+    {
+      "id": "Lot_Park_Terrace_Out2",
+      "kind": "1f",
+      "district": "garden_park",
+      "x": 45.26,
+      "y": 5.2,
+      "z": 25.61,
+      "rotY": 60.5,
+      "radius": 3.3,
+      "size": {
+        "x": 6.6,
+        "y": 7.6,
+        "z": 5.4
+      },
+      "label": "Park Terrace Out2",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_a.glb"
+    },
+    {
+      "id": "Lot_Park_Blossom_Out3",
+      "kind": "2f",
+      "district": "garden_park",
+      "x": 12.02,
+      "y": 5.2,
+      "z": 50.08,
+      "rotY": 13.5,
+      "radius": 3.8,
+      "size": {
+        "x": 7.6,
+        "y": 11.2,
+        "z": 6.2
+      },
+      "label": "Park Blossom Out3",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_a.glb"
+    },
+    {
+      "id": "Lot_Park_Lantern_Out4",
+      "kind": "1f",
+      "district": "garden_park",
+      "x": 22.19,
+      "y": 5.2,
+      "z": 47.58,
+      "rotY": 24.9,
+      "radius": 3.5,
+      "size": {
+        "x": 7.0,
+        "y": 7.8,
+        "z": 5.8
+      },
+      "label": "Park Lantern Out4",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_b.glb"
+    },
+    {
+      "id": "Lot_Park_Corner_Out5",
+      "kind": "1f",
+      "district": "garden_park",
+      "x": 40.3,
+      "y": 5.2,
+      "z": 34.42,
+      "rotY": 49.5,
+      "radius": 3.3,
+      "size": {
+        "x": 6.6,
+        "y": 7.6,
+        "z": 5.4
+      },
+      "label": "Park Corner Out5",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_a.glb"
+    },
+    {
+      "id": "Lot_Res_GrandInn_In1",
+      "kind": "2f",
+      "district": "hillside_residences",
+      "x": 21.68,
+      "y": 8.4,
+      "z": -6.01,
+      "rotY": 105.5,
+      "radius": 3.8,
+      "size": {
+        "x": 7.6,
+        "y": 11.2,
+        "z": 6.2
+      },
+      "label": "Res GrandInn In1",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_a.glb"
+    },
+    {
+      "id": "Lot_Res_Townhouse_In2",
+      "kind": "2f",
+      "district": "hillside_residences",
+      "x": 16.72,
+      "y": 8.4,
+      "z": -15.06,
+      "rotY": 131.9,
+      "radius": 3.8,
+      "size": {
+        "x": 7.6,
+        "y": 11.2,
+        "z": 6.2
+      },
+      "label": "Res Townhouse In2",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_a.glb"
+    },
+    {
+      "id": "Lot_Res_Villa_Mid1",
+      "kind": "2f",
+      "district": "hillside_residences",
+      "x": 41.94,
+      "y": 5.2,
+      "z": -2.2,
+      "rotY": -73.3,
+      "radius": 3.6,
+      "size": {
+        "x": 7.2,
+        "y": 10.8,
+        "z": 6.0
+      },
+      "label": "Res Villa Mid1",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_c.glb"
+    },
+    {
+      "id": "Lot_Res_Inn_Mid2",
+      "kind": "2f",
+      "district": "hillside_residences",
+      "x": 38.91,
+      "y": 8.4,
+      "z": -12.27,
+      "rotY": -72.5,
+      "radius": 4.1,
+      "size": {
+        "x": 8.2,
+        "y": 11.6,
+        "z": 6.6
+      },
+      "label": "Res Inn Mid2",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_b.glb"
+    },
+    {
+      "id": "Lot_Res_Cottage_Mid3",
+      "kind": "1f",
+      "district": "hillside_residences",
+      "x": 33.42,
+      "y": 8.4,
+      "z": -20.48,
+      "rotY": -58.5,
+      "radius": 3.5,
+      "size": {
+        "x": 7.0,
+        "y": 7.8,
+        "z": 5.8
+      },
+      "label": "Res Cottage Mid3",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_b.glb"
+    },
+    {
+      "id": "Lot_Res_Gatehouse_Out1",
+      "kind": "1f",
+      "district": "hillside_residences",
+      "x": 51.3,
+      "y": 5.2,
+      "z": -4.49,
+      "rotY": 95.0,
+      "radius": 3.3,
+      "size": {
+        "x": 6.6,
+        "y": 7.6,
+        "z": 5.4
+      },
+      "label": "Res Gatehouse Out1",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_a.glb"
+    },
+    {
+      "id": "Lot_Res_Loft_Out2",
+      "kind": "2f",
+      "district": "hillside_residences",
+      "x": 49.38,
+      "y": 8.4,
+      "z": -14.63,
+      "rotY": 106.5,
+      "radius": 3.8,
+      "size": {
+        "x": 7.6,
+        "y": 11.2,
+        "z": 6.2
+      },
+      "label": "Res Loft Out2",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_a.glb"
+    },
+    {
+      "id": "Lot_Res_Gable_Out3",
+      "kind": "2f",
+      "district": "hillside_residences",
+      "x": 45.47,
+      "y": 8.4,
+      "z": -24.18,
+      "rotY": 118.0,
+      "radius": 3.6,
+      "size": {
+        "x": 7.2,
+        "y": 10.8,
+        "z": 6.0
+      },
+      "label": "Res Gable Out3",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_2f_c.glb"
+    },
+    {
+      "id": "Lot_Outer_Riverbank_Cottage",
+      "kind": "1f",
+      "district": "harbor_gates",
+      "x": -55.0,
+      "y": 3.2,
+      "z": 83.0,
+      "rotY": 70.3,
+      "radius": 3.5,
+      "size": {
+        "x": 7.0,
+        "y": 7.8,
+        "z": 5.8
+      },
+      "label": "Outer Riverbank Cottage",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_house_1f_b.glb"
+    },
+    {
+      "id": "Plaza_AstrolabeFountain_Live",
+      "kind": "fountain",
+      "district": "central_plaza",
+      "x": 0.0,
+      "y": 5.2,
+      "z": 0.0,
+      "rotY": 0,
+      "radius": 3.2,
+      "size": {
+        "x": 5.6,
+        "y": 5.4,
+        "z": 5.6
+      },
+      "label": "Astrolabe Fountain (Live)",
+      "assetPath": "res://assets/models/env/maro-v2-full/maro_v2_fountain_live.glb"
+    },
+    {
+      "id": "Gate_South_Main",
+      "kind": "gate",
+      "x": -25.27,
+      "y": 5.2,
+      "z": 56.76,
+      "rotY": -24.0,
+      "radius": 6.0,
+      "label": "South Main Gate"
+    },
+    {
+      "id": "Gate_South_Outer",
+      "kind": "gate",
+      "x": -39.5,
+      "y": 3.2,
+      "z": 88.5,
+      "rotY": -24.0,
+      "radius": 6.0,
+      "label": "Outer Bridge Gate"
+    },
+    {
+      "id": "Gate_West_Bridge",
+      "kind": "gate",
+      "x": -64.6,
+      "y": 5.2,
+      "z": 5.65,
+      "rotY": -85.0,
+      "radius": 6.0,
+      "label": "West Bridge Gate"
+    },
+    {
+      "id": "Gate_East_Highway",
+      "kind": "gate",
+      "x": 65.45,
+      "y": 5.2,
+      "z": 4.58,
+      "rotY": 86.0,
+      "radius": 6.0,
+      "label": "East Valley Gate"
+    }
+  ]
+}

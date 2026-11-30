@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_clean_arch_painterly.gdshader" id="1_shd"]
+[ext_resource type="Texture2D" path="res://assets/textures/env/maro-clean/indigo_roof_slate_albedo.png" id="2_alb"]
+[ext_resource type="Texture2D" path="res://assets/textures/env/maro-clean/indigo_roof_slate_normal.png" id="3_nrm"]
+
+[resource]
+resource_name = "mat_roof_maro_blue"
+shader = ExtResource("1_shd")
+shader_parameter/albedo_texture = ExtResource("2_alb")
+shader_parameter/normal_texture = ExtResource("3_nrm")
+shader_parameter/use_normal_map = true
+shader_parameter/normal_scale = 0.48
+shader_parameter/uv_scale = Vector2(1.75, 1.75)
+shader_parameter/albedo_tint = Color(0.62, 0.70, 0.86, 1.0)
+shader_parameter/albedo_gamma = 0.90
+shader_parameter/albedo_saturation = 0.26
+shader_parameter/painterly_drift_strength = 0.22
+shader_parameter/tile_variation_strength = 0.24
+shader_parameter/tile_grid_size = Vector2(8, 6)
+shader_parameter/tile_uv_offset_x = 0.47
+shader_parameter/roughness_base = 0.82
+shader_parameter/specular_val = 0.14
+shader_parameter/shadow_tint = Color(0.40, 0.48, 0.78, 1.0)
+shader_parameter/shadow_floor = 0.16
+shader_parameter/edge_highlight_strength = 0.14

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://drypn0lc0o7kv"
-path="res://.godot/imported/key_gold_dungeon_texture.png-14ba9404b3a2db42b7251929d86386e4.ctex"
+path.s3tc="res://.godot/imported/key_gold_dungeon_texture.png-14ba9404b3a2db42b7251929d86386e4.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "33c924802a36c4f3415e10bb6940e832"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/dungeon/key_gold_dungeon_texture.png"
-dest_files=["res://.godot/imported/key_gold_dungeon_texture.png-14ba9404b3a2db42b7251929d86386e4.ctex"]
+dest_files=["res://.godot/imported/key_gold_dungeon_texture.png-14ba9404b3a2db42b7251929d86386e4.s3tc.ctex"]
 
 [params]
 

@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-cloud-break-airship-terrace",
+  "name": "Cloud-Break Airship Terrace",
+  "map_id": null,
+  "parent_district_id": "district-sky-s1-crescent-arc",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Lower eastern stone buttresses below Starfall Anchorage prowled by wind-sprites and sky-griffins.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    30,
+    34
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Cloud-Break Airship Terrace across Floor S1 \u00b7 Cloud-Break Base, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Astral Sky Tower at Lv 30-34, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Cloud-Break Airship Terrace when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor S1 \u00b7 Cloud-Break Base (district-sky-s1-crescent-arc) under continent-12-astral-sky-tower at grid [0, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral Sky Tower visual identity within Floor S1 \u00b7 Cloud-Break Base at Lv 30-34."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-sky-s1-crescent-arc.grid_nodes at [0, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-wind-ribbon-sprite",
+      "monster_id": "mob-wind-ribbon-sprite",
+      "monster_name": "Wind-Ribbon Sprite",
+      "spawn_count": 12,
+      "respawn_seconds": 9.0,
+      "level": 31,
+      "element": "Wind",
+      "size": "Small",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-cumulus-silk-ribbon",
+          "item_name": "Cumulus Silk Ribbon",
+          "drop_chance_percent": 46.0
+        },
+        {
+          "item_id": "item-sky-updraft-vial",
+          "item_name": "Sky-Updraft Vial",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-wind-ribbon-sprite",
+        "card_name": "Wind-Ribbon Sprite Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Wind Resistance +10%, FLEE +6"
+      }
+    },
+    {
+      "spawn_id": "spawn-cloud-break-griffin",
+      "monster_id": "mob-cloud-break-griffin",
+      "monster_name": "Cloud-Break Griffin",
+      "spawn_count": 8,
+      "respawn_seconds": 14.0,
+      "level": 33,
+      "element": "Wind",
+      "size": "Large",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-griffin-pinion-quill",
+          "item_name": "Griffin Pinion Quill",
+          "drop_chance_percent": 42.0
+        },
+        {
+          "item_id": "item-cloud-talon-crest",
+          "item_name": "Cloud Talon Crest",
+          "drop_chance_percent": 24.0
+        },
+        {
+          "item_id": "item-airship-pitch-resin",
+          "item_name": "Airship Pitch Resin",
+          "drop_chance_percent": 12.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-cloud-break-griffin",
+        "card_name": "Cloud-Break Griffin Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "AGI +2, Attack Speed +4%"
+      }
+    },
+    {
+      "spawn_id": "spawn-mooring-brass-automaton",
+      "monster_id": "mob-mooring-brass-automaton",
+      "monster_name": "Mooring Brass Automaton",
+      "spawn_count": 9,
+      "respawn_seconds": 12.0,
+      "level": 32,
+      "element": "Neutral",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-brass-winch-cog",
+          "item_name": "Brass Winch Cog",
+          "drop_chance_percent": 52.0
+        },
+        {
+          "item_id": "item-riveted-anchor-plate",
+          "item_name": "Riveted Anchor Plate",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-mooring-brass-automaton",
+        "card_name": "Mooring Brass Automaton Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Shield",
+        "modifier_summary": "DEF +4, Knockback Resistance +15%"
+      }
+    }
+  ]
+}

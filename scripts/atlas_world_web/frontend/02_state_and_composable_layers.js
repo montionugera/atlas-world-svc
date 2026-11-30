@@ -137,39 +137,26 @@ const NAV_GROUPS = [
       { id: 'home', label: 'Home' },
   ] },
   { section: 'World', items: [
-      { id: 'studio', label: 'World studio' },
       { id: 'world', label: 'World map' },
       { id: 'maps', label: 'Map directory' },
-      { id: 'map-sheets', label: 'Map sheets', panel: true },
+      { id: 'town-visualizer', label: 'Town map visualizer' },
   ] },
-  { section: 'Monsters', items: [
+  { section: 'Archive', items: [
+      { id: 'studio', label: 'World studio (legacy)' },
+      { id: 'map-sheets', label: 'Map sheets', panel: true },
       { id: 'mobs', label: 'Monsters' },
       { id: 'bestiary', label: 'Bestiary' },
-  ] },
-  { section: 'Items and cards', items: [
       { id: 'gear', label: 'Items and cards' },
-  ] },
-  { section: 'Jobs and skills', items: [
       { id: 'jobs', label: 'Jobs and skills' },
-  ] },
-  { section: 'Quests and dungeons', items: [
       { id: 'quests', label: 'Quests' },
       { id: 'dungeons', label: 'Dungeons' },
-  ] },
-  { section: 'Lore and canon', items: [
       { id: 'lore', label: 'Lore', panel: true },
       { id: 'races', label: 'Races' },
-  ] },
-  { section: 'Art', items: [
       { id: 'concept-arts', label: 'Concept art', panel: true },
       { id: 'art', label: 'Art library', panel: true },
-  ] },
-  { section: 'Assets and audio', items: [
       { id: 'assets', label: 'Assets', panel: true },
       { id: 'audio', label: 'Audio', panel: true },
       { id: 'coverage', label: 'Coverage', panel: true },
-  ] },
-  { section: 'Tools', items: [
       { id: 'sql', label: 'SQL' },
       { id: 'combat-lab', label: 'Combat lab', panel: true },
       { id: 'docs', label: 'Docs' },
@@ -180,8 +167,6 @@ const NAV_GROUPS = [
       { id: 'map-builder', label: 'Map builder', panel: true },
       { id: 'forge', label: 'Art forge', panel: true },
       { id: 'review', label: 'Review inbox' },
-  ] },
-  { section: 'Archive (old concept)', items: [
       { id: 'story', label: 'Story' },
   ] },
 ];
@@ -656,7 +641,7 @@ async function init() {
 
   syncUrlState();
   window.addEventListener('hashchange', () => { closeSearchPopover(); syncUrlState(); renderSidebar(); render(); });
-  window.addEventListener('popstate', () => { closeSearchPopover(); window.LAST_WORLD_TILE_ID = ''; syncUrlState(); renderSidebar(); render(); });
+  window.addEventListener('popstate', () => { closeSearchPopover(); window.LAST_WORLD_TILE_ID = ''; const prevRec = CURRENT_RECORD, prevTab = CURRENT_TAB; syncUrlState(); renderSidebar(); if (prevRec === CURRENT_RECORD && prevTab === CURRENT_TAB && typeof window.syncGodscarOpenMapFromUrl === 'function' && document.getElementById('worldAtlas')) { window.syncGodscarOpenMapFromUrl(); return; } render(); });
   // registry.mjs is a deferred module: it may finish before or after the bundle fetch below.
   window.addEventListener('atlas-panels-ready', () => { if (DATA) { renderSidebar(); if (window.ATLAS_PANELS?.has(CURRENT_TAB)) render(); } });
   await loadRuntime();
@@ -802,6 +787,7 @@ function render() {
     quests:   'Quest Database & Promotion Trials (quest_db)',
     siege:    'War of Emperium (GvG Castle Siege) Calculator',
     maps:     'Map Database & Area Monster Spawns (map_db / areainfo)',
+    'town-visualizer': "Town Map Visualizer — Bird's-Eye Masterplan Blueprint",
     sql:      'Live Read-Only SQLite Query Studio',
     docs:     'RO Writings — Architecture Specs & Lore Canon',
     lore:          'Lore and History — the Cradle of Sealed Gods',
@@ -829,7 +815,10 @@ function render() {
       syncAtlasActiveSpatialEngine();
     }
   }
-  else if (CURRENT_TAB === 'world') main.innerHTML = renderWorldAtlas();
+  else if (CURRENT_TAB === 'world') {
+    if (typeof mountGodscarWorldTab === 'function') mountGodscarWorldTab(main);
+    else main.innerHTML = renderWorldAtlas();
+  }
   else if (CURRENT_TAB === 'story') main.innerHTML = renderStoryGraph();
   else if (CURRENT_TAB === 'bestiary') main.innerHTML = renderBestiary();
   else if (CURRENT_TAB === 'review') main.innerHTML = renderReviewInbox();
@@ -845,6 +834,7 @@ function render() {
   else if (CURRENT_TAB === 'quests') main.innerHTML = renderQuests();
   else if (CURRENT_TAB === 'siege') { main.innerHTML = renderSiege(); updateSiegeCalc(); }
   else if (CURRENT_TAB === 'maps') main.innerHTML = renderMapDirectory();
+  else if (CURRENT_TAB === 'town-visualizer') renderTownMapVisualizer(main);
   else if (CURRENT_TAB === 'sql') { main.innerHTML = renderSqlStudio(); executeSql(); }
   else if (CURRENT_TAB === 'docs') main.innerHTML = renderDocs();
 }
@@ -3464,17 +3454,44 @@ let ATLAS_PRESET_CHIPS_OPEN = false;
 let ATLAS_OMNI_TRAY_DISMISSED = false;
 let ATLAS_LEFT_DRAWER_OPEN = false;
 // F-157: the app navigation sidebar can be collapsed to give the map the full width (localStorage + ?sidebar=0).
-// F-160: phones start with the top-left HUD hidden (it covered ~50% of the map); a stored choice wins.
+// F-160: phones and landscape-short viewports start with the top-left HUD hidden; a stored or manual choice wins.
+const ATLAS_HUD_PHONE_QUERY = '(max-width: 430px), (max-height: 480px)';
+let ATLAS_HUD_USER_SET = false;
 let ATLAS_HUD_HIDDEN = (() => {
-  try { const v = localStorage.getItem('atlas-hud-hidden'); if (v === '0' || v === '1') return v === '1'; } catch (e) {}
-  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 430px)').matches;
+  try { const v = localStorage.getItem('atlas-hud-hidden'); if (v === '0' || v === '1') { ATLAS_HUD_USER_SET = true; return v === '1'; } } catch (e) {}
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(ATLAS_HUD_PHONE_QUERY).matches;
 })();
-// F-161: phones start with the map legend collapsed to a toggle; a stored choice wins. Same query as the .atlas-legend-toggle CSS.
-const ATLAS_LEGEND_PHONE_QUERY = '(max-width: 430px), (pointer: coarse) and (max-width: 767px)';
+// F-161: phones and landscape-short viewports start with the map legend collapsed to a toggle; a stored or manual choice wins. Same query as the .atlas-legend-toggle CSS.
+const ATLAS_LEGEND_PHONE_QUERY = '(max-width: 430px), (pointer: coarse) and (max-width: 767px), (max-height: 480px)';
+let ATLAS_LEGEND_USER_SET = false;
 let ATLAS_LEGEND_COLLAPSED = (() => {
-  try { const v = localStorage.getItem('atlas-legend-collapsed'); if (v === '0' || v === '1') return v === '1'; } catch (e) {}
+  try { const v = localStorage.getItem('atlas-legend-collapsed'); if (v === '0' || v === '1') { ATLAS_LEGEND_USER_SET = true; return v === '1'; } } catch (e) {}
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(ATLAS_LEGEND_PHONE_QUERY).matches;
 })();
+if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+  const hudMq = window.matchMedia(ATLAS_HUD_PHONE_QUERY);
+  const legMq = window.matchMedia(ATLAS_LEGEND_PHONE_QUERY);
+  const syncHudFromQuery = (matches) => {
+    if (ATLAS_HUD_USER_SET) return;
+    try { const v = localStorage.getItem('atlas-hud-hidden'); if (v === '0' || v === '1') return; } catch (e) {}
+    ATLAS_HUD_HIDDEN = Boolean(matches);
+    const shell = typeof document !== 'undefined' && document.querySelector ? document.querySelector('.joy-spatial-shell') : null;
+    if (shell) shell.setAttribute('data-hud-hidden', ATLAS_HUD_HIDDEN ? 'true' : 'false');
+    const btn = typeof document !== 'undefined' && document.getElementById ? document.getElementById('atlasHudToggleBtn') : null;
+    if (btn) btn.setAttribute('aria-pressed', ATLAS_HUD_HIDDEN ? 'false' : 'true');
+  };
+  const syncLegendFromQuery = (matches) => {
+    if (ATLAS_LEGEND_USER_SET) return;
+    try { const v = localStorage.getItem('atlas-legend-collapsed'); if (v === '0' || v === '1') return; } catch (e) {}
+    ATLAS_LEGEND_COLLAPSED = Boolean(matches);
+    const shell = typeof document !== 'undefined' && document.querySelector ? document.querySelector('.joy-spatial-shell') : null;
+    if (shell) shell.setAttribute('data-legend-collapsed', ATLAS_LEGEND_COLLAPSED ? 'true' : 'false');
+    const btn = typeof document !== 'undefined' && document.getElementById ? document.getElementById('atlasLegendToggleBtn') : null;
+    if (btn) btn.setAttribute('aria-pressed', ATLAS_LEGEND_COLLAPSED ? 'false' : 'true');
+  };
+  if (hudMq && typeof hudMq.addEventListener === 'function') hudMq.addEventListener('change', (e) => syncHudFromQuery(e.matches));
+  if (legMq && typeof legMq.addEventListener === 'function') legMq.addEventListener('change', (e) => syncLegendFromQuery(e.matches));
+}
 let APP_SIDEBAR_COLLAPSED = (() => { try { return localStorage.getItem('atlas-sidebar-collapsed') === '1'; } catch (e) { return false; } })();
 let ATLAS_THEATER_MODE = false;
 let ATLAS_ENTITY_MATRIX_OPEN = false;

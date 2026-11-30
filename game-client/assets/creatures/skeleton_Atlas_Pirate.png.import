@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbcypltj6vwr"
-path="res://.godot/imported/skeleton_Atlas_Pirate.png-dfdba97abf3aabc1b2c9b0d3b06bb9c4.ctex"
+path.s3tc="res://.godot/imported/skeleton_Atlas_Pirate.png-dfdba97abf3aabc1b2c9b0d3b06bb9c4.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "219f43be043845c1039f47f20d5b6de4"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/creatures/skeleton_Atlas_Pirate.png"
-dest_files=["res://.godot/imported/skeleton_Atlas_Pirate.png-dfdba97abf3aabc1b2c9b0d3b06bb9c4.ctex"]
+dest_files=["res://.godot/imported/skeleton_Atlas_Pirate.png-dfdba97abf3aabc1b2c9b0d3b06bb9c4.s3tc.ctex"]
 
 [params]
 

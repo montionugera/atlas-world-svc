@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-astral-eclipse-buttress",
+  "name": "Astral Eclipse Buttress",
+  "map_id": null,
+  "parent_district_id": "district-sky-s3-zenith-crown",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Jagged ruined observatory buttress jutting into deep twilight starlight on the northeast flank of the crown.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    51,
+    55
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Veterans warn that Astral Eclipse Buttress inside Floor S3 \u00b7 Zenith Crown swarms with hostile dungeon packs and rare drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of Astral Sky Tower at Lv 51-55.",
+    "unanswered_question": "What rare elite or ancient relic waits in the deepest recess of Astral Eclipse Buttress?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor S3 \u00b7 Zenith Crown (district-sky-s3-zenith-crown) under continent-12-astral-sky-tower at grid [0, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral Sky Tower hostile dungeon identity at Lv 51-55."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-sky-s3-zenith-crown.grid_nodes at [0, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-eclipse-lens-sentinel",
+      "monster_id": "mob-eclipse-lens-sentinel",
+      "monster_name": "Eclipse Lens-Sentinel",
+      "spawn_count": 6,
+      "respawn_seconds": 20.5,
+      "level": 53,
+      "element": "Shadow",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-darkened-eclipse-lens",
+          "item_name": "Darkened Eclipse Lens",
+          "drop_chance_percent": 41.0
+        },
+        {
+          "item_id": "item-observatory-brass-collar",
+          "item_name": "Observatory Brass Collar",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-eclipse-lens-sentinel",
+        "card_name": "Eclipse Lens-Sentinel Card",
+        "drop_chance_percent": 0.006,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "HIT +18, Blind Immunity"
+      }
+    },
+    {
+      "spawn_id": "spawn-zenith-vigil-archangel",
+      "monster_id": "mob-zenith-vigil-archangel",
+      "monster_name": "Zenith Vigil-Archangel",
+      "spawn_count": 6,
+      "respawn_seconds": 21.5,
+      "level": 55,
+      "element": "Holy",
+      "size": "Large",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-archangel-zenith-pinion",
+          "item_name": "Archangel Zenith Pinion",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-seraphiel-edict-fragment",
+          "item_name": "Seraphiel Edict Fragment",
+          "drop_chance_percent": 12.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-zenith-vigil-archangel",
+        "card_name": "Zenith Vigil-Archangel Card",
+        "drop_chance_percent": 0.005,
+        "equipment_slot": "Garment",
+        "modifier_summary": "All Stats +1, Holy Resistance +15%"
+      }
+    },
+    {
+      "spawn_id": "spawn-void-frost-sky-orchid",
+      "monster_id": "mob-void-frost-sky-orchid",
+      "monster_name": "Void-Frost Sky-Orchid",
+      "spawn_count": 9,
+      "respawn_seconds": 14.5,
+      "level": 52,
+      "element": "Ghost",
+      "size": "Small",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-twilight-orchid-petal",
+          "item_name": "Twilight Orchid Petal",
+          "drop_chance_percent": 46.0
+        },
+        {
+          "item_id": "item-starlight-nectar-drop",
+          "item_name": "Starlight Nectar Drop",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-void-frost-sky-orchid",
+        "card_name": "Void-Frost Sky-Orchid Card",
+        "drop_chance_percent": 0.008,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "Max SP +180, MDEF +5"
+      }
+    }
+  ]
+}

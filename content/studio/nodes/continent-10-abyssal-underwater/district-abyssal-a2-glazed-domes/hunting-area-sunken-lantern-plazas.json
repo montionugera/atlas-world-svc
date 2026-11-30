@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-sunken-lantern-plazas",
+  "name": "Sunken Lantern Plazas",
+  "map_id": null,
+  "parent_district_id": "district-abyssal-a2-glazed-domes",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Bioluminescent stone avenues lit by sealed waterproof lanterns.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    37,
+    40
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Sunken Lantern Plazas within Floor A2 · Glazed Domes, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor A2 · Glazed Domes by landmarks characteristic of Abyssal Sea — Underwater Realm at Lv 37-40.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Sunken Lantern Plazas once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor A2 · Glazed Domes (district-abyssal-a2-glazed-domes) under continent-10-abyssal-underwater at grid [2, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Abyssal Sea — Underwater Realm visual identity within Floor A2 · Glazed Domes at Lv 37-40."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-abyssal-a2-glazed-domes.grid_nodes at [2, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-waterproof-lantern-drone",
+      "monster_id": "mob-waterproof-lantern-drone",
+      "monster_name": "Waterproof Lantern-Drone",
+      "spawn_count": 11,
+      "respawn_seconds": 12.0,
+      "level": 37,
+      "element": "Holy",
+      "size": "Small",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-sealed-oil-ampoule",
+          "item_name": "Sealed Waterproof Ampoule",
+          "drop_chance_percent": 42.0
+        },
+        {
+          "item_id": "item-jade-lantern-lens",
+          "item_name": "Jade Lantern Lens",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-waterproof-lantern-drone",
+        "card_name": "Waterproof Lantern-Drone Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "MATK +12, Shadow Resistance +12%"
+      }
+    },
+    {
+      "spawn_id": "spawn-prism-scale-lanternfish",
+      "monster_id": "mob-prism-scale-lanternfish",
+      "monster_name": "Prism-Scale Lanternfish",
+      "spawn_count": 12,
+      "respawn_seconds": 11.0,
+      "level": 38,
+      "element": "Water",
+      "size": "Small",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-glowing-esca-bulb",
+          "item_name": "Glowing Esca Bulb",
+          "drop_chance_percent": 44.0
+        },
+        {
+          "item_id": "item-prism-fish-scale",
+          "item_name": "Prism Fish Scale",
+          "drop_chance_percent": 28.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-prism-scale-lanternfish",
+        "card_name": "Prism-Scale Lanternfish Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "DEX +2, Critical Rate +4"
+      }
+    },
+    {
+      "spawn_id": "spawn-plaza-watch-revenant",
+      "monster_id": "mob-plaza-watch-revenant",
+      "monster_name": "Plaza Watch-Revenant",
+      "spawn_count": 8,
+      "respawn_seconds": 16.5,
+      "level": 40,
+      "element": "Shadow",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-drowned-watchman-key",
+          "item_name": "Drowned Watchman Key",
+          "drop_chance_percent": 34.0
+        },
+        {
+          "item_id": "item-salt-stiffened-cloak",
+          "item_name": "Salt-Stiffened Cloak",
+          "drop_chance_percent": 23.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-plaza-watch-revenant",
+        "card_name": "Plaza Watch-Revenant Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Shadow Resistance +15%, Physical Defense +6"
+      }
+    }
+  ]
+}

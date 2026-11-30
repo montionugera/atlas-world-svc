@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-high-pass-ridge",
+  "name": "High-Pass Ridge",
+  "map_id": null,
+  "parent_district_id": "district-frostbound-glacier-spine",
+  "parent_continent_id": "continent-05-frostbound",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Wind-scoured alpine ridge connecting the central pass toward the frozen caldera.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    45,
+    50
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about High-Pass Ridge within Glacier Spine & Aurora Citadel, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Glacier Spine & Aurora Citadel by landmarks characteristic of Frostbound at Lv 45-50.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at High-Pass Ridge once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Glacier Spine & Aurora Citadel (district-frostbound-glacier-spine) under continent-05-frostbound at grid [1, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Frostbound visual identity within Glacier Spine & Aurora Citadel at Lv 45-50."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-frostbound-glacier-spine.grid_nodes at [1, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-ridge-avalanche-yeti",
+      "monster_id": "mob-ridge-avalanche-yeti",
+      "monster_name": "Ridge Avalanche-Brute",
+      "spawn_count": 6,
+      "respawn_seconds": 20.0,
+      "level": 46,
+      "element": "Water",
+      "size": "Large",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-alpine-ridge-mane",
+          "item_name": "Alpine Ridge Mane",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-ice-packed-knuckle",
+          "item_name": "Ice-Packed Knuckle",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ridge-avalanche-yeti",
+        "card_name": "Ridge Avalanche-Brute Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Armor",
+        "modifier_summary": "STR +2, Max HP +260."
+      }
+    },
+    {
+      "spawn_id": "spawn-aurora-obsidian-sentinel",
+      "monster_id": "mob-aurora-obsidian-sentinel",
+      "monster_name": "Aurora Pillar-Sentinel",
+      "spawn_count": 6,
+      "respawn_seconds": 21.0,
+      "level": 48,
+      "element": "Wind",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-aurora-charged-rune",
+          "item_name": "Aurora-Charged Rune",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-high-pass-capstone",
+          "item_name": "High-Pass Capstone",
+          "drop_chance_percent": 15.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-aurora-obsidian-sentinel",
+        "card_name": "Aurora Pillar-Sentinel Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "INT +2, MATK +16."
+      }
+    },
+    {
+      "spawn_id": "spawn-pass-watch-draugr",
+      "monster_id": "mob-pass-watch-draugr",
+      "monster_name": "Pass-Watch Draugr",
+      "spawn_count": 8,
+      "respawn_seconds": 18.5,
+      "level": 50,
+      "element": "Undead",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-shattered-beacon-blade",
+          "item_name": "Shattered Beacon Blade",
+          "drop_chance_percent": 33.0
+        },
+        {
+          "item_id": "item-frost-forged-link",
+          "item_name": "Frost-Forged Link",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-pass-watch-draugr",
+        "card_name": "Pass-Watch Draugr Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "ATK +20, ignores 10% DEF of Beast monsters."
+      }
+    }
+  ]
+}

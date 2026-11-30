@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dungeon-raid-zenith-archon",
+  "name": "Astrolabe Crown — Zenith Archon",
+  "map_id": null,
+  "parent_district_id": "district-sky-s3-zenith-crown",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "node_type": "dungeon",
+  "status": "mystery",
+  "core_rationale": "Highest celestial raid crown confronting the winged Zenith Archon.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    0
+  ],
+  "floor_index": -3,
+  "level_range": [
+    52,
+    55
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Astrolabe Crown — Zenith Archon within Floor S3 · Zenith Crown, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor S3 · Zenith Crown by landmarks characteristic of Astral Sky Tower at Lv 52-55.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Astrolabe Crown — Zenith Archon once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor S3 · Zenith Crown (district-sky-s3-zenith-crown) under continent-12-astral-sky-tower at grid [1, 0] (floor -3)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral Sky Tower visual identity within Floor S3 · Zenith Crown at Lv 52-55."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-sky-s3-zenith-crown.grid_nodes at [1, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

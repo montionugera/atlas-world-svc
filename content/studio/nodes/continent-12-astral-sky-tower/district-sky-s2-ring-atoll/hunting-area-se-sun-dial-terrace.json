@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-se-sun-dial-terrace",
+  "name": "South-East Sun-Dial Terrace",
+  "map_id": null,
+  "parent_district_id": "district-sky-s2-ring-atoll",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Gilded marble sun-dial plazas east of Cloud-Spire Save Camp guarded by wing-sentinels.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    40,
+    44
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of South-East Sun-Dial Terrace across Floor S2 \u00b7 Mid-Spire Ring, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Astral Sky Tower at Lv 40-44, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in South-East Sun-Dial Terrace when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor S2 \u00b7 Mid-Spire Ring (district-sky-s2-ring-atoll) under continent-12-astral-sky-tower at grid [1, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral Sky Tower visual identity within Floor S2 \u00b7 Mid-Spire Ring at Lv 40-44."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-sky-s2-ring-atoll.grid_nodes at [1, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-gnomon-shadow-automaton",
+      "monster_id": "mob-gnomon-shadow-automaton",
+      "monster_name": "Gnomon Shadow-Automaton",
+      "spawn_count": 9,
+      "respawn_seconds": 14.0,
+      "level": 41,
+      "element": "Neutral",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-sundial-brass-pointer",
+          "item_name": "Sundial Brass Pointer",
+          "drop_chance_percent": 46.0
+        },
+        {
+          "item_id": "item-meridian-gear-housing",
+          "item_name": "Meridian Gear Housing",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-gnomon-shadow-automaton",
+        "card_name": "Gnomon Shadow-Automaton Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "HIT +14, ATK +8"
+      }
+    },
+    {
+      "spawn_id": "spawn-noon-glare-wing-guard",
+      "monster_id": "mob-noon-glare-wing-guard",
+      "monster_name": "Noon-Glare Wing-Guard",
+      "spawn_count": 8,
+      "respawn_seconds": 15.5,
+      "level": 43,
+      "element": "Holy",
+      "size": "Medium",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-sun-gilded-wingplate",
+          "item_name": "Sun-Gilded Wingplate",
+          "drop_chance_percent": 41.0
+        },
+        {
+          "item_id": "item-solar-mirror-buckle",
+          "item_name": "Solar Mirror Buckle",
+          "drop_chance_percent": 16.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-noon-glare-wing-guard",
+        "card_name": "Noon-Glare Wing-Guard Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Blind Resistance +30%, DEF +5"
+      }
+    },
+    {
+      "spawn_id": "spawn-solar-tide-gar",
+      "monster_id": "mob-solar-tide-gar",
+      "monster_name": "Solar Tide-Gar",
+      "spawn_count": 11,
+      "respawn_seconds": 11.0,
+      "level": 42,
+      "element": "Fire",
+      "size": "Small",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-gilded-needle-snout",
+          "item_name": "Gilded Needle Snout",
+          "drop_chance_percent": 50.0
+        },
+        {
+          "item_id": "item-warm-cloud-roe",
+          "item_name": "Warm Cloud Roe",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-solar-tide-gar",
+        "card_name": "Solar Tide-Gar Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Critical Damage +8%, STR +1"
+      }
+    }
+  ]
+}

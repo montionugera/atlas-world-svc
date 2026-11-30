@@ -50,6 +50,19 @@ namespace AtlasWorld.Client.World
 
         private async Task Run()
         {
+            if (M6Only)
+            {
+                string m6Out = OS.GetEnvironment("ATLAS_RENDER_MARO_BELL");
+                if (Report("ATLAS_MARO_M6_ONLY has ATLAS_RENDER_MARO_BELL set", !string.IsNullOrEmpty(m6Out)))
+                {
+                    string m6Plate = System.IO.Path.Combine(m6Out, "m6_view1_d1_street_3q_raw.png");
+                    System.IO.File.Delete(m6Plate);  // RenderM1MasterPlanViews returns silently without the GLB; a stale plate must not pass
+                    await RenderM1MasterPlanViews(m6Out);
+                    Report($"ATLAS_MARO_M6_ONLY rendered {m6Plate}", System.IO.File.Exists(m6Plate));
+                }
+                return;
+            }
+
             Report("default map id is freja-south-gate", VerticalSliceRoot.ResolveMapId("") == "freja-south-gate"
                 && VerticalSliceRoot.ResolveMapId(null) == "freja-south-gate");
             Report("ATLAS_MAP_ID=maro-bell selects maro-bell", VerticalSliceRoot.ResolveMapId("maro-bell") == "maro-bell");
@@ -751,6 +764,10 @@ namespace AtlasWorld.Client.World
         private async Task RenderM1MasterPlanViews(string outDir)
         {
             string m1GlbPath = ProjectSettings.GlobalizePath("res://studio-cache/env/m1/maro_bell_m1_masterplan.glb");
+            if (M6Active)
+                VerifyM6GlbIsReported(m1GlbPath);  // missing GLB or a sha the report does not cover is a FAIL, not a silent return
+            if (M6Active)
+                VerifyM6TexturesAreReported();  // Fix B (I1): the same for the 4 kit PNGs
             if (!System.IO.File.Exists(m1GlbPath))
                 return;
 
@@ -941,6 +958,17 @@ namespace AtlasWorld.Client.World
             var (m4ShaderMats, waterMeshes, wetBankMeshes, mistParticles) = SetupM4WaterSystemMaterials(m1Root);
             for (int w = 0; w < 6; w++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
 
+            if (M6Only)
+            {
+                HidePlateClutter(m1Root);  // same scene state as the full run's m6_view1
+                SetupAndVerifyM5Landmarks(m1Root, navDebugRoot);  // M5 materials, so the sanctuary looks right behind the street
+                for (int w = 0; w < 3; w++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+                await RenderM6Views(m1Root, m1Cam, outDir);
+                _vp = prevVp;
+                m1Vp.QueueFree();
+                return;
+            }
+
             // M1 View 4 / M2 View 4 (Required): Godot 4 Player-Eye Uphill View at 1.30m character eye height (+1.22m above ground)
             // showing paired stone curbs, 2-flight landed stairs, flanking mount switchbacks, Central Plaza, and Great Bell Sanctuary
             m1Cam.Projection = Camera3D.ProjectionType.Perspective;
@@ -1116,18 +1144,10 @@ namespace AtlasWorld.Client.World
             }
 
             // Hide all blockout debug capsules (*_ScaleRef_*) and trunkless mountain tree blobs (M1_ValleyTree*) for clean M5 plates
-            var stScale = new Stack<Node>();
-            stScale.Push(m1Root);
-            while (stScale.Count > 0)
-            {
-                Node cur = stScale.Pop();
-                foreach (Node c in cur.GetChildren()) stScale.Push(c);
-                if (cur is Node3D n3 && (n3.Name.ToString().Contains("ScaleRef") || n3.Name.ToString().StartsWith("M1_ValleyTree")))
-                    n3.Visible = false;
-            }
+            HidePlateClutter(m1Root);
 
             // Hide foreground/background valley terrain, routes, walls & district props so Ortho Front & Side show pure architectural elevations
-            HideIfMatch(nm => nm == "M1_ValleyTerrain" || nm.StartsWith("M1_DistrictHouse_") || nm.StartsWith("M1_Z2_")
+            HideIfMatch(nm => nm == "M1_ValleyTerrain" || nm.StartsWith("M1_DistrictHouse_") || nm.StartsWith("M1_Z2_") || nm.StartsWith("M7_")
                            || nm.StartsWith("M1_Plaza") || nm.StartsWith("M5_Astrolabe_") || nm.StartsWith("M4_")
                            || nm.StartsWith("CW") || nm.StartsWith("RW") || nm.StartsWith("QW")
                            || nm.StartsWith("M2_Route") || nm.StartsWith("M2_Junction_J0") || nm.StartsWith("M2_Junction_J10")
@@ -1233,6 +1253,8 @@ namespace AtlasWorld.Client.World
             navDebugRoot.Visible = false;
             m1Env.FogDensity = fogBefore6C;
 
+            await RenderM6Views(m1Root, m1Cam, outDir);
+            await RenderM7Views(m1Root, m1Cam, outDir);
             await RunM4UncappedGpuProfile(m1Root, waterMeshes, wetBankMeshes, mistParticles);
 
             _vp = prevVp;

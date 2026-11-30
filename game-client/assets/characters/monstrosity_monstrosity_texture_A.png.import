@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://brqw386f6tl2m"
-path="res://.godot/imported/monstrosity_monstrosity_texture_A.png-2d6eaa367ae9259dc50cf4fd3d7c2d8e.ctex"
+path.s3tc="res://.godot/imported/monstrosity_monstrosity_texture_A.png-2d6eaa367ae9259dc50cf4fd3d7c2d8e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d38ec73680615a01f5b15aac3620f547"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/monstrosity_monstrosity_texture_A.png"
-dest_files=["res://.godot/imported/monstrosity_monstrosity_texture_A.png-2d6eaa367ae9259dc50cf4fd3d7c2d8e.ctex"]
+dest_files=["res://.godot/imported/monstrosity_monstrosity_texture_A.png-2d6eaa367ae9259dc50cf4fd3d7c2d8e.s3tc.ctex"]
 
 [params]
 

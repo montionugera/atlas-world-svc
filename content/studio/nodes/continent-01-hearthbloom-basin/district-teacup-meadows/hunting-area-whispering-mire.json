@@ -44,5 +44,100 @@
       "verified": true,
       "evidence": "Provides complete in_world_rumor, visual_silhouette, and unanswered_question without compiling a fake filler map."
     }
-  }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-silt-teacup-nymph",
+      "monster_id": "mob-silt-teacup-nymph",
+      "monster_name": "Silt Teacup-Nymph",
+      "spawn_count": 11,
+      "respawn_seconds": 10.0,
+      "level": 11,
+      "element": "Water",
+      "size": "Small",
+      "race": "Formless",
+      "family": "spirit",
+      "item_drops": [
+        {
+          "item_id": "item-warm-mire-dew",
+          "item_name": "Warm Mire Dew",
+          "drop_chance_percent": 45.0
+        },
+        {
+          "item_id": "item-cracked-glaze-petal",
+          "item_name": "Cracked Glaze Petal",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-silt-teacup-nymph",
+        "card_name": "Silt Teacup-Nymph Card",
+        "drop_chance_percent": 0.03,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "Max SP +40, Water resistance +5%."
+      }
+    },
+    {
+      "spawn_id": "spawn-reed-lantern-mantis",
+      "monster_id": "mob-reed-lantern-mantis",
+      "monster_name": "Reed Lantern-Mantis",
+      "spawn_count": 9,
+      "respawn_seconds": 13.5,
+      "level": 13,
+      "element": "Wind",
+      "size": "Medium",
+      "race": "Insect",
+      "family": "insect",
+      "item_drops": [
+        {
+          "item_id": "item-silver-reed-scythe",
+          "item_name": "Silver-Reed Scythe",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-aqueduct-moss-fiber",
+          "item_name": "Aqueduct Moss Fiber",
+          "drop_chance_percent": 32.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-reed-lantern-mantis",
+        "card_name": "Reed Lantern-Mantis Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "ASPD +4%, ATK +8 against Plant monsters."
+      }
+    },
+    {
+      "spawn_id": "spawn-porcelain-silt-crawler",
+      "monster_id": "mob-porcelain-silt-crawler",
+      "monster_name": "Porcelain Silt-Crawler",
+      "spawn_count": 8,
+      "respawn_seconds": 16.0,
+      "level": 15,
+      "element": "Earth",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-mineral-kiln-shard",
+          "item_name": "Mineral Kiln Shard",
+          "drop_chance_percent": 34.0
+        },
+        {
+          "item_id": "item-mire-glaze-core",
+          "item_name": "Mire Glaze Core",
+          "drop_chance_percent": 14.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-porcelain-silt-crawler",
+        "card_name": "Porcelain Silt-Crawler Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Shield",
+        "modifier_summary": "DEF +3, reduces Earth damage by 10%."
+      }
+    }
+  ]
 }

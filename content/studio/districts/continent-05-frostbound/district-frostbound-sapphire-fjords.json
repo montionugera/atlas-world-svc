@@ -1,0 +1,221 @@
+{
+  "schema_version": "1.0.0",
+  "id": "district-frostbound-sapphire-fjords",
+  "name": "Sapphire Fjords & Taiga",
+  "parent_continent_id": "continent-05-frostbound",
+  "status": "mystery",
+  "core_rationale": "Southern sea-port and geothermal taiga frontier of Frostbound (Lv 30-44) anchoring Fjord Harbor Town.",
+  "local_conflict": "Ice-furred predators and wyvern broodlings stalk the taiga trails between hot-spring camps.",
+  "level_band_label": "Levels 30 to 44",
+  "level_range": [
+    30,
+    44
+  ],
+  "ecological_monster_families": [
+    "beast",
+    "fish",
+    "elemental"
+  ],
+  "grid_dimensions": {
+    "columns": 3,
+    "rows": 3
+  },
+  "grid_nodes": [
+    {
+      "node_id": "town-fjord-harbor",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        30,
+        35
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "town-south-hot-spring-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        30,
+        36
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "town-pass-hearth-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        36,
+        42
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-frost-pine-taiga",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        30,
+        36
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-sapphire-fjord-isles",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        34,
+        40
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-mvp-mirror-lake-wyvern",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        0
+      ],
+      "floor_index": -1,
+      "level_range": [
+        40,
+        43
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-snowdrift-causeway-plains",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        32,
+        38
+      ],
+      "is_starter_town": false
+    }
+  ],
+  "portal_edges": [],
+  "mystery_hook": {
+    "in_world_rumor": "Hot-spring keepers say mineral steam reveals ancient beast-claw scars carved into the bedrock.",
+    "visual_silhouette": "Steaming turquoise pools framed by frost-pines and sapphire sea-cliffs.",
+    "unanswered_question": "What keeps the South Hot-Spring Camp waters boiling beneath a hundred meters of permafrost?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Belongs to continent-05-frostbound and extends the sealed regional frontier for Lv 30-44."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Steaming turquoise pools framed by frost-pines and sapphire sea-cliffs."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: district scale metrics for 1.05m characters will be bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 7 unique nodes registered inside 3x3 grid."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Preserves district and all child nodes in Mystery status with complete mystery_hook."
+    }
+  },
+  "geography": {
+    "terrain_group": "Green Lowlands",
+    "map_position": {
+      "x": 36,
+      "y": 70
+    },
+    "elevation_band": 1,
+    "biome": "Snow-dusted evergreen taiga, wind-scoured snowdrift plains, and sapphire sea-fjords warmed along the shore by mineral hot-spring vents.",
+    "climate": {
+      "temperature": "cool",
+      "moisture": "moderate"
+    },
+    "weather": [
+      {
+        "name": "Fjord Breakwater Squall",
+        "when": "afternoon",
+        "feel": "Brisk salt-cold gusts whip spindrift off the sea-ice islets and rattle brass harbor lanterns."
+      },
+      {
+        "name": "Hot-Spring Rime Mist",
+        "when": "early morning",
+        "feel": "Warm geothermal vapor rises from coastal pools and freezes into delicate crystal lace on pine needles."
+      },
+      {
+        "name": "Emerald Aurora Clear",
+        "when": "night",
+        "feel": "Still air sharpens to crystal clarity as green aurora curtains ripple silently over the sapphire water."
+      }
+    ],
+    "water": "Deep sapphire sea-inlets studded with fractured pack-ice meet steaming coastal hot-springs at Fjord Harbor Town.",
+    "far_landmark": "Jagged blue ice-arches of the Glacier Spine loom due north above the frost-pine skyline.",
+    "discovery_hooks": [
+      "A steam-warmed pine clearing where frost-resin drips like clear amber from bark scarred during the God Wars.",
+      "Half-submerged longship ribs locked in sapphire fjord ice beside a glowing geothermal vent.",
+      "A windswept causeway cairn line whose brass wind-horns warn caravans before Mirror-Lake wyverns descend."
+    ],
+    "encounter_bands": {
+      "starter": null,
+      "main": [
+        30,
+        44
+      ],
+      "identity": "Frostbound coastal entry, taiga & fjords, Mirror-Lake Wyvern MVP",
+      "chapter": null,
+      "status": "proposed"
+    },
+    "gameplay": {
+      "new_player": "Fjord Harbor disembarkation, winter-gear cold prep, and taiga hunting circuits for Lv 30-40.",
+      "veteran_return": "Thick pelt tanning, frost-resin alchemy, geothermal bath buffs, and Mirror-Lake Wyvern hunts.",
+      "party_content": "2-4: Sapphire Fjord Isles pack hunts; 4-6: Mirror-Lake Wyvern MVP expedition.",
+      "cross_race_reason": "Cold-weather supply trade and harbor expedition recruitment at Fjord Harbor Town.",
+      "party_hub_role": "find_party",
+      "status": "proposed"
+    },
+    "status": "proposed"
+  }
+}

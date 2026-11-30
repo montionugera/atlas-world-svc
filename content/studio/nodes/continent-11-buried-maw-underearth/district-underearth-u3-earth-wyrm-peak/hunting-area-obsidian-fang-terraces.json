@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-obsidian-fang-terraces",
+  "name": "Obsidian Fang Terraces",
+  "map_id": null,
+  "parent_district_id": "district-underearth-u3-earth-wyrm-peak",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Jagged basalt terraces east of the staging plaza guarding the Wyrm-Scale ascent.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    45,
+    49
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Obsidian Fang Terraces across Floor U3 · Earth-Wyrm Peak, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of The Buried Maw at Lv 45-49, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Obsidian Fang Terraces when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor U3 · Earth-Wyrm Peak (district-underearth-u3-earth-wyrm-peak) under continent-11-buried-maw-underearth at grid [2, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes The Buried Maw visual identity within Floor U3 · Earth-Wyrm Peak at Lv 45-49."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-underearth-u3-earth-wyrm-peak.grid_nodes at [2, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-obsidian-fang-drake",
+      "monster_id": "mob-obsidian-fang-drake",
+      "monster_name": "Obsidian-Fang Drake",
+      "spawn_count": 7,
+      "respawn_seconds": 18.0,
+      "level": 45,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Dragon",
+      "family": "dragon",
+      "item_drops": [
+        {
+          "item_id": "item-razor-obsidian-fang",
+          "item_name": "Razor Obsidian Fang",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-black-drake-hide",
+          "item_name": "Black Drake Hide",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-obsidian-fang-drake",
+        "card_name": "Obsidian-Fang Drake Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Physical Attack +24, Critical Damage +7%"
+      }
+    },
+    {
+      "spawn_id": "spawn-basalt-gale-spirit",
+      "monster_id": "mob-basalt-gale-spirit",
+      "monster_name": "Basalt-Gale Spirit",
+      "spawn_count": 8,
+      "respawn_seconds": 17.0,
+      "level": 47,
+      "element": "Earth",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-whirling-basalt-grit",
+          "item_name": "Whirling Basalt Grit",
+          "drop_chance_percent": 37.0
+        },
+        {
+          "item_id": "item-compressed-earth-mote",
+          "item_name": "Compressed Earth Mote",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-basalt-gale-spirit",
+        "card_name": "Basalt-Gale Spirit Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Earth Resistance +15%, Flee Rate +7"
+      }
+    },
+    {
+      "spawn_id": "spawn-fang-gate-ward-automaton",
+      "monster_id": "mob-fang-gate-ward-automaton",
+      "monster_name": "Fang-Gate Ward-Automaton",
+      "spawn_count": 6,
+      "respawn_seconds": 20.0,
+      "level": 49,
+      "element": "Neutral",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-obsidian-ward-plate",
+          "item_name": "Obsidian Ward Plate",
+          "drop_chance_percent": 31.0
+        },
+        {
+          "item_id": "item-sealed-tectonic-cog",
+          "item_name": "Sealed Tectonic Cog",
+          "drop_chance_percent": 16.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-fang-gate-ward-automaton",
+        "card_name": "Fang-Gate Ward-Automaton Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Physical Defense +12, Dragon Damage Taken -8%"
+      }
+    }
+  ]
+}

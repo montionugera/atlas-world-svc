@@ -8,7 +8,7 @@
   "parent_continent_id": "continent-01-hearthbloom-basin",
   "node_type": "hunting_area",
   "status": "canon",
-  "core_rationale": "Western amber-lit banyan-root gallery of Amber-Root Hollows at [0, 1] linking Porcelain Loom Sanctuary to the eastern root-train viaduct piers.",
+  "core_rationale": "Western amber-lit banyan-root gallery of Amber-Root Hollows at [0, 1] linking Daro Post to Ondo Kiln and the eastern root-train viaduct piers.",
   "is_starter_town": false,
   "grid_coordinates": [
     0,
@@ -51,10 +51,10 @@
       }
     },
     "West": {
-      "portal_id": "portal-resin-arch-west-sanctuary",
+      "portal_id": "portal-resin-arch-west-kiln-post",
       "direction": "West",
-      "target_node_id": "town-porcelain-loom-sanctuary",
-      "target_map_id": "porcelain-loom-sanctuary",
+      "target_node_id": "town-draft-kiln-post",
+      "target_map_id": "draft-kiln-post",
       "target_direction": "East",
       "gate_state": "open",
       "trigger_box_meters": {
@@ -150,7 +150,7 @@
   "quality_checklist": {
     "causal_continuity": {
       "verified": true,
-      "evidence": "Connects Porcelain Loom Sanctuary (West) to Root-Train Roundhouse (East) along the eastern banyan-root rim of scar-kiln-basin."
+      "evidence": "Connects Daro Post (West) to Ondo Kiln (East) along the eastern banyan-root rim of scar-kiln-basin."
     },
     "fantasy_and_wonder": {
       "verified": true,

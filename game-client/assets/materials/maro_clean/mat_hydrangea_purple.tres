@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_v3_foliage_tree.gdshader" id="1_shd"]
+[ext_resource type="Texture2D" path="res://assets/textures/env/maro-clean/hydrangea_floret_albedo.png" id="2_alb"]
+
+[resource]
+resource_name = "mat_hydrangea_purple"
+shader = ExtResource("1_shd")
+shader_parameter/albedo_texture = ExtResource("2_alb")
+shader_parameter/tint_color = Color(0.60, 0.58, 0.82, 1.0)
+shader_parameter/shadow_tint = Color(0.36, 0.40, 0.68, 1.0)
+shader_parameter/bounce_tint = Color(0.38, 0.32, 0.60, 1.0)
+shader_parameter/backlight_color = Color(0.82, 0.76, 0.96, 1.0)
+shader_parameter/backlight_strength = 0.22
+shader_parameter/wrap_amount = 0.36
+shader_parameter/rim_strength = 0.16
+shader_parameter/bounce_lift = 0.04
+shader_parameter/alpha_scissor = 0.42
+shader_parameter/albedo_gamma = 0.98
+shader_parameter/albedo_saturation = 0.54
+shader_parameter/aerial_haze_strength = 0.15
+shader_parameter/wind_strength = 0.22

@@ -70,16 +70,16 @@
     },
     {
       "node_id": "hunting-area-lotus-kiln-rim",
-      "map_id": null,
+      "map_id": "lotus-kiln-rim",
       "node_type": "hunting_area",
-      "status": "mystery",
+      "status": "canon",
       "grid_coordinates": [
         1,
         0
       ],
       "floor_index": 0,
       "level_range": [
-        14,
+        10,
         15
       ],
       "is_starter_town": false
@@ -105,12 +105,11 @@
       "from_direction": "North",
       "to_node_id": "hunting-area-lotus-kiln-rim",
       "to_direction": "South",
-      "gate_state": "fog_of_lore",
-      "lock_reason": "Boiling lotus-glaze steam curtains seal the northern Lotus Kiln Rim; Loom-Mother Cera requires the Medallion Heart-Chime before opening the northern terrace."
+      "gate_state": "open"
     }
   ],
   "mystery_hook": {
-    "in_world_rumor": "Lantern-Keepers say that when the central pond in Lantern Hollow is completely still, you can see the white-gold roofs of Porcelain Cradle reflected below.",
+    "in_world_rumor": "Lantern-Keepers say that when the central pond in Maro Bell is completely still, you can see the white-gold roofs of Porcelain Cradle reflected below.",
     "visual_silhouette": "A sunken amphitheater of translucent white porcelain domes glowing softly beneath shallow warm springs.",
     "unanswered_question": "What sleeps beyond the steaming Lotus Kiln Rim at the northern edge of Porcelain Cradle Sanctuary?"
   },
@@ -165,13 +164,13 @@
       "party_content": "2-4: optional instance and porcelain anomalies",
       "cross_race_reason": "Maro-Linde exchange; cross-race gathering and crafting",
       "party_hub_role": null,
-      "status": "proposed"
+      "status": "applied"
     }
   },
   "quality_checklist": {
     "causal_continuity": {
       "verified": true,
-      "evidence": "Directly inherits god-sola-hearth-weaver and scar-kiln-basin at the innermost core of Continent 01 and connects West to Draft-Kiln Post."
+      "evidence": "Directly inherits god-sola-hearth-weaver and scar-kiln-basin at the innermost core of Continent 01 and connects North via Lotus Kiln Rim to Kilnfire Terraces."
     },
     "fantasy_and_wonder": {
       "verified": true,
@@ -183,11 +182,11 @@
     },
     "spatial_and_ecological_consistency": {
       "verified": true,
-      "evidence": "2x2 grid connects Celadon Causeway, Porcelain Loom Sanctuary, and Medallion Heart Vault B1 across [10, 15] with spirit and construct families."
+      "evidence": "2x2 grid connects Celadon Causeway, Linde Glaze, Lotus Kiln Rim, and Medallion Heart Vault B1 across [1, 15] with spirit and construct families."
     },
     "intentional_mystery_discipline": {
       "verified": true,
-      "evidence": "Preserves hunting-area-lotus-kiln-rim at [1, 0] as a Mystery frontier behind a fog_of_lore portal on Porcelain Loom Sanctuary."
+      "evidence": "Promotes hunting-area-lotus-kiln-rim at [1, 0] to Canon while preserving deep subterranean lore beneath Medallion Heart Vault."
     }
   }
 }

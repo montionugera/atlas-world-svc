@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-trench-edge-abyssal-shelf",
+  "name": "Trench-Edge Abyssal Shelf",
+  "map_id": null,
+  "parent_district_id": "district-abyssal-a3-thalassor-lair",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Deep southern trench ledges flanking the final approach to Thalassor's cracked dome.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    47,
+    50
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Trench-Edge Abyssal Shelf across Floor A3 · Thalassor Lair, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Abyssal Underwater at Lv 47-50, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Trench-Edge Abyssal Shelf when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor A3 · Thalassor Lair (district-abyssal-a3-thalassor-lair) under continent-10-abyssal-underwater at grid [2, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Abyssal Underwater visual identity within Floor A3 · Thalassor Lair at Lv 47-50."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-abyssal-a3-thalassor-lair.grid_nodes at [2, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-cracked-dome-sentinel",
+      "monster_id": "mob-cracked-dome-sentinel",
+      "monster_name": "Cracked-Dome Sentinel",
+      "spawn_count": 7,
+      "respawn_seconds": 19.0,
+      "level": 47,
+      "element": "Water",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-pressure-etched-porcelain",
+          "item_name": "Pressure-Etched Porcelain",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-brass-seal-bolt",
+          "item_name": "Brass Seal Bolt",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-cracked-dome-sentinel",
+        "card_name": "Cracked-Dome Sentinel Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Magic Defense +10, Water Resistance +15%"
+      }
+    },
+    {
+      "spawn_id": "spawn-hadopelagic-viperfish",
+      "monster_id": "mob-hadopelagic-viperfish",
+      "monster_name": "Hadopelagic Viperfish",
+      "spawn_count": 9,
+      "respawn_seconds": 16.5,
+      "level": 49,
+      "element": "Shadow",
+      "size": "Medium",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-glassy-viperfish-jaw",
+          "item_name": "Glassy Viperfish Jaw",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-midnight-photophore",
+          "item_name": "Midnight Photophore",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-hadopelagic-viperfish",
+        "card_name": "Hadopelagic Viperfish Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Physical Attack +24, Hit Rate +10"
+      }
+    },
+    {
+      "spawn_id": "spawn-abyssal-surge-avatar",
+      "monster_id": "mob-abyssal-surge-avatar",
+      "monster_name": "Abyssal Surge-Avatar",
+      "spawn_count": 6,
+      "respawn_seconds": 21.5,
+      "level": 50,
+      "element": "Water",
+      "size": "Large",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-condensed-trench-vortex",
+          "item_name": "Condensed Trench Vortex",
+          "drop_chance_percent": 31.0
+        },
+        {
+          "item_id": "item-indigo-abyssal-pearl",
+          "item_name": "Indigo Abyssal Core",
+          "drop_chance_percent": 14.0
+        },
+        {
+          "item_id": "item-pressure-tempered-shard",
+          "item_name": "Pressure-Tempered Shard",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-abyssal-surge-avatar",
+        "card_name": "Abyssal Surge-Avatar Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "All Stats +1, Water Magic Damage +8%"
+      }
+    }
+  ]
+}

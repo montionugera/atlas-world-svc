@@ -8,7 +8,7 @@
   "parent_continent_id": "continent-01-hearthbloom-basin",
   "node_type": "hunting_area",
   "status": "canon",
-  "core_rationale": "Terraced apricot and teacup-berry orchard east of Lantern Hollow where cracked clay watering-constructs and nectar-thieving beetles challenge Level 6 to 15 adventurers along the road to Kilnwatch Bastion.",
+  "core_rationale": "Terraced apricot and teacup-berry orchard east of Maro Bell where cracked clay watering-constructs and nectar-thieving beetles challenge Level 6 to 15 adventurers along the road to Kilnwatch Bastion.",
   "is_starter_town": false,
   "grid_coordinates": [
     2,
@@ -151,7 +151,7 @@
   "quality_checklist": {
     "causal_continuity": {
       "verified": true,
-      "evidence": "Connects Lantern Hollow East Gate at [2, 1] directly to Kilnwatch Bastion in district-kilnfire-terraces."
+      "evidence": "Connects Maro Bell East Gate at [2, 1] directly to Kilnwatch Bastion in district-kilnfire-terraces."
     },
     "fantasy_and_wonder": {
       "verified": true,

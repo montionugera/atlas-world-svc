@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dungeon-raid-wyrm-triad-lair",
+  "name": "Earth-Wyrm Peak — Threefold Wyrm Lair",
+  "map_id": null,
+  "parent_district_id": "district-underearth-u3-earth-wyrm-peak",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "node_type": "dungeon",
+  "status": "mystery",
+  "core_rationale": "Summit magma-crystal arena crowning Earth-Wyrm Peak against the Threefold Wyrm-Triad.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    0
+  ],
+  "floor_index": -3,
+  "level_range": [
+    48,
+    50
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Earth-Wyrm Peak — Threefold Wyrm Lair within Floor U3 · Earth-Wyrm Peak, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor U3 · Earth-Wyrm Peak by landmarks characteristic of Buried Maw — Under-Earth Realm at Lv 48-50.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Earth-Wyrm Peak — Threefold Wyrm Lair once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor U3 · Earth-Wyrm Peak (district-underearth-u3-earth-wyrm-peak) under continent-11-buried-maw-underearth at grid [1, 0] (floor -3)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Buried Maw — Under-Earth Realm visual identity within Floor U3 · Earth-Wyrm Peak at Lv 48-50."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-underearth-u3-earth-wyrm-peak.grid_nodes at [1, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

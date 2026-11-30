@@ -931,7 +931,7 @@ test("concept-arts.mjs panel mounts with plain ATLAS_PARAMS object and renders h
         ok: true,
         status: 200,
         json: async () => ({
-          nodes: [{ id: "town-lantern-hollow", name: "Lantern Hollow" }],
+          nodes: [{ id: "town-lantern-hollow", name: "Maro Bell" }],
           continents: [
             { id: "continent-01-hearthbloom-basin", name: "Hearthbloom Basin" },
           ],

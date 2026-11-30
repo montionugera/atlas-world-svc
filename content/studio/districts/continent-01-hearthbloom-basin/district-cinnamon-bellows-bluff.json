@@ -9,7 +9,7 @@
   "level_band_label": "Levels 1 to 20",
   "level_range": [
     14,
-    15
+    32
   ],
   "ecological_monster_families": [
     "flora_fauna",
@@ -63,8 +63,8 @@
       ],
       "floor_index": -1,
       "level_range": [
-        14,
-        15
+        28,
+        32
       ],
       "is_starter_town": false
     },
@@ -81,6 +81,22 @@
       "level_range": [
         15,
         15
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-boss-remembrance-kiln",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": -2,
+      "level_range": [
+        28,
+        32
       ],
       "is_starter_town": false
     }
@@ -110,7 +126,7 @@
     }
   ],
   "mystery_hook": {
-    "in_world_rumor": "Bakers in Lantern Hollow say the warm breezes from Cinnamon-Bellows Bluff smell of toasted cinnamon-sugar before every sunrise.",
+    "in_world_rumor": "Bakers in Maro Bell say the warm breezes from Cinnamon-Bellows Bluff smell of toasted cinnamon-sugar before every sunrise.",
     "visual_silhouette": "Terraced terracotta spice-towers with curling cinnamon-bark louvers along the western basin rim.",
     "unanswered_question": "What star-anise wind-belfry crowns Star-Anise Promontory?"
   },
@@ -170,7 +186,7 @@
       "party_content": "2-4: grove expeditions; 1-5: Chapter II story dungeon",
       "cross_race_reason": "Market festivals and the Tava Grove story",
       "party_hub_role": null,
-      "status": "proposed"
+      "status": "applied"
     }
   },
   "quality_checklist": {

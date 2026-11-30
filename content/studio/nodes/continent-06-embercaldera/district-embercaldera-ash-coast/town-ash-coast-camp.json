@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "town-ash-coast-camp",
+  "name": "Ash-Coast Camp",
+  "map_id": null,
+  "parent_district_id": "district-embercaldera-ash-coast",
+  "parent_continent_id": "continent-06-embercaldera",
+  "node_type": "town",
+  "status": "mystery",
+  "core_rationale": "Southwestern coastal refuge for hunters returning from the Petrified Ash-Forest.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    43,
+    49
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Ash-Coast Camp within Ash-Coast & Sulfur Terraces, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Ash-Coast & Sulfur Terraces by landmarks characteristic of Embercaldera at Lv 43-49.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Ash-Coast Camp once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Ash-Coast & Sulfur Terraces (district-embercaldera-ash-coast) under continent-06-embercaldera at grid [1, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Embercaldera visual identity within Ash-Coast & Sulfur Terraces at Lv 43-49."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-embercaldera-ash-coast.grid_nodes at [1, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

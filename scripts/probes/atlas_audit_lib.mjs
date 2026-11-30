@@ -45,47 +45,62 @@ export class Cdp {
 }
 
 let _sharedBrowser = null;
+let _sharedBrowserPromise = null;
 async function ensureSharedBrowser() {
   if (_sharedBrowser) return _sharedBrowser;
-  if (!existsSync(CHROME)) throw new Error('CHROME_MISSING');
-  const port = await freePort();
-  const profile = mkdtempSync(join(tmpdir(), 'atlas-aud-'));
-  const chrome = spawn(CHROME, [
-    '--headless=new',
-    `--remote-debugging-port=${port}`,
-    `--user-data-dir=${profile}`,
-    '--no-first-run',
-    '--no-default-browser-check',
-    '--disable-extensions',
-    '--disable-background-networking',
-    '--host-resolver-rules=MAP fonts.googleapis.com ~NOTFOUND,MAP fonts.gstatic.com ~NOTFOUND',
-    '--disable-gpu',
-    'about:blank'
-  ], { stdio: 'ignore', detached: true });
-  chrome.unref();
-  const cleanup = () => {
-    try { process.kill(-chrome.pid, 'SIGKILL'); } catch {}
-    try { chrome.kill('SIGKILL'); } catch {}
-    try { rmSync(profile, { recursive: true, force: true }); } catch {}
-  };
-  process.on('exit', cleanup);
-  let info = null;
-  for (let i = 0; i < 100; i++) {
-    try {
-      info = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
-      break;
-    } catch {
-      await sleep(150);
+  if (_sharedBrowserPromise) return _sharedBrowserPromise;
+  _sharedBrowserPromise = (async () => {
+    if (!existsSync(CHROME)) throw new Error('CHROME_MISSING');
+    const port = await freePort();
+    const profile = mkdtempSync(join(tmpdir(), 'atlas-aud-'));
+    const chrome = spawn(CHROME, [
+      '--headless=new',
+      `--remote-debugging-port=${port}`,
+      `--user-data-dir=${profile}`,
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--disable-extensions',
+      '--disable-background-networking',
+      '--host-resolver-rules=MAP fonts.googleapis.com ~NOTFOUND,MAP fonts.gstatic.com ~NOTFOUND',
+      '--disable-gpu',
+      'about:blank'
+    ], { stdio: 'ignore', detached: true });
+    chrome.unref();
+    const cleanup = () => {
+      try { process.kill(-chrome.pid, 'SIGKILL'); } catch {}
+      try { chrome.kill('SIGKILL'); } catch {}
+      try { rmSync(profile, { recursive: true, force: true }); } catch {}
+    };
+    process.on('exit', cleanup);
+    if (!ensureSharedBrowser._sigTrapped) {
+      ensureSharedBrowser._sigTrapped = true;
+      for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) {
+        process.once(sig, () => { closeSharedBrowser(); process.exit(code); });
+      }
     }
+    let info = null;
+    for (let i = 0; i < 100; i++) {
+      try {
+        info = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
+        break;
+      } catch {
+        await sleep(150);
+      }
+    }
+    // Browser-level CDP connection: lets every launch() own an isolated browser context.
+    if (!info) {
+      info = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
+    }
+    const cdp = new Cdp(info.webSocketDebuggerUrl);
+    await cdp.open();
+    _sharedBrowser = { port, chrome, profile, cleanup, cdp };
+    return _sharedBrowser;
+  })();
+  try {
+    return await _sharedBrowserPromise;
+  } finally {
+    _sharedBrowserPromise = null;
   }
-  // Browser-level CDP connection: lets every launch() own an isolated browser context.
-  if (!info) {
-    info = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
-  }
-  const cdp = new Cdp(info.webSocketDebuggerUrl);
-  await cdp.open();
-  _sharedBrowser = { port, chrome, profile, cleanup, cdp };
-  return _sharedBrowser;
 }
 
 // Each launch() gets its OWN browser context (separate cookies/localStorage/cache), so concurrent
@@ -142,7 +157,10 @@ export async function waitFor(c, expr, timeoutMs = 8000) {
   return false;
 }
 // Layout settled: the rects of `sel` (default: body) identical for 3 consecutive 40 ms samples (bounded 3 s).
-export const settle = (c, sel = 'body') => waitFor(c, `(()=>{const s=JSON.stringify([...document.querySelectorAll(${JSON.stringify(sel)})].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]})); const w=(window.__aSet=window.__aSet||{s:'',n:0,t:0}); const now=performance.now(); if(now-w.t<35) return w.n>=3; w.t=now; if(w.s===s) w.n++; else {w.s=s; w.n=0} return w.n>=3})()`, 3000);
+export const settle = async (c, sel = 'body') => {
+  await c.eval(`window.__aSet = null; 0`).catch(() => {});
+  return waitFor(c, `(()=>{const s=JSON.stringify([...document.querySelectorAll(${JSON.stringify(sel)})].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]})); const w=(window.__aSet=window.__aSet||{s:'',n:0,t:0}); const now=performance.now(); if(now-w.t<35) return w.n>=3; w.t=now; if(w.s===s) w.n++; else {w.s=s; w.n=0} return w.n>=3})()`, 3000);
+};
 // Navigate/reload and wait for the NEW document: loadEventFired, then the atlas API is present (bounded, never throws).
 export async function navigate(c, url, reload = false) {
   const loaded = new Promise(res => { const t = setTimeout(() => res(false), 20000); t.unref?.(); const f = m => { if (m.method === 'Page.loadEventFired') { clearTimeout(t); c.ls = c.ls.filter(x => x !== f); res(true); } }; c.ls.push(f); });

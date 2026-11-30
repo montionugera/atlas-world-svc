@@ -8,7 +8,7 @@
   "parent_continent_id": "continent-01-hearthbloom-basin",
   "node_type": "dungeon",
   "status": "canon",
-  "core_rationale": "Sub-surface terracotta spice-roasting vault at [1, 1] floor -1 beneath Cinnamon-Mill Haven where Sola's warm hearth-flues cure giant cinnamon quills and star-anise pods.",
+  "core_rationale": "Sub-surface terracotta spice-roasting vault at [1, 1] floor -1 beneath Tava Fair where Sola's warm hearth-flues cure giant cinnamon quills and star-anise pods.",
   "is_starter_town": false,
   "grid_coordinates": [
     1,
@@ -16,8 +16,8 @@
   ],
   "floor_index": -1,
   "level_range": [
-    14,
-    15
+    28,
+    32
   ],
   "terrain_tile": {
     "preview_thumbnail": "/thumbs/buildings/tower_round_base.webp",
@@ -62,7 +62,7 @@
       "monster_name": "Anise-Spore Puff",
       "spawn_count": 12,
       "respawn_seconds": 26,
-      "level": 14,
+      "level": 29,
       "element": "Fire",
       "size": "Small",
       "race": "Plant",
@@ -86,7 +86,7 @@
       "monster_name": "Cinnamon-Kiln Stag Beetle",
       "spawn_count": 6,
       "respawn_seconds": 42,
-      "level": 15,
+      "level": 31,
       "element": "Earth",
       "size": "Large",
       "race": "Insect",
@@ -129,7 +129,7 @@
   "quality_checklist": {
     "causal_continuity": {
       "verified": true,
-      "evidence": "Sits at [1, 1] floor -1 directly beneath Cinnamon-Mill Haven and yields the Star-Pod Lantern."
+      "evidence": "Sits at [1, 1] floor -1 directly beneath Tava Fair and yields the Star-Pod Lantern."
     },
     "fantasy_and_wonder": {
       "verified": true,
@@ -141,7 +141,7 @@
     },
     "spatial_and_ecological_consistency": {
       "verified": true,
-      "evidence": "Populated by flora_fauna and carapace monster families with symmetric Exit portal back to Cinnamon-Mill Haven."
+      "evidence": "Populated by flora_fauna and carapace monster families with symmetric Exit portal back to Tava Fair."
     },
     "intentional_mystery_discipline": {
       "verified": true,
@@ -166,7 +166,7 @@
     "rewards": "Memory-themed title, festival cosmetic",
     "balance_reason": "Chapter II cannot climax at beginner levels",
     "boss_site_note": "Investigation or entry. The Jubilant Collector climax belongs at a remembrance-festival / Remembrance Kiln site.",
-    "status": "proposed",
+    "status": "applied",
     "source": "GPT balance verdict v2, 2026-11-19, delegated by owner"
   }
 }

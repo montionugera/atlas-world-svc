@@ -1,0 +1,237 @@
+{
+  "schema_version": "1.0.0",
+  "id": "district-embercaldera-molten-caldera",
+  "name": "Basalt Canyons & Molten Caldera",
+  "parent_continent_id": "continent-06-embercaldera",
+  "status": "mystery",
+  "core_rationale": "Inner volcanic canyon and caldera rim of Embercaldera (Lv 48-60) holding the Ash-Titan and Molten Heart Raid.",
+  "local_conflict": "Abyssal slag-wardens and the Ash-Titan command the canyon bridges toward the Great Volcano.",
+  "level_band_label": "Levels 48 to 60",
+  "level_range": [
+    48,
+    60
+  ],
+  "ecological_monster_families": [
+    "demon",
+    "construct",
+    "undead"
+  ],
+  "grid_dimensions": {
+    "columns": 4,
+    "rows": 3
+  },
+  "grid_nodes": [
+    {
+      "node_id": "town-lava-bridge-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        48,
+        54
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "town-embercaldera-foothill-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        52,
+        58
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "town-caldera-rim-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        55,
+        60
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-basalt-pillar-canyons",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        48,
+        54
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-ember-stream-foothills",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        3,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        52,
+        58
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-mvp-ash-titan",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        2
+      ],
+      "floor_index": -1,
+      "level_range": [
+        52,
+        55
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-raid-caldera-molten-heart",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        3,
+        0
+      ],
+      "floor_index": -2,
+      "level_range": [
+        57,
+        60
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-obsidian-rim-slopes",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        55,
+        60
+      ],
+      "is_starter_town": false
+    }
+  ],
+  "portal_edges": [],
+  "mystery_hook": {
+    "in_world_rumor": "Vanguard scouts say the Ash-Titan reforms from crater slag whenever the caldera rumbles.",
+    "visual_silhouette": "Towering hexagonal basalt columns spanned by stone lava-bridges leading to a blazing crater.",
+    "unanswered_question": "Which Demon lieutenant forged the molten seal-chains inside the Great Volcano?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Belongs to continent-06-embercaldera and extends the sealed regional frontier for Lv 48-60."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Towering hexagonal basalt columns spanned by stone lava-bridges leading to a blazing crater."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: district scale metrics for 1.05m characters will be bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 8 unique nodes registered inside 4x3 grid."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Preserves district and all child nodes in Mystery status with complete mystery_hook."
+    }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "map_position": {
+      "x": 70,
+      "y": 28
+    },
+    "elevation_band": 4,
+    "biome": "Hexagonal basalt gorges, glowing magma-threaded foothills, and razor-sharp obsidian rim slopes circling the roaring Caldera Molten Heart.",
+    "climate": {
+      "temperature": "warm",
+      "moisture": "dry"
+    },
+    "weather": [
+      {
+        "name": "Ember Updraft Gale",
+        "when": "continuous near rim",
+        "feel": "Superheated air roars upward from lava channels, carrying drifting sparks across basalt bridges."
+      },
+      {
+        "name": "Obsidian Static Storm",
+        "when": "ash-plume buildup",
+        "feel": "Dry lightning crackles silently inside dark volcanic plumes overhead, prickling metal gear."
+      },
+      {
+        "name": "Basalt Cooling Draft",
+        "when": "deep night",
+        "feel": "Faintly cooler canyon drafts whistle through hexagonal rock columns, making cooling glass crackle."
+      }
+    ],
+    "water": "No liquid water survives the rim; slow rivers of incandescent molten rock wind beneath arched stone viaducts.",
+    "far_landmark": "The incandescent throat of Caldera Molten Heart paints the underside of every overhead ash cloud crimson.",
+    "discovery_hooks": [
+      "A collapsed basalt bridge pier whose iron chains still anchor glowing slag-cores pulled from the canyon depths.",
+      "Vitrified glass footsteps fused into an obsidian shelf leading toward the Ash-Titan's staging arena.",
+      "Thermal forge-vents harnessed by ancient artificers to anneal demon-warded armor plates."
+    ],
+    "encounter_bands": {
+      "starter": null,
+      "main": [
+        48,
+        60
+      ],
+      "identity": "Volcanic heartland, Ash-Titan MVP, Molten Heart Raid",
+      "chapter": null,
+      "status": "proposed"
+    },
+    "gameplay": {
+      "new_player": "Foothill camp fire-resistance tuning and basalt canyon party grinds at Lv 48-58.",
+      "veteran_return": "Obsidian shard weapon crafting, caldera magma-core harvesting, and weekly Ash-Titan / Molten Heart raids.",
+      "party_content": "3-5: Obsidian Rim Slopes clears; 4-8: Ash-Titan MVP and Caldera Molten Heart Raid.",
+      "cross_race_reason": "Endgame volcanic raid coordination and master-tier fire armor forging.",
+      "party_hub_role": "coordinated_combat",
+      "status": "proposed"
+    },
+    "status": "proposed"
+  }
+}

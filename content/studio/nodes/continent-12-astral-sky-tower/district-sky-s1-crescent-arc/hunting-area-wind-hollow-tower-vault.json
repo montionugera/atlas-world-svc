@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-wind-hollow-tower-vault",
+  "name": "Wind-Hollow Tower Vault",
+  "map_id": null,
+  "parent_district_id": "district-sky-s1-crescent-arc",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Crumbling open-air central stone combat courtyard scarred by wind-erosion, linking all ramparts.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    32,
+    35
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Veterans warn that Wind-Hollow Tower Vault inside Floor S1 \u00b7 Cloud-Break Base swarms with hostile dungeon packs and rare drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of Astral Sky Tower at Lv 32-35.",
+    "unanswered_question": "What rare elite or ancient relic waits in the deepest recess of Wind-Hollow Tower Vault?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor S1 \u00b7 Cloud-Break Base (district-sky-s1-crescent-arc) under continent-12-astral-sky-tower at grid [2, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral Sky Tower hostile dungeon identity at Lv 32-35."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-sky-s1-crescent-arc.grid_nodes at [2, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-vault-gale-chimer",
+      "monster_id": "mob-vault-gale-chimer",
+      "monster_name": "Vault Gale-Chimer",
+      "spawn_count": 12,
+      "respawn_seconds": 9.5,
+      "level": 33,
+      "element": "Wind",
+      "size": "Small",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-resonant-chime-tube",
+          "item_name": "Resonant Chime Tube",
+          "drop_chance_percent": 50.0
+        },
+        {
+          "item_id": "item-harmonic-bronze-wire",
+          "item_name": "Harmonic Bronze Wire",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-vault-gale-chimer",
+        "card_name": "Vault Gale-Chimer Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "Variable Cast Time -4%, DEX +1"
+      }
+    },
+    {
+      "spawn_id": "spawn-hollow-stone-gargoyle",
+      "monster_id": "mob-hollow-stone-gargoyle",
+      "monster_name": "Hollow-Stone Gargoyle",
+      "spawn_count": 9,
+      "respawn_seconds": 13.5,
+      "level": 34,
+      "element": "Earth",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-eroded-gargoyle-horn",
+          "item_name": "Eroded Gargoyle Horn",
+          "drop_chance_percent": 45.0
+        },
+        {
+          "item_id": "item-vault-limestone-dust",
+          "item_name": "Vault Limestone Dust",
+          "drop_chance_percent": 32.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-hollow-stone-gargoyle",
+        "card_name": "Hollow-Stone Gargoyle Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Neutral Resistance +8%, FLEE +4"
+      }
+    },
+    {
+      "spawn_id": "spawn-draught-bound-valkyrja",
+      "monster_id": "mob-draught-bound-valkyrja",
+      "monster_name": "Draught-Bound Valkyrja",
+      "spawn_count": 8,
+      "respawn_seconds": 15.0,
+      "level": 35,
+      "element": "Wind",
+      "size": "Medium",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-gale-etched-greave",
+          "item_name": "Gale-Etched Greave",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-celestial-aether-thread",
+          "item_name": "Celestial Aether Thread",
+          "drop_chance_percent": 17.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-draught-bound-valkyrja",
+        "card_name": "Draught-Bound Valkyrja Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Wind Property Physical Attack +8%"
+      }
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-reliquary-vault-gallery",
+  "name": "Reliquary Vault Gallery",
+  "map_id": null,
+  "parent_district_id": "district-death-d2-sunken-ossuary",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Upper eastern ossuary colonnades linking Reliquary Knight's courtyard to the Soul-Gate.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    47,
+    50
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Reliquary Vault Gallery across Floor D2 \u00b7 Sunken Ossuary, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Pale Crossing at Lv 47-50, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Reliquary Vault Gallery when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D2 \u00b7 Sunken Ossuary (district-death-d2-sunken-ossuary) under continent-13-pale-crossing-death-realm at grid [0, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing visual identity within Floor D2 \u00b7 Sunken Ossuary at Lv 47-50."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d2-sunken-ossuary.grid_nodes at [0, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-reliquary-brass-urn-keeper",
+      "monster_id": "mob-reliquary-brass-urn-keeper",
+      "monster_name": "Reliquary Brass Urn-Keeper",
+      "spawn_count": 8,
+      "respawn_seconds": 15.5,
+      "level": 48,
+      "element": "Neutral",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-sealed-reliquary-lid",
+          "item_name": "Sealed Reliquary Lid",
+          "drop_chance_percent": 45.0
+        },
+        {
+          "item_id": "item-silent-brass-hinge",
+          "item_name": "Silent Brass Hinge",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-reliquary-brass-urn-keeper",
+        "card_name": "Reliquary Brass Urn-Keeper Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "Max SP +160, MDEF +5"
+      }
+    },
+    {
+      "spawn_id": "spawn-gilded-bone-paladin",
+      "monster_id": "mob-gilded-bone-paladin",
+      "monster_name": "Gilded Bone-Paladin",
+      "spawn_count": 7,
+      "respawn_seconds": 18.5,
+      "level": 50,
+      "element": "Undead",
+      "size": "Large",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-gilded-ossuary-pauldrons",
+          "item_name": "Gilded Ossuary Pauldrons",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-nameless-knight-crest",
+          "item_name": "Nameless Knight Crest",
+          "drop_chance_percent": 14.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-gilded-bone-paladin",
+        "card_name": "Gilded Bone-Paladin Card",
+        "drop_chance_percent": 0.008,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Physical Damage Taken from Undead -15%, DEF +6"
+      }
+    },
+    {
+      "spawn_id": "spawn-gallery-oath-breaker",
+      "monster_id": "mob-gallery-oath-breaker",
+      "monster_name": "Gallery Oath-Breaker",
+      "spawn_count": 8,
+      "respawn_seconds": 16.0,
+      "level": 49,
+      "element": "Shadow",
+      "size": "Medium",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-shattered-vow-blade",
+          "item_name": "Shattered Vow Blade",
+          "drop_chance_percent": 41.0
+        },
+        {
+          "item_id": "item-ebony-signet-shard",
+          "item_name": "Ebony Signet Shard",
+          "drop_chance_percent": 17.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-gallery-oath-breaker",
+        "card_name": "Gallery Oath-Breaker Card",
+        "drop_chance_percent": 0.008,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Critical Damage +12%, HIT +8"
+      }
+    }
+  ]
+}

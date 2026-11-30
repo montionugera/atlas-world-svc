@@ -1,0 +1,462 @@
+{
+ "build": "2026-11-23T01:19:53+0700",
+ "builder_sha256": "96beec4b9767695d667ad7e4c2407d476637b740fdf85f8ff20ecb34413fc76c",
+ "manifest_sha256": "c972110a646f003461ea40cd3fe1459f13cf92d8585cc92b1999c62fc550c5a7",
+ "glb_sha256": "2e2c742cc8e6205656fb52ccf85bf926224f1b08b9c44750b6309a2984e06f69",
+ "mutate": null,
+ "allow_fail_export": false,
+ "textures": {
+  "m6_kit_basecolor.png": "beb23b21cf445e80efad7c629edcbf9abc285f1eaef39862420db2a1b623ffaa",
+  "m6_kit_normal.png": "502adc752c5249e6f8507e75b7214a50935d0380bc84fd495b52aae01111a912",
+  "m6_kit_orm.png": "b533670591578fe35c5ee939b512615b91dc1b6774742a95e236c30ee5a48ad5",
+  "m6_d1_detail.png": "61d8ff06a612c159f9067358ea2604def2e3c01f4f8f3218a4a1fcf0a7cf92de",
+  "m6_kit_detail.png": "c149437e1b4ac69e8c3bd660909d6f161e477a26cb71f13b0a5d931c4111263e"
+ },
+ "houses": {
+  "D1": {
+   "tris": 19552,
+   "prims": 6,
+   "gates": [
+    {
+     "id": "openings_real",
+     "ok": true,
+     "detail": "23/23 rays on glass/leaf"
+    },
+    {
+     "id": "arch_segments_16",
+     "ok": true,
+     "detail": "segments=20"
+    },
+    {
+     "id": "door_height",
+     "ok": true,
+     "detail": "door_clear_h=3.2000 (3.2 +/- 0.05)"
+    },
+    {
+     "id": "eaves_level",
+     "ok": true,
+     "detail": "top_plate_top=7.7500 (7.75 +/- 0.05)"
+    },
+    {
+     "id": "ridge_band",
+     "ok": true,
+     "detail": "ridge=13.8600 manifest=13.86 band 11-14"
+    },
+    {
+     "id": "a1_ratio",
+     "ok": true,
+     "detail": "ridge/10=1.3860 (>= 1.3)"
+    },
+    {
+     "id": "roof_top_plate_seam",
+     "ok": true,
+     "detail": "max |roof underside - top plate 7.7500| = 0.0004 over 21/21 rays (<= 0.001)"
+    },
+    {
+     "id": "a2_brace_share",
+     "ok": true,
+     "detail": "braced 5/16 = 0.312 (<= 0.40)"
+    },
+    {
+     "id": "a2_pattern_repeat",
+     "ok": true,
+     "detail": "no pattern on > 2 adjacent bays"
+    },
+    {
+     "id": "a3_arch_only_doors",
+     "ok": true,
+     "detail": "arched heads are doors only (checks the layout record, not mesh geometry)"
+    },
+    {
+     "id": "foundation_below_terrain",
+     "ok": true,
+     "detail": "plinth bottom / terrain z: 7.73/8.23, 7.73/8.61, 7.73/8.61, 7.73/8.23"
+    },
+    {
+     "id": "step_on_ground",
+     "ok": true,
+     "detail": "step bottom - terrain over 2 corner verts: max -0.051 min -0.131 (<= +0.020); door threshold floor - terrain +0.232"
+    },
+    {
+     "id": "eaves_edge",
+     "ok": true,
+     "detail": "front verge eave edge z=7.2003 want 7.75 - 0.45 x tan50 = 7.2137 (+/- 0.03)"
+    },
+    {
+     "id": "openings_layout",
+     "ok": true,
+     "detail": "21 glass islands (21); front/ground=3, front/upper=4, right/ground=2, right/upper=2, left/ground=1, left/upper=2, back/ground=2, back/upper=3, dormer/upper=2"
+    },
+    {
+     "id": "glazing_bars",
+     "ok": true,
+     "detail": "21/21 glass islands barred: vertical bar on 20, mullion only on 1 (<= 1), horizontal on 21; openings_real 23/23"
+    },
+    {
+     "id": "shutter_layout",
+     "ok": true,
+     "detail": "25 leaves on 16 windows; front leaves/window [0, 1, 1, 2, 2, 2, 2] (needs 0,1,2: True); max front leaf off-wall 60.0 deg (>= 30); min gap between neighbouring windows' leaves 1.850 m front/ground at 5.65 (>= 0.10); widths ok"
+    },
+    {
+     "id": "balcony_balusters",
+     "ok": true,
+     "detail": "12 balusters (11-16) + 3 posts on the front rail; min width 0.090 (>= 0.085); clear gaps min 0.219 (>= 0.18) mean 0.253 CV 0.089 (>= 0.08)"
+    },
+    {
+     "id": "d1_tris_20000",
+     "ok": true,
+     "detail": "tris=19552 (<= 20000)"
+    },
+    {
+     "id": "roof_tiles",
+     "ok": true,
+     "detail": "tile islands front=626 (>= 450), back=462 (>= 320), cross_gable=132 (>= 80), dormer_L=40 (>= 20), dormer_R=40 (>= 20); front 21 rows: tile-length s.d. 0.0151 (0.008-0.02), lower-edge s.d. 0.0096 (0.005-0.015)"
+    },
+    {
+     "id": "bevel_short_list",
+     "ok": true,
+     "detail": "zones door_reveal: 0 sharp, 47 chamfers min 0.0170, plinth: 0 sharp, 135 chamfers min 0.0255, quoins: 0 sharp, 236 chamfers min 0.0283, balcony: 0 sharp, 116 chamfers min 0.0170, barge: 0 sharp, 106 chamfers min 0.0170, eaves: 0 sharp, 50 chamfers min 0.0170 (0 sharp convex >= 0.3 m at >= 70 deg; chamfer width >= 0.016)"
+    },
+    {
+     "id": "offtrue_lines",
+     "ok": true,
+     "detail": "ridge sag 0.0993 (0.069-0.139); eave dip front 0.0476 back 0.0600 (0.042-0.097); balcony top-rail dip 0.0500 (0.042-0.097); joist gaps n=7 CV 0.0270 (>= 0.02)"
+    },
+    {
+     "id": "d1_prims_6",
+     "ok": true,
+     "detail": "6 objects, 6 primitives (<= 6): ['M6_D1_DoorLeaf', 'M6_D1_Flowers', 'M6_D1_Glass', 'M6_D1_Interior', 'M6_D1_Opaque', 'M6_D1_Roof']; tris 19552 vs pre-merge 19552; AABB diff 0.00e+00 (<= 1e-4)"
+    },
+    {
+     "id": "f1_plaster",
+     "ok": true,
+     "detail": "outward plaster 230.73 m2: (a) bay tints 25.7% (20-30)"
+    },
+    {
+     "id": "f2_timber",
+     "ok": true,
+     "detail": "outward timber 201.25 m2: shifted 30.2% (25-35); worn 6.21% (5-10), 98% on balcony/shutters/joist ends (>= 50), on 76/283 islands (<= 30%)"
+    },
+    {
+     "id": "f3_roof_colour",
+     "ok": true,
+     "detail": "1300 tiles: varied 30.9% (25-35), grey #3D5570 4.1% (<= 5); 408/412 varied tiles touch another (99% >= 60); dormers {'dormer_L': 2, 'dormer_R': 3} (>= 1 each); mean roof (51, 85, 123) dE 13.4 from #365B87 (<= 18.7)"
+    },
+    {
+     "id": "f5_foundation",
+     "ok": true,
+     "detail": "plinth course 81.11 m2: (a) light/shadow blocks 36.1% (30-40)"
+    },
+    {
+     "id": "a4_plaster_tints",
+     "ok": true,
+     "detail": "381 plaster faces, 0 with R < G, G < B or a channel > 240; (b) detail map: 60230 plaster texels with alpha > 0.05, 0 with R < G, G < B or a channel > 240"
+    },
+    {
+     "id": "uv_layout",
+     "ok": true,
+     "detail": "(a) 0 kit faces outside their class's region rows; (b) median px/m stone 93.1 (96) timber-U 256.0 (256) tile-across 256.0 (256) +-10%; timber V span off >2 px 0/2512; (c) 0 of 10649 faces off their UV1 (759 in wall rects); (d) Color unchanged by assign_uvs on 11/11 parts"
+    },
+    {
+     "id": "tex_budget",
+     "ok": true,
+     "detail": "(a) 5 PNGs [(1024, 1024), (2048, 2048)] (4 x 2048 + 1 x 1024); (b) images on D1 materials 0 (0), m6_ images 0 (0), GLB images 2, TEXCOORD_0+1 on Opaque/Roof/DoorLeaf True, UVMap active render on 6/6 merged objects; (c) read-back mean vs generator off > 1/255: none"
+    },
+    {
+     "id": "uv_png_orient",
+     "ok": true,
+     "detail": "(a) 0 of 39135 exported vertices whose (TEXCOORD_0, TEXCOORD_1) are not (u, 1 - v) of a merged loop at that position + normal; (b) ORM region tag at exported UV0 in the face's class set for 18398/18398 kit triangles = 100.00% (>= 99.5); (c) detail alpha at exported UV1, plaster 0.4 m below upper sills 0.2124 (1164 samples) vs 0.4 m above heads 0.0696 (1209): ratio 3.1 (>= 3, denominator floored at 1e-4 as tested); (d) stone alpha <= 0.25 m above ground vs 0.6-1.5 m: front 0.7488/0.1848 (1917) x4.1, right 0.7574/0.1564 (1857) x4.8, back 0.7187/0.1421 (1920) x5.1, left 0.7206/0.1831 (1735) x3.9 (>= 3 each)"
+    },
+    {
+     "id": "tx_timber",
+     "ok": true,
+     "detail": "(a) |dL/dV| / |dL/dU| fresh 38.8 faded 40.3 (>= 2), mean |dL/dV| 0.0233 / 0.0280 (>= 0.004); (b) lum s.d. 0.060 / 0.069 (0.03-0.08); (c) faded 9.7% above fresh (6-15), lin means 0.771 / 0.846; (d) 8 px edges 0.865 / 0.899 x centre (<= 0.92), timber ORM R min 1.000 (>= 0.99); (e) end checks 1.05-1.78% per cell (0.5-4); (f) faded share of outward front+left timber 93.3% (>= 25)"
+    },
+    {
+     "id": "tx_roof_tiles",
+     "ok": true,
+     "detail": "(a) aged last 12% vs middle: lum +0.175 (|.| >= 0.04), rough +0.120 (|.| >= 0.05); (b) mean normal Y over the last 8% rows -0.495 (<= -0.25, OpenGL +Y to row 0); (c) lip AO 0.672 (<= 0.72); (d) 20/1300 tiles = 1.54% in the clean sub-band (1-2), groups [2, 2, 3] (<= 3); (e) lin means {'aged': [0.835, 0.834, 0.833], 'clean': [0.832, 0.83, 0.826], 'lip': [0.85, 0.85, 0.85]} (0.82-0.95, chroma <= 0.03)"
+    },
+    {
+     "id": "tx_stone_masonry",
+     "ok": true,
+     "detail": "(a) joint texels (AO < 0.7) 11.0% (6-14); (b) 18 traced course joints, row s.d. along U min 1.80 px (>= 1.5); (c) vertical joint spacing CV 0.38 (>= 0.25); (d) per-stone mean lum s.d. 0.101 over 776 stones (>= 0.04); band lin mean 0.796"
+    },
+    {
+     "id": "tx_exposed_stone",
+     "ok": true,
+     "detail": "(a) rim texels whose normal leans into the patch 89.6% (>= 80); (b) outline / hull perimeter 1.305 (>= 1.25); (c) 1 face set(s) in the cell (== 1), side face within 1 m of a corner True, 1.19% of outward plaster (1-3)"
+    },
+    {
+     "id": "flower_clusters",
+     "ok": true,
+     "detail": "5 street planters (5), (foliage, blooms, top span, lowest foliage below rim) [(10, 8, 0.26, 0.142), (5, 7, 0.121, 0.0), (6, 8, 0.142, 0.0), (9, 6, 0.27, 0.144), (5, 8, 0.135, 0.0)] (>= 5, >= 6, >= 0.10; >= 1 at >= 0.05: 2); bloom colours > 40 apart 4 (>= 3) [(179, 92, 126), (243, 235, 229), (205, 65, 75), (232, 215, 77)]; flat Flowers quads > 0.03 m2 0 (0); GLB COLOR_0 range 0.891 (> 0.1)"
+    },
+    {
+     "id": "door_hardware",
+     "ok": true,
+     "detail": "5 front plank faces (>= 5), UV0 U offsets [5.17, 5.79, 6.41, 7.03, 7.65] min gap 0.62 m (>= 0.5); iron on the leaf front: 2 straps >= 0.4 m (2), 1 handle (1) of 14 iron islands; door ray first hit DoorLeaf@1.350 (DoorLeaf, >= 1.345)"
+    },
+    {
+     "id": "roof_verge_ridge",
+     "ok": true,
+     "detail": "verge tiles with an end face >= 0.030 tall above the barge 84/84 = 1.00 (>= 0.90); ridge cap 1 island(s) 11.00 m long (>= 10.9) width 0.360 (>= 0.34), top >= 0.05 above the adjacent tile tops at 45/45 stations = 1.00 (>= 0.90), worst +0.062"
+    },
+    {
+     "id": "roof_course_drift",
+     "ok": true,
+     "detail": "front courses with lower-edge drift span in 0.008-0.025 m: 20/21 = 0.95 (>= 0.60); spans [0.0, 0.0138, 0.0127, 0.0171, 0.0173, 0.0132, 0.023, 0.0226, 0.0188, 0.0216, 0.0122, 0.0191, 0.0231, 0.0206, 0.0165, 0.0232, 0.019, 0.0205, 0.0178, 0.0125, 0.0161]"
+    },
+    {
+     "id": "roof_junctions",
+     "ok": true,
+     "detail": "cross-gable base rays 415/415 hit Opaque within 0.40 m of the front wall; valley flashing cover [1.0, 1.0] (>= 0.90 each); coplanar face pairs within 1 mm at the gable bases (z 7.75 +/- 0.05) 0 (0); all D1 2304 {'same': 1276, 'opposed': 1028}"
+    },
+    {
+     "id": "verge_closed",
+     "ok": true,
+     "detail": "6 verges: 360 soffit hits, 0 rays through open verge (0)"
+    },
+    {
+     "id": "openings_recessed",
+     "ok": true,
+     "detail": "12/12 street openings recessed >= 0.10 m on 4 sides with sill/threshold w <= -0.04"
+    },
+    {
+     "id": "plinth_continuous",
+     "ok": true,
+     "detail": "152 stations (0.25 m); max gap 10.0 mm back@7.02 (<= 10); corner step worst 0.0 mm (<= 20)"
+    },
+    {
+     "id": "roof_edges_resolved",
+     "ok": true,
+     "detail": "ridge cap 16/16 (100%); lips 1372 min 0.028 m; verge ends 84 min 0.042 m; overrun roof 0 wall 0"
+    },
+    {
+     "id": "tx_plaster_stains",
+     "ok": true,
+     "detail": "(a) mottle alpha-weighted coverage 8.0% of 138461 plaster texels (8-20); (b) alpha < 0.03 on 52.1% (>= 50); (c) mean |grad alpha| 0.0095/texel (<= 0.02), mid-wall max mottle alpha 0.298 (<= 0.30); [info] per wall (mean alpha, mean lum shift vs manifest plaster in 8-bit, share |shift| > 3): front 0.120 -17.40 49.5%, right 0.117 -14.66 47.1%, back 0.163 -17.51 61.8%, left 0.111 -10.46 38.1%"
+    },
+    {
+     "id": "tx_streaks",
+     "ok": true,
+     "detail": "21 streaks by source {'sill': 9, 'beam': 2, 'plate': 6, 'beam_end': 4}; (a) tops not within 0.10 m below a source: 0; (b) lower third > 0.5 x upper third: 0; (c) per upper wall streak alpha-weighted share front 1.29%, right 0.71%, back 1.20%, left 1.15% (0.7-2.6) [footprint 4.0%, 3.3%, 4.1%, 4.1%]; (d) 1/10 upper windows dry (>= 1); (e) 12 timber streaks (>= 4); (f) length 0.26-3.26 m ratio 12.40 (>= 1.5), top strength 0.08-0.89 ratio 11.27 (>= 1.15)"
+    },
+    {
+     "id": "tx_repairs",
+     "ok": true,
+     "detail": "(a) 8 patches (6-14) {'right': 2, 'left': 2, 'front': 2, 'back': 2}; (b) alpha-weighted 3.28% of plaster (2-6); (c) peak >= 0.20 (min 0.38), relative core (alpha >= 0.65*pk) share min 43% (>= 40), soft rim (0.10-0.90*pk) width min 12.9 texels on 6 patches with an open outline (>= 3.0); (d) 85% below upper windows / near corners / lowest 1.2 m (>= 60)"
+    },
+    {
+     "id": "tx_cracks",
+     "ok": true,
+     "detail": "(a) crack texels 0.24% of plaster (339; 0-1.0); (b) 11 cracks (>= 4) {'right': 2, 'left': 3, 'front': 3, 'back': 3}; (c) 11 start within 0.3 m of a Glass-island corner (>= 2), distances 0.21, 0.21, 0.21, 0.22, 0.22, 0.22, 0.23, 0.22, 0.21, 0.22, 0.21; (d) 5 cracks on front/right with peak contrast >= 14 levels vs manifest plaster 210 (>= 3), peaks f45, f31, f16, r16, r16, b16, b40, b16, l16, l16, l16"
+    },
+    {
+     "id": "tx_dirt",
+     "ok": true,
+     "detail": "(a) dirt top above ground_fn over 776 stone columns: min 0.247 max 0.372 m (0.23-0.39); (b) perimeter 53.4% of 1452 base columns (40-70), corners 4/4, step 2.65/4.85 sides 2/2; (c) alpha falls upward in 93% of columns (>= 90); (d) view-6 first hits on front stone 0-0.5 m above ground: 763 (>= 500), dirt 27.1% (>= 20), neutral block 0.0% (<= 5)"
+    },
+    {
+     "id": "ageing_visible",
+     "ok": true,
+     "detail": "composite sRGB lum (i) steps stain/streak & dirt >= 10, repair >= 6; (ii) >= 55% of plaster within 4 of its un-aged colour; (iii) streak peak (p95) >= 30 within 0.6 m below the sill (front/right must have sill streaks); expected classes per wall (front/right stain+dirt, back/left repair) need >= 200 samples; front: clean plaster 212.9 (56372, 91% of them within 4) stain/streak step 36.7 (25586) repair step 6.8 (2516) dirt step vs clean stone 135.6: 59.8 (9986); within 4 of its un-aged colour 60.8% [of the wall's clean mean 57.4%]; streaked windows peak u0.7 86.4, u5.7 80.7, u8.2 129.5; right: clean plaster 213.0 (114238, 99% of them within 4) stain/streak step 37.3 (17322) repair step 7.2 (3324) dirt step vs clean stone 135.3: 53.5 (10168); within 4 of its un-aged colour 81.2% [of the wall's clean mean 79.3%]; streaked windows peak u2.73 37.0, u7.78 73.8; back: clean plaster 203.3 (28231, 10% of them within 4) stain/streak step 33.0 (23295) repair step 20.9 (4467) dirt step vs clean stone 136.7: 60.5 (10336); within 4 of its un-aged colour 43.4% [of the wall's clean mean 10.3%]; streaked windows peak u0.95 117.8, u8.15 86.4; left: clean plaster 221.2 (121588, 7% of them within 4) stain/streak step 43.9 (11565) repair step 6.5 (3868) dirt step vs clean stone 137.0: 60.2 (7251); within 4 of its un-aged colour 83.7% [of the wall's clean mean 6.6%]; streaked windows peak u1.38 124.4, u5.88 88.4"
+    },
+    {
+     "id": "kit_foot_damp",
+     "ok": true,
+     "detail": "front: 44.8 (82% in 33-61), soft 28.3 (<= 35); right: 44.4 (86% in 33-61), soft 18.9 (<= 35)"
+    },
+    {
+     "id": "kit_eaves_damp",
+     "ok": true,
+     "detail": "front: 37.3 (26-45), soft 16.5 (<= 35); right: 35.2 (26-45), soft 31.2 (<= 35)"
+    },
+    {
+     "id": "kit_plaster_tone",
+     "ok": true,
+     "detail": "front: 100% of 54 clean cells within 4 of bay median (>= 50%), sd 1.23 (>= 0.15); right: 100% of 51 clean cells within 4 of bay median (>= 50%), sd 0.73 (>= 0.15)"
+    },
+    {
+     "id": "kit_sill_stains",
+     "ok": true,
+     "detail": "plate cells 0.04 m; scope: street windows whose fan (0.55 m below the sill) lies above the foot-damp zone (0-0.6 m); 5 of 5 with a soft sill fan (100%, all required); front u 1.25 sill 1.00: in the foot damp, not counted; front u 1.25 sill 4.80: 24.6 darker (plaster, 18-31), width50 0.20 -> 1.20 m at 0.5 m (fans), edge 0.20 m (>= 0.10); front u 6.25 sill 1.00: in the foot damp, not counted; front u 6.25 sill 4.80: 23.8 darker (plaster, 18-31), width50 0.32 -> 0.72 m at 0.5 m (fans), edge 0.16 m (>= 0.10); front u 8.75 sill 1.00: in the foot damp, not counted; front u 8.75 sill 4.80: 25.4 darker (plaster, 18-31), width50 0.16 -> 0.48 m at 0.5 m (fans), edge 0.20 m (>= 0.10); right u 2.33 sill 1.00: in the foot damp, not counted; right u 3.17 sill 4.80: 28.8 darker (plaster, 18-31), width50 1.24 -> 1.40 m at 0.5 m (fans), edge 0.52 m (>= 0.10); right u 7.22 sill 1.00: in the foot damp, not counted; right u 8.23 sill 4.80: 22.9 darker (plaster, 18-31), width50 0.32 -> 0.76 m at 0.5 m (fans), edge 0.24 m (>= 0.10)",
+     "dark": [
+      [
+       4.8,
+       24.64215097246327
+      ],
+      [
+       4.8,
+       23.833621799852835
+      ],
+      [
+       4.8,
+       25.412003084685836
+      ],
+      [
+       4.8,
+       28.835466642409216
+      ],
+      [
+       4.8,
+       22.873176748281963
+      ]
+     ],
+     "rec": [
+      [
+       0,
+       0.7,
+       4.8,
+       24.64215097246327
+      ],
+      [
+       0,
+       5.7,
+       4.8,
+       23.833621799852835
+      ],
+      [
+       0,
+       8.2,
+       4.8,
+       25.412003084685836
+      ],
+      [
+       1,
+       2.725,
+       4.8,
+       28.835466642409216
+      ],
+      [
+       1,
+       7.775,
+       4.8,
+       22.873176748281963
+      ]
+     ]
+    },
+    {
+     "id": "kit_opening_cracks",
+     "ok": true,
+     "detail": "plate cells 0.04 m; 9 of 10 street openings with valid head-corner crack (90%, >= 50%); len sd 0.083m; front op(0.65,2.80)R: len 0.46m ang 52deg dark 8.4 start 0.03m; front op(0.70,6.80): none; front op(5.65,2.80)L: len 0.38m ang 58deg dark 8.3 start 0.03m; front op(5.70,6.80)L: len 0.40m ang 45deg dark 12.0 start 0.14m; front op(8.15,2.80)L: len 0.57m ang 39deg dark 7.9 start 0.03m; front op(8.20,6.80)L: len 0.49m ang 55deg dark 12.3 start 0.14m; right op(1.82,2.40)L: len 0.46m ang 52deg dark 9.0 start 0.03m; right op(2.73,6.60)L: len 0.28m ang 45deg dark 12.4 start 0.14m; right op(6.72,2.40)L: len 0.54m ang 54deg dark 9.0 start 0.03m; right op(7.78,6.60)L: len 0.40m ang 45deg dark 12.1 start 0.14m",
+     "dark": [
+      [
+       0,
+       8.42888829842106
+      ],
+      [
+       0,
+       8.26921574943364
+      ],
+      [
+       0,
+       11.989485937081884
+      ],
+      [
+       0,
+       7.9162719155679495
+      ],
+      [
+       0,
+       12.299476861758189
+      ],
+      [
+       1,
+       8.958108918631394
+      ],
+      [
+       1,
+       12.381085574721732
+      ],
+      [
+       1,
+       8.982472120245792
+      ],
+      [
+       1,
+       12.126447233819917
+      ]
+     ],
+     "lens": [
+      0.4560701700396552,
+      0.37735924528226417,
+      0.3959797974644666,
+      0.5685068161420758,
+      0.4882622246293481,
+      0.45607017003965516,
+      0.28284271247461906,
+      0.5440588203494178,
+      0.3959797974644666
+     ]
+    },
+    {
+     "id": "kit_scale_world",
+     "ok": true,
+     "detail": "kit_scale 0.7: door clear 2.240 (3.2 x s = 2.240 +-0.02), ridge 9.702 (13.86 x s = 9.702 +-0.03), footprint width 7.000 (10.0 x s = 7.000 +-0.02)"
+    },
+    {
+     "id": "plot_clearance",
+     "ok": true,
+     "detail": "BVH overlap of 6 D1 meshes vs all other meshes; allow-list ['M1_ValleyTerrain']; allowed overlaps: M1_ValleyTerrain: 337 tri pairs (6 tris) x -23.64..-9.45 y -99.27..-89.82 z 8.28..8.63; no intruders"
+    },
+    {
+     "id": "world_glb_matches_design",
+     "ok": true,
+     "detail": "6 M6_D1 primitives: world == design x 0.7 (POSITION <= 1e-4 m, worst 0.0e+00; NORMAL <= 2e-4 (Blender re-encodes custom normals in 16 bits), UV0 / UV1 / COLOR_0 <= 1e-5)"
+    }
+   ]
+  }
+ },
+ "street": {
+  "tris": 85825,
+  "prims": 38,
+  "gates": [
+   {
+    "id": "street_clearance",
+    "ok": true,
+    "detail": "all 10 houses & dressing clear road x -8..+8, kept M1 stalls, stairs; awnings bottom W1:2.30m,W5:1.81m,E2:2.18m,E4:1.86m"
+   },
+   {
+    "id": "street_build_line",
+    "ok": true,
+    "detail": "10 fronts within 0..0.5 m behind x=+/-12.5"
+   },
+   {
+    "id": "street_passages",
+    "ok": true,
+    "detail": "passages W1-W2:1.00m, W2-W3:1.00m, W3-W4:1.00m, W4-W5:1.00m, E1-E2:1.00m, E2-E3:1.00m, E3-E4:1.00m, E4-E5:1.00m"
+   },
+   {
+    "id": "street_density",
+    "ok": true,
+    "detail": "cores W:32.0m(max_gap=1.00) E:35.5m(max_gap=1.00); setbacks SW:88% NW:88% SE:85% NE:86%"
+   },
+   {
+    "id": "street_terrain",
+    "ok": true,
+    "detail": "all 10 plinths below terrain and door steps <= 0.35 m"
+   },
+   {
+    "id": "street_variety",
+    "ok": true,
+    "detail": "10/10 distinct variations; all neighbours signature dist >= 0.20"
+   },
+   {
+    "id": "street_roof_split",
+    "ok": true,
+    "detail": "blue/terracotta/slate = 7/2/1 (want 7/2/1), D1 blue=True"
+   },
+   {
+    "id": "street_gables",
+    "ok": true,
+    "detail": "street-facing gables W=3 E=5 (want >= 2 each)"
+   },
+   {
+    "id": "street_budget",
+    "ok": true,
+    "detail": "tris 85825 (houses 84517 + dressing 1308 <= 110000); prims 38 (houses 36 + dressing 2 <= 48)"
+   }
+  ]
+ }
+}

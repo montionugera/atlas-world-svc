@@ -24,6 +24,7 @@ import hashlib
 import html
 import json
 import os
+import threading
 import sqlite3
 import subprocess
 import sys
@@ -77,53 +78,14 @@ def compute_studio_self_evaluation() -> dict:
     dim_count = len(dims) or 40
     qs = dict(self_eval.get("qualityScorecard") or {})
     qs.setdefault("overallQualityScorePct", 100.0)
-    qs["semanticZoomAtlas18DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas20DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas22DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas24DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas26DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas28DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas30DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas32DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas34DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas36DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas38DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas40DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas42DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas44DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas46DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas48DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas50DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas52DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas54DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas56DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas58DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas60DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas62DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas64DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas66DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas68DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas70DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas72DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas74DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas76DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas78DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas80DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas82DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas84DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas86DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas88DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas90DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas92DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas94DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas96DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas98DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas100DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas102DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas104DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas106DimensionScore"] = overall_atlas_score
-    qs["semanticZoomAtlas108DimensionScore"] = overall_atlas_score
+    for dim in range(18, 110, 2):
+        qs[f"semanticZoomAtlas{dim}DimensionScore"] = overall_atlas_score
     qs["semanticZoomAtlasDimensionsCount"] = dim_count
+    score_parts = [
+        f"{dim}-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100)"
+        for dim in range(108, 16, -2)
+    ]
+    range_parts = ["D1–D50", *(f"D1–D{dim}" for dim in range(56, 110, 2))]
     merged = dict(self_eval)
     merged["qualityScorecard"] = qs
     merged["atlasIterationTelemetry"] = {
@@ -131,54 +93,7 @@ def compute_studio_self_evaluation() -> dict:
         "overallScore": overall_atlas_score,
         "dimensionsCount": dim_count,
         "dimensions": dims,
-        "summaryLabel": (
-            f"108-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"106-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"104-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"102-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"100-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"98-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"96-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"94-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"92-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"90-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"88-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"86-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"84-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"82-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"80-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"78-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"76-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"74-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"72-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"70-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"68-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"66-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"64-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"62-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"60-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"58-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"56-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"54-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"52-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"50-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"48-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"46-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"44-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"42-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"40-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"38-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"36-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"34-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"32-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"30-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"28-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"26-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"24-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"22-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"20-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · "
-            f"18-Dimension Semantic-Zoom Atlas Score ({overall_atlas_score:.1f}/100) · D1–D50 · D1–D56 · D1–D58 · D1–D60 · D1–D62 · D1–D64 · D1–D66 · D1–D68 · D1–D70 · D1–D72 · D1–D74 · D1–D76 · D1–D78 · D1–D80 · D1–D82 · D1–D84 · D1–D86 · D1–D88 · D1–D90 · D1–D92 · D1–D94 · D1–D96 · D1–D98 · D1–D100 · D1–D102 · D1–D104 · D1–D106 · D1–D108 Verified"
-        ),
+        "summaryLabel": f"{' · '.join(score_parts)} · {' · '.join(range_parts)} Verified",
     }
     return merged
 
@@ -667,6 +582,23 @@ def attach_thumbs(records: list[dict]) -> list[dict]:
     return out
 
 
+_PROBE_JSON_CACHE: dict[str, bytes] = {}
+_PROBE_CACHE_LOCK = threading.Lock()
+
+
+def _cached_json_bytes(key: str, builder) -> bytes:
+    if os.environ.get("ATLAS_BUNDLE_CACHE") != "1":
+        return json.dumps(builder()).encode("utf-8")
+    with _PROBE_CACHE_LOCK:
+        cached = _PROBE_JSON_CACHE.get(key)
+        if cached is not None:
+            return cached
+    raw = json.dumps(builder()).encode("utf-8")
+    with _PROBE_CACHE_LOCK:
+        _PROBE_JSON_CACHE[key] = raw
+    return raw
+
+
 def build_full_bundle() -> dict:
     ensure_catalog_db()
     jobs = attach_thumbs(load_json_file(CONTENT_DIR / "jobs.json") or [])
@@ -855,13 +787,15 @@ class ObservatoryHandler(BaseHTTPRequestHandler):
         if self._head_only:
             self.wfile = _DiscardWriter()
 
-    def _send_json(self, payload: dict, status: int = 200) -> None:
-        raw = json.dumps(payload).encode("utf-8")
+    def _send_json_bytes(self, raw: bytes, status: int = 200) -> None:
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
         self.wfile.write(raw)
+
+    def _send_json(self, payload: dict, status: int = 200) -> None:
+        self._send_json_bytes(json.dumps(payload).encode("utf-8"), status=status)
 
     def do_GET(self) -> None:
         if web_routes.dispatch(self, "GET"):
@@ -933,11 +867,11 @@ class ObservatoryHandler(BaseHTTPRequestHandler):
             return
 
         if parsed.path == "/api/bundle":
-            self._send_json(build_full_bundle())
+            self._send_json_bytes(_cached_json_bytes("bundle", build_full_bundle))
             return
 
         if parsed.path == "/api/studio/perspectives":
-            self._send_json({"ok": True, **load_studio_perspectives_bundle()})
+            self._send_json_bytes(_cached_json_bytes("perspectives", lambda: {"ok": True, **load_studio_perspectives_bundle()}))
             return
 
         if parsed.path == "/api/studio/self-evaluation":

@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-soul-shard-rift-ledge",
+  "name": "Soul-Shard Rift Ledge",
+  "map_id": null,
+  "parent_district_id": "district-death-d3-pale-sovereign",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Floating-edge shattered crypt terrace glowing with eerie cyan fissures flanking the northern rim of the raid arena.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    56,
+    60
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Veterans warn that Soul-Shard Rift Ledge inside Floor D3 \u00b7 Pale Sovereign swarms with hostile dungeon packs and rare drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of Pale Crossing at Lv 56-60.",
+    "unanswered_question": "What rare elite or ancient relic waits in the deepest recess of Soul-Shard Rift Ledge?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D3 \u00b7 Pale Sovereign (district-death-d3-pale-sovereign) under continent-13-pale-crossing-death-realm at grid [0, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing hostile dungeon identity at Lv 56-60."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d3-pale-sovereign.grid_nodes at [0, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-cyan-fissure-soul-eater",
+      "monster_id": "mob-cyan-fissure-soul-eater",
+      "monster_name": "Cyan-Fissure Soul-Eater",
+      "spawn_count": 6,
+      "respawn_seconds": 21.5,
+      "level": 59,
+      "element": "Ghost",
+      "size": "Large",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-cyan-rift-crystal",
+          "item_name": "Cyan Rift Crystal",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-devoured-soul-husk",
+          "item_name": "Devoured Soul Husk",
+          "drop_chance_percent": 15.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-cyan-fissure-soul-eater",
+        "card_name": "Cyan-Fissure Soul-Eater Card",
+        "drop_chance_percent": 0.004,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "MATK +28, Ghost Magic Damage +10%"
+      }
+    },
+    {
+      "spawn_id": "spawn-rift-shard-poltergeist",
+      "monster_id": "mob-rift-shard-poltergeist",
+      "monster_name": "Rift-Shard Poltergeist",
+      "spawn_count": 9,
+      "respawn_seconds": 16.0,
+      "level": 57,
+      "element": "Ghost",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-floating-crypt-slate",
+          "item_name": "Floating Crypt Slate",
+          "drop_chance_percent": 44.0
+        },
+        {
+          "item_id": "item-cyan-fissure-spark",
+          "item_name": "Cyan Fissure Spark",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-rift-shard-poltergeist",
+        "card_name": "Rift-Shard Poltergeist Card",
+        "drop_chance_percent": 0.005,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "Variable Cast Time -8%, INT +2"
+      }
+    },
+    {
+      "spawn_id": "spawn-sovereign-death-knight",
+      "monster_id": "mob-sovereign-death-knight",
+      "monster_name": "Sovereign Death-Knight",
+      "spawn_count": 6,
+      "respawn_seconds": 22.0,
+      "level": 60,
+      "element": "Undead",
+      "size": "Large",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-pale-sovereign-sigil-blade",
+          "item_name": "Pale Sovereign Sigil-Blade",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-obsidian-vow-medallion",
+          "item_name": "Obsidian Vow Medallion",
+          "drop_chance_percent": 12.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-sovereign-death-knight",
+        "card_name": "Sovereign Death-Knight Card",
+        "drop_chance_percent": 0.003,
+        "equipment_slot": "Shield",
+        "modifier_summary": "All Stats +2, Damage from Boss/Elite -5%"
+      }
+    }
+  ]
+}

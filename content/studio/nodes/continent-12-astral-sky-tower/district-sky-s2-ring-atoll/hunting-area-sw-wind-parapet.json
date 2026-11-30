@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-sw-wind-parapet",
+  "name": "South-West Wind-Parapet",
+  "map_id": null,
+  "parent_district_id": "district-sky-s2-ring-atoll",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Sunlit cloud-facing outer battlements west of Cloud-Spire Save Camp.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    38,
+    41
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of South-West Wind-Parapet across Floor S2 \u00b7 Mid-Spire Ring, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Astral Sky Tower at Lv 38-41, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in South-West Wind-Parapet when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor S2 \u00b7 Mid-Spire Ring (district-sky-s2-ring-atoll) under continent-12-astral-sky-tower at grid [0, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral Sky Tower visual identity within Floor S2 \u00b7 Mid-Spire Ring at Lv 38-41."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-sky-s2-ring-atoll.grid_nodes at [0, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-parapet-cloud-manta",
+      "monster_id": "mob-parapet-cloud-manta",
+      "monster_name": "Parapet Cloud-Manta",
+      "spawn_count": 9,
+      "respawn_seconds": 13.0,
+      "level": 39,
+      "element": "Wind",
+      "size": "Large",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-translucent-manta-wing",
+          "item_name": "Translucent Manta Wing",
+          "drop_chance_percent": 46.0
+        },
+        {
+          "item_id": "item-sky-brine-oil",
+          "item_name": "Sky-Brine Oil",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-parapet-cloud-manta",
+        "card_name": "Parapet Cloud-Manta Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Garment",
+        "modifier_summary": "FLEE +12, Wind Resistance +8%"
+      }
+    },
+    {
+      "spawn_id": "spawn-sun-gilded-brass-gear",
+      "monster_id": "mob-sun-gilded-brass-gear",
+      "monster_name": "Sun-Gilded Brass Gear",
+      "spawn_count": 13,
+      "respawn_seconds": 9.5,
+      "level": 38,
+      "element": "Neutral",
+      "size": "Small",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-gilded-bevel-gear",
+          "item_name": "Gilded Bevel Gear",
+          "drop_chance_percent": 55.0
+        },
+        {
+          "item_id": "item-cloud-spire-lubricant",
+          "item_name": "Cloud-Spire Lubricant",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-sun-gilded-brass-gear",
+        "card_name": "Sun-Gilded Brass Gear Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "ASPD +5%, HIT +4"
+      }
+    },
+    {
+      "spawn_id": "spawn-wind-parapet-cantor",
+      "monster_id": "mob-wind-parapet-cantor",
+      "monster_name": "Wind-Parapet Cantor",
+      "spawn_count": 8,
+      "respawn_seconds": 15.0,
+      "level": 41,
+      "element": "Holy",
+      "size": "Medium",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-cantor-silver-scroll",
+          "item_name": "Cantor Silver Scroll",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-choir-halo-filigree",
+          "item_name": "Choir Halo Filigree",
+          "drop_chance_percent": 15.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-wind-parapet-cantor",
+        "card_name": "Wind-Parapet Cantor Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "INT +2, Heal Skill Effectiveness +8%"
+      }
+    }
+  ]
+}

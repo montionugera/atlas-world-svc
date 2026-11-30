@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-shattered-monolith-steppes",
+  "name": "Shattered Monolith Steppes",
+  "map_id": null,
+  "parent_district_id": "district-astral-star-crater",
+  "parent_continent_id": "continent-09-astral",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Broken obelisk plains where elite parties harvest star-quartz and celestial cores.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    56,
+    62
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Shattered Monolith Steppes within Star-Lake Basin & Sky-Spire Base, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Star-Lake Basin & Sky-Spire Base by landmarks characteristic of Astral at Lv 56-62.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Shattered Monolith Steppes once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Star-Lake Basin & Sky-Spire Base (district-astral-star-crater) under continent-09-astral at grid [1, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral visual identity within Star-Lake Basin & Sky-Spire Base at Lv 56-62."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-astral-star-crater.grid_nodes at [1, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-monolith-ward-golem",
+      "monster_id": "mob-monolith-ward-golem",
+      "monster_name": "Monolith Ward-Colossus",
+      "spawn_count": 6,
+      "respawn_seconds": 21.0,
+      "level": 57,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-runed-monolith-fragment",
+          "item_name": "Runed Monolith Fragment",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-star-quartz-bearing",
+          "item_name": "Star-Quartz Bearing",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-monolith-ward-golem",
+        "card_name": "Monolith Ward-Colossus Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Armor",
+        "modifier_summary": "DEF +8, Max HP +300."
+      }
+    },
+    {
+      "spawn_id": "spawn-celestial-core-wisp",
+      "monster_id": "mob-celestial-core-wisp",
+      "monster_name": "Celestial Core-Archon",
+      "spawn_count": 8,
+      "respawn_seconds": 17.5,
+      "level": 59,
+      "element": "Wind",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-condensed-stardust-orb",
+          "item_name": "Condensed Stardust Orb",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-harmonic-steppe-crystal",
+          "item_name": "Harmonic Steppe Crystal",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-celestial-core-wisp",
+        "card_name": "Celestial Core-Archon Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "MATK +20, Cast Time -6%."
+      }
+    },
+    {
+      "spawn_id": "spawn-obelisk-judgment-throne",
+      "monster_id": "mob-obelisk-judgment-throne",
+      "monster_name": "Obelisk Judgment-Wing",
+      "spawn_count": 6,
+      "respawn_seconds": 20.5,
+      "level": 61,
+      "element": "Holy",
+      "size": "Large",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-seraphic-crest-seal",
+          "item_name": "Seraphic Crest Seal",
+          "drop_chance_percent": 33.0
+        },
+        {
+          "item_id": "item-celestial-iron-feather",
+          "item_name": "Celestial Iron Feather",
+          "drop_chance_percent": 16.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-obelisk-judgment-throne",
+        "card_name": "Obelisk Judgment-Wing Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "STR +2, INT +2, Holy resistance +12%."
+      }
+    }
+  ]
+}

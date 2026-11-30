@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cache526mqt76"
-path="res://.godot/imported/shelves_decorated_dungeon_texture.png-9a581ad9a54f8606f07123a28ab23e0d.ctex"
+path.s3tc="res://.godot/imported/shelves_decorated_dungeon_texture.png-9a581ad9a54f8606f07123a28ab23e0d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "33c924802a36c4f3415e10bb6940e832"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/dungeon/shelves_decorated_dungeon_texture.png"
-dest_files=["res://.godot/imported/shelves_decorated_dungeon_texture.png-9a581ad9a54f8606f07123a28ab23e0d.ctex"]
+dest_files=["res://.godot/imported/shelves_decorated_dungeon_texture.png-9a581ad9a54f8606f07123a28ab23e0d.s3tc.ctex"]
 
 [params]
 

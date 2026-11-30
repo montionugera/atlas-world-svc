@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-cinder-crucible-pits",
+  "name": "Cinder-Crucible Pits",
+  "map_id": null,
+  "parent_district_id": "district-underearth-u2-magma-gorge",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Deep sunken volcanic crucible pits glowing with magma pools and cracked stone bridges.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    37,
+    40
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Delvers warn that Cinder-Crucible Pits in Floor U2 · E–W Magma Gorge swarms with subterranean ambushes and rare ore drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of The Buried Maw at Lv 37-40.",
+    "unanswered_question": "What buried relic or elite brood guards the deepest alcove of Cinder-Crucible Pits?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor U2 · E–W Magma Gorge (district-underearth-u2-magma-gorge) under continent-11-buried-maw-underearth at grid [0, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Buried Maw hostile cavern identity at Lv 37-40."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-underearth-u2-magma-gorge.grid_nodes at [0, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-crucible-magma-boar",
+      "monster_id": "mob-crucible-magma-boar",
+      "monster_name": "Crucible Magma-Boar",
+      "spawn_count": 7,
+      "respawn_seconds": 17.5,
+      "level": 37,
+      "element": "Fire",
+      "size": "Large",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-scorched-boar-tusk",
+          "item_name": "Scorched Magma Tusk",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-crusty-cinder-hide",
+          "item_name": "Crusty Cinder Hide",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-crucible-magma-boar",
+        "card_name": "Crucible Magma-Boar Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "STR +2, Max HP +160"
+      }
+    },
+    {
+      "spawn_id": "spawn-bellows-heart-igniter",
+      "monster_id": "mob-bellows-heart-igniter",
+      "monster_name": "Bellows-Heart Igniter",
+      "spawn_count": 9,
+      "respawn_seconds": 15.5,
+      "level": 39,
+      "element": "Fire",
+      "size": "Medium",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-cinder-heart-coal",
+          "item_name": "Cinder-Heart Coal",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-blistered-demon-wing",
+          "item_name": "Blistered Demon Wing",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-bellows-heart-igniter",
+        "card_name": "Bellows-Heart Igniter Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "Fire Magic Damage +8%, INT +2"
+      }
+    },
+    {
+      "spawn_id": "spawn-slag-forged-shield-golem",
+      "monster_id": "mob-slag-forged-shield-golem",
+      "monster_name": "Slag-Forged Shield-Golem",
+      "spawn_count": 6,
+      "respawn_seconds": 19.0,
+      "level": 40,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-cast-iron-slag-buckler",
+          "item_name": "Cast-Iron Slag Buckler",
+          "drop_chance_percent": 33.0
+        },
+        {
+          "item_id": "item-cracked-crucible-core",
+          "item_name": "Cracked Crucible Core",
+          "drop_chance_percent": 16.5
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-slag-forged-shield-golem",
+        "card_name": "Slag-Forged Shield-Golem Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Physical Defense +12, Max HP +150"
+      }
+    }
+  ]
+}

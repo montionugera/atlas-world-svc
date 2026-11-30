@@ -2,7 +2,7 @@
   "unitContract": "metres-v1",
   "schema_version": "1.0.0",
   "id": "town-carillon-hearth-belfry",
-  "name": "Carillon Hearth Belfry",
+  "name": "Silme Echo",
   "map_id": "carillon-hearth-belfry",
   "parent_district_id": "district-terracotta-wind-chimes",
   "parent_continent_id": "continent-01-hearthbloom-basin",
@@ -116,7 +116,7 @@
         "y": 2010.0
       },
       "counter_height_meters": 0.58,
-      "dialogue_greeting": "Welcome to Carillon Hearth Belfry! Step up to my 0.58 meter ceramic key-desk and listen to the evening thermal chord."
+      "dialogue_greeting": "Welcome to Silme Echo! Step up to my 0.58 meter ceramic key-desk and listen to the evening thermal chord."
     },
     {
       "npc_id": "npc-bell-caster-sana",

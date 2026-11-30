@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bot17ct1vp357"
-path="res://.godot/imported/scaffold_pillar_wall_cross_dungeon_texture.png-59b7e15d7c017c8bf15f6ddd72e637fb.ctex"
+path.s3tc="res://.godot/imported/scaffold_pillar_wall_cross_dungeon_texture.png-59b7e15d7c017c8bf15f6ddd72e637fb.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "33c924802a36c4f3415e10bb6940e832"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/dungeon/scaffold_pillar_wall_cross_dungeon_texture.png"
-dest_files=["res://.godot/imported/scaffold_pillar_wall_cross_dungeon_texture.png-59b7e15d7c017c8bf15f6ddd72e637fb.ctex"]
+dest_files=["res://.godot/imported/scaffold_pillar_wall_cross_dungeon_texture.png-59b7e15d7c017c8bf15f6ddd72e637fb.s3tc.ctex"]
 
 [params]
 

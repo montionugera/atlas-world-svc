@@ -8,7 +8,7 @@
   "parent_continent_id": "continent-01-hearthbloom-basin",
   "node_type": "dungeon",
   "status": "canon",
-  "core_rationale": "Subterranean brick flue network beneath Lantern Hollow where Sola's ember-heart warms the town above and rogue cinder-constructs gather around the main draft valve.",
+  "core_rationale": "Subterranean brick flue network beneath Maro Bell where Sola's ember-heart warms the town above and rogue cinder-constructs gather around the main draft valve.",
   "is_starter_town": false,
   "grid_coordinates": [
     1,
@@ -162,7 +162,7 @@
     "rewards": "Title, lantern cosmetic, recipes",
     "balance_reason": "First shared dungeon; teaches cooperation without compulsory grouping",
     "boss_site_note": "Approach / investigation area. The Bellkeeper climax belongs at the Great Bell, not in the cellar.",
-    "status": "proposed",
+    "status": "applied",
     "source": "GPT balance verdict v2, 2026-11-19, delegated by owner"
   }
 }

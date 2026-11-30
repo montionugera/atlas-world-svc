@@ -1,0 +1,237 @@
+{
+  "schema_version": "1.0.0",
+  "id": "district-abyssal-a2-glazed-domes",
+  "name": "Floor A2 · Glazed Domes",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "status": "mystery",
+  "core_rationale": "Floor A2 of Abyssal Sea (Lv 33-42) spanning flooded porcelain gardens, lantern plazas, and Tide-Warden's amphitheater.",
+  "local_conflict": "Flooded dome guardians and the Tide-Warden patrol the sunken porcelain plazas above the bone-fields.",
+  "level_band_label": "Levels 33 to 42",
+  "level_range": [
+    33,
+    42
+  ],
+  "ecological_monster_families": [
+    "fish",
+    "construct",
+    "undead"
+  ],
+  "grid_dimensions": {
+    "columns": 3,
+    "rows": 3
+  },
+  "grid_nodes": [
+    {
+      "node_id": "town-glazed-dome-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        33,
+        37
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-flooded-porcelain-gardens",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        34,
+        37
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-sunken-lantern-plazas",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        37,
+        40
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-leviathan-bone-fields",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        39,
+        42
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-mvp-tide-warden",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        0
+      ],
+      "floor_index": -2,
+      "level_range": [
+        40,
+        42
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-celadon-aqueduct-span",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        36,
+        41
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-shattered-glaze-catacombs",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        35,
+        38
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-abyssal-silt-trench",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        40,
+        42
+      ],
+      "is_starter_town": false
+    }
+  ],
+  "portal_edges": [],
+  "mystery_hook": {
+    "in_world_rumor": "Scholars say the flooded porcelain gardens once bloomed beneath open sky before sinking into the trench.",
+    "visual_silhouette": "Half-submerged celadon domes, sunken lantern plazas, and colossal leviathan rib-arches.",
+    "unanswered_question": "Why did the builders seal entire porcelain gardens inside underwater pressure domes?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Belongs to continent-10-abyssal-underwater and extends the sealed regional frontier for Lv 33-42."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Half-submerged celadon domes, sunken lantern plazas, and colossal leviathan rib-arches."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: district scale metrics for 1.05m characters will be bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 8 unique nodes registered inside 3x3 grid."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Preserves district and all child nodes in Mystery status with complete mystery_hook."
+    }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "map_position": {
+      "x": 86,
+      "y": 64
+    },
+    "elevation_band": 1,
+    "biome": "Half-flooded celadon porcelain gardens, sealed waterproof lantern plazas, and colossal fossilized leviathan ribs spanning the mid-trench abyss beneath pressurized glaze domes.",
+    "climate": {
+      "temperature": "cool",
+      "moisture": "wet"
+    },
+    "weather": [
+      {
+        "name": "Dome-pressure hum",
+        "when": "continuously through the celadon vaults",
+        "feel": "A steady resonant vibration pulses through porcelain flagstones as external trench pressure shifts."
+      },
+      {
+        "name": "Silt-veil drift",
+        "when": "after deep-trench tremors",
+        "feel": "Fine pearlescent seabed silt clouds the lantern avenues and muffles footstep echoes."
+      },
+      {
+        "name": "Cold brine seepage",
+        "when": "when aqueduct sluices cycle",
+        "feel": "Chilled indigo currents spill along the shattered glaze catacombs before draining south."
+      }
+    ],
+    "water": "Pressurized celadon aqueducts channel filtered seawater around Glazed Dome Save Camp while dark trench brine pools across the Leviathan Bone-Fields.",
+    "far_landmark": "The towering cracked celadon lotus-cupola of Glazed Dome Save Camp glowing jade-blue beneath colossal fossilized sea-serpent ribs.",
+    "discovery_hooks": [
+      "Intact Linde-style star constellations fired into the submerged porcelain tiles of Flooded Porcelain Gardens.",
+      "Waterproof brass streetlamps along Sunken Lantern Plazas whose sealed flames still burn without oil.",
+      "Ancient diving-bell moorings bolted into the fossilized ribs of Leviathan Bone-Fields."
+    ],
+    "encounter_bands": {
+      "starter": null,
+      "main": [
+        33,
+        42
+      ],
+      "identity": "Mid-trench flooded porcelain ruins mixing aquatic predators, glaze constructs, and drowned undead",
+      "chapter": null,
+      "status": "proposed"
+    },
+    "gameplay": {
+      "new_player": "Lv 33-42 hostile multi-chamber dungeon tier; parties rely on Glazed Dome Save Camp airlocks to reset pressure fatigue between runs",
+      "veteran_return": "Farming celadon glaze shards, waterproof lantern cores, and leviathan bone plates for mid-tier underwater crafting",
+      "party_content": "3-5: Shattered Glaze Catacombs and Leviathan Bone-Fields elite loops; 5-player Tide-Warden amphitheater boss",
+      "cross_race_reason": "Linde glaze scholars and Ondo brass-fitters study the sunken air-dome seals together at Glazed Dome Save Camp",
+      "party_hub_role": "coordinated_combat",
+      "status": "proposed"
+    },
+    "status": "proposed"
+  }
+}

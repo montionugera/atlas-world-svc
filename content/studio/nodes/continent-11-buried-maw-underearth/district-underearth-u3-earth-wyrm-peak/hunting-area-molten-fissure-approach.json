@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-molten-fissure-approach",
+  "name": "Molten Fissure Approach",
+  "map_id": null,
+  "parent_district_id": "district-underearth-u3-earth-wyrm-peak",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Cracked magma shelves west of Raid Staging Camp patrolled by wyrm-spawn.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    43,
+    47
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Molten Fissure Approach across Floor U3 · Earth-Wyrm Peak, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of The Buried Maw at Lv 43-47, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Molten Fissure Approach when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor U3 · Earth-Wyrm Peak (district-underearth-u3-earth-wyrm-peak) under continent-11-buried-maw-underearth at grid [0, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes The Buried Maw visual identity within Floor U3 · Earth-Wyrm Peak at Lv 43-47."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-underearth-u3-earth-wyrm-peak.grid_nodes at [0, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-fissure-crest-wyrmling",
+      "monster_id": "mob-fissure-crest-wyrmling",
+      "monster_name": "Fissure-Crest Wyrmling",
+      "spawn_count": 9,
+      "respawn_seconds": 15.5,
+      "level": 43,
+      "element": "Fire",
+      "size": "Medium",
+      "race": "Dragon",
+      "family": "dragon",
+      "item_drops": [
+        {
+          "item_id": "item-warm-fissure-scale",
+          "item_name": "Warm Fissure Scale",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-young-wyrm-claw",
+          "item_name": "Young Wyrm Claw",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-fissure-crest-wyrmling",
+        "card_name": "Fissure-Crest Wyrmling Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Physical Attack +21, Damage vs Dragon +8%"
+      }
+    },
+    {
+      "spawn_id": "spawn-magma-fault-elemental",
+      "monster_id": "mob-magma-fault-elemental",
+      "monster_name": "Magma-Fault Elemental",
+      "spawn_count": 8,
+      "respawn_seconds": 16.5,
+      "level": 45,
+      "element": "Fire",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-pulsing-magma-droplet",
+          "item_name": "Pulsing Magma Core",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-volcanic-glass-flake",
+          "item_name": "Volcanic Glass Flake",
+          "drop_chance_percent": 23.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-magma-fault-elemental",
+        "card_name": "Magma-Fault Elemental Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "Fire Magic Damage +8%, MATK +12"
+      }
+    },
+    {
+      "spawn_id": "spawn-faultline-seal-construct",
+      "monster_id": "mob-faultline-seal-construct",
+      "monster_name": "Faultline Seal-Construct",
+      "spawn_count": 7,
+      "respawn_seconds": 18.5,
+      "level": 47,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-dragon-seal-rune-slate",
+          "item_name": "Dragon-Seal Rune Slate",
+          "drop_chance_percent": 33.0
+        },
+        {
+          "item_id": "item-basalt-hinge-pin",
+          "item_name": "Basalt Hinge Pin",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-faultline-seal-construct",
+        "card_name": "Faultline Seal-Construct Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Magic Defense +10, Fire Resistance +12%"
+      }
+    }
+  ]
+}

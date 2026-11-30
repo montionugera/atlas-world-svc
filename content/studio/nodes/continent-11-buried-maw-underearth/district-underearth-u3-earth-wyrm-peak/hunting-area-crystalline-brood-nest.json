@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-crystalline-brood-nest",
+  "name": "Crystalline Brood-Nest",
+  "map_id": null,
+  "parent_district_id": "district-underearth-u3-earth-wyrm-peak",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Deep jagged crystal-egg brood chamber linked by a narrow rock bridge to the raid arena.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    46,
+    50
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Delvers warn that Crystalline Brood-Nest in Floor U3 · Earth-Wyrm Peak swarms with subterranean ambushes and rare ore drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of The Buried Maw at Lv 46-50.",
+    "unanswered_question": "What buried relic or elite brood guards the deepest alcove of Crystalline Brood-Nest?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor U3 · Earth-Wyrm Peak (district-underearth-u3-earth-wyrm-peak) under continent-11-buried-maw-underearth at grid [1, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Buried Maw hostile cavern identity at Lv 46-50."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-underearth-u3-earth-wyrm-peak.grid_nodes at [1, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-brood-crystal-sky-wyvern",
+      "monster_id": "mob-brood-crystal-sky-wyvern",
+      "monster_name": "Brood-Crystal Sky-Wyvern",
+      "spawn_count": 7,
+      "respawn_seconds": 18.5,
+      "level": 46,
+      "element": "Wind",
+      "size": "Large",
+      "race": "Dragon",
+      "family": "dragon",
+      "item_drops": [
+        {
+          "item_id": "item-amber-crystal-quill",
+          "item_name": "Amber-Crystal Quill",
+          "drop_chance_percent": 34.0
+        },
+        {
+          "item_id": "item-wyvern-membrane-wing",
+          "item_name": "Supple Wyvern Wing",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-brood-crystal-sky-wyvern",
+        "card_name": "Brood-Crystal Sky-Wyvern Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "AGI +3, Flee Rate +8"
+      }
+    },
+    {
+      "spawn_id": "spawn-hatchery-geode-avatar",
+      "monster_id": "mob-hatchery-geode-avatar",
+      "monster_name": "Hatchery Geode-Avatar",
+      "spawn_count": 7,
+      "respawn_seconds": 19.0,
+      "level": 48,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-hollow-amber-geode",
+          "item_name": "Hollow Amber Geode",
+          "drop_chance_percent": 34.0
+        },
+        {
+          "item_id": "item-brood-warmth-crystal",
+          "item_name": "Brood-Warmth Crystal",
+          "drop_chance_percent": 17.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-hatchery-geode-avatar",
+        "card_name": "Hatchery Geode-Avatar Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "INT +3, Max SP +80"
+      }
+    },
+    {
+      "spawn_id": "spawn-nest-keeper-runic-construct",
+      "monster_id": "mob-nest-keeper-runic-construct",
+      "monster_name": "Nest-Keeper Runic-Construct",
+      "spawn_count": 6,
+      "respawn_seconds": 21.0,
+      "level": 50,
+      "element": "Neutral",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-warded-bronze-carapace",
+          "item_name": "Warded Bronze Carapace",
+          "drop_chance_percent": 30.0
+        },
+        {
+          "item_id": "item-amber-seal-resonator",
+          "item_name": "Amber Seal Resonator",
+          "drop_chance_percent": 14.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-nest-keeper-runic-construct",
+        "card_name": "Nest-Keeper Runic-Construct Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Physical Defense +14, Magic Defense +8"
+      }
+    }
+  ]
+}

@@ -621,6 +621,9 @@ namespace AtlasWorld.Client.World
                 allPadsResolveAndPlay && grassSurface == FootstepSurface.Grass &&
                 grassPlayed != null && grassPlayed.Stream != null && grassPlayed.Playing);
 
+            // 8. F-272 Batch-1 20-Mob Interactive Combat Arena
+            VerifyBatch1Arena(sandbox);
+
             // Optional windowed screenshot capture of the Playtest Sandbox UI
             string renderDir = OS.GetEnvironment("ATLAS_RENDER_PLAYTEST_SANDBOX");
             if (!string.IsNullOrEmpty(renderDir) && DisplayServer.GetName() != "headless")
@@ -681,6 +684,190 @@ namespace AtlasWorld.Client.World
                 sandbox.MainCamera.LookAt(focus, Vector3.Up);
             }
             await SaveViewportPng(Path.Combine(outDir, "playtest-sandbox-face-zoom.png"));
+
+            // Batch-1 20-Mob Arena wide overview (all 4 families x 5 tiers in unobstructed East Hunting Meadow)
+            sandbox.ToggleFaceZoom();
+            sandbox.TeleportToBatch1Arena(0);
+            sandbox.SetRelaxedStance(false);
+            sandbox.StepMovement(Vector3.Zero, 0.25f);
+            if (sandbox.MainCamera != null && sandbox.AvatarNode != null)
+            {
+                Vector3 arenaCenter = new(Batch1SandboxArena.MaroArenaOriginX, 1.1f, Batch1SandboxArena.MaroArenaFrontRowZ - 6.8f);
+                sandbox.MainCamera.Position = new Vector3(Batch1SandboxArena.MaroArenaOriginX + 7.5f, 6.8f, Batch1SandboxArena.MaroArenaFrontRowZ + 7.8f);
+                sandbox.MainCamera.LookAt(arenaCenter, Vector3.Up);
+            }
+            await SaveViewportPng(Path.Combine(outDir, "playtest-sandbox-batch1-arena.png"));
+
+            // Close-up combat shot facing F2 Wolf / Time Shard V6 row mid-attack
+            sandbox.TeleportToBatch1Arena(1);
+            sandbox.TriggerBatch1MobAttack();
+            sandbox.StepBatch1Arena(0.20f);
+            if (sandbox.MainCamera != null && sandbox.AvatarNode != null)
+            {
+                float wolfZ = Batch1SandboxArena.MaroArenaFrontRowZ - Batch1SandboxArena.FamilySpacingZ;
+                Vector3 focus = new(Batch1SandboxArena.MaroArenaOriginX, 0.85f, wolfZ);
+                sandbox.MainCamera.Position = new Vector3(Batch1SandboxArena.MaroArenaOriginX + 4.8f, 2.5f, wolfZ + 5.2f);
+                sandbox.MainCamera.LookAt(focus, Vector3.Up);
+            }
+            await SaveViewportPng(Path.Combine(outDir, "playtest-sandbox-batch1-wolf-combat.png"));
+
+            // Batch-2 20-Mob Arena live overview (F5 Rift Dragon, F6 River Croc, F7 Sky Hawk, F8 Stoneback Turtle)
+            sandbox.TeleportToBatch1Arena(4);
+            sandbox.TriggerBatch1MobAttack();
+            sandbox.StepBatch1Arena(0.25f);
+            if (sandbox.MainCamera != null && sandbox.AvatarNode != null)
+            {
+                float dragonZ = Batch1SandboxArena.GetRowZ("maro-bell", 4);
+                float turtleZ = Batch1SandboxArena.GetRowZ("maro-bell", 7);
+                float midZ = 0.5f * (dragonZ + turtleZ);
+                Vector3 focus = new(Batch1SandboxArena.MaroArenaOriginX, 1.2f, midZ);
+                sandbox.MainCamera.Position = new Vector3(Batch1SandboxArena.MaroArenaOriginX + 12.0f, 9.0f, dragonZ + 12.0f);
+                sandbox.MainCamera.LookAt(focus, Vector3.Up);
+            }
+            await SaveViewportPng(Path.Combine(outDir, "playtest-sandbox-batch2-arena.png"));
+        }
+
+        private void VerifyBatch1Arena(PlaytestSandboxRoot sandbox)
+        {
+            var mobs = sandbox.Batch1Mobs;
+            Report($"F-272/F-283 Mob Arena spawns all 40 Batch-1 + Batch-2 mobs in Maro Bell East Meadow (got {mobs.Count})", mobs.Count == 40);
+            if (mobs.Count != 40)
+                return;
+
+            bool allValid = true;
+            foreach (var mob in mobs)
+            {
+                bool hasNodes = mob.Root != null && mob.Anim != null && mob.Player != null &&
+                                mob.HpLabel != null && mob.HpFillBar != null;
+                bool scaleAndGround = mob.Root != null && mob.Root.Scale.IsEqualApprox(Vector3.One) &&
+                                      Mathf.Abs(mob.Root.Position.Y) < 0.05f;
+                bool barAboveMesh = mob.HpLabel != null && mob.HpLabel.Position.Y > mob.MeshTopY;
+                if (!hasNodes || !scaleAndGround || !barAboveMesh)
+                    allValid = false;
+            }
+            Report("F-272/F-283 all 40 Batch-1+2 mobs are grounded at true 1.0f scale with AnimationPlayer and dynamic overhead HP bars above mesh top", allValid);
+
+            // Walk up to F1 Hobgoblin MVP and verify melee hit + counter-attack + attack_sweep rotation
+            sandbox.TeleportToBatch1Arena(0);
+            var hobMvp = mobs[0]; // mob:hobgoblin_mvp (dual-attack)
+            sandbox.AvatarNode!.Position = hobMvp.Root.Position + new Vector3(0f, 0f, 1.8f);
+            long hpBefore = hobMvp.CurrentHp;
+            sandbox.TriggerSandboxAttack();
+            string clip1 = hobMvp.Anim?.CurrentClip ?? "";
+            bool hit1Ok = hobMvp.CurrentHp < hpBefore && hobMvp.Anim?.CurrentState == "attack" && clip1 == "attack";
+            sandbox.StepBatch1Arena(2.0f);
+            bool returnedIdle = hobMvp.Anim?.CurrentState == "idle";
+            sandbox.TriggerSandboxAttack();
+            string clip2 = hobMvp.Anim?.CurrentClip ?? "";
+            bool rotatedSweep = hobMvp.Anim?.CurrentState == "attack" && clip2 == "attack_sweep";
+            Report($"F-272 melee hit damages Hobgoblin MVP ({hobMvp.CurrentHp} < {hpBefore}), counter-attacks '{clip1}', returns idle ({returnedIdle}), and rotates to '{clip2}'",
+                hit1Ok && returnedIdle && rotatedSweep);
+
+            // Defeat Goblin Minion -> verify death clip -> StepBatch1Arena -> verify respawn to idle
+            var gobMinion = mobs[4]; // mob:goblin_minion (900 HP)
+            sandbox.AvatarNode.Position = gobMinion.Root.Position + new Vector3(0f, 0f, 1.4f);
+            for (int i = 0; i < 6 && !gobMinion.IsDead; i++)
+                sandbox.TriggerSandboxAttack();
+            bool deadOk = gobMinion.IsDead && gobMinion.CurrentHp == 0 && gobMinion.Anim?.CurrentState == "death";
+            sandbox.StepBatch1Arena(Batch1SandboxArena.RespawnDelaySec + 0.25f);
+            bool respawnOk = !gobMinion.IsDead && gobMinion.CurrentHp == gobMinion.MaxHp && gobMinion.Anim?.CurrentState == "idle";
+            Report($"F-272 Goblin Minion plays death clip on KO ({deadOk}) and respawns cleanly to idle ({respawnOk})", deadOk && respawnOk);
+
+            // Cycle family [B] to F2 Wolf and trigger row attack [V] across all 5 tiers
+            sandbox.CycleBatch1Family();
+            bool famOk = sandbox.ActiveBatch1FamilyIndex == 1 && sandbox.ActiveBatch1FamilyName.Contains("Wolf");
+            sandbox.TriggerBatch1MobAttack();
+            int wolvesAttacking = 0;
+            for (int w = 5; w < 10; w++)
+                if (mobs[w].Anim?.CurrentState == "attack")
+                    wolvesAttacking++;
+            Report($"F-272 CycleBatch1Family [B] -> '{sandbox.ActiveBatch1FamilyName}' and TriggerBatch1MobAttack [V] fires all 5 Wolf attacks ({wolvesAttacking}/5)",
+                famOk && wolvesAttacking == 5);
+            sandbox.StepBatch1Arena(2.0f);
+
+            // F-283 Batch-2 verification: jump to F5 Rift Dragon (index 4), fire 5-tier [V] attack, and combat-test F6 River Croc MVP + Minion death/respawn
+            sandbox.TeleportToBatch1Arena(4);
+            bool dragonFamOk = sandbox.ActiveBatch1FamilyIndex == 4 && sandbox.ActiveBatch1FamilyName.Contains("Dragon");
+            sandbox.TriggerBatch1MobAttack();
+            int dragonsAttacking = 0;
+            for (int d = 20; d < 25; d++)
+                if (mobs[d].Anim?.CurrentState == "attack")
+                    dragonsAttacking++;
+            Report($"F-283 F5 Rift Dragon row [V] fires all 5 Wyvern attacks ({dragonsAttacking}/5)",
+                dragonFamOk && dragonsAttacking == 5);
+            sandbox.StepBatch1Arena(2.0f);
+
+            var crocMvp = mobs[25]; // mob:river_croc_mvp (dual-attack)
+            sandbox.AvatarNode.Position = crocMvp.Root.Position + new Vector3(0f, 0f, 1.9f);
+            long crocHpBefore = crocMvp.CurrentHp;
+            sandbox.TriggerSandboxAttack();
+            string crocClip1 = crocMvp.Anim?.CurrentClip ?? "";
+            sandbox.StepBatch1Arena(2.0f);
+            sandbox.TriggerSandboxAttack();
+            string crocClip2 = crocMvp.Anim?.CurrentClip ?? "";
+            bool crocDualOk = crocMvp.CurrentHp < crocHpBefore && crocClip1 == "attack" && crocClip2 == "attack_sweep";
+            Report($"F-283 River Croc MVP combat counter-attack rotates '{crocClip1}' -> '{crocClip2}'", crocDualOk);
+
+            var crocMinion = mobs[29]; // mob:river_croc_minion (1000 HP)
+            sandbox.AvatarNode.Position = crocMinion.Root.Position + new Vector3(0f, 0f, 1.5f);
+            for (int i = 0; i < 6 && !crocMinion.IsDead; i++)
+                sandbox.TriggerSandboxAttack();
+            bool crocDeadOk = crocMinion.IsDead && crocMinion.CurrentHp == 0 && crocMinion.Anim?.CurrentState == "death";
+            bool dissolveStarted = crocMinion.DeathDissolve.IsActive && !crocMinion.DeathDissolve.IsComplete;
+            sandbox.StepBatch1Arena(1.55f);
+            bool dissolveMidOk = crocMinion.DeathDissolve.HasSwappedMaterials
+                && crocMinion.DeathDissolve.Progress > 0.15f
+                && crocMinion.DeathDissolve.Progress < 0.99f;
+            sandbox.StepBatch1Arena(1.20f);
+            bool dissolveCompleteOk = crocMinion.DeathDissolve.IsComplete;
+            sandbox.StepBatch1Arena(Batch1SandboxArena.RespawnDelaySec - 2.50f);
+            bool crocRespawnOk = !crocMinion.IsDead && crocMinion.CurrentHp == crocMinion.MaxHp && crocMinion.Anim?.CurrentState == "idle";
+            bool dissolveResetOk = !crocMinion.DeathDissolve.IsActive
+                && !crocMinion.DeathDissolve.HasSwappedMaterials
+                && Mathf.IsZeroApprox(crocMinion.DeathDissolve.Progress);
+            Report($"F-283/F-288 River Croc Minion plays V4 death clip ({crocDeadOk}), dissolves ({dissolveStarted}/{dissolveMidOk}/{dissolveCompleteOk}), and restores cleanly on respawn ({crocRespawnOk}/{dissolveResetOk})",
+                crocDeadOk && dissolveStarted && dissolveMidOk && dissolveCompleteOk && crocRespawnOk && dissolveResetOk);
+
+            // F-288 live EntityManager detached dissolve + Reset() cleanup verification
+            var liveMgr = new EntityManager { Name = "F288DissolveTestMgr" };
+            sandbox.AddChild(liveMgr);
+            liveMgr.Spawn("f288-hawk", EntityKind.Mob, "mob:sky_hawk_minion");
+            bool spawnedOk = liveMgr.TryGetEntityView("f288-hawk", out EntityView? hawkView) && hawkView != null;
+            Node3D? hawkRoot = hawkView?.Root;
+            hawkView?.ApplyLifeState(isAlive: false, currentHealth: 0f, maxHealth: 100f, isAttacking: false, teamId: "enemy");
+            liveMgr.Despawn("f288-hawk");
+            bool detachedAlive = hawkRoot != null && GodotObject.IsInstanceValid(hawkRoot)
+                && hawkRoot.GetNodeOrNull("DetachedDissolveRunner") != null
+                && !liveMgr.TryGetEntityView("f288-hawk", out _);
+            liveMgr.Reset();
+            bool resetQueuedFree = hawkRoot != null && hawkRoot.IsQueuedForDeletion();
+            liveMgr.QueueFree();
+            Report($"F-288 EntityManager detached mob dissolve survives Despawn ({spawnedOk}/{detachedAlive}) and cleans up on Reset ({resetQueuedFree})",
+                spawnedOk && detachedAlive && resetQueuedFree);
+
+            // Verify F7 Sky Hawk & F8 Stoneback Turtle rows [V] trigger cleanly + wide Dragon MVP flank melee reach
+            sandbox.TeleportToBatch1Arena(6);
+            sandbox.TriggerBatch1MobAttack();
+            int hawksAttacking = 0;
+            for (int h = 30; h < 35; h++)
+                if (mobs[h].Anim?.CurrentState == "attack") hawksAttacking++;
+            sandbox.StepBatch1Arena(2.0f);
+
+            sandbox.TeleportToBatch1Arena(7);
+            sandbox.TriggerBatch1MobAttack();
+            int turtlesAttacking = 0;
+            for (int t = 35; t < 40; t++)
+                if (mobs[t].Anim?.CurrentState == "attack") turtlesAttacking++;
+            sandbox.StepBatch1Arena(2.0f);
+
+            var dragonMvp = mobs[20]; // mob:rift_dragon_mvp (6.98m wingspan)
+            sandbox.AvatarNode.Position = dragonMvp.Root.Position + new Vector3(0f, 0f, 3.8f);
+            long drgHpBefore = dragonMvp.CurrentHp;
+            sandbox.TriggerSandboxAttack();
+            bool dragonReachOk = dragonMvp.CurrentHp < drgHpBefore;
+            Report($"F-283 F7 Hawk ({hawksAttacking}/5) + F8 Turtle ({turtlesAttacking}/5) attacks fire and wide Dragon MVP flank melee connects ({dragonReachOk})",
+                hawksAttacking == 5 && turtlesAttacking == 5 && dragonReachOk);
+            sandbox.StepBatch1Arena(2.0f);
         }
 
         private async Task SaveViewportPng(string path)

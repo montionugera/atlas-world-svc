@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3sob65drf5n5"
-path="res://.godot/imported/kk_shield_d_weapons_bits_texture.png-2c46e30f8744e6046d6b5d9f7438d99b.ctex"
+path.s3tc="res://.godot/imported/kk_shield_d_weapons_bits_texture.png-2c46e30f8744e6046d6b5d9f7438d99b.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c04a2eca4620772bbe7c37b37d2a9355"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/weapons/kk_shield_d_weapons_bits_texture.png"
-dest_files=["res://.godot/imported/kk_shield_d_weapons_bits_texture.png-2c46e30f8744e6046d6b5d9f7438d99b.ctex"]
+dest_files=["res://.godot/imported/kk_shield_d_weapons_bits_texture.png-2c46e30f8744e6046d6b5d9f7438d99b.s3tc.ctex"]
 
 [params]
 

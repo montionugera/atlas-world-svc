@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://n2qft80xekes"
-path="res://.godot/imported/bush_4_e_color1_forest_texture.png-9a49d56ae4f8cda04fdfdb2eed42d45e.ctex"
+path.s3tc="res://.godot/imported/bush_4_e_color1_forest_texture.png-9a49d56ae4f8cda04fdfdb2eed42d45e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "63ce3991c114f110ae42a679611ddbcc"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/nature/bush_4_e_color1_forest_texture.png"
-dest_files=["res://.godot/imported/bush_4_e_color1_forest_texture.png-9a49d56ae4f8cda04fdfdb2eed42d45e.ctex"]
+dest_files=["res://.godot/imported/bush_4_e_color1_forest_texture.png-9a49d56ae4f8cda04fdfdb2eed42d45e.s3tc.ctex"]
 
 [params]
 

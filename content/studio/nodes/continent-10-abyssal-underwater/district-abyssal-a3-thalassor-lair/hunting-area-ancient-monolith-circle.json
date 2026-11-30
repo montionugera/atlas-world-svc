@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-ancient-monolith-circle",
+  "name": "Ancient Monolith Circle",
+  "map_id": null,
+  "parent_district_id": "district-abyssal-a3-thalassor-lair",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Vanguard elite ring of runic sea-pillars pulsing with seal energy.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    44,
+    47
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Ancient Monolith Circle within Floor A3 · Thalassor Lair, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor A3 · Thalassor Lair by landmarks characteristic of Abyssal Sea — Underwater Realm at Lv 44-47.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Ancient Monolith Circle once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor A3 · Thalassor Lair (district-abyssal-a3-thalassor-lair) under continent-10-abyssal-underwater at grid [0, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Abyssal Sea — Underwater Realm visual identity within Floor A3 · Thalassor Lair at Lv 44-47."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-abyssal-a3-thalassor-lair.grid_nodes at [0, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-runic-pillar-warden",
+      "monster_id": "mob-runic-pillar-warden",
+      "monster_name": "Runic Pillar-Warden",
+      "spawn_count": 7,
+      "respawn_seconds": 18.0,
+      "level": 44,
+      "element": "Neutral",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-etched-sea-rune-tablet",
+          "item_name": "Etched Sea-Rune Tablet",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-carved-basalt-joint",
+          "item_name": "Carved Basalt Joint",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-runic-pillar-warden",
+        "card_name": "Runic Pillar-Warden Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Magic Defense +10, Physical Defense +8"
+      }
+    },
+    {
+      "spawn_id": "spawn-tide-sigil-elemental",
+      "monster_id": "mob-tide-sigil-elemental",
+      "monster_name": "Tide-Sigil Elemental",
+      "spawn_count": 9,
+      "respawn_seconds": 15.5,
+      "level": 46,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-condensed-tidal-sigil",
+          "item_name": "Condensed Tidal Sigil",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-abyssal-water-pearl",
+          "item_name": "Abyssal Water Core",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-tide-sigil-elemental",
+        "card_name": "Tide-Sigil Elemental Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "Water Magic Damage +8%, INT +2"
+      }
+    },
+    {
+      "spawn_id": "spawn-monolith-crest-shark",
+      "monster_id": "mob-monolith-crest-shark",
+      "monster_name": "Monolith Crest-Shark",
+      "spawn_count": 7,
+      "respawn_seconds": 17.5,
+      "level": 47,
+      "element": "Water",
+      "size": "Large",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-serrated-crest-fin",
+          "item_name": "Serrated Crest Fin",
+          "drop_chance_percent": 34.0
+        },
+        {
+          "item_id": "item-rune-scarred-tooth",
+          "item_name": "Rune-Scarred Shark Tooth",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-monolith-crest-shark",
+        "card_name": "Monolith Crest-Shark Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Physical Attack +22, Damage vs Elemental +8%"
+      }
+    }
+  ]
+}

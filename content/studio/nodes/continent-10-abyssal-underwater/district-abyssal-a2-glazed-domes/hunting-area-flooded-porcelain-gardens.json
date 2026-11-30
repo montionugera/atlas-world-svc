@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-flooded-porcelain-gardens",
+  "name": "Flooded Porcelain Gardens",
+  "map_id": null,
+  "parent_district_id": "district-abyssal-a2-glazed-domes",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Submerged celadon lotus courts patrolled by porcelain constructs and elite sea-hunters.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    34,
+    37
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Flooded Porcelain Gardens within Floor A2 · Glazed Domes, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor A2 · Glazed Domes by landmarks characteristic of Abyssal Sea — Underwater Realm at Lv 34-37.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Flooded Porcelain Gardens once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor A2 · Glazed Domes (district-abyssal-a2-glazed-domes) under continent-10-abyssal-underwater at grid [1, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Abyssal Sea — Underwater Realm visual identity within Floor A2 · Glazed Domes at Lv 34-37."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-abyssal-a2-glazed-domes.grid_nodes at [1, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-celadon-lotus-automaton",
+      "monster_id": "mob-celadon-lotus-automaton",
+      "monster_name": "Celadon Lotus-Automaton",
+      "spawn_count": 9,
+      "respawn_seconds": 14.0,
+      "level": 34,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-glazed-celadon-petal",
+          "item_name": "Glazed Celadon Petal",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-submerged-brass-spring",
+          "item_name": "Submerged Brass Spring",
+          "drop_chance_percent": 26.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-celadon-lotus-automaton",
+        "card_name": "Celadon Lotus-Automaton Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Magic Defense +8, Water Resistance +12%"
+      }
+    },
+    {
+      "spawn_id": "spawn-glaze-fin-koi-lancer",
+      "monster_id": "mob-glaze-fin-koi-lancer",
+      "monster_name": "Glaze-Fin Koi-Lancer",
+      "spawn_count": 10,
+      "respawn_seconds": 13.0,
+      "level": 36,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-porcelain-koi-barbel",
+          "item_name": "Porcelain Koi Barbel",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-jade-glaze-scale",
+          "item_name": "Jade Glaze Scale",
+          "drop_chance_percent": 28.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-glaze-fin-koi-lancer",
+        "card_name": "Glaze-Fin Koi-Lancer Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Water Magic Damage +7%, MATK +10"
+      }
+    },
+    {
+      "spawn_id": "spawn-drowned-garden-tender",
+      "monster_id": "mob-drowned-garden-tender",
+      "monster_name": "Drowned Garden-Tender",
+      "spawn_count": 8,
+      "respawn_seconds": 15.5,
+      "level": 37,
+      "element": "Undead",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-soaked-linen-sash",
+          "item_name": "Soaked Linen Sash",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-tarnished-pruning-shear",
+          "item_name": "Salt-Rusted Pruning Shear",
+          "drop_chance_percent": 22.0
+        },
+        {
+          "item_id": "item-pressed-water-lotus",
+          "item_name": "Pressed Water-Lotus",
+          "drop_chance_percent": 9.5
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-drowned-garden-tender",
+        "card_name": "Drowned Garden-Tender Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "Heal Effectiveness +6%, INT +2"
+      }
+    }
+  ]
+}

@@ -1159,7 +1159,7 @@ function renderStudioWorldHistoryPerspective(whc, continents) {
                         <img src="/studio-maps/d01_dungeon_radar_map.png" alt="Dungeon Radar Map" style="width:100%;height:auto;border-radius:4px;border:1px solid #5d4127;display:block"/>
                       </div>
                       <div style="padding:8px;border-radius:8px;background:#241a0e;border:1.5px solid #d0a559">
-                        <div class="mono" style="font-size:10px;color:#4ade80;font-weight:800;margin-bottom:4px">5. Lantern Hollow Village Blueprint (PMFun Detailed Town Map)</div>
+                        <div class="mono" style="font-size:10px;color:#4ade80;font-weight:800;margin-bottom:4px">5. Maro Bell Blueprint (PMFun Detailed Town Map)</div>
                         <img src="/studio-maps/d01_town_detailed_blueprint.png" alt="Town Detailed Blueprint" style="width:100%;height:auto;border-radius:4px;border:1px solid #5d4127;display:block"/>
                       </div>
                     </div>

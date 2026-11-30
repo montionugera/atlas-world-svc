@@ -6,7 +6,13 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '../..');
-const MARO_VERIFY_CS = path.join(REPO_ROOT, 'game-client/src/World/MaroBellVerify.cs');
+const WORLD_DIR = path.join(REPO_ROOT, 'game-client/src/World');
+// MaroBellVerify is a partial class: audit every MaroBellVerify*.cs part (M6 cameras live in MaroBellVerify.M6.cs).
+const MARO_VERIFY_CS = fs
+  .readdirSync(WORLD_DIR)
+  .filter((f) => /^MaroBellVerify.*\.cs$/.test(f))
+  .sort()
+  .map((f) => path.join(WORLD_DIR, f));
 
 const VEC3_SRC = String.raw`new\s+Vector3\(\s*([+-]?\d+(?:\.\d+)?)\s*f?\s*,\s*([+-]?\d+(?:\.\d+)?)\s*f?\s*,\s*([+-]?\d+(?:\.\d+)?)\s*f?\s*\)`;
 const CAM_CONST_RE = new RegExp(
@@ -167,8 +173,9 @@ export function auditCsharpCameraParity(source, milestonePrefixes = ['m5_view', 
   return errors;
 }
 
-test('live MaroBellVerify.cs passes milestone camera parity & frustum target checks', () => {
-  const src = fs.readFileSync(MARO_VERIFY_CS, 'utf8');
+test('live MaroBellVerify*.cs passes milestone camera parity & frustum target checks', () => {
+  assert.ok(MARO_VERIFY_CS.length >= 2, `expected MaroBellVerify.cs + MaroBellVerify.M6.cs, got ${MARO_VERIFY_CS}`);
+  const src = MARO_VERIFY_CS.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
   const errors = auditCsharpCameraParity(src);
   assert.deepEqual(errors, []);
 });

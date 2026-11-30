@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_clean_arch_painterly.gdshader" id="1_shd"]
+[ext_resource type="Texture2D" path="res://assets/textures/env/maro-clean/market_awning_striped_albedo.png" id="2_alb"]
+[ext_resource type="Texture2D" path="res://assets/textures/env/maro-clean/market_awning_striped_normal.png" id="3_nrm"]
+
+[resource]
+resource_name = "mat_fabric_striped"
+shader = ExtResource("1_shd")
+shader_parameter/albedo_texture = ExtResource("2_alb")
+shader_parameter/normal_texture = ExtResource("3_nrm")
+shader_parameter/use_normal_map = true
+shader_parameter/normal_scale = 0.62
+shader_parameter/albedo_tint = Color(0.89, 0.85, 0.79, 1.0)
+shader_parameter/albedo_saturation = 0.78
+shader_parameter/painterly_drift_strength = 0.12
+shader_parameter/vcol_strength = 1.00
+shader_parameter/ao_dark_power = 1.25
+shader_parameter/allow_instance_stripe_recolor = true
+shader_parameter/roughness_base = 0.92
+shader_parameter/specular_val = 0.14
+shader_parameter/shadow_tint = Color(0.52, 0.54, 0.78, 1.0)
+shader_parameter/shadow_floor = 0.14
+shader_parameter/wrap_amount = 0.26
+shader_parameter/backlight_strength = 0.28

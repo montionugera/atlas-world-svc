@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-bone-pillar-nave",
+  "name": "Bone-Pillar Nave",
+  "map_id": null,
+  "parent_district_id": "district-death-d2-sunken-ossuary",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Vast collapsed subterranean ossuary hall lined with rib-and-stone pillars linking all crypt wings.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    45,
+    48
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Veterans warn that Bone-Pillar Nave inside Floor D2 \u00b7 Sunken Ossuary swarms with hostile dungeon packs and rare drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of Pale Crossing at Lv 45-48.",
+    "unanswered_question": "What rare elite or ancient relic waits in the deepest recess of Bone-Pillar Nave?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D2 \u00b7 Sunken Ossuary (district-death-d2-sunken-ossuary) under continent-13-pale-crossing-death-realm at grid [2, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing hostile dungeon identity at Lv 45-48."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d2-sunken-ossuary.grid_nodes at [2, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-ossuary-rib-golem",
+      "monster_id": "mob-ossuary-rib-golem",
+      "monster_name": "Ossuary Rib-Golem",
+      "spawn_count": 7,
+      "respawn_seconds": 18.0,
+      "level": 47,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-calcified-rib-buttress",
+          "item_name": "Calcified Rib Buttress",
+          "drop_chance_percent": 44.0
+        },
+        {
+          "item_id": "item-ossuary-lime-core",
+          "item_name": "Ossuary Lime Core",
+          "drop_chance_percent": 17.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ossuary-rib-golem",
+        "card_name": "Ossuary Rib-Golem Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "VIT +3, Max HP +350"
+      }
+    },
+    {
+      "spawn_id": "spawn-nave-bell-ringer-lich",
+      "monster_id": "mob-nave-bell-ringer-lich",
+      "monster_name": "Nave Bell-Ringer Lich",
+      "spawn_count": 8,
+      "respawn_seconds": 16.5,
+      "level": 48,
+      "element": "Undead",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-cracked-ossuary-handbell",
+          "item_name": "Cracked Ossuary Handbell",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-mourning-velvet-cowl",
+          "item_name": "Mourning Velvet Cowl",
+          "drop_chance_percent": 16.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-nave-bell-ringer-lich",
+        "card_name": "Nave Bell-Ringer Lich Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "MATK +20, Shadow Magic Damage +6%"
+      }
+    },
+    {
+      "spawn_id": "spawn-vault-shadow-acolyte",
+      "monster_id": "mob-vault-shadow-acolyte",
+      "monster_name": "Vault Shadow-Acolyte",
+      "spawn_count": 9,
+      "respawn_seconds": 14.0,
+      "level": 46,
+      "element": "Shadow",
+      "size": "Medium",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-obsidian-prayer-bead",
+          "item_name": "Obsidian Prayer Bead",
+          "drop_chance_percent": 46.0
+        },
+        {
+          "item_id": "item-ashen-tallow-candle",
+          "item_name": "Ashen Tallow Candle",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-vault-shadow-acolyte",
+        "card_name": "Vault Shadow-Acolyte Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "INT +2, Max SP +130"
+      }
+    }
+  ]
+}

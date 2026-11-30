@@ -43,5 +43,100 @@
       "verified": true,
       "evidence": "Preserved as intentional Fog of Lore with a locked North boundary portal on Cinder Apron."
     }
-  }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-vitrified-slag-hound",
+      "monster_id": "mob-vitrified-slag-hound",
+      "monster_name": "Vitrified Slag-Hound",
+      "spawn_count": 10,
+      "respawn_seconds": 14.0,
+      "level": 17,
+      "element": "Fire",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-singing-glass-fang",
+          "item_name": "Singing Glass Fang",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-annealed-kiln-clinker",
+          "item_name": "Annealed Kiln Clinker",
+          "drop_chance_percent": 28.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-vitrified-slag-hound",
+        "card_name": "Vitrified Slag-Hound Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "ATK +10, adds 5% Fire property damage."
+      }
+    },
+    {
+      "spawn_id": "spawn-eclipse-cinder-wisp",
+      "monster_id": "mob-eclipse-cinder-wisp",
+      "monster_name": "Eclipse Cinder-Wisp",
+      "spawn_count": 9,
+      "respawn_seconds": 16.5,
+      "level": 19,
+      "element": "Fire",
+      "size": "Small",
+      "race": "Formless",
+      "family": "spirit",
+      "item_drops": [
+        {
+          "item_id": "item-vitrified-lantern-ash",
+          "item_name": "Vitrified Lantern Ash",
+          "drop_chance_percent": 42.0
+        },
+        {
+          "item_id": "item-prism-slag-bead",
+          "item_name": "Prism Slag Bead",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-eclipse-cinder-wisp",
+        "card_name": "Eclipse Cinder-Wisp Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Garment",
+        "modifier_summary": "MDEF +4, Fire resistance +10%."
+      }
+    },
+    {
+      "spawn_id": "spawn-kiln-glass-colossus-shard",
+      "monster_id": "mob-kiln-glass-colossus-shard",
+      "monster_name": "Kiln-Glass Sentinel",
+      "spawn_count": 6,
+      "respawn_seconds": 20.0,
+      "level": 20,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-resonant-slag-plate",
+          "item_name": "Resonant Slag Plate",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-overfired-ceramic-heart",
+          "item_name": "Overfired Ceramic Heart",
+          "drop_chance_percent": 12.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-kiln-glass-colossus-shard",
+        "card_name": "Kiln-Glass Sentinel Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Max HP +160, VIT +2."
+      }
+    }
+  ]
 }

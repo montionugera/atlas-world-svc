@@ -35,7 +35,7 @@ async fn test_mmo_engine_full_e2e_multi_epic_pipeline() {
     println!("=== STEP 1: Multi-Race Character Roster & Primary 6-Stats ===");
     // 1. Player 1: Dwarf Blacksmith (Tontatta Micro-Titan)
     let dwarf_profile = AtlasRace::Dwarf.profile();
-    assert_eq!(dwarf_profile.home_town_name, "Root-Train Roundhouse");
+    assert_eq!(dwarf_profile.home_town_name, "Ondo Kiln");
     let dwarf_stats = PrimaryStats {
         str: 85,
         agi: 40,
@@ -51,7 +51,7 @@ async fn test_mmo_engine_full_e2e_multi_epic_pipeline() {
 
     // 2. Player 2: Ogre/Orc Vanguard Tank (Crucible Vanguard)
     let ogre_profile = AtlasRace::OgreOrc.profile();
-    assert_eq!(ogre_profile.home_town_name, "Draft-Kiln Post");
+    assert_eq!(ogre_profile.home_town_name, "Daro Post");
     let ogre_stats = PrimaryStats {
         str: 70,
         agi: 30,
@@ -65,7 +65,7 @@ async fn test_mmo_engine_full_e2e_multi_epic_pipeline() {
 
     // 3. Player 3: Lunar High-Elven Wizard (Astral Starlight Weaver)
     let lunar_profile = AtlasRace::Lunar.profile();
-    assert_eq!(lunar_profile.home_town_name, "Porcelain Loom Sanctuary");
+    assert_eq!(lunar_profile.home_town_name, "Linde Glaze");
     let lunar_stats = PrimaryStats {
         str: 20,
         agi: 50,

@@ -117,5 +117,27 @@
     "verified_at": "2026-11-09T04:17:39.630316+00:00",
     "split_approved_by": null,
     "verifying_sha": null
+  },
+  {
+    "id": "E-012",
+    "title": "Maro Bell v2: Terrain-Led Non-Circular M1-M7 Rebuild (1.30m Chibi Scale)",
+    "created_at": "2026-11-22T23:20:22.460836+00:00",
+    "status": "verified",
+    "release_version": "1.35",
+    "verified_sha": "328f10b4055a6f48f94352bac73e9ee56a1bc402",
+    "verified_at": "2026-11-30T20:00:24.083815+00:00",
+    "split_approved_by": null,
+    "verifying_sha": null
+  },
+  {
+    "id": "E-013",
+    "title": "Linde Glaze: Porcelain Garden Town M1-M7 (1.30m Chibi Scale)",
+    "created_at": "2026-11-22T23:20:22.983935+00:00",
+    "status": "verified",
+    "release_version": "1.35",
+    "verified_sha": "b16d85869b6780e6ac80443ff6b5afa4d9e937d0",
+    "verified_at": "2026-11-30T20:04:30.587781+00:00",
+    "split_approved_by": null,
+    "verifying_sha": null
   }
 ]

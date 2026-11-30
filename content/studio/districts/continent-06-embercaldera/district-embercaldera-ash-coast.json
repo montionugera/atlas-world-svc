@@ -1,0 +1,205 @@
+{
+  "schema_version": "1.0.0",
+  "id": "district-embercaldera-ash-coast",
+  "name": "Ash-Coast & Sulfur Terraces",
+  "parent_continent_id": "continent-06-embercaldera",
+  "status": "mystery",
+  "core_rationale": "Western coastal landing and volcanic outer terraces of Embercaldera (Lv 40-50).",
+  "local_conflict": "Cinder-imps and sulfur-armored brutes raid caravans traveling from Forge Harbor Bastion.",
+  "level_band_label": "Levels 40 to 50",
+  "level_range": [
+    40,
+    50
+  ],
+  "ecological_monster_families": [
+    "demon",
+    "construct",
+    "beast"
+  ],
+  "grid_dimensions": {
+    "columns": 3,
+    "rows": 3
+  },
+  "grid_nodes": [
+    {
+      "node_id": "town-forge-harbor-bastion",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        40,
+        44
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "town-sulfur-viaduct-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        40,
+        46
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "town-ash-coast-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        43,
+        49
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-ochre-sulfur-terraces",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        40,
+        46
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-petrified-ash-forest",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        43,
+        49
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-cinder-vent-badlands",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        45,
+        50
+      ],
+      "is_starter_town": false
+    }
+  ],
+  "portal_edges": [],
+  "mystery_hook": {
+    "in_world_rumor": "Miners along the sulfur terraces hear metallic hammering rising from beneath the ash-forest.",
+    "visual_silhouette": "Stepped ochre sulfur shelves and petrified grey tree trunks along a volcanic bay.",
+    "unanswered_question": "What turned an entire coastal woodland to stone in a single heartbeat during the God Wars?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Belongs to continent-06-embercaldera and extends the sealed regional frontier for Lv 40-50."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Stepped ochre sulfur shelves and petrified grey tree trunks along a volcanic bay."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: district scale metrics for 1.05m characters will be bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 6 unique nodes registered inside 3x3 grid."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Preserves district and all child nodes in Mystery status with complete mystery_hook."
+    }
+  },
+  "geography": {
+    "terrain_group": "Old Wilds",
+    "map_position": {
+      "x": 28,
+      "y": 68
+    },
+    "elevation_band": 1,
+    "biome": "Mineral-crusted ochre sulfur shelves, stone-calcified ash woodlands, and smoking fumarole badlands bordering the fortified Forge Harbor Bastion.",
+    "climate": {
+      "temperature": "warm",
+      "moisture": "dry"
+    },
+    "weather": [
+      {
+        "name": "Sulfur Heat-Haze",
+        "when": "afternoon",
+        "feel": "Mirage ripples rise off yellow mineral crusts while dry sulfurous grit coats armor joints."
+      },
+      {
+        "name": "Cinder Ash-Fall",
+        "when": "after caldera tremors",
+        "feel": "Soft grey ash drifts down through petrified branches like silent, warm snow."
+      },
+      {
+        "name": "Sea-Breeze Vent Clear",
+        "when": "dawn",
+        "feel": "Cooler coastal wind pushes inland from Forge Harbor Bastion, clearing fumarole fumes along the viaduct."
+      }
+    ],
+    "water": "Warm sulfur-tinted geothermal rills hiss across terraced mineral pans and steam into the eastern strait.",
+    "far_landmark": "The smoking rim of the Great Caldera and its basalt canyon arches tower inland to the north-east.",
+    "discovery_hooks": [
+      "A petrified grove where stone-calcified tree trunks still trap glowing amber resin pockets inside their hollow cores.",
+      "An intact Sulfur Viaduct milestone showing pre-war demon-seal tremor gauge marks.",
+      "Ochre mineral basins that crystallize bright lemon-yellow sulfur clusters every few hours."
+    ],
+    "encounter_bands": {
+      "starter": null,
+      "main": [
+        40,
+        50
+      ],
+      "identity": "Embercaldera western landing & outer sulfur terraces",
+      "chapter": null,
+      "status": "proposed"
+    },
+    "gameplay": {
+      "new_player": "Forge Harbor Bastion arrival, heat-ward potion prep, and outer terrace hunts at Lv 40-50.",
+      "veteran_return": "Volcanic sulfur refining, petrified heartwood weapon tempering, and cinder-core bounties.",
+      "party_content": "2-4: Petrified Ash-Forest ambush clears and Cinder-Vent Badlands escort patrols.",
+      "cross_race_reason": "Master smithing supplies and volcanic ore caravans staging out of Forge Harbor Bastion.",
+      "party_hub_role": "find_party",
+      "status": "proposed"
+    },
+    "status": "proposed"
+  }
+}

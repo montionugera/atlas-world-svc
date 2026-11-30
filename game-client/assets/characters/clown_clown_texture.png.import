@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://eteip1mlok5y"
-path="res://.godot/imported/clown_clown_texture.png-d64e15bceb8887dbc3b901696d6d0a92.ctex"
+path.s3tc="res://.godot/imported/clown_clown_texture.png-d64e15bceb8887dbc3b901696d6d0a92.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "07f18219c292ec11dab8079c6493334f"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/clown_clown_texture.png"
-dest_files=["res://.godot/imported/clown_clown_texture.png-d64e15bceb8887dbc3b901696d6d0a92.ctex"]
+dest_files=["res://.godot/imported/clown_clown_texture.png-d64e15bceb8887dbc3b901696d6d0a92.s3tc.ctex"]
 
 [params]
 

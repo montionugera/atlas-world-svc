@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-abyssal-silt-trench",
+  "name": "Abyssal Silt-Trench",
+  "map_id": null,
+  "parent_district_id": "district-abyssal-a2-glazed-domes",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Deep dark seabed canyon littered with cracked porcelain shards and lurking abyssal predators.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    40,
+    42
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Veterans warn that Abyssal Silt-Trench inside Floor A2 · Glazed Domes swarms with hostile dungeon packs and rare drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of Abyssal Underwater at Lv 40-42.",
+    "unanswered_question": "What rare elite or ancient relic waits in the deepest recess of Abyssal Silt-Trench?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor A2 · Glazed Domes (district-abyssal-a2-glazed-domes) under continent-10-abyssal-underwater at grid [1, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Abyssal Underwater hostile dungeon identity at Lv 40-42."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-abyssal-a2-glazed-domes.grid_nodes at [1, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-silt-stalker-gulper",
+      "monster_id": "mob-silt-stalker-gulper",
+      "monster_name": "Silt-Stalker Gulper",
+      "spawn_count": 8,
+      "respawn_seconds": 16.5,
+      "level": 40,
+      "element": "Shadow",
+      "size": "Large",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-expandable-gulper-maw",
+          "item_name": "Elastic Gulper Membrane",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-black-silt-pellet",
+          "item_name": "Dense Black-Silt Pellet",
+          "drop_chance_percent": 29.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-silt-stalker-gulper",
+        "card_name": "Silt-Stalker Gulper Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Max HP +160, Flee Rate +5"
+      }
+    },
+    {
+      "spawn_id": "spawn-porcelain-dredge-golem",
+      "monster_id": "mob-porcelain-dredge-golem",
+      "monster_name": "Porcelain-Dredge Golem",
+      "spawn_count": 7,
+      "respawn_seconds": 18.5,
+      "level": 41,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-crushed-celadon-aggregate",
+          "item_name": "Crushed Celadon Aggregate",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-heavy-dredge-anchor",
+          "item_name": "Heavy Dredge Claw",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-porcelain-dredge-golem",
+        "card_name": "Porcelain-Dredge Golem Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Physical Defense +12, Earth Resistance +12%"
+      }
+    },
+    {
+      "spawn_id": "spawn-trench-mire-wraith",
+      "monster_id": "mob-trench-mire-wraith",
+      "monster_name": "Trench-Mire Wraith",
+      "spawn_count": 8,
+      "respawn_seconds": 17.5,
+      "level": 42,
+      "element": "Ghost",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-abyssal-chill-shroud",
+          "item_name": "Abyssal Chill Shroud",
+          "drop_chance_percent": 34.0
+        },
+        {
+          "item_id": "item-sunken-bell-clapper",
+          "item_name": "Sunken Bell Clapper",
+          "drop_chance_percent": 15.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-trench-mire-wraith",
+        "card_name": "Trench-Mire Wraith Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "Magic Defense +8, Ghost Resistance +12%"
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_clean_arch_painterly.gdshader" id="1_shd"]
+
+[resource]
+resource_name = "mat_fabric_cream"
+shader = ExtResource("1_shd")
+shader_parameter/use_normal_map = false
+shader_parameter/albedo_tint = Color(0.84, 0.81, 0.74, 1.0)
+shader_parameter/painterly_drift_strength = 0.08
+shader_parameter/roughness_base = 0.90
+shader_parameter/specular_val = 0.10
+shader_parameter/edge_highlight_strength = 0.04
+shader_parameter/backlight_strength = 0.14

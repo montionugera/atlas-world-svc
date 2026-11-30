@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dad5mnbjgvyvj"
-path="res://.godot/imported/mob_spear_thrower_thornveil_texture.png-ea5353e40fb0d27d5985a7be46375808.ctex"
+path.s3tc="res://.godot/imported/mob_spear_thrower_thornveil_texture.png-ea5353e40fb0d27d5985a7be46375808.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c7036b62264a67dcfa6466e1b28f1acd"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/mob_spear_thrower_thornveil_texture.png"
-dest_files=["res://.godot/imported/mob_spear_thrower_thornveil_texture.png-ea5353e40fb0d27d5985a7be46375808.ctex"]
+dest_files=["res://.godot/imported/mob_spear_thrower_thornveil_texture.png-ea5353e40fb0d27d5985a7be46375808.s3tc.ctex"]
 
 [params]
 

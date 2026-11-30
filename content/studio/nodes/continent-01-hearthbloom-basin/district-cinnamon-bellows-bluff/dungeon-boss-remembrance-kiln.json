@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dungeon-boss-remembrance-kiln",
+  "name": "The Remembrance Kiln",
+  "map_id": null,
+  "parent_district_id": "district-cinnamon-bellows-bluff",
+  "parent_continent_id": "continent-01-hearthbloom-basin",
+  "node_type": "dungeon",
+  "status": "mystery",
+  "core_rationale": "Festival-lantern kiln amphitheater on the western spice bluffs where the Jubilant Collector stages the Chapter II climax.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": -2,
+  "level_range": [
+    28,
+    32
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers on the western bluff hear festival drums and smell toasted cinnamon from a kiln that has had no living baker for decades.",
+    "visual_silhouette": "A terraced terracotta amphitheater crowned with glowing paper-glaze festival lanterns overlooking the forest.",
+    "unanswered_question": "Whose memories are being fired inside the Remembrance Kiln each autumn?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Chapter II climax site in Cinnamon-Bellows Bluff following Spice-Kiln Cellar investigation."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Lantern-lit remembrance festival kiln amphitheater overlooking the western spice forest."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: arena geometry and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: chapter boss arena linked from Cinnamon-Bellows Bluff Chapter II progression."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook without generating filler map geometry."
+    }
+  },
+  "gameplay_role": {
+    "verdict": "boss_site",
+    "chapter": "ch2",
+    "proposed_level_band": [
+      28,
+      32
+    ],
+    "party_size": [
+      1,
+      5
+    ],
+    "session_minutes": [
+      20,
+      30
+    ],
+    "rewards": "Remembrance title, festival lantern cosmetic, Chapter II completion",
+    "balance_reason": "Chapter II climax arena at the Remembrance Kiln (Lv 28-32).",
+    "boss_site_note": "Jubilant Collector climax arena (Chapter II). Approached after Spice-Kiln Cellar.",
+    "status": "applied",
+    "source": "Step 4 Option A approved by owner, 2026-11-21"
+  }
+}

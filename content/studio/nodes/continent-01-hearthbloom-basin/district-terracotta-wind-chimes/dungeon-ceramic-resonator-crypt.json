@@ -8,7 +8,7 @@
   "parent_continent_id": "continent-01-hearthbloom-basin",
   "node_type": "dungeon",
   "status": "canon",
-  "core_rationale": "Sub-surface acoustic amphora vault at [1, 1] floor -1 beneath Carillon Hearth Belfry where Sola's hollow kiln-chambers amplify wind-organ harmonies.",
+  "core_rationale": "Sub-surface acoustic amphora vault at [1, 1] floor -1 beneath Silme Echo where Sola's hollow kiln-chambers amplify wind-organ harmonies.",
   "is_starter_town": false,
   "grid_coordinates": [
     1,
@@ -129,7 +129,7 @@
   "quality_checklist": {
     "causal_continuity": {
       "verified": true,
-      "evidence": "Sits at [1, 1] floor -1 directly beneath Carillon Hearth Belfry and yields the Porcelain Tuning Fork."
+      "evidence": "Sits at [1, 1] floor -1 directly beneath Silme Echo and yields the Porcelain Tuning Fork."
     },
     "fantasy_and_wonder": {
       "verified": true,
@@ -141,7 +141,7 @@
     },
     "spatial_and_ecological_consistency": {
       "verified": true,
-      "evidence": "Populated by sky_kin and construct monster families with symmetric Exit portal back to Carillon Hearth Belfry."
+      "evidence": "Populated by sky_kin and construct monster families with symmetric Exit portal back to Silme Echo."
     },
     "intentional_mystery_discipline": {
       "verified": true,
@@ -166,7 +166,7 @@
     "rewards": "Exploration title, lore collectibles",
     "balance_reason": "Keeps Silme relevant without bringing its later chapter boss forward",
     "boss_site_note": null,
-    "status": "proposed",
+    "status": "applied",
     "source": "GPT balance verdict v2, 2026-11-19, delegated by owner"
   }
 }

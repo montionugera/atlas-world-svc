@@ -110,7 +110,7 @@
     }
   ],
   "mystery_hook": {
-    "in_world_rumor": "Bakers in Lantern Hollow say Honeycomb Kiln Ridge bakes wildflower nectar into golden crystal combs that glow like hearth-coals.",
+    "in_world_rumor": "Bakers in Maro Bell say Honeycomb Kiln Ridge bakes wildflower nectar into golden crystal combs that glow like hearth-coals.",
     "visual_silhouette": "Stepped golden-brick orchard terraces crowned by teapot-shaped honey presses and apricot blossoms.",
     "unanswered_question": "What queen-kiln sanctuary crowns Honeycomb Kiln Ridge?"
   },
@@ -168,13 +168,13 @@
       "party_content": "1-3: open orchard activity, orchard defence",
       "cross_race_reason": "Shared farming economy and seasonal gatherings",
       "party_hub_role": null,
-      "status": "proposed"
+      "status": "applied"
     }
   },
   "quality_checklist": {
     "causal_continuity": {
       "verified": true,
-      "evidence": "Directly inherits god-sola-hearth-weaver and scar-kiln-basin along the southeastern aqueduct terraces of Continent 01 and connects west to Carillon Hearth Belfry."
+      "evidence": "Directly inherits god-sola-hearth-weaver and scar-kiln-basin along the southeastern aqueduct terraces of Continent 01 and connects west to Silme Echo."
     },
     "fantasy_and_wonder": {
       "verified": true,

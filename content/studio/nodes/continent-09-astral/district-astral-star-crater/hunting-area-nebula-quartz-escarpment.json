@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-nebula-quartz-escarpment",
+  "name": "Nebula Quartz Escarpment",
+  "map_id": null,
+  "parent_district_id": "district-astral-star-crater",
+  "parent_continent_id": "continent-09-astral",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Translucent violet quartz cliffs rising beneath Sky-Spire Base Camp.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    58,
+    64
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Nebula Quartz Escarpment across Star-Lake Basin & Sky-Spire Base, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Astral at Lv 58-64, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Nebula Quartz Escarpment when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Star-Lake Basin & Sky-Spire Base (district-astral-star-crater) under continent-09-astral at grid [0, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral visual identity within Star-Lake Basin & Sky-Spire Base at Lv 58-64."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-astral-star-crater.grid_nodes at [0, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-nebula-quartz-elemental",
+      "monster_id": "mob-nebula-quartz-elemental",
+      "monster_name": "Nebula Quartz-Elemental",
+      "spawn_count": 7,
+      "respawn_seconds": 19.0,
+      "level": 59,
+      "element": "Ghost",
+      "size": "Large",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-violet-nebula-quartz",
+          "item_name": "Violet Nebula Quartz",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-refracted-aurora-dust",
+          "item_name": "Refracted Aurora Dust",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-nebula-quartz-elemental",
+        "card_name": "Nebula Quartz-Elemental Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "MATK +24, ignores 10% MDEF."
+      }
+    },
+    {
+      "spawn_id": "spawn-cliff-crystal-bastion",
+      "monster_id": "mob-cliff-crystal-bastion",
+      "monster_name": "Escarpment Crystal-Golem",
+      "spawn_count": 6,
+      "respawn_seconds": 21.0,
+      "level": 61,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-translucent-cliff-plate",
+          "item_name": "Translucent Cliff Plate",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-quartz-resonator-pin",
+          "item_name": "Quartz Resonator Pin",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-cliff-crystal-bastion",
+        "card_name": "Escarpment Crystal-Golem Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Shield",
+        "modifier_summary": "DEF +8, reflects 5% magic damage."
+      }
+    },
+    {
+      "spawn_id": "spawn-escarpment-astral-messenger",
+      "monster_id": "mob-escarpment-astral-messenger",
+      "monster_name": "Escarpment Star-Valkyrie",
+      "spawn_count": 7,
+      "respawn_seconds": 18.5,
+      "level": 63,
+      "element": "Holy",
+      "size": "Medium",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-sky-spire-banner-scrap",
+          "item_name": "Sky-Spire Banner Scrap",
+          "drop_chance_percent": 34.0
+        },
+        {
+          "item_id": "item-violet-halo-shard",
+          "item_name": "Violet Halo Shard",
+          "drop_chance_percent": 16.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-escarpment-astral-messenger",
+        "card_name": "Escarpment Star-Valkyrie Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "AGI +3, Max SP +120."
+      }
+    }
+  ]
+}

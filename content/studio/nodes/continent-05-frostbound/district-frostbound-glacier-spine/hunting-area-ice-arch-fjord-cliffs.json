@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-ice-arch-fjord-cliffs",
+  "name": "Ice-Arch Fjord Cliffs",
+  "map_id": null,
+  "parent_district_id": "district-frostbound-glacier-spine",
+  "parent_continent_id": "continent-05-frostbound",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Sheer glacial ledges spanning natural sea-ice arches for elite hunting parties.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    42,
+    48
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Ice-Arch Fjord Cliffs within Glacier Spine & Aurora Citadel, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Glacier Spine & Aurora Citadel by landmarks characteristic of Frostbound at Lv 42-48.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Ice-Arch Fjord Cliffs once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Glacier Spine & Aurora Citadel (district-frostbound-glacier-spine) under continent-05-frostbound at grid [2, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Frostbound visual identity within Glacier Spine & Aurora Citadel at Lv 42-48."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-frostbound-glacier-spine.grid_nodes at [2, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-arch-rime-gargoyle",
+      "monster_id": "mob-arch-rime-gargoyle",
+      "monster_name": "Arch-Rime Gargoyle",
+      "spawn_count": 7,
+      "respawn_seconds": 18.5,
+      "level": 43,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-glacial-basalt-wing",
+          "item_name": "Glacial Basalt Wing",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-blue-ice-keystone",
+          "item_name": "Blue-Ice Keystone",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-arch-rime-gargoyle",
+        "card_name": "Arch-Rime Gargoyle Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Shield",
+        "modifier_summary": "DEF +6, Knockback resistance +20%."
+      }
+    },
+    {
+      "spawn_id": "spawn-cliff-snow-griffin",
+      "monster_id": "mob-cliff-snow-griffin",
+      "monster_name": "Cliff Snow-Stalker",
+      "spawn_count": 7,
+      "respawn_seconds": 18.0,
+      "level": 45,
+      "element": "Wind",
+      "size": "Large",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-white-ledge-feather",
+          "item_name": "White Ledge Feather",
+          "drop_chance_percent": 42.0
+        },
+        {
+          "item_id": "item-glacial-talon",
+          "item_name": "Glacial Talon",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-cliff-snow-griffin",
+        "card_name": "Cliff Snow-Stalker Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "AGI +3, FLEE +5."
+      }
+    },
+    {
+      "spawn_id": "spawn-frozen-mariner-revenant",
+      "monster_id": "mob-frozen-mariner-revenant",
+      "monster_name": "Frozen Mariner-Revenant",
+      "spawn_count": 8,
+      "respawn_seconds": 17.5,
+      "level": 47,
+      "element": "Ghost",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-rime-caked-compass",
+          "item_name": "Rime-Caked Compass",
+          "drop_chance_percent": 34.0
+        },
+        {
+          "item_id": "item-pale-sea-shroud",
+          "item_name": "Pale Sea Shroud",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-frozen-mariner-revenant",
+        "card_name": "Frozen Mariner-Revenant Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Ghost resistance +12%, MDEF +4."
+      }
+    }
+  ]
+}

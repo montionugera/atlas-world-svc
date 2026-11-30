@@ -38,6 +38,7 @@ namespace AtlasWorld.Client.World
         private readonly StandardMaterial3D? _hpBarMaterial;
         private readonly Label3D? _nameLabel;
         private readonly AnimationController _animController;
+        private readonly MobDeathDissolve _deathDissolve = new();
 
         /// <summary>Cached from the most recent <see cref="ApplyLife"/> — animation reads it every frame.</summary>
         private bool _isAttacking;
@@ -75,10 +76,11 @@ namespace AtlasWorld.Client.World
         {
             _kind = kind;
             _typeId = typeId;
-            // F-174: pipeline characters are authored at true size (validate kind pipelineCharacter,
-            // 0.95-1.15 u). The chibi factors were tuned for 1.6-2.0 u Kenney/KayKit bodies, and the
-            // 0.68 NPC factor would shrink the 1.05 u sergeant to ~0.71 m.
-            _visualScale = AssetRegistry.Instance?.ResolveKind(typeId) == "pipelineCharacter"
+            // F-174 / F-269: pipeline characters and bespoke creatures are authored at true 1m = 1u scale.
+            // The chibi factors were tuned for legacy 1.6-2.0 u Kenney/KayKit bodies and would distort
+            // true-scale characters and 5-tier monster ladders.
+            string? assetKind = AssetRegistry.Instance?.ResolveKind(typeId);
+            _visualScale = assetKind is "pipelineCharacter" or "creature"
                 ? 1.0f
                 : ResolveChibiScaleFactor(kind, typeId);
             _root = BuildVisualRoot(kind, typeId);
@@ -518,6 +520,7 @@ namespace AtlasWorld.Client.World
         /// </summary>
         public void ApplyLifeState(bool isAlive, float currentHealth, float maxHealth, bool isAttacking, string teamId = "")
         {
+            bool wasAlive = Alive;
             Alive = isAlive;
             _isAttacking = isAttacking;
             if (maxHealth > 0f)
@@ -551,7 +554,40 @@ namespace AtlasWorld.Client.World
             UpdateOverheadBarVisibility();
 
             if (!Alive && _body != null)
-                _body.Visible = false; // simple death; EntityManager frees the view
+                _body.Visible = false;
+            else if (wasAlive && !Alive && _kind == EntityKind.Mob && _body == null && !_deathDissolve.IsActive)
+                _deathDissolve.Start(_root, delaySec: 0.45f, durationSec: 1.05f, heightHint: EstimateMobHeight(_root));
+            else if (!wasAlive && Alive && _deathDissolve.IsActive)
+                _deathDissolve.Reset();
+        }
+
+        public void StepDeathDissolve(float dt)
+        {
+            if (_deathDissolve.IsActive)
+                _deathDissolve.Step(dt);
+        }
+
+        public bool TryDetachDeathDissolve()
+        {
+            if (Alive || _kind != EntityKind.Mob || _body != null)
+                return false;
+            if (!_deathDissolve.IsActive && IsInstanceValid(_root))
+                _deathDissolve.Start(_root, delaySec: 0.30f, durationSec: 0.95f, heightHint: EstimateMobHeight(_root));
+            return _deathDissolve.DetachToSelfFree();
+        }
+
+        private static float EstimateMobHeight(Node3D root)
+        {
+            float maxY = 0f;
+            foreach (Node n in root.FindChildren("*", nameof(MeshInstance3D), true, false))
+            {
+                if (n is MeshInstance3D mi && mi.Mesh != null &&
+                    mi.Name != "DropShadow" && mi.Name != "OverheadHpBg" && mi.Name != "OverheadHpFill")
+                {
+                    maxY = Mathf.Max(maxY, mi.GetAabb().End.Y);
+                }
+            }
+            return Mathf.Clamp(maxY > 0.25f ? maxY : 1.2f, 0.35f, 4.5f);
         }
 
         private static bool IsInstanceValid(GodotObject o) => GodotObject.IsInstanceValid(o);

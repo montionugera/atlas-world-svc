@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-kelp-shallows",
+  "name": "Kelp Shallows",
+  "map_id": null,
+  "parent_district_id": "district-abyssal-a1-sunlit-reef",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Sunlit western kelp beds suited for solo and duo hunters entering the Underwater Realm.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    25,
+    28
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Kelp Shallows within Floor A1 · Sunlit Reef, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor A1 · Sunlit Reef by landmarks characteristic of Abyssal Sea — Underwater Realm at Lv 25-28.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Kelp Shallows once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor A1 · Sunlit Reef (district-abyssal-a1-sunlit-reef) under continent-10-abyssal-underwater at grid [0, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Abyssal Sea — Underwater Realm visual identity within Floor A1 · Sunlit Reef at Lv 25-28."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-abyssal-a1-sunlit-reef.grid_nodes at [0, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-kelp-ribbon-eel",
+      "monster_id": "mob-kelp-ribbon-eel",
+      "monster_name": "Kelp-Ribbon Eel",
+      "spawn_count": 12,
+      "respawn_seconds": 10.0,
+      "level": 25,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-kelp-eel-fin",
+          "item_name": "Silken Kelp-Eel Fin",
+          "drop_chance_percent": 44.0
+        },
+        {
+          "item_id": "item-brine-mucus-vial",
+          "item_name": "Clear Brine Vial",
+          "drop_chance_percent": 28.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-kelp-ribbon-eel",
+        "card_name": "Kelp-Ribbon Eel Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "AGI +2, Swim & Flee Rate +5"
+      }
+    },
+    {
+      "spawn_id": "spawn-sun-frond-snapper",
+      "monster_id": "mob-sun-frond-snapper",
+      "monster_name": "Sun-Frond Snapper",
+      "spawn_count": 10,
+      "respawn_seconds": 12.0,
+      "level": 26,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-sun-frond-blade",
+          "item_name": "Serrated Sun-Frond",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-kelp-fiber-bundle",
+          "item_name": "Tough Kelp Fiber",
+          "drop_chance_percent": 32.0
+        },
+        {
+          "item_id": "item-luminous-dew-bud",
+          "item_name": "Luminous Dew Bud",
+          "drop_chance_percent": 12.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-sun-frond-snapper",
+        "card_name": "Sun-Frond Snapper Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Water Resistance +12%, Max HP +80"
+      }
+    },
+    {
+      "spawn_id": "spawn-reef-prowler-otterkin",
+      "monster_id": "mob-reef-prowler-otterkin",
+      "monster_name": "Reef-Prowler Otterkin",
+      "spawn_count": 9,
+      "respawn_seconds": 13.5,
+      "level": 28,
+      "element": "Water",
+      "size": "Small",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-waterproof-otter-pelt",
+          "item_name": "Sleek Reef Pelt",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-cracked-pearl-pebble",
+          "item_name": "Cracked Pearl Pebble",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-reef-prowler-otterkin",
+        "card_name": "Reef-Prowler Otterkin Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "Attack Speed +4%, DEX +2"
+      }
+    }
+  ]
+}

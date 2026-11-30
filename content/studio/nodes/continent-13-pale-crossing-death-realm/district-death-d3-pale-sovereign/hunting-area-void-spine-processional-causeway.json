@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-void-spine-processional-causeway",
+  "name": "Void-Spine Processional Causeway",
+  "map_id": null,
+  "parent_district_id": "district-death-d3-pale-sovereign",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Treacherous cracked obsidian bridge-causeway flanked by broken bone arches piercing into the raid arena.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    55,
+    58
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Veterans warn that Void-Spine Processional Causeway inside Floor D3 \u00b7 Pale Sovereign swarms with hostile dungeon packs and rare drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of Pale Crossing at Lv 55-58.",
+    "unanswered_question": "What rare elite or ancient relic waits in the deepest recess of Void-Spine Processional Causeway?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D3 \u00b7 Pale Sovereign (district-death-d3-pale-sovereign) under continent-13-pale-crossing-death-realm at grid [1, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing hostile dungeon identity at Lv 55-58."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d3-pale-sovereign.grid_nodes at [1, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-bone-arch-vanguard",
+      "monster_id": "mob-bone-arch-vanguard",
+      "monster_name": "Bone-Arch Vanguard",
+      "spawn_count": 7,
+      "respawn_seconds": 19.0,
+      "level": 56,
+      "element": "Undead",
+      "size": "Large",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-arch-rib-halberd-head",
+          "item_name": "Arch-Rib Halberd Head",
+          "drop_chance_percent": 41.0
+        },
+        {
+          "item_id": "item-processional-plate-rivet",
+          "item_name": "Processional Plate Rivet",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-bone-arch-vanguard",
+        "card_name": "Bone-Arch Vanguard Card",
+        "drop_chance_percent": 0.005,
+        "equipment_slot": "Armor",
+        "modifier_summary": "VIT +3, Physical Damage Taken -6%"
+      }
+    },
+    {
+      "spawn_id": "spawn-cracked-void-rift-daemon",
+      "monster_id": "mob-cracked-void-rift-daemon",
+      "monster_name": "Cracked-Void Rift-Daemon",
+      "spawn_count": 6,
+      "respawn_seconds": 21.0,
+      "level": 58,
+      "element": "Shadow",
+      "size": "Large",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-void-spine-carapace",
+          "item_name": "Void-Spine Carapace",
+          "drop_chance_percent": 37.0
+        },
+        {
+          "item_id": "item-fractured-abyss-sigil",
+          "item_name": "Fractured Abyss Sigil",
+          "drop_chance_percent": 13.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-cracked-void-rift-daemon",
+        "card_name": "Cracked-Void Rift-Daemon Card",
+        "drop_chance_percent": 0.004,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Ignore 10% Physical Defense vs Demon & Undead"
+      }
+    },
+    {
+      "spawn_id": "spawn-spine-abyssal-gust",
+      "monster_id": "mob-spine-abyssal-gust",
+      "monster_name": "Spine Abyssal-Gust",
+      "spawn_count": 9,
+      "respawn_seconds": 15.5,
+      "level": 57,
+      "element": "Wind",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-mist-void-vortex-shard",
+          "item_name": "Mist-Void Vortex Shard",
+          "drop_chance_percent": 44.0
+        },
+        {
+          "item_id": "item-causeway-grit-dust",
+          "item_name": "Causeway Grit Dust",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-spine-abyssal-gust",
+        "card_name": "Spine Abyssal-Gust Card",
+        "drop_chance_percent": 0.005,
+        "equipment_slot": "Garment",
+        "modifier_summary": "FLEE +15, Wind & Shadow Resistance +8%"
+      }
+    }
+  ]
+}

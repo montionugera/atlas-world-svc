@@ -610,7 +610,12 @@ true;`;
   await sleep(60);
   await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: olAudit.clickAt.x + 24, y: olAudit.clickAt.y, button: 'left', clickCount: 2 });
   await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: olAudit.clickAt.x + 24, y: olAudit.clickAt.y, button: 'left', clickCount: 2 });
-  await sleep(900);
+  for (let i = 0; i < 10; i++) {
+    const n = await cdp.eval(`ATLAS_OL_RULER_POINTS.length`);
+    if (n >= 2) break;
+    await sleep(50);
+  }
+  await sleep(300);
   const rc = await cdp.eval(`({ pts: ATLAS_OL_RULER_POINTS.map(p => [p.x, p.y]), res: window.__ATLAS_OL_MAP_INSTANCE ? window.__ATLAS_OL_MAP_INSTANCE.getView().getResolution() : null })`);
   olAudit.rulerClicks = rc;
   olAudit.rulerKeptFraction = rc.pts.length >= 1 && rc.pts.some(p => p[0] % 1 !== 0 || p[1] % 1 !== 0);
@@ -877,17 +882,37 @@ true;`;
     }
     assert('F-158 #topbarStatus (Ready pill) is never truncated at 1024/1080/1440px (scrollWidth<=clientWidth, no ellipsis, nowrap, no shrink)', pillBad.length === 0, pillBad.join(' | ') || 'ok');
     const legBad = [];
-    for (const [w, h] of [[1080, 810], [1024, 768]]) {
-      for (const mode of ['2d_svg', '3d_map3d']) {
+    const dockBad = [];
+    const legSpecs = {
+      '2d_svg': [[1280, 800], [1080, 810], [1024, 768], [1440, 900]],
+      '2d_ol': [[1280, 800], [1080, 810], [1024, 768]],
+      '3d_map3d': [[1280, 800], [1080, 810], [1024, 768]],
+    };
+    const dockSpecs = {
+      '2d_ol': [[1440, 900]],
+      '3d_map3d': [[1440, 900], [768, 700]],
+    };
+    for (const mode of ['2d_svg', '2d_ol', '3d_map3d']) {
+      await metrics(1280, 800);
+      await cdp.eval(`(()=>{ try { localStorage.removeItem('atlas-sidebar-collapsed'); } catch (e) {} if (typeof APP_SIDEBAR_COLLAPSED !== 'undefined' && APP_SIDEBAR_COLLAPSED) toggleAppSidebar(false); setAtlasEngineMode('${mode}'); render(); window.scrollTo(0, 0); return 1; })()`);
+      await sleep(mode === '3d_map3d' ? 600 : 350);
+      for (const [w, h] of legSpecs[mode]) {
         await metrics(w, h);
-        await cdp.eval(`(()=>{ try { localStorage.removeItem('atlas-sidebar-collapsed'); } catch (e) {} if (typeof APP_SIDEBAR_COLLAPSED !== 'undefined' && APP_SIDEBAR_COLLAPSED) toggleAppSidebar(false); setAtlasEngineMode('${mode}'); render(); window.scrollTo(0, 0); return 1; })()`);
-        await sleep(900);
-        const r = await cdp.eval(`(()=>{ const l = document.querySelector('.atlas-map-legend'); if (!l) return { missing: true }; const b = l.getBoundingClientRect();
-          return { top: Math.round(b.top), bottom: Math.round(b.bottom), vh: innerHeight, side: Math.round(document.querySelector('.sidebar').getBoundingClientRect().width), docH: document.documentElement.scrollHeight }; })()`);
-        if (r.missing || !(r.bottom <= r.vh && r.side > 100)) legBad.push(`${w}x${h} ${mode}: ${JSON.stringify(r)}`);
+        await cdp.eval(`(()=>{ window.dispatchEvent(new Event('resize')); window.scrollTo(0, 0); return 1; })()`);
+        await sleep(300);
+        const r = await cdp.eval(`(()=>{ const l = document.querySelector('.atlas-map-legend'); if (!l) return { missing: true }; const b = l.getBoundingClientRect(); const ss = document.getElementById('scrollStage'); const srBottom = ss ? ss.getBoundingClientRect().bottom : innerHeight;
+          return { top: Math.round(b.top), bottom: Math.round(b.bottom * 100) / 100, vh: innerHeight, srBottom: Math.round(srBottom * 100) / 100, side: Math.round(document.querySelector('.sidebar').getBoundingClientRect().width), docH: document.documentElement.scrollHeight }; })()`);
+        if (r.missing || !(r.bottom <= Math.min(r.vh, r.srBottom) + 0.5 && r.side > 100)) legBad.push(`${w}x${h} ${mode}: ${JSON.stringify(r)}`);
+      }
+      for (const [w, h] of (dockSpecs[mode] || [])) {
+        await metrics(w, h);
+        await cdp.eval(`(()=>{ window.dispatchEvent(new Event('resize')); window.scrollTo(0, 0); return 1; })()`);
+        await sleep(300);
+        const r = await cdp.eval(`(()=>{ const ss = document.getElementById('scrollStage'); const dk = document.getElementById('zoneBgmDock'); if (!ss || !dk) return { missing: true }; const sr = ss.getBoundingClientRect(); const dr = dk.getBoundingClientRect(); return { srB: Math.round(sr.bottom * 100) / 100, dkT: Math.round(dr.top * 100) / 100, disjoint: sr.bottom <= dr.top + 0.5 }; })()`);
+        if (r.missing || !r.disjoint) dockBad.push(`${w}x${h} ${mode}: ${JSON.stringify(r)}`);
       }
     }
-    assert('F-158 bottom legend bar is fully inside the viewport (no scroll) at 1080x810 and 1024x768, sidebar open, in 2d_svg and 3d_map3d', legBad.length === 0, legBad.join(' | ') || 'ok');
+    assert('F-158 / F-247 bottom legend bar is fully inside scrollStage & viewport (no scroll) at 1280x800, 1080x810, 1024x768 (all engines), 1440x900 (2d_svg), and scrollStage stays disjoint from #zoneBgmDock at 1440x900 & 768x700', legBad.length === 0 && dockBad.length === 0, [...legBad, ...dockBad].join(' | ') || 'ok');
     const f162 = await cdp.eval(`(()=>{
       const tatlas = (DATA && DATA.studioPerspectives && DATA.studioPerspectives.tShapedWorldAtlas) || {};
       const zones = getAllAtlas63Zones(tatlas);

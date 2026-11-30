@@ -20,6 +20,7 @@ FRONTEND_MODULE_FILES: tuple[str, ...] = (
     "05_studio_overlay_bars_b.js",
     "06_world_and_submap_atlas.js",
     "07_studio_perspectives_views.js",
+    "09_town_map_visualizer.js",
     "08_catalog_and_3d_modal_views.js",
 )
 

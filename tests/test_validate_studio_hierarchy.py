@@ -546,6 +546,7 @@ class ValidateStudioHierarchyTests(unittest.TestCase):
                 "kelp-spiral-reef",
                 "kiln-east-orchard",
                 "leyden-causeway",
+                "lotus-kiln-rim",
                 "metronome-bridge",
                 "orrery-bridge",
                 "penumbra-refraction-causeway",

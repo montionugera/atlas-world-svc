@@ -26,7 +26,7 @@
   "quality_checklist": {
     "causal_continuity": {
       "verified": true,
-      "evidence": "Extends north from Carillon Hearth Belfry at [1, 0] along scar-kiln-basin."
+      "evidence": "Extends north from Silme Echo at [1, 0] along scar-kiln-basin."
     },
     "fantasy_and_wonder": {
       "verified": true,
@@ -38,11 +38,11 @@
     },
     "spatial_and_ecological_consistency": {
       "verified": false,
-      "evidence": "Mystery status: reserved at [1, 0] north of Carillon Hearth Belfry with zero filler maps."
+      "evidence": "Mystery status: reserved at [1, 0] north of Silme Echo with zero filler maps."
     },
     "intentional_mystery_discipline": {
       "verified": true,
-      "evidence": "Maintains map_id: null and complete mystery_hook behind the Carillon Hearth Belfry North Fog of Lore gate."
+      "evidence": "Maintains map_id: null and complete mystery_hook behind the Silme Echo North Fog of Lore gate."
     }
   }
 }

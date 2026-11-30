@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dungeon-mvp-mirror-bog-stalker",
+  "name": "Sunken Bog Ring — Mirror-Bog Stalker",
+  "map_id": null,
+  "parent_district_id": "district-umbral-twilight-mesa",
+  "parent_continent_id": "continent-08-umbral",
+  "node_type": "dungeon",
+  "status": "mystery",
+  "core_rationale": "Reflective hollow beneath the northern bog where the Mirror-Bog Stalker hunts.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    0
+  ],
+  "floor_index": -1,
+  "level_range": [
+    54,
+    57
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Sunken Bog Ring — Mirror-Bog Stalker within Mirror-Bog & East Twilight Mesa, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Mirror-Bog & East Twilight Mesa by landmarks characteristic of Umbral at Lv 54-57.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Sunken Bog Ring — Mirror-Bog Stalker once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Mirror-Bog & East Twilight Mesa (district-umbral-twilight-mesa) under continent-08-umbral at grid [0, 0] (floor -1)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Umbral visual identity within Mirror-Bog & East Twilight Mesa at Lv 54-57."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-umbral-twilight-mesa.grid_nodes at [0, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

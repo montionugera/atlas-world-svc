@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-golden-bamboo-valleys",
+  "name": "Golden Bamboo Valleys",
+  "map_id": null,
+  "parent_district_id": "district-verdant-canopy-delta",
+  "parent_continent_id": "continent-04-verdant",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Sunlit western bamboo groves where solo and duo hunters track striped stalkers and bamboo mimics.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    20,
+    26
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Golden Bamboo Valleys within Canopy River-Delta, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Canopy River-Delta by landmarks characteristic of Verdant at Lv 20-26.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Golden Bamboo Valleys once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Canopy River-Delta (district-verdant-canopy-delta) under continent-04-verdant at grid [0, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Verdant visual identity within Canopy River-Delta at Lv 20-26."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-verdant-canopy-delta.grid_nodes at [0, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-gilded-bamboo-stalker",
+      "monster_id": "mob-gilded-bamboo-stalker",
+      "monster_name": "Gilded Bamboo-Stalker",
+      "spawn_count": 10,
+      "respawn_seconds": 12.0,
+      "level": 21,
+      "element": "Neutral",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-striped-stalker-pelt",
+          "item_name": "Striped Stalker Pelt",
+          "drop_chance_percent": 44.0
+        },
+        {
+          "item_id": "item-amber-bamboo-claw",
+          "item_name": "Amber Bamboo Claw",
+          "drop_chance_percent": 25.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-gilded-bamboo-stalker",
+        "card_name": "Gilded Bamboo-Stalker Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "AGI +2, movement speed +5% in field zones."
+      }
+    },
+    {
+      "spawn_id": "spawn-hollow-cane-mimic",
+      "monster_id": "mob-hollow-cane-mimic",
+      "monster_name": "Hollow Cane-Mimic",
+      "spawn_count": 9,
+      "respawn_seconds": 14.5,
+      "level": 23,
+      "element": "Earth",
+      "size": "Medium",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-sunlit-bamboo-node",
+          "item_name": "Sunlit Bamboo Node",
+          "drop_chance_percent": 48.0
+        },
+        {
+          "item_id": "item-sweet-culm-sap",
+          "item_name": "Sweet Culm Sap",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-hollow-cane-mimic",
+        "card_name": "Hollow Cane-Mimic Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Reduces damage from Beast monsters by 12%."
+      }
+    },
+    {
+      "spawn_id": "spawn-goldwing-cicada-lancer",
+      "monster_id": "mob-goldwing-cicada-lancer",
+      "monster_name": "Goldwing Cicada-Lancer",
+      "spawn_count": 12,
+      "respawn_seconds": 10.5,
+      "level": 25,
+      "element": "Wind",
+      "size": "Small",
+      "race": "Insect",
+      "family": "insect",
+      "item_drops": [
+        {
+          "item_id": "item-chime-wing-membrane",
+          "item_name": "Chime-Wing Membrane",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-golden-pollen-sac",
+          "item_name": "Golden Pollen Sac",
+          "drop_chance_percent": 26.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-goldwing-cicada-lancer",
+        "card_name": "Goldwing Cicada-Lancer Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "CRIT +4, HIT +5."
+      }
+    }
+  ]
+}

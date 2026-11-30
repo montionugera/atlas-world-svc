@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-gale-break-reef-flats",
+  "name": "Gale-Break Reef Flats",
+  "map_id": null,
+  "parent_district_id": "district-stormtide-tidal-arch",
+  "parent_continent_id": "continent-07-stormtide",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Spray-drenched coral flats flanking the grand northern sea-bridge toward the Tidal Atoll.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    46,
+    51
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Gale-Break Reef Flats across Tidal Atoll & Trench Rim, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Stormtide at Lv 43-49, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Gale-Break Reef Flats when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Tidal Atoll & Trench Rim (district-stormtide-tidal-arch) under continent-07-stormtide at grid [0, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Stormtide visual identity within Tidal Atoll & Trench Rim at Lv 43-49."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-stormtide-tidal-arch.grid_nodes at [0, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-reef-spray-elemental",
+      "monster_id": "mob-reef-spray-elemental",
+      "monster_name": "Reef-Spray Tempest",
+      "spawn_count": 9,
+      "respawn_seconds": 15.5,
+      "level": 47,
+      "element": "Wind",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-bottled-squall-foam",
+          "item_name": "Bottled Squall Foam",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-coral-lightning-shard",
+          "item_name": "Coral Lightning Shard",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-reef-spray-elemental",
+        "card_name": "Reef-Spray Tempest Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "MATK +16, Wind & Water resistance +8%."
+      }
+    },
+    {
+      "spawn_id": "spawn-coral-buoy-sentinel",
+      "monster_id": "mob-coral-buoy-sentinel",
+      "monster_name": "Coral Buoy-Sentinel",
+      "spawn_count": 7,
+      "respawn_seconds": 18.5,
+      "level": 49,
+      "element": "Water",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-verdigris-bell-bronze",
+          "item_name": "Verdigris Bell-Bronze",
+          "drop_chance_percent": 37.0
+        },
+        {
+          "item_id": "item-reef-anchor-link",
+          "item_name": "Reef Anchor Link",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-coral-buoy-sentinel",
+        "card_name": "Coral Buoy-Sentinel Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Shield",
+        "modifier_summary": "DEF +6, reduces ranged physical damage by 10%."
+      }
+    },
+    {
+      "spawn_id": "spawn-breaker-spear-marlin",
+      "monster_id": "mob-breaker-spear-marlin",
+      "monster_name": "Breaker Spear-Marlin",
+      "spawn_count": 7,
+      "respawn_seconds": 18.0,
+      "level": 51,
+      "element": "Water",
+      "size": "Large",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-cerulean-bill-spear",
+          "item_name": "Cerulean Bill-Spear",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-deep-reef-scale",
+          "item_name": "Deep-Reef Scale",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-breaker-spear-marlin",
+        "card_name": "Breaker Spear-Marlin Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "ATK +21, +12% damage against Wind monsters."
+      }
+    }
+  ]
+}

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b5f0obtx4xu2b"
-path="res://.godot/imported/cleric_cleric_texture.png-c2ae2f0f95b424b9f0d5321a4e67fc78.ctex"
+path.s3tc="res://.godot/imported/cleric_cleric_texture.png-c2ae2f0f95b424b9f0d5321a4e67fc78.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7c1806c14f6ef81aed8c71025f8bc0e1"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/cleric_cleric_texture.png"
-dest_files=["res://.godot/imported/cleric_cleric_texture.png-c2ae2f0f95b424b9f0d5321a4e67fc78.ctex"]
+dest_files=["res://.godot/imported/cleric_cleric_texture.png-c2ae2f0f95b424b9f0d5321a4e67fc78.s3tc.ctex"]
 
 [params]
 

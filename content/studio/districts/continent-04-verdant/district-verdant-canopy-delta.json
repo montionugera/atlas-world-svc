@@ -1,0 +1,237 @@
+{
+  "schema_version": "1.0.0",
+  "id": "district-verdant-canopy-delta",
+  "name": "Canopy River-Delta",
+  "parent_continent_id": "continent-04-verdant",
+  "status": "mystery",
+  "core_rationale": "Lower delta lowlands of Verdant (Lv 20-34) linking Delta Canopy Port to golden bamboo valleys and mangrove lagoons.",
+  "local_conflict": "Territorial river-crocs and spore-treants contest the bamboo ferry crossings between lagoon islands.",
+  "level_band_label": "Levels 20 to 34",
+  "level_range": [
+    20,
+    34
+  ],
+  "ecological_monster_families": [
+    "beast",
+    "plant",
+    "insect"
+  ],
+  "grid_dimensions": {
+    "columns": 3,
+    "rows": 3
+  },
+  "grid_nodes": [
+    {
+      "node_id": "town-delta-canopy-port",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        20,
+        25
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "town-bamboo-bridge-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        21,
+        26
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "town-river-span-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        25,
+        30
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "town-lagoon-crossing-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        28,
+        33
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-golden-bamboo-valleys",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        20,
+        26
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-mangrove-lagoon-flats",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        25,
+        30
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-emerald-fern-flats",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        22,
+        28
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-canopy-vine-basin",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        28,
+        34
+      ],
+      "is_starter_town": false
+    }
+  ],
+  "portal_edges": [],
+  "mystery_hook": {
+    "in_world_rumor": "Bridge-wrights claim the river-span reeds whisper before any delta storm arrives.",
+    "visual_silhouette": "Woven bamboo ferry docks and lantern-lit wooden bridges spanning emerald river channels.",
+    "unanswered_question": "Why do the mangrove roots braid themselves into unbroken causeways every seven tides?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Belongs to continent-04-verdant and extends the sealed regional frontier for Lv 20-34."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Woven bamboo ferry docks and lantern-lit wooden bridges spanning emerald river channels."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: district scale metrics for 1.05m characters will be bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 8 unique nodes registered inside 3x3 grid."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Preserves district and all child nodes in Mystery status with complete mystery_hook."
+    }
+  },
+  "geography": {
+    "terrain_group": "Green Lowlands",
+    "map_position": {
+      "x": 38,
+      "y": 64
+    },
+    "elevation_band": 0,
+    "biome": "Broad tidal river-delta laced with golden bamboo groves, fern floodplains, and stilt-rooted mangrove islands beneath a warm emerald canopy.",
+    "climate": {
+      "temperature": "warm",
+      "moisture": "wet"
+    },
+    "weather": [
+      {
+        "name": "Delta Monsoon Veil",
+        "when": "late afternoon",
+        "feel": "Warm mist coils around bamboo ferry piers and carries the scent of wet fern fronds and river silt."
+      },
+      {
+        "name": "Noon Canopy Sunbreak",
+        "when": "midday",
+        "feel": "Slanted golden sunbeams burn off the lagoon haze and turn wet mangrove leaves blindingly bright."
+      },
+      {
+        "name": "Tidal Breeze Drift",
+        "when": "dawn and dusk",
+        "feel": "Cooler river air sweeps upstream from Delta Canopy Port, rustling hollow bamboo chimes."
+      }
+    ],
+    "water": "Braided turquoise delta channels and brackish mangrove lagoons surge twice daily with coastal tides around the ferry islands.",
+    "far_landmark": "The colossal Banyan Elder crown rises north-east above the green mist, its hanging root-curtains framing the distant terraced Sun-Pyramid.",
+    "discovery_hooks": [
+      "An abandoned bamboo ferry-lock whose tide bells chime softly in a harmonic scale whenever river-crocs pass underneath.",
+      "A sunken sandstone causeway exposed only at low tide between Mangrove Lagoon Flats and Canopy Vine Basin.",
+      "Ancient World-Prowler root arches fused into natural bridges draped with bioluminescent orchid vines."
+    ],
+    "encounter_bands": {
+      "starter": null,
+      "main": [
+        20,
+        34
+      ],
+      "identity": "Verdant entry delta; solo and duo jungle progression",
+      "chapter": null,
+      "status": "proposed"
+    },
+    "gameplay": {
+      "new_player": "Delta ferry orientation, solo bamboo-grove hunts, and river-crossing preparation for Lv 20-34.",
+      "veteran_return": "Rare orchid-sap alchemy, bamboo-wright timber contracts, and tidal mangrove gathering loops.",
+      "party_content": "2-4: Canopy Vine Basin caravan escorts and lagoon island boss sweeps.",
+      "cross_race_reason": "River trade barges and shared herbalist expeditions departing Delta Canopy Port.",
+      "party_hub_role": "find_party",
+      "status": "proposed"
+    },
+    "status": "proposed"
+  }
+}

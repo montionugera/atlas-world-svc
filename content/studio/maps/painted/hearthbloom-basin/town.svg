@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Minimalist light-parchment teardrop with dark house + door (clearly distinct from dark hunting circles) -->
+  <path d="M64 12 C38 12 20 30 20 54 C20 82 64 116 64 116 C64 116 108 82 108 54 C108 30 90 12 64 12 Z"
+        fill="#f6ecd9" stroke="#3a2a1c" stroke-width="8" stroke-linejoin="round"/>
+  <polygon points="64,30 37,54 45,54 45,78 83,78 83,54 91,54" fill="#2b1e14"/>
+  <rect x="58" y="60" width="12" height="18" rx="2" fill="#f6ecd9"/>
+</svg>

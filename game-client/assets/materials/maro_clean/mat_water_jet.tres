@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_clean_water_jet.gdshader" id="1_shd"]
+
+[resource]
+resource_name = "mat_water_jet"
+shader = ExtResource("1_shd")
+shader_parameter/core_turquoise = Color(0.16, 0.68, 0.84, 1.0)
+shader_parameter/shallow_cyan = Color(0.58, 0.92, 0.98, 1.0)
+shader_parameter/foam_white = Color(0.95, 0.99, 1.0, 1.0)
+shader_parameter/flow_speed = 3.8
+shader_parameter/streak_density = 5.0
+shader_parameter/fresnel_power = 2.4
+shader_parameter/fresnel_strength = 0.65
+shader_parameter/core_opacity = 0.64

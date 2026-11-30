@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0.0",
+  "id": "continent-11-buried-maw-underearth",
+  "name": "Buried Maw — Under-Earth Realm",
+  "status": "mystery",
+  "core_rationale": "Three-floor subterranean realm (U1-U3) descending from the Buried Maw into bioluminescent mushroom caverns, an E-W magma gorge, and Earth-Wyrm Peak.",
+  "parent_world_history_causes": {
+    "world_history_id": "world-history-cradle-of-embers",
+    "god_patron_ids": [
+      "god-legendary-dragon"
+    ],
+    "war_scar_ids": [
+      "scar-architect-seal-lattice",
+      "scar-divine-citadel-pillars"
+    ],
+    "causal_summary": "The Threefold Dragon's tectonic breath carved multi-tiered crystal caverns, magma gorges, and wyrm-scale ridges beneath the world crust."
+  },
+  "level_band": {
+    "min_level": 25,
+    "max_level": 50
+  },
+  "climate_profile": {
+    "macro_biome": "Sunlit chasm underroots, glowing mushroom basins, subterranean magma canyons, and amber-crystal ridges",
+    "weather_phenomena": [
+      "Warm geothermal updrafts carrying glowing turquoise fungal spores across Floor U1 root vaults",
+      "Dry magma-gorge heat waves shimmering off riveted brass suspension bridges on Floor U2",
+      "Fine basalt ash-flutters and static amber-quartz sparks crackling along Floor U3 wyrm ridges",
+      "Cool sinkhole mist columns descending at noon where surface sunbeams strike the central underroot lake"
+    ],
+    "skybox_palette": "Vaulted cavern ceilings pierced by high sinkhole sunbeams above magma-lit obsidian cliffs"
+  },
+  "civilization_style": {
+    "culture_archetype": "Subterranean root-miners, forge-hearth smiths, and wyrm-ridge scouts",
+    "architecture_motif": "Timber mine-ramps, stone canyon bridges, and dragon-scale obsidian gates",
+    "character_scale_adaptation": "Cavern ramps measure 4.2m wide (>= 3.5m law) with 0.15m mine-steps and 0.60m assay counters for 1.05m adventurers."
+  },
+  "travel_links": [
+    {
+      "target_continent_id": "continent-01-hearthbloom-basin",
+      "travel_mode": "chasm_descent",
+      "hub_name": "Underroot Central Camp",
+      "status": "locked_by_mystery",
+      "unlock_rationale": "Entered physically by walking down The Buried Maw Descent from the central overworld chasm into Floor U1's sunlit hub."
+    },
+    {
+      "target_continent_id": "continent-02-clockwork-steppe",
+      "travel_mode": "root_train",
+      "hub_name": "Sunken Gear-Shaft Hoist",
+      "status": "locked_by_mystery",
+      "unlock_rationale": "Dormant subterranean rail-shaft descending from Clockwork Steppe into Floor U2's Sunken Clockwork Gear Yards once its brass mainspring is unpinned."
+    },
+    {
+      "target_continent_id": "continent-06-embercaldera",
+      "travel_mode": "ancient_bridge",
+      "hub_name": "Obsidian Fissure Arch",
+      "status": "locked_by_mystery",
+      "unlock_rationale": "Deep volcanic magma-tube arch connecting Floor U3's molten fissures beneath the crust to Embercaldera's lower basalt canyons."
+    }
+  ],
+  "district_ids": [
+    "district-underearth-u1-radial-underroot",
+    "district-underearth-u2-magma-gorge",
+    "district-underearth-u3-earth-wyrm-peak"
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Miners say the sunken clockwork gear yards in Floor U2 still turn in time with the dragon's pulse below.",
+    "visual_silhouette": "A sunlit chasm shaft dropping through giant petrified roots into a glowing magma canyon.",
+    "unanswered_question": "Why are abandoned clockwork gear yards buried two strata beneath the Earth-Wyrm's magma gorge?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Directly inherits god-legendary-dragon and scar-architect-seal-lattice from world-history-cradle-of-embers."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "A sunlit chasm shaft dropping through giant petrified roots into a glowing magma canyon."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: full 1.05m character scale metrics and prop kits will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: organizes 3 Mystery district(s) for Lv 25-50 progression without district_links."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains all districts and nodes in Mystery status behind Fog of Lore with complete mystery_hook."
+    }
+  }
+}

@@ -43,7 +43,7 @@
       color: var(--joy-text-primary);
       -webkit-font-smoothing: antialiased;
     }
-    body { display: flex; }
+    body { position: fixed; inset: 0; display: flex; overflow: hidden; overflow: clip; }
 
     * { scrollbar-width: thin; scrollbar-color: var(--joy-border-default) transparent; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -381,6 +381,7 @@
     }
     /* F-237 record map */
     .record-page:has(.record-map--plane) { max-width: none; }
+    .record-page:has(.world-atlas) { max-width: 1480px; }
     .record-page { min-width: 0; box-sizing: border-box; }
     .record-map { margin: 20px 0 8px; padding: 0; min-width: 0; max-width: 100%; }
     .record-map__scroll { overflow-x: auto; background: var(--joy-surface-sunken); border: 1px solid var(--joy-border-subtle); border-radius: var(--joy-radius-card); }
@@ -403,7 +404,139 @@
     .record-map .rm-node:focus-visible rect { stroke: var(--joy-border-focus); }
     .record-map .rm-name { fill: var(--joy-text-primary); font-size: 14px; font-weight: 650; }
     .record-map .rm-sub { fill: var(--joy-text-secondary); font-size: 13px; }
+    /* F-240 painted map: image and pins share one box; pins sit at percent positions, so they stay on their features at any width */
+    .rm-painted { position: relative; min-width: 900px; line-height: 0; }
+    .rm-painted__base { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+    .rm-pin { position: absolute; transform: translate(-50%, -50%); min-width: 44px; min-height: 44px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; font: inherit; line-height: 1.2; color: var(--joy-text-primary); }
+    .rm-pin__icon { display: block; width: 36px; height: 36px; object-fit: contain; opacity: 0.78; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.72)); pointer-events: none; transition: transform 120ms ease-out, opacity 120ms ease-out; }
+    /* F-244: uniform 36px translucent icons inside 44px tap target across all 7 pin types; silhouette, color and glyph carry the type */
+    .rm-pin--hub { z-index: 2; }
+    .rm-pin--hub .rm-pin__icon { filter: drop-shadow(0 0 8px rgba(245, 196, 81, 0.55)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.78)); }
+    .rm-pin--boss_site { z-index: 2; }
+    .rm-pin--boss_site .rm-pin__icon { filter: drop-shadow(0 0 7px rgba(199, 125, 255, 0.55)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8)); }
+    .rm-painted--hide-hunting .rm-pin--hunting_area { display: none; }
+    .rm-hunting-toggle, .rm-routes-toggle { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--joy-border-default); background: var(--joy-surface-card); color: var(--joy-text-primary); font: inherit; font-size: var(--joy-font-size-xs); cursor: pointer; }
+    .rm-hunting-toggle:hover, .rm-routes-toggle:hover { border-color: var(--joy-border-strong); }
+    .rm-routes-toggle[aria-pressed="true"] { border-color: #f5c451; color: #f5c451; }
+    /* F-254: toggleable district & transport route overlay on painted map (default off) */
+    .rm-routes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.72)); }
+    .record-map--painted[data-routes="core"] .rm-routes, .record-map--painted[data-routes="all"] .rm-routes { display: block; }
+    .record-map--painted[data-routes="core"] .rm-route--P1, .record-map--painted[data-routes="core"] .rm-route--P2, .record-map--painted[data-routes="core"] .rm-route--transport { display: none; }
+    .rm-route { fill: none; stroke-linecap: round; }
+    .rm-route--built { stroke: #f5c451; stroke-width: 4; stroke-opacity: 0.92; }
+    .rm-route--P0 { stroke: #f0a44b; stroke-width: 3; stroke-dasharray: 12 8; stroke-opacity: 0.85; }
+    .rm-route--P1 { stroke: #8fd3a8; stroke-width: 2.5; stroke-dasharray: 4 7; stroke-opacity: 0.78; }
+    .rm-route--P2 { stroke: #9fb0c7; stroke-width: 2; stroke-dasharray: 3 8; stroke-opacity: 0.65; }
+    .rm-route--transport { stroke-width: 3.5; stroke-dasharray: 10 6 2 6; stroke-opacity: 0.9; }
+    .rm-route--caravan { stroke: #7fd4ff; }
+    .rm-route--duct_route { stroke: #d896ff; }
+    .rm-pin__name { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 1px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--joy-surface-sunken) 82%, transparent); color: var(--joy-text-primary); font-size: 12px; font-weight: 600; white-space: nowrap; pointer-events: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55); }
+    .rm-pin--dungeon .rm-pin__name { display: none; margin-top: 4px; z-index: 3; }
+    .rm-pin--dungeon:hover, .rm-pin--dungeon:focus-visible { z-index: 3; }
+    .rm-pin--dungeon:hover .rm-pin__name, .rm-pin--dungeon:focus-visible .rm-pin__name { display: block; }
+    .rm-pin:hover, .rm-pin:focus-visible { z-index: 2; }
+    .rm-pin:focus-visible { outline: 3px solid var(--joy-border-focus); outline-offset: 2px; border-radius: 8px; }
+    .rm-pin:hover .rm-pin__icon, .rm-pin:focus-visible .rm-pin__icon { transform: scale(1.12); opacity: 1; }
+    .rm-legend-icon { width: 28px; height: 28px; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+    .rm-legend-chip { position: relative; display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; }
     .record-map__legend .rm-legend-note { flex-basis: 100%; }
+    /* F-260 / F-271: Living Godscar Atlas — Redesigned Continuous Pan/Zoom Open Map */
+    .hero-portrait { margin: 0 0 18px; border-radius: 14px; overflow: hidden; border: 1px solid var(--joy-border-default); background: var(--joy-surface-card); }
+    .hero-portrait__img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; }
+    .hero-portrait__cap { padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--joy-text-secondary); }
+    .hero-portrait__cap strong { color: var(--joy-text-primary); font-size: 14px; }
+    .world-atlas { margin: 14px 0 22px; padding: 16px; border-radius: 18px; border: 1px solid var(--joy-border-default); background: var(--joy-surface-card); display: flex; flex-direction: column; gap: 10px; }
+    .world-atlas.is-fullscreen { position: fixed; inset: 0; z-index: 950; margin: 0; border-radius: 0; border: 0; padding: 14px 18px; background: var(--joy-surface-canvas, #070b14); overflow: hidden; }
+    .wa-canvas-wrap { position: relative; }
+    .world-atlas.is-fullscreen .wa-canvas-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .world-atlas.is-fullscreen .wa-viewport { flex: 1; max-height: none; }
+    .wa-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .wa-realms { display: flex; flex-wrap: wrap; gap: 6px; }
+    .wa-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .wa-subtabs { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+    .wa-tab, .wa-subtab, .wa-filter-btn, .wa-pill-btn { min-height: 44px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--joy-border-default); background: var(--joy-surface-sunken); color: var(--joy-text-primary); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; flex: 0 0 auto; transition: border-color 120ms, background 120ms, color 120ms, transform 120ms; }
+    .wa-tab:hover, .wa-subtab:hover, .wa-filter-btn:hover, .wa-pill-btn:hover { border-color: var(--joy-border-strong); }
+    .wa-tab.is-active, .wa-pill-btn--accent { border-color: #f5c451; background: rgba(245, 196, 81, 0.16); color: #f5c451; }
+    .wa-subtab.is-active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+    .wa-filter-btn.is-active { border-color: #4ade80; background: rgba(74, 222, 128, 0.12); color: #86efac; }
+    .wa-meta-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 2px 4px; }
+    .wa-meta-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .wa-meta-text strong { font-size: 16px; color: var(--joy-text-primary); }
+    .wa-meta-text span { font-size: 13px; color: var(--joy-text-secondary); }
+    .wa-meta-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .wa-viewport { position: relative; width: 100%; max-height: 74vh; overflow: hidden; border-radius: 14px; border: 1px solid var(--joy-border-default); background: #070b14; cursor: grab; touch-action: none; user-select: none; display: flex; align-items: center; justify-content: center; }
+    .wa-viewport.is-dragging { cursor: grabbing; }
+    .wa-stage { position: relative; width: 100%; max-height: 74vh; max-width: calc(74vh * 1672 / 941); margin: 0 auto; transform-origin: center center; transition: none; line-height: 0; will-change: transform; }
+    .world-atlas.is-fullscreen .wa-stage { max-height: none; max-width: none; height: 100%; width: auto; }
+    .wa-stage__img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    .wa-overlay-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .wa-route { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wa-route--halo { stroke: rgba(7, 11, 20, 0.85); stroke-width: 6; stroke-dasharray: 12 9; }
+    .wa-route--line { stroke: rgba(254, 240, 138, 0.92); stroke-width: 3; stroke-dasharray: 12 9; }
+    .wa-zone { stroke-width: 3; stroke-dasharray: 12 7; }
+    .wa-zone--hunter { fill: rgba(56, 189, 248, 0.16); stroke: rgba(56, 189, 248, 0.92); }
+    .wa-zone--elite { fill: rgba(251, 146, 60, 0.18); stroke: rgba(251, 146, 60, 0.94); }
+    .world-atlas[data-show-zones="false"] .wa-zone, .world-atlas[data-show-zones="false"] .wa-pin--zone { display: none; }
+    .world-atlas[data-show-routes="false"] .wa-route { display: none; }
+    .world-atlas[data-show-labels="false"] .wa-pill { opacity: 0; pointer-events: none; }
+    .world-atlas[data-show-labels="false"] .wa-pin:hover .wa-pill,
+    .world-atlas[data-show-labels="false"] .wa-pin:focus-visible .wa-pill,
+    .world-atlas[data-show-labels="false"] .wa-pin.is-selected .wa-pill { opacity: 1; }
+    .wa-pins { position: absolute; inset: 0; pointer-events: none; }
+    .wa-pin { position: absolute; transform: translate(-50%, -50%); min-width: 44px; min-height: 44px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; background: none; padding: 4px; cursor: pointer; pointer-events: auto; font: inherit; color: #f8fafc; z-index: 2; }
+    .wa-pin--zone { pointer-events: auto; z-index: 2; min-width: 36px; min-height: 36px; }
+    .wa-dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid #ffffff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.85); transition: transform 120ms ease, box-shadow 120ms ease; flex: none; }
+    .wa-pin--continent .wa-dot { width: 18px; height: 18px; background: #f5c451; box-shadow: 0 0 0 3px rgba(245, 196, 81, 0.28), 0 2px 8px rgba(0, 0, 0, 0.85); }
+    .wa-pin--town .wa-dot { background: #facc15; }
+    .wa-pin--save_camp .wa-dot { background: #22c55e; }
+    .wa-pin--hunter .wa-dot { width: 10px; height: 10px; background: #38bdf8; opacity: 0.9; }
+    .wa-pin--elite .wa-dot { width: 11px; height: 11px; background: #fb923c; opacity: 0.95; }
+    .wa-pin--mvp .wa-dot { width: 17px; height: 17px; background: #c084fc; box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.3), 0 2px 8px rgba(0, 0, 0, 0.85); }
+    .wa-pin--raid .wa-dot { width: 19px; height: 19px; background: #f87171; box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.32), 0 2px 8px rgba(0, 0, 0, 0.85); }
+    .wa-pin--passage .wa-dot { width: 16px; height: 16px; background: #fde047; border-style: dashed; }
+    .wa-pill { padding: 3px 8px; border-radius: 999px; background: rgba(7, 11, 20, 0.84); border: 1px solid rgba(255, 255, 255, 0.22); font-size: 11px; font-weight: 650; line-height: 1.2; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px); transition: opacity 120ms, border-color 120ms, background 120ms; }
+    .wa-pin--zone .wa-pill { background: rgba(7, 11, 20, 0.68); border-color: rgba(148, 163, 184, 0.28); font-size: 10.5px; font-weight: 600; color: #e2e8f0; }
+    .wa-pill b { color: #f5c451; margin-right: 4px; font-size: 9.5px; letter-spacing: 0.04em; }
+    .wa-pin--hunter .wa-pill b { color: #38bdf8; }
+    .wa-pin--elite .wa-pill b { color: #fb923c; }
+    .wa-pin--save_camp .wa-pill b { color: #4ade80; }
+    .wa-pin--mvp .wa-pill b { color: #c084fc; }
+    .wa-pin--raid .wa-pill b { color: #f87171; }
+    .wa-pin:hover, .wa-pin:focus-visible, .wa-pin.is-selected { z-index: 6; }
+    .wa-pin:hover .wa-dot, .wa-pin:focus-visible .wa-dot, .wa-pin.is-selected .wa-dot { transform: scale(1.22); }
+    .wa-pin.is-selected .wa-dot { box-shadow: 0 0 0 5px rgba(245, 196, 81, 0.45), 0 2px 10px rgba(0, 0, 0, 0.9); }
+    .wa-pin:hover .wa-pill, .wa-pin.is-selected .wa-pill { border-color: #f5c451; background: rgba(7, 11, 20, 0.96); }
+    .wa-zoom-controls { position: absolute; right: 12px; top: 12px; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(7, 11, 20, 0.88); border: 1px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(8px); z-index: 7; }
+    .wa-zoom-btn { min-width: 44px; min-height: 44px; padding: 0 10px; border-radius: 999px; border: 0; background: transparent; color: #f8fafc; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .wa-zoom-btn--reset { font-size: 12px; font-weight: 600; }
+    .wa-zoom-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .wa-zoom-readout { font-size: 12px; font-weight: 650; color: #cbd5e1; min-width: 42px; text-align: center; }
+    .wa-inspector { position: absolute; left: 14px; bottom: 14px; width: min(360px, calc(100% - 28px)); padding: 14px 16px; border-radius: 14px; background: rgba(9, 14, 26, 0.94); border: 1px solid rgba(245, 196, 81, 0.42); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65); backdrop-filter: blur(10px); color: #f8fafc; z-index: 8; display: flex; flex-direction: column; gap: 8px; }
+    .wa-inspector[hidden] { display: none; }
+    .wa-inspector__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .wa-inspector__badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; background: rgba(245, 196, 81, 0.18); color: #f5c451; border: 1px solid rgba(245, 196, 81, 0.35); }
+    .wa-inspector__title { margin: 4px 0 0; font-size: 16px; font-weight: 700; color: #ffffff; line-height: 1.25; }
+    .wa-inspector__sub { margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.4; }
+    .wa-inspector__close { min-width: 44px; min-height: 44px; margin: -8px -8px 0 0; border-radius: 999px; border: 0; background: transparent; color: #cbd5e1; font-size: 20px; line-height: 1; cursor: pointer; }
+    .wa-inspector__close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+    .wa-inspector__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+    .wa-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 12px; color: var(--joy-text-secondary); padding: 2px 2px 0; }
+    .wa-legend__item { display: inline-flex; align-items: center; gap: 6px; }
+    .wa-legend__dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #fff; flex: none; }
+    .wa-banner-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; margin-bottom: 14px; border-radius: 14px; border: 1px solid rgba(245, 196, 81, 0.45); background: linear-gradient(135deg, rgba(245, 196, 81, 0.14), rgba(56, 189, 248, 0.08)); }
+    .wa-banner-cta strong { display: block; font-size: 15px; color: var(--joy-text-primary); }
+    .wa-banner-cta span { display: block; font-size: 12.5px; color: var(--joy-text-secondary); }
+    @media (max-width: 720px) {
+      .world-atlas { padding: 10px; border-radius: 14px; }
+      .wa-toolbar { flex-direction: column; align-items: stretch; }
+      .wa-realms, .wa-filters { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px; }
+      .wa-viewport { max-height: 56vh; }
+      .wa-zoom-controls { top: 6px; right: 6px; padding: 2px; gap: 0; }
+      .wa-zoom-readout, .wa-zoom-btn--reset[data-wa-zoom="reset"] { display: none; }
+      .wa-inspector { position: static; width: 100%; margin-top: 8px; border-radius: 12px; }
+      .wa-pill { display: none; }
+      .wa-pin.is-selected .wa-pill, .wa-pin:focus-visible .wa-pill { display: inline-block; font-size: 10.5px; padding: 2px 7px; }
+    }
     .record-gameplay { margin-bottom: 14px; }
     .record-gameplay h2 { margin: 20px 0 8px; }
     .record-gameplay dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; }
@@ -521,6 +654,7 @@
       flex-direction: column;
       height: 100%;
       overflow: hidden;
+      overflow: clip;
     }
     .topbar {
       min-height: 52px;
@@ -580,27 +714,53 @@
     }
     .scroll-stage {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
       scroll-behavior: smooth;
+    }
+    .zone-bgm-dock {
+      flex-shrink: 0;
+      border-top: 1px solid var(--hub-chrome-border);
+      background: var(--hub-topbar-bg);
+      padding: 4px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .zone-bgm-dock:empty {
+      display: none;
+    }
+    @media (max-width: 767px) {
+      .zone-bgm-dock {
+        padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
+        justify-content: stretch;
+      }
+    }
+    @media (max-height: 480px) and (min-width: 768px) {
+      .zone-bgm-dock {
+        padding: 2px 12px;
+      }
     }
     .content-area {
       max-width: 100%;
       width: 100%;
       margin: 0 auto;
-      padding: 8px 16px 64px;
+      padding: 4px 12px 16px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 4px;
     }
     /* Panel host (SSOT merge): mounted storybook panels live here, never inside #mainContent. */
     #mainContent[hidden], #panelHost[hidden], #subViewBar[hidden] { display: none !important; }
-    #panelHost { width: 100%; max-width: 100%; margin: 0 auto; padding: 8px 16px 64px; box-sizing: border-box; }
+    #panelHost { width: 100%; max-width: 100%; margin: 0 auto; padding: 8px 16px 16px; box-sizing: border-box; }
     #panelHost > [data-panel][hidden] { display: none !important; }
-    .subview-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 16px 0; }
+    .subview-bar { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; align-items: center; gap: 6px; padding: 8px 16px 0; }
+    .subview-bar::-webkit-scrollbar { display: none; }
+    .subview-bar > .joy-button { flex: 0 0 auto; }
     .subview-bar__sep { flex: 0 0 auto; align-self: stretch; width: 1px; margin: 0 4px; background: var(--joy-border-default); }
     @media (max-width: 720px) {
-      #panelHost { padding: 4px; }
+      #panelHost { padding: 4px 4px 16px; }
       .subview-bar { flex-wrap: nowrap; overflow-x: auto; padding: 4px; }
       .subview-bar > .joy-button { flex: 0 0 auto; min-height: 44px; }
     }
@@ -2181,10 +2341,6 @@
     .mobile-nav-scrim {
       display: none;
     }
-    .content-area {
-      padding: 4px 12px 48px;
-      gap: 4px;
-    }
     .joy-spatial-shell {
       --joy-spatial-min-canvas: 730px;
       --joy-spatial-chrome-h: 130px;
@@ -2259,12 +2415,6 @@
         gap: 4px !important;
         padding: 4px 6px !important;
       }
-      /* F-156 B3: theater makes the canvas the full viewport, so the fixed zone-bgm mini-player (bottom:8px,
-         ~56px tall on phones) sat on top of the toolbars; lift them clear of it. */
-      .joy-spatial-shell[data-theater="true"] #atlasOlToolbarPanel,
-      .joy-spatial-shell[data-theater="true"] #atlasMap3dToolbarPanel {
-        bottom: 72px !important;
-      }
       #atlasOlPersonaTelemetryPill,
       #atlasMap3dPersonaTelemetryPill {
         display: none;
@@ -2287,18 +2437,72 @@
     .joy-spatial-shell[data-theater="true"] .joy-spatial-shell__body {
       height: 100%;
     }
-    /* F-156 B4: landscape phones (>=768px wide, <=480px tall) are wider than the phone breakpoint but too short
-       for the 560px canvas, which pushed the OL/3D toolbars below the fold. Fit the canvas under the chrome. */
+    /* F-156 B4 / F-247: landscape phones (>=768px wide, <=480px tall) are wider than the phone breakpoint but too short
+       for the 560px canvas, which pushed the OL/3D toolbars below the fold. Compact chrome cleanly above #zoneBgmDock
+       without clipping coarse-pointer 44px controls, fit the canvas above the dock, and keep engine toolbars reachable. */
     @media (max-height: 480px) and (min-width: 768px) {
-      .joy-spatial-shell:not([data-theater="true"]) .joy-spatial-shell__canvas {
+      .topbar {
+        min-height: 36px;
+        max-height: none;
+        padding: 2px 12px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .topbar__start {
+        flex: 1 0 auto;
+      }
+      .topbar .sidebar-search {
+        min-width: 110px;
+        flex: 1 1 120px;
+      }
+      .subview-bar {
+        padding: 4px 12px 0;
+      }
+      .subview-bar > .joy-button {
+        min-height: 28px;
+        height: 28px;
+      }
+      .content-area {
+        padding: 2px 12px 4px;
+      }
+      .joy-spatial-shell {
+        margin-bottom: 0;
+      }
+      .joy-spatial-shell:not([data-theater="true"]) .joy-spatial-shell__canvas,
+      .joy-spatial-shell[data-bottom-open="true"]:not([data-theater="true"]) .joy-spatial-shell__canvas {
         min-height: 0;
-        height: max(160px, calc(100dvh - 200px));
+        height: max(135px, calc(100dvh - 228px));
       }
       /* The top-left HUD (map style buttons) is taller than the short canvas leaves free; keep the engine
          toolbar above it so its buttons stay reachable. */
       #atlasOlToolbarPanel,
       #atlasMap3dToolbarPanel {
         z-index: 200 !important;
+        bottom: 6px !important;
+        left: 6px !important;
+        right: 6px;
+        gap: 4px !important;
+        padding: 4px 6px !important;
+      }
+      #atlasOlPersonaTelemetryPill,
+      #atlasMap3dPersonaTelemetryPill {
+        display: none;
+      }
+      #studioGoogleScaleBarWidget {
+        top: 6px !important;
+        left: 108px !important;
+        right: auto !important;
+        bottom: auto !important;
+        padding: 3px 8px !important;
+        gap: 6px !important;
+        max-width: calc(100% - 350px);
+        overflow: hidden;
+      }
+      #studioGoogleScaleBarSub {
+        display: none;
+      }
+      .joy-spatial-shell[data-hud-hidden="false"] #studioGoogleScaleBarWidget {
+        display: none !important;
       }
     }
     .joy-spatial-shell[data-theater="true"] .joy-spatial-shell__canvas {
@@ -2362,6 +2566,8 @@
       #dedicatedWorldAtlasSvg.atlas-submap-smooth-transition {
         transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
       }
+    }
+    @media (min-width: 768px) and (min-height: 481px) {
       .joy-spatial-shell[data-engine="2d_svg"]:not([data-theater="true"]) .atlas-map-legend {
         position: static !important;
         flex: 0 0 auto;
@@ -2370,8 +2576,19 @@
         border-width: 1px 0 0 !important;
       }
     }
-    /* F-158: on short desktop/tablet windows (<=860px tall, e.g. 1080x810, 1024x768) the 3D / OpenLayers canvas is capped
-       so its bottom legend bar stays inside the viewport without scrolling. 1440x900 and taller keep the F-156 sizing. */
+    @media (min-width: 768px) and (min-height: 861px) {
+      body .joy-spatial-shell[data-engine="2d_svg"]:not([data-theater="true"]) .joy-spatial-shell__canvas > #dedicatedWorldAtlasSvg {
+        max-height: calc(100dvh - 335px);
+      }
+    }
+    /* F-158 / F-247: on short desktop/tablet windows (<=860px tall, e.g. 1280x800, 1080x810, 1024x768) the canvas is
+       capped below the #zoneBgmDock so its bottom legend bar stays inside #scrollStage without scrolling.
+       1440x900 and taller keep the F-156 / F-157 sizing. */
+    @media (min-width: 1180px) and (min-height: 481px) and (max-height: 860px) {
+      body .joy-spatial-shell[data-engine="2d_svg"]:not([data-theater="true"]) .joy-spatial-shell__canvas > #dedicatedWorldAtlasSvg {
+        max-height: calc(100dvh - 365px);
+      }
+    }
     @media (min-width: 768px) and (min-height: 481px) and (max-height: 860px) {
       body .joy-spatial-shell:not([data-engine="2d_svg"]):not([data-theater="true"]) .joy-spatial-shell__canvas,
       body .joy-spatial-shell:not([data-engine="2d_svg"])[data-bottom-open="true"]:not([data-theater="true"]) .joy-spatial-shell__canvas {
@@ -2380,6 +2597,15 @@
       }
       /* the 3D toolbar wraps to 2-3 rows below 1180px; lift it clear of the legend instead of covering it */
       #atlasMap3dToolbarPanel { bottom: 104px !important; }
+    }
+    @media (min-width: 768px) and (max-width: 1179px) and (min-height: 481px) and (max-height: 860px) {
+      body .joy-spatial-shell[data-engine="2d_svg"]:not([data-theater="true"]) .joy-spatial-shell__canvas > #dedicatedWorldAtlasSvg {
+        max-height: calc(100dvh - 446px);
+      }
+      body .joy-spatial-shell:not([data-engine="2d_svg"]):not([data-theater="true"]) .joy-spatial-shell__canvas,
+      body .joy-spatial-shell:not([data-engine="2d_svg"])[data-bottom-open="true"]:not([data-theater="true"]) .joy-spatial-shell__canvas {
+        height: calc(100dvh - 369px);
+      }
     }
     /* Not on landscape phones (<=480px tall): there the F-156 B4 canvas math assumes a single-row 160px chrome. */
     @media (min-width: 768px) and (min-height: 481px) {
@@ -2457,7 +2683,7 @@
     #atlasOlViewportMount .ol-attribution { display: none !important; }
     .joy-spatial-shell--theater { max-height: 100dvh; padding-bottom: env(safe-area-inset-bottom, 0px); }
     .atlas-legend-toggle { display: none; }
-    @media (max-width: 430px), (pointer: coarse) and (max-width: 767px) {
+    @media (max-width: 430px), (pointer: coarse) and (max-width: 767px), (max-height: 480px) {
       .atlas-legend-toggle {
         display: flex;
         align-items: center;
@@ -2480,6 +2706,7 @@
       .atlas-legend-toggle[aria-pressed="true"] { background: #7c5a10; color: #fff7d6; }
       .joy-spatial-shell[data-legend-collapsed="true"] .atlas-map-legend { display: none !important; }
       .joy-spatial-shell .atlas-map-legend {
+        position: absolute !important;
         top: 116px !important;
         left: 12px !important;
         right: 84px !important;
@@ -2492,7 +2719,7 @@
       }
       .joy-spatial-shell .atlas-map-legend .atlas-legend-keys { display: none !important; }
     }
-    @media (max-width: 430px) {
+    @media (max-width: 430px), (max-height: 480px) {
       .atlas-hud-toggle {
         display: flex;
         align-items: center;
@@ -2520,6 +2747,28 @@
         overflow-y: auto;
       }
       .joy-spatial-shell[data-hud-hidden="true"] .joy-spatial-shell__hud--top-left { display: none; }
+    }
+    @media (max-height: 480px) and (min-width: 768px) {
+      .atlas-hud-toggle { top: 6px; left: 8px; }
+      .atlas-legend-toggle { top: 6px; left: 58px; }
+      .joy-spatial-shell__hud--top-left {
+        top: 6px;
+        left: 108px;
+        right: 238px;
+        max-height: 44%;
+        overflow-y: auto;
+      }
+      .joy-spatial-shell:not([data-theater="true"]):not([data-engine="2d_svg"]) .joy-spatial-shell__hud--top-left {
+        max-height: calc(100% - 103px);
+      }
+      .joy-spatial-shell .atlas-map-legend {
+        top: 62px !important;
+        left: 8px !important;
+        right: 8px !important;
+        bottom: auto !important;
+        z-index: 210;
+        max-height: calc(100% - 68px);
+      }
     }
     /* F-160: coarse pointers get 44x44 for the theater/exit control. */
     @media (pointer: coarse) {
@@ -2559,7 +2808,7 @@
     }
     .joy-lens-bar {
       min-height: 42px;
-      max-height: 48px;
+      max-height: none;
       padding: 3px 8px;
       flex-wrap: nowrap;
       overflow-x: auto;
@@ -2567,12 +2816,124 @@
     }
     .joy-context-filter-bar {
       min-height: 38px;
-      max-height: 42px;
+      max-height: none;
       padding: 3px 8px;
       justify-content: space-between;
       flex-wrap: nowrap;
       overflow-x: auto;
       scrollbar-width: none;
+    }
+    @media (max-height: 480px) and (min-width: 768px) {
+      .joy-spatial-shell__hud--top-right {
+        top: 6px;
+        right: 6px;
+        z-index: 205;
+      }
+      .joy-spatial-shell__hud-panel--zoom {
+        display: grid;
+        grid-template-columns: repeat(5, auto);
+        align-items: center;
+        justify-items: center;
+        gap: 2px 3px;
+        padding: 3px 4px;
+      }
+      .joy-spatial-shell__hud-panel--zoom > :nth-child(1),
+      .joy-spatial-shell__hud-panel--zoom > :nth-child(3) {
+        grid-row: 1;
+        width: 30px !important;
+        height: 21px !important;
+        font-size: 14px !important;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 !important;
+      }
+      .joy-spatial-shell__hud-panel--zoom > :nth-child(1) { grid-column: 1; }
+      .joy-spatial-shell__hud-panel--zoom > :nth-child(2) {
+        grid-column: 2;
+        grid-row: 1;
+        padding: 0 2px !important;
+        font-size: 9px !important;
+        white-space: nowrap;
+      }
+      .joy-spatial-shell__hud-panel--zoom > :nth-child(3) { grid-column: 3; }
+      .joy-spatial-shell__hud-panel--zoom > :nth-child(4) {
+        grid-column: 1;
+        grid-row: 2;
+        width: 30px !important;
+        height: 21px !important;
+        font-size: 9px !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 !important;
+      }
+      .joy-spatial-shell__hud-panel--zoom > :nth-child(5) {
+        grid-column: 2;
+        grid-row: 2;
+        width: 30px !important;
+        height: 21px !important;
+        font-size: 9px !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 !important;
+      }
+      .joy-spatial-shell__hud-panel--zoom > :nth-child(6) {
+        grid-column: 4;
+        grid-row: 1;
+        width: 100% !important;
+        min-width: 30px;
+        height: 21px !important;
+        font-size: 9.5px !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 4px !important;
+      }
+      .joy-spatial-shell__hud-panel--zoom > :nth-child(7) {
+        grid-column: 3;
+        grid-row: 2;
+        width: 30px !important;
+        height: 21px !important;
+        font-size: 9.5px !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 !important;
+      }
+      .joy-spatial-shell__hud-panel--zoom > :nth-child(8) {
+        grid-column: 4;
+        grid-row: 2;
+        height: 21px !important;
+        padding: 0 5px !important;
+        font-size: 9px !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .joy-spatial-shell__hud-panel--zoom > :nth-child(9) {
+        grid-column: 5;
+        grid-row: 1 / 3;
+        align-self: center;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .joy-lens-bar,
+      .joy-context-filter-bar {
+        min-height: 0;
+        padding: 2px 8px;
+      }
+      .joy-lens-bar__tabs {
+        flex: 0 0 auto;
+        overflow-x: visible;
+      }
+      .joy-lens-bar__tab {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
     }
     .joy-context-filter-bar__chips {
       flex-wrap: nowrap;
@@ -2720,7 +3081,7 @@
       .content-area {
         width: 100%;
         max-width: 100%;
-        padding: 4px;
+        padding: 4px 4px 16px;
         margin: 0;
         box-sizing: border-box;
         overflow-x: hidden;
@@ -2928,6 +3289,7 @@
       <div id="panelHost" hidden></div>
       <div id="atlasShapeLive" role="status" class="sr-only"></div>
     </div>
+    <footer id="zoneBgmDock" class="zone-bgm-dock" aria-label="Zone background music"></footer>
   </div>
 
   <!-- Slide-Over Entity Inspector Drawer -->

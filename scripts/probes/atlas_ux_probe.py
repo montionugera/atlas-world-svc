@@ -501,7 +501,7 @@ const v7Report = vm.runInContext(`(() => {
     metersPerUnit: mpu,
     polyHit: isPointInAtlasPolygon(5, 5, sq) && !isPointInAtlasPolygon(15, 5, sq),
     groundRank: ['Road_1_X', 'Town_Plaza_Ground', 'Wall_North', 'Floor_B1_Slab', 'C01_Basin'].every(n => isAtlas3dGroundMesh({ name: n }))
-      && !['Building_7_7_Apprentice', 'Porcelain_Loom'].some(n => isAtlas3dGroundMesh({ name: n }))
+      && !['Building_7_7_Apprentice', 'Linde_Glaze'].some(n => isAtlas3dGroundMesh({ name: n }))
   };
 })()`, sandbox);
 

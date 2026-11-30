@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode blend_mix, depth_draw_never, cull_disabled, unshaded;
+render_mode blend_mix, depth_draw_never, cull_disabled, unshaded, fog_disabled;
 
 // Maro Bell M4 Stylized Waterfall Ribbon Shader (Godot 4 Forward+)
 // Cohesive translucent cyan-turquoise cascading water volume with soft billowy whitewater crests,

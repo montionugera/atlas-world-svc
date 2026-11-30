@@ -1,0 +1,237 @@
+{
+  "schema_version": "1.0.0",
+  "id": "district-abyssal-a3-thalassor-lair",
+  "name": "Floor A3 · Thalassor Lair",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "status": "mystery",
+  "core_rationale": "Floor A3 of Abyssal Sea (Lv 43-50) housing Raid Staging Save Camp, monolith vents, and Thalassor's maelstrom dome.",
+  "local_conflict": "Vanguard abyssal guardians and Thalassor's maelstrom strain against the cracked raid dome.",
+  "level_band_label": "Levels 43 to 50",
+  "level_range": [
+    43,
+    50
+  ],
+  "ecological_monster_families": [
+    "fish",
+    "elemental",
+    "construct"
+  ],
+  "grid_dimensions": {
+    "columns": 4,
+    "rows": 2
+  },
+  "grid_nodes": [
+    {
+      "node_id": "town-abyssal-raid-staging-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        43,
+        47
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-ancient-monolith-circle",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        44,
+        47
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-hydrothermal-vent-terraces",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        46,
+        49
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-raid-thalassor-maelstrom",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": -3,
+      "level_range": [
+        48,
+        50
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-abyssal-causeway-promenade",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        45,
+        48
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-trench-edge-abyssal-shelf",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        47,
+        50
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-sunken-maelstrom-approach",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        3,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        46,
+        49
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-deep-trench-predator-lair",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        3,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        47,
+        50
+      ],
+      "is_starter_town": false
+    }
+  ],
+  "portal_edges": [],
+  "mystery_hook": {
+    "in_world_rumor": "Every hairline crack in the Floor A3 dome sings with abyssal pressure when Thalassor stirs.",
+    "visual_silhouette": "A vast cracked porcelain dome holding back a swirling indigo maelstrom above glowing vents.",
+    "unanswered_question": "What happens to Stormtide above if the Floor A3 porcelain dome ever shatters?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Belongs to continent-10-abyssal-underwater and extends the sealed regional frontier for Lv 43-50."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "A vast cracked porcelain dome holding back a swirling indigo maelstrom above glowing vents."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: district scale metrics for 1.05m characters will be bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 8 unique nodes registered inside 4x2 grid."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Preserves district and all child nodes in Mystery status with complete mystery_hook."
+    }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "map_position": {
+      "x": 86,
+      "y": 74
+    },
+    "elevation_band": 0,
+    "biome": "Scalding hydrothermal vent terraces, runic sea-monolith circles, and a vast cracked porcelain raid dome holding back a swirling indigo maelstrom on the abyssal ocean floor.",
+    "climate": {
+      "temperature": "cold",
+      "moisture": "wet"
+    },
+    "weather": [
+      {
+        "name": "Abyssal vortex shear",
+        "when": "whenever Thalassor's maelstrom accelerates",
+        "feel": "Heavy cross-currents tug at cloaks along the causeway promenade and rattle brass seal chains."
+      },
+      {
+        "name": "Vent-plume boil",
+        "when": "intermittently over hydrothermal fissures",
+        "feel": "Sudden gusts of sulfur-warm mineral steam cut briefly through the freezing trench dark."
+      },
+      {
+        "name": "Seal-rune pulse",
+        "when": "every quarter-hour from the monolith ring",
+        "feel": "A pale cyan shockwave ripples across the seafloor, illuminating angler silhouettes in the murk."
+      }
+    ],
+    "water": "Crushing bathyal water presses from all sides against the cracked raid dome while superheated mineral plumes erupt along Hydrothermal Vent Terraces.",
+    "far_landmark": "The colossal fractured porcelain hemisphere of Thalassor's Maelstrom Dome glowing indigo above the abyssal trench shelf.",
+    "discovery_hooks": [
+      "Hairline cracks in the Floor A3 dome that chime with distinct musical notes as deep-sea pressure rises.",
+      "Runic Architect seal-pillars in Ancient Monolith Circle bearing worn tally marks left by early trench divers.",
+      "Giant bleached leviathan vertebrae bridging the murky drop-offs of Deep-Trench Predator Lair."
+    ],
+    "encounter_bands": {
+      "starter": null,
+      "main": [
+        43,
+        50
+      ],
+      "identity": "Apex abyssal floor combining hydrothermal vents, runic monoliths, and Thalassor's maelstrom raid",
+      "chapter": null,
+      "status": "proposed"
+    },
+    "gameplay": {
+      "new_player": "Lv 43-50 apex underwater dungeon chambers; requires full party coordination from Abyssal Raid Staging Camp",
+      "veteran_return": "Weekly Thalassor raid clears plus rare vent-tempered metals, abyssal pearls, and high-tier card hunts",
+      "party_content": "4-5: Ancient Monolith Circle and Predator Lair vanguard clears; 8-12: Thalassor's Maelstrom Dome raid encounter",
+      "cross_race_reason": "Veterans across all homelands rally at Abyssal Raid Staging Camp's pressurized air-bell hearth to reinforce the cracked seal dome",
+      "party_hub_role": "coordinated_combat",
+      "status": "proposed"
+    },
+    "status": "proposed"
+  }
+}

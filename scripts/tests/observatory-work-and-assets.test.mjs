@@ -95,9 +95,10 @@ test('GET /api/work-index exposes active release and filters F-* features', asyn
     assert.ok(['open', 'claimed', 'shipped'].includes(f.status), `unexpected status: ${f.status}`);
   }
 
+  const expectedInCurrent = catalog.filter((f) => f.release_version === releaseJson.version).length;
   const current = await get(srv, '/api/work-index?release=current&limit=5');
   assert.equal(current.status, 200);
-  assert.ok(current.body.features.length > 0 && current.body.features.length <= 5);
+  assert.equal(current.body.features.length, Math.min(expectedInCurrent, 5));
   for (const f of current.body.features) {
     assert.equal(f.releaseVersion, releaseJson.version);
     assert.equal(f.inActiveRelease, true);

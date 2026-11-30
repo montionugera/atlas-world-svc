@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "town-inner-ring-camp",
+  "name": "Inner-Ring Camp",
+  "map_id": null,
+  "parent_district_id": "district-astral-crystal-valleys",
+  "parent_continent_id": "continent-09-astral",
+  "node_type": "town",
+  "status": "mystery",
+  "core_rationale": "Terraced descent waystation inside the crater's middle crystal ring.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    50,
+    56
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Inner-Ring Camp within Crystal-Spire Valleys & Crater Rim, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Crystal-Spire Valleys & Crater Rim by landmarks characteristic of Astral at Lv 50-56.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Inner-Ring Camp once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Crystal-Spire Valleys & Crater Rim (district-astral-crystal-valleys) under continent-09-astral at grid [1, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral visual identity within Crystal-Spire Valleys & Crater Rim at Lv 50-56."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-astral-crystal-valleys.grid_nodes at [1, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

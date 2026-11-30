@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-sacred-tree-terrace-wing",
+  "name": "Sacred Tree Terrace Wing",
+  "map_id": null,
+  "parent_district_id": "district-sky-s3-zenith-crown",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "East vanguard wing of golden sky-trees and radiant choir spirits.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    49,
+    53
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Sacred Tree Terrace Wing within Floor S3 \u00b7 Zenith Crown, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor S3 \u00b7 Zenith Crown by landmarks characteristic of Astral Sky Tower at Lv 49-53.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Sacred Tree Terrace Wing once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor S3 \u00b7 Zenith Crown (district-sky-s3-zenith-crown) under continent-12-astral-sky-tower at grid [2, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral Sky Tower visual identity within Floor S3 \u00b7 Zenith Crown at Lv 49-53."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-sky-s3-zenith-crown.grid_nodes at [2, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-golden-sky-bough-ent",
+      "monster_id": "mob-golden-sky-bough-ent",
+      "monster_name": "Golden Sky-Bough Ent",
+      "spawn_count": 7,
+      "respawn_seconds": 18.5,
+      "level": 51,
+      "element": "Holy",
+      "size": "Large",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-golden-bark-plate",
+          "item_name": "Golden Bark Plate",
+          "drop_chance_percent": 45.0
+        },
+        {
+          "item_id": "item-zenith-amber-acorn",
+          "item_name": "Zenith Amber Acorn",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-golden-sky-bough-ent",
+        "card_name": "Golden Sky-Bough Ent Card",
+        "drop_chance_percent": 0.008,
+        "equipment_slot": "Armor",
+        "modifier_summary": "VIT +3, Max HP +450"
+      }
+    },
+    {
+      "spawn_id": "spawn-radiant-choir-spirit",
+      "monster_id": "mob-radiant-choir-spirit",
+      "monster_name": "Radiant Choir-Spirit",
+      "spawn_count": 11,
+      "respawn_seconds": 12.0,
+      "level": 52,
+      "element": "Holy",
+      "size": "Small",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-hymn-of-light-shard",
+          "item_name": "Hymn of Light Shard",
+          "drop_chance_percent": 46.0
+        },
+        {
+          "item_id": "item-choral-gold-dust",
+          "item_name": "Choral Gold Dust",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-radiant-choir-spirit",
+        "card_name": "Radiant Choir-Spirit Card",
+        "drop_chance_percent": 0.008,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "Heal Skill Effectiveness +10%, Max SP +150"
+      }
+    },
+    {
+      "spawn_id": "spawn-terrace-pruning-clockwork",
+      "monster_id": "mob-terrace-pruning-clockwork",
+      "monster_name": "Terrace Pruning-Clockwork",
+      "spawn_count": 8,
+      "respawn_seconds": 15.0,
+      "level": 50,
+      "element": "Neutral",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-brass-shearing-blade",
+          "item_name": "Brass Shearing Blade",
+          "drop_chance_percent": 48.0
+        },
+        {
+          "item_id": "item-astrolabe-tension-spring",
+          "item_name": "Astrolabe Tension Spring",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-terrace-pruning-clockwork",
+        "card_name": "Terrace Pruning-Clockwork Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "+15% Physical Damage vs Plant monsters"
+      }
+    }
+  ]
+}

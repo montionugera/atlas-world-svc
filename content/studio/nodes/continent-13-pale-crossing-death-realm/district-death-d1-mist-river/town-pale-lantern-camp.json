@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "town-pale-lantern-camp",
+  "name": "Pale-Lantern Save Camp",
+  "map_id": null,
+  "parent_district_id": "district-death-d1-mist-river",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "town",
+  "status": "mystery",
+  "core_rationale": "South-shore lantern sanctuary marked by river-stone cairns before the three mist-river bridges.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    35,
+    38
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Pale-Lantern Save Camp within Floor D1 · Mist-River, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor D1 · Mist-River by landmarks characteristic of Pale Crossing — Death Realm at Lv 35-38.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Pale-Lantern Save Camp once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D1 · Mist-River (district-death-d1-mist-river) under continent-13-pale-crossing-death-realm at grid [1, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing — Death Realm visual identity within Floor D1 · Mist-River at Lv 35-38."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d1-mist-river.grid_nodes at [1, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

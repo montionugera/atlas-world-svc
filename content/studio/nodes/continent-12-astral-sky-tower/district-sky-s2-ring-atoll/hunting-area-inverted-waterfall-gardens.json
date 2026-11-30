@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-inverted-waterfall-gardens",
+  "name": "Inverted Waterfall Gardens",
+  "map_id": null,
+  "parent_district_id": "district-sky-s2-ring-atoll",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "West-ring hanging gardens bathed in upward-flowing silver spray.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    38,
+    42
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Inverted Waterfall Gardens within Floor S2 \u00b7 Ring-Atoll, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor S2 \u00b7 Ring-Atoll by landmarks characteristic of Astral Sky Tower at Lv 38-42.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Inverted Waterfall Gardens once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor S2 \u00b7 Ring-Atoll (district-sky-s2-ring-atoll) under continent-12-astral-sky-tower at grid [0, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral Sky Tower visual identity within Floor S2 \u00b7 Ring-Atoll at Lv 38-42."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-sky-s2-ring-atoll.grid_nodes at [0, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-updraft-koi-serpent",
+      "monster_id": "mob-updraft-koi-serpent",
+      "monster_name": "Updraft Koi-Serpent",
+      "spawn_count": 10,
+      "respawn_seconds": 12.0,
+      "level": 39,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-iridescent-sky-scale",
+          "item_name": "Iridescent Sky Scale",
+          "drop_chance_percent": 52.0
+        },
+        {
+          "item_id": "item-upward-current-fin",
+          "item_name": "Upward-Current Fin",
+          "drop_chance_percent": 25.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-updraft-koi-serpent",
+        "card_name": "Updraft Koi-Serpent Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "AGI +2, Water Resistance +10%"
+      }
+    },
+    {
+      "spawn_id": "spawn-spray-prism-nautilus",
+      "monster_id": "mob-spray-prism-nautilus",
+      "monster_name": "Spray-Prism Nautilus",
+      "spawn_count": 12,
+      "respawn_seconds": 10.5,
+      "level": 40,
+      "element": "Water",
+      "size": "Small",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-spiral-prism-shell",
+          "item_name": "Spiral Prism Shell",
+          "drop_chance_percent": 48.0
+        },
+        {
+          "item_id": "item-rainbow-mist-pearl",
+          "item_name": "Rainbow Mist Pearl",
+          "drop_chance_percent": 14.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-spray-prism-nautilus",
+        "card_name": "Spray-Prism Nautilus Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Shield",
+        "modifier_summary": "MDEF +6, Water Resistance +10%"
+      }
+    },
+    {
+      "spawn_id": "spawn-aqueduct-sluice-warden",
+      "monster_id": "mob-aqueduct-sluice-warden",
+      "monster_name": "Aqueduct Sluice-Warden",
+      "spawn_count": 7,
+      "respawn_seconds": 17.0,
+      "level": 42,
+      "element": "Water",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-alabaster-weir-valve",
+          "item_name": "Alabaster Weir Valve",
+          "drop_chance_percent": 44.0
+        },
+        {
+          "item_id": "item-pressurized-mist-core",
+          "item_name": "Pressurized Mist Core",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-aqueduct-sluice-warden",
+        "card_name": "Aqueduct Sluice-Warden Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Armor",
+        "modifier_summary": "VIT +2, Freeze Resistance +25%"
+      }
+    }
+  ]
+}

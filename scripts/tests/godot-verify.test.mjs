@@ -2,7 +2,7 @@
 // must never hang, and must import a fresh project before probing it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -91,6 +91,19 @@ test("a procedural glb under assets/ without its .import sidecar triggers the im
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.calls[0], /--import/);
 });
+test("an m6-kit texture PNG newer than its imported file triggers the import (F-234 P2b.5)", () => {
+  const proj = project();
+  const tex = join(proj, "assets/models/env/maro-bell/m6-kit/textures");
+  mkdirSync(tex, { recursive: true });
+  const ctex = ".godot/imported/m6_kit_orm.png-0.ctex";
+  writeFileSync(join(proj, ctex), "old");
+  writeFileSync(join(tex, "m6_kit_orm.png.import"), `[remap]\npath="res://${ctex}"\n`);
+  writeFileSync(join(tex, "m6_kit_orm.png"), "new");
+  utimesSync(join(proj, ctex), new Date(1000), new Date(1000));
+  const r = run(stubs({ body: 'echo "[PipelineCharVerify] VERDICT PASS"; exit 0' }), { proj });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.calls[0], /--import/);
+});
 test("a probe that ignores SIGTERM is still killed (timeout -k), it cannot hang Gate 1", () => {
   const t0 = Date.now();
   const r = run(stubs({ body: "trap '' TERM; while :; do sleep 1; done" }), { env: { ATLAS_GODOT_TIMEOUT: "1" } });
@@ -113,4 +126,20 @@ test("a dotnet build that never returns is killed and FAILS (F-174 final review)
   assert.ok(Date.now() - t0 < 25000, "build was not bounded");
   assert.match(r.stdout, /dotnet build/);
   assert.equal(r.calls.length, 0, "godot must not run after a failed build");
+});
+
+test("F-234: a stale studio-cache town GLB is overwritten by the committed one; equal files print no sync line", () => {
+  const proj = project();
+  const src = join(proj, "assets/models/env/maro-bell/maro_bell_m1_masterplan.glb");
+  const dst = join(proj, "studio-cache/env/m1/maro_bell_m1_masterplan.glb");
+  mkdirSync(dirname(src), { recursive: true }); mkdirSync(dirname(dst), { recursive: true });
+  writeFileSync(src, "committed-bytes"); writeFileSync(dst, "stale");
+  const body = 'echo "[PipelineCharVerify] VERDICT PASS"; exit 0';
+  const r = run(stubs({ body }), { proj });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /synced committed town GLB into studio-cache/);
+  assert.deepEqual(readFileSync(dst), readFileSync(src));
+  const r2 = run(stubs({ body }), { proj });
+  assert.equal(r2.status, 0, r2.stdout + r2.stderr);
+  assert.doesNotMatch(r2.stdout, /synced committed town GLB/);
 });

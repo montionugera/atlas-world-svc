@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "town-censer-hearth-camp",
+  "name": "Censer-Hearth Save Camp",
+  "map_id": null,
+  "parent_district_id": "district-death-d2-sunken-ossuary",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "town",
+  "status": "mystery",
+  "core_rationale": "West courtyard refuge warmed by pale-flame braziers and stone-cairn markers.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    43,
+    46
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Censer-Hearth Save Camp within Floor D2 · Sunken Ossuary, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor D2 · Sunken Ossuary by landmarks characteristic of Pale Crossing — Death Realm at Lv 43-46.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Censer-Hearth Save Camp once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D2 · Sunken Ossuary (district-death-d2-sunken-ossuary) under continent-13-pale-crossing-death-realm at grid [0, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing — Death Realm visual identity within Floor D2 · Sunken Ossuary at Lv 43-46."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d2-sunken-ossuary.grid_nodes at [0, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

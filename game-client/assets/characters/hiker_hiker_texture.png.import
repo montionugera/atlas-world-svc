@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqebwiqljvolf"
-path="res://.godot/imported/hiker_hiker_texture.png-bd147c967d8b796de67000bfa82cfb35.ctex"
+path.s3tc="res://.godot/imported/hiker_hiker_texture.png-bd147c967d8b796de67000bfa82cfb35.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "fdd6491d4245e7d9eaa673b0d228bd87"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/hiker_hiker_texture.png"
-dest_files=["res://.godot/imported/hiker_hiker_texture.png-bd147c967d8b796de67000bfa82cfb35.ctex"]
+dest_files=["res://.godot/imported/hiker_hiker_texture.png-bd147c967d8b796de67000bfa82cfb35.s3tc.ctex"]
 
 [params]
 

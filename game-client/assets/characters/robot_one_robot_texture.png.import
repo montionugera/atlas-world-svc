@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cr6fkwg5dvet6"
-path="res://.godot/imported/robot_one_robot_texture.png-3b1424c1dbb2bd07ace08734fec20bce.ctex"
+path.s3tc="res://.godot/imported/robot_one_robot_texture.png-3b1424c1dbb2bd07ace08734fec20bce.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4c6636c0a047bfffdaf82880082c1dc5"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/robot_one_robot_texture.png"
-dest_files=["res://.godot/imported/robot_one_robot_texture.png-3b1424c1dbb2bd07ace08734fec20bce.ctex"]
+dest_files=["res://.godot/imported/robot_one_robot_texture.png-3b1424c1dbb2bd07ace08734fec20bce.s3tc.ctex"]
 
 [params]
 

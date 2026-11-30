@@ -138,6 +138,128 @@ class AuditGodotImportsTest(unittest.TestCase):
             self.assertEqual(rc, 1)
             self.assertIn("Missing .import Sidecars: 1", buf.getvalue())
 
+    def _seed_clean_3d_root(self, root: Path) -> None:
+        (root / "dungeon").mkdir(parents=True, exist_ok=True)
+        (root / "characters").mkdir(parents=True, exist_ok=True)
+        tex = root / "dungeon" / "wall.png"
+        tex.write_bytes(make_minimal_png(512, 512))
+        write_import(
+            tex.with_name(tex.name + ".import"),
+            {"compress/mode": "2", "mipmaps/generate": "true"},
+        )
+        glb = root / "characters" / "hero.glb"
+        glb.write_bytes(b"glTF" + b"\x00" * 32)
+        write_import(
+            glb.with_name(glb.name + ".import"),
+            dict(audit.EXPECTED_GLB_PARAMS),
+        )
+
+    def test_strict_3d_passes_when_only_legacy_byte_and_2d_sidecar_debt_exist(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._seed_clean_3d_root(root)
+            (root / "art").mkdir()
+            (root / "icons").mkdir()
+
+            # Legacy oversized GLB (with valid import params)
+            big_glb = root / "characters" / "heavy.glb"
+            big_glb.write_bytes(b"glTF" + b"\x00" * 500)
+            write_import(
+                big_glb.with_name(big_glb.name + ".import"),
+                dict(audit.EXPECTED_GLB_PARAMS),
+            )
+
+            # Legacy oversized 2D image
+            big_art = root / "art" / "concept.png"
+            big_art.write_bytes(make_minimal_png(2048, 2048) + b"\x00" * 500)
+            write_import(
+                big_art.with_name(big_art.name + ".import"),
+                {"compress/mode": "0", "mipmaps/generate": "false"},
+            )
+
+            # 2D icon missing .import sidecar (non-3D debt)
+            (root / "icons" / "badge.png").write_bytes(make_minimal_png(64, 64))
+
+            args = [
+                "--assets-dir",
+                str(root),
+                "--char-glb-max-bytes",
+                "100",
+                "--image-max-bytes",
+                "100",
+            ]
+
+            buf_3d = StringIO()
+            with patch("sys.stdout", buf_3d):
+                rc_3d = audit.main([*args, "--strict-3d"])
+
+            self.assertEqual(rc_3d, 0)
+            out = buf_3d.getvalue()
+            self.assertIn("GLB byte violations: 1", out)
+            self.assertIn("Image byte violations: 1", out)
+            self.assertIn("Missing .import Sidecars: 1 (0 in 3D/world or .glb)", out)
+
+            # Existing --strict still fails on legacy byte/2D sidecar violations
+            buf_strict = StringIO()
+            with patch("sys.stdout", buf_strict):
+                rc_strict = audit.main([*args, "--strict"])
+            self.assertEqual(rc_strict, 1)
+
+    def test_strict_3d_fails_on_each_of_five_3d_invariants(self) -> None:
+        cases = [
+            "lossless_3d_texture",
+            "missing_mipmaps_3d",
+            "missing_3d_dir_sidecar",
+            "missing_glb_sidecar",
+            "glb_param_mismatch",
+            "texture_dim_violation",
+        ]
+        for case in cases:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                self._seed_clean_3d_root(root)
+
+                if case == "lossless_3d_texture":
+                    tex = root / "dungeon" / "lossless.png"
+                    tex.write_bytes(make_minimal_png(256, 256))
+                    write_import(
+                        tex.with_name(tex.name + ".import"),
+                        {"compress/mode": "0", "mipmaps/generate": "true"},
+                    )
+                elif case == "missing_mipmaps_3d":
+                    tex = root / "dungeon" / "nomip.png"
+                    tex.write_bytes(make_minimal_png(256, 256))
+                    write_import(
+                        tex.with_name(tex.name + ".import"),
+                        {"compress/mode": "2", "mipmaps/generate": "false"},
+                    )
+                elif case == "missing_3d_dir_sidecar":
+                    (root / "env").mkdir()
+                    (root / "env" / "rock.png").write_bytes(make_minimal_png(256, 256))
+                elif case == "missing_glb_sidecar":
+                    (root / "misc").mkdir()
+                    (root / "misc" / "prop.glb").write_bytes(b"glTF" + b"\x00" * 16)
+                elif case == "glb_param_mismatch":
+                    bad_glb = root / "characters" / "bad_params.glb"
+                    bad_glb.write_bytes(b"glTF" + b"\x00" * 16)
+                    params = dict(audit.EXPECTED_GLB_PARAMS)
+                    params["meshes/generate_lods"] = "false"
+                    write_import(bad_glb.with_name(bad_glb.name + ".import"), params)
+                elif case == "texture_dim_violation":
+                    (root / "vfx").mkdir()
+                    big_tex = root / "vfx" / "oversized.png"
+                    big_tex.write_bytes(make_minimal_png(2048, 512))
+                    write_import(
+                        big_tex.with_name(big_tex.name + ".import"),
+                        {"compress/mode": "2", "mipmaps/generate": "true"},
+                    )
+
+                buf = StringIO()
+                with patch("sys.stdout", buf):
+                    rc = audit.main(["--assets-dir", str(root), "--strict-3d"])
+
+                self.assertEqual(rc, 1, f"expected --strict-3d to fail for {case}\n{buf.getvalue()}")
+
 
 if __name__ == "__main__":
     unittest.main()

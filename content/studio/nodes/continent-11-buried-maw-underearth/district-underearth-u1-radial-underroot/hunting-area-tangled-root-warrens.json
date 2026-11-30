@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-tangled-root-warrens",
+  "name": "Tangled Root-Warrens",
+  "map_id": null,
+  "parent_district_id": "district-underearth-u1-radial-underroot",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Dark earthen labyrinth of massive gnarled subterranean roots and bone-strewn hunting tunnels.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    26,
+    29
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Delvers warn that Tangled Root-Warrens in Floor U1 · Radial Underroot swarms with subterranean ambushes and rare ore drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of The Buried Maw at Lv 26-29.",
+    "unanswered_question": "What buried relic or elite brood guards the deepest alcove of Tangled Root-Warrens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor U1 · Radial Underroot (district-underearth-u1-radial-underroot) under continent-11-buried-maw-underearth at grid [0, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Buried Maw hostile cavern identity at Lv 26-29."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-underearth-u1-radial-underroot.grid_nodes at [0, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-gnarled-root-whipper",
+      "monster_id": "mob-gnarled-root-whipper",
+      "monster_name": "Gnarled Root-Whipper",
+      "spawn_count": 10,
+      "respawn_seconds": 12.0,
+      "level": 26,
+      "element": "Earth",
+      "size": "Medium",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-knotted-underroot-bark",
+          "item_name": "Knotted Underroot Bark",
+          "drop_chance_percent": 42.0
+        },
+        {
+          "item_id": "item-petrified-root-tendril",
+          "item_name": "Petrified Root Tendril",
+          "drop_chance_percent": 25.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-gnarled-root-whipper",
+        "card_name": "Gnarled Root-Whipper Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Physical Attack +13, Earth Attack Damage +5%"
+      }
+    },
+    {
+      "spawn_id": "spawn-tunnel-borer-termite",
+      "monster_id": "mob-tunnel-borer-termite",
+      "monster_name": "Tunnel-Borer Termite",
+      "spawn_count": 12,
+      "respawn_seconds": 10.5,
+      "level": 28,
+      "element": "Earth",
+      "size": "Small",
+      "race": "Insect",
+      "family": "insect",
+      "item_drops": [
+        {
+          "item_id": "item-ironwood-mandible",
+          "item_name": "Ironwood Mandible",
+          "drop_chance_percent": 44.0
+        },
+        {
+          "item_id": "item-digested-wood-resin",
+          "item_name": "Compressed Wood Resin",
+          "drop_chance_percent": 28.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-tunnel-borer-termite",
+        "card_name": "Tunnel-Borer Termite Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "STR +2, Damage vs Plant +8%"
+      }
+    },
+    {
+      "spawn_id": "spawn-timber-brace-construct",
+      "monster_id": "mob-timber-brace-construct",
+      "monster_name": "Timber-Brace Construct",
+      "spawn_count": 8,
+      "respawn_seconds": 15.0,
+      "level": 29,
+      "element": "Earth",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-riveted-mine-strut",
+          "item_name": "Riveted Mine Strut",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-brass-lamp-bracket",
+          "item_name": "Brass Lamp Bracket",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-timber-brace-construct",
+        "card_name": "Timber-Brace Construct Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Physical Defense +8, Max HP +100"
+      }
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-monsoon-tide-pool-shoals",
+  "name": "Monsoon Tide-Pool Shoals",
+  "map_id": null,
+  "parent_district_id": "district-stormtide-windmill-coves",
+  "parent_continent_id": "continent-07-stormtide",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Sunlit tidal rock-pools south of Windmill Port teeming with storm-crabs and reef-wyverns.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    37,
+    43
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Monsoon Tide-Pool Shoals across Windmill Cliffs & Sand Coves, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Stormtide at Lv 37-43, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Monsoon Tide-Pool Shoals when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Windmill Cliffs & Sand Coves (district-stormtide-windmill-coves) under continent-07-stormtide at grid [1, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Stormtide visual identity within Windmill Cliffs & Sand Coves at Lv 37-43."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-stormtide-windmill-coves.grid_nodes at [1, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-monsoon-storm-crab",
+      "monster_id": "mob-monsoon-storm-crab",
+      "monster_name": "Monsoon Storm-Crab",
+      "spawn_count": 10,
+      "respawn_seconds": 14.0,
+      "level": 38,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Insect",
+      "family": "insect",
+      "item_drops": [
+        {
+          "item_id": "item-cobalt-tide-shell",
+          "item_name": "Cobalt Tide Shell",
+          "drop_chance_percent": 43.0
+        },
+        {
+          "item_id": "item-coral-crushing-claw",
+          "item_name": "Coral-Crushing Claw",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-monsoon-storm-crab",
+        "card_name": "Monsoon Storm-Crab Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Shield",
+        "modifier_summary": "DEF +5, Water resistance +10%."
+      }
+    },
+    {
+      "spawn_id": "spawn-tide-pool-reef-ray",
+      "monster_id": "mob-tide-pool-reef-ray",
+      "monster_name": "Tide-Pool Reef-Ray",
+      "spawn_count": 9,
+      "respawn_seconds": 14.5,
+      "level": 40,
+      "element": "Wind",
+      "size": "Medium",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-electric-fin-membrane",
+          "item_name": "Electric Fin Membrane",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-sunlit-shoal-pearl",
+          "item_name": "Sunlit Shoal Pearl",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-tide-pool-reef-ray",
+        "card_name": "Tide-Pool Reef-Ray Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "MATK +15, Wind magic damage +7%."
+      }
+    },
+    {
+      "spawn_id": "spawn-shoal-salt-otter",
+      "monster_id": "mob-shoal-salt-otter",
+      "monster_name": "Shoal Salt-Drifter",
+      "spawn_count": 8,
+      "respawn_seconds": 15.5,
+      "level": 42,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-sleek-tidal-pelt",
+          "item_name": "Sleek Tidal Pelt",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-barnacle-cracking-stone",
+          "item_name": "Barnacle-Cracking Stone",
+          "drop_chance_percent": 25.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-shoal-salt-otter",
+        "card_name": "Shoal Salt-Drifter Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "CRIT +4, Water damage taken -8%."
+      }
+    }
+  ]
+}

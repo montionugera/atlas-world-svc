@@ -108,18 +108,29 @@ def build_index(conn: sqlite3.Connection, root: Path, studio_dir: Path, manifest
     recs: list[tuple] = []   # (kind, id, title, summary, concept, source_file, view_url)
     tags: list[tuple] = []   # (kind, id, tag)
     refs: list[tuple] = []   # (from_kind, from_id, relation, to_kind, to_id)
+    seen_connects: set[frozenset[str]] = set()
 
     def tag(kind: str, id_: str, *values) -> None:
         tags.extend((kind, id_, str(v)) for v in values if v)
 
+    whc_path = studio_dir / "world_history_and_concept.json"
+    whc_id = None
+    if whc_path.exists():
+        whc = _load(whc_path)
+        whc_id = whc.get("id")
+        if whc_id:
+            recs.append(("world", whc_id, whc.get("name", whc_id), whc.get("core_rationale", ""), "studio", rel(whc_path), "/?tab=world"))
+            tag("world", whc_id, whc.get("status"), "living-godscar-atlas")
     for p in sorted((studio_dir / "continents").rglob("*.json")):
         d = _load(p)
         links, legacy = d.get("district_links") or [], d.get("legacy_portals") or []  # F-233, F-235
         count = lambda items, key, order: ", ".join(f"{v} {sum(1 for x in items if x.get(key) == v)}" for v in order)
         extra = [f"Routes by priority: {count(links, 'priority', ('P0', 'P1', 'P2', 'built'))}." if links else "",
                  f"Legacy portals by ruling: {count(legacy, 'ruling', ('remove', 'becomes_transport', 'keep'))}." if legacy else ""]
-        recs.append(("continent", d["id"], d["name"], " ".join(x for x in [d.get("core_rationale", ""), *extra] if x), "studio", rel(p), f"/?tab=studio&perspective=continent&continent={d['id']}"))
+        recs.append(("continent", d["id"], d["name"], " ".join(x for x in [d.get("core_rationale", ""), *extra] if x), "studio", rel(p), f"/?tab=world&continent={d['id']}"))
         tag("continent", d["id"], d.get("status"))
+        if whc_id:
+            refs.append(("continent", d["id"], "Part of", "world", whc_id))
         for l in links:
             refs.append(("district", l["a"], "Route to", "district", l["b"]))
         for l in d.get("transport_links") or []:
@@ -136,22 +147,36 @@ def build_index(conn: sqlite3.Connection, root: Path, studio_dir: Path, manifest
             f"main {main[0]}-{main[1]}" if len(main) == 2 else "") if x)
         summary = " ".join(x for x in (d.get("core_rationale", ""), geo.get("biome", ""), band_text) if x)
         recs.append(("district", d["id"], d["name"], summary, "studio", rel(p),
-                     f"/?tab=studio&perspective=district&continent={cid}&district={d['id']}"))
+                     f"/?tab=world&continent={cid}&district={d['id']}"))
         tag("district", d["id"], d.get("status"), cid, *_levels(d.get("level_range")),
             geo.get("terrain_group"), (geo.get("climate") or {}).get("temperature"),
             f"main-{main[0]}-{main[1]}" if len(main) == 2 else "")
         refs.append(("district", d["id"], "Part of", "continent", cid))
         for e in d.get("portal_edges") or []:
-            refs.append(("node", e["from_node_id"], "Connects to", "node", e["to_node_id"]))
+            u, v = e["from_node_id"], e["to_node_id"]
+            pair = frozenset((u, v))
+            if pair not in seen_connects:
+                seen_connects.add(pair)
+                refs.append(("node", u, "Connects to", "node", v))
     for p in sorted((studio_dir / "nodes").rglob("*.json")):
         d = _load(p)
         cid, did = d.get("parent_continent_id", ""), d.get("parent_district_id", "")
         recs.append(("node", d["id"], d["name"], d.get("core_rationale", ""), "studio", rel(p),
-                     f"/?tab=studio&perspective=town-or-hunting-area&continent={cid}&district={did}&node={d['id']}"))
+                     f"/?tab=world&continent={cid}&district={did}&node={d['id']}"))
         tag("node", d["id"], d.get("status"), d.get("node_type"), cid, *_levels(d.get("level_range")))
         refs.append(("node", d["id"], "Part of", "district", did))
         if d.get("map_id"):
             refs.append(("node", d["id"], "Map", "studio_map", d["map_id"]))
+        for pv in (d.get("portals") or {}).values():
+            if not isinstance(pv, dict) or pv.get("gate_state") != "open":
+                continue
+            tgt = pv.get("target_node_id")
+            if not tgt or tgt == d["id"]:
+                continue
+            pair = frozenset((d["id"], tgt))
+            if pair not in seen_connects:
+                seen_connects.add(pair)
+                refs.append(("node", d["id"], "Connects to", "node", tgt))
     for m in _load(manifest_path).get("playableMaps", []):
         lv = m.get("levelRange") or []
         summary = m.get("nodeType", "") + (f" · levels {lv[0]}-{lv[1]}" if len(lv) == 2 else "")

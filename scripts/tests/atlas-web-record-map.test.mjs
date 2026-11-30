@@ -26,7 +26,10 @@ const ctx = vm.createContext({
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;"),
 });
-vm.runInContext(`${recordsJs}\nthis.renderRecordMap = renderRecordMap; this.renderGameplay = renderGameplay;`, ctx);
+vm.runInContext(
+  `${recordsJs}\nthis.renderRecordMap = renderRecordMap; this.renderGameplay = renderGameplay; this.renderPaintedMap = renderPaintedMap; this.renderHeroPortrait = renderHeroPortrait;`,
+  ctx,
+);
 
 const node = (id, x, y, over = {}) => ({
   id,
@@ -58,12 +61,20 @@ test("renderRecordMap escapes data and links nodes to their record", () => {
 
 test("a double quote in a data string cannot break out of an attribute; an unbroken long label stays inside its box", () => {
   const svg = ctx.renderRecordMap({
-    nodes: [node("a", 0, 0, { record: 'node:a"b', label: "Supercalifragilisticexpialidocious" })],
+    nodes: [
+      node("a", 0, 0, {
+        record: 'node:a"b',
+        label: "Supercalifragilisticexpialidocious",
+      }),
+    ],
     edges: [],
   });
   assert.ok(svg.includes('data-record="node:a&quot;b"'));
   assert.ok(!svg.includes('node:a"b'));
-  assert.ok(!/<tspan[^>]*>Supercalifragilisticexpialidocious</.test(svg), "a long word is cut into lines");
+  assert.ok(
+    !/<tspan[^>]*>Supercalifragilisticexpialidocious</.test(svg),
+    "a long word is cut into lines",
+  );
 });
 
 test("danger edges carry a text mark and the legend explains it; continent edges show priority", () => {
@@ -85,9 +96,17 @@ test("danger edges carry a text mark and the legend explains it; continent edges
   });
   assert.ok(cont.includes(">P1</text>") && cont.includes("record-map--plane"));
   // F-238: routes are built or planned, doors are open or closed
-  assert.ok(cont.includes("Route built, walkable now") && cont.includes("Route planned, not built yet") && cont.includes("P0 build first"));
+  assert.ok(
+    cont.includes("Route built, walkable now") &&
+      cont.includes("Route planned, not built yet") &&
+      cont.includes("P0 build first"),
+  );
   assert.ok(!/>(Open|Closed)</.test(cont));
-  assert.ok(danger.includes("Door open") && danger.includes("Door closed") && !danger.includes("Route built"));
+  assert.ok(
+    danger.includes("Door open") &&
+      danger.includes("Door closed") &&
+      !danger.includes("Route built"),
+  );
 });
 
 test("the record page draws the map when the payload has one", () => {
@@ -136,37 +155,290 @@ test("API: district and continent records carry a map from the studio files", as
   const get = async (k, id) =>
     await (await fetch(`${base}/api/record?kind=${k}&id=${id}`)).json();
   const d = (await get("district", "district-porcelain-cradle")).map;
-  assert.equal(d.nodes.length, 7);
-  assert.equal(d.edges.filter((e) => e.danger).length, 2);
+  assert.equal(d.nodes.length, 6);
+  assert.equal(d.edges.filter((e) => e.danger).length, 0);
   assert.equal(d.nodes.find((n) => n.label.startsWith("Celadon")).x, -1);
   const c = (await get("continent", "continent-01-hearthbloom-basin")).map;
   assert.equal(c.nodes.length, 11);
   assert.equal(c.edges.length, 18);
   assert.equal((await get("town", "nope")).map, undefined);
+  // F-240: painted block on the real continent
+  const p = c.painted;
+  assert.equal(
+    p.markers.filter((m) => m.record.startsWith("district:")).length,
+    11,
+  );
+  const dungeons = p.markers.filter((m) => m.record.startsWith("node:dungeon-"));
+  assert.equal(dungeons.length, 12);
+  assert.equal(dungeons.filter((m) => m.symbol === "boss_site").length, 3);
+  assert.ok(
+    dungeons.every(
+      (m) =>
+        [
+          "story_dungeon",
+          "optional_instance",
+          "open_activity",
+          "boss_site",
+        ].includes(m.symbol) && m.status === "applied",
+    ),
+  );
+  const hunting = p.markers.filter((m) => m.symbol === "hunting_area");
+  assert.equal(hunting.length, 12);
+  for (const sym of [
+    "town",
+    "hub",
+    "boss_site",
+    "story_dungeon",
+    "optional_instance",
+    "open_activity",
+    "hunting_area",
+  ])
+    assert.ok((await fetch(`${base}/${p.symbols[sym]}`)).ok, sym);
+  assert.ok((await fetch(`${base}/${p.image}`)).ok);
+  // a hand-placed dungeon_anchors entry wins over the default offset from its town
+  const vat = p.markers.find((m) => m.record === "node:dungeon-nectar-glaze-vat");
+  assert.deepEqual([vat.x, vat.y], [85.5, 68.5]);
+  for (const a of p.markers)
+    for (const b of p.markers) {
+      if (a.record < b.record)
+        assert.ok(
+          Math.hypot(
+            ((a.x - b.x) * p.width) / 100,
+            ((a.y - b.y) * p.height) / 100,
+          ) >=
+            0.05 * p.width,
+          `${a.record} / ${b.record} too close`,
+        );
+    }
+});
+
+test("F-240: no painted file leaves the map as it was; two dungeons in one district get distinct places", () => {
+  const code = `
+import json, sys
+sys.path.insert(0, "scripts")
+from atlas_world_web import record_map
+d = [{"id": "district-a", "name": "A", "geography": {"map_position": {"x": 10, "y": 10}}}]
+role = lambda v: {"verdict": v, "status": "proposed"}
+dg = [{"id": "dungeon-1", "parent_district_id": "district-a", "gameplay_role": role("story_dungeon")}, {"id": "dungeon-2", "parent_district_id": "district-a", "gameplay_role": role("open_activity")}]
+cfg = {"width": 1600, "height": 900, "image": "i.webp", "anchors": {"district-a": {"x": 50, "y": 50}}, "symbols": {}}
+print(json.dumps([record_map.continent_map(d, [], {}), record_map.continent_map(d, [], {}, None, dg), record_map.continent_map(d, [], {}, cfg, dg)]))`;
+  const r = spawnSync("python3", ["-c", code], { cwd: ROOT, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  const [plain, nofile, painted] = JSON.parse(r.stdout);
+  assert.deepEqual(plain, nofile);
+  assert.equal(plain.painted, undefined);
+  const [t, d1, d2] = painted.painted.markers;
+  assert.equal(t.symbol, "town");
+  assert.notDeepEqual([d1.x, d1.y], [d2.x, d2.y]);
+  for (const m of [d1, d2])
+    assert.ok(
+      Math.hypot(((m.x - t.x) * 1600) / 100, ((m.y - t.y) * 900) / 100) >= 80,
+      "a dungeon never covers its town",
+    );
+});
+
+test("F-240: painted map draws one real button per marker, escapes labels, hides dungeon names until hover", () => {
+  const html = ctx.renderPaintedMap({
+    image: "a/b.webp",
+    width: 1600,
+    height: 900,
+    symbols: { town: "t.webp", story_dungeon: "s.webp" },
+    markers: [
+      {
+        record: "district:x",
+        label: "<b>Town</b> \u00b7 Old",
+        symbol: "town",
+        x: 10,
+        y: 20,
+        level: [1, 5],
+        status: "proposed",
+      },
+      {
+        record: "node:d",
+        label: 'Dun "geon"',
+        symbol: "story_dungeon",
+        x: 16,
+        y: 20,
+        level: [2, 3],
+        status: "proposed",
+      },
+    ],
+  });
+  assert.equal((html.match(/<button /g) || []).length, 2);
+  assert.ok(
+    html.includes('data-record="district:x"') &&
+      html.includes('data-record="node:d"') &&
+      html.includes('onclick="openRecordFromEl(this)"'),
+  );
+  assert.ok(!html.includes("<b>Town") && !html.includes('"geon"'));
+  assert.ok(
+    html.includes("proposed") &&
+      html.includes("Story dungeon") &&
+      html.includes("rm-pin--dungeon") &&
+      html.includes("rm-pin--proposed"),
+  );
+  assert.ok(html.includes('src="/a/b.webp"') && html.includes("still a proposal"));
+  // F-241: the pin type reaches the class (ring colour) for every kind but the plain town, on the pin and in the legend
+  assert.equal((html.match(/rm-pin--story_dungeon rm-pin--ring/g) || []).length, 2);
+  assert.ok(!html.includes("rm-pin--town rm-pin--ring") && !html.includes("rm-pin--town rm-pin--town"));
 });
 
 test("F-239: a dungeon box shows its verdict and now -> proposed band; a continent district shows its party hub role", () => {
   const dungeon = ctx.renderRecordMap({
     nodes: [
       node("t", 0, 0),
-      node("d", 1, 1, { kind: "dungeon", level: [14, 15], role: { verdict: "story_dungeon", chapter: "ch2", band: [28, 32] } }),
-      node("o", 2, 1, { kind: "dungeon", level: [12, 15], role: { verdict: "optional_instance", chapter: null, band: [12, 15] } }),
+      node("d", 1, 1, {
+        kind: "dungeon",
+        level: [14, 15],
+        role: { verdict: "story_dungeon", chapter: "ch2", band: [28, 32] },
+      }),
+      node("o", 2, 1, {
+        kind: "dungeon",
+        level: [12, 15],
+        role: { verdict: "optional_instance", chapter: null, band: [12, 15] },
+      }),
     ],
     edges: [],
   });
-  assert.ok(dungeon.includes("Story dungeon") && dungeon.includes("Ch 2") && dungeon.includes("Lv 14-15 \u2192"));
+  assert.ok(
+    dungeon.includes("Story dungeon") &&
+      dungeon.includes("Ch 2") &&
+      dungeon.includes("Lv 14-15 \u2192"),
+  );
   assert.ok(dungeon.includes("28-32 proposed"));
-  assert.ok(dungeon.includes("Optional") && dungeon.includes("Open activity: repeatable"), "legend explains the verdicts");
-  assert.ok(!dungeon.includes("12-15 proposed"), "an unchanged band is not called proposed");
+  assert.ok(
+    dungeon.includes("Optional") &&
+      dungeon.includes("Open activity: repeatable"),
+    "legend explains the verdicts",
+  );
+  assert.ok(
+    !dungeon.includes("12-15 proposed"),
+    "an unchanged band is not called proposed",
+  );
   const cont = ctx.renderRecordMap({
-    nodes: [node("a", 10, 10, { kind: "district", hub: "find_party" }), node("b", 50, 60, { kind: "district", hub: null })],
+    nodes: [
+      node("a", 10, 10, { kind: "district", hub: "find_party" }),
+      node("b", 50, 60, { kind: "district", hub: null }),
+    ],
     edges: [],
   });
   assert.ok(cont.includes("Find a party"));
 });
 
 test("F-239: the gameplay block escapes its text and names the four lines", () => {
-  const html = ctx.renderGameplay({ new_player: "<b>x</b>", veteran_return: "v", party_content: "p", cross_race_reason: "c", status: "proposed" });
+  const html = ctx.renderGameplay({
+    new_player: "<b>x</b>",
+    veteran_return: "v",
+    party_content: "p",
+    cross_race_reason: "c",
+    status: "proposed",
+  });
   assert.ok(!html.includes("<b>x"));
-  for (const k of ["New players", "Veterans return for", "Party content", "Why races meet here", "Gameplay (proposed)"]) assert.ok(html.includes(k), k);
+  for (const k of [
+    "New players",
+    "Veterans return for",
+    "Party content",
+    "Why races meet here",
+    "Gameplay (proposed)",
+  ])
+    assert.ok(html.includes(k), k);
+});
+
+test("F-254: Hearthbloom painted map carries 18 district + 3 transport routes and renders toggleable overlay", () => {
+  const code = `
+import json, sys
+sys.path.insert(0, "scripts")
+from atlas_world_web import records
+m = records.build_map("continent", "continent-01-hearthbloom-basin")
+print(json.dumps(m["painted"]["routes"]))`;
+  const r = spawnSync("python3", ["-c", code], { cwd: ROOT, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  const routes = JSON.parse(r.stdout);
+  const district = routes.filter((x) => x.kind === "district");
+  const transport = routes.filter((x) => x.kind === "transport");
+  assert.equal(district.length, 18);
+  assert.equal(transport.length, 3);
+  const html = ctx.renderPaintedMap({
+    image: "a/b.webp",
+    width: 1672,
+    height: 941,
+    symbols: { town: "t.svg" },
+    markers: [{ record: "district:x", label: "Town", symbol: "town", x: 50, y: 50, level: [1, 5], status: "applied" }],
+    routes: [
+      { kind: "district", priority: "built", ax: 10, ay: 20, bx: 50, by: 60, label: "<script>bad</script>" },
+      { kind: "transport", mode: "caravan", ax: 20, ay: 30, bx: 80, by: 40, label: "caravan" },
+      { kind: "transport", mode: "duct_route", ax: 70, ay: 50, bx: 60, by: 20, label: "duct_route" },
+      { kind: "district", priority: "P0", ax: NaN, ay: 10, bx: 20, by: 30, label: "bad-nan" },
+      null,
+    ],
+  });
+  assert.ok(html.includes('class="rm-routes"') && html.includes('data-routes="off"'));
+  assert.ok(html.includes('class="rm-routes-toggle"') && html.includes("Routes: Off"));
+  assert.ok(html.includes("rm-route--built") && html.includes("rm-route--caravan") && html.includes("rm-route--duct_route"));
+  assert.ok(!html.includes("<script>bad") && !html.includes("bad-nan") && !html.includes("NaN"));
+});
+
+test("F-260: Living Godscar Atlas serves 5 realms (Surface 7 continents + 4 multi-floor realms) and Hero Landmark Portraits", () => {
+  const code = `
+import json, sys
+sys.path.insert(0, "scripts")
+from atlas_world_web import records
+m = records.build_map("world", "world-history-cradle-of-embers")
+cfg = records._world_atlas_cfg(records._studio_dir())
+print(json.dumps({"map": m, "portraits": sorted((cfg or {}).get("hero_portraits", {}).keys())}))`;
+  const r = spawnSync("python3", ["-c", code], { cwd: ROOT, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  const { map, portraits } = JSON.parse(r.stdout);
+  assert.equal(map.kind, "world_atlas");
+  assert.deepEqual(
+    map.realms.map((x) => x.id),
+    ["surface", "underwater", "underearth", "sky_tower", "death_realm"],
+  );
+  assert.equal(map.realms[0].views.length, 9);
+  for (const vertical of map.realms.slice(1)) {
+    assert.equal(vertical.views.length, 3, `${vertical.id} has 3 floors`);
+  }
+  assert.ok(portraits.includes("node:town-lantern-hollow"));
+  assert.ok(portraits.includes("node:town-root-train-roundhouse"));
+  assert.ok(portraits.includes("node:town-porcelain-loom-sanctuary"));
+
+  const html = ctx.renderRecordMap(map);
+  assert.ok(html.includes('id="worldAtlas"') && html.includes('data-wa-viewport'));
+  assert.ok(html.includes("Surface (8 Regions)") && html.includes("Death Realm (D1–D3)"));
+  assert.ok(html.includes('data-wa-zoom="in"') && html.includes('data-wa-toggle="routes"') && html.includes('data-wa-inspector'));
+  const mJson = html.match(/<script type="application\/json" data-wa-data>([\s\S]*?)<\/script>/);
+  assert.ok(mJson && !mJson[1].includes("&gt;") && !mJson[1].includes("&amp;"), "JSON script payload must use \\u003c/\\u003e/\\u0026 escaping, not HTML entities");
+  const parsed = JSON.parse(mJson[1]);
+  assert.equal(parsed.realms[0].views[0].markers.find((x) => x.target_view === "u1").sub, "Walk down -> Under-Earth U1");
+
+  const hpHtml = ctx.renderHeroPortrait({
+    image: "content/studio/maps/portraits/maro-bell.webp",
+    title: 'Maro <Bell> "Spire"',
+    caption: "Riverside starter town",
+  });
+  assert.ok(hpHtml.includes('class="hero-portrait"') && hpHtml.includes('loading="lazy"'));
+  assert.ok(!hpHtml.includes("<Bell>") && hpHtml.includes("&lt;Bell&gt;"));
+
+  // F-273: Continent & vertical-realm floor records serve the same painted Open Map pre-focused on their view
+  const focusedOut = spawnSync("python3", [
+    "-c",
+    "import json; from scripts.atlas_world_web import records;"
+    + "print(json.dumps({"
+    + "'verdant': records.build_map('continent', 'continent-04-verdant'),"
+    + "'underwater': records.build_map('continent', 'continent-10-abyssal-underwater'),"
+    + "'a3': records.build_map('district', 'district-abyssal-a3-thalassor-lair')"
+    + "}))",
+  ], { cwd: ROOT, encoding: "utf8" });
+  assert.equal(focusedOut.status, 0, focusedOut.stderr);
+  const focused = JSON.parse(focusedOut.stdout);
+  assert.equal(focused.verdant.kind, "world_atlas");
+  assert.equal(focused.verdant.default_realm, "surface");
+  assert.equal(focused.verdant.realms[0].default_view, "verdant");
+  assert.equal(focused.underwater.kind, "world_atlas");
+  assert.equal(focused.underwater.default_realm, "underwater");
+  assert.equal(focused.a3.kind, "world_atlas");
+  assert.equal(focused.a3.default_realm, "underwater");
+  assert.equal(focused.a3.realms.find((r) => r.id === "underwater").default_view, "a3");
+  const hbView = focused.verdant.realms[0].views.find((v) => v.id === "hearthbloom");
+  assert.ok(hbView && hbView.vector_map && hbView.vector_map.districts.length === 11, "F-295: hearthbloom forwards vector_map");
 });

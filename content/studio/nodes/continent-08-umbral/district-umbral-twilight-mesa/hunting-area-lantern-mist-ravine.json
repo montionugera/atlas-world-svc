@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-lantern-mist-ravine",
+  "name": "Lantern-Mist Ravine",
+  "map_id": null,
+  "parent_district_id": "district-umbral-twilight-mesa",
+  "parent_continent_id": "continent-08-umbral",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Deep twilight chasm east of Mirror-Bog where phantom patrols guard the northern rim.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    54,
+    59
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Lantern-Mist Ravine across Mirror-Bog & East Twilight Mesa, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Umbral at Lv 54-59, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Lantern-Mist Ravine when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Mirror-Bog & East Twilight Mesa (district-umbral-twilight-mesa) under continent-08-umbral at grid [1, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Umbral visual identity within Mirror-Bog & East Twilight Mesa at Lv 54-59."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-umbral-twilight-mesa.grid_nodes at [1, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-ravine-phantom-halberdier",
+      "monster_id": "mob-ravine-phantom-halberdier",
+      "monster_name": "Ravine Phantom-Sentinel",
+      "spawn_count": 8,
+      "respawn_seconds": 17.5,
+      "level": 55,
+      "element": "Undead",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-rim-lantern-halberd-head",
+          "item_name": "Rim Lantern Halberd-Head",
+          "drop_chance_percent": 34.0
+        },
+        {
+          "item_id": "item-mist-drenched-tabard",
+          "item_name": "Mist-Drenched Tabard",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ravine-phantom-halberdier",
+        "card_name": "Ravine Phantom-Sentinel Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "ATK +23, HIT +8."
+      }
+    },
+    {
+      "spawn_id": "spawn-chasm-vesper-fiend",
+      "monster_id": "mob-chasm-vesper-fiend",
+      "monster_name": "Chasm Vesper-Shadow",
+      "spawn_count": 6,
+      "respawn_seconds": 20.0,
+      "level": 57,
+      "element": "Shadow",
+      "size": "Large",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-abyssal-mist-horn",
+          "item_name": "Abyssal Mist Horn",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-violet-chasm-heart",
+          "item_name": "Violet Chasm Heart",
+          "drop_chance_percent": 15.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-chasm-vesper-fiend",
+        "card_name": "Chasm Vesper-Shadow Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Max HP +280, Shadow resistance +15%."
+      }
+    },
+    {
+      "spawn_id": "spawn-ravine-cave-prowler",
+      "monster_id": "mob-ravine-cave-prowler",
+      "monster_name": "Ravine Blind-Panther",
+      "spawn_count": 7,
+      "respawn_seconds": 18.5,
+      "level": 59,
+      "element": "Shadow",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-echo-sensitive-ear",
+          "item_name": "Echo-Sensitive Ear",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-velvet-ravine-claw",
+          "item_name": "Velvet Ravine Claw",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ravine-cave-prowler",
+        "card_name": "Ravine Blind-Panther Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "CRIT +6, FLEE +10."
+      }
+    }
+  ]
+}

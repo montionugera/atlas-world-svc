@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "id": "continent-08-umbral",
+  "name": "Umbral",
+  "status": "mystery",
+  "core_rationale": "Twin-mesa shadow-moor veiled in silver-willow mist where Vesper's dream-refraction bends twilight across lantern causeways toward the Pale Crossing.",
+  "parent_world_history_causes": {
+    "world_history_id": "world-history-cradle-of-embers",
+    "god_patron_ids": [
+      "god-vesper-dream-eater"
+    ],
+    "war_scar_ids": [
+      "scar-architect-seal-lattice",
+      "scar-divine-citadel-pillars"
+    ],
+    "causal_summary": "Dream-Eater refraction locks the moors in permanent dusk and anchors the physical mist-bridge into Death Realm D1."
+  },
+  "level_band": {
+    "min_level": 40,
+    "max_level": 60
+  },
+  "climate_profile": {
+    "macro_biome": "Twilight silver-willow marshlands, twin basalt mesas, and sunken cairn terraces",
+    "weather_phenomena": [
+      "Silver-violet moor mist clinging knee-high along lantern-lit stone causeways and muffling every footstep",
+      "Still mirror-bog twilight reflecting inverted stars across windless obsidian-black water sheets",
+      "Luminescent willow-pollen drifts rising softly at midnight between sunken stone cairns and mesa cliffs",
+      "Sudden chill ravine mist surges spilling from the eastern chasm edge ahead of Pale Crossing tremors"
+    ],
+    "skybox_palette": "Velvet violet twilight lit by pale crescent moons and floating willow-pollen wisps"
+  },
+  "civilization_style": {
+    "culture_archetype": "Mesa watch-wardens, lantern-causeway guides, and cairn-keepers",
+    "architecture_motif": "Twin mesa watchtowers, low stone cairns, and pale-glass lantern causeways",
+    "character_scale_adaptation": "Lantern causeways keep 4.2m stone decks (>= 3.5m law) with 0.15m stepped plinths and 0.58m map-desks for 1.05m adventurers."
+  },
+  "travel_links": [
+    {
+      "target_continent_id": "continent-13-pale-crossing-death-realm",
+      "travel_mode": "bridge_crossing",
+      "hub_name": "Mist-Edge Staging Camp",
+      "status": "locked_by_mystery",
+      "unlock_rationale": "The narrow stone span of the Pale Crossing Bridge marches eastward from Mist-Edge Staging Camp over a bottomless violet mist-chasm, guarded by disorienting phantom echoes and lantern-draining squalls until Death Realm D1 unseals."
+    }
+  ],
+  "district_ids": [
+    "district-umbral-willow-marsh",
+    "district-umbral-twilight-mesa"
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Causeway guides warn travelers never to step into a reflection in the Mirror-Bog that blinks first.",
+    "visual_silhouette": "Two flat-topped twilight mesas linked by amber-lit stone causeways above silver-willow bogs.",
+    "unanswered_question": "Why do reflections in the Mirror-Bog show travelers standing on the far side of the Death Realm?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Directly inherits god-vesper-dream-eater and scar-architect-seal-lattice from world-history-cradle-of-embers."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Two flat-topped twilight mesas linked by amber-lit stone causeways above silver-willow bogs."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: full 1.05m character scale metrics and prop kits will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: organizes 2 Mystery district(s) for Lv 40-60 progression without district_links."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains all districts and nodes in Mystery status behind Fog of Lore with complete mystery_hook."
+    }
+  }
+}

@@ -44,5 +44,69 @@
       "verified": true,
       "evidence": "Maintains map_id: null and complete mystery_hook without generating filler map geometry."
     }
-  }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-arc-glass-strider",
+      "monster_id": "mob-arc-glass-strider",
+      "monster_name": "Arc-Glass Strider",
+      "spawn_count": 9,
+      "respawn_seconds": 15.0,
+      "level": 35,
+      "element": "Wind",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-fulgurite-capacitor-coil",
+          "item_name": "Fulgurite Capacitor Coil",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-cyan-corona-filament",
+          "item_name": "Cyan Corona Filament",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-arc-glass-strider",
+        "card_name": "Arc-Glass Strider Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "AGI +2, FLEE +6."
+      }
+    },
+    {
+      "spawn_id": "spawn-fulgurite-spark-elemental",
+      "monster_id": "mob-fulgurite-spark-elemental",
+      "monster_name": "Fulgurite Spark-Djinn",
+      "spawn_count": 7,
+      "respawn_seconds": 19.0,
+      "level": 36,
+      "element": "Wind",
+      "size": "Large",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-bottled-spire-static",
+          "item_name": "Bottled Spire Static",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-vitreous-lightning-core",
+          "item_name": "Vitreous Lightning Core",
+          "drop_chance_percent": 15.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-fulgurite-spark-elemental",
+        "card_name": "Fulgurite Spark-Djinn Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "MATK +12, Wind skill damage +8%."
+      }
+    }
+  ]
 }

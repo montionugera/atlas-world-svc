@@ -66,7 +66,7 @@ for (const v of [{ name: 'desktop 1280x800', w: 1280, h: 800, dpr: 1 }, { name: 
       await c.eval('location.href'));
 
     await typeInto(c, v.touch, 'zzqqxxnomatch');
-    await waitFor(c, `!!document.querySelector(${JSON.stringify(MSG)})`, 8000);
+    await waitFor(c, `(document.querySelector(${JSON.stringify(MSG)})?.textContent || '').includes('No record matches')`, 8000);
     ck(`R6f ${v.name}: nothing matches`, (await c.eval(`document.querySelector(${JSON.stringify(MSG)}).textContent`)).includes(`No record matches 'zzqqxxnomatch'`));
 
     // A closed popover stays closed: a slow answer must not reopen it after a click outside.
@@ -98,47 +98,105 @@ for (const v of [{ name: 'desktop 1280x800', w: 1280, h: 800, dpr: 1 }, { name: 
     await c.send('Network.setBlockedURLs', { urls: [] });
 
     await goto(c, `${BASE}?r=district:district-amber-root-hollows`);
-    await waitFor(c, `!!document.querySelector('#recordPage section[data-relation="Part of"]')`, 20000);
+    await waitFor(c, `!!document.querySelector('#recordPage section[data-relation="Part of"]') && !!document.getElementById('zoneBgmContainer')`, 20000);
+    await settle(c);
     ck(`A8 ${v.name}: a record link shows "Part of" and "Contains"`,
       await c.eval(`document.querySelector('#recordPage section[data-relation="Part of"]').textContent.includes('Hearthbloom Basin') && document.querySelectorAll('#recordPage section[data-relation="Contains"] [data-record]').length>0`));
     ck(`A8 ${v.name}: the record page does not overflow sideways`, await c.eval(`document.documentElement.scrollWidth<=innerWidth+1`), await c.eval(`document.documentElement.scrollWidth+'/'+innerWidth`));
+    {
+      const ov = await c.eval(`(()=>{
+        const z = document.getElementById('zoneBgmContainer');
+        const st = document.getElementById('scrollStage');
+        if (!z || !st) return { err: 'missing #zoneBgmContainer or #scrollStage' };
+        const zr = z.getBoundingClientRect();
+        const sr = st.getBoundingClientRect();
+        const hit = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+        const lg = document.querySelector('.record-map__legend');
+        let lgHit = false;
+        if (lg && lg.offsetParent !== null) {
+          const lr = lg.getBoundingClientRect();
+          const vr = { left: Math.max(lr.left, sr.left), top: Math.max(lr.top, sr.top), right: Math.min(lr.right, sr.right), bottom: Math.min(lr.bottom, sr.bottom) };
+          if (vr.right > vr.left + 0.5 && vr.bottom > vr.top + 0.5 && hit(zr, vr)) lgHit = true;
+        }
+        return { srBottom: sr.bottom, zrTop: zr.top, disjoint: sr.bottom <= zr.top + 0.5, lgHit };
+      })()`);
+      ck(`M3 ${v.name} (district): #zoneBgmContainer is disjoint from #scrollStage and .record-map__legend`,
+        !ov.err && ov.disjoint && !ov.lgHit, JSON.stringify(ov));
+    }
 
-    const LABELS = ['Home', 'World', 'Monsters', 'Items and cards', 'Jobs and skills', 'Quests and dungeons', 'Lore and canon', 'Art', 'Assets and audio', 'Tools', 'Archive (old concept)'];
+    await goto(c, `${BASE}?r=node:dungeon-sap-heart-cistern`);
+    await waitFor(c, `!!document.querySelector('#recordPage h1') && !!document.getElementById('zoneBgmContainer')`, 20000);
+    await settle(c);
+    {
+      await c.eval(`(()=>{const st=document.getElementById('scrollStage'); if(st) st.scrollTo({top:st.scrollHeight,behavior:'instant'}); 0})()`);
+      await settle(c);
+      const ov = await c.eval(`(()=>{
+        const z = document.getElementById('zoneBgmContainer');
+        const st = document.getElementById('scrollStage');
+        const rp = document.getElementById('recordPage');
+        if (!z || !st || !rp) return { err: 'missing element' };
+        const zr = z.getBoundingClientRect();
+        const sr = st.getBoundingClientRect();
+        const hit = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+        const tail = [...rp.querySelectorAll('.record-page__tags, section, .record-page__source')].filter(e => e.offsetParent !== null);
+        let tailHit = false;
+        for (const el of tail) {
+          const tr = el.getBoundingClientRect();
+          const vr = { left: Math.max(tr.left, sr.left), top: Math.max(tr.top, sr.top), right: Math.min(tr.right, sr.right), bottom: Math.min(tr.bottom, sr.bottom) };
+          if (vr.right > vr.left + 0.5 && vr.bottom > vr.top + 0.5 && hit(zr, vr)) tailHit = true;
+        }
+        return { srBottom: sr.bottom, zrTop: zr.top, disjoint: sr.bottom <= zr.top + 0.5, tailHit, overflowX: document.documentElement.scrollWidth > innerWidth + 1 };
+      })()`);
+      ck(`M3 ${v.name} (node bottom): #zoneBgmContainer is disjoint from #scrollStage and bottom sections`,
+        !ov.err && ov.disjoint && !ov.tailHit && !ov.overflowX, JSON.stringify(ov));
+    }
+
+    const LABELS = ['Home', 'World', 'Archive'];
     await goto(c, `${BASE}?tab=bestiary`);
-    ck(`F-219 A1 ${v.name}: the sidebar has exactly the 11 entries`,
+    ck(`F-219 A1 ${v.name}: the sidebar has exactly the 3 entries`,
       JSON.stringify(await c.eval(`[...document.querySelectorAll('#sidebarNav .nav-item')].map(e=>e.textContent.trim())`)) === JSON.stringify(LABELS),
       await c.eval(`document.querySelectorAll('#sidebarNav .nav-item').length`));
     const open = `({entry:(document.querySelector('#sidebarNav .nav-item[aria-current="page"]')||{textContent:''}).textContent.trim(), pill:(document.querySelector('#subViewBar [data-tab-pill][aria-pressed="true"]')||{dataset:{}}).dataset.tabPill||'', view:(document.querySelector('#subViewBar [data-subview][aria-pressed="true"]')||{dataset:{}}).dataset.subview||''})`;
     let o = await c.eval(open);
-    ck(`F-219 A2 ${v.name}: ?tab=bestiary opens Monsters with the bestiary pill`, o.entry === 'Monsters' && o.pill === 'bestiary', JSON.stringify(o));
+    ck(`F-219 A2 ${v.name}: ?tab=bestiary opens Archive with the bestiary pill`, o.entry === 'Archive' && o.pill === 'bestiary', JSON.stringify(o));
     await goto(c, `${BASE}?tab=map-sheets`);
     o = await c.eval(open);
-    ck(`F-219 A2 ${v.name}: ?tab=map-sheets opens World with the map-sheets pill`, o.entry === 'World' && o.pill === 'map-sheets', JSON.stringify(o));
+    ck(`F-219 A2 ${v.name}: ?tab=map-sheets opens Archive with the map-sheets pill`, o.entry === 'Archive' && o.pill === 'map-sheets', JSON.stringify(o));
     await goto(c, `${BASE}?tab=story&view=reader`);
     o = await c.eval(open);
-    ck(`F-219 A2 ${v.name}: ?tab=story&view=reader opens Archive with the Reader pill`, o.entry === 'Archive (old concept)' && o.view === 'reader', JSON.stringify(o));
+    ck(`F-219 A2 ${v.name}: ?tab=story&view=reader opens Archive with the Reader pill`, o.entry === 'Archive' && o.view === 'reader', JSON.stringify(o));
 
     // A4: every tab is reachable by a real click on an entry and then a pill, and shows something.
     await goto(c, `${BASE}?tab=home`);
     const tabs = await c.eval(`NAV_GROUPS.flatMap(g => g.items.map(it => ({ entry: g.items[0].id, id: it.id, solo: g.items.length === 1 })))`);
     const dead = [];
     for (const tb of tabs) {
-      if (v.touch) { await click(c, await rect(c, '#mobileNavMenuBtn'), true); await settle(c); }
+      if (v.touch) {
+        await click(c, await rect(c, '#mobileNavMenuBtn'), true);
+        await waitFor(c, `document.body.getAttribute('data-mobile-nav-open')==='true'`, 4000);
+        await settle(c);
+      }
       await click(c, await rect(c, `#sidebarNav .nav-item[data-entry="${tb.entry}"]`), v.touch);
+      await waitFor(c, `navGroupOf(CURRENT_TAB)?.items[0]?.id==='${tb.entry}'`, 4000);
       await settle(c);
-      if (!tb.solo) { await c.eval(`(()=>{document.querySelector('#subViewBar [data-tab-pill="${tb.id}"]').scrollIntoView({inline:'center',block:'nearest'}); 0})()`); await click(c, await rect(c, `#subViewBar [data-tab-pill="${tb.id}"]`), v.touch); await settle(c); }
+      if (!tb.solo) {
+        await waitFor(c, `!!document.querySelector('#subViewBar [data-tab-pill="${tb.id}"]')`, 8000);
+        await c.eval(`(()=>{document.querySelector('#subViewBar [data-tab-pill="${tb.id}"]').scrollIntoView({inline:'center',block:'nearest'}); 0})()`);
+        await click(c, await rect(c, `#subViewBar [data-tab-pill="${tb.id}"]`), v.touch);
+        await settle(c);
+      }
       // panels mount after a module load, so wait instead of looking once
       try { await waitFor(c, `CURRENT_TAB==='${tb.id}' && ['mainContent','panelHost'].some(id => { const e = document.getElementById(id); return e && !e.hidden && e.getBoundingClientRect().height > 40 && e.textContent.trim().length > 0; })`, 8000); }
       catch { dead.push(tb.id); }
     }
-    ck(`F-219 A4 ${v.name}: ${tabs.length} tabs reachable by entry click then pill click`, tabs.length === 29 && dead.length === 0, dead.join(','));
+    ck(`F-219 A4 ${v.name}: ${tabs.length} tabs reachable by entry click then pill click`, tabs.length === 30 && dead.length === 0, dead.join(','));
 
     if (v.touch) {
       await click(c, await rect(c, '#mobileNavMenuBtn'), true);
       await settle(c);
       const navH = await c.eval(`document.getElementById('sidebarNav').scrollHeight`);
       ck(`F-219 A8 ${v.name}: nav drawer shows all 11 entries within two screens`, navH <= 2 * v.h, String(navH));
-      await click(c, await rect(c, '#sidebarNav .nav-item[data-entry="sql"]'), true);
+      await click(c, await rect(c, '#sidebarNav .nav-item[data-entry="studio"]'), true);
       await settle(c);
       const pillBar = await c.eval(`(()=>{const b=document.getElementById('subViewBar'); const cs=getComputedStyle(b); const r=b.getBoundingClientRect(); return {wrap:cs.flexWrap, ox:cs.overflowX, h:r.height, sw:b.scrollWidth, cw:b.clientWidth};})()`);
       ck(`F-219 A8 ${v.name}: pills row scrolls sideways without wrapping`, pillBar.wrap === 'nowrap' && pillBar.h <= 60 && pillBar.sw > pillBar.cw, JSON.stringify(pillBar));
@@ -174,13 +232,66 @@ for (const v of [{ name: 'desktop 1280x800', w: 1280, h: 800, dpr: 1 }, { name: 
     await waitFor(c, `!!document.getElementById('recordOpenLink')`, 20000);
     ck(`F-219 A6 ${v.name}: continent record shows "Open in World"`,
       (await c.eval(`document.getElementById('recordOpenLink').textContent.trim()`)) === 'Open in World');
+    await waitFor(c, `!!document.getElementById('zoneBgmContainer') && !!document.querySelector('.record-map__legend') && !!document.querySelector('.rm-hunting-toggle')`, 10000);
+    await settle(c);
+    const checkLegendClear = async (label) => {
+      const ov = await c.eval(`(()=>{
+        const z = document.getElementById('zoneBgmContainer');
+        const st = document.getElementById('scrollStage');
+        if (!z || !st) return { err: 'missing #zoneBgmContainer or #scrollStage' };
+        const zr = z.getBoundingClientRect();
+        const sr = st.getBoundingClientRect();
+        const hit = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+        const clipToScrollStage = (r) => ({
+          left: Math.max(r.left, sr.left),
+          top: Math.max(r.top, sr.top),
+          right: Math.min(r.right, sr.right),
+          bottom: Math.min(r.bottom, sr.bottom),
+        });
+        const targets = [...document.querySelectorAll('.record-map__legend, .rm-hunting-toggle, .record-map__hint')]
+          .filter((e) => e.offsetParent !== null && e.getBoundingClientRect().height > 0 && e.getBoundingClientRect().width > 0);
+        const overlaps = [];
+        for (const t of targets) {
+          const vr = clipToScrollStage(t.getBoundingClientRect());
+          if (vr.right <= vr.left + 0.5 || vr.bottom <= vr.top + 0.5) continue;
+          if (hit(zr, vr)) overlaps.push({ cls: t.className, zr: [zr.left, zr.top, zr.right, zr.bottom], vr: [vr.left, vr.top, vr.right, vr.bottom] });
+        }
+        const disjoint = sr.bottom <= zr.top + 0.5;
+        return { targets: targets.length, disjoint, srBottom: sr.bottom, zrTop: zr.top, overlaps };
+      })()`);
+      ck(`M3 ${v.name} (${label}): #zoneBgmContainer has 0px visible overlap with legend/toggle/hint`,
+        !ov.err && ov.targets >= 2 && ov.disjoint && ov.overlaps.length === 0, JSON.stringify(ov));
+    };
+    await c.eval(`(()=>{const st=document.getElementById('scrollStage'); if(st) st.scrollTo({top:0,behavior:'instant'}); 0})()`);
+    await settle(c);
+    await checkLegendClear('top');
+    await c.eval(`(()=>{const lg=document.querySelector('.record-map__legend'); if(lg) lg.scrollIntoView({block:'end',behavior:'instant'}); 0})()`);
+    await settle(c);
+    await checkLegendClear('legend-in-view');
+    await c.eval(`(()=>{const st=document.getElementById('scrollStage'); if(st) st.scrollTo({top:st.scrollHeight,behavior:'instant'}); 0})()`);
+    await settle(c);
+    await checkLegendClear('bottom');
+    await c.eval(`(()=>{document.querySelector('.rm-hunting-toggle').scrollIntoView({block:'center',behavior:'instant'}); 0})()`);
+    await settle(c);
+    const toggleRect = await rect(c, '.rm-hunting-toggle');
+    ck(`M3 ${v.name}: .rm-hunting-toggle >=44x44 and topmost`,
+      toggleRect && toggleRect.w >= 44 && toggleRect.h >= 44 && toggleRect.hit, JSON.stringify(toggleRect));
+    const beforePressed = await c.eval(`document.querySelector('.rm-hunting-toggle').getAttribute('aria-pressed')`);
+    await click(c, toggleRect, v.touch);
+    await settle(c);
+    const afterPressed = await c.eval(`document.querySelector('.rm-hunting-toggle').getAttribute('aria-pressed')`);
+    await click(c, await rect(c, '.rm-hunting-toggle'), v.touch);
+    await settle(c);
+    const restoredPressed = await c.eval(`document.querySelector('.rm-hunting-toggle').getAttribute('aria-pressed')`);
+    ck(`M3 ${v.name}: clicking .rm-hunting-toggle toggles aria-pressed`,
+      beforePressed !== afterPressed && restoredPressed === beforePressed, `${beforePressed}->${afterPressed}->${restoredPressed}`);
     // F-237: the record map can push the link below the fold on a phone; a user scrolls to it.
     await c.eval(`document.getElementById('recordOpenLink').scrollIntoView({block:'center'})`);
     await click(c, await rect(c, '#recordOpenLink'), v.touch);
-    await waitFor(c, `typeof DATA !== 'undefined' && !!DATA && CURRENT_TAB==='studio' && !document.getElementById('recordPage')`, 20000);
+    await waitFor(c, `typeof DATA !== 'undefined' && !!DATA && CURRENT_TAB==='world' && !document.getElementById('recordPage')`, 20000);
     await settle(c);
     o = await c.eval(open);
-    ck(`F-219 A6 ${v.name}: clicking "Open in World" opens World with studio pill selected`, o.entry === 'World' && o.pill === 'studio', JSON.stringify(o));
+    ck(`F-219 A6 ${v.name}: clicking "Open in World" opens World with world pill selected`, o.entry === 'World' && o.pill === 'world', JSON.stringify(o));
 
     for (const gone of ['sim', 'overview', 'nope']) {
       await goto(c, `${BASE}?tab=${gone}`);
@@ -193,16 +304,154 @@ for (const v of [{ name: 'desktop 1280x800', w: 1280, h: 800, dpr: 1 }, { name: 
         (await c.eval(`(document.querySelector('#homePage [data-kind="${kind}"] .home-count__n')||{textContent:''}).textContent.trim()`)) === wantCounts[kind], wantCounts[kind]);
     }
     await click(c, await rect(c, '#homePage [data-kind="district"]'), v.touch);
-    await waitFor(c, `CURRENT_TAB==='studio'`, 8000);
-    ck(`F-219 A5 ${v.name}: a real click on the district count opens its tab`, await c.eval(`CURRENT_TAB==='studio' && !document.getElementById('homePage')`));
+    await waitFor(c, `CURRENT_TAB==='world'`, 8000);
+    ck(`F-219 A5 ${v.name}: a real click on the district count opens its tab`, await c.eval(`CURRENT_TAB==='world' && !document.getElementById('homePage')`));
     o = await c.eval(open);
-    ck(`F-219 A5 ${v.name}: clicking district count highlights World`, o.entry === 'World' && o.pill === 'studio', JSON.stringify(o));
+    ck(`F-219 A5 ${v.name}: clicking district count highlights World`, o.entry === 'World' && o.pill === 'world', JSON.stringify(o));
 
     await goto(c, `${BASE}?r=district:nope`);
     await waitFor(c, `!!document.getElementById('recordPage')`, 20000);
     await settle(c);
     ck(`R7f ${v.name}: an unknown record says so and focuses the search box`,
       await c.eval(`document.getElementById('recordPage').textContent.includes('No such record: district:nope') && document.activeElement===document.getElementById('globalSearch')`));
+  } catch (e) {
+    console.error('SETUP ERROR:', e.message); await c?.kill(); process.exit(e.message === 'CHROME_MISSING' ? 3 : 2);
+  }
+  await c.kill();
+}
+
+// M3 / F-247 L6: landscape-short (812x375) ?tab=studio coverage across mobile:false and mobile:true and all 3 engines
+const TH_SEL = '.joy-spatial-shell__hud--top-right button[onclick*="toggleAtlasTheaterMode"]';
+for (const mob of [false, true]) {
+  let c;
+  try {
+    c = await launch({ w: 812, h: 375, dpr: mob ? 3 : 1, mobile: mob, touch: mob, url: 'about:blank' });
+    await c.send('Page.navigate', { url: `${BASE}?tab=studio&perspective=world-history-and-concept` });
+    await waitFor(c, `typeof DATA !== 'undefined' && !!DATA && !!document.getElementById('dedicatedWorldAtlasSvg') && !!document.getElementById('zoneBgmContainer')`, 20000);
+    await settle(c);
+
+    const lens = await c.eval(`(()=>{
+      const tabsEl = document.querySelector('#joyPersonaLensBar .joy-lens-bar__tabs');
+      const trailEl = document.querySelector('#joyPersonaLensBar .joy-lens-bar__trailing');
+      const tabs = [...document.querySelectorAll('#joyPersonaLensBar .joy-lens-bar__tab')];
+      const rOf = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, w: r.width, h: r.height }; };
+      const hit = (a, b) => a && b && a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+      const tr = rOf(tabsEl);
+      const tlr = rOf(trailEl);
+      const tabRects = tabs.map(rOf);
+      const first = tabs[0];
+      const fr = first ? first.getBoundingClientRect() : null;
+      const topEl = fr && fr.width > 0 && fr.height > 0 ? document.elementFromPoint(fr.left + fr.width / 2, fr.top + fr.height / 2) : null;
+      return {
+        tabsW: tr ? tr.w : 0,
+        tabCount: tabs.length,
+        allPositive: tabRects.length === 5 && tabRects.every((x) => x && x.w > 0 && x.h > 0),
+        noTrailOverlap: !hit(tr, tlr),
+        firstTabHit: !!first && !!topEl && (topEl === first || first.contains(topEl)),
+      };
+    })()`);
+    ck(`M3 L6 812x375 mobile=${mob}: .joy-lens-bar__tabs visible and first persona tab clickable`,
+      lens.tabsW > 40 && lens.allPositive && lens.noTrailOverlap && lens.firstTabHit, JSON.stringify(lens));
+
+    for (const eng of ['2d_svg', '2d_ol', '3d_map3d']) {
+      if (eng !== '2d_svg') {
+        await c.eval(`setAtlasEngineMode('${eng}'); 0`);
+        await waitFor(c, `document.querySelector('.joy-spatial-shell')?.getAttribute('data-engine')==='${eng}'`, 10000);
+        if (eng === '2d_ol') await waitFor(c, `!!document.querySelector('#atlasOlToolbarPanel button')`, 10000);
+        if (eng === '3d_map3d') await waitFor(c, `!!document.querySelector('#atlasMap3dToolbarPanel button')`, 10000);
+        await settle(c);
+      }
+      const st = await c.eval(`(()=>{
+        const rOf = (el) => { if (!el) return null; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return null; const r = el.getBoundingClientRect(); return (r.width <= 0 || r.height <= 0) ? null : { x: r.left + r.width/2, y: r.top + r.height/2, left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; };
+        const hit = (a, b) => a && b && a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+        const topmost = (el) => { const r = rOf(el); if (!r) return false; const e = document.elementFromPoint(r.x, r.y); return !!e && (e === el || el.contains(e)); };
+        const ss = document.getElementById('scrollStage').getBoundingClientRect();
+        const zg = document.getElementById('zoneBgmContainer').getBoundingClientRect();
+        const cv = document.querySelector('.joy-spatial-shell__canvas').getBoundingClientRect();
+        const svg = rOf(document.getElementById('dedicatedWorldAtlasSvg'));
+        const lg = rOf(document.querySelector('.atlas-map-legend'));
+        const hudBtn = document.getElementById('atlasHudToggleBtn');
+        const legBtn = document.getElementById('atlasLegendToggleBtn');
+        const sbW = rOf(document.getElementById('studioGoogleScaleBarWidget'));
+        const hudTR = rOf(document.querySelector('.joy-spatial-shell__hud--top-right'));
+        const thBtnEl = document.querySelector(${JSON.stringify(TH_SEL)});
+        const thBtn = rOf(thBtnEl);
+        const tb = rOf(document.querySelector('#atlasOlToolbarPanel, #atlasMap3dToolbarPanel'));
+        return {
+          svgH: svg ? svg.height : 0,
+          cvB: cv.bottom, srB: ss.bottom, zrT: zg.top,
+          disjoint: ss.bottom <= zg.top + 0.5 && cv.bottom <= ss.bottom + 0.5,
+          legCollapsed: !lg,
+          hudTop: topmost(hudBtn), legTop: topmost(legBtn),
+          hudTRFits: !!hudTR && hudTR.bottom <= cv.bottom + 0.5 && hudTR.right <= cv.right + 0.5,
+          thBtn,
+          thBtnOk: !!thBtn && thBtn.bottom <= cv.bottom + 0.5 && thBtn.right <= cv.right + 0.5 && topmost(thBtnEl),
+          sbClear: !sbW || (!hit(sbW, rOf(hudBtn)) && !hit(sbW, rOf(legBtn)) && !hit(sbW, hudTR) && (!tb || !hit(sbW, tb)))
+        };
+      })()`);
+      ck(`M3 L6 812x375 mobile=${mob} ${eng}: canvas/toggles/scaleBar/right-HUD/collapsed legend fit above #zoneBgmDock`,
+        st.disjoint && (eng !== '2d_svg' || st.svgH >= 120) && st.legCollapsed && st.hudTop && st.legTop && st.hudTRFits && st.thBtnOk && st.sbClear, JSON.stringify(st));
+
+      const legP = await rect(c, '#atlasLegendToggleBtn');
+      await click(c, legP, mob);
+      await settle(c);
+      const exp = await c.eval(`(()=>{ const ss = document.getElementById('scrollStage').getBoundingClientRect(); const lg = document.querySelector('.atlas-map-legend'); const lr = lg ? lg.getBoundingClientRect() : null; return { lrB: lr ? lr.bottom : 999, lrH: lr ? lr.height : 0, srB: ss.bottom }; })()`);
+      await click(c, await rect(c, '#atlasLegendToggleBtn'), mob);
+      await settle(c);
+      ck(`M3 L6 812x375 mobile=${mob} ${eng}: expanded legend fits inside #scrollStage.bottom`,
+        exp.lrH > 0 && exp.lrB <= exp.srB + 0.5, JSON.stringify(exp));
+
+      await click(c, await rect(c, '#atlasHudToggleBtn'), mob);
+      await waitFor(c, `document.querySelector('.joy-spatial-shell')?.getAttribute('data-hud-hidden')==='false'`, 4000);
+      await settle(c);
+      const hudExp = await c.eval(`(()=>{
+        const rOf = (el) => { if (!el) return null; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return null; const r = el.getBoundingClientRect(); return (r.width <= 0 || r.height <= 0) ? null : { x: r.left + r.width/2, y: r.top + r.height/2, left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; };
+        const topmost = (el) => { const r = rOf(el); if (!r) return false; const e = document.elementFromPoint(r.x, r.y); return !!e && (e === el || el.contains(e)); };
+        const cv = document.querySelector('.joy-spatial-shell__canvas').getBoundingClientRect();
+        const hudTL = rOf(document.querySelector('.joy-spatial-shell__hud--top-left'));
+        const hudTR = rOf(document.querySelector('.joy-spatial-shell__hud--top-right'));
+        const tb = rOf(document.querySelector('#atlasOlToolbarPanel, #atlasMap3dToolbarPanel'));
+        return {
+          hudTL, hudTRLeft: hudTR ? hudTR.left : 0, cvB: cv.bottom, tbTop: tb ? tb.top : null,
+          fitsCanvas: !!hudTL && hudTL.bottom <= cv.bottom + 0.5,
+          clearRight: !!hudTL && !!hudTR && hudTL.right <= hudTR.left + 0.5,
+          clearToolbar: !tb || (!!hudTL && hudTL.bottom <= tb.top + 0.5),
+          togglesTop: topmost(document.getElementById('atlasHudToggleBtn')) && topmost(document.getElementById('atlasLegendToggleBtn'))
+        };
+      })()`);
+      ck(`M3 L6 812x375 mobile=${mob} ${eng}: expanded --top-left HUD clears right-HUD and toolbar`,
+        hudExp.fitsCanvas && hudExp.clearRight && hudExp.clearToolbar && hudExp.togglesTop, JSON.stringify(hudExp));
+      await click(c, await rect(c, '#atlasHudToggleBtn'), mob);
+      await waitFor(c, `document.querySelector('.joy-spatial-shell')?.getAttribute('data-hud-hidden')==='true'`, 4000);
+      await settle(c);
+
+      await click(c, st.thBtn, mob);
+      await waitFor(c, `ATLAS_THEATER_MODE === true`, 4000);
+      await settle(c);
+      const th = await c.eval(`(()=>{
+        const sh = document.querySelector('.joy-spatial-shell').getBoundingClientRect();
+        const zg = document.getElementById('zoneBgmContainer');
+        const el = document.elementFromPoint(innerWidth/2, innerHeight-10);
+        const btn = document.querySelector(${JSON.stringify(TH_SEL)});
+        const r = btn ? btn.getBoundingClientRect() : null;
+        const cx = r ? r.left + r.width / 2 : 0, cy = r ? r.top + r.height / 2 : 0;
+        const topEl = r && r.width > 0 && r.height > 0 ? document.elementFromPoint(cx, cy) : null;
+        return {
+          w: sh.width, h: sh.height,
+          coversDock: !(zg && (el === zg || zg.contains(el))),
+          exitBtn: r ? { x: cx, y: cy, left: r.left, top: r.top, right: r.right, bottom: r.bottom, w: r.width, h: r.height } : null,
+          exitHit: !!btn && !!topEl && (topEl === btn || btn.contains(topEl))
+        };
+      })()`);
+      ck(`M3 L6 812x375 mobile=${mob} ${eng}: theater mode covers #zoneBgmDock and H3 exit button is clickable`,
+        th.w >= 811.5 && th.h >= 374.5 && th.coversDock && !!th.exitBtn && th.exitBtn.w > 0 && th.exitBtn.h > 0 &&
+        (!mob || (th.exitBtn.w >= 43.5 && th.exitBtn.h >= 43.5)) &&
+        th.exitBtn.left >= 0 && th.exitBtn.top >= 0 && th.exitBtn.right <= 812.5 && th.exitBtn.bottom <= 375.5 && th.exitHit,
+        JSON.stringify(th));
+      await click(c, th.exitBtn, mob);
+      await waitFor(c, `ATLAS_THEATER_MODE === false`, 4000);
+      await settle(c);
+    }
   } catch (e) {
     console.error('SETUP ERROR:', e.message); await c?.kill(); process.exit(e.message === 'CHROME_MISSING' ? 3 : 2);
   }

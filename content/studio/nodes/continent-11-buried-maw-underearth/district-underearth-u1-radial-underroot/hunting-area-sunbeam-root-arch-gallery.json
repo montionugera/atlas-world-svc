@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-sunbeam-root-arch-gallery",
+  "name": "Sunbeam Root-Arch Gallery",
+  "map_id": null,
+  "parent_district_id": "district-underearth-u1-radial-underroot",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Mossy root-vault ledges catching surface sunbeams north of Underroot Central Camp.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    26,
+    30
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Sunbeam Root-Arch Gallery across Floor U1 · Radial Underroot, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of The Buried Maw at Lv 26-30, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Sunbeam Root-Arch Gallery when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor U1 · Radial Underroot (district-underearth-u1-radial-underroot) under continent-11-buried-maw-underearth at grid [1, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes The Buried Maw visual identity within Floor U1 · Radial Underroot at Lv 26-30."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-underearth-u1-radial-underroot.grid_nodes at [1, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-sunbeam-fern-creeper",
+      "monster_id": "mob-sunbeam-fern-creeper",
+      "monster_name": "Sunbeam Fern-Creeper",
+      "spawn_count": 10,
+      "respawn_seconds": 12.0,
+      "level": 26,
+      "element": "Earth",
+      "size": "Medium",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-golden-underroot-frond",
+          "item_name": "Golden Underroot Frond",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-damp-gallery-moss",
+          "item_name": "Damp Gallery Moss",
+          "drop_chance_percent": 29.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-sunbeam-fern-creeper",
+        "card_name": "Sunbeam Fern-Creeper Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "HP Recovery +10%, Earth Resistance +10%"
+      }
+    },
+    {
+      "spawn_id": "spawn-prism-wing-lacewing",
+      "monster_id": "mob-prism-wing-lacewing",
+      "monster_name": "Prism-Wing Lacewing",
+      "spawn_count": 11,
+      "respawn_seconds": 11.5,
+      "level": 28,
+      "element": "Wind",
+      "size": "Small",
+      "race": "Insect",
+      "family": "insect",
+      "item_drops": [
+        {
+          "item_id": "item-translucent-prism-wing",
+          "item_name": "Translucent Prism Wing",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-pollen-dusted-tarsus",
+          "item_name": "Luminous Pollen Dust",
+          "drop_chance_percent": 23.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-prism-wing-lacewing",
+        "card_name": "Prism-Wing Lacewing Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "Flee Rate +7, AGI +1"
+      }
+    },
+    {
+      "spawn_id": "spawn-sinkhole-stone-sentry",
+      "monster_id": "mob-sinkhole-stone-sentry",
+      "monster_name": "Sinkhole Stone-Sentry",
+      "spawn_count": 7,
+      "respawn_seconds": 16.0,
+      "level": 30,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-sun-bleached-limestone",
+          "item_name": "Sun-Bleached Limestone",
+          "drop_chance_percent": 34.0
+        },
+        {
+          "item_id": "item-carved-arch-keystone",
+          "item_name": "Carved Arch Keystone",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-sinkhole-stone-sentry",
+        "card_name": "Sinkhole Stone-Sentry Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Physical Defense +8, VIT +2"
+      }
+    }
+  ]
+}

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cikchl0loqfd8"
-path="res://.godot/imported/kk_dagger_c_weapons_bits_texture.png-d0319ffa091f7c2516f5169f6cb0dec0.ctex"
+path.s3tc="res://.godot/imported/kk_dagger_c_weapons_bits_texture.png-d0319ffa091f7c2516f5169f6cb0dec0.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c04a2eca4620772bbe7c37b37d2a9355"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/weapons/kk_dagger_c_weapons_bits_texture.png"
-dest_files=["res://.godot/imported/kk_dagger_c_weapons_bits_texture.png-d0319ffa091f7c2516f5169f6cb0dec0.ctex"]
+dest_files=["res://.godot/imported/kk_dagger_c_weapons_bits_texture.png-d0319ffa091f7c2516f5169f6cb0dec0.s3tc.ctex"]
 
 [params]
 

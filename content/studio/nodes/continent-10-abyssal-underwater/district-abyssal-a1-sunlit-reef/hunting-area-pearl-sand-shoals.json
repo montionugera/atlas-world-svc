@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-pearl-sand-shoals",
+  "name": "Pearl-Sand Shoals",
+  "map_id": null,
+  "parent_district_id": "district-abyssal-a1-sunlit-reef",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Bright sunlit sandbanks spanning between Anemone Sovereign's ring and the Floor A2 descent stairs.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    28,
+    31
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Pearl-Sand Shoals across Floor A1 · Sunlit Reef, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Abyssal Underwater at Lv 28-31, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Pearl-Sand Shoals when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor A1 · Sunlit Reef (district-abyssal-a1-sunlit-reef) under continent-10-abyssal-underwater at grid [2, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Abyssal Underwater visual identity within Floor A1 · Sunlit Reef at Lv 28-31."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-abyssal-a1-sunlit-reef.grid_nodes at [2, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-pearl-back-stingray",
+      "monster_id": "mob-pearl-back-stingray",
+      "monster_name": "Pearl-Back Stingray",
+      "spawn_count": 10,
+      "respawn_seconds": 12.0,
+      "level": 28,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-pearlescent-ray-barb",
+          "item_name": "Pearlescent Ray Barb",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-silver-sand-scale",
+          "item_name": "Silver Sand Scale",
+          "drop_chance_percent": 29.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-pearl-back-stingray",
+        "card_name": "Pearl-Back Stingray Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "Movement Speed +5%, Flee Rate +6"
+      }
+    },
+    {
+      "spawn_id": "spawn-sand-burrower-sea-urchin",
+      "monster_id": "mob-sand-burrower-sea-urchin",
+      "monster_name": "Sand-Burrower Sea-Urchin",
+      "spawn_count": 12,
+      "respawn_seconds": 10.0,
+      "level": 30,
+      "element": "Earth",
+      "size": "Small",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-chalky-urchin-needle",
+          "item_name": "Chalky Urchin Needle",
+          "drop_chance_percent": 45.0
+        },
+        {
+          "item_id": "item-nacre-sand-grain",
+          "item_name": "Nacre Sand Grain",
+          "drop_chance_percent": 27.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-sand-burrower-sea-urchin",
+        "card_name": "Sand-Burrower Sea-Urchin Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Reflects 4% Melee Physical Damage"
+      }
+    },
+    {
+      "spawn_id": "spawn-gilded-reef-hound",
+      "monster_id": "mob-gilded-reef-hound",
+      "monster_name": "Gilded Reef-Hound",
+      "spawn_count": 8,
+      "respawn_seconds": 15.0,
+      "level": 31,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-gilded-sea-fang",
+          "item_name": "Gilded Sea-Hound Fang",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-pearl-dusted-crest",
+          "item_name": "Pearl-Dusted Crest",
+          "drop_chance_percent": 19.0
+        },
+        {
+          "item_id": "item-polished-shoal-pearl",
+          "item_name": "Polished Shoal Pearl",
+          "drop_chance_percent": 6.5
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-gilded-reef-hound",
+        "card_name": "Gilded Reef-Hound Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "STR +2, Water Attack Damage +5%"
+      }
+    }
+  ]
+}

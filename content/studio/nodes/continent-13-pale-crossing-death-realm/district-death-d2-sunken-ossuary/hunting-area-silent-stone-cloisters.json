@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-silent-stone-cloisters",
+  "name": "Silent Stone Cloisters",
+  "map_id": null,
+  "parent_district_id": "district-death-d2-sunken-ossuary",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Northern cloister corridors haunted by armored revenants and monolith watchers.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    43,
+    46
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Silent Stone Cloisters within Floor D2 \u00b7 Sunken Ossuary, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor D2 \u00b7 Sunken Ossuary by landmarks characteristic of Pale Crossing \u2014 Death Realm at Lv 43-46.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Silent Stone Cloisters once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D2 \u00b7 Sunken Ossuary (district-death-d2-sunken-ossuary) under continent-13-pale-crossing-death-realm at grid [1, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing \u2014 Death Realm visual identity within Floor D2 \u00b7 Sunken Ossuary at Lv 43-46."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d2-sunken-ossuary.grid_nodes at [1, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-armored-cloister-revenant",
+      "monster_id": "mob-armored-cloister-revenant",
+      "monster_name": "Armored Cloister-Revenant",
+      "spawn_count": 9,
+      "respawn_seconds": 14.5,
+      "level": 44,
+      "element": "Undead",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-slate-mail-gorget",
+          "item_name": "Slate-Mail Gorget",
+          "drop_chance_percent": 43.0
+        },
+        {
+          "item_id": "item-cloister-oath-brassard",
+          "item_name": "Cloister Oath Brassard",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-armored-cloister-revenant",
+        "card_name": "Armored Cloister-Revenant Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Armor",
+        "modifier_summary": "DEF +6, Stun Resistance +15%"
+      }
+    },
+    {
+      "spawn_id": "spawn-monolith-slate-watcher",
+      "monster_id": "mob-monolith-slate-watcher",
+      "monster_name": "Monolith Slate-Watcher",
+      "spawn_count": 7,
+      "respawn_seconds": 17.5,
+      "level": 45,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-engraved-slate-slab",
+          "item_name": "Engraved Slate Slab",
+          "drop_chance_percent": 46.0
+        },
+        {
+          "item_id": "item-pale-lantern-lens",
+          "item_name": "Pale-Lantern Lens",
+          "drop_chance_percent": 16.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-monolith-slate-watcher",
+        "card_name": "Monolith Slate-Watcher Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Damage from Medium monsters -10%, DEF +5"
+      }
+    },
+    {
+      "spawn_id": "spawn-cloister-whisper-imp",
+      "monster_id": "mob-cloister-whisper-imp",
+      "monster_name": "Cloister Whisper-Imp",
+      "spawn_count": 12,
+      "respawn_seconds": 10.5,
+      "level": 46,
+      "element": "Shadow",
+      "size": "Small",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-hushed-velvet-wing",
+          "item_name": "Hushed Velvet Wing",
+          "drop_chance_percent": 48.0
+        },
+        {
+          "item_id": "item-slate-ink-phial",
+          "item_name": "Slate-Ink Phial",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-cloister-whisper-imp",
+        "card_name": "Cloister Whisper-Imp Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "Silence Resistance +25%, AGI +2"
+      }
+    }
+  ]
+}

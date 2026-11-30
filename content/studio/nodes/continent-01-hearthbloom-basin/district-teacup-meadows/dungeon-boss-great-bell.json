@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dungeon-boss-great-bell",
+  "name": "The Great Bell Spire",
+  "map_id": null,
+  "parent_district_id": "district-teacup-meadows",
+  "parent_continent_id": "continent-01-hearthbloom-basin",
+  "node_type": "dungeon",
+  "status": "mystery",
+  "core_rationale": "Elevated twin-cliff belfry above Teacup Meadows where the Great Bell's time anomaly anchors the Chapter 0 climax against the Bellkeeper.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": -2,
+  "level_range": [
+    13,
+    15
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Lantern keepers swear the Great Bell rings a split second before the clapper strikes whenever the Bellkeeper stirs.",
+    "visual_silhouette": "A colossal celadon-and-bronze bell suspended between twin meadow cliffs, haloed by drifting amber sparks.",
+    "unanswered_question": "Who forged the Great Bell's second chime, and what holds its time-echo open?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Climax site for Chapter 0 following investigation in Under-Hearth Kiln Cellar (Teacup Meadows)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Twin-cliff Great Bell spire with resonant time-anomaly arena overlooking the central basin."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: arena geometry and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: chapter boss arena linked from Teacup Meadows Chapter 0 progression."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook without generating filler map geometry."
+    }
+  },
+  "gameplay_role": {
+    "verdict": "boss_site",
+    "chapter": "ch0",
+    "proposed_level_band": [
+      13,
+      15
+    ],
+    "party_size": [
+      1,
+      4
+    ],
+    "session_minutes": [
+      15,
+      20
+    ],
+    "rewards": "Bellkeeper title, Great Bell lantern cosmetic, Chapter 0 completion",
+    "balance_reason": "Chapter 0 climax arena at the Great Bell rather than inside the town basement.",
+    "boss_site_note": "Bellkeeper climax arena (Chapter 0). Approached after investigating The Under-Hearth Kiln Cellar.",
+    "status": "applied",
+    "source": "Step 4 Option A approved by owner, 2026-11-21"
+  }
+}

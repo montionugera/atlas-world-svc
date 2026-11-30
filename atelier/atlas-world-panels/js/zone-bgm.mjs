@@ -298,7 +298,7 @@ function getActiveZoneInfo() {
     };
   }
 
-  return { id: "town-lantern-hollow", name: "Lantern Hollow" };
+  return { id: "town-lantern-hollow", name: "Maro Bell" };
 }
 
 function checkAudioTabConflict() {
@@ -445,7 +445,14 @@ function createMiniPlayerDom() {
   player.appendChild(volumeEl);
   containerEl.appendChild(player);
 
-  document.body.appendChild(containerEl);
+  const dockEl =
+    typeof document.getElementById === "function"
+      ? document.getElementById("zoneBgmDock")
+      : null;
+  if (dockEl && dockEl !== document.body) {
+    containerEl.classList.add("zone-bgm-container--docked");
+  }
+  (dockEl || document.body).appendChild(containerEl);
 }
 
 async function init() {

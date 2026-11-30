@@ -1,0 +1,1114 @@
+{
+  "version": 1,
+  "stretch_y": [
+    -120.0,
+    -72.0
+  ],
+  "stretch_length_m": 48.0,
+  "road_x": [
+    -8.0,
+    8.0
+  ],
+  "build_line_x": [
+    -12.5,
+    12.5
+  ],
+  "kit_scale": 0.7,
+  "budgets": {
+    "street_tris_cap": 110000,
+    "street_prims_cap": 48,
+    "house_prims_cap": 4,
+    "d1_prims_cap": 6,
+    "dressing_prims_cap": 6,
+    "roof_split": {
+      "blue": 7,
+      "terracotta": 2,
+      "slate": 1
+    },
+    "gables_min_per_side": 2,
+    "passage_gap_m": [
+      1.0,
+      1.5
+    ],
+    "passage_clear_height_m": 2.2,
+    "recess_m": [
+      0.0,
+      0.5
+    ],
+    "end_setback_min_coverage": 0.7
+  },
+  "m1_measurements": {
+    "source": "maro_bell_m1_masterplan.glb",
+    "stairs": {
+      "M2_Stair01_Tier1Ato1B_Market": {
+        "x": [
+          -9.88,
+          9.88
+        ],
+        "y": [
+          -134.02,
+          -120.98
+        ],
+        "z": [
+          2.15,
+          7.68
+        ]
+      },
+      "M2_Stair02_Tier1Bto2A_PlazaApproach": {
+        "x": [
+          -10.75,
+          10.75
+        ],
+        "y": [
+          -55.02,
+          -36.98
+        ],
+        "z": [
+          7.08,
+          15.05
+        ]
+      }
+    },
+    "retaining_walls_in_stretch_x26": [],
+    "m2_routes_crossing_south_plots": [
+      {
+        "name": "M2_Route21_LowerMarketToCraftingAlley",
+        "west_y": [
+          -114.44,
+          -101.92
+        ],
+        "note": "4.2 m ground alley ribbon from J03_UpperMarketLanding crossing W1 plinth zone; excluded from M1 plot_clearance"
+      },
+      {
+        "name": "M2_Route22_LowerMarketToGuildAlley",
+        "east_y": [
+          -111.93,
+          -99.11
+        ],
+        "note": "4.2 m ground alley ribbon from J03_UpperMarketLanding crossing E1 plinth zone; excluded from M1 plot_clearance"
+      },
+      {
+        "name": "M2_Route03_MountSwitchback_T1Ato1B_West",
+        "west_y": [
+          -120.48,
+          -112.7
+        ],
+        "note": "Ground switchback ribbon entering SW end setback terrain surface; excluded from M1 plot_clearance"
+      }
+    ],
+    "m1_stalls_kept": [],
+    "m1_stalls_removed": [
+      "M1_Z2_MarketStall_W_02",
+      "M1_Z2_MarketStall_W_03",
+      "M1_Z2_MarketStall_E_02",
+      "M1_Z2_MarketStall_E_03"
+    ],
+    "stall_removal_reasons": {
+      "M1_Z2_MarketStall_W_03": "Removed in P1 Task 2.0 (stood in front of W3 D1 / W4 D6)",
+      "M1_Z2_MarketStall_W_02": "Overlaps W1 D4 shopfront awning/sign (reaches x=-11.853 into stall x=-11.90) and blocks passage W1-W2",
+      "M1_Z2_MarketStall_E_02": "Overlaps E1 D7 eaves/frontage (y=-106.40..-103.50) and blocks E2 D4 shopfront sign frontage",
+      "M1_Z2_MarketStall_E_03": "Blocks E4 D3 1-storey shopfront (y=-88.40..-83.60 across y=-88.25..-84.75)"
+    }
+  },
+  "core": {
+    "W": {
+      "y0": -111.7,
+      "y1": -79.7,
+      "length_m": 32.0,
+      "houses_m": 28.0,
+      "passages_m": 4.0
+    },
+    "E": {
+      "y0": -114.0,
+      "y1": -78.5,
+      "length_m": 35.5,
+      "houses_m": 31.5,
+      "passages_m": 4.0
+    }
+  },
+  "plots": [
+    {
+      "slot": "W1",
+      "side": "W",
+      "design": "D4",
+      "variation_id": "D4-v5",
+      "roof": "blue",
+      "width_m": 7.0,
+      "depth_m": 7.0,
+      "recess_m": 0.2,
+      "front_x": -12.7,
+      "back_x": -19.7,
+      "y0": -111.7,
+      "y1": -104.7,
+      "street_gables": 0,
+      "dormers": 1,
+      "shopfront": true,
+      "mirrored": false,
+      "tris_est": 8832,
+      "prims_est": 4,
+      "terrain_z_min": 7.851,
+      "terrain_z_max": 8.081
+    },
+    {
+      "slot": "W2",
+      "side": "W",
+      "design": "D2",
+      "variation_id": "D2-v5",
+      "roof": "terracotta",
+      "width_m": 5.25,
+      "depth_m": 7.0,
+      "recess_m": 0.4,
+      "front_x": -12.9,
+      "back_x": -19.9,
+      "y0": -103.7,
+      "y1": -98.45,
+      "street_gables": 1,
+      "dormers": 0,
+      "shopfront": false,
+      "mirrored": false,
+      "tris_est": 7426,
+      "prims_est": 4,
+      "terrain_z_min": 8.116,
+      "terrain_z_max": 8.308
+    },
+    {
+      "slot": "W3",
+      "side": "W",
+      "design": "D1",
+      "variation_id": "D1-v1",
+      "roof": "blue",
+      "width_m": 7.0,
+      "depth_m": 7.0,
+      "recess_m": 0.0,
+      "front_x": -12.5,
+      "back_x": -19.5,
+      "y0": -97.45,
+      "y1": -90.45,
+      "street_gables": 1,
+      "dormers": 2,
+      "shopfront": false,
+      "mirrored": false,
+      "tris_est": 18730,
+      "prims_est": 6,
+      "terrain_z_min": 8.346,
+      "terrain_z_max": 8.606
+    },
+    {
+      "slot": "W4",
+      "side": "W",
+      "design": "D6",
+      "variation_id": "D6-v4",
+      "roof": "slate",
+      "width_m": 5.25,
+      "depth_m": 5.25,
+      "recess_m": 0.3,
+      "front_x": -12.8,
+      "back_x": -18.05,
+      "y0": -89.45,
+      "y1": -84.2,
+      "street_gables": 0,
+      "dormers": 0,
+      "shopfront": false,
+      "mirrored": true,
+      "tris_est": 6625,
+      "prims_est": 3,
+      "terrain_z_min": 8.643,
+      "terrain_z_max": 8.825
+    },
+    {
+      "slot": "W5",
+      "side": "W",
+      "design": "D3",
+      "variation_id": "D3-v1",
+      "roof": "blue",
+      "width_m": 3.5,
+      "depth_m": 5.25,
+      "recess_m": 0.1,
+      "front_x": -12.6,
+      "back_x": -17.85,
+      "y0": -83.2,
+      "y1": -79.7,
+      "street_gables": 1,
+      "dormers": 0,
+      "shopfront": true,
+      "mirrored": false,
+      "tris_est": 3982,
+      "prims_est": 3,
+      "terrain_z_min": 8.858,
+      "terrain_z_max": 8.968
+    },
+    {
+      "slot": "E1",
+      "side": "E",
+      "design": "D7",
+      "variation_id": "D7-v4",
+      "roof": "blue",
+      "width_m": 10.5,
+      "depth_m": 7.0,
+      "recess_m": 0.0,
+      "front_x": 12.5,
+      "back_x": 19.5,
+      "y0": -114.0,
+      "y1": -103.5,
+      "street_gables": 2,
+      "dormers": 0,
+      "shopfront": false,
+      "mirrored": true,
+      "tris_est": 11289,
+      "prims_est": 4,
+      "terrain_z_min": 7.499,
+      "terrain_z_max": 8.123
+    },
+    {
+      "slot": "E2",
+      "side": "E",
+      "design": "D4",
+      "variation_id": "D4-v1",
+      "roof": "blue",
+      "width_m": 7.0,
+      "depth_m": 7.0,
+      "recess_m": 0.3,
+      "front_x": 12.8,
+      "back_x": 19.8,
+      "y0": -102.5,
+      "y1": -95.5,
+      "street_gables": 0,
+      "dormers": 1,
+      "shopfront": true,
+      "mirrored": false,
+      "tris_est": 9054,
+      "prims_est": 4,
+      "terrain_z_min": 8.16,
+      "terrain_z_max": 8.419
+    },
+    {
+      "slot": "E3",
+      "side": "E",
+      "design": "D2",
+      "variation_id": "D2-v2",
+      "roof": "blue",
+      "width_m": 5.25,
+      "depth_m": 7.0,
+      "recess_m": 0.1,
+      "front_x": 12.6,
+      "back_x": 19.6,
+      "y0": -94.5,
+      "y1": -89.25,
+      "street_gables": 1,
+      "dormers": 2,
+      "shopfront": false,
+      "mirrored": true,
+      "tris_est": 8024,
+      "prims_est": 3,
+      "terrain_z_min": 8.456,
+      "terrain_z_max": 8.65
+    },
+    {
+      "slot": "E4",
+      "side": "E",
+      "design": "D3",
+      "variation_id": "D3-v5",
+      "roof": "terracotta",
+      "width_m": 3.5,
+      "depth_m": 5.25,
+      "recess_m": 0.4,
+      "front_x": 12.9,
+      "back_x": 18.15,
+      "y0": -88.25,
+      "y1": -84.75,
+      "street_gables": 1,
+      "dormers": 0,
+      "shopfront": true,
+      "mirrored": false,
+      "tris_est": 3854,
+      "prims_est": 3,
+      "terrain_z_min": 8.685,
+      "terrain_z_max": 8.808
+    },
+    {
+      "slot": "E5",
+      "side": "E",
+      "design": "D2",
+      "variation_id": "D2-v4",
+      "roof": "blue",
+      "width_m": 5.25,
+      "depth_m": 7.0,
+      "recess_m": 0.2,
+      "front_x": 12.7,
+      "back_x": 19.7,
+      "y0": -83.75,
+      "y1": -78.5,
+      "street_gables": 1,
+      "dormers": 1,
+      "shopfront": false,
+      "mirrored": true,
+      "tris_est": 7424,
+      "prims_est": 4,
+      "terrain_z_min": 8.84,
+      "terrain_z_max": 9.002
+    }
+  ],
+  "passages": [
+    {
+      "id": "W1-W2",
+      "side": "W",
+      "y0": -104.7,
+      "y1": -103.7,
+      "width_m": 1.0,
+      "x_span": [
+        -19.9,
+        -12.5
+      ],
+      "owner_treatment": "threshold_and_wall_lantern_beside"
+    },
+    {
+      "id": "W2-W3",
+      "side": "W",
+      "y0": -98.45,
+      "y1": -97.45,
+      "width_m": 1.0,
+      "x_span": [
+        -19.9,
+        -12.5
+      ],
+      "owner_treatment": "open_timber_gate_leaf_beside"
+    },
+    {
+      "id": "W3-W4",
+      "side": "W",
+      "y0": -90.45,
+      "y1": -89.45,
+      "width_m": 1.0,
+      "x_span": [
+        -19.5,
+        -12.5
+      ],
+      "owner_treatment": "stone_step_threshold_and_sign_beside"
+    },
+    {
+      "id": "W4-W5",
+      "side": "W",
+      "y0": -84.2,
+      "y1": -83.2,
+      "width_m": 1.0,
+      "x_span": [
+        -18.05,
+        -12.5
+      ],
+      "owner_treatment": "workshop_crate_marker_beside"
+    },
+    {
+      "id": "E1-E2",
+      "side": "E",
+      "y0": -103.5,
+      "y1": -102.5,
+      "width_m": 1.0,
+      "x_span": [
+        12.5,
+        19.8
+      ],
+      "owner_treatment": "open_timber_gate_leaf_beside"
+    },
+    {
+      "id": "E2-E3",
+      "side": "E",
+      "y0": -95.5,
+      "y1": -94.5,
+      "width_m": 1.0,
+      "x_span": [
+        12.5,
+        19.8
+      ],
+      "owner_treatment": "threshold_and_wall_lantern_beside"
+    },
+    {
+      "id": "E3-E4",
+      "side": "E",
+      "y0": -89.25,
+      "y1": -88.25,
+      "width_m": 1.0,
+      "x_span": [
+        12.5,
+        19.6
+      ],
+      "owner_treatment": "market_sign_post_beside"
+    },
+    {
+      "id": "E4-E5",
+      "side": "E",
+      "y0": -84.75,
+      "y1": -83.75,
+      "width_m": 1.0,
+      "x_span": [
+        12.5,
+        19.7
+      ],
+      "owner_treatment": "open_timber_gate_leaf_beside"
+    }
+  ],
+  "end_setbacks": [
+    {
+      "id": "SW",
+      "side": "W",
+      "y0": -120.0,
+      "y1": -111.7,
+      "length_m": 8.3,
+      "kind": "yard_wall_and_well",
+      "elements": [
+        {
+          "name": "sw_yard_wall_south",
+          "kind": "yard_wall",
+          "x": [
+            -12.55,
+            -12.05
+          ],
+          "y": [
+            -119.3,
+            -116.1
+          ],
+          "z_rel": [
+            0.0,
+            1.15
+          ],
+          "tris": 96
+        },
+        {
+          "name": "sw_yard_gate",
+          "kind": "gate",
+          "x": [
+            -13.45,
+            -12.05
+          ],
+          "y": [
+            -116.1,
+            -114.8
+          ],
+          "z_rel": [
+            0.0,
+            1.45
+          ],
+          "tris": 128
+        },
+        {
+          "name": "sw_yard_wall_north",
+          "kind": "yard_wall",
+          "x": [
+            -12.55,
+            -12.05
+          ],
+          "y": [
+            -114.8,
+            -112.0
+          ],
+          "z_rel": [
+            0.0,
+            1.15
+          ],
+          "tris": 88
+        },
+        {
+          "name": "sw_well",
+          "kind": "well",
+          "x": [
+            -11.8,
+            -10.6
+          ],
+          "y": [
+            -114.3,
+            -113.1
+          ],
+          "z_rel": [
+            0.0,
+            2.05
+          ],
+          "tris": 240
+        },
+        {
+          "name": "sw_cart",
+          "kind": "cart",
+          "x": [
+            -11.85,
+            -10.65
+          ],
+          "y": [
+            -118.4,
+            -116.7
+          ],
+          "z_rel": [
+            0.0,
+            1.05
+          ],
+          "tris": 260
+        }
+      ]
+    },
+    {
+      "id": "NW",
+      "side": "W",
+      "y0": -79.7,
+      "y1": -72.0,
+      "length_m": 7.7,
+      "kind": "workshop_apron",
+      "elements": [
+        {
+          "name": "nw_workshop_apron",
+          "kind": "apron",
+          "x": [
+            -12.6,
+            -10.65
+          ],
+          "y": [
+            -79.4,
+            -75.9
+          ],
+          "z_rel": [
+            0.0,
+            2.35
+          ],
+          "tris": 260
+        },
+        {
+          "name": "nw_timber_fence",
+          "kind": "fence",
+          "x": [
+            -12.6,
+            -11.95
+          ],
+          "y": [
+            -75.9,
+            -72.6
+          ],
+          "z_rel": [
+            0.0,
+            1.15
+          ],
+          "tris": 140
+        },
+        {
+          "name": "nw_crate_stack",
+          "kind": "goods",
+          "x": [
+            -11.85,
+            -10.7
+          ],
+          "y": [
+            -75.3,
+            -73.7
+          ],
+          "z_rel": [
+            0.0,
+            1.1
+          ],
+          "tris": 160
+        }
+      ]
+    },
+    {
+      "id": "SE",
+      "side": "E",
+      "y0": -120.0,
+      "y1": -114.0,
+      "length_m": 6.0,
+      "kind": "open_market_entrance",
+      "elements": [
+        {
+          "name": "se_market_stall_s",
+          "kind": "stall",
+          "x": [
+            10.65,
+            12.35
+          ],
+          "y": [
+            -119.4,
+            -117.1
+          ],
+          "z_rel": [
+            0.0,
+            2.45
+          ],
+          "tris": 240
+        },
+        {
+          "name": "se_market_stall_n",
+          "kind": "stall",
+          "x": [
+            10.65,
+            12.35
+          ],
+          "y": [
+            -116.7,
+            -114.3
+          ],
+          "z_rel": [
+            0.0,
+            2.5
+          ],
+          "tris": 240
+        },
+        {
+          "name": "se_hanging_line",
+          "kind": "hanging_line",
+          "x": [
+            10.9,
+            12.1
+          ],
+          "y": [
+            -117.2,
+            -116.6
+          ],
+          "z_rel": [
+            2.25,
+            2.45
+          ],
+          "tris": 48
+        }
+      ]
+    },
+    {
+      "id": "NE",
+      "side": "E",
+      "y0": -78.5,
+      "y1": -72.0,
+      "length_m": 6.5,
+      "kind": "yard_wall_and_gate",
+      "elements": [
+        {
+          "name": "ne_yard_wall_south",
+          "kind": "yard_wall",
+          "x": [
+            12.05,
+            12.55
+          ],
+          "y": [
+            -78.2,
+            -75.8
+          ],
+          "z_rel": [
+            0.0,
+            1.15
+          ],
+          "tris": 80
+        },
+        {
+          "name": "ne_yard_gate",
+          "kind": "gate",
+          "x": [
+            12.05,
+            13.35
+          ],
+          "y": [
+            -75.8,
+            -74.6
+          ],
+          "z_rel": [
+            0.0,
+            1.45
+          ],
+          "tris": 128
+        },
+        {
+          "name": "ne_yard_wall_north",
+          "kind": "yard_wall",
+          "x": [
+            12.05,
+            12.55
+          ],
+          "y": [
+            -74.6,
+            -72.6
+          ],
+          "z_rel": [
+            0.0,
+            1.15
+          ],
+          "tris": 72
+        },
+        {
+          "name": "ne_barrels",
+          "kind": "goods",
+          "x": [
+            10.75,
+            11.95
+          ],
+          "y": [
+            -77.5,
+            -76.1
+          ],
+          "z_rel": [
+            0.0,
+            0.95
+          ],
+          "tris": 160
+        }
+      ]
+    }
+  ],
+  "street_dressing": {
+    "node_prefix": "M6_StreetDressing_",
+    "primitives": [
+      {
+        "node": "M6_StreetDressing_Opaque",
+        "material": "M6_KitOpaque",
+        "purpose": "stall frames, tables, crates, carts, well, yard walls, gates, fences, passage markers, curb/drainage bands"
+      },
+      {
+        "node": "M6_StreetDressing_Canvas",
+        "material": "M6_KitOpaque",
+        "purpose": "striped market stall roofs, canopy awnings, hanging pennants"
+      }
+    ],
+    "frontage_items": [
+      {
+        "name": "w2_stall_s",
+        "slot": "W2",
+        "kind": "stall",
+        "x": [
+          -12.3,
+          -10.65
+        ],
+        "y": [
+          -103.3,
+          -101.1
+        ],
+        "z_rel": [
+          0.0,
+          2.35
+        ],
+        "tris": 220
+      },
+      {
+        "name": "w2_stall_n",
+        "slot": "W2",
+        "kind": "stall",
+        "x": [
+          -12.3,
+          -10.65
+        ],
+        "y": [
+          -100.6,
+          -98.8
+        ],
+        "z_rel": [
+          0.0,
+          2.45
+        ],
+        "tris": 220
+      },
+      {
+        "name": "w2_hanging_line",
+        "slot": "W2",
+        "kind": "hanging_line",
+        "x": [
+          -12.1,
+          -10.9
+        ],
+        "y": [
+          -101.1,
+          -100.6
+        ],
+        "z_rel": [
+          2.25,
+          2.45
+        ],
+        "tris": 48
+      },
+      {
+        "name": "w4_canopy",
+        "slot": "W4",
+        "kind": "canopy",
+        "x": [
+          -12.35,
+          -10.7
+        ],
+        "y": [
+          -88.8,
+          -85.6
+        ],
+        "z_rel": [
+          0.0,
+          2.4
+        ],
+        "tris": 260
+      },
+      {
+        "name": "e1_stall_s",
+        "slot": "E1",
+        "kind": "stall",
+        "x": [
+          10.65,
+          12.3
+        ],
+        "y": [
+          -113.4,
+          -110.6
+        ],
+        "z_rel": [
+          0.0,
+          2.4
+        ],
+        "tris": 240
+      },
+      {
+        "name": "e1_stall_n",
+        "slot": "E1",
+        "kind": "stall",
+        "x": [
+          10.65,
+          12.3
+        ],
+        "y": [
+          -109.9,
+          -107.4
+        ],
+        "z_rel": [
+          0.0,
+          2.3
+        ],
+        "tris": 220
+      },
+      {
+        "name": "e3_stall",
+        "slot": "E3",
+        "kind": "stall",
+        "x": [
+          10.65,
+          12.3
+        ],
+        "y": [
+          -93.9,
+          -90.6
+        ],
+        "z_rel": [
+          0.0,
+          2.4
+        ],
+        "tris": 240
+      },
+      {
+        "name": "e5_stall",
+        "slot": "E5",
+        "kind": "stall",
+        "x": [
+          10.65,
+          12.3
+        ],
+        "y": [
+          -83.1,
+          -80.1
+        ],
+        "z_rel": [
+          0.0,
+          2.35
+        ],
+        "tris": 220
+      },
+      {
+        "name": "curb_drain_west",
+        "slot": "W",
+        "kind": "paving_band",
+        "x": [
+          -10.5,
+          -8.08
+        ],
+        "y": [
+          -119.5,
+          -72.5
+        ],
+        "z_rel": [
+          -0.02,
+          0.03
+        ],
+        "tris": 120
+      },
+      {
+        "name": "curb_drain_east",
+        "slot": "E",
+        "kind": "paving_band",
+        "x": [
+          8.08,
+          10.5
+        ],
+        "y": [
+          -119.5,
+          -72.5
+        ],
+        "z_rel": [
+          -0.02,
+          0.03
+        ],
+        "tris": 120
+      }
+    ],
+    "passage_markers": [
+      {
+        "passage": "W1-W2",
+        "x": [
+          -12.45,
+          -11.95
+        ],
+        "y": [
+          -105.0,
+          -104.75
+        ],
+        "z_rel": [
+          0.0,
+          1.3
+        ],
+        "tris": 36
+      },
+      {
+        "passage": "W2-W3",
+        "x": [
+          -12.45,
+          -11.95
+        ],
+        "y": [
+          -98.75,
+          -98.5
+        ],
+        "z_rel": [
+          0.0,
+          1.3
+        ],
+        "tris": 36
+      },
+      {
+        "passage": "W3-W4",
+        "x": [
+          -12.45,
+          -11.95
+        ],
+        "y": [
+          -89.4,
+          -89.15
+        ],
+        "z_rel": [
+          0.0,
+          1.3
+        ],
+        "tris": 36
+      },
+      {
+        "passage": "W4-W5",
+        "x": [
+          -12.45,
+          -11.95
+        ],
+        "y": [
+          -83.15,
+          -82.9
+        ],
+        "z_rel": [
+          0.0,
+          1.3
+        ],
+        "tris": 36
+      },
+      {
+        "passage": "E1-E2",
+        "x": [
+          11.95,
+          12.45
+        ],
+        "y": [
+          -103.8,
+          -103.55
+        ],
+        "z_rel": [
+          0.0,
+          1.3
+        ],
+        "tris": 36
+      },
+      {
+        "passage": "E2-E3",
+        "x": [
+          11.95,
+          12.45
+        ],
+        "y": [
+          -94.45,
+          -94.2
+        ],
+        "z_rel": [
+          0.0,
+          1.3
+        ],
+        "tris": 36
+      },
+      {
+        "passage": "E3-E4",
+        "x": [
+          11.95,
+          12.45
+        ],
+        "y": [
+          -89.55,
+          -89.3
+        ],
+        "z_rel": [
+          0.0,
+          1.3
+        ],
+        "tris": 36
+      },
+      {
+        "passage": "E4-E5",
+        "x": [
+          11.95,
+          12.45
+        ],
+        "y": [
+          -83.7,
+          -83.45
+        ],
+        "z_rel": [
+          0.0,
+          1.3
+        ],
+        "tris": 36
+      }
+    ]
+  },
+  "cameras": {
+    "M6CamView9": {
+      "description": "eye height at south approach to built core",
+      "blender_pos": [
+        -2.5,
+        -117.5,
+        9.2
+      ],
+      "blender_look": [
+        0.0,
+        -92.0,
+        11.2
+      ]
+    },
+    "M6CamView10": {
+      "description": "raised three-quarter looking north along core",
+      "blender_pos": [
+        3.5,
+        -118.5,
+        14.5
+      ],
+      "blender_look": [
+        -1.5,
+        -90.0,
+        10.5
+      ]
+    },
+    "M6CamView11": {
+      "description": "playable CameraRig view (pitch 0.35 rad, distance 7 m) behind south end of core",
+      "blender_pos": [
+        0.0,
+        -118.6,
+        11.8
+      ],
+      "blender_look": [
+        0.0,
+        -112.0,
+        9.4
+      ]
+    }
+  }
+}

@@ -40,9 +40,9 @@ class TestStudioWebPerspectives(unittest.TestCase):
         ok, failed = web.check_five_quality_pillars(whc.get("quality_checklist"))
         self.assertTrue(ok, f"Expected all 5 pillars verified on WHC, failed: {failed}")
 
-        self.assertEqual(len(bundle["continents"]), 3)
-        self.assertEqual(len(bundle["districts"]), 34)
-        self.assertEqual(len(bundle["nodes"]), 129)
+        self.assertEqual(len(bundle["continents"]), 13, "continent count follows content/studio/continents")
+        self.assertEqual(len(bundle["districts"]), 58, "district count follows content/studio/districts")
+        self.assertEqual(len(bundle["nodes"]), 298, "node count follows content/studio/nodes")
 
         gov_rep = bundle["governanceReport"]
         self.assertTrue(gov_rep["ok"], f"Governance errors: {gov_rep.get('errors')}")

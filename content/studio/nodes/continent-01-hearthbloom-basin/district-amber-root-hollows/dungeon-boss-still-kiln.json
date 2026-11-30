@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dungeon-boss-still-kiln",
+  "name": "The Still Kiln Sanctuary",
+  "map_id": null,
+  "parent_district_id": "district-amber-root-hollows",
+  "parent_continent_id": "continent-01-hearthbloom-basin",
+  "node_type": "dungeon",
+  "status": "mystery",
+  "core_rationale": "Silent high-terrace kiln sanctuary in Ondo Heights where the Brass Castellan guards the unlit heart-furnace for the Chapter I climax.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": -2,
+  "level_range": [
+    20,
+    25
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Root-train engineers say every furnace in Amber-Root Hollows falls silent for three heartbeats when the Still Kiln vents cold ash.",
+    "visual_silhouette": "A towering stepped-brick kiln dome encircled by motionless brass chimes on the eastern canyon terrace.",
+    "unanswered_question": "Why did the Brass Castellan extinguish the Still Kiln and lock its vents from within?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Chapter I climax site in Amber-Root Hollows accessed after Sap-Heart Cistern B1."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Monumental silent kiln sanctuary ringed by brass chimes above the root-train hollows."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: arena geometry and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: chapter boss arena linked from Amber-Root Hollows Chapter I progression."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook without generating filler map geometry."
+    }
+  },
+  "gameplay_role": {
+    "verdict": "boss_site",
+    "chapter": "ch1",
+    "proposed_level_band": [
+      20,
+      25
+    ],
+    "party_size": [
+      1,
+      5
+    ],
+    "session_minutes": [
+      20,
+      30
+    ],
+    "rewards": "Castellan title, brass-glaze recipes, Chapter I completion",
+    "balance_reason": "Chapter I climax arena at the Still Kiln in Ondo Heights (Lv 20-25).",
+    "boss_site_note": "Brass Castellan climax arena (Chapter I). Approached via Sap-Heart Cistern B1.",
+    "status": "applied",
+    "source": "Step 4 Option A approved by owner, 2026-11-21"
+  }
+}

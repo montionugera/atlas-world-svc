@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_clean_window_glass.gdshader" id="1_shd"]
+
+[resource]
+resource_name = "mat_window_glow"
+shader = ExtResource("1_shd")
+shader_parameter/deep_indigo_color = Color(0.08, 0.15, 0.32, 1.0)
+shader_parameter/sky_reflect_color = Color(0.42, 0.68, 0.95, 1.0)
+shader_parameter/candle_warm_color = Color(0.98, 0.62, 0.22, 1.0)
+shader_parameter/candle_strength = 0.68
+shader_parameter/fresnel_base = 0.22
+shader_parameter/emission_cap = 0.36
+shader_parameter/is_lantern_pane = 0.0

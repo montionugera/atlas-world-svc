@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "town-pass-hearth-camp",
+  "name": "Pass Hearth Camp",
+  "map_id": null,
+  "parent_district_id": "district-frostbound-sapphire-fjords",
+  "parent_continent_id": "continent-05-frostbound",
+  "node_type": "town",
+  "status": "mystery",
+  "core_rationale": "Central mountain-pass hearth linking the western taiga to the eastern fjord islands.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    36,
+    42
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Pass Hearth Camp within Sapphire Fjords & Taiga, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Sapphire Fjords & Taiga by landmarks characteristic of Frostbound at Lv 36-42.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Pass Hearth Camp once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Sapphire Fjords & Taiga (district-frostbound-sapphire-fjords) under continent-05-frostbound at grid [1, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Frostbound visual identity within Sapphire Fjords & Taiga at Lv 36-42."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-frostbound-sapphire-fjords.grid_nodes at [1, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

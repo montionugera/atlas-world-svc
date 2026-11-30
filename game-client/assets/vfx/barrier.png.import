@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bal8wsrsdmk6k"
-path="res://.godot/imported/barrier.png-fc0a03ec097836cf0747117dba8e6533.ctex"
+path.s3tc="res://.godot/imported/barrier.png-fc0a03ec097836cf0747117dba8e6533.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/vfx/barrier.png"
-dest_files=["res://.godot/imported/barrier.png-fc0a03ec097836cf0747117dba8e6533.ctex"]
+dest_files=["res://.godot/imported/barrier.png-fc0a03ec097836cf0747117dba8e6533.s3tc.ctex"]
 
 [params]
 

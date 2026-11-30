@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-zenith-brazier-promenade",
+  "name": "Zenith Brazier Promenade",
+  "map_id": null,
+  "parent_district_id": "district-sky-s3-zenith-crown",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Golden-brazier ceremonial terraces east of the staging plaza overlooking Floor S2 far below.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    48,
+    52
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Zenith Brazier Promenade across Floor S3 \u00b7 Zenith Crown, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Astral Sky Tower at Lv 48-52, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Zenith Brazier Promenade when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor S3 \u00b7 Zenith Crown (district-sky-s3-zenith-crown) under continent-12-astral-sky-tower at grid [2, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral Sky Tower visual identity within Floor S3 \u00b7 Zenith Crown at Lv 48-52."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-sky-s3-zenith-crown.grid_nodes at [2, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-golden-brazier-automaton",
+      "monster_id": "mob-golden-brazier-automaton",
+      "monster_name": "Golden Brazier-Automaton",
+      "spawn_count": 8,
+      "respawn_seconds": 15.5,
+      "level": 49,
+      "element": "Fire",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-brazier-ember-grate",
+          "item_name": "Brazier Ember Grate",
+          "drop_chance_percent": 44.0
+        },
+        {
+          "item_id": "item-solar-oil-ampoule",
+          "item_name": "Solar Oil Ampoule",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-golden-brazier-automaton",
+        "card_name": "Golden Brazier-Automaton Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Fire Property Physical Attack +10%"
+      }
+    },
+    {
+      "spawn_id": "spawn-promenade-torch-seraph",
+      "monster_id": "mob-promenade-torch-seraph",
+      "monster_name": "Promenade Torch-Seraph",
+      "spawn_count": 8,
+      "respawn_seconds": 16.5,
+      "level": 51,
+      "element": "Holy",
+      "size": "Medium",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-eternal-taper-wick",
+          "item_name": "Eternal Taper Wick",
+          "drop_chance_percent": 41.0
+        },
+        {
+          "item_id": "item-zenith-flame-crest",
+          "item_name": "Zenith Flame Crest",
+          "drop_chance_percent": 16.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-promenade-torch-seraph",
+        "card_name": "Promenade Torch-Seraph Card",
+        "drop_chance_percent": 0.008,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "INT +2, Fire Magic Damage +8%"
+      }
+    },
+    {
+      "spawn_id": "spawn-sun-gilded-laurel-dryad",
+      "monster_id": "mob-sun-gilded-laurel-dryad",
+      "monster_name": "Sun-Gilded Laurel-Dryad",
+      "spawn_count": 9,
+      "respawn_seconds": 14.0,
+      "level": 50,
+      "element": "Fire",
+      "size": "Medium",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-gold-leaf-laurel-wreath",
+          "item_name": "Gold-Leaf Laurel Wreath",
+          "drop_chance_percent": 43.0
+        },
+        {
+          "item_id": "item-sun-cured-amber-sap",
+          "item_name": "Sun-Cured Amber Sap",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-sun-gilded-laurel-dryad",
+        "card_name": "Sun-Gilded Laurel-Dryad Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "DEX +2, Critical Rate +5"
+      }
+    }
+  ]
+}

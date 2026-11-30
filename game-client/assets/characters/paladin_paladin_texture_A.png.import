@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bpm464qw6y0au"
-path="res://.godot/imported/paladin_paladin_texture_A.png-d5c7f81948b45cb907933a8dbe4bd4ac.ctex"
+path.s3tc="res://.godot/imported/paladin_paladin_texture_A.png-d5c7f81948b45cb907933a8dbe4bd4ac.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c9c9d13d72597b8d299addc56ade57ca"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/paladin_paladin_texture_A.png"
-dest_files=["res://.godot/imported/paladin_paladin_texture_A.png-d5c7f81948b45cb907933a8dbe4bd4ac.ctex"]
+dest_files=["res://.godot/imported/paladin_paladin_texture_A.png-d5c7f81948b45cb907933a8dbe4bd4ac.s3tc.ctex"]
 
 [params]
 

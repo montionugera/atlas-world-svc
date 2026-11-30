@@ -4,7 +4,7 @@
   "name": "Teacup Meadows",
   "parent_continent_id": "continent-01-hearthbloom-basin",
   "status": "canon",
-  "core_rationale": "Sheltered central basin inside Sola's unbroken ceramic palm where warm thermal creeks water short-clover pastures around the Starter Town Lantern Hollow.",
+  "core_rationale": "Sheltered central basin inside Sola's unbroken ceramic palm where warm thermal creeks water short-clover pastures around the Starter Town Maro Bell.",
   "local_conflict": "Soot-Sprites and overgrown Kiln-Beetles awakened by the Great Lantern Eclipse are clogging the warm irrigation sluices that feed the town bakeries.",
   "level_band_label": "Levels 1 to 20",
   "level_range": [
@@ -97,6 +97,22 @@
         15
       ],
       "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-boss-great-bell",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": -2,
+      "level_range": [
+        13,
+        15
+      ],
+      "is_starter_town": false
     }
   ],
   "portal_edges": [
@@ -149,7 +165,7 @@
       "y": 50
     },
     "elevation_band": 1,
-    "biome": "A bowl of celadon-green clover pasture between two towering valley cliffs, with porcelain ribs showing in the cliff walls, thermal creeks, brick sluices and cream-white teacup cottages. Lantern Hollow sits in the middle, the Kiln East Orchard lies to the east and the Whispering Mire to the west.",
+    "biome": "A bowl of celadon-green clover pasture between two towering valley cliffs, with porcelain ribs showing in the cliff walls, thermal creeks, brick sluices and cream-white teacup cottages. Maro Bell sits in the middle, the Kiln East Orchard lies to the east and the Whispering Mire to the west.",
     "climate": {
       "temperature": "mild",
       "moisture": "moderate"
@@ -198,13 +214,13 @@
       "party_content": "2-4: lantern disturbances; 1-4: Chapter 0 story dungeon",
       "cross_race_reason": "First shared chapter; the accessible gathering point",
       "party_hub_role": "learn_party",
-      "status": "proposed"
+      "status": "applied"
     }
   },
   "quality_checklist": {
     "causal_continuity": {
       "verified": true,
-      "evidence": "Directly manifests Continent 01 Hearthbloom Basin's warm ceramic caldera around Starter Town Lantern Hollow."
+      "evidence": "Directly manifests Continent 01 Hearthbloom Basin's warm ceramic caldera around Starter Town Maro Bell."
     },
     "fantasy_and_wonder": {
       "verified": true,

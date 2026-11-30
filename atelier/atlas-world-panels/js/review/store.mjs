@@ -217,10 +217,26 @@ export function createStore({ committed, local, persist }) {
     },
 
     // The server accepted `verdicts` (the effective view at the time of the POST):
-    // that is now the committed baseline, and whatever the buffer held for it is saved.
+    // advance the committed baseline without altering the current effective view
+    // (e.g. a clear() executed while the POST was in flight must stay cleared).
     rebase(verdicts) {
+      const prev = effective();
       base = { ...readVerdicts({ verdicts }) };
-      if (pruneBuffer()) save();
+      let changed = false;
+      for (const key of Object.keys(base)) {
+        if (!(key in prev) && buffer[key] !== CLEARED) {
+          buffer[key] = CLEARED;
+          changed = true;
+        }
+      }
+      for (const [key, rec] of Object.entries(prev)) {
+        const b = base[key];
+        if (!b || b.verdict !== rec.verdict || b.note !== rec.note) {
+          buffer[key] = rec;
+          changed = true;
+        }
+      }
+      if (pruneBuffer() || changed) save();
     },
 
     unsavedCount() {

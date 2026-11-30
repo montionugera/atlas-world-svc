@@ -66,9 +66,39 @@ def _load_all(folder: Path) -> list[dict]:
     return out
 
 
+def _world_atlas_cfg(studio: Path) -> dict | None:
+    p = studio / "maps" / "world-godscar-atlas.json"
+    if not p.exists():
+        return None
+    try:
+        cfg = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    vec_path = studio / "maps" / "hearthbloom-vector.json"
+    if vec_path.exists():
+        try:
+            vec = json.loads(vec_path.read_text(encoding="utf-8"))
+            for r in cfg.get("realms") or []:
+                for v in r.get("views") or []:
+                    if v.get("id") == "hearthbloom":
+                        v["vector_map"] = vec
+        except (OSError, ValueError):
+            pass
+    return cfg
+
+
 def build_map(kind: str, id_: str) -> dict | None:
     studio = _studio_dir()
+    if kind == "world":
+        cfg = _world_atlas_cfg(studio)
+        if cfg and (not cfg.get("world_id") or cfg.get("world_id") == id_):
+            return record_map.world_map(cfg)
+        return None
     if kind == "district":
+        cfg = _world_atlas_cfg(studio)
+        focused = record_map.focused_world_map(cfg, kind, id_) if cfg else None
+        if focused:
+            return focused
         districts = {d["id"]: d for d in _load_all(studio / "districts") if "id" in d}
         d = districts.get(id_)
         if d is None:
@@ -82,10 +112,21 @@ def build_map(kind: str, id_: str) -> dict | None:
         if not files:
             return None
         towns = {}
-        for n in _load_all(studio / "nodes" / id_):
+        nodes = _load_all(studio / "nodes" / id_)
+        for n in nodes:
             if n.get("node_type") == "town":
                 towns.setdefault(n.get("parent_district_id"), n.get("name"))
-        return record_map.continent_map(districts, files[0].get("district_links") or [], towns)
+        painted = next((c for c in _load_all(studio / "maps") if isinstance(c, dict) and c.get("continent_id") == id_), None)  # F-240
+        if not painted:
+            cfg = _world_atlas_cfg(studio)
+            focused = record_map.focused_world_map(cfg, kind, id_) if cfg else None
+            if focused:
+                return focused
+        cmap = record_map.continent_map(districts, files[0].get("district_links") or [], towns, painted,
+                                        [n for n in nodes if n.get("node_type") == "dungeon"],
+                                        [n for n in nodes if n.get("node_type") == "hunting_area"],
+                                        files[0].get("transport_links") or [])
+        return cmap
     return None
 
 
@@ -134,8 +175,34 @@ def record(kind: str, id_: str) -> dict | None:
     m = build_map(kind, id_)
     if m:
         out["map"] = m
+    cfg = _world_atlas_cfg(_studio_dir())
+    hp = ((cfg or {}).get("hero_portraits") or {}).get(f"{kind}:{id_}")
+    if isinstance(hp, dict) and hp.get("image"):
+        out["heroPortrait"] = hp
     if kind == "district":
         d = next((x for x in _load_all(_studio_dir() / "districts") if x.get("id") == id_), None)
-        if d and (d.get("geography") or {}).get("gameplay"):
-            out["gameplay"] = d["geography"]["gameplay"]
+        geo = (d or {}).get("geography") or {}
+        if geo.get("gameplay"):
+            out["gameplay"] = geo["gameplay"]
+        if geo.get("climate") or geo.get("weather") or geo.get("discovery_hooks"):
+            out["geography"] = {
+                "terrainGroup": geo.get("terrain_group"),
+                "biome": geo.get("biome"),
+                "climate": geo.get("climate"),
+                "weather": geo.get("weather") or [],
+                "water": geo.get("water"),
+                "farLandmark": geo.get("far_landmark"),
+                "discoveryHooks": geo.get("discovery_hooks") or [],
+            }
+    elif kind == "continent":
+        c = next((x for x in _load_all(_studio_dir() / "continents") if x.get("id") == id_), None)
+        if c and (c.get("climate_profile") or c.get("travel_links")):
+            out["climateTravel"] = {
+                "climate": c.get("climate_profile") or {},
+                "travel": c.get("travel_links") or [],
+            }
+    elif kind == "node":
+        n = next((x for x in _load_all(_studio_dir() / "nodes") if x.get("id") == id_), None)
+        if n and n.get("resident_spawns"):
+            out["spawns"] = n["resident_spawns"]
     return out

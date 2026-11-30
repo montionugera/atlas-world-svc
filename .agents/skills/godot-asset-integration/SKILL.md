@@ -97,13 +97,15 @@ Run from the repository root in order of speed:
 # Human-readable audit of game-client/assets/ (read-only, exits 0)
 python3 .agents/skills/godot-asset-integration/scripts/audit_godot_imports.py
 
-# Machine-readable JSON or CI-style strict mode (exits 1 on violations)
+# Machine-readable JSON, Gate 1/CI 3D-invariant strict mode, or full strict mode
 python3 .agents/skills/godot-asset-integration/scripts/audit_godot_imports.py --json
+python3 .agents/skills/godot-asset-integration/scripts/audit_godot_imports.py --strict-3d  # enforced in scripts/precheck.sh (Gate 1) & .github/workflows/ci.yml
 python3 .agents/skills/godot-asset-integration/scripts/audit_godot_imports.py --strict
 
 # Unit test for the audit script
 python3 .agents/skills/godot-asset-integration/scripts/test_audit_godot_imports.py -v
 ```
+> `--strict-3d` exits `1` if any of the 5 zero-baseline 3D invariants regress (`3D/world` lossless `compress/mode=0` textures, 3D textures with `mipmaps/generate=false`, missing `.import` sidecars in `3D/world` dirs or `.glb` files, GLB import param mismatches, or 3D PNG dimension violations `> maxTextureSize`), while still reporting legacy GLB/image byte counts and non-3D sidecars.
 
 ### 5.2 Manifest Drift & GLB Structural Validation
 ```bash

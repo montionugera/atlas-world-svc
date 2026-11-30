@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-tundra-geyser-basin",
+  "name": "Tundra Geyser Basin",
+  "map_id": null,
+  "parent_district_id": "district-frostbound-glacier-spine",
+  "parent_continent_id": "continent-05-frostbound",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Steaming mineral pools and frost-crystal ridges north of Mirror-Lake.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    40,
+    45
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Tundra Geyser Basin across Glacier Spine & Aurora Citadel, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Frostbound at Lv 38-44, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Tundra Geyser Basin when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Glacier Spine & Aurora Citadel (district-frostbound-glacier-spine) under continent-05-frostbound at grid [0, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Frostbound visual identity within Glacier Spine & Aurora Citadel at Lv 38-44."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-frostbound-glacier-spine.grid_nodes at [0, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-geyser-steam-automaton",
+      "monster_id": "mob-geyser-steam-automaton",
+      "monster_name": "Geyser Valve-Automaton",
+      "spawn_count": 9,
+      "respawn_seconds": 15.0,
+      "level": 41,
+      "element": "Fire",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-mineral-crusted-boiler",
+          "item_name": "Mineral-Crusted Boiler",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-hot-spring-quartz",
+          "item_name": "Hot-Spring Quartz",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-geyser-steam-automaton",
+        "card_name": "Geyser Valve-Automaton Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Fire and Water resistance +8%."
+      }
+    },
+    {
+      "spawn_id": "spawn-caldera-frost-ram",
+      "monster_id": "mob-caldera-frost-ram",
+      "monster_name": "Caldera Rim-Ram",
+      "spawn_count": 9,
+      "respawn_seconds": 14.5,
+      "level": 43,
+      "element": "Earth",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-obsidian-spiral-horn",
+          "item_name": "Obsidian Spiral Horn",
+          "drop_chance_percent": 41.0
+        },
+        {
+          "item_id": "item-steaming-tundra-fleece",
+          "item_name": "Steaming Tundra Fleece",
+          "drop_chance_percent": 26.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-caldera-frost-ram",
+        "card_name": "Caldera Rim-Ram Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "STR +2, stun resistance +15%."
+      }
+    },
+    {
+      "spawn_id": "spawn-thawed-barrow-skald",
+      "monster_id": "mob-thawed-barrow-skald",
+      "monster_name": "Thawed Barrow-Wight",
+      "spawn_count": 8,
+      "respawn_seconds": 17.0,
+      "level": 45,
+      "element": "Undead",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-frost-etched-armring",
+          "item_name": "Frost-Etched Armring",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-mineral-shroud-cloth",
+          "item_name": "Mineral Shroud Cloth",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-thawed-barrow-skald",
+        "card_name": "Thawed Barrow-Wight Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "Max HP +150, Undead damage taken -10%."
+      }
+    }
+  ]
+}

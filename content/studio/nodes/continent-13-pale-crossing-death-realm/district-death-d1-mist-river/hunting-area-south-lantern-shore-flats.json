@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-south-lantern-shore-flats",
+  "name": "South Lantern-Shore Flats",
+  "map_id": null,
+  "parent_district_id": "district-death-d1-mist-river",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Quiet misty riverbanks west of Pale-Lantern Save Camp patrolled by wandering lantern-shades.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    35,
+    37
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of South Lantern-Shore Flats across Floor D1 \u00b7 Mist-River, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Pale Crossing at Lv 35-37, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in South Lantern-Shore Flats when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D1 \u00b7 Mist-River (district-death-d1-mist-river) under continent-13-pale-crossing-death-realm at grid [0, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing visual identity within Floor D1 \u00b7 Mist-River at Lv 35-37."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d1-mist-river.grid_nodes at [0, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-wandering-lantern-shade",
+      "monster_id": "mob-wandering-lantern-shade",
+      "monster_name": "Wandering Lantern-Shade",
+      "spawn_count": 11,
+      "respawn_seconds": 10.5,
+      "level": 35,
+      "element": "Ghost",
+      "size": "Small",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-pale-tallow-wax",
+          "item_name": "Pale Tallow Wax",
+          "drop_chance_percent": 50.0
+        },
+        {
+          "item_id": "item-rusted-lantern-bail",
+          "item_name": "Rusted Lantern Bail",
+          "drop_chance_percent": 23.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-wandering-lantern-shade",
+        "card_name": "Wandering Lantern-Shade Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "Ghost Resistance +10%, MDEF +4"
+      }
+    },
+    {
+      "spawn_id": "spawn-bankside-bog-hound",
+      "monster_id": "mob-bankside-bog-hound",
+      "monster_name": "Bankside Bog-Hound",
+      "spawn_count": 10,
+      "respawn_seconds": 11.5,
+      "level": 36,
+      "element": "Shadow",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-mist-matted-pelt",
+          "item_name": "Mist-Matted Pelt",
+          "drop_chance_percent": 48.0
+        },
+        {
+          "item_id": "item-ashen-canine-fang",
+          "item_name": "Ashen Canine Fang",
+          "drop_chance_percent": 25.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-bankside-bog-hound",
+        "card_name": "Bankside Bog-Hound Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "AGI +2, FLEE +5"
+      }
+    },
+    {
+      "spawn_id": "spawn-pale-sedge-creeper",
+      "monster_id": "mob-pale-sedge-creeper",
+      "monster_name": "Pale-Sedge Creeper",
+      "spawn_count": 12,
+      "respawn_seconds": 9.5,
+      "level": 37,
+      "element": "Earth",
+      "size": "Small",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-bleached-sedge-fiber",
+          "item_name": "Bleached Sedge Fiber",
+          "drop_chance_percent": 55.0
+        },
+        {
+          "item_id": "item-river-silt-bulb",
+          "item_name": "River-Silt Bulb",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-pale-sedge-creeper",
+        "card_name": "Pale-Sedge Creeper Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "Poison Resistance +15%, VIT +1"
+      }
+    }
+  ]
+}

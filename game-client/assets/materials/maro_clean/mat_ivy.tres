@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_v3_foliage_tree.gdshader" id="1_shd"]
+[ext_resource type="Texture2D" path="res://assets/textures/env/maro-clean/leaf_cluster_emerald.png" id="2_leaf"]
+
+[resource]
+resource_name = "mat_ivy"
+shader = ExtResource("1_shd")
+shader_parameter/albedo_texture = ExtResource("2_leaf")
+shader_parameter/tint_color = Color(0.76, 0.88, 0.62, 1.0)
+shader_parameter/shadow_tint = Color(0.42, 0.58, 0.46, 1.0)
+shader_parameter/backlight_strength = 0.28
+shader_parameter/alpha_scissor = 0.34
+shader_parameter/albedo_gamma = 0.92
+shader_parameter/aerial_haze_strength = 0.15
+shader_parameter/wind_strength = 0.14

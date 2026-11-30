@@ -2,7 +2,7 @@
   "unitContract": "metres-v1",
   "schema_version": "1.0.0",
   "id": "town-draft-kiln-post",
-  "name": "Draft-Kiln Post",
+  "name": "Daro Post",
   "map_id": "draft-kiln-post",
   "parent_district_id": "district-ash-bellows-trench",
   "parent_continent_id": "continent-01-hearthbloom-basin",
@@ -36,7 +36,7 @@
       "target_map_id": null,
       "target_direction": "South",
       "gate_state": "fog_of_lore",
-      "lock_message": "Molten celadon glaze-vapor vents through the northern Glaze Flue; the Draft-Kiln Masons require the Bellows Counterweight Key before unbolting the northern louver.",
+      "lock_message": "Molten celadon glaze-vapor vents through the northern Glaze Flue; the Daro Post Masons require the Bellows Counterweight Key before unbolting the northern louver.",
       "trigger_box_meters": {
         "x": 200.0,
         "y": 16.0,
@@ -50,10 +50,10 @@
     },
     "South": null,
     "East": {
-      "portal_id": "portal-draft-kiln-post-east-celadon",
+      "portal_id": "portal-draft-kiln-post-east-resin",
       "direction": "East",
-      "target_node_id": "hunting-area-celadon-causeway",
-      "target_map_id": "celadon-causeway",
+      "target_node_id": "hunting-area-resin-arch-tunnel",
+      "target_map_id": "resin-arch-tunnel",
       "target_direction": "West",
       "gate_state": "open",
       "trigger_box_meters": {
@@ -126,7 +126,7 @@
         "y": 1965.0
       },
       "counter_height_meters": 0.58,
-      "dialogue_greeting": "Our eastern celadon archway now opens onto the musical stepping-stones of Celadon Causeway in Porcelain Cradle Sanctuary!"
+      "dialogue_greeting": "Our eastern firebrick gallery now opens onto the amber banyan roots of Resin-Arch Tunnel in Amber-Root Hollows!"
     }
   ],
   "resident_spawns": [],
@@ -154,7 +154,7 @@
   "quality_checklist": {
     "causal_continuity": {
       "verified": true,
-      "evidence": "Anchors Ash-Bellows Trench at [1, 1] above Sola's Ember-Bellows Chamber and connects East to Porcelain Cradle Sanctuary."
+      "evidence": "Anchors Ash-Bellows Trench at [1, 1] above Sola's Ember-Bellows Chamber and connects East to Amber-Root Hollows via Resin-Arch Tunnel."
     },
     "fantasy_and_wonder": {
       "verified": true,
@@ -166,11 +166,11 @@
     },
     "spatial_and_ecological_consistency": {
       "verified": true,
-      "evidence": "Symmetric West portal to hunting-area-firebrick-duct, East portal to hunting-area-celadon-causeway, Dungeon portal to dungeon-ember-bellows-chamber, and North fog_of_lore portal."
+      "evidence": "Symmetric West portal to hunting-area-firebrick-duct, East portal to hunting-area-resin-arch-tunnel, Dungeon portal to dungeon-ember-bellows-chamber, and North fog_of_lore portal."
     },
     "intentional_mystery_discipline": {
       "verified": true,
-      "evidence": "Seals the northern Glaze Flue Vent behind a fog_of_lore boundary portal and Draft-Kiln Masons lock message."
+      "evidence": "Seals the northern Glaze Flue Vent behind a fog_of_lore boundary portal and Daro Post Masons lock message."
     }
   }
 }

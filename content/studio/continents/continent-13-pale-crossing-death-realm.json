@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0.0",
+  "id": "continent-13-pale-crossing-death-realm",
+  "name": "Pale Crossing \u2014 Death Realm",
+  "status": "mystery",
+  "core_rationale": "Three-floor twilight afterlife realm (D1-D3) reached across Umbral's mist-bridge, spanning the Pale Mist-River, Sunken Ossuary cloisters, and Pale Sovereign's obsidian cliff.",
+  "parent_world_history_causes": {
+    "world_history_id": "world-history-cradle-of-embers",
+    "god_patron_ids": [
+      "god-demon"
+    ],
+    "war_scar_ids": [
+      "scar-architect-seal-lattice",
+      "scar-divine-citadel-pillars"
+    ],
+    "causal_summary": "Malphas's silent shadow-refraction holds stone cairns, obsidian monoliths, and pale lanterns in hush beside the Endless Pale-Mist Void."
+  },
+  "level_band": {
+    "min_level": 35,
+    "max_level": 60
+  },
+  "climate_profile": {
+    "macro_biome": "Pale mist-river banks, weeping silver-ash groves, ruined stone ossuaries, and obsidian cliff peninsulas",
+    "weather_phenomena": [
+      "Motionless knee-deep pale river-mist muffling footsteps beyond ten paces across the three stone bridges",
+      "Silent silver-ash leaf fall drifting down onto stacked river-stone cairns on Floor D1",
+      "Dry ash-aqueduct drafts winding through sunken monastic stone cloisters on Floor D2",
+      "Soundless void-rim updrafts and ash-flurries descending from humming obsidian monoliths on Floor D3"
+    ],
+    "skybox_palette": "Endless pearl-grey mist horizon lit by cold pale lanterns and obsidian reflections"
+  },
+  "civilization_style": {
+    "culture_archetype": "Pale-lantern ferry guides, cairn-watchers, and silent ossuary chroniclers",
+    "architecture_motif": "Stacked river-stone cairns, towering obsidian monoliths, and pale-flame iron lanterns",
+    "character_scale_adaptation": "Ossuary cloister walks span 4.2m wide (>= 3.5m law) with 0.15m slate risers and 0.58m stone lecterns for 1.05m adventurers."
+  },
+  "travel_links": [
+    {
+      "target_continent_id": "continent-08-umbral",
+      "travel_mode": "bridge_return",
+      "hub_name": "Pale-Lantern Save Camp",
+      "status": "locked_by_mystery",
+      "unlock_rationale": "Crossed physically over Umbral's eastern mist-chasm stone bridge from Mist-Edge Staging Camp onto Floor D1's south shore beside stacked pale-lantern cairns."
+    }
+  ],
+  "district_ids": [
+    "district-death-d1-mist-river",
+    "district-death-d2-sunken-ossuary",
+    "district-death-d3-pale-sovereign"
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Guides on the south bank warn that no sound carries more than ten paces once you step onto the three bridges.",
+    "visual_silhouette": "Three stone bridges spanning a milk-white mist river toward ruined cloisters and obsidian spires.",
+    "unanswered_question": "What keeps the Pale Sovereign tethered to the eastern cliff peninsula above the endless mist void?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Directly inherits god-demon and scar-architect-seal-lattice from world-history-cradle-of-embers."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Three stone bridges spanning a milk-white mist river toward ruined cloisters and obsidian spires."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: full 1.05m character scale metrics and prop kits will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: organizes 3 Mystery district(s) for Lv 35-60 progression without district_links."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains all districts and nodes in Mystery status behind Fog of Lore with complete mystery_hook."
+    }
+  }
+}

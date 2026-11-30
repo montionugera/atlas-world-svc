@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-celestial-sentinel-galleries",
+  "name": "Celestial Sentinel Galleries",
+  "map_id": null,
+  "parent_district_id": "district-sky-s2-ring-atoll",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Narrow high-altitude buttress walkways lined with cracked winged statues leading to the north stair-bridge.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    42,
+    45
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Veterans warn that Celestial Sentinel Galleries inside Floor S2 \u00b7 Mid-Spire Ring swarms with hostile dungeon packs and rare drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of Astral Sky Tower at Lv 42-45.",
+    "unanswered_question": "What rare elite or ancient relic waits in the deepest recess of Celestial Sentinel Galleries?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor S2 \u00b7 Mid-Spire Ring (district-sky-s2-ring-atoll) under continent-12-astral-sky-tower at grid [0, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral Sky Tower hostile dungeon identity at Lv 42-45."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-sky-s2-ring-atoll.grid_nodes at [0, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-cracked-wing-statue",
+      "monster_id": "mob-cracked-wing-statue",
+      "monster_name": "Cracked Wing-Statue",
+      "spawn_count": 7,
+      "respawn_seconds": 18.5,
+      "level": 43,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-weathered-angel-featherstone",
+          "item_name": "Weathered Angel Featherstone",
+          "drop_chance_percent": 47.0
+        },
+        {
+          "item_id": "item-buttress-anchor-pin",
+          "item_name": "Buttress Anchor Pin",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-cracked-wing-statue",
+        "card_name": "Cracked Wing-Statue Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Max HP +320, DEF +6"
+      }
+    },
+    {
+      "spawn_id": "spawn-gallery-oath-valkyrie",
+      "monster_id": "mob-gallery-oath-valkyrie",
+      "monster_name": "Gallery Oath-Valkyrie",
+      "spawn_count": 8,
+      "respawn_seconds": 16.0,
+      "level": 45,
+      "element": "Holy",
+      "size": "Medium",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-oath-engraved-spearhead",
+          "item_name": "Oath-Engraved Spearhead",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-alabaster-crest-ribbon",
+          "item_name": "Alabaster Crest Ribbon",
+          "drop_chance_percent": 16.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-gallery-oath-valkyrie",
+        "card_name": "Gallery Oath-Valkyrie Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "+15% Physical Damage vs Demon monsters"
+      }
+    },
+    {
+      "spawn_id": "spawn-high-vault-cloud-sturgeon",
+      "monster_id": "mob-high-vault-cloud-sturgeon",
+      "monster_name": "High-Vault Cloud-Sturgeon",
+      "spawn_count": 8,
+      "respawn_seconds": 15.0,
+      "level": 44,
+      "element": "Wind",
+      "size": "Large",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-sky-sturgeon-scute",
+          "item_name": "Sky-Sturgeon Scute",
+          "drop_chance_percent": 45.0
+        },
+        {
+          "item_id": "item-barometric-air-sac",
+          "item_name": "Barometric Air Sac",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-high-vault-cloud-sturgeon",
+        "card_name": "High-Vault Cloud-Sturgeon Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Damage from Wind property -15%, VIT +2"
+      }
+    }
+  ]
+}

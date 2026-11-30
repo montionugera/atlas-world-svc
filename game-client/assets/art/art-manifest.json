@@ -1061,6 +1061,12 @@
           "width": 512,
           "note": "No model, no sampler, no seed — drawn from committed JSON. Re-run the tool to reproduce it byte-for-byte; content/world/render-lock.json holds the SVG's hash."
         }
-      }
+      },
+    "art:townplan-maro-bell-v3": {
+      "group": "town",
+      "title": "Maro Bell v3 — town plan (grey box)",
+      "file": "towns/maro-bell-v3-town-plan.png",
+      "note": "Top-down plan of the F-296 grey-box town drawn from game-client/assets/data/towns/maro_bell_v3_town.baked.json: roads and courts, stairs, lots, river, gates and district names. A review picture of the layout only; finish art is deferred. Regenerate with python3 tools/town_pipeline_v3/render_plan_image.py game-client/assets/data/towns/maro_bell_v3_town.json game-client/assets/art/towns/maro-bell-v3-town-plan.png"
+    }
   }
 }

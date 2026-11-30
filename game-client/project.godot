@@ -40,3 +40,8 @@ pointing/emulate_touch_from_mouse=true
 [physics]
 
 common/physics_ticks_per_second=120
+
+[rendering]
+
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dbq43kjuwiygd"
-path="res://.godot/imported/hill_cliff_tall_c_innercorner_color1_forest_texture.png-4a05a7abe8642ac8f77df851ee9de52b.ctex"
+path.s3tc="res://.godot/imported/hill_cliff_tall_c_innercorner_color1_forest_texture.png-4a05a7abe8642ac8f77df851ee9de52b.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "63ce3991c114f110ae42a679611ddbcc"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/nature/hill_cliff_tall_c_innercorner_color1_forest_texture.png"
-dest_files=["res://.godot/imported/hill_cliff_tall_c_innercorner_color1_forest_texture.png-4a05a7abe8642ac8f77df851ee9de52b.ctex"]
+dest_files=["res://.godot/imported/hill_cliff_tall_c_innercorner_color1_forest_texture.png-4a05a7abe8642ac8f77df851ee9de52b.s3tc.ctex"]
 
 [params]
 

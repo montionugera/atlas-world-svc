@@ -121,7 +121,7 @@ const NEGATIVES = [
   ["missing hips", { drop: ["hips"], extras: [{ name: "sec_hair_c0_1", parent: "head" }] }, "skeleton-core"],
   ["head re-parented under hips", { reparent: { head: "hips" }, extras: [{ name: "sec_hair_c0_1", parent: "head" }] }, "skeleton-core"],
   ["bad prefix hair_1", { extras: [{ name: "hair_1", parent: "head" }] }, "skeleton-grammar"],
-  ["depth 4 sec_hair_c0_4", { extras: [{ name: "sec_hair_c0_4", parent: "head" }] }, "skeleton-grammar"],
+  ["depth 5 sec_hair_c0_5", { extras: [{ name: "sec_hair_c0_5", parent: "head" }] }, "skeleton-grammar"],
   ["sec_hair_c0_1 under foot.l", { extras: [{ name: "sec_hair_c0_1", parent: "foot.l" }] }, "skeleton-topology"],
   ["orphan sec_hair_c0_2 under head", { extras: [{ name: "sec_hair_c0_2", parent: "head" }] }, "skeleton-topology"],
   ["sec_hem_l0_1 under upperarm.l (sleeve-only parent)", { extras: [{ name: "sec_hem_l0_1", parent: "upperarm.l" }] }, "skeleton-topology"],

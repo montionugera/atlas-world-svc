@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-south-ashen-censer-ruins",
+  "name": "South Ashen Censer Ruins",
+  "map_id": null,
+  "parent_district_id": "district-death-d3-pale-sovereign",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Southern cliffside ruins choked with drifting ash and elite void-fiends.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    54,
+    58
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about South Ashen Censer Ruins within Floor D3 \u00b7 Pale Sovereign, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor D3 \u00b7 Pale Sovereign by landmarks characteristic of Pale Crossing \u2014 Death Realm at Lv 54-58.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at South Ashen Censer Ruins once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D3 \u00b7 Pale Sovereign (district-death-d3-pale-sovereign) under continent-13-pale-crossing-death-realm at grid [1, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing \u2014 Death Realm visual identity within Floor D3 \u00b7 Pale Sovereign at Lv 54-58."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d3-pale-sovereign.grid_nodes at [1, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-ashen-censer-fiend",
+      "monster_id": "mob-ashen-censer-fiend",
+      "monster_name": "Ashen Censer-Fiend",
+      "spawn_count": 7,
+      "respawn_seconds": 19.5,
+      "level": 56,
+      "element": "Fire",
+      "size": "Large",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-swinging-ash-thurible",
+          "item_name": "Swinging Ash Thurible",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-infernal-ash-clot",
+          "item_name": "Infernal Ash Clot",
+          "drop_chance_percent": 17.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ashen-censer-fiend",
+        "card_name": "Ashen Censer-Fiend Card",
+        "drop_chance_percent": 0.005,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Fire Resistance +15%, MATK +16"
+      }
+    },
+    {
+      "spawn_id": "spawn-smoldering-ash-elemental",
+      "monster_id": "mob-smoldering-ash-elemental",
+      "monster_name": "Smoldering Ash-Elemental",
+      "spawn_count": 9,
+      "respawn_seconds": 15.0,
+      "level": 55,
+      "element": "Fire",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-cinder-glass-bead",
+          "item_name": "Cinder-Glass Bead",
+          "drop_chance_percent": 46.0
+        },
+        {
+          "item_id": "item-sovereign-ash-mote",
+          "item_name": "Sovereign Ash Mote",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-smoldering-ash-elemental",
+        "card_name": "Smoldering Ash-Elemental Card",
+        "drop_chance_percent": 0.006,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "DEX +2, Ignore 5% MDEF"
+      }
+    },
+    {
+      "spawn_id": "spawn-ruin-choir-skeleton",
+      "monster_id": "mob-ruin-choir-skeleton",
+      "monster_name": "Ruin Choir-Skeleton",
+      "spawn_count": 9,
+      "respawn_seconds": 14.5,
+      "level": 57,
+      "element": "Undead",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-silent-hymnal-plate",
+          "item_name": "Silent Hymnal Plate",
+          "drop_chance_percent": 43.0
+        },
+        {
+          "item_id": "item-cracked-bone-tuning-rod",
+          "item_name": "Cracked Bone Tuning Rod",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ruin-choir-skeleton",
+        "card_name": "Ruin Choir-Skeleton Card",
+        "drop_chance_percent": 0.005,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "INT +3, Max SP +180"
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "town-verdant-highland-camp",
+  "name": "Highland Camp",
+  "map_id": null,
+  "parent_district_id": "district-verdant-sun-highlands",
+  "parent_continent_id": "continent-04-verdant",
+  "node_type": "town",
+  "status": "mystery",
+  "core_rationale": "Cliffside rally camp overlooking the northern waterfall trails and raid staging steps.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    36,
+    42
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Highland Camp within Sun-Pyramid Highlands, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Sun-Pyramid Highlands by landmarks characteristic of Verdant at Lv 36-42.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Highland Camp once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Sun-Pyramid Highlands (district-verdant-sun-highlands) under continent-04-verdant at grid [1, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Verdant visual identity within Sun-Pyramid Highlands at Lv 36-42."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-verdant-sun-highlands.grid_nodes at [1, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

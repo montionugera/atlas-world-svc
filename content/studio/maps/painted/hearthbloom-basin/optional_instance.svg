@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Minimalist sapphire hexagon + bold keyhole (immediately reads as optional/locked instance) -->
+  <polygon points="64,10 112,37 112,91 64,118 16,91 16,37"
+           fill="#0c2240" stroke="#45b6ff" stroke-width="9" stroke-linejoin="round"/>
+  <circle cx="64" cy="52" r="16" fill="#e6f6ff"/>
+  <polygon points="56,62 72,62 78,94 50,94" fill="#e6f6ff"/>
+</svg>

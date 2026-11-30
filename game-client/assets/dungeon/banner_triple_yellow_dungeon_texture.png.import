@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://uva4elegtqlk"
-path="res://.godot/imported/banner_triple_yellow_dungeon_texture.png-1fdb08c295b04f68d8b8a164cca17bae.ctex"
+path.s3tc="res://.godot/imported/banner_triple_yellow_dungeon_texture.png-1fdb08c295b04f68d8b8a164cca17bae.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "33c924802a36c4f3415e10bb6940e832"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/dungeon/banner_triple_yellow_dungeon_texture.png"
-dest_files=["res://.godot/imported/banner_triple_yellow_dungeon_texture.png-1fdb08c295b04f68d8b8a164cca17bae.ctex"]
+dest_files=["res://.godot/imported/banner_triple_yellow_dungeon_texture.png-1fdb08c295b04f68d8b8a164cca17bae.s3tc.ctex"]
 
 [params]
 

@@ -1,0 +1,237 @@
+{
+  "schema_version": "1.0.0",
+  "id": "district-sky-s1-crescent-arc",
+  "name": "Floor S1 \u00b7 Cloud-Break Base",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "status": "mystery",
+  "core_rationale": "Floor S1 of Astral Sky Tower (Lv 30-37) wrapping physically around the lower cloud-break ramparts rooted in Astral's cliffs, linking Starfall Anchorage piers across meadow, ruin, and quarry terraces to the west spiral stairs.",
+  "local_conflict": "Wind-elemental scouts and quarry constructs patrol the sweeping outer spiral ramparts and cantilevered wind-chime bridge.",
+  "level_band_label": "Levels 30 to 37",
+  "level_range": [
+    30,
+    37
+  ],
+  "ecological_monster_families": [
+    "celestial",
+    "beast",
+    "construct"
+  ],
+  "grid_dimensions": {
+    "columns": 3,
+    "rows": 3
+  },
+  "grid_nodes": [
+    {
+      "node_id": "town-sky-anchorage-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        30,
+        33
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-emerald-meadow-isles",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        30,
+        33
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-autumn-gold-ruin-terraces",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        33,
+        36
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-basalt-crystal-quarries",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        35,
+        37
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-mvp-gale-chime-warden",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        0
+      ],
+      "floor_index": -1,
+      "level_range": [
+        35,
+        37
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-cloud-break-airship-terrace",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        30,
+        34
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-wind-hollow-tower-vault",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        32,
+        35
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-gale-scarred-outer-parapet",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        34,
+        37
+      ],
+      "is_starter_town": false
+    }
+  ],
+  "portal_edges": [],
+  "mystery_hook": {
+    "in_world_rumor": "Riggers claim the basalt crystal quarries carved into the lower tower buttress yield weightless stone ideal for skyship keels.",
+    "visual_silhouette": "Colossal alabaster lower tower buttresses piercing golden cumulus clouds, wrapped by terraced emerald and autumn-gold spiral ramparts.",
+    "unanswered_question": "Why does the cantilevered northern wind-chime bridge hum in resonance with Astral's crystal crater far below?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Belongs to continent-12-astral-sky-tower and extends the sealed regional frontier for Lv 30-37."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Colossal alabaster lower tower buttresses piercing golden cumulus clouds, wrapped by terraced emerald and autumn-gold spiral ramparts."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: district scale metrics for 1.05m characters will be bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 8 unique nodes registered inside 3x3 grid."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Preserves district and all child nodes in Mystery status with complete mystery_hook."
+    }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "map_position": {
+      "x": 50,
+      "y": 78
+    },
+    "elevation_band": 2,
+    "biome": "Sweeping alabaster lower tower buttresses, cantilevered airship piers, and breezy emerald-and-gold spiral ramparts rising physically out of Astral's northeastern crystal rim through the cloud-break layer.",
+    "climate": {
+      "temperature": "mild",
+      "moisture": "moderate"
+    },
+    "weather": [
+      {
+        "name": "Cloud-break updraft",
+        "when": "midday, as warm valley air hits the lower buttresses",
+        "feel": "Buoyant silver mist surges upward past the wooden airship moorings and chimes the bridge ropes."
+      },
+      {
+        "name": "Amber cumulus wash",
+        "when": "late afternoon, drifting across the crescent curve",
+        "feel": "Warm golden cloud banks roll ankle-deep across the emerald meadow isles and autumn colonnades."
+      },
+      {
+        "name": "Quarry resonance hum",
+        "when": "nightfall, when the wind drops",
+        "feel": "Weightless basalt dust lifts softly off the western quarry shelves while the northern chime bridge hums."
+      }
+    ],
+    "water": "Condensed cloud-dew trickles along alabaster rain-channels from the Emerald Meadow Isles into brass cisterns beneath Starfall Anchorage Camp.",
+    "far_landmark": "Colossal lower spiral buttresses rising into the cloud sea above, with Astral's star-crystal cliffs visible through gaps far below.",
+    "discovery_hooks": [
+      "An unmoored brass sky-skiff tethered beside Basalt Crystal Quarries whose compass needle points straight up the spiral stairs.",
+      "Carved mason marks along the Wind-Hollow Tower Vault matching the chisel pattern on Astral's observatory domes.",
+      "Chime-pipes bolted beneath the cantilevered northern bridge that ring louder whenever airships dock at Starfall Anchorage."
+    ],
+    "encounter_bands": {
+      "starter": null,
+      "main": [
+        30,
+        37
+      ],
+      "identity": "Sky Tower S1 exterior climbable ramparts and airship base (Lv 30-37)",
+      "chapter": null,
+      "status": "proposed"
+    },
+    "gameplay": {
+      "new_player": "Physical climb entry from Astral's rim via Starfall Anchorage Camp; Lv 30-34 solo/duo hunting along Meadow Isles and Airship Terrace",
+      "veteran_return": "Sky-quarry material farming, airship supply runs, and Gale-Chime Warden MVP clears",
+      "party_content": "2-4: Wind-Hollow Vault and Outer Parapet climbs; 4+: Detached North Isle Gale-Chime Warden",
+      "cross_race_reason": "First vertical tower staging pier linking Astral's sky-stairs and Shattered Halo airship lanes with zero teleport warps",
+      "party_hub_role": "crossroads",
+      "status": "proposed"
+    },
+    "status": "proposed"
+  }
+}

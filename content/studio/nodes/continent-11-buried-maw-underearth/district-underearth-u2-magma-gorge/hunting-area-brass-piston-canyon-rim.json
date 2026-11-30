@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-brass-piston-canyon-rim",
+  "name": "Brass-Piston Canyon Rim",
+  "map_id": null,
+  "parent_district_id": "district-underearth-u2-magma-gorge",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Steam-venting cliffside pistons linking Forge-Hearth Camp to the northern gear yards.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    35,
+    40
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Brass-Piston Canyon Rim across Floor U2 · E–W Magma Gorge, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of The Buried Maw at Lv 35-40, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Brass-Piston Canyon Rim when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor U2 · E–W Magma Gorge (district-underearth-u2-magma-gorge) under continent-11-buried-maw-underearth at grid [2, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes The Buried Maw visual identity within Floor U2 · E–W Magma Gorge at Lv 35-40."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-underearth-u2-magma-gorge.grid_nodes at [2, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-steam-piston-rammer",
+      "monster_id": "mob-steam-piston-rammer",
+      "monster_name": "Steam-Piston Rammer",
+      "spawn_count": 7,
+      "respawn_seconds": 17.0,
+      "level": 35,
+      "element": "Fire",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-pressurized-brass-piston",
+          "item_name": "Pressurized Brass Piston",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-riveted-boiler-flap",
+          "item_name": "Riveted Boiler Flap",
+          "drop_chance_percent": 23.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-steam-piston-rammer",
+        "card_name": "Steam-Piston Rammer Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Physical Defense +10, Fire Resistance +10%"
+      }
+    },
+    {
+      "spawn_id": "spawn-canyon-cliff-crag-hyena",
+      "monster_id": "mob-canyon-cliff-crag-hyena",
+      "monster_name": "Canyon-Cliff Crag-Hyena",
+      "spawn_count": 9,
+      "respawn_seconds": 14.5,
+      "level": 38,
+      "element": "Earth",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-jagged-crag-fang",
+          "item_name": "Jagged Crag Fang",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-bristled-ash-mane",
+          "item_name": "Bristled Ash Mane",
+          "drop_chance_percent": 26.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-canyon-cliff-crag-hyena",
+        "card_name": "Canyon-Cliff Crag-Hyena Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "AGI +2, Critical Rate +4"
+      }
+    },
+    {
+      "spawn_id": "spawn-fume-winged-gargoyle-imp",
+      "monster_id": "mob-fume-winged-gargoyle-imp",
+      "monster_name": "Fume-Winged Gargoyle-Imp",
+      "spawn_count": 10,
+      "respawn_seconds": 13.5,
+      "level": 40,
+      "element": "Fire",
+      "size": "Small",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-volcanic-pumice-wing",
+          "item_name": "Volcanic Pumice Wing",
+          "drop_chance_percent": 37.0
+        },
+        {
+          "item_id": "item-sulfur-fume-core",
+          "item_name": "Sulfur Fume Core",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-fume-winged-gargoyle-imp",
+        "card_name": "Fume-Winged Gargoyle-Imp Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Flee Rate +8, Fire Resistance +12%"
+      }
+    }
+  ]
+}

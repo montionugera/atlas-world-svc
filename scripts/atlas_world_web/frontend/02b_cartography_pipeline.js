@@ -234,7 +234,7 @@ const ATLAS_WORLD_MAP_PRESETS = {
     groves: [
       // Broadleaf Deciduous & Golden Orchard Groves (Southern & Central Basins)
       { species: "deciduous", pts: [[82,292,2.2],[88,296,1.9],[76,295,1.8],[94,291,1.7],[118,348,2.1],[124,352,1.8],[184,278,2.2],[190,282,1.9],[178,281,1.8],[254,284,2.1],[260,288,1.8],[248,334,2.2],[253,337,1.9],[444,336,2.2],[449,339,1.9],[312,352,2.1],[518,354,2.1],[334,422,2.2],[339,425,1.9],[329,426,1.8],[344,421,1.7],[336,429,2.0],[472,372,2.2],[477,375,1.9],[467,376,1.8],[482,371,1.7],[475,379,2.0],[486,376,1.6],[620,362,2.2],[625,365,1.9],[615,366,1.8],[630,361,1.7],[623,369,2.0],[654,388,2.2],[659,391,1.9],[649,392,1.8],[664,387,1.7],[657,395,2.0],[728,306,2.0],[733,309,1.8],[724,310,1.7],[895,222,2.1],[902,226,1.8],[942,278,2.0],[48,182,2.2],[54,186,1.9],[72,184,2.0],[218,182,2.1],[224,186,1.8],[328,184,2.3],[334,188,2.0],[342,185,1.9],[368,186,2.2],[374,190,1.9],[382,184,1.8]] },
-      // Golden Amber & Sakura Groves (Lantern Orchard, Porcelain Loom & Orrery Terrace)
+      // Golden Amber & Sakura Groves (Lantern Orchard, Linde Glaze & Orrery Terrace)
       { species: "golden", pts: [[384,390,2.2],[389,393,1.9],[379,394,1.8],[394,389,1.7],[386,397,2.0],[374,391,1.6],[402,396,2.1],[407,399,1.8],[398,401,1.7],[412,394,1.9],[416,398,1.6],[556,412,2.4],[561,415,2.0],[551,416,1.9],[566,411,1.8],[558,419,2.1],[571,416,1.7],[576,418,2.2],[581,421,1.8],[572,423,1.7],[586,415,1.9],[591,419,1.6],[368,68,2.1],[374,72,1.8],[318,78,2.2],[324,82,1.9],[312,81,1.8]] },
       // Boreal Conifer & Alpine Pine Spires (Northern Shattered Halo, Cloud-Halo Glacier & Star-Heart Tableland)
       { species: "pine", pts: [[134,82,2.4],[140,86,2.1],[128,87,2.0],[172,98,2.3],[178,102,2.0],[166,101,1.9],[246,72,2.4],[252,76,2.1],[240,75,2.0],[458,64,2.4],[464,68,2.1],[452,67,2.0],[562,92,2.4],[568,96,2.1],[556,95,2.0],[618,86,2.4],[624,90,2.1],[612,89,2.0],[664,96,2.4],[670,100,2.1],[658,99,2.0],[714,106,2.3],[720,110,2.0],[796,102,2.4],[802,106,2.1],[846,88,2.4],[852,92,2.1],[882,96,2.3],[888,100,2.0],[682,164,2.3],[688,168,2.0],[768,162,2.3],[774,166,2.0]] },
@@ -766,18 +766,18 @@ const ATLAS_TOWN_FOOTPRINT_SPECS = {
   "zone-town-glaze-barge-quay": { id: "town-glaze-barge-quay", scale: 1.42, shape: "canal_octagon", badge: "1.42× Canal-Octagon Quay", wallCol: "#22d3ee", roofCol: "#0e7490" },
   "zone-town-glass-mire-sanctuary": { id: "town-glass-mire-sanctuary", scale: 1.42, shape: "canal_octagon", badge: "1.42× Glass-Mire Canal Sanctuary", wallCol: "#22d3ee", roofCol: "#0e7490" },
   "zone-town-torque-balance-citadel": { id: "town-torque-balance-citadel", scale: 1.32, shape: "hunters_canyon_lodge", badge: "1.32× Torque-Balance Lodge", wallCol: "#a3e635", roofCol: "#365314" },
-  "zone-town-lantern-hollow": { id: "town-lantern-hollow", scale: 1.30, shape: "walled_harbor_pier", badge: "1.30× Lantern Hollow Port", wallCol: "#fde047", roofCol: "#854d0e" },
-  "town-lantern-hollow": { id: "town-lantern-hollow", scale: 1.30, shape: "walled_harbor_pier", badge: "1.30× Lantern Hollow Port", wallCol: "#fde047", roofCol: "#854d0e" },
-  "zone-town-draft-kiln-post": { id: "town-draft-kiln-post", scale: 1.18, shape: "spiked_palisade", badge: "1.18× Draft-Kiln War Palisade", wallCol: "#f97316", roofCol: "#9a3412" },
-  "town-draft-kiln-post": { id: "town-draft-kiln-post", scale: 1.18, shape: "spiked_palisade", badge: "1.18× Draft-Kiln War Palisade", wallCol: "#f97316", roofCol: "#9a3412" },
-  "zone-town-root-train-roundhouse": { id: "town-root-train-roundhouse", scale: 1.15, shape: "quarry_rail_ring", badge: "1.15× Root-Train Rail Roundhouse", wallCol: "#eab308", roofCol: "#713f12" },
+  "zone-town-lantern-hollow": { id: "town-lantern-hollow", scale: 1.30, shape: "walled_harbor_pier", badge: "1.30× Maro Bell Port", wallCol: "#fde047", roofCol: "#854d0e" },
+  "town-lantern-hollow": { id: "town-lantern-hollow", scale: 1.30, shape: "walled_harbor_pier", badge: "1.30× Maro Bell Port", wallCol: "#fde047", roofCol: "#854d0e" },
+  "zone-town-draft-kiln-post": { id: "town-draft-kiln-post", scale: 1.18, shape: "spiked_palisade", badge: "1.18× Daro Post War Palisade", wallCol: "#f97316", roofCol: "#9a3412" },
+  "town-draft-kiln-post": { id: "town-draft-kiln-post", scale: 1.18, shape: "spiked_palisade", badge: "1.18× Daro Post War Palisade", wallCol: "#f97316", roofCol: "#9a3412" },
+  "zone-town-root-train-roundhouse": { id: "town-root-train-roundhouse", scale: 1.15, shape: "quarry_rail_ring", badge: "1.15× Ondo Kiln Rail Roundhouse", wallCol: "#eab308", roofCol: "#713f12" },
   "town-root-train-roundhouse": { id: "town-root-train-roundhouse", scale: 1.15, shape: "quarry_rail_ring", badge: "1.15× Strip-Mine Rail Roundhouse", wallCol: "#eab308", roofCol: "#713f12" },
-  "zone-town-porcelain-loom": { id: "town-porcelain-loom-sanctuary", scale: 1.04, shape: "crescent_lagoon", badge: "1.04× Porcelain Loom Lagoon", wallCol: "#34d399", roofCol: "#065f46" },
-  "town-porcelain-loom-sanctuary": { id: "town-porcelain-loom-sanctuary", scale: 1.04, shape: "crescent_lagoon", badge: "1.04× Porcelain Loom Lagoon", wallCol: "#34d399", roofCol: "#065f46" },
-  "zone-town-carillon-belfry": { id: "town-carillon-hearth-belfry", scale: 1.00, shape: "sunken_gorge_temple", badge: "1.00× Carillon Hearth Belfry", wallCol: "#c084fc", roofCol: "#4c1d95" },
-  "town-carillon-hearth-belfry": { id: "town-carillon-hearth-belfry", scale: 1.00, shape: "sunken_gorge_temple", badge: "1.00× Carillon Hearth Belfry", wallCol: "#c084fc", roofCol: "#4c1d95" },
-  "zone-town-cinnamon-mill": { id: "town-cinnamon-mill-haven", scale: 0.85, shape: "windmill_bluff", badge: "0.85× Cinnamon-Mill Bluff", wallCol: "#86efac", roofCol: "#166534" },
-  "town-cinnamon-mill-haven": { id: "town-cinnamon-mill-haven", scale: 0.85, shape: "windmill_bluff", badge: "0.85× Cinnamon-Mill Bluff", wallCol: "#86efac", roofCol: "#166534" },
+  "zone-town-porcelain-loom": { id: "town-porcelain-loom-sanctuary", scale: 1.04, shape: "crescent_lagoon", badge: "1.04× Linde Glaze Lagoon", wallCol: "#34d399", roofCol: "#065f46" },
+  "town-porcelain-loom-sanctuary": { id: "town-porcelain-loom-sanctuary", scale: 1.04, shape: "crescent_lagoon", badge: "1.04× Linde Glaze Lagoon", wallCol: "#34d399", roofCol: "#065f46" },
+  "zone-town-carillon-belfry": { id: "town-carillon-hearth-belfry", scale: 1.00, shape: "sunken_gorge_temple", badge: "1.00× Silme Echo Belfry", wallCol: "#c084fc", roofCol: "#4c1d95" },
+  "town-carillon-hearth-belfry": { id: "town-carillon-hearth-belfry", scale: 1.00, shape: "sunken_gorge_temple", badge: "1.00× Silme Echo Belfry", wallCol: "#c084fc", roofCol: "#4c1d95" },
+  "zone-town-cinnamon-mill": { id: "town-cinnamon-mill-haven", scale: 0.85, shape: "windmill_bluff", badge: "0.85× Tava Fair Bluff", wallCol: "#86efac", roofCol: "#166534" },
+  "town-cinnamon-mill-haven": { id: "town-cinnamon-mill-haven", scale: 0.85, shape: "windmill_bluff", badge: "0.85× Tava Fair Bluff", wallCol: "#86efac", roofCol: "#166534" },
   "zone-town-cinder-gate": { id: "town-cinder-gate-encampment", scale: 0.82, shape: "nomad_yurt_ring", badge: "0.82× Cinder-Gate Encampment", wallCol: "#fdba74", roofCol: "#7c2d12" },
   "zone-town-salt-anchor-wharf": { id: "town-salt-anchor-wharf", scale: 0.78, shape: "unwalled_hamlet", badge: "0.78× Salt-Anchor Wharf", wallCol: "#cbd5e1", roofCol: "#334155" }
 };

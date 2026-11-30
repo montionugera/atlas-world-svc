@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://jse7pkfuqm37"
-path="res://.godot/imported/combatmech_combatmech_texture.png-b67900a80fa695c408d50ad11453e7df.ctex"
+path.s3tc="res://.godot/imported/combatmech_combatmech_texture.png-b67900a80fa695c408d50ad11453e7df.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "86f95b11bbd6b41e40bbb3f996357530"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/combatmech_combatmech_texture.png"
-dest_files=["res://.godot/imported/combatmech_combatmech_texture.png-b67900a80fa695c408d50ad11453e7df.ctex"]
+dest_files=["res://.godot/imported/combatmech_combatmech_texture.png-b67900a80fa695c408d50ad11453e7df.s3tc.ctex"]
 
 [params]
 

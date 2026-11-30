@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "town-watchtower-mesa",
+  "name": "Watchtower Mesa Town",
+  "map_id": null,
+  "parent_district_id": "district-umbral-willow-marsh",
+  "parent_continent_id": "continent-08-umbral",
+  "node_type": "town",
+  "status": "mystery",
+  "core_rationale": "Fortified southwestern mesa town anchoring the lantern causeways across Umbral.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    40,
+    45
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Watchtower Mesa Town within Silver-Willow Marsh & West Mesa, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Silver-Willow Marsh & West Mesa by landmarks characteristic of Umbral at Lv 40-45.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Watchtower Mesa Town once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Silver-Willow Marsh & West Mesa (district-umbral-willow-marsh) under continent-08-umbral at grid [0, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Umbral visual identity within Silver-Willow Marsh & West Mesa at Lv 40-45."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-umbral-willow-marsh.grid_nodes at [0, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

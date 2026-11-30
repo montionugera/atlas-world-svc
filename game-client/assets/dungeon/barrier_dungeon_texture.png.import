@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cmq34322vs6us"
-path="res://.godot/imported/barrier_dungeon_texture.png-9415ef6d1bc284b952a266fe8080a6b1.ctex"
+path.s3tc="res://.godot/imported/barrier_dungeon_texture.png-9415ef6d1bc284b952a266fe8080a6b1.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "33c924802a36c4f3415e10bb6940e832"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/dungeon/barrier_dungeon_texture.png"
-dest_files=["res://.godot/imported/barrier_dungeon_texture.png-9415ef6d1bc284b952a266fe8080a6b1.ctex"]
+dest_files=["res://.godot/imported/barrier_dungeon_texture.png-9415ef6d1bc284b952a266fe8080a6b1.s3tc.ctex"]
 
 [params]
 

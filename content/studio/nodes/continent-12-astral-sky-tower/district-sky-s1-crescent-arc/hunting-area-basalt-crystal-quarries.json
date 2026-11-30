@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-basalt-crystal-quarries",
+  "name": "Basalt Crystal Quarries",
+  "map_id": null,
+  "parent_district_id": "district-sky-s1-crescent-arc",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Western crystal-veined islands leading toward the spiral sky-stairs to Floor S2.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    35,
+    37
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Basalt Crystal Quarries within Floor S1 \u00b7 Crescent Arc, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor S1 \u00b7 Crescent Arc by landmarks characteristic of Astral Sky Tower at Lv 35-37.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Basalt Crystal Quarries once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor S1 \u00b7 Crescent Arc (district-sky-s1-crescent-arc) under continent-12-astral-sky-tower at grid [0, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral Sky Tower visual identity within Floor S1 \u00b7 Crescent Arc at Lv 35-37."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-sky-s1-crescent-arc.grid_nodes at [0, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-quarry-prism-golem",
+      "monster_id": "mob-quarry-prism-golem",
+      "monster_name": "Quarry Prism-Golem",
+      "spawn_count": 7,
+      "respawn_seconds": 17.5,
+      "level": 36,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-weightless-basalt-slab",
+          "item_name": "Weightless Basalt Slab",
+          "drop_chance_percent": 48.0
+        },
+        {
+          "item_id": "item-sky-prism-heart",
+          "item_name": "Sky-Prism Heart",
+          "drop_chance_percent": 15.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-quarry-prism-golem",
+        "card_name": "Quarry Prism-Golem Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "+15% Physical Damage vs Construct monsters"
+      }
+    },
+    {
+      "spawn_id": "spawn-weightless-basalt-hound",
+      "monster_id": "mob-weightless-basalt-hound",
+      "monster_name": "Weightless Basalt Hound",
+      "spawn_count": 11,
+      "respawn_seconds": 11.5,
+      "level": 35,
+      "element": "Neutral",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-pumice-fang",
+          "item_name": "Pumice Fang",
+          "drop_chance_percent": 54.0
+        },
+        {
+          "item_id": "item-buoyant-stone-hide",
+          "item_name": "Buoyant Stone Hide",
+          "drop_chance_percent": 25.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-weightless-basalt-hound",
+        "card_name": "Weightless Basalt Hound Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "AGI +1, Movement Speed +5%"
+      }
+    },
+    {
+      "spawn_id": "spawn-chisel-winged-seraphin",
+      "monster_id": "mob-chisel-winged-seraphin",
+      "monster_name": "Chisel-Winged Seraphin",
+      "spawn_count": 8,
+      "respawn_seconds": 14.5,
+      "level": 37,
+      "element": "Holy",
+      "size": "Medium",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-quarry-rune-feather",
+          "item_name": "Quarry Rune Feather",
+          "drop_chance_percent": 41.0
+        },
+        {
+          "item_id": "item-star-quartz-splinter",
+          "item_name": "Star-Quartz Splinter",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-chisel-winged-seraphin",
+        "card_name": "Chisel-Winged Seraphin Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "MATK +12, Silence Resistance +20%"
+      }
+    }
+  ]
+}

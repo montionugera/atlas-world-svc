@@ -1652,7 +1652,7 @@
     "id": "I-264",
     "title": "Retire old race + town names in lore prose and world-graph nodes",
     "created_at": "2026-11-07T16:18:24.857069+00:00",
-    "promoted_to": null
+    "promoted_to": "F-245"
   },
   {
     "id": "I-265",
@@ -2020,5 +2020,397 @@
     "title": "Step 4 gameplay roles: record district roles and dungeon verdicts as proposed, show them on the record map",
     "created_at": "2026-11-19T02:07:41.765023+00:00",
     "promoted_to": "F-239"
+  },
+  {
+    "id": "I-325",
+    "title": "Hearthbloom painted base map with data-driven symbol overlay on the continent record page",
+    "created_at": "2026-11-20T00:08:19.032600+00:00",
+    "promoted_to": "F-240"
+  },
+  {
+    "id": "I-326",
+    "title": "Painted map pins: make the five symbols clearly different (distinct icons and a coloured ring per type)",
+    "created_at": "2026-11-20T21:48:24.611514+00:00",
+    "promoted_to": "F-241"
+  },
+  {
+    "id": "I-327",
+    "title": "Painted map pins: distinct 5-shape symbols and organic terrain placement",
+    "created_at": "2026-11-20T22:09:36.754838+00:00",
+    "promoted_to": "F-242"
+  },
+  {
+    "id": "I-328",
+    "title": "Apply Step 4 balance, 3 chapter boss sites, and hunting/boss map pins",
+    "created_at": "2026-11-20T22:35:53.054431+00:00",
+    "promoted_to": "F-243"
+  },
+  {
+    "id": "I-329",
+    "title": "Painted map pins: uniform icon size across all 7 pin types",
+    "created_at": "2026-11-21T01:07:48.529971+00:00",
+    "promoted_to": "F-244"
+  },
+  {
+    "id": "I-330",
+    "title": "Connect Porcelain Cradle to Kilnwatch via Lotus Kiln Rim and close two legacy Linde gates",
+    "created_at": "2026-11-22T07:51:59.241681+00:00",
+    "promoted_to": "F-246"
+  },
+  {
+    "id": "I-331",
+    "title": "Fix bottom music bar overlap with map legend",
+    "created_at": "2026-11-22T08:23:50.048080+00:00",
+    "promoted_to": "F-247"
+  },
+  {
+    "id": "I-332",
+    "title": "Maro Bell M7: full 9-zone town assembly, foliage, paving, waterfront, lighting and 5-shot concept cross-check",
+    "created_at": "2026-11-22T09:00:17.481656+00:00",
+    "promoted_to": "F-248"
+  },
+  {
+    "id": "I-333",
+    "title": "Step 5 final detailed map specification",
+    "created_at": "2026-11-22T19:43:31.683151+00:00",
+    "promoted_to": "F-249"
+  },
+  {
+    "id": "I-334",
+    "title": "Index open cross-district node portals into catalog links",
+    "created_at": "2026-11-22T20:54:48.926865+00:00",
+    "promoted_to": "F-250"
+  },
+  {
+    "id": "I-335",
+    "title": "Maro Bell v2 M1: Terrain-led hillside masterplan, river/waterfalls & 1.30m chibi massing",
+    "created_at": "2026-11-22T23:29:06.747515+00:00",
+    "promoted_to": "F-251",
+    "epic": "E-012"
+  },
+  {
+    "id": "I-336",
+    "title": "Maro Bell v2 M2: Curving 7-10m street network, broken terraced stairs & multi-arch quay bridge",
+    "created_at": "2026-11-22T23:29:06.749550+00:00",
+    "promoted_to": "F-256",
+    "epic": "E-012"
+  },
+  {
+    "id": "I-337",
+    "title": "Maro Bell v2 M3: Irregular cliff-edge ramparts, gates, river quay railings & upper aqueduct",
+    "created_at": "2026-11-22T23:29:06.750652+00:00",
+    "promoted_to": "F-261",
+    "epic": "E-012"
+  },
+  {
+    "id": "I-338",
+    "title": "Maro Bell v2 M4: Triplanar cliff/cobble/water shaders, golden-hour lighting & waterfall VFX",
+    "created_at": "2026-11-22T23:29:06.751864+00:00",
+    "promoted_to": "F-263",
+    "epic": "E-012"
+  },
+  {
+    "id": "I-339",
+    "title": "Maro Bell v2 M5: 24-30m Bell Tower Sanctuary, plaza astrolabe fountain & civic guild/craft halls",
+    "created_at": "2026-11-22T23:29:06.753096+00:00",
+    "promoted_to": "F-265",
+    "epic": "E-012"
+  },
+  {
+    "id": "I-340",
+    "title": "Maro Bell v2 M6: 1.30m-true 1-story/2-story townhouse rows, riverside market stalls & kiln workshops",
+    "created_at": "2026-11-22T23:29:06.754107+00:00",
+    "promoted_to": "F-267",
+    "epic": "E-012"
+  },
+  {
+    "id": "I-341",
+    "title": "Maro Bell v2 M7: Full 9-zone assembly, outskirts meadows, NPC/boat life, Atelier plates & v2 cutover",
+    "created_at": "2026-11-22T23:29:06.755588+00:00",
+    "promoted_to": "F-270",
+    "epic": "E-012"
+  },
+  {
+    "id": "I-342",
+    "title": "Linde Glaze M1: Terraced garden amphitheater terrain, porcelain plaza & 1.30m chibi massing",
+    "created_at": "2026-11-22T23:29:07.231340+00:00",
+    "promoted_to": "F-252",
+    "epic": "E-013"
+  },
+  {
+    "id": "I-343",
+    "title": "Linde Glaze M2: Curved garden walks, stepped porcelain terraces & sweeping colonnade arcades",
+    "created_at": "2026-11-22T23:29:07.232993+00:00",
+    "promoted_to": "F-257",
+    "epic": "E-013"
+  },
+  {
+    "id": "I-344",
+    "title": "Linde Glaze M3: Porcelain plaza tile inlays, tiered fountain, planters & kiln quarter chimneys",
+    "created_at": "2026-11-22T23:29:07.234068+00:00",
+    "promoted_to": "F-259",
+    "epic": "E-013"
+  },
+  {
+    "id": "I-345",
+    "title": "Linde Glaze M4: Glazed porcelain/Delft tile/water/foliage shaders & sunlit perpetual-spring atmosphere",
+    "created_at": "2026-11-22T23:29:07.235060+00:00",
+    "promoted_to": "F-262",
+    "epic": "E-013"
+  },
+  {
+    "id": "I-346",
+    "title": "Linde Glaze M5: 24-30m Crystal Glass Conservatory Dome, wisteria gazebo & blue-gold guild hall",
+    "created_at": "2026-11-22T23:29:07.236009+00:00",
+    "promoted_to": "F-264",
+    "epic": "E-013"
+  },
+  {
+    "id": "I-347",
+    "title": "Linde Glaze M6: Porcelain-roofed cottages, pottery stalls, brick kiln ovens & garden pavilions",
+    "created_at": "2026-11-22T23:29:07.236968+00:00",
+    "promoted_to": "F-266",
+    "epic": "E-013"
+  },
+  {
+    "id": "I-348",
+    "title": "Linde Glaze M7: Full town assembly, sakura/lavender/wisteria flora, NPC life & Atelier plates",
+    "created_at": "2026-11-22T23:29:07.237940+00:00",
+    "promoted_to": "F-268",
+    "epic": "E-013"
+  },
+  {
+    "id": "I-349",
+    "title": "Upgrade Hearthbloom Basin Tier 0 painted base map to Step 5 v3",
+    "created_at": "2026-11-23T02:33:10.454372+00:00",
+    "promoted_to": "F-253"
+  },
+  {
+    "id": "I-350",
+    "title": "Add toggleable route overlay to Hearthbloom painted map and sync node count test",
+    "created_at": "2026-11-23T04:14:51.217798+00:00",
+    "promoted_to": "F-254"
+  },
+  {
+    "id": "I-351",
+    "title": "Gate speedup A-C: cache probe bundles, trap Chrome SIGTERM orphans, and reuse viewports in explorer probes",
+    "created_at": "2026-11-23T04:45:41.625712+00:00",
+    "promoted_to": "F-255"
+  },
+  {
+    "id": "I-352",
+    "title": "Living Godscar Atlas: expandable 3-continent World Map with Surface/Sky/Depths layers and Hero Landmark Portraits",
+    "created_at": "2026-11-23T10:11:28.328176+00:00",
+    "promoted_to": "F-260"
+  },
+  {
+    "id": "I-353",
+    "title": "Promote v15 Meshy 7.1 hero environment kit and Genshin stylized shaders to game-client",
+    "created_at": "2026-11-23T12:24:25.975830+00:00",
+    "promoted_to": "F-258"
+  },
+  {
+    "id": "I-354",
+    "title": "Integrate Batch-1 5-tier monster families (20 mobs) into Godot client",
+    "created_at": "2026-11-24T16:24:17.290826+00:00",
+    "promoted_to": "F-269"
+  },
+  {
+    "id": "I-355",
+    "title": "Living Godscar Open Map: fix renderWorldAtlas collision, redesign Atlas UX/UI, and populate Game DB for 6 continents + 4 vertical realms",
+    "created_at": "2026-11-25T11:23:36.411131+00:00",
+    "promoted_to": "F-271"
+  },
+  {
+    "id": "I-356",
+    "title": "Wire Batch-1 20-mob combat arena into Godot Playtest Sandbox",
+    "created_at": "2026-11-25T11:25:42.400642+00:00",
+    "promoted_to": "F-272"
+  },
+  {
+    "id": "I-357",
+    "title": "Living Godscar World Overview repaint matching 7 continent plates + painted Open Map on Continent Detail records",
+    "created_at": "2026-11-25T12:38:53.800699+00:00",
+    "promoted_to": "F-273"
+  },
+  {
+    "id": "I-358",
+    "title": "Maro Bell v2 M8: Organic painterly foliage, grass/cliff breakup, SSAO/SSIL & seamless walk-in civic interiors",
+    "created_at": "2026-11-25T13:24:29.277120+00:00",
+    "promoted_to": "F-274"
+  },
+  {
+    "id": "I-359",
+    "title": "Linde Glaze M8: Organic painterly sakura foliage, grass/rock breakup, SSAO/SSIL & seamless walk-in civic interiors",
+    "created_at": "2026-11-25T13:24:30.748790+00:00",
+    "promoted_to": "F-275"
+  },
+  {
+    "id": "I-360",
+    "title": "Seamless 8-Continent Stitched World Canvas (4096x2304) + Clockwork Steppe plate + Genshin/L2 continuous Zoom-LOD",
+    "created_at": "2026-11-25T15:10:20.715001+00:00",
+    "promoted_to": "F-276"
+  },
+  {
+    "id": "I-361",
+    "title": "Sky Tower S1-S3 Continuous Climbable Physical Tower Repaint",
+    "created_at": "2026-11-26T02:22:36.790085+00:00",
+    "promoted_to": "F-277"
+  },
+  {
+    "id": "I-362",
+    "title": "Wave 1 9+ Top-Down Map Upgrade: Umbral, Frostbound, Verdant",
+    "created_at": "2026-11-26T11:58:02.406755+00:00",
+    "promoted_to": "F-278"
+  },
+  {
+    "id": "I-363",
+    "title": "Wave 2 9+ Top-Down Map Upgrade: Stormtide, Embercaldera, Astral",
+    "created_at": "2026-11-26T12:14:18.023324+00:00",
+    "promoted_to": "F-279"
+  },
+  {
+    "id": "I-364",
+    "title": "Wave 3 9+ Top-Down Map Upgrade: Underwater Abyssal A1-A3",
+    "created_at": "2026-11-26T12:26:47.409086+00:00",
+    "promoted_to": "F-280"
+  },
+  {
+    "id": "I-365",
+    "title": "Wave 4A 9+ Map Upgrade: Under-Earth Buried Maw U1-U3",
+    "created_at": "2026-11-26T12:40:42.317406+00:00",
+    "promoted_to": "F-281"
+  },
+  {
+    "id": "I-366",
+    "title": "Wave 4B 9+ Map Upgrade: Death Realm Pale Crossing D1-D3",
+    "created_at": "2026-11-26T12:52:54.723163+00:00",
+    "promoted_to": "F-282"
+  },
+  {
+    "id": "I-367",
+    "title": "Integrate Batch-2 20 signed 5-tier mobs (F5-F8) into Godot manifest and Playtest Sandbox Arena",
+    "created_at": "2026-11-26T15:48:44.515788+00:00",
+    "promoted_to": "F-283"
+  },
+  {
+    "id": "I-368",
+    "title": "Expand Living Godscar Hunting Zones to RO/L2 Scale (~90 Zones + Clickable Game DB Records)",
+    "created_at": "2026-11-26T16:10:45.177310+00:00",
+    "promoted_to": "F-284"
+  },
+  {
+    "id": "I-369",
+    "title": "Dungeon Wave 1: Overhaul Under-Earth U1-U3 into True Multi-Chamber Dungeons (6 Zones/Floor)",
+    "created_at": "2026-11-26T16:58:22.635985+00:00",
+    "promoted_to": "F-285"
+  },
+  {
+    "id": "I-370",
+    "title": "Dungeon Waves 2-4: Overhaul Underwater A1-A3, Sky Tower S1-S3, Death Realm D1-D3 into True Dungeons (6 Zones/Floor)",
+    "created_at": "2026-11-26T17:42:56.465482+00:00",
+    "promoted_to": "F-286"
+  },
+  {
+    "id": "I-371",
+    "title": "Game DB Wave 1: 120 Hunting Zones monsters/drops/cards + 24 Districts weather/travel/Living World + Record Page display",
+    "created_at": "2026-11-26T18:01:58.486865+00:00",
+    "promoted_to": "F-287"
+  },
+  {
+    "id": "I-372",
+    "title": "Sync Batch-2 V4 20 signed mobs (F5-F8) and add Godot mob death dissolve VFX",
+    "created_at": "2026-11-27T04:24:09.752646+00:00",
+    "promoted_to": "F-288"
+  },
+  {
+    "id": "I-373",
+    "title": "Game DB Wave 2: 10 Hero Landmark Portraits via ChatGPT + Codex QA for 6 New Continents & 4 Vertical Dungeons",
+    "created_at": "2026-11-27T06:39:05.977481+00:00",
+    "promoted_to": "F-289"
+  },
+  {
+    "id": "I-374",
+    "title": "Unified 6-Menu Game DB IA: Living Godscar Open Map default, 463 Studio Mobs/813 Drops/463 Cards & 58/58 District Geography",
+    "created_at": "2026-11-27T11:13:49.071293+00:00",
+    "promoted_to": "F-290"
+  },
+  {
+    "id": "I-375",
+    "title": "Hearthbloom Basin True-Metric JSON (km/m) + Pure Layered SVG Bird's-Eye Vector Map with Scale Bar, Layer Toggles & Validator",
+    "created_at": "2026-11-27T12:09:05.002216+00:00",
+    "promoted_to": "F-291"
+  },
+  {
+    "id": "I-376",
+    "title": "Hearthbloom Vector Map: Per-Layer Toggles (Elevation, Rivers, Districts, Roads, Transports, Nodes) & Painted Underlay Blend",
+    "created_at": "2026-11-27T12:51:15.433237+00:00",
+    "promoted_to": "F-292"
+  },
+  {
+    "id": "I-377",
+    "title": "Hearthbloom Vector Map v2: 7/7 Cartography Complete (Organic Terrain, Fantasy SVG, Aligned Underlay, Inspector Card & Codex QA >= 8.5)",
+    "created_at": "2026-11-27T14:38:06.388398+00:00",
+    "promoted_to": "F-293"
+  },
+  {
+    "id": "I-378",
+    "title": "Pilot Route: Maro Bell -> Kilnwatch Bastion (Terrain-Following Path, POI Entrances, Bridge Crossing, Automated Validator & 4-Way Zoom Proof)",
+    "created_at": "2026-11-27T16:05:16.465447+00:00",
+    "promoted_to": "F-294"
+  },
+  {
+    "id": "I-379",
+    "title": "Fix record_map.world_map forwarding of vector_map so Hearthbloom Vector Map renders live on :8788",
+    "created_at": "2026-11-27T16:26:32.265248+00:00",
+    "promoted_to": "F-295"
+  },
+  {
+    "id": "I-380",
+    "title": "Town assembly v3: road-graph single source of truth + contract tests, proven on Maro Bell gate-to-stair route",
+    "created_at": "2026-11-28T10:22:14.042040+00:00",
+    "promoted_to": "F-296"
+  },
+  {
+    "id": "I-381",
+    "title": "generic-step0-3-continent-vector-pipeline",
+    "created_at": "2026-11-28T10:55:51.351351+00:00",
+    "promoted_to": "F-297"
+  },
+  {
+    "id": "I-382",
+    "title": "Gate 1: cross-project quality gates (fix needs a test), warn mode",
+    "created_at": "2026-11-29T01:27:58.096578+00:00",
+    "promoted_to": "F-298"
+  },
+  {
+    "id": "I-383",
+    "title": "Town v3 curved roads and city walls (many short pieces along an arc, ring first)",
+    "created_at": "2026-11-29T03:58:42.195296+00:00",
+    "promoted_to": "F-299"
+  },
+  {
+    "id": "I-384",
+    "title": "Town v3 wall builder from offset boundary runs (replaces mitre patching; newel posts at height changes)",
+    "created_at": "2026-11-30T07:50:10.110227+00:00",
+    "promoted_to": "F-300"
+  },
+  {
+    "id": "I-385",
+    "title": "Town map visualizer shows Maro Bell v3 (server adapter from plan + baked)",
+    "created_at": "2026-11-30T15:51:06.603011+00:00",
+    "promoted_to": "F-301"
+  },
+  {
+    "id": "I-386",
+    "title": "Fix stale Stage 6 studio tests blocking 1.35 promote (13 continents, map overlay aspect guard)",
+    "created_at": "2026-11-30T18:28:58.973222+00:00",
+    "promoted_to": "F-302"
+  },
+  {
+    "id": "I-387",
+    "title": "precheck-groups test accepts digits in section function names (m6_kit_tests)",
+    "created_at": "2026-11-30T19:28:42.565425+00:00",
+    "promoted_to": "F-303"
   }
 ]

@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-leviathan-bone-fields",
+  "name": "Leviathan Bone-Fields",
+  "map_id": null,
+  "parent_district_id": "district-abyssal-a2-glazed-domes",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Heavy elite hunting grounds among colossal fossilized sea-serpent ribs.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    39,
+    42
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Leviathan Bone-Fields within Floor A2 · Glazed Domes, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor A2 · Glazed Domes by landmarks characteristic of Abyssal Sea — Underwater Realm at Lv 39-42.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Leviathan Bone-Fields once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor A2 · Glazed Domes (district-abyssal-a2-glazed-domes) under continent-10-abyssal-underwater at grid [0, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Abyssal Sea — Underwater Realm visual identity within Floor A2 · Glazed Domes at Lv 39-42."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-abyssal-a2-glazed-domes.grid_nodes at [0, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-ribcage-marrow-wight",
+      "monster_id": "mob-ribcage-marrow-wight",
+      "monster_name": "Ribcage Marrow-Wight",
+      "spawn_count": 9,
+      "respawn_seconds": 15.0,
+      "level": 39,
+      "element": "Undead",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-fossilized-marrow-dust",
+          "item_name": "Fossilized Marrow Dust",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-abyssal-bone-splinter",
+          "item_name": "Abyssal Bone Splinter",
+          "drop_chance_percent": 26.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ribcage-marrow-wight",
+        "card_name": "Ribcage Marrow-Wight Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "Undead Resistance +12%, Max HP +120"
+      }
+    },
+    {
+      "spawn_id": "spawn-ossified-hammerhead",
+      "monster_id": "mob-ossified-hammerhead",
+      "monster_name": "Ossified Hammerhead",
+      "spawn_count": 7,
+      "respawn_seconds": 18.0,
+      "level": 41,
+      "element": "Water",
+      "size": "Large",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-bone-crested-cephalofoil",
+          "item_name": "Bone-Crested Skull Plate",
+          "drop_chance_percent": 33.0
+        },
+        {
+          "item_id": "item-heavy-shark-cartilage",
+          "item_name": "Dense Shark Cartilage",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ossified-hammerhead",
+        "card_name": "Ossified Hammerhead Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Physical Attack +20, Stun Resistance +10%"
+      }
+    },
+    {
+      "spawn_id": "spawn-bone-scouring-brass-diver",
+      "monster_id": "mob-bone-scouring-brass-diver",
+      "monster_name": "Bone-Scouring Brass-Diver",
+      "spawn_count": 6,
+      "respawn_seconds": 19.5,
+      "level": 42,
+      "element": "Neutral",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-riveted-diving-visor",
+          "item_name": "Riveted Diving Visor",
+          "drop_chance_percent": 31.0
+        },
+        {
+          "item_id": "item-pressurized-air-cylinder",
+          "item_name": "Brass Air Cylinder",
+          "drop_chance_percent": 17.0
+        },
+        {
+          "item_id": "item-ancient-salvage-rivet",
+          "item_name": "Ancient Salvage Rivet",
+          "drop_chance_percent": 25.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-bone-scouring-brass-diver",
+        "card_name": "Bone-Scouring Brass-Diver Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "Physical Defense +8, VIT +2"
+      }
+    }
+  ]
+}

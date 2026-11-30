@@ -4742,10 +4742,10 @@
     },
     "res://assets/vfx/barrier.png": {
       "thumb": "e8c1fe82b1db3323.webp",
-      "bytes": 571345,
+      "bytes": 171344,
       "w": 256,
       "h": 256,
-      "srcHash": "b4a43700fcf4cc89"
+      "srcHash": "51a41f302bc054d8"
     },
     "res://assets/vfx/explosion.png": {
       "thumb": "a01dc9c7c941e412.webp",
@@ -4756,10 +4756,10 @@
     },
     "res://assets/vfx/fireball.png": {
       "thumb": "e88467bf3b0aed78.webp",
-      "bytes": 3122097,
+      "bytes": 803569,
       "w": 256,
       "h": 224,
-      "srcHash": "0e6bc7880d4ec7a4"
+      "srcHash": "e7d7ce3d44e6206f"
     },
     "res://assets/vfx/magic_rune.png": {
       "thumb": "9673bc76756c1e56.webp",

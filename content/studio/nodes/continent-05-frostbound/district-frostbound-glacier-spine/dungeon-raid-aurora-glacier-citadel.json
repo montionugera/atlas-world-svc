@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dungeon-raid-aurora-glacier-citadel",
+  "name": "Aurora Glacier Citadel",
+  "map_id": null,
+  "parent_district_id": "district-frostbound-glacier-spine",
+  "parent_continent_id": "continent-05-frostbound",
+  "node_type": "dungeon",
+  "status": "mystery",
+  "core_rationale": "Colossal ice-carved raid fortress perched inside the northern glacial caldera.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    0
+  ],
+  "floor_index": -2,
+  "level_range": [
+    50,
+    55
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Aurora Glacier Citadel within Glacier Spine & Aurora Citadel, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Glacier Spine & Aurora Citadel by landmarks characteristic of Frostbound at Lv 50-55.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Aurora Glacier Citadel once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Glacier Spine & Aurora Citadel (district-frostbound-glacier-spine) under continent-05-frostbound at grid [1, 0] (floor -2)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Frostbound visual identity within Glacier Spine & Aurora Citadel at Lv 50-55."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-frostbound-glacier-spine.grid_nodes at [1, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

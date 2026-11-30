@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-gale-scarred-outer-parapet",
+  "name": "Gale-Scarred Outer Parapet",
+  "map_id": null,
+  "parent_district_id": "district-sky-s1-crescent-arc",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Narrow exposed broken stone battlements overlooking the sheer cloud drop-off before Floor S2.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    34,
+    37
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Veterans warn that Gale-Scarred Outer Parapet inside Floor S1 \u00b7 Cloud-Break Base swarms with hostile dungeon packs and rare drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of Astral Sky Tower at Lv 34-37.",
+    "unanswered_question": "What rare elite or ancient relic waits in the deepest recess of Gale-Scarred Outer Parapet?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor S1 \u00b7 Cloud-Break Base (district-sky-s1-crescent-arc) under continent-12-astral-sky-tower at grid [1, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral Sky Tower hostile dungeon identity at Lv 34-37."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-sky-s1-crescent-arc.grid_nodes at [1, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-battlement-razor-hawk",
+      "monster_id": "mob-battlement-razor-hawk",
+      "monster_name": "Battlement Razor-Hawk",
+      "spawn_count": 12,
+      "respawn_seconds": 10.5,
+      "level": 35,
+      "element": "Wind",
+      "size": "Small",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-razor-wind-talon",
+          "item_name": "Razor-Wind Talon",
+          "drop_chance_percent": 49.0
+        },
+        {
+          "item_id": "item-sheer-drop-downfeather",
+          "item_name": "Sheer-Drop Downfeather",
+          "drop_chance_percent": 28.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-battlement-razor-hawk",
+        "card_name": "Battlement Razor-Hawk Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "ATK +10, HIT +6"
+      }
+    },
+    {
+      "spawn_id": "spawn-parapet-gale-armiger",
+      "monster_id": "mob-parapet-gale-armiger",
+      "monster_name": "Parapet Gale-Armiger",
+      "spawn_count": 8,
+      "respawn_seconds": 15.5,
+      "level": 36,
+      "element": "Neutral",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-battlement-crest-plate",
+          "item_name": "Battlement Crest Plate",
+          "drop_chance_percent": 43.0
+        },
+        {
+          "item_id": "item-wind-seal-rivet",
+          "item_name": "Wind-Seal Rivet",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-parapet-gale-armiger",
+        "card_name": "Parapet Gale-Armiger Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Armor",
+        "modifier_summary": "DEF +6, Stun Resistance +15%"
+      }
+    },
+    {
+      "spawn_id": "spawn-rim-watch-herald",
+      "monster_id": "mob-rim-watch-herald",
+      "monster_name": "Rim-Watch Herald",
+      "spawn_count": 7,
+      "respawn_seconds": 16.5,
+      "level": 37,
+      "element": "Holy",
+      "size": "Medium",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-heraldic-trumpet-reed",
+          "item_name": "Heraldic Trumpet Reed",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-cloud-break-wax-seal",
+          "item_name": "Cloud-Break Wax Seal",
+          "drop_chance_percent": 14.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-rim-watch-herald",
+        "card_name": "Rim-Watch Herald Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "DEX +2, Ranged Physical Damage +4%"
+      }
+    }
+  ]
+}

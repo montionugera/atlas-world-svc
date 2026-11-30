@@ -8,7 +8,7 @@
   "parent_continent_id": "continent-01-hearthbloom-basin",
   "node_type": "dungeon",
   "status": "canon",
-  "core_rationale": "Subterranean ceramic bellows vault beneath Draft-Kiln Post at [1, 1] (floor -1) where Sola's counterweight fans circulate warm air beneath Hearthbloom Basin.",
+  "core_rationale": "Subterranean ceramic bellows vault beneath Daro Post at [1, 1] (floor -1) where Sola's counterweight fans circulate warm air beneath Hearthbloom Basin.",
   "is_starter_town": false,
   "grid_coordinates": [
     1,
@@ -137,7 +137,7 @@
   "quality_checklist": {
     "causal_continuity": {
       "verified": true,
-      "evidence": "Houses Sola's counterweight air-bellows beneath Draft-Kiln Post inside scar-kiln-basin."
+      "evidence": "Houses Sola's counterweight air-bellows beneath Daro Post inside scar-kiln-basin."
     },
     "fantasy_and_wonder": {
       "verified": true,
@@ -174,7 +174,7 @@
     "rewards": "Defensive crafting recipes, cosmetic",
     "balance_reason": "Mid-band cooperative combat without competing with the Chapter I boss",
     "boss_site_note": null,
-    "status": "proposed",
+    "status": "applied",
     "source": "GPT balance verdict v2, 2026-11-19, delegated by owner"
   }
 }

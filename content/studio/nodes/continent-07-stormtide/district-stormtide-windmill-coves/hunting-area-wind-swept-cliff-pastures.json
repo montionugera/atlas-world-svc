@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-wind-swept-cliff-pastures",
+  "name": "Wind-Swept Cliff Pastures",
+  "map_id": null,
+  "parent_district_id": "district-stormtide-windmill-coves",
+  "parent_continent_id": "continent-07-stormtide",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Breezy emerald headlands dotted with salt-grazing beasts and gale-harriers.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    35,
+    41
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Wind-Swept Cliff Pastures within Windmill Cliffs & Sand Coves, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Windmill Cliffs & Sand Coves by landmarks characteristic of Stormtide at Lv 35-41.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Wind-Swept Cliff Pastures once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Windmill Cliffs & Sand Coves (district-stormtide-windmill-coves) under continent-07-stormtide at grid [0, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Stormtide visual identity within Windmill Cliffs & Sand Coves at Lv 35-41."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-stormtide-windmill-coves.grid_nodes at [0, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-salt-cliff-gale-ram",
+      "monster_id": "mob-salt-cliff-gale-ram",
+      "monster_name": "Salt-Cliff Gale-Ram",
+      "spawn_count": 10,
+      "respawn_seconds": 13.5,
+      "level": 36,
+      "element": "Wind",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-brine-salted-wool",
+          "item_name": "Brine-Salted Wool",
+          "drop_chance_percent": 45.0
+        },
+        {
+          "item_id": "item-cliff-horn-tip",
+          "item_name": "Cliff Horn Tip",
+          "drop_chance_percent": 23.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-salt-cliff-gale-ram",
+        "card_name": "Salt-Cliff Gale-Ram Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "AGI +2, Wind resistance +10%."
+      }
+    },
+    {
+      "spawn_id": "spawn-gale-harrier-albatross",
+      "monster_id": "mob-gale-harrier-albatross",
+      "monster_name": "Gale-Harrier Tern",
+      "spawn_count": 11,
+      "respawn_seconds": 12.0,
+      "level": 38,
+      "element": "Wind",
+      "size": "Small",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-storm-plume-quill",
+          "item_name": "Storm-Plume Quill",
+          "drop_chance_percent": 42.0
+        },
+        {
+          "item_id": "item-wind-bleached-talon",
+          "item_name": "Wind-Bleached Talon",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-gale-harrier-albatross",
+        "card_name": "Gale-Harrier Tern Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Garment",
+        "modifier_summary": "FLEE +10, AGI +1."
+      }
+    },
+    {
+      "spawn_id": "spawn-cliff-kelp-sandhopper",
+      "monster_id": "mob-cliff-kelp-sandhopper",
+      "monster_name": "Cliff-Grass Hopper",
+      "spawn_count": 12,
+      "respawn_seconds": 11.5,
+      "level": 40,
+      "element": "Earth",
+      "size": "Small",
+      "race": "Insect",
+      "family": "insect",
+      "item_drops": [
+        {
+          "item_id": "item-salt-meadow-chitin",
+          "item_name": "Salt-Meadow Chitin",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-windmill-pollen-clump",
+          "item_name": "Windmill Pollen Clump",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-cliff-kelp-sandhopper",
+        "card_name": "Cliff-Grass Hopper Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "DEX +2, HIT +6."
+      }
+    }
+  ]
+}

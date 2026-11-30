@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dchi62b6klfrp"
-path="res://.godot/imported/rogue_rogue_texture.png-7f777d3f61e8be36a78d93cd6a7edfa6.ctex"
+path.s3tc="res://.godot/imported/rogue_rogue_texture.png-7f777d3f61e8be36a78d93cd6a7edfa6.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e24a3d2f6e39f79ab8c3dab2f3ab950f"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/rogue_rogue_texture.png"
-dest_files=["res://.godot/imported/rogue_rogue_texture.png-7f777d3f61e8be36a78d93cd6a7edfa6.ctex"]
+dest_files=["res://.godot/imported/rogue_rogue_texture.png-7f777d3f61e8be36a78d93cd6a7edfa6.s3tc.ctex"]
 
 [params]
 

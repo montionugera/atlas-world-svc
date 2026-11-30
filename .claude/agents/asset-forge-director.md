@@ -18,3 +18,16 @@ You own the physical scale law, three-dimensional `.glb` asset bindings, and mon
    - `max_terrace_step_meters <= 0.25` (stair risers `<= 0.18 meters`)
    - `main_road_width_meters >= 12.0` (dungeon corridors `>= 6.0 meters`), `footpath_width_meters >= 4.0`
 2. **Monster Ecology & Drop Integrity**: Every monster in `resident_spawns` must belong to its parent District's `ecological_monster_families` and define both `item_drops` (`drop_chance_percent`) and a `monster_card_drop` (`card_id`, `card_name`, `equipment_slot`, `modifier_summary`).
+
+## Project-Local 3D Skills & Import Audit
+Route all 3D authoring, normalization, and Godot integration work to the project-local skills under `.agents/skills/`:
+- **Godot `.glb`/`.tscn` integration & VRAM budgets**: `.agents/skills/godot-asset-integration/SKILL.md` (`godot-asset-integration`)
+- **Environments, terrain, splines & modular architecture**: `.agents/skills/env-architecture-3d/SKILL.md` (`env-architecture-3d`)
+- **Weapons, shields, equipment & props**: `.agents/skills/prop-weapon-3d/SKILL.md` (`prop-weapon-3d`)
+- **Non-humanoid creatures & monsters**: `.agents/skills/creature-monster-3d/SKILL.md` (`creature-monster-3d`)
+- **Godot 4.7 shaders & VFX (`GPUParticles3D`)**: `.agents/skills/vfx-shader-godot/SKILL.md` (`vfx-shader-godot`)
+
+Run the Godot `.import` and byte/texture budget audit before signing off on 3D asset batches:
+```bash
+python3 .agents/skills/godot-asset-integration/scripts/audit_godot_imports.py --strict
+```

@@ -140,7 +140,7 @@
       },
       "route_type": "wilderness_trail",
       "walk_minutes": 22,
-      "transition": "The trail leaves the orchard east of Lantern Hollow and enters damp shade as the first banyan roots cross the path.",
+      "transition": "The trail leaves the orchard east of Maro Bell and enters damp shade as the first banyan roots cross the path.",
       "status": "proposed",
       "priority": "P1"
     },
@@ -184,7 +184,7 @@
       "walk_minutes": 15,
       "transition": "A firebrick tunnel leads from the dry trench into a wetter place where the walls turn from ash to resin and roots.",
       "status": "proposed",
-      "priority": "P0"
+      "priority": "built"
     },
     {
       "id": "link-amber-root-hollows--kilnfire-terraces",
@@ -212,7 +212,7 @@
       "walk_minutes": 14,
       "transition": "An old stair climbs from the lake rim to the kiln terraces, and the white clay turns to dry stone as the air cools.",
       "status": "proposed",
-      "priority": "P0"
+      "priority": "built"
     },
     {
       "id": "link-porcelain-cradle--ginger-steam-terraces",
@@ -318,7 +318,7 @@
       "b": "district-ash-bellows-trench",
       "gateway": {
         "type": "road",
-        "name": "Draft-Kiln Post Road"
+        "name": "Daro Post Road"
       },
       "route_type": "main_road",
       "walk_minutes": 22,
@@ -387,46 +387,6 @@
       ],
       "ruling": "remove",
       "reason": "Reply 4.1: Ondo-Delta direct edge deleted; route through Daro, Saffron, Delta."
-    },
-    {
-      "from_node_id": "town-porcelain-loom-sanctuary",
-      "to_node_id": "hunting-area-resin-arch-tunnel",
-      "district_pair": [
-        "district-porcelain-cradle",
-        "district-amber-root-hollows"
-      ],
-      "ruling": "becomes_transport",
-      "reason": "Reply 4.1: Ondo-Linde kept as transport (transport-ondo-linde), not an adjacent map edge."
-    },
-    {
-      "from_node_id": "hunting-area-resin-arch-tunnel",
-      "to_node_id": "town-porcelain-loom-sanctuary",
-      "district_pair": [
-        "district-porcelain-cradle",
-        "district-amber-root-hollows"
-      ],
-      "ruling": "becomes_transport",
-      "reason": "Reply 4.1: Ondo-Linde kept as transport (transport-ondo-linde), not an adjacent map edge."
-    },
-    {
-      "from_node_id": "town-draft-kiln-post",
-      "to_node_id": "hunting-area-celadon-causeway",
-      "district_pair": [
-        "district-ash-bellows-trench",
-        "district-porcelain-cradle"
-      ],
-      "ruling": "remove",
-      "reason": "Reply 4.1: Daro-Linde direct edge deleted; travel through Maro or Kilnwatch."
-    },
-    {
-      "from_node_id": "hunting-area-celadon-causeway",
-      "to_node_id": "town-draft-kiln-post",
-      "district_pair": [
-        "district-ash-bellows-trench",
-        "district-porcelain-cradle"
-      ],
-      "ruling": "remove",
-      "reason": "Reply 4.1: Daro-Linde direct edge deleted; travel through Maro or Kilnwatch."
     },
     {
       "from_node_id": "town-kilnwatch-bastion",

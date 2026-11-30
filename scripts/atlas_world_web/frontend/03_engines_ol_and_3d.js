@@ -1431,7 +1431,7 @@ function buildAtlas3dBlockoutScene() {
 
   if (spatialCtx === 'town') {
     const allTowns = getAllAtlasTownEntries(tatlas);
-    const townNode = allTowns.find(t => t.id === ATLAS_STATE_STORE.activeTownId || t.zone_id === ATLAS_STATE_STORE.activeTownId || t.studio_node_id === ATLAS_STATE_STORE.activeTownId) || allTowns[0] || { id: 'town-lantern-hollow', name: 'Lantern Hollow' };
+    const townNode = allTowns.find(t => t.id === ATLAS_STATE_STORE.activeTownId || t.zone_id === ATLAS_STATE_STORE.activeTownId || t.studio_node_id === ATLAS_STATE_STORE.activeTownId) || allTowns[0] || { id: 'town-lantern-hollow', name: 'Maro Bell' };
     const bp = getTownBlueprintData(townNode, tatlas);
     const npcByBldg = {};
     (bp.npc_roster || []).forEach(n => { npcByBldg[n.building_number] = n; });
@@ -1563,12 +1563,12 @@ function svgTo3dWorld(svgX, svgY) {
 const ATLAS_3D_OVERLAND_M_PER_UNIT = 400000 / 260;
 
 const ATLAS_3D_LANDMARK_META = {
-  'town-lantern-hollow': { name: 'Lantern_Hollow', label: '🏰 Lantern Hollow', color: '#eab308', loc: '-84120:243500', lv: [1, 10], townId: 'town-lantern-hollow' },
-  'town-porcelain-loom-sanctuary': { name: 'Porcelain_Loom', label: '🏰 Porcelain Loom', color: '#38bdf8', loc: '45800:41200', lv: [1, 10], townId: 'town-porcelain-loom-sanctuary' },
-  'town-draft-kiln-post': { name: 'Draft_Kiln_Post', label: '🛡️ Draft-Kiln Post', color: '#f97316', loc: '-44800:-113200', lv: [1, 10], townId: 'town-draft-kiln-post' },
-  'town-root-train-roundhouse': { name: 'Root_Train_Roundhouse', label: '🏘️ Root-Train Roundhouse', color: '#d97706', loc: '115100:-178200', lv: [1, 10], townId: 'town-root-train-roundhouse' },
-  'town-carillon-hearth-belfry': { name: 'Carillon_Belfry', label: '🏘️ Carillon Belfry', color: '#a855f7', loc: '12400:16800', lv: [1, 10], townId: 'town-carillon-hearth-belfry' },
-  'town-cinnamon-mill-haven': { name: 'Cinnamon_Mill_Haven', label: '🌾 Cinnamon-Mill Haven', color: '#22c55e', loc: '-118200:46800', lv: [1, 10], townId: 'town-cinnamon-mill-haven' },
+  'town-lantern-hollow': { name: 'Maro_Bell', label: '🏰 Maro Bell', color: '#eab308', loc: '-84120:243500', lv: [1, 10], townId: 'town-lantern-hollow' },
+  'town-porcelain-loom-sanctuary': { name: 'Linde_Glaze', label: '🏰 Linde Glaze', color: '#38bdf8', loc: '45800:41200', lv: [1, 10], townId: 'town-porcelain-loom-sanctuary' },
+  'town-draft-kiln-post': { name: 'Daro_Post', label: '🛡️ Daro Post', color: '#f97316', loc: '-44800:-113200', lv: [1, 10], townId: 'town-draft-kiln-post' },
+  'town-root-train-roundhouse': { name: 'Ondo_Kiln', label: '🏘️ Ondo Kiln', color: '#d97706', loc: '115100:-178200', lv: [1, 10], townId: 'town-root-train-roundhouse' },
+  'town-carillon-hearth-belfry': { name: 'Silme_Echo', label: '🏘️ Silme Echo', color: '#a855f7', loc: '12400:16800', lv: [1, 10], townId: 'town-carillon-hearth-belfry' },
+  'town-cinnamon-mill-haven': { name: 'Tava_Fair', label: '🌾 Tava Fair', color: '#22c55e', loc: '-118200:46800', lv: [1, 10], townId: 'town-cinnamon-mill-haven' },
   'town-kilnwatch-bastion': { name: 'Kilnwatch_Bastion', label: '🏰 Kilnwatch Bastion', color: '#ef4444', loc: '18600:145200', lv: [10, 20], townId: 'town-kilnwatch-bastion' },
   'zone-dungeon-kiln-cellar': { name: 'Kiln_Cellar_Ruins', label: '🕳️ Kiln Cellar Ruins', color: '#a855f7', loc: '-113490:235526', lv: [9, 22], dngId: 'zone-dungeon-kiln-cellar' },
   'town-pinion-terminus': { name: 'Pinion_Terminus', label: '⚙️ Pinion Terminus', color: '#f59e0b', loc: '82900:53200', lv: [18, 25], townId: 'town-pinion-terminus' },
@@ -2947,6 +2947,7 @@ function toggleAppSidebar(forceCollapsed) {
 }
 
 function toggleAtlasHud(forceHidden) {
+  ATLAS_HUD_USER_SET = true;
   ATLAS_HUD_HIDDEN = typeof forceHidden === 'boolean' ? forceHidden : !ATLAS_HUD_HIDDEN;
   try { localStorage.setItem('atlas-hud-hidden', ATLAS_HUD_HIDDEN ? '1' : '0'); } catch (e) {}
   const shell = document.querySelector('.joy-spatial-shell');
@@ -2956,6 +2957,7 @@ function toggleAtlasHud(forceHidden) {
 }
 
 function toggleAtlasLegend(forceCollapsed) {
+  ATLAS_LEGEND_USER_SET = true;
   ATLAS_LEGEND_COLLAPSED = typeof forceCollapsed === 'boolean' ? forceCollapsed : !ATLAS_LEGEND_COLLAPSED;
   try { localStorage.setItem('atlas-legend-collapsed', ATLAS_LEGEND_COLLAPSED ? '1' : '0'); } catch (e) {}
   const shell = document.querySelector('.joy-spatial-shell');
@@ -4159,7 +4161,7 @@ function getTownBlueprintData(townNodeOrId, tatlas) {
     return allTowns[0].town_blueprint;
   }
   return deepTown.town_blueprint || {
-    archetype_subtitle: 'Lantern Hollow Village (Gludin / Oren by Cheese Blueprint)',
+    archetype_subtitle: 'Maro Bell (Gludin / Oren by Cheese Blueprint)',
     wall_polygon_pct: [[24, 12], [76, 12], [88, 28], [88, 72], [76, 88], [24, 88], [12, 72], [12, 28]],
     gates: [],
     streets: [],

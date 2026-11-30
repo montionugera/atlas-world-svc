@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-smelter-slag-tunnels",
+  "name": "Smelter Slag-Tunnels",
+  "map_id": null,
+  "parent_district_id": "district-underearth-u2-magma-gorge",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Dark volcanic smelter tunnels lined with glowing ore veins and jagged basalt pillars.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    36,
+    40
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Delvers warn that Smelter Slag-Tunnels in Floor U2 · E–W Magma Gorge swarms with subterranean ambushes and rare ore drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of The Buried Maw at Lv 36-40.",
+    "unanswered_question": "What buried relic or elite brood guards the deepest alcove of Smelter Slag-Tunnels?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor U2 · E–W Magma Gorge (district-underearth-u2-magma-gorge) under continent-11-buried-maw-underearth at grid [0, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Buried Maw hostile cavern identity at Lv 36-40."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-underearth-u2-magma-gorge.grid_nodes at [0, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-smelter-soot-hound",
+      "monster_id": "mob-smelter-soot-hound",
+      "monster_name": "Smelter-Soot Hound",
+      "spawn_count": 9,
+      "respawn_seconds": 14.5,
+      "level": 36,
+      "element": "Fire",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-ember-flecked-pelt",
+          "item_name": "Ember-Flecked Pelt",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-charred-hound-canine",
+          "item_name": "Charred Hound Canine",
+          "drop_chance_percent": 25.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-smelter-soot-hound",
+        "card_name": "Smelter-Soot Hound Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Fire Resistance +12%, AGI +2"
+      }
+    },
+    {
+      "spawn_id": "spawn-crucible-pour-automaton",
+      "monster_id": "mob-crucible-pour-automaton",
+      "monster_name": "Crucible-Pour Automaton",
+      "spawn_count": 7,
+      "respawn_seconds": 17.5,
+      "level": 38,
+      "element": "Fire",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-slag-coated-ladle-plate",
+          "item_name": "Slag-Coated Ladle Plate",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-molten-bronze-rivet",
+          "item_name": "Molten Bronze Rivet",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-crucible-pour-automaton",
+        "card_name": "Crucible-Pour Automaton Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Physical Defense +11, Fire Resistance +12%"
+      }
+    },
+    {
+      "spawn_id": "spawn-ash-horned-tunnel-fiend",
+      "monster_id": "mob-ash-horned-tunnel-fiend",
+      "monster_name": "Ash-Horned Tunnel-Fiend",
+      "spawn_count": 8,
+      "respawn_seconds": 16.0,
+      "level": 40,
+      "element": "Shadow",
+      "size": "Medium",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-curved-ash-horn",
+          "item_name": "Curved Ash Horn",
+          "drop_chance_percent": 34.0
+        },
+        {
+          "item_id": "item-dark-slag-crystal",
+          "item_name": "Dark Slag Crystal",
+          "drop_chance_percent": 18.5
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ash-horned-tunnel-fiend",
+        "card_name": "Ash-Horned Tunnel-Fiend Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "MATK +14, Damage vs Beast +8%"
+      }
+    }
+  ]
+}

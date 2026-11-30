@@ -446,8 +446,8 @@
       "render": "spritesheet",
       "kind": "vfx",
       "frame": {
-        "w": 256,
-        "h": 256
+        "w": 128,
+        "h": 128
       },
       "animations": [
         {
@@ -492,8 +492,8 @@
       "render": "spritesheet",
       "kind": "vfx",
       "frame": {
-        "w": 256,
-        "h": 256
+        "w": 128,
+        "h": 128
       },
       "animations": [
         {

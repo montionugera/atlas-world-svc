@@ -170,3 +170,28 @@ test('F-235: transport links, encounter bands in the district summary and tag, r
   assert.match(one(good.db, "select summary from records where kind='continent' and id='continent-01-hearthbloom-basin'"),
     new RegExp(`P0 ${n('district_links', 'P0')}, P1 ${n('district_links', 'P1')}, P2 ${n('district_links', 'P2')}, built ${n('district_links', 'built')}.*remove ${n('legacy_portals', 'remove')}, becomes_transport ${n('legacy_portals', 'becomes_transport')}, keep ${n('legacy_portals', 'keep')}`));
 });
+
+test('F-250: open cross-district node.portals are indexed into Connects to links without closed legacy edges', () => {
+  const connectsCount = (db, a, b) => one(db,
+    `select count(*) from links where relation='Connects to' and from_kind='node' and to_kind='node' and ((from_id='${a}' and to_id='${b}') or (from_id='${b}' and to_id='${a}'))`);
+  assert.ok(one(good.db, "select count(*) from links where relation='Connects to' and from_kind='node' and to_kind='node'") >= 128);
+  assert.match(good.stdout, /links: .*unresolved 0/);
+  assert.equal(connectsCount(good.db, 'hunting-area-lotus-kiln-rim', 'hunting-area-cinder-apron'), 1);
+  assert.equal(connectsCount(good.db, 'town-draft-kiln-post', 'hunting-area-resin-arch-tunnel'), 1);
+  assert.equal(connectsCount(good.db, 'town-porcelain-loom-sanctuary', 'hunting-area-resin-arch-tunnel'), 0);
+  assert.equal(connectsCount(good.db, 'town-draft-kiln-post', 'hunting-area-celadon-causeway'), 0);
+
+  const dir = studioCopy('closed-portal');
+  for (const [relPath, slot] of [
+    ['nodes/continent-01-hearthbloom-basin/district-porcelain-cradle/hunting-area-lotus-kiln-rim.json', 'North'],
+    ['nodes/continent-01-hearthbloom-basin/district-kilnfire-terraces/hunting-area-cinder-apron.json', 'South'],
+  ]) {
+    const f = path.join(dir, relPath);
+    const n = JSON.parse(readFileSync(f, 'utf8'));
+    n.portals[slot].gate_state = 'fog_of_lore';
+    writeFileSync(f, JSON.stringify(n));
+  }
+  const closed = build('closed-portal-db', { ATLAS_STUDIO_DIR: dir });
+  assert.equal(closed.status, 0, closed.stderr);
+  assert.equal(connectsCount(closed.db, 'hunting-area-lotus-kiln-rim', 'hunting-area-cinder-apron'), 0);
+});

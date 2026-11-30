@@ -1,6 +1,6 @@
 ---
 name: vfx-shader-godot
-description: Author, budget, optimize, and verify Godot 4.7 Forward+ `.gdshader` shaders, `GPUParticles3D` systems, and VFX meshes/textures for `atlas-world-svc` (`game-client/`). Grounded in all 9 live shaders under `game-client/assets/shaders/`, `MaroBellVerify.cs` particle setup, VFX texture atlas/dimension rules (`<= 1024 px`, flagging current `barrier.png` and `fireball.png` violations), and `scripts/godot-verify.sh` runtime probes.
+description: Author, budget, optimize, and verify Godot 4.7 Forward+ `.gdshader` shaders, `GPUParticles3D` systems, and VFX meshes/textures for `atlas-world-svc` (`game-client/`). Grounded in all 9 live shaders under `game-client/assets/shaders/`, `MaroBellVerify.cs` particle setup, VFX texture atlas/dimension rules (`<= 1024 px` and `< 1 MiB`), and `scripts/godot-verify.sh` runtime probes.
 ---
 
 # VFX & Shaders — Godot 4.7 Forward+ (`atlas-world-svc`)
@@ -54,7 +54,7 @@ All spatial shaders live in `game-client/assets/shaders/` (Forward+ renderer, `g
 
 ---
 
-## 3. VFX Texture Atlas & Dimension Rules (With Current Violations)
+## 3. VFX Texture Atlas & Dimension Rules (Verified Baseline)
 
 ### Hard Texture Rules (`game-client/assets/vfx/`)
 1. **Max edge `<= 1024 px`, power-of-two (`256`, `512`, `1024`)** — matches `forge.config.json` `maxTextureSize: 1024`.
@@ -62,15 +62,15 @@ All spatial shaders live in `game-client/assets/shaders/` (Forward+ renderer, `g
 3. **Import settings (`.png.import`):** use `compress/mode=2` (VRAM Compressed: S3TC/BPTC desktop, ETC2 mobile) and `mipmaps/generate=true` for 3D world/billboard VFX textures to eliminate shimmer and cut VRAM ~4–6×. Reserve `compress/mode=0` only for tiny (`<= 256 px`) alpha-critical masks if compression banding is visible.
 4. **VFX GLB rules:** plain glTF 2.0 `.glb` (`<= 1,200 tris`, `1` material target — consolidate the legacy `4–5` material counts on `projectile-*.glb` on touch), `snake_case` filenames, **no** Draco / `KHR_mesh_quantization` / `EXT_meshopt_compression`.
 
-### Verified Current Violations in `game-client/assets/vfx/`
-Audit every existing file before adding new ones; **fix these before shipping VFX changes**:
+### Verified Baseline in `game-client/assets/vfx/`
+All 4 VFX spritesheets are compliant (`<= 1024 px`, `< 1 MiB`, `128×128` uniform frames, `compress/mode=2`, `mipmaps/generate=true`); audit every new file before shipping:
 
-| File | Current Size & Dimensions | `.png.import` Mode | Violation |
+| File | Current Size & Dimensions | `.png.import` Mode | Status |
 |---|---:|---|---|
-| `game-client/assets/vfx/barrier.png` | `571 KB` · **`1280×1280`** | `compress/mode=0`, `mipmaps=false` | **Exceeds `1024 px` cap**, non-PoT, lossless, no mipmaps |
-| `game-client/assets/vfx/fireball.png` | **`3.12 MB`** · **`2048×1792`** | `compress/mode=0`, `mipmaps=false` | **Exceeds `1024 px` cap & `1 MiB`**, non-PoT, lossless, no mipmaps |
-| `game-client/assets/vfx/explosion.png` | `369 KB` · `1024×1024` | `compress/mode=0`, `mipmaps=false` | Lossless `mode=0` & `mipmaps=false` |
-| `game-client/assets/vfx/magic_rune.png` | `417 KB` · `512×512` | `compress/mode=0`, `mipmaps=false` | Lossless `mode=0` & `mipmaps=false` |
+| `game-client/assets/vfx/barrier.png` | `171 KB` · `640×640` (`5×5` of `128×128`) | `compress/mode=2`, `mipmaps=true` | Compliant (`<= 1024 px`, `< 1 MiB`) |
+| `game-client/assets/vfx/fireball.png` | `804 KB` · `1024×896` (`8×7` of `128×128`) | `compress/mode=2`, `mipmaps=true` | Compliant (`<= 1024 px`, `< 1 MiB`) |
+| `game-client/assets/vfx/explosion.png` | `369 KB` · `1024×1024` (`8×8` of `128×128`) | `compress/mode=2`, `mipmaps=true` | Compliant (`<= 1024 px`, `< 1 MiB`) |
+| `game-client/assets/vfx/magic_rune.png` | `417 KB` · `512×512` (`4×4` of `128×128`) | `compress/mode=2`, `mipmaps=true` | Compliant (`<= 1024 px`, `< 1 MiB`) |
 
 ---
 

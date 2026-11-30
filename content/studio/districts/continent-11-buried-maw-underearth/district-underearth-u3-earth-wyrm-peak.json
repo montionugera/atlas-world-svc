@@ -1,0 +1,237 @@
+{
+  "schema_version": "1.0.0",
+  "id": "district-underearth-u3-earth-wyrm-peak",
+  "name": "Floor U3 · Earth-Wyrm Peak",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "status": "mystery",
+  "core_rationale": "Floor U3 of Buried Maw (Lv 43-50) rising from the southern raid terrace to the Living-Mountain Wyrm lair.",
+  "local_conflict": "Amber-crystal drakes and wyrm-scale sentinels line the twin flanks climbing to the Threefold Wyrm.",
+  "level_band_label": "Levels 43 to 50",
+  "level_range": [
+    43,
+    50
+  ],
+  "ecological_monster_families": [
+    "dragon",
+    "elemental",
+    "construct"
+  ],
+  "grid_dimensions": {
+    "columns": 3,
+    "rows": 3
+  },
+  "grid_nodes": [
+    {
+      "node_id": "town-underearth-raid-staging-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        43,
+        47
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-amber-crystal-west-flank",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        44,
+        48
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-wyrm-scale-east-ridge",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        46,
+        49
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-raid-wyrm-triad-lair",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        0
+      ],
+      "floor_index": -3,
+      "level_range": [
+        48,
+        50
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-molten-fissure-approach",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        43,
+        47
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-obsidian-fang-terraces",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        45,
+        49
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-crystalline-brood-nest",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        46,
+        50
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-wyrm-bone-ossuary-cavern",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        47,
+        50
+      ],
+      "is_starter_town": false
+    }
+  ],
+  "portal_edges": [],
+  "mystery_hook": {
+    "in_world_rumor": "Every step along the East Ridge vibrates with the slow, deep breathing of the Threefold Wyrm.",
+    "visual_silhouette": "Twin glowing cavern flanks converging upward onto a volcanic mountain-crest arena.",
+    "unanswered_question": "Can the Architect's subterranean seal survive if all three heads awaken together?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Belongs to continent-11-buried-maw-underearth and extends the sealed regional frontier for Lv 43-50."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Twin glowing cavern flanks converging upward onto a volcanic mountain-crest arena."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: district scale metrics for 1.05m characters will be bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 8 unique nodes registered inside 3x3 grid."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Preserves district and all child nodes in Mystery status with complete mystery_hook."
+    }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "map_position": {
+      "x": 50,
+      "y": 80
+    },
+    "elevation_band": 3,
+    "biome": "Twin glowing amber-quartz and serrated obsidian-scale ridges climbing around colossal fossilized wyrm ribcages toward a volcanic mountain-crest raid arena deep beneath the world crust.",
+    "climate": {
+      "temperature": "warm",
+      "moisture": "dry"
+    },
+    "weather": [
+      {
+        "name": "Amber static crackle",
+        "when": "along the western quartz flank",
+        "feel": "Dry electrical static raises hair on end as crystal veins discharge faint golden arcs."
+      },
+      {
+        "name": "Wyrm-breath tremor",
+        "when": "every few minutes from the crest arena",
+        "feel": "A deep sub-audible rumble shakes loose basalt pebbles and flares magma cracks underfoot."
+      },
+      {
+        "name": "Ossuary ash-hush",
+        "when": "inside the northeast wyrm-bone cavern",
+        "feel": "Still, furnace-warm air carries fine white bone-ash that settles over armor greaves."
+      }
+    ],
+    "water": "Bone-dry volcanic stone and crystallized amber veins; supply caravans haul water skins down to Underearth Raid Staging Camp.",
+    "far_landmark": "The jagged obsidian-and-amber crown of Earth-Wyrm Peak rising above both cavern flanks like a buried mountain.",
+    "discovery_hooks": [
+      "Translucent amber-quartz egg clusters humming with faint heartbeats inside Crystalline Brood-Nest.",
+      "Colossal fossilized wyrm vertebrae arching high enough for two wagons to pass abreast in Wyrm-Bone Ossuary Cavern.",
+      "Serrated basalt scales along Wyrm-Scale East Ridge that ring like forged iron when struck."
+    ],
+    "encounter_bands": {
+      "starter": null,
+      "main": [
+        43,
+        50
+      ],
+      "identity": "Apex subterranean dragon-ridge floor rising to the Wyrm Triad raid crest",
+      "chapter": null,
+      "status": "proposed"
+    },
+    "gameplay": {
+      "new_player": "Lv 43-50 apex under-earth raid approach; parties stage from Underearth Raid Staging Camp to clear either West Flank or East Ridge",
+      "veteran_return": "Weekly Wyrm Triad raid runs plus farming amber-quartz scales, tectonic cores, and dragon-kin cards",
+      "party_content": "4-5: Crystalline Brood-Nest and Wyrm-Bone Ossuary vanguard chambers; 8-12: Wyrm Triad Lair crest raid",
+      "cross_race_reason": "Every guild outpost converges at Underearth Raid Staging Camp's fortified campfire plaza to keep the Threefold Wyrm seal intact",
+      "party_hub_role": "coordinated_combat",
+      "status": "proposed"
+    },
+    "status": "proposed"
+  }
+}

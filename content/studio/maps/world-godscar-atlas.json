@@ -1,0 +1,3947 @@
+{
+  "world_id": "world-history-cradle-of-embers",
+  "title": "Living Godscar Atlas — Open World & 4 Vertical Realms",
+  "default_realm": "surface",
+  "hero_portraits": {
+    "node:town-lantern-hollow": {
+      "image": "content/studio/maps/portraits/maro-bell.webp",
+      "title": "Maro Bell — Riverside Market & Great Bell Spire",
+      "caption": "Starting lakeside market town of Hearthbloom Basin, famed for its warm terracotta roofs, arched stone bridge, and resonant Great Bell."
+    },
+    "district:district-teacup-meadows": {
+      "image": "content/studio/maps/portraits/maro-bell.webp",
+      "title": "Maro Bell — Riverside Market & Great Bell Spire",
+      "caption": "Heart of Teacup Meadows and the Chapter 0 crossroads leading toward Kilnwatch Bastion."
+    },
+    "node:town-root-train-roundhouse": {
+      "image": "content/studio/maps/portraits/ondo-kiln.webp",
+      "title": "Ondo Kiln — Cliffside Forge City",
+      "caption": "Carved into the warm amber cliffs of Hearthbloom's eastern rim, where kiln-hearths and Root-Train viaducts meet."
+    },
+    "district:district-amber-root-hollows": {
+      "image": "content/studio/maps/portraits/ondo-kiln.webp",
+      "title": "Ondo Kiln — Cliffside Forge City",
+      "caption": "Terraced forge-cliffs and lantern-lit kiln vaults anchoring the eastern pass."
+    },
+    "node:town-porcelain-loom-sanctuary": {
+      "image": "content/studio/maps/portraits/linde-glaze.webp",
+      "title": "Linde Glaze — Celadon Porcelain Garden City",
+      "caption": "Refined celadon-porcelain domes, Delft-tile plazas, and lotus water-gardens cradling the northwestern basin."
+    },
+    "district:district-porcelain-cradle": {
+      "image": "content/studio/maps/portraits/linde-glaze.webp",
+      "title": "Linde Glaze — Celadon Porcelain Garden City",
+      "caption": "The glazed porcelain sanctuary whose architectural craft inspired the sunken domes of the Abyssal Sea."
+    },
+    "continent:continent-04-verdant": {
+      "image": "content/studio/maps/portraits/verdant.webp",
+      "title": "Verdant — Canopy River-Delta & Sun-Pyramid Sanctum",
+      "caption": "Colossal ancient banyan canopy overarching jade mangrove lagoons, wooden river-ferry bridges, and the stepped mossy limestone Sun-Pyramid Sanctum."
+    },
+    "district:district-verdant-canopy-delta": {
+      "image": "content/studio/maps/portraits/verdant.webp",
+      "title": "Verdant — Canopy River-Delta & Sun-Pyramid Sanctum",
+      "caption": "Colossal ancient banyan canopy overarching jade mangrove lagoons, wooden river-ferry bridges, and the stepped mossy limestone Sun-Pyramid Sanctum."
+    },
+    "continent:continent-05-frostbound": {
+      "image": "content/studio/maps/portraits/frostbound.webp",
+      "title": "Frostbound — Glacier Spine & Aurora Citadel",
+      "caption": "Sapphire glacial fjords and steaming mineral hot-spring terraces rising toward the crystalline Aurora Citadel beneath northern lights."
+    },
+    "district:district-frostbound-glacier-spine": {
+      "image": "content/studio/maps/portraits/frostbound.webp",
+      "title": "Frostbound — Glacier Spine & Aurora Citadel",
+      "caption": "Sapphire glacial fjords and steaming mineral hot-spring terraces rising toward the crystalline Aurora Citadel beneath northern lights."
+    },
+    "continent:continent-06-embercaldera": {
+      "image": "content/studio/maps/portraits/embercaldera.webp",
+      "title": "Embercaldera — Basalt Canyons & Forge-Bastion",
+      "caption": "Monumental obsidian-and-iron Forge-Bastion crowned by smoking kiln chimneys overlooking hexagonal basalt canyons and winding magma channels."
+    },
+    "district:district-embercaldera-molten-caldera": {
+      "image": "content/studio/maps/portraits/embercaldera.webp",
+      "title": "Embercaldera — Basalt Canyons & Forge-Bastion",
+      "caption": "Monumental obsidian-and-iron Forge-Bastion crowned by smoking kiln chimneys overlooking hexagonal basalt canyons and winding magma channels."
+    },
+    "continent:continent-07-stormtide": {
+      "image": "content/studio/maps/portraits/stormtide.webp",
+      "title": "Stormtide — Windmill Cliffs & Stone Sea-Bridges",
+      "caption": "Sun-drenched monsoon sea-cliffs lined with spinning coastal windmills and arched stone sea-bridges linking turquoise coral atolls."
+    },
+    "district:district-stormtide-windmill-coves": {
+      "image": "content/studio/maps/portraits/stormtide.webp",
+      "title": "Stormtide — Windmill Cliffs & Stone Sea-Bridges",
+      "caption": "Sun-drenched monsoon sea-cliffs lined with spinning coastal windmills and arched stone sea-bridges linking turquoise coral atolls."
+    },
+    "continent:continent-08-umbral": {
+      "image": "content/studio/maps/portraits/umbral.webp",
+      "title": "Umbral — Silver-Willow Marsh & Crescent Observatory",
+      "caption": "Lantern-lit stone causeways winding across weeping silver-willow mirror-bogs toward the ancient Crescent Observatory atop the twilight mesa."
+    },
+    "district:district-umbral-twilight-mesa": {
+      "image": "content/studio/maps/portraits/umbral.webp",
+      "title": "Umbral — Silver-Willow Marsh & Crescent Observatory",
+      "caption": "Lantern-lit stone causeways winding across weeping silver-willow mirror-bogs toward the ancient Crescent Observatory atop the twilight mesa."
+    },
+    "continent:continent-09-astral": {
+      "image": "content/studio/maps/portraits/astral.webp",
+      "title": "Astral — Star-Crater Highlands & Celestial Spire",
+      "caption": "Autumn-gold scholar terraces ringing the tranquil sapphire Star-Lake crater and framing the towering Celestial Spire on the eastern rim."
+    },
+    "district:district-astral-star-crater": {
+      "image": "content/studio/maps/portraits/astral.webp",
+      "title": "Astral — Star-Crater Highlands & Celestial Spire",
+      "caption": "Autumn-gold scholar terraces ringing the tranquil sapphire Star-Lake crater and framing the towering Celestial Spire on the eastern rim."
+    },
+    "continent:continent-10-abyssal-underwater": {
+      "image": "content/studio/maps/portraits/abyssal-underwater.webp",
+      "title": "Abyssal Sea — Sunken Celadon Domes & Coral Trench",
+      "caption": "Submerged celadon-porcelain sanctuary domes lit by ocean sun-rays, connected by glass air-bell walkways descending toward Thalassor's trench."
+    },
+    "district:district-abyssal-a2-glazed-domes": {
+      "image": "content/studio/maps/portraits/abyssal-underwater.webp",
+      "title": "Abyssal Sea — Sunken Celadon Domes & Coral Trench",
+      "caption": "Submerged celadon-porcelain sanctuary domes lit by ocean sun-rays, connected by glass air-bell walkways descending toward Thalassor's trench."
+    },
+    "continent:continent-11-buried-maw-underearth": {
+      "image": "content/studio/maps/portraits/buried-maw-underearth.webp",
+      "title": "Buried Maw — Under-Earth Delver's Gate & Magma Gorge",
+      "caption": "Dwarven stone gatehouse threshold carved beneath gnarled world-roots and glowing teal mushroom caverns above the subterranean magma gorge."
+    },
+    "district:district-underearth-u1-radial-underroot": {
+      "image": "content/studio/maps/portraits/buried-maw-underearth.webp",
+      "title": "Buried Maw — Under-Earth Delver's Gate & Magma Gorge",
+      "caption": "Dwarven stone gatehouse threshold carved beneath gnarled world-roots and glowing teal mushroom caverns above the subterranean magma gorge."
+    },
+    "continent:continent-12-astral-sky-tower": {
+      "image": "content/studio/maps/portraits/astral-sky-tower.webp",
+      "title": "Astral Sky Tower — Climbable Celestial Spire",
+      "caption": "Colossal physically climbable stone spire ascending through mountain clouds via exterior switchback ramparts, guardhouse landings, and sky-bridges."
+    },
+    "district:district-sky-s2-ring-atoll": {
+      "image": "content/studio/maps/portraits/astral-sky-tower.webp",
+      "title": "Astral Sky Tower — Climbable Celestial Spire",
+      "caption": "Colossal physically climbable stone spire ascending through mountain clouds via exterior switchback ramparts, guardhouse landings, and sky-bridges."
+    },
+    "continent:continent-13-pale-crossing-death-realm": {
+      "image": "content/studio/maps/portraits/pale-crossing-death-realm.webp",
+      "title": "Pale Crossing — Mist-River Ferry & Sunken Ossuary",
+      "caption": "Weathered wooden soul-ferry pier and guide-lantern shrine overlooking the silver mist-river toward the solemn slate-stone Ossuary Sanctuary."
+    },
+    "district:district-death-d2-sunken-ossuary": {
+      "image": "content/studio/maps/portraits/pale-crossing-death-realm.webp",
+      "title": "Pale Crossing — Mist-River Ferry & Sunken Ossuary",
+      "caption": "Weathered wooden soul-ferry pier and guide-lantern shrine overlooking the silver mist-river toward the solemn slate-stone Ossuary Sanctuary."
+    }
+  },
+  "realms": [
+    {
+      "id": "surface",
+      "label": "Surface (8 Regions)",
+      "default_view": "world-overview",
+      "views": [
+        {
+          "id": "world-overview",
+          "label": "World Overview",
+          "subtitle": "Continuous Continental Mainland + SE Stormtide Archipelago — Drag to pan, scroll/pinch to zoom",
+          "image": "content/studio/maps/painted/world-godscar/surface.webp",
+          "width": 1672,
+          "height": 941,
+          "is_overview": true,
+          "routes": [
+            [
+              [
+                38,
+                46
+              ],
+              [
+                56,
+                46
+              ],
+              [
+                67,
+                42
+              ]
+            ],
+            [
+              [
+                38,
+                46
+              ],
+              [
+                17,
+                74
+              ]
+            ],
+            [
+              [
+                38,
+                46
+              ],
+              [
+                15,
+                16
+              ],
+              [
+                4,
+                36
+              ]
+            ],
+            [
+              [
+                38,
+                46
+              ],
+              [
+                49,
+                12
+              ]
+            ],
+            [
+              [
+                67,
+                42
+              ],
+              [
+                81,
+                14
+              ],
+              [
+                93,
+                15
+              ]
+            ],
+            [
+              [
+                67,
+                42
+              ],
+              [
+                90,
+                40
+              ]
+            ],
+            [
+              [
+                67,
+                42
+              ],
+              [
+                74,
+                80
+              ],
+              [
+                93,
+                91
+              ]
+            ],
+            [
+              [
+                38,
+                46
+              ],
+              [
+                47,
+                75
+              ]
+            ]
+          ],
+          "zones": [],
+          "markers": [
+            {
+              "kind": "continent",
+              "x": 38,
+              "y": 46,
+              "label": "Hearthbloom Basin (Godscar SW)",
+              "sub": "Lv 1-25 · Zoom in or click to explore",
+              "target_realm": "surface",
+              "target_view": "hearthbloom",
+              "record": "continent:continent-01-hearthbloom-basin"
+            },
+            {
+              "kind": "continent",
+              "x": 67,
+              "y": 42,
+              "label": "The Clockwork Steppe (Godscar E)",
+              "sub": "Lv 15-40 · Kettle-Whistle Viaduct",
+              "record": "continent:continent-02-clockwork-steppe",
+              "target_realm": "surface",
+              "target_view": "clockwork"
+            },
+            {
+              "kind": "continent",
+              "x": 17,
+              "y": 74,
+              "label": "Verdant",
+              "sub": "Lv 20-45 · Canopy River-Delta",
+              "target_realm": "surface",
+              "target_view": "verdant",
+              "record": "continent:continent-04-verdant"
+            },
+            {
+              "kind": "continent",
+              "x": 49,
+              "y": 12,
+              "label": "Frostbound",
+              "sub": "Lv 30-55 · Glacier Spine & Fjords",
+              "target_realm": "surface",
+              "target_view": "frostbound",
+              "record": "continent:continent-05-frostbound"
+            },
+            {
+              "kind": "continent",
+              "x": 90,
+              "y": 40,
+              "label": "Embercaldera",
+              "sub": "Lv 40-60+ · Great Volcanic Caldera",
+              "target_realm": "surface",
+              "target_view": "embercaldera",
+              "record": "continent:continent-06-embercaldera"
+            },
+            {
+              "kind": "continent",
+              "x": 74,
+              "y": 80,
+              "label": "Stormtide",
+              "sub": "Lv 35-55 · Monsoon Archipelago",
+              "target_realm": "surface",
+              "target_view": "stormtide",
+              "record": "continent:continent-07-stormtide"
+            },
+            {
+              "kind": "continent",
+              "x": 15,
+              "y": 16,
+              "label": "Umbral",
+              "sub": "Lv 40-60 · Twin-Mesa Shadow-Moor",
+              "target_realm": "surface",
+              "target_view": "umbral",
+              "record": "continent:continent-08-umbral"
+            },
+            {
+              "kind": "continent",
+              "x": 81,
+              "y": 14,
+              "label": "Astral",
+              "sub": "Lv 45-65 · Star-Crater Highlands",
+              "target_realm": "surface",
+              "target_view": "astral",
+              "record": "continent:continent-09-astral"
+            },
+            {
+              "kind": "passage",
+              "x": 47,
+              "y": 75,
+              "label": "The Buried Maw Descent",
+              "sub": "Walk down -> Under-Earth U1",
+              "target_realm": "underearth",
+              "target_view": "u1",
+              "record": "continent:continent-11-buried-maw-underearth"
+            },
+            {
+              "kind": "passage",
+              "x": 93,
+              "y": 91,
+              "label": "Thalassor's Trench Stairs",
+              "sub": "Walk down -> Underwater A1",
+              "target_realm": "underwater",
+              "target_view": "a1",
+              "record": "continent:continent-10-abyssal-underwater"
+            },
+            {
+              "kind": "passage",
+              "x": 93,
+              "y": 15,
+              "label": "Astral Sky-Spire & Airships",
+              "sub": "Ascend -> Sky Tower S1",
+              "target_realm": "sky_tower",
+              "target_view": "s1",
+              "record": "continent:continent-12-astral-sky-tower"
+            },
+            {
+              "kind": "passage",
+              "x": 4,
+              "y": 36,
+              "label": "Pale Crossing Mist-Bridge",
+              "sub": "Cross -> Death Realm D1",
+              "target_realm": "death_realm",
+              "target_view": "d1",
+              "record": "continent:continent-13-pale-crossing-death-realm"
+            }
+          ]
+        },
+        {
+          "id": "hearthbloom",
+          "label": "Hearthbloom Basin",
+          "subtitle": "Godscar SW (Lv 1-25) — Starter Heartlands · Click to open full 35-pin Continent Record",
+          "image": "content/studio/maps/painted/hearthbloom-basin/base.webp",
+          "width": 1672,
+          "height": 941,
+          "parent_view": "world-overview",
+          "continent_record": "continent:continent-01-hearthbloom-basin",
+          "routes": [
+            [
+              [
+                54,
+                48
+              ],
+              [
+                67,
+                56
+              ],
+              [
+                83,
+                47
+              ]
+            ],
+            [
+              [
+                54,
+                48
+              ],
+              [
+                41,
+                12
+              ]
+            ],
+            [
+              [
+                54,
+                48
+              ],
+              [
+                18,
+                17
+              ]
+            ],
+            [
+              [
+                54,
+                48
+              ],
+              [
+                42,
+                72
+              ]
+            ]
+          ],
+          "zones": [
+            {
+              "kind": "hunter",
+              "x": 28,
+              "y": 38,
+              "rx": 17,
+              "ry": 15,
+              "label": "Clover South Gate",
+              "sub": "Lv 1-10 · Starter Meadow Hunt",
+              "record": "node:hunting-area-clover-south-gate"
+            },
+            {
+              "kind": "hunter",
+              "x": 18,
+              "y": 60,
+              "rx": 17,
+              "ry": 16,
+              "label": "Celadon Causeway",
+              "sub": "Lv 1-10 · Porcelain West Fields",
+              "record": "node:hunting-area-celadon-causeway"
+            },
+            {
+              "kind": "hunter",
+              "x": 45,
+              "y": 22,
+              "rx": 18,
+              "ry": 14,
+              "label": "The Whispering Teapot Mire",
+              "sub": "Lv 10-15 · North Basin Hunt",
+              "record": "node:hunting-area-whispering-mire"
+            },
+            {
+              "kind": "hunter",
+              "x": 73,
+              "y": 30,
+              "rx": 18,
+              "ry": 15,
+              "label": "Cinder Apron Terraces",
+              "sub": "Lv 12-20 · East Terraced Hunt",
+              "record": "node:hunting-area-cinder-apron"
+            },
+            {
+              "kind": "elite",
+              "x": 42,
+              "y": 74,
+              "rx": 19,
+              "ry": 15,
+              "label": "Cobalt Sandbar Ford",
+              "sub": "Lv 18-20 · South Delta Party",
+              "record": "node:hunting-area-cobalt-sandbar-ford"
+            },
+            {
+              "kind": "elite",
+              "x": 72,
+              "y": 68,
+              "rx": 18,
+              "ry": 15,
+              "label": "The Vitrified Slag Chasm",
+              "sub": "Lv 16-20 · SE Cliff Party",
+              "record": "node:hunting-area-slag-chasm"
+            }
+          ],
+          "markers": [
+            {
+              "kind": "town",
+              "x": 54,
+              "y": 48,
+              "label": "Kilnwatch Bastion",
+              "sub": "Cross-Race Party Hub",
+              "record": "continent:continent-01-hearthbloom-basin"
+            },
+            {
+              "kind": "town",
+              "x": 38,
+              "y": 49,
+              "label": "Maro Bell",
+              "sub": "Starter Town · Great Bell",
+              "record": "node:town-lantern-hollow"
+            },
+            {
+              "kind": "town",
+              "x": 18,
+              "y": 17,
+              "label": "Linde Glaze",
+              "sub": "Porcelain Garden City",
+              "record": "node:town-porcelain-loom-sanctuary"
+            },
+            {
+              "kind": "town",
+              "x": 83,
+              "y": 47,
+              "label": "Ondo Kiln",
+              "sub": "Cliffside Forge City",
+              "record": "node:town-root-train-roundhouse"
+            },
+            {
+              "kind": "passage",
+              "x": 90,
+              "y": 48,
+              "label": "Kettle-Whistle Viaduct",
+              "sub": "Walk East -> World Overview",
+              "target_realm": "surface",
+              "target_view": "world-overview"
+            }
+          ]
+        },
+        {
+          "id": "clockwork",
+          "label": "Clockwork Steppe",
+          "subtitle": "Godscar East (Lv 15-40) — Copper-Grassland Plateaus, Brass Faultline Canyon & Mainspring Caldera",
+          "image": "content/studio/maps/painted/world-godscar/continent-clockwork.webp",
+          "width": 1672,
+          "height": 941,
+          "parent_view": "world-overview",
+          "continent_record": "continent:continent-02-clockwork-steppe",
+          "routes": [
+            [
+              [
+                12,
+                50
+              ],
+              [
+                22,
+                46
+              ],
+              [
+                49,
+                25
+              ],
+              [
+                84,
+                28
+              ]
+            ],
+            [
+              [
+                22,
+                46
+              ],
+              [
+                53,
+                50
+              ],
+              [
+                74,
+                44
+              ],
+              [
+                84,
+                28
+              ]
+            ],
+            [
+              [
+                22,
+                46
+              ],
+              [
+                39,
+                73
+              ],
+              [
+                53,
+                50
+              ]
+            ]
+          ],
+          "zones": [
+            {
+              "kind": "hunter",
+              "x": 26,
+              "y": 26,
+              "rx": 18,
+              "ry": 15,
+              "label": "Brass Spur Ridge",
+              "sub": "Lv 18-28 · NW Steppe Hunt",
+              "record": "node:hunting-area-brass-spur-ridge"
+            },
+            {
+              "kind": "hunter",
+              "x": 50,
+              "y": 22,
+              "rx": 18,
+              "ry": 15,
+              "label": "The Astrolabe Rift Promontory",
+              "sub": "Lv 25-30 · North Gear Plains",
+              "record": "node:hunting-area-astrolabe-rift"
+            },
+            {
+              "kind": "hunter",
+              "x": 28,
+              "y": 66,
+              "rx": 18,
+              "ry": 16,
+              "label": "The Verdigris Siphon Sluiceway",
+              "sub": "Lv 25-29 · SW Aqueduct Hunt",
+              "record": "node:hunting-area-siphon-sluice"
+            },
+            {
+              "kind": "hunter",
+              "x": 55,
+              "y": 72,
+              "rx": 18,
+              "ry": 15,
+              "label": "The Mainspring Caldera Rim",
+              "sub": "Lv 22-28 · South Caldera Hunt",
+              "record": "node:hunting-area-caldera-rim"
+            },
+            {
+              "kind": "elite",
+              "x": 76,
+              "y": 44,
+              "rx": 18,
+              "ry": 15,
+              "label": "Centrifugal Gantry Span",
+              "sub": "Lv 29-35 · East Dynamo Party",
+              "record": "node:hunting-area-centrifugal-gantry-span"
+            },
+            {
+              "kind": "elite",
+              "x": 80,
+              "y": 74,
+              "rx": 17,
+              "ry": 15,
+              "label": "Corona-Arc Cliff",
+              "sub": "Lv 35-40 · SE Coil Elite",
+              "record": "node:hunting-area-corona-arc-cliff"
+            }
+          ],
+          "markers": [
+            {
+              "kind": "passage",
+              "x": 8,
+              "y": 53,
+              "label": "Kettle-Whistle Viaduct <- Hearthbloom",
+              "sub": "Physical Overland Viaduct",
+              "target_realm": "surface",
+              "target_view": "hearthbloom"
+            },
+            {
+              "kind": "town",
+              "x": 22,
+              "y": 46,
+              "label": "Pinion Terminus",
+              "sub": "Main Hub · Brass Rail Terminus",
+              "record": "node:town-pinion-terminus"
+            },
+            {
+              "kind": "save_camp",
+              "x": 50,
+              "y": 24,
+              "label": "Windmill Crossing Camp",
+              "sub": "Save Point · North Downs",
+              "record": "district:district-rustcog-downs"
+            },
+            {
+              "kind": "save_camp",
+              "x": 53,
+              "y": 49,
+              "label": "Canyon Bridge Camp",
+              "sub": "Save Point · Mid-Span",
+              "record": "district:district-flywheel-dynamo-canyon"
+            },
+            {
+              "kind": "save_camp",
+              "x": 74,
+              "y": 44,
+              "label": "Caldera Approach Camp",
+              "sub": "Save Point · Raid Staging",
+              "record": "district:district-mainspring-caldera"
+            },
+            {
+              "kind": "mvp",
+              "x": 41,
+              "y": 74,
+              "label": "Field MVP: Siphon Automaton",
+              "sub": "Lv 32 · Sunken Brass Ring",
+              "record": "district:district-verdigris-siphon"
+            },
+            {
+              "kind": "raid",
+              "x": 86,
+              "y": 28,
+              "label": "RAID: Mainspring Caldera",
+              "sub": "Lv 40+ · Titan Coil Arena",
+              "record": "district:district-mainspring-caldera"
+            }
+          ]
+        },
+        {
+          "id": "verdant",
+          "label": "Verdant",
+          "subtitle": "Canopy River-Delta (Lv 20-45) — Open-World Jungle Isles, Banyan MVP & Sun-Pyramid Raid",
+          "image": "content/studio/maps/painted/world-godscar/continent-verdant.webp",
+          "width": 1672,
+          "height": 941,
+          "parent_view": "world-overview",
+          "routes": [
+            [
+              [
+                54,
+                82
+              ],
+              [
+                45,
+                48
+              ],
+              [
+                29,
+                42
+              ],
+              [
+                12,
+                40
+              ]
+            ],
+            [
+              [
+                45,
+                48
+              ],
+              [
+                42,
+                22
+              ],
+              [
+                29,
+                18
+              ],
+              [
+                58,
+                10
+              ]
+            ],
+            [
+              [
+                54,
+                82
+              ],
+              [
+                74,
+                56
+              ],
+              [
+                91,
+                25
+              ],
+              [
+                66,
+                34
+              ],
+              [
+                42,
+                22
+              ]
+            ],
+            [
+              [
+                42,
+                22
+              ],
+              [
+                58,
+                10
+              ]
+            ]
+          ],
+          "zones": [
+            {
+              "kind": "hunter",
+              "x": 14,
+              "y": 42,
+              "rx": 16,
+              "ry": 17,
+              "label": "Golden Bamboo Valleys",
+              "sub": "Lv 20-26 · Solo / Duo",
+              "record": "node:hunting-area-golden-bamboo-valleys"
+            },
+            {
+              "kind": "hunter",
+              "x": 30,
+              "y": 72,
+              "rx": 18,
+              "ry": 15,
+              "label": "Emerald Fern Flats",
+              "sub": "Lv 22-28 · SW Riverbank Hunt",
+              "record": "node:hunting-area-emerald-fern-flats"
+            },
+            {
+              "kind": "hunter",
+              "x": 82,
+              "y": 76,
+              "rx": 17,
+              "ry": 15,
+              "label": "Mangrove Lagoon Flats",
+              "sub": "Lv 25-30 · SE Lagoon Hunt",
+              "record": "node:hunting-area-mangrove-lagoon-flats"
+            },
+            {
+              "kind": "hunter",
+              "x": 56,
+              "y": 56,
+              "rx": 17,
+              "ry": 15,
+              "label": "Canopy Vine Basin",
+              "sub": "Lv 28-34 · Central Jungle Party",
+              "record": "node:hunting-area-canopy-vine-basin"
+            },
+            {
+              "kind": "elite",
+              "x": 88,
+              "y": 28,
+              "rx": 15,
+              "ry": 16,
+              "label": "Moss Temple Terraces",
+              "sub": "Lv 32-38 · NE Elite Party",
+              "record": "node:hunting-area-moss-temple-terraces"
+            },
+            {
+              "kind": "elite",
+              "x": 28,
+              "y": 18,
+              "rx": 18,
+              "ry": 14,
+              "label": "Waterfall Highlands",
+              "sub": "Lv 36-42 · NW Elite Party",
+              "record": "node:hunting-area-waterfall-highlands"
+            }
+          ],
+          "markers": [
+            {
+              "kind": "town",
+              "x": 54,
+              "y": 82,
+              "label": "Delta Canopy Port",
+              "sub": "Main Hub · Ferry & Docks",
+              "record": "node:town-delta-canopy-port"
+            },
+            {
+              "kind": "save_camp",
+              "x": 29,
+              "y": 42,
+              "label": "Bamboo Bridge Camp",
+              "sub": "Save Point · West Valley",
+              "record": "node:town-bamboo-bridge-camp"
+            },
+            {
+              "kind": "save_camp",
+              "x": 45,
+              "y": 48,
+              "label": "River-Span Camp",
+              "sub": "Save Point · Central Crossing",
+              "record": "node:town-river-span-camp"
+            },
+            {
+              "kind": "save_camp",
+              "x": 74,
+              "y": 56,
+              "label": "Lagoon Crossing Camp",
+              "sub": "Save Point · East Return",
+              "record": "node:town-lagoon-crossing-camp"
+            },
+            {
+              "kind": "save_camp",
+              "x": 42,
+              "y": 22,
+              "label": "Highland Camp",
+              "sub": "Save Point · North Raid Return",
+              "record": "node:town-verdant-highland-camp"
+            },
+            {
+              "kind": "mvp",
+              "x": 66,
+              "y": 34,
+              "label": "MVP: Banyan Elder",
+              "sub": "Lv 38 · Giant Banyan Glade",
+              "record": "node:dungeon-mvp-banyan-elder"
+            },
+            {
+              "kind": "raid",
+              "x": 58,
+              "y": 10,
+              "label": "RAID: Sun-Pyramid Sanctum",
+              "sub": "Lv 45+ · Highland Jungle",
+              "record": "node:dungeon-raid-sun-pyramid-sanctum"
+            }
+          ],
+          "continent_record": "continent:continent-04-verdant"
+        },
+        {
+          "id": "frostbound",
+          "label": "Frostbound",
+          "subtitle": "Glacier Spine & Sapphire Fjords (Lv 30-55) — Hot-Spring Camps, Mirror-Lake MVP & Aurora Citadel",
+          "image": "content/studio/maps/painted/world-godscar/continent-frostbound.webp",
+          "width": 1672,
+          "height": 941,
+          "parent_view": "world-overview",
+          "routes": [
+            [
+              [
+                70,
+                59
+              ],
+              [
+                53,
+                60
+              ],
+              [
+                36,
+                61
+              ],
+              [
+                12,
+                79
+              ]
+            ],
+            [
+              [
+                12,
+                79
+              ],
+              [
+                22,
+                43
+              ],
+              [
+                13,
+                26
+              ],
+              [
+                36,
+                22
+              ],
+              [
+                60,
+                17
+              ]
+            ],
+            [
+              [
+                70,
+                59
+              ],
+              [
+                84,
+                48
+              ],
+              [
+                77,
+                79
+              ]
+            ],
+            [
+              [
+                84,
+                48
+              ],
+              [
+                76,
+                34
+              ],
+              [
+                60,
+                17
+              ]
+            ],
+            [
+              [
+                36,
+                61
+              ],
+              [
+                46,
+                49
+              ],
+              [
+                60,
+                17
+              ]
+            ]
+          ],
+          "zones": [
+            {
+              "kind": "hunter",
+              "x": 15,
+              "y": 84,
+              "rx": 16,
+              "ry": 14,
+              "label": "Frost-Pine Taiga",
+              "sub": "Lv 30-36 · SW Open Hunt",
+              "record": "node:hunting-area-frost-pine-taiga"
+            },
+            {
+              "kind": "hunter",
+              "x": 78,
+              "y": 80,
+              "rx": 17,
+              "ry": 14,
+              "label": "Sapphire Fjord Isles",
+              "sub": "Lv 34-40 · SE Island Chain",
+              "record": "node:hunting-area-sapphire-fjord-isles"
+            },
+            {
+              "kind": "hunter",
+              "x": 48,
+              "y": 78,
+              "rx": 18,
+              "ry": 14,
+              "label": "Snowdrift Causeway Plains",
+              "sub": "Lv 32-38 · South Tundra Hunt",
+              "record": "node:hunting-area-snowdrift-causeway-plains"
+            },
+            {
+              "kind": "hunter",
+              "x": 26,
+              "y": 26,
+              "rx": 17,
+              "ry": 14,
+              "label": "Tundra Geyser Basin",
+              "sub": "Lv 40-45 · NW Geothermal Hunt",
+              "record": "node:hunting-area-tundra-geyser-basin"
+            },
+            {
+              "kind": "elite",
+              "x": 86,
+              "y": 36,
+              "rx": 15,
+              "ry": 16,
+              "label": "Ice-Arch Fjord Cliffs",
+              "sub": "Lv 42-48 · NE Elite Party",
+              "record": "node:hunting-area-ice-arch-fjord-cliffs"
+            },
+            {
+              "kind": "elite",
+              "x": 48,
+              "y": 46,
+              "rx": 18,
+              "ry": 15,
+              "label": "High-Pass Ridge",
+              "sub": "Lv 45-50 · Central Elite Party",
+              "record": "node:hunting-area-high-pass-ridge"
+            }
+          ],
+          "markers": [
+            {
+              "kind": "town",
+              "x": 70,
+              "y": 59,
+              "label": "Fjord Harbor Town",
+              "sub": "Main Hub · East Sea-Port",
+              "record": "node:town-fjord-harbor"
+            },
+            {
+              "kind": "save_camp",
+              "x": 12,
+              "y": 79,
+              "label": "South Hot-Spring Camp",
+              "sub": "Save Point · West Taiga",
+              "record": "node:town-south-hot-spring-camp"
+            },
+            {
+              "kind": "save_camp",
+              "x": 13,
+              "y": 26,
+              "label": "North Hot-Spring Camp",
+              "sub": "Save Point · Upper Tundra",
+              "record": "node:town-north-hot-spring-camp"
+            },
+            {
+              "kind": "save_camp",
+              "x": 36,
+              "y": 61,
+              "label": "Pass Hearth Camp",
+              "sub": "Save Point · Spine Pass",
+              "record": "node:town-pass-hearth-camp"
+            },
+            {
+              "kind": "save_camp",
+              "x": 84,
+              "y": 48,
+              "label": "Fjord Arch Camp",
+              "sub": "Save Point · East Return",
+              "record": "node:town-fjord-arch-camp"
+            },
+            {
+              "kind": "mvp",
+              "x": 22,
+              "y": 43,
+              "label": "MVP: Mirror-Lake Wyvern",
+              "sub": "Lv 42 · Frozen Lake",
+              "record": "node:dungeon-mvp-mirror-lake-wyvern"
+            },
+            {
+              "kind": "raid",
+              "x": 60,
+              "y": 17,
+              "label": "RAID: Aurora Glacier Citadel",
+              "sub": "Lv 55+ · Frozen Caldera",
+              "record": "node:dungeon-raid-aurora-glacier-citadel"
+            }
+          ],
+          "continent_record": "continent:continent-05-frostbound"
+        },
+        {
+          "id": "embercaldera",
+          "label": "Embercaldera",
+          "subtitle": "Great Volcanic Caldera & Basalt Cliffs (Lv 40-60+) — Ash-Titan MVP & Molten Heart Raid",
+          "image": "content/studio/maps/painted/world-godscar/continent-cindervast.webp",
+          "width": 1672,
+          "height": 941,
+          "parent_view": "world-overview",
+          "routes": [
+            [
+              [
+                10,
+                37
+              ],
+              [
+                24,
+                26
+              ],
+              [
+                36,
+                24
+              ],
+              [
+                24,
+                13
+              ]
+            ],
+            [
+              [
+                10,
+                37
+              ],
+              [
+                20,
+                69
+              ],
+              [
+                35,
+                81
+              ],
+              [
+                56,
+                72
+              ]
+            ],
+            [
+              [
+                36,
+                24
+              ],
+              [
+                43,
+                39
+              ],
+              [
+                56,
+                50
+              ],
+              [
+                56,
+                72
+              ]
+            ],
+            [
+              [
+                56,
+                72
+              ],
+              [
+                76,
+                74
+              ],
+              [
+                87,
+                82
+              ]
+            ],
+            [
+              [
+                76,
+                74
+              ],
+              [
+                70,
+                34
+              ],
+              [
+                85,
+                17
+              ]
+            ],
+            [
+              [
+                43,
+                39
+              ],
+              [
+                70,
+                34
+              ]
+            ]
+          ],
+          "zones": [
+            {
+              "kind": "hunter",
+              "x": 24,
+              "y": 16,
+              "rx": 17,
+              "ry": 14,
+              "label": "Ochre Sulfur Terraces",
+              "sub": "Lv 40-46 · NW Open Hunt",
+              "record": "node:hunting-area-ochre-sulfur-terraces"
+            },
+            {
+              "kind": "hunter",
+              "x": 20,
+              "y": 68,
+              "rx": 17,
+              "ry": 16,
+              "label": "Petrified Ash-Forest",
+              "sub": "Lv 43-49 · SW Open Hunt",
+              "record": "node:hunting-area-petrified-ash-forest"
+            },
+            {
+              "kind": "hunter",
+              "x": 52,
+              "y": 22,
+              "rx": 17,
+              "ry": 14,
+              "label": "Cinder-Vent Badlands",
+              "sub": "Lv 45-50 · North Pass Hunt",
+              "record": "node:hunting-area-cinder-vent-badlands"
+            },
+            {
+              "kind": "elite",
+              "x": 42,
+              "y": 44,
+              "rx": 17,
+              "ry": 15,
+              "label": "Basalt Pillar Canyons",
+              "sub": "Lv 48-54 · Central Elite Party",
+              "record": "node:hunting-area-basalt-pillar-canyons"
+            },
+            {
+              "kind": "elite",
+              "x": 84,
+              "y": 78,
+              "rx": 16,
+              "ry": 15,
+              "label": "Ember-Stream Foothills",
+              "sub": "Lv 52-58 · SE Elite Party",
+              "record": "node:hunting-area-ember-stream-foothills"
+            },
+            {
+              "kind": "elite",
+              "x": 76,
+              "y": 52,
+              "rx": 16,
+              "ry": 15,
+              "label": "Obsidian Rim Slopes",
+              "sub": "Lv 55-60 · East Caldera Elite",
+              "record": "node:hunting-area-obsidian-rim-slopes"
+            }
+          ],
+          "markers": [
+            {
+              "kind": "town",
+              "x": 10,
+              "y": 37,
+              "label": "Forge Harbor Bastion",
+              "sub": "Main Hub · West Coast",
+              "record": "node:town-forge-harbor-bastion"
+            },
+            {
+              "kind": "save_camp",
+              "x": 36,
+              "y": 24,
+              "label": "Sulfur Viaduct Camp",
+              "sub": "Save Point · North Pass",
+              "record": "node:town-sulfur-viaduct-camp"
+            },
+            {
+              "kind": "save_camp",
+              "x": 35,
+              "y": 81,
+              "label": "Ash-Coast Camp",
+              "sub": "Save Point · SW Return",
+              "record": "node:town-ash-coast-camp"
+            },
+            {
+              "kind": "save_camp",
+              "x": 56,
+              "y": 50,
+              "label": "Lava-Bridge Camp",
+              "sub": "Save Point · Stone Arch Span",
+              "record": "node:town-lava-bridge-camp"
+            },
+            {
+              "kind": "save_camp",
+              "x": 76,
+              "y": 74,
+              "label": "Foothill Camp",
+              "sub": "Save Point · SE Return",
+              "record": "node:town-embercaldera-foothill-camp"
+            },
+            {
+              "kind": "save_camp",
+              "x": 70,
+              "y": 34,
+              "label": "Caldera Rim Camp",
+              "sub": "Save Point · Raid Staging",
+              "record": "node:town-caldera-rim-camp"
+            },
+            {
+              "kind": "mvp",
+              "x": 56,
+              "y": 72,
+              "label": "MVP: Ash-Titan",
+              "sub": "Lv 54 · Sunken Crater Ring",
+              "record": "node:dungeon-mvp-ash-titan"
+            },
+            {
+              "kind": "raid",
+              "x": 85,
+              "y": 17,
+              "label": "RAID: Caldera Molten Heart",
+              "sub": "Lv 60+ · Great Volcano",
+              "record": "node:dungeon-raid-caldera-molten-heart"
+            }
+          ],
+          "continent_record": "continent:continent-06-embercaldera"
+        },
+        {
+          "id": "stormtide",
+          "label": "Stormtide",
+          "subtitle": "Monsoon Archipelago (Lv 35-55) — Sea-Bridges, Tidal Atoll MVP & Physical Descent to Underwater A1",
+          "image": "content/studio/maps/painted/world-godscar/continent-stormtide.webp",
+          "width": 1672,
+          "height": 941,
+          "parent_view": "world-overview",
+          "routes": [
+            [
+              [
+                15,
+                48
+              ],
+              [
+                46,
+                31
+              ],
+              [
+                79,
+                15
+              ]
+            ],
+            [
+              [
+                15,
+                48
+              ],
+              [
+                39,
+                72
+              ],
+              [
+                67,
+                66
+              ],
+              [
+                82,
+                82
+              ]
+            ],
+            [
+              [
+                46,
+                31
+              ],
+              [
+                84,
+                43
+              ],
+              [
+                67,
+                66
+              ]
+            ]
+          ],
+          "zones": [
+            {
+              "kind": "hunter",
+              "x": 22,
+              "y": 18,
+              "rx": 17,
+              "ry": 15,
+              "label": "Wind-Swept Cliff Pastures",
+              "sub": "Lv 35-41 · NW Open Hunt",
+              "record": "node:hunting-area-wind-swept-cliff-pastures"
+            },
+            {
+              "kind": "hunter",
+              "x": 18,
+              "y": 76,
+              "rx": 17,
+              "ry": 15,
+              "label": "Monsoon Tide-Pool Shoals",
+              "sub": "Lv 37-43 · SW Reef Hunt",
+              "record": "node:hunting-area-monsoon-tide-pool-shoals"
+            },
+            {
+              "kind": "hunter",
+              "x": 42,
+              "y": 74,
+              "rx": 18,
+              "ry": 15,
+              "label": "Shipwreck Sand Coves",
+              "sub": "Lv 40-46 · South Cove Hunt",
+              "record": "node:hunting-area-shipwreck-sand-coves"
+            },
+            {
+              "kind": "hunter",
+              "x": 52,
+              "y": 18,
+              "rx": 17,
+              "ry": 14,
+              "label": "Gale-Break Reef Flats",
+              "sub": "Lv 46-51 · North Sea-Bridge Hunt",
+              "record": "node:hunting-area-gale-break-reef-flats"
+            },
+            {
+              "kind": "elite",
+              "x": 84,
+              "y": 44,
+              "rx": 16,
+              "ry": 16,
+              "label": "Storm Sea-Arch Terraces",
+              "sub": "Lv 46-52 · East Elite Party",
+              "record": "node:hunting-area-storm-sea-arch-terraces"
+            },
+            {
+              "kind": "elite",
+              "x": 62,
+              "y": 50,
+              "rx": 16,
+              "ry": 14,
+              "label": "Maelstrom Causeway Shoals",
+              "sub": "Lv 49-55 · Trench Approach Elite",
+              "record": "node:hunting-area-maelstrom-causeway-shoals"
+            }
+          ],
+          "markers": [
+            {
+              "kind": "town",
+              "x": 15,
+              "y": 48,
+              "label": "Lighthouse Windmill Port",
+              "sub": "Main Hub · Sea-Bridge Start",
+              "record": "node:town-lighthouse-windmill-port"
+            },
+            {
+              "kind": "save_camp",
+              "x": 46,
+              "y": 31,
+              "label": "Causeway Lantern Camp",
+              "sub": "Save Point · Mid-Island",
+              "record": "node:town-causeway-lantern-camp"
+            },
+            {
+              "kind": "save_camp",
+              "x": 67,
+              "y": 66,
+              "label": "Trench Rim Camp",
+              "sub": "Save Point · Dive Staging",
+              "record": "node:town-trench-rim-camp"
+            },
+            {
+              "kind": "mvp",
+              "x": 79,
+              "y": 15,
+              "label": "Regional MVP: Tidal Atoll Leviathan",
+              "sub": "Lv 52 · Circular Reef Ring",
+              "record": "node:dungeon-mvp-tidal-atoll-leviathan"
+            },
+            {
+              "kind": "passage",
+              "x": 82,
+              "y": 82,
+              "label": "Thalassor's Trench Stairs -> Underwater A1",
+              "sub": "Physical Sea-Gate Descent",
+              "target_realm": "underwater",
+              "target_view": "a1"
+            }
+          ],
+          "continent_record": "continent:continent-07-stormtide"
+        },
+        {
+          "id": "umbral",
+          "label": "Umbral",
+          "subtitle": "Twin-Mesa Shadow-Moor (Lv 40-60) — Lantern Causeways, Mirror-Bog MVP & Bridge to Death Realm D1",
+          "image": "content/studio/maps/painted/world-godscar/continent-umbral.webp",
+          "width": 1672,
+          "height": 941,
+          "parent_view": "world-overview",
+          "routes": [
+            [
+              [
+                17,
+                59
+              ],
+              [
+                45,
+                45
+              ],
+              [
+                75,
+                36
+              ],
+              [
+                91,
+                43
+              ]
+            ],
+            [
+              [
+                17,
+                59
+              ],
+              [
+                17,
+                25
+              ],
+              [
+                50,
+                20
+              ],
+              [
+                75,
+                36
+              ]
+            ],
+            [
+              [
+                45,
+                45
+              ],
+              [
+                50,
+                20
+              ]
+            ]
+          ],
+          "zones": [
+            {
+              "kind": "hunter",
+              "x": 48,
+              "y": 72,
+              "rx": 19,
+              "ry": 15,
+              "label": "Silver-Willow Marshlands",
+              "sub": "Lv 40-46 · South Open Hunt",
+              "record": "node:hunting-area-silver-willow-marshlands"
+            },
+            {
+              "kind": "hunter",
+              "x": 22,
+              "y": 82,
+              "rx": 17,
+              "ry": 14,
+              "label": "Moon-Reed Basin",
+              "sub": "Lv 42-48 · SW Mesa Hunt",
+              "record": "node:hunting-area-moon-reed-basin"
+            },
+            {
+              "kind": "elite",
+              "x": 18,
+              "y": 26,
+              "rx": 17,
+              "ry": 15,
+              "label": "Sunken Cairn Terraces",
+              "sub": "Lv 46-53 · NW Elite Party",
+              "record": "node:hunting-area-sunken-cairn-terraces"
+            },
+            {
+              "kind": "elite",
+              "x": 76,
+              "y": 66,
+              "rx": 17,
+              "ry": 16,
+              "label": "East Mesa Twilight Moor",
+              "sub": "Lv 52-58 · SE Elite Party",
+              "record": "node:hunting-area-east-mesa-twilight-moor"
+            },
+            {
+              "kind": "elite",
+              "x": 74,
+              "y": 18,
+              "rx": 17,
+              "ry": 14,
+              "label": "Lantern-Mist Ravine",
+              "sub": "Lv 54-59 · NE Mist Elite",
+              "record": "node:hunting-area-lantern-mist-ravine"
+            },
+            {
+              "kind": "elite",
+              "x": 36,
+              "y": 46,
+              "rx": 16,
+              "ry": 14,
+              "label": "Dusk-Mirror Causeway Flats",
+              "sub": "Lv 52-56 · Central Bog Party",
+              "record": "node:hunting-area-dusk-mirror-causeway-flats"
+            }
+          ],
+          "markers": [
+            {
+              "kind": "town",
+              "x": 17,
+              "y": 59,
+              "label": "Watchtower Mesa Town",
+              "sub": "Main Hub · South-West Mesa",
+              "record": "node:town-watchtower-mesa"
+            },
+            {
+              "kind": "save_camp",
+              "x": 45,
+              "y": 45,
+              "label": "Causeway Junction Camp",
+              "sub": "Save Point · Lantern Crossing",
+              "record": "node:town-causeway-junction-camp"
+            },
+            {
+              "kind": "save_camp",
+              "x": 75,
+              "y": 36,
+              "label": "Mist-Edge Staging Camp",
+              "sub": "Save Point · East Mesa",
+              "record": "node:town-mist-edge-staging-camp"
+            },
+            {
+              "kind": "mvp",
+              "x": 50,
+              "y": 20,
+              "label": "Regional MVP: Mirror-Bog Stalker",
+              "sub": "Lv 56 · Sunken Bog Ring",
+              "record": "node:dungeon-mvp-mirror-bog-stalker"
+            },
+            {
+              "kind": "passage",
+              "x": 91,
+              "y": 43,
+              "label": "Pale Crossing Bridge -> Death Realm D1",
+              "sub": "Physical Mist-Chasm Bridge",
+              "target_realm": "death_realm",
+              "target_view": "d1"
+            }
+          ],
+          "continent_record": "continent:continent-08-umbral"
+        },
+        {
+          "id": "astral",
+          "label": "Astral",
+          "subtitle": "Star-Crater Highlands (Lv 45-65) — Concentric Crystal Rings, Star-Lake MVP & Ascent to Sky Tower S1",
+          "image": "content/studio/maps/painted/world-godscar/continent-astral.webp",
+          "width": 1672,
+          "height": 941,
+          "parent_view": "world-overview",
+          "routes": [
+            [
+              [
+                18,
+                68
+              ],
+              [
+                10,
+                43
+              ],
+              [
+                32,
+                14
+              ],
+              [
+                72,
+                24
+              ],
+              [
+                87,
+                17
+              ]
+            ],
+            [
+              [
+                18,
+                68
+              ],
+              [
+                36,
+                64
+              ],
+              [
+                78,
+                75
+              ],
+              [
+                72,
+                24
+              ]
+            ],
+            [
+              [
+                10,
+                43
+              ],
+              [
+                51,
+                42
+              ],
+              [
+                72,
+                24
+              ]
+            ]
+          ],
+          "zones": [
+            {
+              "kind": "hunter",
+              "x": 14,
+              "y": 44,
+              "rx": 15,
+              "ry": 17,
+              "label": "Crystal-Spire Valleys",
+              "sub": "Lv 45-52 · West Open Hunt",
+              "record": "node:hunting-area-crystal-spire-valleys"
+            },
+            {
+              "kind": "hunter",
+              "x": 44,
+              "y": 82,
+              "rx": 18,
+              "ry": 14,
+              "label": "Starlight Rim Meadows",
+              "sub": "Lv 48-54 · South Crater Hunt",
+              "record": "node:hunting-area-starlight-rim-meadows"
+            },
+            {
+              "kind": "elite",
+              "x": 78,
+              "y": 76,
+              "rx": 17,
+              "ry": 15,
+              "label": "Autumn-Gold Crater Terraces",
+              "sub": "Lv 52-58 · SE Elite Party",
+              "record": "node:hunting-area-autumn-gold-crater-terraces"
+            },
+            {
+              "kind": "elite",
+              "x": 32,
+              "y": 16,
+              "rx": 17,
+              "ry": 14,
+              "label": "Shattered Monolith Steppes",
+              "sub": "Lv 56-62 · NW Elite Party",
+              "record": "node:hunting-area-shattered-monolith-steppes"
+            },
+            {
+              "kind": "elite",
+              "x": 84,
+              "y": 48,
+              "rx": 15,
+              "ry": 16,
+              "label": "Nebula Quartz Escarpment",
+              "sub": "Lv 58-64 · East Crater Elite",
+              "record": "node:hunting-area-nebula-quartz-escarpment"
+            },
+            {
+              "kind": "elite",
+              "x": 60,
+              "y": 22,
+              "rx": 16,
+              "ry": 14,
+              "label": "Celestial Lens Causeway",
+              "sub": "Lv 60-65 · Ascent Vanguard Elite",
+              "record": "node:hunting-area-celestial-lens-causeway"
+            }
+          ],
+          "markers": [
+            {
+              "kind": "town",
+              "x": 18,
+              "y": 68,
+              "label": "Observatory Rim Citadel",
+              "sub": "Main Hub · South-West Rim",
+              "record": "node:town-observatory-rim-citadel"
+            },
+            {
+              "kind": "save_camp",
+              "x": 36,
+              "y": 64,
+              "label": "Inner-Ring Camp",
+              "sub": "Save Point · Crater Descent",
+              "record": "node:town-inner-ring-camp"
+            },
+            {
+              "kind": "save_camp",
+              "x": 72,
+              "y": 24,
+              "label": "Sky-Spire Base Camp",
+              "sub": "Save Point · Ascent Staging",
+              "record": "node:town-sky-spire-base-camp"
+            },
+            {
+              "kind": "mvp",
+              "x": 51,
+              "y": 42,
+              "label": "Regional MVP: Star-Lake Sovereign",
+              "sub": "Lv 62 · Central Crater Island",
+              "record": "node:dungeon-mvp-star-lake-sovereign"
+            },
+            {
+              "kind": "passage",
+              "x": 87,
+              "y": 17,
+              "label": "Sky-Spire Ascent -> Sky Tower S1",
+              "sub": "Physical Spiral Sky-Stairs",
+              "target_realm": "sky_tower",
+              "target_view": "s1"
+            }
+          ],
+          "continent_record": "continent:continent-09-astral"
+        }
+      ]
+    },
+    {
+      "id": "underwater",
+      "label": "Underwater (A1–A3)",
+      "default_view": "a1",
+      "views": [
+        {
+          "id": "a1",
+          "label": "Floor A1 · Sunlit Reef",
+          "subtitle": "Lv 25-32 · True Hostile Reef Dungeon (Tiny NW Air-Bell + 6 Reef/Cave Hunting Zones + Anemone MVP)",
+          "image": "content/studio/maps/painted/world-godscar/abyssal-a1.webp",
+          "width": 1672,
+          "height": 941,
+          "routes": [
+            [
+              [
+                18,
+                13
+              ],
+              [
+                13,
+                40
+              ],
+              [
+                16,
+                77
+              ],
+              [
+                53,
+                83
+              ],
+              [
+                87,
+                78
+              ]
+            ],
+            [
+              [
+                18,
+                13
+              ],
+              [
+                48,
+                15
+              ],
+              [
+                85,
+                16
+              ],
+              [
+                86,
+                40
+              ],
+              [
+                87,
+                78
+              ]
+            ],
+            [
+              [
+                18,
+                13
+              ],
+              [
+                48,
+                44
+              ],
+              [
+                87,
+                78
+              ]
+            ],
+            [
+              [
+                13,
+                40
+              ],
+              [
+                48,
+                44
+              ],
+              [
+                86,
+                40
+              ]
+            ]
+          ],
+          "zones": [
+            {
+              "kind": "hunter",
+              "x": 13,
+              "y": 40,
+              "rx": 14,
+              "ry": 15,
+              "label": "Kelp Shallows",
+              "sub": "Lv 25-28 · West Kelp Maze",
+              "record": "node:hunting-area-kelp-shallows"
+            },
+            {
+              "kind": "hunter",
+              "x": 48,
+              "y": 15,
+              "rx": 16,
+              "ry": 13,
+              "label": "Coral Terraces",
+              "sub": "Lv 26-29 · North Reef Cliffs",
+              "record": "node:hunting-area-coral-terraces"
+            },
+            {
+              "kind": "hunter",
+              "x": 48,
+              "y": 44,
+              "rx": 16,
+              "ry": 15,
+              "label": "Sunken Reef Trench",
+              "sub": "Lv 27-30 · Central Ruin Canyon",
+              "record": "node:hunting-area-sunken-reef-trench"
+            },
+            {
+              "kind": "hunter",
+              "x": 85,
+              "y": 16,
+              "rx": 14,
+              "ry": 13,
+              "label": "Shipwreck Flats",
+              "sub": "Lv 28-31 · NE Rotting Hulks",
+              "record": "node:hunting-area-shipwreck-flats"
+            },
+            {
+              "kind": "hunter",
+              "x": 86,
+              "y": 40,
+              "rx": 14,
+              "ry": 14,
+              "label": "Barnacle Sea-Caves",
+              "sub": "Lv 29-32 · East Gaping Caves",
+              "record": "node:hunting-area-barnacle-sea-caves"
+            },
+            {
+              "kind": "hunter",
+              "x": 53,
+              "y": 83,
+              "rx": 17,
+              "ry": 13,
+              "label": "Pearl-Sand Shoals",
+              "sub": "Lv 29-32 · South Reef Canyon",
+              "record": "node:hunting-area-pearl-sand-shoals"
+            }
+          ],
+          "markers": [
+            {
+              "kind": "save_camp",
+              "x": 18,
+              "y": 13,
+              "label": "Reef-Gate Air-Bell Outpost",
+              "sub": "Tiny Submerged Outpost · Bind",
+              "record": "node:town-reef-gate-camp"
+            },
+            {
+              "kind": "mvp",
+              "x": 16,
+              "y": 77,
+              "label": "MVP: Anemone Sovereign",
+              "sub": "Lv 32 · Sunken Reef Pit",
+              "record": "node:dungeon-mvp-anemone-sovereign"
+            },
+            {
+              "kind": "passage",
+              "x": 87,
+              "y": 78,
+              "label": "Descend Stairs -> Floor A2",
+              "sub": "Abyssal Rock Cleft Stairs",
+              "target_realm": "underwater",
+              "target_view": "a2"
+            }
+          ],
+          "continent_record": "district:district-abyssal-a1-sunlit-reef"
+        },
+        {
+          "id": "a2",
+          "label": "Floor A2 · Glazed Domes",
+          "subtitle": "Lv 33-42 · Hostile Sunken Ruin Dungeon (Tiny NW Air-Bell + 6 Flooded Chambers + Tide-Warden MVP)",
+          "image": "content/studio/maps/painted/world-godscar/abyssal-a2.webp",
+          "width": 1672,
+          "height": 941,
+          "routes": [
+            [
+              [
+                10,
+                8
+              ],
+              [
+                17,
+                17
+              ],
+              [
+                48,
+                22
+              ],
+              [
+                87,
+                19
+              ],
+              [
+                83,
+                49
+              ],
+              [
+                89,
+                82
+              ]
+            ],
+            [
+              [
+                17,
+                17
+              ],
+              [
+                10,
+                45
+              ],
+              [
+                18,
+                78
+              ],
+              [
+                57,
+                76
+              ],
+              [
+                89,
+                82
+              ]
+            ],
+            [
+              [
+                17,
+                17
+              ],
+              [
+                46,
+                43
+              ],
+              [
+                83,
+                49
+              ]
+            ],
+            [
+              [
+                48,
+                22
+              ],
+              [
+                46,
+                43
+              ],
+              [
+                57,
+                76
+              ]
+            ]
+          ],
+          "zones": [
+            {
+              "kind": "elite",
+              "x": 48,
+              "y": 22,
+              "rx": 16,
+              "ry": 13,
+              "label": "Flooded Porcelain Gardens",
+              "sub": "Lv 34-37 · North Shattered Domes",
+              "record": "node:hunting-area-flooded-porcelain-gardens"
+            },
+            {
+              "kind": "elite",
+              "x": 10,
+              "y": 45,
+              "rx": 13,
+              "ry": 15,
+              "label": "Shattered Glaze Catacombs",
+              "sub": "Lv 35-38 · West Collapsed Vaults",
+              "record": "node:hunting-area-shattered-glaze-catacombs"
+            },
+            {
+              "kind": "elite",
+              "x": 46,
+              "y": 43,
+              "rx": 16,
+              "ry": 14,
+              "label": "Celadon Aqueduct Span",
+              "sub": "Lv 36-40 · Central Ruin Span",
+              "record": "node:hunting-area-celadon-aqueduct-span"
+            },
+            {
+              "kind": "elite",
+              "x": 83,
+              "y": 49,
+              "rx": 15,
+              "ry": 14,
+              "label": "Sunken Lantern Plazas",
+              "sub": "Lv 37-40 · East Haunted Ruins",
+              "record": "node:hunting-area-sunken-lantern-plazas"
+            },
+            {
+              "kind": "elite",
+              "x": 18,
+              "y": 78,
+              "rx": 16,
+              "ry": 14,
+              "label": "Leviathan Bone-Fields",
+              "sub": "Lv 39-42 · SW Ribcage Canyon",
+              "record": "node:hunting-area-leviathan-bone-fields"
+            },
+            {
+              "kind": "elite",
+              "x": 57,
+              "y": 76,
+              "rx": 16,
+              "ry": 14,
+              "label": "Abyssal Silt-Trench",
+              "sub": "Lv 40-42 · South Deep Trench",
+              "record": "node:hunting-area-abyssal-silt-trench"
+            }
+          ],
+          "markers": [
+            {
+              "kind": "passage",
+              "x": 10,
+              "y": 8,
+              "label": "Ascend Stairs <- Floor A1",
+              "sub": "NW Trench Arrival",
+              "target_realm": "underwater",
+              "target_view": "a1"
+            },
+            {
+              "kind": "save_camp",
+              "x": 17,
+              "y": 17,
+              "label": "Glazed Dome Outpost",
+              "sub": "Tiny Air-Bell Camp · Bind",
+              "record": "node:town-glazed-dome-camp"
+            },
+            {
+              "kind": "mvp",
+              "x": 87,
+              "y": 19,
+              "label": "Regional MVP: Tide-Warden",
+              "sub": "Lv 42 · Sunken Amphitheater",
+              "record": "node:dungeon-mvp-tide-warden"
+            },
+            {
+              "kind": "passage",
+              "x": 89,
+              "y": 82,
+              "label": "Descend Bridge -> Floor A3",
+              "sub": "Abyssal Trench Bridge",
+              "target_realm": "underwater",
+              "target_view": "a3"
+            }
+          ],
+          "continent_record": "district:district-abyssal-a2-glazed-domes"
+        },
+        {
+          "id": "a3",
+          "label": "Floor A3 · Thalassor Lair",
+          "subtitle": "Lv 43-50+ · Hostile Deep-Abyss Raid Dungeon (Tiny NW Air-Bell + 6 Trench Chambers + Thalassor Raid)",
+          "image": "content/studio/maps/painted/world-godscar/abyssal-a3.webp",
+          "width": 1672,
+          "height": 941,
+          "routes": [
+            [
+              [
+                9,
+                10
+              ],
+              [
+                17,
+                17
+              ],
+              [
+                45,
+                15
+              ],
+              [
+                85,
+                15
+              ],
+              [
+                79,
+                57
+              ]
+            ],
+            [
+              [
+                17,
+                17
+              ],
+              [
+                14,
+                47
+              ],
+              [
+                12,
+                78
+              ],
+              [
+                43,
+                85
+              ],
+              [
+                79,
+                57
+              ]
+            ],
+            [
+              [
+                17,
+                17
+              ],
+              [
+                47,
+                56
+              ],
+              [
+                79,
+                57
+              ]
+            ],
+            [
+              [
+                14,
+                47
+              ],
+              [
+                47,
+                56
+              ],
+              [
+                45,
+                15
+              ]
+            ]
+          ],
+          "zones": [
+            {
+              "kind": "elite",
+              "x": 45,
+              "y": 15,
+              "rx": 16,
+              "ry": 12,
+              "label": "Abyssal Causeway Promenade",
+              "sub": "Lv 44-47 · North Shattered Span",
+              "record": "node:hunting-area-abyssal-causeway-promenade"
+            },
+            {
+              "kind": "elite",
+              "x": 85,
+              "y": 15,
+              "rx": 14,
+              "ry": 13,
+              "label": "Hydrothermal Vent Terraces",
+              "sub": "Lv 46-49 · NE Volcanic Vents",
+              "record": "node:hunting-area-hydrothermal-vent-terraces"
+            },
+            {
+              "kind": "elite",
+              "x": 14,
+              "y": 47,
+              "rx": 14,
+              "ry": 15,
+              "label": "Ancient Monolith Circle",
+              "sub": "Lv 44-47 · West Rune Trench",
+              "record": "node:hunting-area-ancient-monolith-circle"
+            },
+            {
+              "kind": "elite",
+              "x": 47,
+              "y": 56,
+              "rx": 16,
+              "ry": 14,
+              "label": "Sunken Maelstrom Approach",
+              "sub": "Lv 46-49 · Central Vortex Ruins",
+              "record": "node:hunting-area-sunken-maelstrom-approach"
+            },
+            {
+              "kind": "elite",
+              "x": 12,
+              "y": 78,
+              "rx": 14,
+              "ry": 14,
+              "label": "Deep-Trench Predator Lair",
+              "sub": "Lv 47-50 · SW Bone Canyon",
+              "record": "node:hunting-area-deep-trench-predator-lair"
+            },
+            {
+              "kind": "elite",
+              "x": 43,
+              "y": 85,
+              "rx": 16,
+              "ry": 12,
+              "label": "Trench-Edge Abyssal Shelf",
+              "sub": "Lv 48-50 · South Drop-Off Ledge",
+              "record": "node:hunting-area-trench-edge-abyssal-shelf"
+            }
+          ],
+          "markers": [
+            {
+              "kind": "passage",
+              "x": 9,
+              "y": 10,
+              "label": "Ascend Gate <- Floor A2",
+              "sub": "NW Abyssal Sea-Gate",
+              "target_realm": "underwater",
+              "target_view": "a2"
+            },
+            {
+              "kind": "save_camp",
+              "x": 17,
+              "y": 17,
+              "label": "Raid Staging Outpost",
+              "sub": "Tiny Air-Bell Camp · Rally",
+              "record": "node:town-abyssal-raid-staging-camp"
+            },
+            {
+              "kind": "raid",
+              "x": 79,
+              "y": 57,
+              "label": "RAID BOSS: THALASSOR",
+              "sub": "Lv 50+ · Cracked Maelstrom Dome",
+              "record": "node:dungeon-raid-thalassor-maelstrom"
+            }
+          ],
+          "continent_record": "district:district-abyssal-a3-thalassor-lair"
+        }
+      ]
+    },
+    {
+      "id": "underearth",
+      "label": "Under-Earth (U1–U3)",
+      "default_view": "u1",
+      "views": [
+        {
+          "id": "u1",
+          "label": "Floor U1 · Radial Underroot",
+          "subtitle": "Lv 25-32 · True Multi-Chamber Cavern Dungeon (Tiny North Outpost + 6 Wild Hunting Chambers + Root-Golem MVP)",
+          "image": "content/studio/maps/painted/world-godscar/underground-u1.webp",
+          "width": 1672,
+          "height": 941,
+          "routes": [
+            [
+              [
+                50,
+                10
+              ],
+              [
+                49,
+                45
+              ],
+              [
+                50,
+                83
+              ]
+            ],
+            [
+              [
+                50,
+                10
+              ],
+              [
+                17,
+                17
+              ],
+              [
+                14,
+                44
+              ],
+              [
+                17,
+                76
+              ],
+              [
+                50,
+                83
+              ]
+            ],
+            [
+              [
+                50,
+                10
+              ],
+              [
+                82,
+                18
+              ],
+              [
+                83,
+                44
+              ],
+              [
+                81,
+                75
+              ],
+              [
+                50,
+                83
+              ]
+            ],
+            [
+              [
+                14,
+                44
+              ],
+              [
+                49,
+                45
+              ],
+              [
+                83,
+                44
+              ]
+            ]
+          ],
+          "zones": [
+            {
+              "kind": "hunter",
+              "x": 17,
+              "y": 17,
+              "rx": 15,
+              "ry": 13,
+              "label": "Bioluminescent Mushroom Basin",
+              "sub": "Lv 25-28 · NW Spore Cavern",
+              "record": "node:hunting-area-bioluminescent-mushroom-basin"
+            },
+            {
+              "kind": "hunter",
+              "x": 14,
+              "y": 44,
+              "rx": 14,
+              "ry": 14,
+              "label": "Tangled Root-Warrens",
+              "sub": "Lv 26-29 · West Labyrinth",
+              "record": "node:hunting-area-tangled-root-warrens"
+            },
+            {
+              "kind": "hunter",
+              "x": 49,
+              "y": 45,
+              "rx": 16,
+              "ry": 15,
+              "label": "Sunbeam Root-Arch Gallery",
+              "sub": "Lv 27-30 · Central Ruin Hall",
+              "record": "node:hunting-area-sunbeam-root-arch-gallery"
+            },
+            {
+              "kind": "hunter",
+              "x": 82,
+              "y": 18,
+              "rx": 15,
+              "ry": 13,
+              "label": "Crystal-Vein Lake Cavern",
+              "sub": "Lv 28-31 · NE Crystal Grotto",
+              "record": "node:hunting-area-crystal-vein-lake-cavern"
+            },
+            {
+              "kind": "hunter",
+              "x": 83,
+              "y": 44,
+              "rx": 15,
+              "ry": 14,
+              "label": "Fungal Spore-Chasm",
+              "sub": "Lv 29-32 · East Chasm Ledges",
+              "record": "node:hunting-area-fungal-spore-chasm"
+            },
+            {
+              "kind": "hunter",
+              "x": 81,
+              "y": 75,
+              "rx": 15,
+              "ry": 14,
+              "label": "Amber-Sap Mine Terraces",
+              "sub": "Lv 30-32 · SE Abandoned Mines",
+              "record": "node:hunting-area-amber-sap-mine-terraces"
+            }
+          ],
+          "markers": [
+            {
+              "kind": "save_camp",
+              "x": 50,
+              "y": 10,
+              "label": "Underroot Entry Outpost",
+              "sub": "Tiny Entry Campfire · Bind",
+              "record": "node:town-underroot-central-camp"
+            },
+            {
+              "kind": "mvp",
+              "x": 17,
+              "y": 76,
+              "label": "Field MVP: Root-Golem",
+              "sub": "Lv 32 · Petrified Root-Pit",
+              "record": "node:dungeon-mvp-root-golem"
+            },
+            {
+              "kind": "passage",
+              "x": 50,
+              "y": 83,
+              "label": "Spiral Mine-Stairs -> Floor U2",
+              "sub": "Physical Descent Shaft",
+              "target_realm": "underearth",
+              "target_view": "u2"
+            }
+          ],
+          "continent_record": "district:district-underearth-u1-radial-underroot"
+        },
+        {
+          "id": "u2",
+          "label": "Floor U2 · E–W Magma Gorge",
+          "subtitle": "Lv 33-42 · Hostile Volcanic Multi-Chamber Dungeon (Tiny East Camp + 6 Magma Chambers + Lava-Island MVP)",
+          "image": "content/studio/maps/painted/world-godscar/underground-u2.webp",
+          "width": 1672,
+          "height": 941,
+          "routes": [
+            [
+              [
+                95,
+                41
+              ],
+              [
+                88,
+                44
+              ],
+              [
+                82,
+                14
+              ],
+              [
+                47,
+                13
+              ],
+              [
+                17,
+                14
+              ],
+              [
+                9,
+                43
+              ]
+            ],
+            [
+              [
+                88,
+                44
+              ],
+              [
+                81,
+                76
+              ],
+              [
+                51,
+                78
+              ],
+              [
+                21,
+                74
+              ],
+              [
+                9,
+                43
+              ]
+            ],
+            [
+              [
+                47,
+                13
+              ],
+              [
+                51,
+                42
+              ],
+              [
+                51,
+                78
+              ]
+            ],
+            [
+              [
+                88,
+                44
+              ],
+              [
+                51,
+                42
+              ],
+              [
+                9,
+                43
+              ]
+            ]
+          ],
+          "zones": [
+            {
+              "kind": "elite",
+              "x": 82,
+              "y": 14,
+              "rx": 15,
+              "ry": 12,
+              "label": "Brass-Piston Canyon Rim",
+              "sub": "Lv 34-37 · NE Steam Rim",
+              "record": "node:hunting-area-brass-piston-canyon-rim"
+            },
+            {
+              "kind": "elite",
+              "x": 47,
+              "y": 13,
+              "rx": 16,
+              "ry": 12,
+              "label": "Sunken Clockwork Gear Yards",
+              "sub": "Lv 35-39 · North Gear Ruins",
+              "record": "node:hunting-area-sunken-clockwork-gear-yards"
+            },
+            {
+              "kind": "elite",
+              "x": 17,
+              "y": 14,
+              "rx": 15,
+              "ry": 12,
+              "label": "Smelter Slag-Tunnels",
+              "sub": "Lv 36-40 · NW Ore Tunnels",
+              "record": "node:hunting-area-smelter-slag-tunnels"
+            },
+            {
+              "kind": "elite",
+              "x": 81,
+              "y": 76,
+              "rx": 15,
+              "ry": 13,
+              "label": "Cinder-Crucible Pits",
+              "sub": "Lv 37-40 · SE Magma Pits",
+              "record": "node:hunting-area-cinder-crucible-pits"
+            },
+            {
+              "kind": "elite",
+              "x": 51,
+              "y": 78,
+              "rx": 16,
+              "ry": 13,
+              "label": "Obsidian Kiln-Foundry",
+              "sub": "Lv 38-42 · South Ruin Vaults",
+              "record": "node:hunting-area-obsidian-kiln-foundry"
+            },
+            {
+              "kind": "elite",
+              "x": 21,
+              "y": 74,
+              "rx": 15,
+              "ry": 13,
+              "label": "Slag-Bridge West Terraces",
+              "sub": "Lv 39-42 · SW Gorge Ledges",
+              "record": "node:hunting-area-slag-bridge-west-terraces"
+            }
+          ],
+          "markers": [
+            {
+              "kind": "passage",
+              "x": 95,
+              "y": 41,
+              "label": "Ascend Stairs <- Floor U1",
+              "sub": "East Cliff Arrival",
+              "target_realm": "underearth",
+              "target_view": "u1"
+            },
+            {
+              "kind": "save_camp",
+              "x": 88,
+              "y": 44,
+              "label": "Forge-Hearth Outpost",
+              "sub": "Tiny East Campfire · Bind",
+              "record": "node:town-forge-hearth-camp"
+            },
+            {
+              "kind": "mvp",
+              "x": 51,
+              "y": 42,
+              "label": "Regional MVP: Mainspring Warden",
+              "sub": "Lv 42 · Center Lava-Island",
+              "record": "node:dungeon-mvp-mainspring-warden"
+            },
+            {
+              "kind": "passage",
+              "x": 9,
+              "y": 43,
+              "label": "Dragon-Gate Tunnel -> Floor U3",
+              "sub": "Physical West Wyrm-Gate",
+              "target_realm": "underearth",
+              "target_view": "u3"
+            }
+          ],
+          "continent_record": "district:district-underearth-u2-magma-gorge"
+        },
+        {
+          "id": "u3",
+          "label": "Floor U3 · Earth-Wyrm Peak",
+          "subtitle": "Lv 43-50+ · Hostile Wyrm-Lair Raid Dungeon (Tiny South Camp + 6 Flank Chambers + Threefold Wyrm-Triad)",
+          "image": "content/studio/maps/painted/world-godscar/underground-u3.webp",
+          "width": 1672,
+          "height": 941,
+          "routes": [
+            [
+              [
+                50,
+                90
+              ],
+              [
+                50,
+                76
+              ],
+              [
+                20,
+                79
+              ],
+              [
+                14,
+                45
+              ],
+              [
+                16,
+                18
+              ],
+              [
+                50,
+                32
+              ]
+            ],
+            [
+              [
+                50,
+                76
+              ],
+              [
+                79,
+                74
+              ],
+              [
+                85,
+                43
+              ],
+              [
+                83,
+                19
+              ],
+              [
+                50,
+                32
+              ]
+            ],
+            [
+              [
+                14,
+                45
+              ],
+              [
+                50,
+                32
+              ],
+              [
+                85,
+                43
+              ]
+            ]
+          ],
+          "zones": [
+            {
+              "kind": "elite",
+              "x": 20,
+              "y": 79,
+              "rx": 15,
+              "ry": 13,
+              "label": "Molten Fissure Approach",
+              "sub": "Lv 43-47 · SW Magma Ledges",
+              "record": "node:hunting-area-molten-fissure-approach"
+            },
+            {
+              "kind": "elite",
+              "x": 14,
+              "y": 45,
+              "rx": 14,
+              "ry": 15,
+              "label": "Amber-Crystal West Flank",
+              "sub": "Lv 44-48 · West Crystal Hall",
+              "record": "node:hunting-area-amber-crystal-west-flank"
+            },
+            {
+              "kind": "elite",
+              "x": 16,
+              "y": 18,
+              "rx": 15,
+              "ry": 13,
+              "label": "Crystalline Brood-Nest",
+              "sub": "Lv 46-50 · NW Monster Nest",
+              "record": "node:hunting-area-crystalline-brood-nest"
+            },
+            {
+              "kind": "elite",
+              "x": 79,
+              "y": 74,
+              "rx": 15,
+              "ry": 13,
+              "label": "Obsidian Fang Terraces",
+              "sub": "Lv 45-48 · SE Basalt Pits",
+              "record": "node:hunting-area-obsidian-fang-terraces"
+            },
+            {
+              "kind": "elite",
+              "x": 85,
+              "y": 43,
+              "rx": 14,
+              "ry": 15,
+              "label": "Wyrm-Scale East Ridge",
+              "sub": "Lv 46-49 · East Scale Cliffs",
+              "record": "node:hunting-area-wyrm-scale-east-ridge"
+            },
+            {
+              "kind": "elite",
+              "x": 83,
+              "y": 19,
+              "rx": 15,
+              "ry": 13,
+              "label": "Wyrm-Bone Ossuary Cavern",
+              "sub": "Lv 47-50 · NE Bone Hall",
+              "record": "node:hunting-area-wyrm-bone-ossuary-cavern"
+            }
+          ],
+          "markers": [
+            {
+              "kind": "passage",
+              "x": 50,
+              "y": 90,
+              "label": "Ascend Steps <- Floor U2",
+              "sub": "South Entry Steps",
+              "target_realm": "underearth",
+              "target_view": "u2"
+            },
+            {
+              "kind": "save_camp",
+              "x": 50,
+              "y": 76,
+              "label": "Raid Staging Outpost",
+              "sub": "Tiny South Campfire · Rally",
+              "record": "node:town-underearth-raid-staging-camp"
+            },
+            {
+              "kind": "raid",
+              "x": 50,
+              "y": 32,
+              "label": "RAID BOSS: THREEFOLD WYRM-TRIAD",
+              "sub": "Lv 50+ · Obsidian Raid Arena",
+              "record": "node:dungeon-raid-wyrm-triad-lair"
+            }
+          ],
+          "continent_record": "district:district-underearth-u3-earth-wyrm-peak"
+        }
+      ]
+    },
+    {
+      "id": "sky_tower",
+      "label": "Sky Tower (S1–S3)",
+      "default_view": "s1",
+      "views": [
+        {
+          "id": "s1",
+          "label": "Floor S1 · Cloud-Break Base",
+          "subtitle": "Lv 30-37 · Climbable Tower Dungeon Base (Tiny East Outpost + 6 Ruined Rampart Wings + Gale-Chime MVP)",
+          "image": "content/studio/maps/painted/world-godscar/sky-s1.webp",
+          "width": 1672,
+          "height": 941,
+          "routes": [
+            [
+              [
+                93,
+                35
+              ],
+              [
+                85,
+                65
+              ],
+              [
+                59,
+                75
+              ],
+              [
+                24,
+                77
+              ],
+              [
+                14,
+                53
+              ],
+              [
+                10,
+                20
+              ]
+            ],
+            [
+              [
+                93,
+                35
+              ],
+              [
+                49,
+                40
+              ],
+              [
+                27,
+                25
+              ],
+              [
+                10,
+                20
+              ]
+            ],
+            [
+              [
+                49,
+                40
+              ],
+              [
+                58,
+                12
+              ]
+            ],
+            [
+              [
+                49,
+                40
+              ],
+              [
+                59,
+                75
+              ]
+            ]
+          ],
+          "zones": [
+            {
+              "kind": "hunter",
+              "x": 85,
+              "y": 65,
+              "rx": 14,
+              "ry": 14,
+              "label": "Cloud-Break Airship Terrace",
+              "sub": "Lv 30-33 · SE Battered Piers",
+              "record": "node:hunting-area-cloud-break-airship-terrace"
+            },
+            {
+              "kind": "hunter",
+              "x": 59,
+              "y": 75,
+              "rx": 16,
+              "ry": 14,
+              "label": "Emerald Meadow Terraces",
+              "sub": "Lv 31-34 · South Overgrown Ruins",
+              "record": "node:hunting-area-emerald-meadow-isles"
+            },
+            {
+              "kind": "hunter",
+              "x": 24,
+              "y": 77,
+              "rx": 16,
+              "ry": 14,
+              "label": "Autumn-Gold Ruin Ramparts",
+              "sub": "Lv 33-36 · SW Colonnade Ruins",
+              "record": "node:hunting-area-autumn-gold-ruin-terraces"
+            },
+            {
+              "kind": "hunter",
+              "x": 14,
+              "y": 53,
+              "rx": 14,
+              "ry": 15,
+              "label": "Basalt Crystal Quarries",
+              "sub": "Lv 35-37 · West Flank Pits",
+              "record": "node:hunting-area-basalt-crystal-quarries"
+            },
+            {
+              "kind": "hunter",
+              "x": 49,
+              "y": 40,
+              "rx": 16,
+              "ry": 15,
+              "label": "Wind-Hollow Tower Vault",
+              "sub": "Lv 32-35 · Center Crumbling Core",
+              "record": "node:hunting-area-wind-hollow-tower-vault"
+            },
+            {
+              "kind": "hunter",
+              "x": 27,
+              "y": 25,
+              "rx": 15,
+              "ry": 13,
+              "label": "Gale-Scarred Outer Parapet",
+              "sub": "Lv 34-37 · NW Exposed Battlements",
+              "record": "node:hunting-area-gale-scarred-outer-parapet"
+            }
+          ],
+          "markers": [
+            {
+              "kind": "save_camp",
+              "x": 93,
+              "y": 35,
+              "label": "Starfall Landing Outpost",
+              "sub": "Tiny East Mooring · Bind",
+              "record": "node:town-sky-anchorage-camp"
+            },
+            {
+              "kind": "mvp",
+              "x": 58,
+              "y": 12,
+              "label": "Field MVP: Gale-Chime Warden",
+              "sub": "Lv 37 · Bridged North Bastion",
+              "record": "node:dungeon-mvp-gale-chime-warden"
+            },
+            {
+              "kind": "passage",
+              "x": 10,
+              "y": 20,
+              "label": "Spiral Sky-Stairs -> Floor S2",
+              "sub": "West Outer Spiral Ascent",
+              "target_realm": "sky_tower",
+              "target_view": "s2"
+            }
+          ],
+          "continent_record": "district:district-sky-s1-crescent-arc"
+        },
+        {
+          "id": "s2",
+          "label": "Floor S2 · Mid-Spire Ring",
+          "subtitle": "Lv 38-45 · Climbable Mid-Spire Ring Dungeon (Tiny South Camp + 6 Ring Combat Wings + Astrolabe Seraph MVP)",
+          "image": "content/studio/maps/painted/world-godscar/sky-s2.webp",
+          "width": 1672,
+          "height": 941,
+          "routes": [
+            [
+              [
+                50,
+                94
+              ],
+              [
+                50,
+                79
+              ],
+              [
+                19,
+                69
+              ],
+              [
+                12,
+                38
+              ],
+              [
+                25,
+                18
+              ],
+              [
+                50,
+                9
+              ]
+            ],
+            [
+              [
+                50,
+                79
+              ],
+              [
+                81,
+                68
+              ],
+              [
+                87,
+                36
+              ],
+              [
+                75,
+                17
+              ],
+              [
+                50,
+                9
+              ]
+            ],
+            [
+              [
+                50,
+                79
+              ],
+              [
+                50,
+                41
+              ],
+              [
+                50,
+                9
+              ]
+            ]
+          ],
+          "zones": [
+            {
+              "kind": "elite",
+              "x": 19,
+              "y": 69,
+              "rx": 15,
+              "ry": 14,
+              "label": "South-West Wind-Parapet",
+              "sub": "Lv 38-41 · SW Cloud Battlements",
+              "record": "node:hunting-area-sw-wind-parapet"
+            },
+            {
+              "kind": "elite",
+              "x": 12,
+              "y": 38,
+              "rx": 13,
+              "ry": 15,
+              "label": "Inverted Waterfall Gardens",
+              "sub": "Lv 39-42 · West Upward Cascades",
+              "record": "node:hunting-area-inverted-waterfall-gardens"
+            },
+            {
+              "kind": "elite",
+              "x": 25,
+              "y": 18,
+              "rx": 15,
+              "ry": 13,
+              "label": "Shattered Gale-Cloisters",
+              "sub": "Lv 41-44 · NW Vaulted Ruins",
+              "record": "node:hunting-area-shattered-gale-cloisters"
+            },
+            {
+              "kind": "elite",
+              "x": 81,
+              "y": 68,
+              "rx": 15,
+              "ry": 14,
+              "label": "South-East Sun-Dial Terrace",
+              "sub": "Lv 40-43 · SE Marble Rampart",
+              "record": "node:hunting-area-se-sun-dial-terrace"
+            },
+            {
+              "kind": "elite",
+              "x": 87,
+              "y": 36,
+              "rx": 13,
+              "ry": 15,
+              "label": "Astrolabe Cloister Ring",
+              "sub": "Lv 41-45 · East Gear Galleries",
+              "record": "node:hunting-area-astrolabe-cloister-isles"
+            },
+            {
+              "kind": "elite",
+              "x": 75,
+              "y": 17,
+              "rx": 15,
+              "ry": 13,
+              "label": "Celestial Sentinel Galleries",
+              "sub": "Lv 42-45 · NE Statue Walkways",
+              "record": "node:hunting-area-celestial-sentinel-galleries"
+            }
+          ],
+          "markers": [
+            {
+              "kind": "passage",
+              "x": 50,
+              "y": 94,
+              "label": "Descend Stairs <- Floor S1",
+              "sub": "South Spiral Arrival",
+              "target_realm": "sky_tower",
+              "target_view": "s1"
+            },
+            {
+              "kind": "save_camp",
+              "x": 50,
+              "y": 79,
+              "label": "Cloud-Spire Outpost",
+              "sub": "Tiny South Campfire · Bind",
+              "record": "node:town-cloud-spire-camp"
+            },
+            {
+              "kind": "mvp",
+              "x": 50,
+              "y": 41,
+              "label": "Regional MVP: Astrolabe Seraph",
+              "sub": "Lv 45 · Bridged Central Arena",
+              "record": "node:dungeon-mvp-astrolabe-seraph"
+            },
+            {
+              "kind": "passage",
+              "x": 50,
+              "y": 9,
+              "label": "Celestial Stair-Bridge -> Floor S3",
+              "sub": "North Apex Ascent",
+              "target_realm": "sky_tower",
+              "target_view": "s3"
+            }
+          ],
+          "continent_record": "district:district-sky-s2-ring-atoll"
+        },
+        {
+          "id": "s3",
+          "label": "Floor S3 · Zenith Crown",
+          "subtitle": "Lv 46-55+ · Stratospheric Summit Raid Dungeon (Tiny South Camp + 6 Combat Wings + Zenith Archon Raid)",
+          "image": "content/studio/maps/painted/world-godscar/sky-s3.webp",
+          "width": 1672,
+          "height": 941,
+          "routes": [
+            [
+              [
+                50,
+                92
+              ],
+              [
+                52,
+                78
+              ],
+              [
+                50,
+                25
+              ]
+            ],
+            [
+              [
+                52,
+                78
+              ],
+              [
+                20,
+                70
+              ],
+              [
+                10,
+                38
+              ],
+              [
+                19,
+                15
+              ],
+              [
+                50,
+                25
+              ]
+            ],
+            [
+              [
+                52,
+                78
+              ],
+              [
+                78,
+                72
+              ],
+              [
+                89,
+                39
+              ],
+              [
+                85,
+                15
+              ],
+              [
+                50,
+                25
+              ]
+            ]
+          ],
+          "zones": [
+            {
+              "kind": "elite",
+              "x": 20,
+              "y": 70,
+              "rx": 15,
+              "ry": 14,
+              "label": "Starlight Vanguard Bastion",
+              "sub": "Lv 46-50 · SW Summit Ramparts",
+              "record": "node:hunting-area-starlight-vanguard-bastion"
+            },
+            {
+              "kind": "elite",
+              "x": 10,
+              "y": 38,
+              "rx": 13,
+              "ry": 15,
+              "label": "Alabaster Sentinel Wing",
+              "sub": "Lv 47-51 · West Statue Wing",
+              "record": "node:hunting-area-alabaster-sentinel-wing"
+            },
+            {
+              "kind": "elite",
+              "x": 19,
+              "y": 15,
+              "rx": 15,
+              "ry": 12,
+              "label": "Shattered Seraph Cloister",
+              "sub": "Lv 50-54 · NW Crown Gallery",
+              "record": "node:hunting-area-shattered-seraph-cloister"
+            },
+            {
+              "kind": "elite",
+              "x": 78,
+              "y": 72,
+              "rx": 15,
+              "ry": 14,
+              "label": "Zenith Brazier Promenade",
+              "sub": "Lv 48-52 · SE Summit Ramparts",
+              "record": "node:hunting-area-zenith-brazier-promenade"
+            },
+            {
+              "kind": "elite",
+              "x": 89,
+              "y": 39,
+              "rx": 13,
+              "ry": 15,
+              "label": "Sacred Tree Terrace Wing",
+              "sub": "Lv 49-53 · East Golden Trees",
+              "record": "node:hunting-area-sacred-tree-terrace-wing"
+            },
+            {
+              "kind": "elite",
+              "x": 85,
+              "y": 15,
+              "rx": 14,
+              "ry": 12,
+              "label": "Astral Eclipse Buttress",
+              "sub": "Lv 51-55 · NE Observatory Ruins",
+              "record": "node:hunting-area-astral-eclipse-buttress"
+            }
+          ],
+          "markers": [
+            {
+              "kind": "passage",
+              "x": 50,
+              "y": 92,
+              "label": "Descend Stairs <- Floor S2",
+              "sub": "South Crown Gate",
+              "target_realm": "sky_tower",
+              "target_view": "s2"
+            },
+            {
+              "kind": "save_camp",
+              "x": 52,
+              "y": 78,
+              "label": "Raid Staging Outpost",
+              "sub": "Tiny South Brazier · Rally",
+              "record": "node:town-sky-raid-staging-camp"
+            },
+            {
+              "kind": "raid",
+              "x": 50,
+              "y": 25,
+              "label": "RAID BOSS: ZENITH ARCHON",
+              "sub": "Lv 55+ · Astrolabe Crown Arena",
+              "record": "node:dungeon-raid-zenith-archon"
+            }
+          ],
+          "continent_record": "district:district-sky-s3-zenith-crown"
+        }
+      ]
+    },
+    {
+      "id": "death_realm",
+      "label": "Death Realm (D1–D3)",
+      "default_view": "d1",
+      "views": [
+        {
+          "id": "d1",
+          "label": "Floor D1 · Mist-River",
+          "subtitle": "Lv 35-42 · Hostile Necropolis River Dungeon (Tiny South Outpost + 6 Graveyard/Marsh Zones + Ferryman MVP)",
+          "image": "content/studio/maps/painted/world-godscar/death-d1.webp",
+          "width": 1672,
+          "height": 941,
+          "routes": [
+            [
+              [
+                51,
+                88
+              ],
+              [
+                14,
+                78
+              ],
+              [
+                25,
+                52
+              ],
+              [
+                15,
+                16
+              ],
+              [
+                49,
+                23
+              ]
+            ],
+            [
+              [
+                51,
+                88
+              ],
+              [
+                49,
+                23
+              ],
+              [
+                78,
+                20
+              ],
+              [
+                93,
+                10
+              ]
+            ],
+            [
+              [
+                51,
+                88
+              ],
+              [
+                81,
+                79
+              ],
+              [
+                81,
+                51
+              ],
+              [
+                78,
+                20
+              ]
+            ]
+          ],
+          "zones": [
+            {
+              "kind": "hunter",
+              "x": 14,
+              "y": 78,
+              "rx": 15,
+              "ry": 14,
+              "label": "South Lantern-Shore Flats",
+              "sub": "Lv 35-37 · SW Crypt Bank",
+              "record": "node:hunting-area-south-lantern-shore-flats"
+            },
+            {
+              "kind": "hunter",
+              "x": 81,
+              "y": 79,
+              "rx": 15,
+              "ry": 14,
+              "label": "Ash-Ferry Wreckage Bank",
+              "sub": "Lv 36-39 · SE Sunken Ferries",
+              "record": "node:hunting-area-ash-ferry-wreckage-bank"
+            },
+            {
+              "kind": "hunter",
+              "x": 25,
+              "y": 52,
+              "rx": 15,
+              "ry": 14,
+              "label": "Drowned Cairn Crossing",
+              "sub": "Lv 37-40 · West River Ruins",
+              "record": "node:hunting-area-drowned-cairn-crossing"
+            },
+            {
+              "kind": "hunter",
+              "x": 15,
+              "y": 16,
+              "rx": 15,
+              "ry": 13,
+              "label": "Weeping Silver-Ash Groves",
+              "sub": "Lv 36-39 · NW Graveyard Woods",
+              "record": "node:hunting-area-weeping-silver-ash-groves"
+            },
+            {
+              "kind": "hunter",
+              "x": 49,
+              "y": 23,
+              "rx": 16,
+              "ry": 14,
+              "label": "Shattered Kiln-Tombs",
+              "sub": "Lv 38-41 · North Vault Maze",
+              "record": "node:hunting-area-shattered-kiln-tombs"
+            },
+            {
+              "kind": "hunter",
+              "x": 81,
+              "y": 51,
+              "rx": 15,
+              "ry": 14,
+              "label": "Pale Mist-Reed Marsh",
+              "sub": "Lv 39-42 · East Mist Bog",
+              "record": "node:hunting-area-pale-mist-reed-marsh"
+            }
+          ],
+          "markers": [
+            {
+              "kind": "save_camp",
+              "x": 51,
+              "y": 88,
+              "label": "Pale-Lantern Outpost",
+              "sub": "Tiny South Campfire · Bind",
+              "record": "node:town-pale-lantern-camp"
+            },
+            {
+              "kind": "mvp",
+              "x": 78,
+              "y": 20,
+              "label": "Field MVP: Ashen Ferryman",
+              "sub": "Lv 42 · NE Ritual Tomb Arena",
+              "record": "node:dungeon-mvp-ashen-ferryman"
+            },
+            {
+              "kind": "passage",
+              "x": 93,
+              "y": 10,
+              "label": "Ossuary Stairs -> Floor D2",
+              "sub": "Crypt Cliff Descent",
+              "target_realm": "death_realm",
+              "target_view": "d2"
+            }
+          ],
+          "continent_record": "district:district-death-d1-mist-river"
+        },
+        {
+          "id": "d2",
+          "label": "Floor D2 · Sunken Ossuary",
+          "subtitle": "Lv 43-50 · Hostile Catacomb & Ossuary Dungeon (Tiny West Outpost + 6 Crypt Chambers + Reliquary MVP)",
+          "image": "content/studio/maps/painted/world-godscar/death-d2.webp",
+          "width": 1672,
+          "height": 941,
+          "routes": [
+            [
+              [
+                5,
+                43
+              ],
+              [
+                13,
+                49
+              ],
+              [
+                23,
+                18
+              ],
+              [
+                52,
+                16
+              ],
+              [
+                83,
+                18
+              ],
+              [
+                92,
+                43
+              ]
+            ],
+            [
+              [
+                13,
+                49
+              ],
+              [
+                19,
+                79
+              ],
+              [
+                53,
+                77
+              ],
+              [
+                81,
+                72
+              ],
+              [
+                92,
+                43
+              ]
+            ],
+            [
+              [
+                13,
+                49
+              ],
+              [
+                52,
+                42
+              ],
+              [
+                92,
+                43
+              ]
+            ],
+            [
+              [
+                52,
+                16
+              ],
+              [
+                52,
+                42
+              ],
+              [
+                53,
+                77
+              ]
+            ]
+          ],
+          "zones": [
+            {
+              "kind": "elite",
+              "x": 23,
+              "y": 18,
+              "rx": 15,
+              "ry": 13,
+              "label": "Silent Stone Cloisters",
+              "sub": "Lv 43-46 · NW Ruined Cloisters",
+              "record": "node:hunting-area-silent-stone-cloisters"
+            },
+            {
+              "kind": "elite",
+              "x": 19,
+              "y": 79,
+              "rx": 15,
+              "ry": 14,
+              "label": "Weeping Crypt-Cells",
+              "sub": "Lv 44-47 · SW Burial Labyrinth",
+              "record": "node:hunting-area-weeping-crypt-cells"
+            },
+            {
+              "kind": "elite",
+              "x": 52,
+              "y": 42,
+              "rx": 16,
+              "ry": 14,
+              "label": "Bone-Pillar Nave",
+              "sub": "Lv 45-48 · Center Ossuary Hall",
+              "record": "node:hunting-area-bone-pillar-nave"
+            },
+            {
+              "kind": "elite",
+              "x": 53,
+              "y": 77,
+              "rx": 16,
+              "ry": 13,
+              "label": "Ash-River Aqueduct Plazas",
+              "sub": "Lv 46-48 · South Mist Aqueduct",
+              "record": "node:hunting-area-ash-river-aqueduct-plazas"
+            },
+            {
+              "kind": "elite",
+              "x": 83,
+              "y": 18,
+              "rx": 14,
+              "ry": 13,
+              "label": "Reliquary Vault Gallery",
+              "sub": "Lv 47-50 · NE Skeletal Vaults",
+              "record": "node:hunting-area-reliquary-vault-gallery"
+            },
+            {
+              "kind": "elite",
+              "x": 81,
+              "y": 72,
+              "rx": 15,
+              "ry": 14,
+              "label": "Petrified Procession Square",
+              "sub": "Lv 48-50 · SE Statue Hall",
+              "record": "node:hunting-area-petrified-procession-square"
+            }
+          ],
+          "markers": [
+            {
+              "kind": "passage",
+              "x": 5,
+              "y": 43,
+              "label": "Ascend Gate <- Floor D1",
+              "sub": "West Crypt Gate",
+              "target_realm": "death_realm",
+              "target_view": "d1"
+            },
+            {
+              "kind": "save_camp",
+              "x": 13,
+              "y": 49,
+              "label": "Censer-Hearth Outpost",
+              "sub": "Tiny West Censer · Bind",
+              "record": "node:town-censer-hearth-camp"
+            },
+            {
+              "kind": "mvp",
+              "x": 52,
+              "y": 16,
+              "label": "Regional MVP: Reliquary Knight",
+              "sub": "Lv 50 · North Crypt Arena",
+              "record": "node:dungeon-mvp-reliquary-knight"
+            },
+            {
+              "kind": "passage",
+              "x": 92,
+              "y": 43,
+              "label": "Soul-Gate Stairs -> Floor D3",
+              "sub": "East Void Descent",
+              "target_realm": "death_realm",
+              "target_view": "d3"
+            }
+          ],
+          "continent_record": "district:district-death-d2-sunken-ossuary"
+        },
+        {
+          "id": "d3",
+          "label": "Floor D3 · Pale Sovereign",
+          "subtitle": "Lv 51-60+ · Hostile Death-Void Raid Dungeon (Tiny West Outpost + 6 Obsidian Wings + Pale Sovereign Raid)",
+          "image": "content/studio/maps/painted/world-godscar/death-d3.webp",
+          "width": 1672,
+          "height": 941,
+          "routes": [
+            [
+              [
+                5,
+                43
+              ],
+              [
+                12,
+                47
+              ],
+              [
+                50,
+                46
+              ],
+              [
+                85,
+                45
+              ]
+            ],
+            [
+              [
+                12,
+                47
+              ],
+              [
+                20,
+                20
+              ],
+              [
+                50,
+                14
+              ],
+              [
+                75,
+                21
+              ],
+              [
+                85,
+                45
+              ]
+            ],
+            [
+              [
+                12,
+                47
+              ],
+              [
+                21,
+                78
+              ],
+              [
+                47,
+                79
+              ],
+              [
+                50,
+                46
+              ]
+            ],
+            [
+              [
+                50,
+                14
+              ],
+              [
+                50,
+                46
+              ],
+              [
+                47,
+                79
+              ]
+            ]
+          ],
+          "zones": [
+            {
+              "kind": "elite",
+              "x": 20,
+              "y": 20,
+              "rx": 15,
+              "ry": 13,
+              "label": "West Mist-Cliff Watch",
+              "sub": "Lv 51-54 · NW Obsidian Ledges",
+              "record": "node:hunting-area-west-mist-cliff-watch"
+            },
+            {
+              "kind": "elite",
+              "x": 21,
+              "y": 78,
+              "rx": 15,
+              "ry": 14,
+              "label": "Pale-Vigil Causeway Ledge",
+              "sub": "Lv 52-55 · SW Tomb Terraces",
+              "record": "node:hunting-area-pale-vigil-causeway-ledge"
+            },
+            {
+              "kind": "elite",
+              "x": 50,
+              "y": 14,
+              "rx": 16,
+              "ry": 12,
+              "label": "North Obsidian Spire Outcrop",
+              "sub": "Lv 53-57 · North Void Spire",
+              "record": "node:hunting-area-north-obsidian-spire-outcrop"
+            },
+            {
+              "kind": "elite",
+              "x": 47,
+              "y": 79,
+              "rx": 16,
+              "ry": 13,
+              "label": "South Ashen Censer Ruins",
+              "sub": "Lv 54-58 · South Void Crypt",
+              "record": "node:hunting-area-south-ashen-censer-ruins"
+            },
+            {
+              "kind": "elite",
+              "x": 50,
+              "y": 46,
+              "rx": 16,
+              "ry": 14,
+              "label": "Void-Spine Processional Causeway",
+              "sub": "Lv 55-58 · Center Bone-Arch Span",
+              "record": "node:hunting-area-void-spine-processional-causeway"
+            },
+            {
+              "kind": "elite",
+              "x": 75,
+              "y": 21,
+              "rx": 14,
+              "ry": 13,
+              "label": "Soul-Shard Rift Ledge",
+              "sub": "Lv 56-60 · NE Cyan Rift Terrace",
+              "record": "node:hunting-area-soul-shard-rift-ledge"
+            }
+          ],
+          "markers": [
+            {
+              "kind": "passage",
+              "x": 5,
+              "y": 43,
+              "label": "Ascend Stairs <- Floor D2",
+              "sub": "West Cliff Arrival",
+              "target_realm": "death_realm",
+              "target_view": "d2"
+            },
+            {
+              "kind": "save_camp",
+              "x": 12,
+              "y": 47,
+              "label": "Raid Staging Outpost",
+              "sub": "Tiny West Campfire · Rally",
+              "record": "node:town-death-raid-staging-camp"
+            },
+            {
+              "kind": "raid",
+              "x": 85,
+              "y": 45,
+              "label": "RAID BOSS: PALE SOVEREIGN",
+              "sub": "Lv 60+ · East Void Amphitheater",
+              "record": "node:dungeon-raid-pale-sovereign"
+            }
+          ],
+          "continent_record": "district:district-death-d3-pale-sovereign"
+        }
+      ]
+    }
+  ]
+}

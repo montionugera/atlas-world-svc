@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dungeon-raid-thalassor-maelstrom",
+  "name": "Cracked Dome Maelstrom — Thalassor",
+  "map_id": null,
+  "parent_district_id": "district-abyssal-a3-thalassor-lair",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "node_type": "dungeon",
+  "status": "mystery",
+  "core_rationale": "Deepest cracked porcelain raid dome confronting the swirling maelstrom of Thalassor.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": -3,
+  "level_range": [
+    48,
+    50
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Cracked Dome Maelstrom — Thalassor within Floor A3 · Thalassor Lair, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor A3 · Thalassor Lair by landmarks characteristic of Abyssal Sea — Underwater Realm at Lv 48-50.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Cracked Dome Maelstrom — Thalassor once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor A3 · Thalassor Lair (district-abyssal-a3-thalassor-lair) under continent-10-abyssal-underwater at grid [1, 1] (floor -3)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Abyssal Sea — Underwater Realm visual identity within Floor A3 · Thalassor Lair at Lv 48-50."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-abyssal-a3-thalassor-lair.grid_nodes at [1, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

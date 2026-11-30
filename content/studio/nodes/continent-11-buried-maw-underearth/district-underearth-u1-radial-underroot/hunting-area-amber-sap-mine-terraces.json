@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-amber-sap-mine-terraces",
+  "name": "Amber-Sap Mine Terraces",
+  "map_id": null,
+  "parent_district_id": "district-underearth-u1-radial-underroot",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Timber-braced mining ledges flanking the spiral stairs down to Floor U2.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    29,
+    32
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Amber-Sap Mine Terraces across Floor U1 · Radial Underroot, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of The Buried Maw at Lv 29-32, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Amber-Sap Mine Terraces when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor U1 · Radial Underroot (district-underearth-u1-radial-underroot) under continent-11-buried-maw-underearth at grid [2, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes The Buried Maw visual identity within Floor U1 · Radial Underroot at Lv 29-32."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-underearth-u1-radial-underroot.grid_nodes at [2, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-amber-resin-weevil",
+      "monster_id": "mob-amber-resin-weevil",
+      "monster_name": "Amber-Resin Weevil",
+      "spawn_count": 12,
+      "respawn_seconds": 11.0,
+      "level": 29,
+      "element": "Earth",
+      "size": "Small",
+      "race": "Insect",
+      "family": "insect",
+      "item_drops": [
+        {
+          "item_id": "item-hardened-amber-drop",
+          "item_name": "Hardened Amber Drop",
+          "drop_chance_percent": 43.0
+        },
+        {
+          "item_id": "item-weevil-snout-plate",
+          "item_name": "Weevil Carapace Plate",
+          "drop_chance_percent": 26.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-amber-resin-weevil",
+        "card_name": "Amber-Resin Weevil Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "DEX +2, Hit Rate +6"
+      }
+    },
+    {
+      "spawn_id": "spawn-sap-drip-carnivore-vine",
+      "monster_id": "mob-sap-drip-carnivore-vine",
+      "monster_name": "Sap-Drip Carnivore-Vine",
+      "spawn_count": 9,
+      "respawn_seconds": 14.0,
+      "level": 30,
+      "element": "Poison",
+      "size": "Medium",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-sticky-amber-sap-vial",
+          "item_name": "Sticky Amber Sap",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-serrated-pitcher-leaf",
+          "item_name": "Serrated Pitcher Leaf",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-sap-drip-carnivore-vine",
+        "card_name": "Sap-Drip Carnivore-Vine Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Max HP +130, Poison Resistance +12%"
+      }
+    },
+    {
+      "spawn_id": "spawn-ore-cart-dredge-drone",
+      "monster_id": "mob-ore-cart-dredge-drone",
+      "monster_name": "Ore-Cart Dredge-Drone",
+      "spawn_count": 8,
+      "respawn_seconds": 15.5,
+      "level": 32,
+      "element": "Earth",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-mine-rail-axle",
+          "item_name": "Mine-Rail Iron Axle",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-amber-oil-lantern",
+          "item_name": "Miner's Amber Lamp",
+          "drop_chance_percent": 17.5
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ore-cart-dredge-drone",
+        "card_name": "Ore-Cart Dredge-Drone Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Physical Attack +16, Damage vs Insect +8%"
+      }
+    }
+  ]
+}

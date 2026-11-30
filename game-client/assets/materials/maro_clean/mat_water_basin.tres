@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_fountain_water.gdshader" id="1_shd"]
+
+[resource]
+resource_name = "mat_water_basin"
+shader = ExtResource("1_shd")
+shader_parameter/fountain_shallow_color = Color(0.22, 0.78, 0.84, 0.52)
+shader_parameter/fountain_deep_color = Color(0.06, 0.48, 0.74, 0.76)
+shader_parameter/fountain_foam_color = Color(0.95, 0.99, 1.0, 1.0)
+shader_parameter/shallow_stone_tint = Color(0.32, 0.72, 0.74, 1.0)
+shader_parameter/depth_max_m = 0.78
+shader_parameter/meniscus_strength = 0.18
+shader_parameter/ripple_speed = 2.40
+shader_parameter/ripple_frequency = 20.0
+shader_parameter/ripple_amplitude = 0.13
+shader_parameter/sparkle_strength = 0.34

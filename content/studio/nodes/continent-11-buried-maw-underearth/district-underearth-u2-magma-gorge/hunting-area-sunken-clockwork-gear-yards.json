@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-sunken-clockwork-gear-yards",
+  "name": "Sunken Clockwork Gear Yards",
+  "map_id": null,
+  "parent_district_id": "district-underearth-u2-magma-gorge",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "North shelf cavern packed with half-melted brass gears and rogue automatons.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    34,
+    39
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Sunken Clockwork Gear Yards within Floor U2 · E–W Magma Gorge, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor U2 · E–W Magma Gorge by landmarks characteristic of Buried Maw — Under-Earth Realm at Lv 34-39.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Sunken Clockwork Gear Yards once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor U2 · E–W Magma Gorge (district-underearth-u2-magma-gorge) under continent-11-buried-maw-underearth at grid [1, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Buried Maw — Under-Earth Realm visual identity within Floor U2 · E–W Magma Gorge at Lv 34-39."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-underearth-u2-magma-gorge.grid_nodes at [1, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-warped-pinion-walker",
+      "monster_id": "mob-warped-pinion-walker",
+      "monster_name": "Warped Pinion-Walker",
+      "spawn_count": 9,
+      "respawn_seconds": 14.0,
+      "level": 34,
+      "element": "Fire",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-heat-warped-brass-cog",
+          "item_name": "Heat-Warped Brass Cog",
+          "drop_chance_percent": 41.0
+        },
+        {
+          "item_id": "item-melted-solder-ingot",
+          "item_name": "Melted Solder Ingot",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-warped-pinion-walker",
+        "card_name": "Warped Pinion-Walker Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Fire Resistance +12%, Physical Defense +8"
+      }
+    },
+    {
+      "spawn_id": "spawn-ratchet-jaw-molehound",
+      "monster_id": "mob-ratchet-jaw-molehound",
+      "monster_name": "Ratchet-Jaw Molehound",
+      "spawn_count": 8,
+      "respawn_seconds": 15.0,
+      "level": 36,
+      "element": "Earth",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-slate-tipped-mole-claw",
+          "item_name": "Slate-Tipped Mole Claw",
+          "drop_chance_percent": 37.0
+        },
+        {
+          "item_id": "item-thick-soot-hide",
+          "item_name": "Thick Soot Hide",
+          "drop_chance_percent": 25.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ratchet-jaw-molehound",
+        "card_name": "Ratchet-Jaw Molehound Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "STR +2, Physical Attack +16"
+      }
+    },
+    {
+      "spawn_id": "spawn-slag-gremlin-tinker",
+      "monster_id": "mob-slag-gremlin-tinker",
+      "monster_name": "Slag-Gremlin Tinker",
+      "spawn_count": 10,
+      "respawn_seconds": 13.5,
+      "level": 39,
+      "element": "Fire",
+      "size": "Small",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-tinkered-mainspring-pin",
+          "item_name": "Tinkered Mainspring Pin",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-cinder-charred-wrench",
+          "item_name": "Cinder-Charred Wrench",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-slag-gremlin-tinker",
+        "card_name": "Slag-Gremlin Tinker Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "Cast Speed +5%, DEX +2"
+      }
+    }
+  ]
+}

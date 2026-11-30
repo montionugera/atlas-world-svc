@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_clean_arch_painterly.gdshader" id="1_shd"]
+
+[resource]
+resource_name = "mat_fabric_blue"
+shader = ExtResource("1_shd")
+shader_parameter/use_normal_map = false
+shader_parameter/albedo_tint = Color(0.18, 0.34, 0.62, 1.0)
+shader_parameter/painterly_drift_strength = 0.10
+shader_parameter/roughness_base = 0.86
+shader_parameter/backlight_strength = 0.22

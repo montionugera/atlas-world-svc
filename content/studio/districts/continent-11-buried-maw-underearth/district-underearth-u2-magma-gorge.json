@@ -1,0 +1,237 @@
+{
+  "schema_version": "1.0.0",
+  "id": "district-underearth-u2-magma-gorge",
+  "name": "Floor U2 · E–W Magma Gorge",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "status": "mystery",
+  "core_rationale": "Floor U2 of Buried Maw (Lv 33-42) spanning sunken clockwork yards, obsidian foundries, and Mainspring Warden.",
+  "local_conflict": "Gear-yard automatons and kiln-foundry fiends contest the three bridges over the molten canyon.",
+  "level_band_label": "Levels 33 to 42",
+  "level_range": [
+    33,
+    42
+  ],
+  "ecological_monster_families": [
+    "construct",
+    "demon",
+    "beast"
+  ],
+  "grid_dimensions": {
+    "columns": 3,
+    "rows": 3
+  },
+  "grid_nodes": [
+    {
+      "node_id": "town-forge-hearth-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        33,
+        38
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-sunken-clockwork-gear-yards",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        34,
+        39
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-obsidian-kiln-foundry",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        38,
+        42
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-mvp-mainspring-warden",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": -2,
+      "level_range": [
+        40,
+        42
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-slag-bridge-west-terraces",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        36,
+        41
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-brass-piston-canyon-rim",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        35,
+        40
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-smelter-slag-tunnels",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        36,
+        40
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-cinder-crucible-pits",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        37,
+        40
+      ],
+      "is_starter_town": false
+    }
+  ],
+  "portal_edges": [],
+  "mystery_hook": {
+    "in_world_rumor": "Smiths at Forge-Hearth Camp hear massive brass ratchets clicking beneath the lava island.",
+    "visual_silhouette": "An east-to-west molten gorge crossed by three narrow stone-and-brass bridges.",
+    "unanswered_question": "Who lowered the giant brass mainspring onto a volcanic island miles underground?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Belongs to continent-11-buried-maw-underearth and extends the sealed regional frontier for Lv 33-42."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "An east-to-west molten gorge crossed by three narrow stone-and-brass bridges."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: district scale metrics for 1.05m characters will be bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 8 unique nodes registered inside 3x3 grid."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Preserves district and all child nodes in Mystery status with complete mystery_hook."
+    }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "map_position": {
+      "x": 50,
+      "y": 70
+    },
+    "elevation_band": 1,
+    "biome": "An east-to-west subterranean molten gorge spanned by three narrow stone-and-brass bridges linking half-melted clockwork gear yards, slag tunnels, and obsidian kiln-foundries.",
+    "climate": {
+      "temperature": "warm",
+      "moisture": "dry"
+    },
+    "weather": [
+      {
+        "name": "Piston steam burst",
+        "when": "at irregular rhythmic intervals from the cliffside machinery",
+        "feel": "Hot metallic vapor hisses across the gorge rim, smelling of scorched brass oil and sulfur."
+      },
+      {
+        "name": "Magma thermal shimmer",
+        "when": "continuously over the canyon bridges",
+        "feel": "Rising dry heat distorts sightlines across the central lava island and dries throats rapidly."
+      },
+      {
+        "name": "Cinder-ash swirl",
+        "when": "when smelter drafts pull west through the tunnels",
+        "feel": "Glowing orange sparks drift lazily past obsidian foundry arches without setting stone alight."
+      }
+    ],
+    "water": "No open freshwater survives; molten magma channels bisect the canyon while small condensed steam cisterns sustain Forge-Hearth Camp.",
+    "far_landmark": "The colossal sunken brass mainspring jutting from the central lava island beneath Mainspring Warden's foundry bridge.",
+    "discovery_hooks": [
+      "Half-melted brass cogwheels in Sunken Clockwork Gear Yards stamped with pre-Seal smith marks.",
+      "Hidden ore chutes behind Smelter Slag-Tunnels still warm from centuries-old foundry pours.",
+      "A rhythmic metallic clicking echoing up from beneath the central lava island every sixty seconds."
+    ],
+    "encounter_bands": {
+      "starter": null,
+      "main": [
+        33,
+        42
+      ],
+      "identity": "Subterranean magma gorge and sunken clockwork foundry bridges",
+      "chapter": null,
+      "status": "proposed"
+    },
+    "gameplay": {
+      "new_player": "Lv 33-42 hostile magma-canyon dungeon tier; hunters stock fire-ward tonics at Forge-Hearth Camp before crossing the three slag bridges",
+      "veteran_return": "Mining slag-tempered brass, obsidian ingots, and demonic ember cores in Obsidian Kiln-Foundry",
+      "party_content": "3-5: Sunken Clockwork Gear Yards and Cinder-Crucible Pits sweeps; 5-player Mainspring Warden central island boss",
+      "cross_race_reason": "Ondo master smiths and Daro shield-bearers hold Forge-Hearth Camp to salvage pre-Seal brass and guard the Dragon-Gate Tunnel",
+      "party_hub_role": "coordinated_combat",
+      "status": "proposed"
+    },
+    "status": "proposed"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-celestial-lens-causeway",
+  "name": "Celestial Lens Causeway",
+  "map_id": null,
+  "parent_district_id": "district-astral-star-crater",
+  "parent_continent_id": "continent-09-astral",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Star-lit marble terraces guarding the physical spiral stairs up to Sky Tower S1.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    60,
+    65
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Celestial Lens Causeway across Star-Lake Basin & Sky-Spire Base, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Astral at Lv 60-65, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Celestial Lens Causeway when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Star-Lake Basin & Sky-Spire Base (district-astral-star-crater) under continent-09-astral at grid [2, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral visual identity within Star-Lake Basin & Sky-Spire Base at Lv 60-65."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-astral-star-crater.grid_nodes at [2, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-lens-focus-automaton",
+      "monster_id": "mob-lens-focus-automaton",
+      "monster_name": "Lens-Focus Automaton",
+      "spawn_count": 6,
+      "respawn_seconds": 21.0,
+      "level": 61,
+      "element": "Holy",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-ground-starlight-lens",
+          "item_name": "Ground Starlight Lens",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-celestial-brass-gimbal",
+          "item_name": "Celestial Brass Gimbal",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-lens-focus-automaton",
+        "card_name": "Lens-Focus Automaton Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "DEX +3, HIT +12."
+      }
+    },
+    {
+      "spawn_id": "spawn-spiral-stair-aether-djinn",
+      "monster_id": "mob-spiral-stair-aether-djinn",
+      "monster_name": "Spiral-Stair Aether-Djinn",
+      "spawn_count": 7,
+      "respawn_seconds": 19.5,
+      "level": 63,
+      "element": "Wind",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-thin-air-nebula-wisp",
+          "item_name": "Thin-Air Nebula Wisp",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-mercury-lake-droplet",
+          "item_name": "Mercury-Lake Droplet",
+          "drop_chance_percent": 17.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-spiral-stair-aether-djinn",
+        "card_name": "Spiral-Stair Aether-Djinn Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "FLEE +12, Cast Time -7%."
+      }
+    },
+    {
+      "spawn_id": "spawn-stair-gate-seraph-warden",
+      "monster_id": "mob-stair-gate-seraph-warden",
+      "monster_name": "Stair-Gate Seraph-Warden",
+      "spawn_count": 6,
+      "respawn_seconds": 22.0,
+      "level": 65,
+      "element": "Holy",
+      "size": "Large",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-ascension-key-filigree",
+          "item_name": "Ascension-Key Filigree",
+          "drop_chance_percent": 32.0
+        },
+        {
+          "item_id": "item-zenith-star-plumage",
+          "item_name": "Zenith Star Plumage",
+          "drop_chance_percent": 15.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-stair-gate-seraph-warden",
+        "card_name": "Stair-Gate Seraph-Warden Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "All Stats +1, Holy damage taken -15%."
+      }
+    }
+  ]
+}

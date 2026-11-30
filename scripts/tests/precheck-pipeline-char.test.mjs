@@ -44,6 +44,7 @@ test("runs for game-client, asset-forge, the gate's own files, its tests, fixtur
     "scripts/tests/bake-thumbnails-pull.test.mjs",
     "scripts/tests/fixtures/studio/sergeant-asset-record.json", "scripts/tests/fixtures/studio/pull-manifest.json",
     ".gitignore", ".github/workflows/ci.yml", "content/asset-taxonomy.json", "art-source/LICENSES.md",
+    "tools/town_pipeline_v3/town_v3.py", "scripts/town-v3-slice-check.sh", "scripts/town-v3-town-check.sh",
   ]) assert.equal(select([p]), "RUN", p);
 });
 

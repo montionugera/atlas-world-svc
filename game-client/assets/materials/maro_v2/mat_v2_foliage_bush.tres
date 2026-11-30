@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_v2_foliage_wind.gdshader" id="1_shd"]
+[ext_resource type="Texture2D" path="res://assets/textures/env/maro-clean/leaf_cluster_emerald.png" id="2_leaf"]
+
+[resource]
+resource_name = "mat_v2_foliage_bush"
+shader = ExtResource("1_shd")
+shader_parameter/albedo_texture = ExtResource("2_leaf")
+shader_parameter/tint_color = Color(0.90, 0.96, 0.70, 1.0)
+shader_parameter/shadow_tint = Color(0.22, 0.48, 0.56, 1.0)
+shader_parameter/wind_strength = 0.10
+shader_parameter/sway_speed = 0.75
+shader_parameter/flutter_speed = 1.15
+shader_parameter/max_disp_m = 0.014
+shader_parameter/actor_push_strength = 0.18

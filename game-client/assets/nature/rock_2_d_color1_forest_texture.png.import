@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://csi5n1sq0i6lm"
-path="res://.godot/imported/rock_2_d_color1_forest_texture.png-0330eb979edae6ccd1737f43ad14f6d7.ctex"
+path.s3tc="res://.godot/imported/rock_2_d_color1_forest_texture.png-0330eb979edae6ccd1737f43ad14f6d7.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "63ce3991c114f110ae42a679611ddbcc"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/nature/rock_2_d_color1_forest_texture.png"
-dest_files=["res://.godot/imported/rock_2_d_color1_forest_texture.png-0330eb979edae6ccd1737f43ad14f6d7.ctex"]
+dest_files=["res://.godot/imported/rock_2_d_color1_forest_texture.png-0330eb979edae6ccd1737f43ad14f6d7.s3tc.ctex"]
 
 [params]
 

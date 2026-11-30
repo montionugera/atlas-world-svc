@@ -1,0 +1,44 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://b1225oioww5yi"
+path.s3tc="res://.godot/imported/hedge_row_a_bush_a_0.png-8691bcaca743a69ef204aa5d77f0eabb.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "37ca5ce96d2bd5c364734e8cf70df739"
+}
+
+[deps]
+
+source_file="res://assets/models/env/maro-bell/props/hedge_row_a_bush_a_0.png"
+dest_files=["res://.godot/imported/hedge_row_a_bush_a_0.png-8691bcaca743a69ef204aa5d77f0eabb.s3tc.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

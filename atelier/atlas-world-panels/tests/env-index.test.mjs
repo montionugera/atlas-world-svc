@@ -17,7 +17,7 @@
 // checkout (e.g. CI) that has none.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -215,5 +215,247 @@ test("the A1-ART-02 dev rolls are wired to their verdict sheets", () => {
     dev030.length,
     3,
     "the dev-0.30 roll must index its three seed cells",
+  );
+});
+
+// --- F-234 Maro Bell M6 plates and textures parity gate ----------------------
+
+const M6_PLATES_DIR_REL = "atelier/atlas-world-panels/m6-env-plates";
+const M6_TEXTURES_DIR_REL = "game-client/assets/models/env/maro-bell/m6-kit/textures";
+const M6_MAX_JPEG_BYTES = 400 * 1024;
+const M6_MAX_TOTAL_BYTES = 10 * 1024 * 1024;
+const M6_EXPECTED_TEXTURES = [
+  `${M6_TEXTURES_DIR_REL}/m6_d1_detail.png`,
+  `${M6_TEXTURES_DIR_REL}/m6_kit_basecolor.png`,
+  `${M6_TEXTURES_DIR_REL}/m6_kit_normal.png`,
+  `${M6_TEXTURES_DIR_REL}/m6_kit_orm.png`,
+];
+
+function validateM6Index({
+  m6Rows,
+  plateFilesOnDisk,
+  fileExists,
+  fileSize,
+}) {
+  assert.ok(Array.isArray(m6Rows) && m6Rows.length > 0, "index.m6 must be a non-empty array");
+
+  const ids = new Set();
+  const plateRowFiles = [];
+  const textureRowFiles = [];
+  let totalPlateBytes = 0;
+
+  for (const row of m6Rows) {
+    for (const field of ["id", "file", "kind", "view", "build", "sha256_original", "note"]) {
+      assert.equal(
+        typeof row[field],
+        "string",
+        `m6 row "${row.id ?? "?"}" missing string field "${field}"`,
+      );
+      assert.ok(
+        row[field].trim().length > 0,
+        `m6 row "${row.id ?? "?"}" has empty "${field}"`,
+      );
+    }
+    assert.ok(!ids.has(row.id), `duplicate m6 row id "${row.id}"`);
+    ids.add(row.id);
+
+    assert.match(
+      row.sha256_original,
+      /^[0-9a-f]{64}$/,
+      `${row.id}: sha256_original must be a 64-char hex sha256`,
+    );
+    assert.ok(
+      row.kind === "plate" || row.kind === "texture",
+      `${row.id}: kind must be "plate" or "texture", got "${row.kind}"`,
+    );
+    assert.ok(
+      fileExists(row.file),
+      `${row.id}: file "${row.file}" is indexed in env-index.json m6 but does not exist on disk`,
+    );
+
+    if (row.kind === "plate") {
+      assert.ok(
+        row.file.startsWith(`${M6_PLATES_DIR_REL}/`) && /\.jpe?g$/i.test(row.file),
+        `${row.id}: plate file "${row.file}" must live under ${M6_PLATES_DIR_REL}/ as a JPEG`,
+      );
+      const bytes = fileSize(row.file);
+      assert.ok(
+        bytes <= M6_MAX_JPEG_BYTES,
+        `${row.id}: JPEG ${row.file} is ${bytes} bytes (> ${M6_MAX_JPEG_BYTES})`,
+      );
+      totalPlateBytes += bytes;
+      plateRowFiles.push(row.file);
+    } else {
+      assert.ok(
+        row.file.startsWith(`${M6_TEXTURES_DIR_REL}/`) && row.file.endsWith(".png"),
+        `${row.id}: texture file "${row.file}" must point to ${M6_TEXTURES_DIR_REL}/*.png`,
+      );
+      textureRowFiles.push(row.file);
+    }
+  }
+
+  assert.ok(
+    totalPlateBytes <= M6_MAX_TOTAL_BYTES,
+    `m6-env-plates total ${totalPlateBytes} bytes exceeds ${M6_MAX_TOTAL_BYTES}`,
+  );
+
+  const uniquePlateFiles = new Set(plateRowFiles);
+  assert.equal(
+    uniquePlateFiles.size,
+    plateRowFiles.length,
+    "duplicate plate file paths in index.m6",
+  );
+  assert.deepEqual(
+    [...plateRowFiles].sort(),
+    [...plateFilesOnDisk].sort(),
+    "index.m6 plates and atelier/atlas-world-panels/m6-env-plates/ drifted — every plate JPEG must have exactly one row",
+  );
+
+  assert.deepEqual(
+    [...textureRowFiles].sort(),
+    [...M6_EXPECTED_TEXTURES].sort(),
+    "index.m6 texture rows must match the 4 m6-kit/textures/*.png files",
+  );
+}
+
+test("env-index.json m6 rows match committed plates and textures (non-vacuous)", () => {
+  const platesDir = join(REPO_ROOT, M6_PLATES_DIR_REL);
+  assert.ok(existsSync(platesDir), `${M6_PLATES_DIR_REL} directory must exist`);
+  const plateFilesOnDisk = readdirSync(platesDir)
+    .filter((f) => /\.(jpe?g)$/i.test(f))
+    .map((f) => `${M6_PLATES_DIR_REL}/${f}`);
+  assert.ok(plateFilesOnDisk.length >= 11, `expected >= 11 plates in ${M6_PLATES_DIR_REL}`);
+
+  validateM6Index({
+    m6Rows: index.m6,
+    plateFilesOnDisk,
+    fileExists: (rel) => existsSync(join(REPO_ROOT, rel)),
+    fileSize: (rel) => statSync(join(REPO_ROOT, rel)).size,
+  });
+});
+
+test("env-index.json m6 gate mutations fail loudly (JPEG without row; row without file)", () => {
+  const platesDir = join(REPO_ROOT, M6_PLATES_DIR_REL);
+  const realPlates = readdirSync(platesDir)
+    .filter((f) => /\.(jpe?g)$/i.test(f))
+    .map((f) => `${M6_PLATES_DIR_REL}/${f}`);
+
+  // Mutation 1: a JPEG on disk without a matching row
+  assert.throws(
+    () =>
+      validateM6Index({
+        m6Rows: index.m6,
+        plateFilesOnDisk: [...realPlates, `${M6_PLATES_DIR_REL}/m6_unindexed_probe.jpg`],
+        fileExists: (rel) =>
+          rel === `${M6_PLATES_DIR_REL}/m6_unindexed_probe.jpg` || existsSync(join(REPO_ROOT, rel)),
+        fileSize: (rel) =>
+          rel === `${M6_PLATES_DIR_REL}/m6_unindexed_probe.jpg`
+            ? 1024
+            : statSync(join(REPO_ROOT, rel)).size,
+      }),
+    /drifted/,
+  );
+
+  // Mutation 2: a row pointing to a missing file
+  const mutatedRows = index.m6.map((r, i) =>
+    i === 0 ? { ...r, file: `${M6_PLATES_DIR_REL}/m6_missing_probe.jpg` } : r,
+  );
+  assert.throws(
+    () =>
+      validateM6Index({
+        m6Rows: mutatedRows,
+        plateFilesOnDisk: realPlates,
+        fileExists: (rel) => existsSync(join(REPO_ROOT, rel)),
+        fileSize: (rel) => statSync(join(REPO_ROOT, rel)).size,
+      }),
+    /does not exist on disk/,
+  );
+});
+
+// --- F-248 Maro Bell M7 5-shot plates parity gate ----------------------------
+
+const M7_PLATES_DIR_REL = "atelier/atlas-world-panels/m7-env-plates";
+const M7_MAX_JPEG_BYTES = 400 * 1024;
+const M7_MAX_TOTAL_BYTES = 4 * 1024 * 1024;
+
+function validateM7Index({ m7Rows, plateFilesOnDisk, fileExists, fileSize }) {
+  assert.ok(Array.isArray(m7Rows) && m7Rows.length === 5, "index.m7 must contain all 5 concept-art comparison plates");
+
+  const ids = new Set();
+  const plateRowFiles = [];
+  let totalPlateBytes = 0;
+
+  for (const row of m7Rows) {
+    for (const field of ["id", "file", "kind", "view", "build", "sha256_original", "note"]) {
+      assert.equal(typeof row[field], "string", `m7 row "${row.id ?? "?"}" missing string field "${field}"`);
+      assert.ok(row[field].trim().length > 0, `m7 row "${row.id ?? "?"}" has empty "${field}"`);
+    }
+    assert.ok(!ids.has(row.id), `duplicate m7 row id "${row.id}"`);
+    ids.add(row.id);
+
+    assert.match(row.sha256_original, /^[0-9a-f]{64}$/, `${row.id}: sha256_original must be a 64-char hex sha256`);
+    assert.equal(row.kind, "plate", `${row.id}: kind must be "plate"`);
+    assert.ok(fileExists(row.file), `${row.id}: file "${row.file}" is indexed in env-index.json m7 but does not exist on disk`);
+    assert.ok(
+      row.file.startsWith(`${M7_PLATES_DIR_REL}/`) && /\.jpe?g$/i.test(row.file),
+      `${row.id}: plate file "${row.file}" must live under ${M7_PLATES_DIR_REL}/ as a JPEG`,
+    );
+    const bytes = fileSize(row.file);
+    assert.ok(bytes <= M7_MAX_JPEG_BYTES, `${row.id}: JPEG ${row.file} is ${bytes} bytes (> ${M7_MAX_JPEG_BYTES})`);
+    totalPlateBytes += bytes;
+    plateRowFiles.push(row.file);
+  }
+
+  assert.ok(totalPlateBytes <= M7_MAX_TOTAL_BYTES, `m7-env-plates total ${totalPlateBytes} bytes exceeds ${M7_MAX_TOTAL_BYTES}`);
+  assert.deepEqual(
+    [...plateRowFiles].sort(),
+    [...plateFilesOnDisk].sort(),
+    "index.m7 plates and atelier/atlas-world-panels/m7-env-plates/ drifted — every plate JPEG must have exactly one row",
+  );
+}
+
+test("env-index.json m7 rows match committed 5-shot plates (non-vacuous)", () => {
+  const platesDir = join(REPO_ROOT, M7_PLATES_DIR_REL);
+  assert.ok(existsSync(platesDir), `${M7_PLATES_DIR_REL} directory must exist`);
+  const plateFilesOnDisk = readdirSync(platesDir)
+    .filter((f) => /\.(jpe?g)$/i.test(f))
+    .map((f) => `${M7_PLATES_DIR_REL}/${f}`);
+  assert.equal(plateFilesOnDisk.length, 5, `expected 5 plates in ${M7_PLATES_DIR_REL}`);
+
+  validateM7Index({
+    m7Rows: index.m7,
+    plateFilesOnDisk,
+    fileExists: (rel) => existsSync(join(REPO_ROOT, rel)),
+    fileSize: (rel) => statSync(join(REPO_ROOT, rel)).size,
+  });
+});
+
+test("env-index.json m7 gate mutations fail loudly (JPEG without row; row without file)", () => {
+  const platesDir = join(REPO_ROOT, M7_PLATES_DIR_REL);
+  const realPlates = readdirSync(platesDir)
+    .filter((f) => /\.(jpe?g)$/i.test(f))
+    .map((f) => `${M7_PLATES_DIR_REL}/${f}`);
+
+  assert.throws(
+    () =>
+      validateM7Index({
+        m7Rows: index.m7,
+        plateFilesOnDisk: [...realPlates, `${M7_PLATES_DIR_REL}/m7_unindexed_probe.jpg`],
+        fileExists: (rel) => rel === `${M7_PLATES_DIR_REL}/m7_unindexed_probe.jpg` || existsSync(join(REPO_ROOT, rel)),
+        fileSize: (rel) => (rel === `${M7_PLATES_DIR_REL}/m7_unindexed_probe.jpg` ? 1024 : statSync(join(REPO_ROOT, rel)).size),
+      }),
+    /drifted/,
+  );
+
+  const mutatedRows = index.m7.map((r, i) => (i === 0 ? { ...r, file: `${M7_PLATES_DIR_REL}/m7_missing_probe.jpg` } : r));
+  assert.throws(
+    () =>
+      validateM7Index({
+        m7Rows: mutatedRows,
+        plateFilesOnDisk: realPlates,
+        fileExists: (rel) => existsSync(join(REPO_ROOT, rel)),
+        fileSize: (rel) => statSync(join(REPO_ROOT, rel)).size,
+      }),
+    /does not exist on disk/,
   );
 });

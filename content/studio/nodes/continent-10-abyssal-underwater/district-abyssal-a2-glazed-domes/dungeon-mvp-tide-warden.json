@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dungeon-mvp-tide-warden",
+  "name": "Pillared Amphitheater — Tide-Warden",
+  "map_id": null,
+  "parent_district_id": "district-abyssal-a2-glazed-domes",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "node_type": "dungeon",
+  "status": "mystery",
+  "core_rationale": "Sunken pillared amphitheater defended by the armored Regional MVP Tide-Warden.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    0
+  ],
+  "floor_index": -2,
+  "level_range": [
+    40,
+    42
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Pillared Amphitheater — Tide-Warden within Floor A2 · Glazed Domes, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor A2 · Glazed Domes by landmarks characteristic of Abyssal Sea — Underwater Realm at Lv 40-42.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Pillared Amphitheater — Tide-Warden once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor A2 · Glazed Domes (district-abyssal-a2-glazed-domes) under continent-10-abyssal-underwater at grid [2, 0] (floor -2)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Abyssal Sea — Underwater Realm visual identity within Floor A2 · Glazed Domes at Lv 40-42."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-abyssal-a2-glazed-domes.grid_nodes at [2, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

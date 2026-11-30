@@ -9,7 +9,7 @@
   "level_band_label": "Levels 1 to 20",
   "level_range": [
     14,
-    18
+    25
   ],
   "ecological_monster_families": [
     "flora_fauna",
@@ -63,8 +63,8 @@
       ],
       "floor_index": -1,
       "level_range": [
-        16,
-        18
+        20,
+        25
       ],
       "is_starter_town": false
     },
@@ -81,6 +81,22 @@
       "level_range": [
         17,
         18
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-boss-still-kiln",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": -2,
+      "level_range": [
+        20,
+        25
       ],
       "is_starter_town": false
     }
@@ -165,13 +181,13 @@
       "party_content": "2-4: mine expeditions; 1-5: Chapter I story dungeon",
       "cross_race_reason": "Weapon upgrades and the Chapter I story",
       "party_hub_role": "coordinated_combat",
-      "status": "proposed"
+      "status": "applied"
     }
   },
   "quality_checklist": {
     "causal_continuity": {
       "verified": true,
-      "evidence": "Directly inherits god-sola-hearth-weaver and scar-kiln-basin along the eastern root-train viaduct rim of Continent 01 and connects West to Porcelain Loom Sanctuary."
+      "evidence": "Directly inherits god-sola-hearth-weaver and scar-kiln-basin along the eastern root-train viaduct rim of Continent 01 and connects West via Resin-Arch Tunnel to Daro Post."
     },
     "fantasy_and_wonder": {
       "verified": true,
@@ -183,11 +199,11 @@
     },
     "spatial_and_ecological_consistency": {
       "verified": true,
-      "evidence": "2x2 grid connects Resin-Arch Tunnel, Root-Train Roundhouse, and Sap-Heart Cistern B1 across [14, 18] with flora_fauna and construct families."
+      "evidence": "2x2 grid connects Resin-Arch Tunnel, Ondo Kiln, and Sap-Heart Cistern B1 across [14, 18] with flora_fauna and construct families."
     },
     "intentional_mystery_discipline": {
       "verified": true,
-      "evidence": "Preserves hunting-area-banyan-canopy-spur at [1, 0] as a Mystery frontier behind a fog_of_lore portal on Root-Train Roundhouse."
+      "evidence": "Preserves hunting-area-banyan-canopy-spur at [1, 0] as a Mystery frontier behind a fog_of_lore portal on Ondo Kiln."
     }
   }
 }

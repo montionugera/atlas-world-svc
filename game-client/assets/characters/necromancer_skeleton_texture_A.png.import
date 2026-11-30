@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b7fqgfe8go2px"
-path="res://.godot/imported/necromancer_skeleton_texture_A.png-5a58cce9c9367d7f1593bc878f60797d.ctex"
+path.s3tc="res://.godot/imported/necromancer_skeleton_texture_A.png-5a58cce9c9367d7f1593bc878f60797d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5b963b13c392e553abdb4cd50f0dc585"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/necromancer_skeleton_texture_A.png"
-dest_files=["res://.godot/imported/necromancer_skeleton_texture_A.png-5a58cce9c9367d7f1593bc878f60797d.ctex"]
+dest_files=["res://.godot/imported/necromancer_skeleton_texture_A.png-5a58cce9c9367d7f1593bc878f60797d.s3tc.ctex"]
 
 [params]
 

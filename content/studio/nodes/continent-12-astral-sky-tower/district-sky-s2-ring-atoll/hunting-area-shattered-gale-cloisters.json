@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-shattered-gale-cloisters",
+  "name": "Shattered Gale-Cloisters",
+  "map_id": null,
+  "parent_district_id": "district-sky-s2-ring-atoll",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Collapsed vaulted marble corridors and broken pillar rows guarding the northern ring.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    41,
+    44
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Veterans warn that Shattered Gale-Cloisters inside Floor S2 \u00b7 Mid-Spire Ring swarms with hostile dungeon packs and rare drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of Astral Sky Tower at Lv 41-44.",
+    "unanswered_question": "What rare elite or ancient relic waits in the deepest recess of Shattered Gale-Cloisters?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor S2 \u00b7 Mid-Spire Ring (district-sky-s2-ring-atoll) under continent-12-astral-sky-tower at grid [2, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral Sky Tower hostile dungeon identity at Lv 41-44."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-sky-s2-ring-atoll.grid_nodes at [2, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-cloister-pillar-effigy",
+      "monster_id": "mob-cloister-pillar-effigy",
+      "monster_name": "Cloister Pillar-Effigy",
+      "spawn_count": 7,
+      "respawn_seconds": 16.5,
+      "level": 42,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-fluted-marble-drum",
+          "item_name": "Fluted Marble Drum",
+          "drop_chance_percent": 47.0
+        },
+        {
+          "item_id": "item-runic-plinth-shard",
+          "item_name": "Runic Plinth Shard",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-cloister-pillar-effigy",
+        "card_name": "Cloister Pillar-Effigy Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Physical Damage Taken -5%, DEF +5"
+      }
+    },
+    {
+      "spawn_id": "spawn-storm-vane-choir-sister",
+      "monster_id": "mob-storm-vane-choir-sister",
+      "monster_name": "Storm-Vane Choir-Sister",
+      "spawn_count": 9,
+      "respawn_seconds": 13.5,
+      "level": 43,
+      "element": "Wind",
+      "size": "Medium",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-storm-vane-feather",
+          "item_name": "Storm-Vane Feather",
+          "drop_chance_percent": 43.0
+        },
+        {
+          "item_id": "item-choral-tuning-fork",
+          "item_name": "Choral Tuning Fork",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-storm-vane-choir-sister",
+        "card_name": "Storm-Vane Choir-Sister Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "MATK +18, Wind Magic Damage +6%"
+      }
+    },
+    {
+      "spawn_id": "spawn-slipstream-sky-eel",
+      "monster_id": "mob-slipstream-sky-eel",
+      "monster_name": "Slipstream Sky-Eel",
+      "spawn_count": 10,
+      "respawn_seconds": 12.5,
+      "level": 44,
+      "element": "Wind",
+      "size": "Medium",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-static-whisker-tendril",
+          "item_name": "Static Whisker Tendril",
+          "drop_chance_percent": 45.0
+        },
+        {
+          "item_id": "item-slipstream-bladder",
+          "item_name": "Slipstream Bladder",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-slipstream-sky-eel",
+        "card_name": "Slipstream Sky-Eel Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "AGI +2, Crit +4"
+      }
+    }
+  ]
+}

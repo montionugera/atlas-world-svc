@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-frost-pine-taiga",
+  "name": "Frost-Pine Taiga",
+  "map_id": null,
+  "parent_district_id": "district-frostbound-sapphire-fjords",
+  "parent_continent_id": "continent-05-frostbound",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Snow-blanketed evergreen woods where hunters harvest thick pelts and frost-resin.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    30,
+    36
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Frost-Pine Taiga within Sapphire Fjords & Taiga, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Sapphire Fjords & Taiga by landmarks characteristic of Frostbound at Lv 30-36.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Frost-Pine Taiga once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Sapphire Fjords & Taiga (district-frostbound-sapphire-fjords) under continent-05-frostbound at grid [0, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Frostbound visual identity within Sapphire Fjords & Taiga at Lv 30-36."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-frostbound-sapphire-fjords.grid_nodes at [0, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-frost-pine-wolf",
+      "monster_id": "mob-frost-pine-wolf",
+      "monster_name": "Frost-Pine Timberwolf",
+      "spawn_count": 10,
+      "respawn_seconds": 13.0,
+      "level": 31,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-silver-taiga-pelt",
+          "item_name": "Silver Taiga Pelt",
+          "drop_chance_percent": 46.0
+        },
+        {
+          "item_id": "item-rime-edged-fang",
+          "item_name": "Rime-Edged Fang",
+          "drop_chance_percent": 25.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-frost-pine-wolf",
+        "card_name": "Frost-Pine Timberwolf Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "ATK +14, AGI +1."
+      }
+    },
+    {
+      "spawn_id": "spawn-resin-frost-wisp",
+      "monster_id": "mob-resin-frost-wisp",
+      "monster_name": "Resin Frost-Wisp",
+      "spawn_count": 12,
+      "respawn_seconds": 11.0,
+      "level": 33,
+      "element": "Water",
+      "size": "Small",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-amber-frost-resin",
+          "item_name": "Amber Frost-Resin",
+          "drop_chance_percent": 42.0
+        },
+        {
+          "item_id": "item-glacial-pine-needle",
+          "item_name": "Glacial Pine Needle",
+          "drop_chance_percent": 28.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-resin-frost-wisp",
+        "card_name": "Resin Frost-Wisp Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "MATK +10, Water resistance +10%."
+      }
+    },
+    {
+      "spawn_id": "spawn-snow-burrow-salmon-bear",
+      "monster_id": "mob-snow-burrow-salmon-bear",
+      "monster_name": "Taiga Glacier-Lynx",
+      "spawn_count": 8,
+      "respawn_seconds": 15.5,
+      "level": 35,
+      "element": "Wind",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-frost-tufted-ear",
+          "item_name": "Frost-Tufted Ear",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-thick-winter-sinew",
+          "item_name": "Thick Winter Sinew",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-snow-burrow-salmon-bear",
+        "card_name": "Taiga Glacier-Lynx Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Garment",
+        "modifier_summary": "FLEE +9, CRIT +2."
+      }
+    }
+  ]
+}

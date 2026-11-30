@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bacto8jgbkxgu"
-path="res://.godot/imported/ceiling_tile_dungeon_texture.png-7f0c562f81592d7da3b833ccf837285a.ctex"
+path.s3tc="res://.godot/imported/ceiling_tile_dungeon_texture.png-7f0c562f81592d7da3b833ccf837285a.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "33c924802a36c4f3415e10bb6940e832"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/dungeon/ceiling_tile_dungeon_texture.png"
-dest_files=["res://.godot/imported/ceiling_tile_dungeon_texture.png-7f0c562f81592d7da3b833ccf837285a.ctex"]
+dest_files=["res://.godot/imported/ceiling_tile_dungeon_texture.png-7f0c562f81592d7da3b833ccf837285a.s3tc.ctex"]
 
 [params]
 

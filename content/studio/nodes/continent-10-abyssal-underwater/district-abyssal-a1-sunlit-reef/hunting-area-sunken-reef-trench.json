@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-sunken-reef-trench",
+  "name": "Sunken Reef Trench",
+  "map_id": null,
+  "parent_district_id": "district-abyssal-a1-sunlit-reef",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Wild rocky seafloor canyon littered with barnacle-crusted ancient columns and reef ambushes.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    27,
+    30
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Veterans warn that Sunken Reef Trench inside Floor A1 · Sunlit Reef swarms with hostile dungeon packs and rare drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of Abyssal Underwater at Lv 27-30.",
+    "unanswered_question": "What rare elite or ancient relic waits in the deepest recess of Sunken Reef Trench?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor A1 · Sunlit Reef (district-abyssal-a1-sunlit-reef) under continent-10-abyssal-underwater at grid [1, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Abyssal Underwater hostile dungeon identity at Lv 27-30."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-abyssal-a1-sunlit-reef.grid_nodes at [1, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-column-lurker-moray",
+      "monster_id": "mob-column-lurker-moray",
+      "monster_name": "Column-Lurker Moray",
+      "spawn_count": 8,
+      "respawn_seconds": 15.5,
+      "level": 28,
+      "element": "Water",
+      "size": "Large",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-moray-jaw-fang",
+          "item_name": "Hooked Moray Fang",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-trench-eel-leather",
+          "item_name": "Supple Moray Hide",
+          "drop_chance_percent": 26.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-column-lurker-moray",
+        "card_name": "Column-Lurker Moray Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Physical Attack +14, Bleeding Chance +3%"
+      }
+    },
+    {
+      "spawn_id": "spawn-silt-spined-lionfish",
+      "monster_id": "mob-silt-spined-lionfish",
+      "monster_name": "Silt-Spined Lionfish",
+      "spawn_count": 10,
+      "respawn_seconds": 12.5,
+      "level": 29,
+      "element": "Poison",
+      "size": "Small",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-venomous-reef-spine",
+          "item_name": "Venomous Reef Spine",
+          "drop_chance_percent": 41.0
+        },
+        {
+          "item_id": "item-spotted-fin-fan",
+          "item_name": "Spotted Fin Fan",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-silt-spined-lionfish",
+        "card_name": "Silt-Spined Lionfish Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "Poison Resistance +15%, AGI +1"
+      }
+    },
+    {
+      "spawn_id": "spawn-razor-kelp-strangler",
+      "monster_id": "mob-razor-kelp-strangler",
+      "monster_name": "Razor-Kelp Strangler",
+      "spawn_count": 9,
+      "respawn_seconds": 14.0,
+      "level": 30,
+      "element": "Earth",
+      "size": "Medium",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-razor-kelp-tendril",
+          "item_name": "Razor-Kelp Tendril",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-sunken-column-moss",
+          "item_name": "Column Moss Clump",
+          "drop_chance_percent": 25.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-razor-kelp-strangler",
+        "card_name": "Razor-Kelp Strangler Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Earth Resistance +12%, Flee Rate +6"
+      }
+    }
+  ]
+}

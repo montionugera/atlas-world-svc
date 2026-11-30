@@ -916,7 +916,7 @@
       "y": 372
     },
     "zone-town-lantern-hollow": {
-      "name": "Lantern Hollow (Gludin / Talking Island Port)",
+      "name": "Maro Bell (Gludin / Talking Island Port)",
       "footprint_archetype": "walled_harbor_pier",
       "size_scale": 1.35,
       "wall_shape": "L-Shaped Walled Sea-Port + Twin Breakwater Piers",
@@ -934,7 +934,7 @@
       "y": 442
     },
     "zone-town-draft-kiln-post": {
-      "name": "Draft-Kiln Post (Orc Village)",
+      "name": "Daro Post (Orc Village)",
       "footprint_archetype": "spiked_war_palisade",
       "size_scale": 1.15,
       "wall_shape": "Hexagonal Spiked Timber War-Palisade + Totem Arena",
@@ -943,7 +943,7 @@
       "y": 418
     },
     "zone-town-root-train-roundhouse": {
-      "name": "Root-Train Roundhouse (Dwarven Village)",
+      "name": "Ondo Kiln (Dwarven Village)",
       "footprint_archetype": "terraced_quarry_ring",
       "size_scale": 1.15,
       "wall_shape": "Terraced Strip-Mine Rail Loop + Blast Foundry",
@@ -952,7 +952,7 @@
       "y": 418
     },
     "zone-town-porcelain-loom": {
-      "name": "Porcelain Loom (Elven Village)",
+      "name": "Linde Glaze (Elven Village)",
       "footprint_archetype": "crescent_canopy_lagoon",
       "size_scale": 1.05,
       "wall_shape": "Organic Crescent Lagoon + Mother-Tree Island Sanctuary",
@@ -961,7 +961,7 @@
       "y": 404
     },
     "zone-town-carillon-belfry": {
-      "name": "Carillon Belfry (Dark Elven Village)",
+      "name": "Silme Echo (Dark Elven Village)",
       "footprint_archetype": "sunken_gorge_temple",
       "size_scale": 1.05,
       "wall_shape": "Crescent Gorge Cavern-Mouth + Spired Bell Sanctuary",
@@ -970,7 +970,7 @@
       "y": 338
     },
     "zone-town-cinnamon-mill": {
-      "name": "Cinnamon-Mill Haven (Kamael / Floran Village)",
+      "name": "Tava Fair (Kamael / Floran Village)",
       "footprint_archetype": "windmill_bluff_terrace",
       "size_scale": 0.95,
       "wall_shape": "Unwalled Triangular Windmill Bluff + Waterwheel Terrace",

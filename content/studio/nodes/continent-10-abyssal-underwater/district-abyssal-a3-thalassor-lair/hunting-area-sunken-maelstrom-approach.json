@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-sunken-maelstrom-approach",
+  "name": "Sunken Maelstrom Approach",
+  "map_id": null,
+  "parent_district_id": "district-abyssal-a3-thalassor-lair",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Treacherous vortex-scoured rock pillars and ruined causeways leading straight into Thalassor's dome.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    3,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    46,
+    49
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Veterans warn that Sunken Maelstrom Approach inside Floor A3 · Thalassor Lair swarms with hostile dungeon packs and rare drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of Abyssal Underwater at Lv 46-49.",
+    "unanswered_question": "What rare elite or ancient relic waits in the deepest recess of Sunken Maelstrom Approach?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor A3 · Thalassor Lair (district-abyssal-a3-thalassor-lair) under continent-10-abyssal-underwater at grid [3, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Abyssal Underwater hostile dungeon identity at Lv 46-49."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-abyssal-a3-thalassor-lair.grid_nodes at [3, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-maelstrom-eddy-wisp",
+      "monster_id": "mob-maelstrom-eddy-wisp",
+      "monster_name": "Maelstrom Eddy-Wisp",
+      "spawn_count": 11,
+      "respawn_seconds": 13.0,
+      "level": 46,
+      "element": "Wind",
+      "size": "Small",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-vortex-charged-droplet",
+          "item_name": "Vortex-Charged Droplet",
+          "drop_chance_percent": 41.0
+        },
+        {
+          "item_id": "item-sea-gale-ribbon",
+          "item_name": "Sea-Gale Ribbon",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-maelstrom-eddy-wisp",
+        "card_name": "Maelstrom Eddy-Wisp Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Flee Rate +10, Wind Resistance +12%"
+      }
+    },
+    {
+      "spawn_id": "spawn-vortex-scale-leviathan-eel",
+      "monster_id": "mob-vortex-scale-leviathan-eel",
+      "monster_name": "Vortex-Scale Leviathan-Eel",
+      "spawn_count": 7,
+      "respawn_seconds": 18.5,
+      "level": 48,
+      "element": "Water",
+      "size": "Large",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-spiral-indigo-scale",
+          "item_name": "Spiral Indigo Scale",
+          "drop_chance_percent": 34.0
+        },
+        {
+          "item_id": "item-electric-lateral-organ",
+          "item_name": "Charged Lateral Organ",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-vortex-scale-leviathan-eel",
+        "card_name": "Vortex-Scale Leviathan-Eel Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "MATK +18, Water & Wind Magic Damage +5%"
+      }
+    },
+    {
+      "spawn_id": "spawn-dome-brace-colossus",
+      "monster_id": "mob-dome-brace-colossus",
+      "monster_name": "Dome-Brace Colossus",
+      "spawn_count": 6,
+      "respawn_seconds": 20.5,
+      "level": 49,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-cracked-dome-keystone",
+          "item_name": "Cracked Dome Keystone",
+          "drop_chance_percent": 30.0
+        },
+        {
+          "item_id": "item-compressed-celadon-strut",
+          "item_name": "Compressed Celadon Strut",
+          "drop_chance_percent": 16.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-dome-brace-colossus",
+        "card_name": "Dome-Brace Colossus Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Max HP +240, Physical Defense +14"
+      }
+    }
+  ]
+}

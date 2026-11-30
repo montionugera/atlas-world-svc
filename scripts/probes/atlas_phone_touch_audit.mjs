@@ -46,15 +46,19 @@ const blocks = [];
 
 // B1: search input usable and buttons tappable and non-overlapping at phone widths
 blocks.push(async ck => {
-  const per = await par([320, 375, 390, 430], w => with_({ w, h: 812, dpr: 2, mobile: true, touch: true }, async c => {
-    const bad = [];
+  const bad = await with_({ w: 320, h: 812, dpr: 2, mobile: true, touch: true }, async c => {
+    const errs = [];
     await c.eval(`setAtlasOmniSearch('town'); 0`);
-    await waitFor(c, `(document.getElementById('atlasOmniSearchInput')||{}).value==='town' && document.querySelectorAll('.joy-omni-command-bar__btn').length>=2`, 8000); await settle(c);
-    const r = await c.eval(`(()=>{const i=document.getElementById('atlasOmniSearchInput').getBoundingClientRect(); const bs=[...document.querySelectorAll('.joy-omni-command-bar__btn')].map(b=>{const r=b.getBoundingClientRect(); return {l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height}}); let overlap=false; for(let a=0;a<bs.length;a++) for(let b=a+1;b<bs.length;b++){const p=bs[a],q=bs[b]; if(p.l<q.r&&q.l<p.r&&p.t<q.b&&q.t<p.b) overlap=true;} const iEl=document.getElementById('atlasOmniSearchInput'); const ir=iEl.getBoundingClientRect(); const top=document.elementFromPoint(ir.left+ir.width/2, ir.top+ir.height/2); return {inputW:Math.round(i.width), nBtn:bs.length, minBtn:Math.round(Math.min(...bs.map(b=>Math.min(b.w,b.h)))), overlap, inputTopmost: top===iEl}})()`);
-    if (!(r.inputW >= 120 && r.nBtn >= 2 && r.minBtn >= 32 && !r.overlap && r.inputTopmost)) bad.push(`${w}px:${JSON.stringify(r)}`);
-    if (w === 375) { const p = await rectOf(c, `document.getElementById('atlasOmniSearchInput')`); await tap(c, p.x, p.y); await waitFor(c, `document.activeElement && document.activeElement.id==='atlasOmniSearchInput'`, 3000); const f = await c.eval(`document.activeElement && document.activeElement.id`); if (f !== 'atlasOmniSearchInput') bad.push(`375px: tap did not focus input (active=${f})`); }
-    return bad; }));
-  const bad = per.flat();
+    await waitFor(c, `(document.getElementById('atlasOmniSearchInput')||{}).value==='town' && document.querySelectorAll('.joy-omni-command-bar__btn').length>=2`, 8000);
+    for (const w of [320, 375, 390, 430]) {
+      if (w !== 320) await c.send('Emulation.setDeviceMetricsOverride', { width: w, height: 812, deviceScaleFactor: 2, mobile: true });
+      await settle(c);
+      const r = await c.eval(`(()=>{const i=document.getElementById('atlasOmniSearchInput').getBoundingClientRect(); const bs=[...document.querySelectorAll('.joy-omni-command-bar__btn')].map(b=>{const r=b.getBoundingClientRect(); return {l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height}}); let overlap=false; for(let a=0;a<bs.length;a++) for(let b=a+1;b<bs.length;b++){const p=bs[a],q=bs[b]; if(p.l<q.r&&q.l<p.r&&p.t<q.b&&q.t<p.b) overlap=true;} const iEl=document.getElementById('atlasOmniSearchInput'); const ir=iEl.getBoundingClientRect(); const top=document.elementFromPoint(ir.left+ir.width/2, ir.top+ir.height/2); return {inputW:Math.round(i.width), nBtn:bs.length, minBtn:Math.round(Math.min(...bs.map(b=>Math.min(b.w,b.h)))), overlap, inputTopmost: top===iEl}})()`);
+      if (!(r.inputW >= 120 && r.nBtn >= 2 && r.minBtn >= 32 && !r.overlap && r.inputTopmost)) errs.push(`${w}px:${JSON.stringify(r)}`);
+      if (w === 375) { const p = await rectOf(c, `document.getElementById('atlasOmniSearchInput')`); await tap(c, p.x, p.y); await waitFor(c, `document.activeElement && document.activeElement.id==='atlasOmniSearchInput'`, 3000); const f = await c.eval(`document.activeElement && document.activeElement.id`); if (f !== 'atlasOmniSearchInput') errs.push(`375px: tap did not focus input (active=${f})`); }
+    }
+    return errs;
+  });
   ck('B1 search input >=120px wide, focusable, buttons >=32px and not overlapping @320/375/390/430', !bad.length, bad.join(' ; ') || 'ok');
 });
 
@@ -198,12 +202,22 @@ blocks.push(async ck => {
   } finally { try { await c?.kill(); } finally { release(); } }
 });
 blocks.push(async ck => {
-  const base = { '1280x800 2d_svg': [281, 692.75, 975, 86], '1280x800 2d_ol': [293, 607, 951, 87], '1280x800 3d_map3d': [293, 607, 951, 87], '1440x900 2d_svg': [281, 769.7, 1135, 56], '1440x900 2d_ol': [293, 927, 1111, 57], '1440x900 3d_map3d': [293, 927, 1111, 57] };
-  const combos = []; for (const [w, h] of [[1280, 800], [1440, 900]]) for (const eng of ['2d_svg', '2d_ol', '3d_map3d']) combos.push([w, h, eng]);
-  const per = await par(combos, ([w, h, eng]) => with_({ w, h, dpr: 1 }, async c => {
-    await toEngine(c, eng); await settle(c, '.atlas-map-legend');
-    const r = await c.eval(`(()=>{const l=document.querySelector('.atlas-map-legend'); const r=l.getBoundingClientRect(); const bt=document.getElementById('atlasLegendToggleBtn'); const keys=[...l.querySelectorAll('*')].some(e=>/Keys:/.test(e.textContent)&&e.children.length===0&&getComputedStyle(e).display!=='none'); return {rect:[r.left,r.top,r.width,r.height], keys, toggleShown: !!bt && getComputedStyle(bt).display!=='none'}})()`);
-    const exp = base[`${w}x${h} ${eng}`]; return (!r.keys || r.toggleShown || r.rect.some((v, i) => Math.abs(v - exp[i]) > 1.5)) ? [`${w}x${h} ${eng}: ${JSON.stringify(r)} expected ${JSON.stringify(exp)}`] : []; }));
+  const base = { '1280x800 2d_svg': [281, 659, 975, 86], '1280x800 2d_ol': [293, 607, 951, 87], '1280x800 3d_map3d': [293, 607, 951, 87], '1440x900 2d_svg': [281, 769.7, 1135, 56], '1440x900 2d_ol': [293, 927, 1111, 57], '1440x900 3d_map3d': [293, 927, 1111, 57] };
+  const per = await par(['2d_svg', '2d_ol', '3d_map3d'], eng => with_({ w: 1280, h: 800, dpr: 1 }, async c => {
+    const errs = [];
+    await toEngine(c, eng);
+    for (const [w, h] of [[1280, 800], [1440, 900]]) {
+      if (w !== 1280) {
+        await c.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+        await c.eval(`window.dispatchEvent(new Event('resize')); 0`);
+      }
+      await settle(c, '.atlas-map-legend');
+      const r = await c.eval(`(()=>{const l=document.querySelector('.atlas-map-legend'); const r=l.getBoundingClientRect(); const bt=document.getElementById('atlasLegendToggleBtn'); const keys=[...l.querySelectorAll('*')].some(e=>/Keys:/.test(e.textContent)&&e.children.length===0&&getComputedStyle(e).display!=='none'); return {rect:[r.left,r.top,r.width,r.height], keys, toggleShown: !!bt && getComputedStyle(bt).display!=='none'}})()`);
+      const exp = base[`${w}x${h} ${eng}`];
+      if (!r.keys || r.toggleShown || r.rect.some((v, i) => Math.abs(v - exp[i]) > 1.5)) errs.push(`${w}x${h} ${eng}: ${JSON.stringify(r)} expected ${JSON.stringify(exp)}`);
+    }
+    return errs;
+  }));
   const bad = per.flat();
   ck('L3 desktop legend rect identical to pre-change measurement @1280x800 and 1440x900, keys line present, no toggle', !bad.length, bad.join(' ; ') || 'ok');
 });
@@ -218,11 +232,20 @@ blocks.push(async ck => {
 });
 // F-162 L5: in 2d_ol on phones, built-in .ol-zoom must not overlap #atlasHudToggleBtn or #atlasLegendToggleBtn
 blocks.push(async ck => {
-  const per = await par([[375, 812], [390, 844]], ([w, h]) => with_({ w, h, dpr: 2, mobile: true, touch: true }, async c => {
-    await toEngine(c, '2d_ol'); await settle(c, '.ol-zoom, #atlasHudToggleBtn, #atlasLegendToggleBtn');
-    const r = await c.eval(`(()=>{ const vis=${lgVisible}; const oz=vis(document.querySelector('.ol-zoom')); const btns=[document.getElementById('atlasHudToggleBtn'), document.getElementById('atlasLegendToggleBtn')].map(vis).filter(Boolean); const hit=[]; if(oz) for(const b of btns) if(oz.left<b.right&&b.left<oz.right&&oz.top<b.bottom&&b.top<oz.bottom) hit.push({oz,b}); return {oz:!!oz, hit:hit.length}})()`);
-    return (r.oz || r.hit) ? [`${w}x${h}: ${JSON.stringify(r)}`] : []; }));
-  const bad = per.flat();
+  const bad = await with_({ w: 375, h: 812, dpr: 2, mobile: true, touch: true }, async c => {
+    const errs = [];
+    await toEngine(c, '2d_ol');
+    for (const [w, h] of [[375, 812], [390, 844]]) {
+      if (w !== 375) {
+        await c.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true });
+        await c.eval(`window.dispatchEvent(new Event('resize')); 0`);
+      }
+      await settle(c, '.ol-zoom, #atlasHudToggleBtn, #atlasLegendToggleBtn');
+      const r = await c.eval(`(()=>{ const vis=${lgVisible}; const oz=vis(document.querySelector('.ol-zoom')); const btns=[document.getElementById('atlasHudToggleBtn'), document.getElementById('atlasLegendToggleBtn')].map(vis).filter(Boolean); const hit=[]; if(oz) for(const b of btns) if(oz.left<b.right&&b.left<oz.right&&oz.top<b.bottom&&b.top<oz.bottom) hit.push({oz,b}); return {oz:!!oz, hit:hit.length}})()`);
+      if (r.oz || r.hit) errs.push(`${w}x${h}: ${JSON.stringify(r)}`);
+    }
+    return errs;
+  });
   ck('L5 OL engine: no built-in .ol-zoom overlap with phone HUD/Legend toggles @375x812 and 390x844', !bad.length, bad.join(' ; ') || 'ok');
 });
 

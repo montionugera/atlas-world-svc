@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://xfr3mokb137v"
-path="res://.godot/imported/wall_inset_shelves_broken_dungeon_texture.png-45a7f482da8d6a2ff1da99bfc1ec2cc0.ctex"
+path.s3tc="res://.godot/imported/wall_inset_shelves_broken_dungeon_texture.png-45a7f482da8d6a2ff1da99bfc1ec2cc0.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "33c924802a36c4f3415e10bb6940e832"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/dungeon/wall_inset_shelves_broken_dungeon_texture.png"
-dest_files=["res://.godot/imported/wall_inset_shelves_broken_dungeon_texture.png-45a7f482da8d6a2ff1da99bfc1ec2cc0.ctex"]
+dest_files=["res://.godot/imported/wall_inset_shelves_broken_dungeon_texture.png-45a7f482da8d6a2ff1da99bfc1ec2cc0.s3tc.ctex"]
 
 [params]
 

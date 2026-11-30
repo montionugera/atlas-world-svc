@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_clean_arch_painterly.gdshader" id="1_shd"]
+[ext_resource type="Texture2D" path="res://assets/textures/env/maro-clean/maro_bell_banner_albedo.png" id="2_alb"]
+
+[resource]
+resource_name = "mat_maro_banner"
+shader = ExtResource("1_shd")
+shader_parameter/albedo_texture = ExtResource("2_alb")
+shader_parameter/use_normal_map = false
+shader_parameter/albedo_tint = Color(0.98, 0.97, 0.94, 1.0)
+shader_parameter/albedo_saturation = 0.76
+shader_parameter/painterly_drift_strength = 0.18
+shader_parameter/roughness_base = 0.84
+shader_parameter/shadow_tint = Color(0.58, 0.64, 0.86, 1.0)
+shader_parameter/backlight_strength = 0.38

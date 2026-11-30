@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-cinder-vent-badlands",
+  "name": "Cinder-Vent Badlands",
+  "map_id": null,
+  "parent_district_id": "district-embercaldera-ash-coast",
+  "parent_continent_id": "continent-06-embercaldera",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Smoking fumarole badlands bridging Sulfur Viaduct and the northern caldera approach.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    45,
+    50
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Cinder-Vent Badlands across Ash-Coast & Sulfur Terraces, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Embercaldera at Lv 45-51, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Cinder-Vent Badlands when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Ash-Coast & Sulfur Terraces (district-embercaldera-ash-coast) under continent-06-embercaldera at grid [0, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Embercaldera visual identity within Ash-Coast & Sulfur Terraces at Lv 45-51."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-embercaldera-ash-coast.grid_nodes at [0, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-badlands-slag-hyena",
+      "monster_id": "mob-badlands-slag-hyena",
+      "monster_name": "Badlands Slag-Hyena",
+      "spawn_count": 10,
+      "respawn_seconds": 14.0,
+      "level": 46,
+      "element": "Fire",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-charred-hyena-pelt",
+          "item_name": "Charred Hyena Pelt",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-cinder-marrow-bone",
+          "item_name": "Cinder-Marrow Bone",
+          "drop_chance_percent": 23.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-badlands-slag-hyena",
+        "card_name": "Badlands Slag-Hyena Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "AGI +2, ASPD +4%."
+      }
+    },
+    {
+      "spawn_id": "spawn-vent-forge-sentinel",
+      "monster_id": "mob-vent-forge-sentinel",
+      "monster_name": "Vent-Forge Sentinel",
+      "spawn_count": 7,
+      "respawn_seconds": 19.0,
+      "level": 48,
+      "element": "Fire",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-fumarole-bellows-valve",
+          "item_name": "Fumarole Bellows Valve",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-tempered-ash-ingot",
+          "item_name": "Tempered Ash Ingot",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-vent-forge-sentinel",
+        "card_name": "Vent-Forge Sentinel Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "Max HP +220, MDEF +4."
+      }
+    },
+    {
+      "spawn_id": "spawn-ash-plume-ifrit",
+      "monster_id": "mob-ash-plume-ifrit",
+      "monster_name": "Ash-Plume Ifrit",
+      "spawn_count": 8,
+      "respawn_seconds": 17.0,
+      "level": 50,
+      "element": "Fire",
+      "size": "Medium",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-smoldering-plume-core",
+          "item_name": "Smoldering Plume Core",
+          "drop_chance_percent": 34.0
+        },
+        {
+          "item_id": "item-crimson-sulfur-bead",
+          "item_name": "Crimson Sulfur Bead",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ash-plume-ifrit",
+        "card_name": "Ash-Plume Ifrit Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "MATK +18, Fire magic damage +10%."
+      }
+    }
+  ]
+}

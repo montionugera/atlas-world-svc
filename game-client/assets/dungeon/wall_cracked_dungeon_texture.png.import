@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3y7f2ss28dpn"
-path="res://.godot/imported/wall_cracked_dungeon_texture.png-9a322d5b5363a99357591c7947659db5.ctex"
+path.s3tc="res://.godot/imported/wall_cracked_dungeon_texture.png-9a322d5b5363a99357591c7947659db5.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "33c924802a36c4f3415e10bb6940e832"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/dungeon/wall_cracked_dungeon_texture.png"
-dest_files=["res://.godot/imported/wall_cracked_dungeon_texture.png-9a322d5b5363a99357591c7947659db5.ctex"]
+dest_files=["res://.godot/imported/wall_cracked_dungeon_texture.png-9a322d5b5363a99357591c7947659db5.s3tc.ctex"]
 
 [params]
 

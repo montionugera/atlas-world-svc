@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-waterfall-highlands",
+  "name": "Waterfall Highlands",
+  "map_id": null,
+  "parent_district_id": "district-verdant-sun-highlands",
+  "parent_continent_id": "continent-04-verdant",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Misty upper-river cliffs where elite hunting parties brave cascading rapids.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    36,
+    42
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Waterfall Highlands within Sun-Pyramid Highlands, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Sun-Pyramid Highlands by landmarks characteristic of Verdant at Lv 36-42.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Waterfall Highlands once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Sun-Pyramid Highlands (district-verdant-sun-highlands) under continent-04-verdant at grid [0, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Verdant visual identity within Sun-Pyramid Highlands at Lv 36-42."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-verdant-sun-highlands.grid_nodes at [0, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-cascade-mist-capybara",
+      "monster_id": "mob-cascade-mist-capybara",
+      "monster_name": "Cascade Mist-Boar",
+      "spawn_count": 9,
+      "respawn_seconds": 14.0,
+      "level": 37,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-spray-slick-tusk",
+          "item_name": "Spray-Slick Tusk",
+          "drop_chance_percent": 41.0
+        },
+        {
+          "item_id": "item-highland-river-hide",
+          "item_name": "Highland River Hide",
+          "drop_chance_percent": 27.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-cascade-mist-capybara",
+        "card_name": "Cascade Mist-Boar Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "Max HP +180, SP recovery +10%."
+      }
+    },
+    {
+      "spawn_id": "spawn-weir-stone-sentinel",
+      "monster_id": "mob-weir-stone-sentinel",
+      "monster_name": "Weir Stone-Sentinel",
+      "spawn_count": 6,
+      "respawn_seconds": 20.5,
+      "level": 39,
+      "element": "Water",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-aqua-runed-slab",
+          "item_name": "Aqua-Runed Slab",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-waterfall-turbine-cog",
+          "item_name": "Waterfall Turbine Cog",
+          "drop_chance_percent": 15.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-weir-stone-sentinel",
+        "card_name": "Weir Stone-Sentinel Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Armor",
+        "modifier_summary": "MDEF +5, Water resistance +15%."
+      }
+    },
+    {
+      "spawn_id": "spawn-rapids-lotus-snapper",
+      "monster_id": "mob-rapids-lotus-snapper",
+      "monster_name": "Rapids Lotus-Snapper",
+      "spawn_count": 8,
+      "respawn_seconds": 16.0,
+      "level": 41,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-rainbow-mist-petal",
+          "item_name": "Rainbow Mist Petal",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-cliff-root-bulb",
+          "item_name": "Cliff-Root Bulb",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-rapids-lotus-snapper",
+        "card_name": "Rapids Lotus-Snapper Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "INT +2, Healing skill effectiveness +6%."
+      }
+    }
+  ]
+}

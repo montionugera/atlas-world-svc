@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-weeping-silver-ash-groves",
+  "name": "Weeping Silver-Ash Groves",
+  "map_id": null,
+  "parent_district_id": "district-death-d1-mist-river",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "North-west river bank shaded by pale silver-ash trees and wandering shade-wisps.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    35,
+    38
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Weeping Silver-Ash Groves within Floor D1 \u00b7 Mist-River, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor D1 \u00b7 Mist-River by landmarks characteristic of Pale Crossing \u2014 Death Realm at Lv 35-38.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Weeping Silver-Ash Groves once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D1 \u00b7 Mist-River (district-death-d1-mist-river) under continent-13-pale-crossing-death-realm at grid [0, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing \u2014 Death Realm visual identity within Floor D1 \u00b7 Mist-River at Lv 35-38."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d1-mist-river.grid_nodes at [0, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-weeping-silver-ash-treant",
+      "monster_id": "mob-weeping-silver-ash-treant",
+      "monster_name": "Weeping Silver-Ash Treant",
+      "spawn_count": 7,
+      "respawn_seconds": 17.0,
+      "level": 37,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-silver-ash-heartwood",
+          "item_name": "Silver-Ash Heartwood",
+          "drop_chance_percent": 43.0
+        },
+        {
+          "item_id": "item-weeping-amber-tear",
+          "item_name": "Weeping Amber Tear",
+          "drop_chance_percent": 17.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-weeping-silver-ash-treant",
+        "card_name": "Weeping Silver-Ash Treant Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Armor",
+        "modifier_summary": "VIT +2, Natural HP Recovery +15%"
+      }
+    },
+    {
+      "spawn_id": "spawn-grove-shade-wisp",
+      "monster_id": "mob-grove-shade-wisp",
+      "monster_name": "Grove Shade-Wisp",
+      "spawn_count": 12,
+      "respawn_seconds": 9.5,
+      "level": 36,
+      "element": "Ghost",
+      "size": "Small",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-cold-lantern-spark",
+          "item_name": "Cold Lantern Spark",
+          "drop_chance_percent": 49.0
+        },
+        {
+          "item_id": "item-silver-leaf-shroud",
+          "item_name": "Silver-Leaf Shroud",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-grove-shade-wisp",
+        "card_name": "Grove Shade-Wisp Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Garment",
+        "modifier_summary": "FLEE +10, Magic Damage Taken -4%"
+      }
+    },
+    {
+      "spawn_id": "spawn-pale-antler-mist-stag",
+      "monster_id": "mob-pale-antler-mist-stag",
+      "monster_name": "Pale-Antler Mist-Stag",
+      "spawn_count": 8,
+      "respawn_seconds": 15.0,
+      "level": 38,
+      "element": "Neutral",
+      "size": "Large",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-velvet-silver-antler",
+          "item_name": "Velvet Silver Antler",
+          "drop_chance_percent": 42.0
+        },
+        {
+          "item_id": "item-mist-stride-hoof",
+          "item_name": "Mist-Stride Hoof",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-pale-antler-mist-stag",
+        "card_name": "Pale-Antler Mist-Stag Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "AGI +2, Movement Speed +6%"
+      }
+    }
+  ]
+}

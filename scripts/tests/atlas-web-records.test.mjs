@@ -16,21 +16,24 @@ const sha = (f) => createHash('sha256').update(readFileSync(f)).digest('hex');
 const OLD = new Date('2000-01-01T00:00:00Z');
 
 const freePort = () => new Promise((resolve) => {
-  const s = net.createServer().listen(0, () => { const { port } = s.address(); s.close(() => resolve(port)); });
+  const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); });
 });
-// Same shape as startServer in atlas-web-read-only.test.mjs.
+// Same shape as startServer in atlas-web-read-only.test.mjs (with fast retry on ephemeral port race).
 async function startServer(env = {}) {
-  const port = await freePort();
-  const child = spawn('python3', ['scripts/catalog_explorer_web.py', '--port', String(port)], {
-    cwd: ROOT, env: { ...process.env, ATLAS_READ_ONLY: '', ATLAS_CATALOG_DB: DB, ...env }, stdio: 'ignore',
-  });
-  for (let i = 0; i < 600; i += 1) {
-    try {
-      if ((await fetch(`http://127.0.0.1:${port}/healthz`)).ok) return { url: `http://127.0.0.1:${port}`, stop: () => child.kill() };
-    } catch { /* not up yet */ }
-    await new Promise((r) => setTimeout(r, 100));
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const port = await freePort();
+    const child = spawn('python3', ['scripts/catalog_explorer_web.py', '--port', String(port)], {
+      cwd: ROOT, env: { ...process.env, ATLAS_READ_ONLY: '', ATLAS_CATALOG_DB: DB, ...env }, stdio: 'ignore',
+    });
+    for (let i = 0; i < 200; i += 1) {
+      if (child.exitCode !== null) break;
+      try {
+        if ((await fetch(`http://127.0.0.1:${port}/healthz`)).ok) return { url: `http://127.0.0.1:${port}`, stop: () => child.kill() };
+      } catch { /* not up yet */ }
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    child.kill();
   }
-  child.kill();
   throw new Error('server did not start');
 }
 const get = async (srv, p) => { const res = await fetch(srv.url + p); return { status: res.status, body: await res.json() }; };
@@ -140,7 +143,7 @@ test('F-219 A5 (API): /api/record-counts equals the records table, current conce
   assert.deepEqual(Object.fromEntries(got.body.counts.map((c) => [c.kind, c.n])), want);
   for (const kind of ['continent', 'district', 'node']) assert.ok(want[kind] > 0, `${kind} has records`);
   const district = got.body.counts.find((c) => c.kind === 'district');
-  assert.match(district.viewUrl, /[?&]tab=studio(&|$)/, 'the sample link names the tab that holds the kind');
+  assert.match(district.viewUrl, /[?&]tab=world(&|$)/, 'the sample link names the tab that holds the kind');
   const ns = got.body.counts.map((c) => c.n);
   assert.deepEqual(ns, [...ns].sort((a, b) => b - a), 'largest first');
 });
@@ -159,4 +162,22 @@ test('F-235 (API): Terracotta Wind-Chime Ridge lists "Transport to" Glaze-River 
   const transport = async (id) => ((await get(srv, `/api/record?kind=district&id=${id}`)).body.relations.find((g) => g.label === 'Transport to') || { items: [] }).items.map((i) => i.id);
   assert.ok((await transport('district-terracotta-wind-chimes')).includes('district-glaze-river-delta'));
   assert.ok((await transport('district-glaze-river-delta')).includes('district-terracotta-wind-chimes'));
+});
+
+test('F-250 (API): node records expose deduplicated open cross-district Connects to links and exclude closed legacy links', async (t) => {
+  const srv = await startServer();
+  t.after(() => srv.stop());
+  const connects = async (id) => ((await get(srv, `/api/record?kind=node&id=${id}`)).body.relations.find((g) => g.label === 'Connects to') || { items: [] }).items.map((i) => i.id);
+
+  const lotus = await connects('hunting-area-lotus-kiln-rim');
+  assert.ok(lotus.includes('town-porcelain-loom-sanctuary'), `expected town-porcelain-loom-sanctuary in ${lotus}`);
+  assert.ok(lotus.includes('hunting-area-cinder-apron'), `expected hunting-area-cinder-apron in ${lotus}`);
+  assert.equal(new Set(lotus).size, lotus.length, `expected deduplicated Connects to items, got ${lotus}`);
+
+  const daro = await connects('town-draft-kiln-post');
+  assert.ok(daro.includes('hunting-area-resin-arch-tunnel'), `expected hunting-area-resin-arch-tunnel in ${daro}`);
+  assert.ok(!daro.includes('hunting-area-celadon-causeway'), `unexpected closed legacy link in ${daro}`);
+
+  const linde = await connects('town-porcelain-loom-sanctuary');
+  assert.ok(!linde.includes('hunting-area-resin-arch-tunnel'), `unexpected closed legacy link in ${linde}`);
 });

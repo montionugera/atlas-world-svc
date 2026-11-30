@@ -80,9 +80,9 @@
       "seal_status": "architect_originator",
       "mvp_apostle_title": "First Seal-Scribe Automaton, Prime Keeper",
       "status": "canon",
-      "core_rationale": "A mortal human woman of unmatched geometric and runic genius who ended the devastating God Wars (Chapter 1.3) by forging the nationwide array of God Seal Magic (Chapter 1.4), binding every deity\u2014Angel, Demon, Legendary Beast, Leviathan, and the Three-Element Legendary Dragon\u2014beneath the world's continents.",
+      "core_rationale": "A mortal human woman of unmatched geometric and runic genius who ended the devastating God Wars (Chapter 1.3) by forging the nationwide array of God Seal Magic (Chapter 1.4), binding every deity—Angel, Demon, Legendary Beast, Leviathan, and the Three-Element Legendary Dragon—beneath the world's continents.",
       "domain": "God Seal Magic, Sacred Geometry, and Mortal Sovereignty",
-      "geographical_scar": "The Prime Seal Meridians that link Lantern Hollow, Inductor Switchyard, and Starfall Haven into a planetary containment lattice",
+      "geographical_scar": "The Prime Seal Meridians that link Maro Bell, Inductor Switchyard, and Starfall Haven into a planetary containment lattice",
       "architectural_imprint": "Octagonal seal-keystones, runic obelisks, and 0.60-meter calibration pedestals found in every racial starter town"
     },
     {
@@ -91,7 +91,7 @@
       "title": "The Sealed Celestial Arbiter (Angel)",
       "god_archetype": "angel",
       "seal_status": "sealed_by_the_architect",
-      "mvp_apostle_title": "Arch-Valkyrie Caelia (MVP \u2014 Direct Angel Subordinate)",
+      "mvp_apostle_title": "Arch-Valkyrie Caelia (MVP — Direct Angel Subordinate)",
       "status": "canon",
       "core_rationale": "Commander of the high-altitude celestial hosts during the Age of the Gods; sealed by The Architect inside the prism-bells of the Shattered Halo after judging mortal cities unworthy of free will.",
       "domain": "Radiant Law, Starlight Judgement, and Harmonic Bells",
@@ -104,7 +104,7 @@
       "title": "The Sealed Cinder Tyrant (Demon)",
       "god_archetype": "demon",
       "seal_status": "sealed_by_the_architect",
-      "mvp_apostle_title": "Dread-Lord Ignisazar (MVP \u2014 Direct Demon Subordinate)",
+      "mvp_apostle_title": "Dread-Lord Ignisazar (MVP — Direct Demon Subordinate)",
       "status": "canon",
       "core_rationale": "Lord of the abyssal slag-fiends who clashed with Seraphiel during the God Wars; bound by The Architect's chains beneath the deepest kiln-trenches and shadow refraction crypts.",
       "domain": "Abyssal Hellfire, Blood-Obsidian, and Shadow Refraction",
@@ -117,7 +117,7 @@
       "title": "The Sealed Sovereign of Fang & Root (Legendary Beast)",
       "god_archetype": "legendary_beast",
       "seal_status": "sealed_by_the_architect",
-      "mvp_apostle_title": "Alpha Electro-Stalker Raijin-Vex (MVP \u2014 Direct Beast Subordinate)",
+      "mvp_apostle_title": "Alpha Electro-Stalker Raijin-Vex (MVP — Direct Beast Subordinate)",
       "status": "canon",
       "core_rationale": "Progenitor of all wild fauna and patron totem of the Furral warrior tribes; sealed by The Architect within the amber-root and thunder-coil ley canyons so its primal roar would no longer shatter continents.",
       "domain": "Primal Savagery, Bio-Static Pulse, and World-Root Canopies",
@@ -130,7 +130,7 @@
       "title": "The Sealed Abyssal Tidemaster (Leviathan)",
       "god_archetype": "leviathan",
       "seal_status": "sealed_by_the_architect",
-      "mvp_apostle_title": "Tide-Herald Pelagios (MVP \u2014 Direct Leviathan Subordinate)",
+      "mvp_apostle_title": "Tide-Herald Pelagios (MVP — Direct Leviathan Subordinate)",
       "status": "canon",
       "core_rationale": "Colossal serpent of the primordial ocean whose thrashing during the God Wars tore whole archipelagos into the sky; sealed by The Architect beneath the upward waterfalls of the Perigee Abyss.",
       "domain": "Crushing Abyssal Tides, Upward Maelstroms, and Pelagic Bioluminescence",
@@ -143,7 +143,7 @@
       "title": "The Sealed Dragon of Earth, Fire & Thunder",
       "god_archetype": "legendary_dragon",
       "seal_status": "sealed_by_the_architect",
-      "mvp_apostle_title": "Tri-Scale Wyrm-Marshal Volcanor (MVP \u2014 Direct Dragon Subordinate)",
+      "mvp_apostle_title": "Tri-Scale Wyrm-Marshal Volcanor (MVP — Direct Dragon Subordinate)",
       "status": "canon",
       "core_rationale": "Three-headed primordial dragon embodying tectonic Earth, kiln Fire, and galvanic Thunder; sealed by The Architect across the tri-continental faultlines where the Blacksmith Clan now taps its dormant elemental breath.",
       "domain": "Tectonic Earth, Crucible Fire, and Galvanic Thunder",
@@ -156,7 +156,7 @@
       "title": "Sealed Earth-Fire Aspect of the Kiln Basin",
       "god_archetype": "regional_aspect",
       "seal_status": "sealed_regional_aspect",
-      "mvp_apostle_title": "Kiln-Saint Pyraea (MVP \u2014 Direct Hearth-Weaver Subordinate)",
+      "mvp_apostle_title": "Kiln-Saint Pyraea (MVP — Direct Hearth-Weaver Subordinate)",
       "status": "canon",
       "core_rationale": "Regional Earth-and-Fire aspect sealed inside Hearthbloom Basin's central ceramic caldera; her dormant warmth keeps Continent 01 at perpetual spring for Human and Dwarf starter towns.",
       "domain": "Warm Clay, Perpetual Spring, and Hearth-Fires",
@@ -169,7 +169,7 @@
       "title": "Sealed Thunder-Forge Aspect of the Steppe",
       "god_archetype": "regional_aspect",
       "seal_status": "sealed_regional_aspect",
-      "mvp_apostle_title": "Chrono-Vanguard Aegis-IX (MVP \u2014 Direct Brass Titan Subordinate)",
+      "mvp_apostle_title": "Chrono-Vanguard Aegis-IX (MVP — Direct Brass Titan Subordinate)",
       "status": "canon",
       "core_rationale": "Colossal clockwork colossus of the God Wars sealed by The Architect along the Brass Faultline of Continent 02, powering wind-tinker hubs and Furral inductor switchyards.",
       "domain": "Wind-Gears, Galvanic Springs, and Perpetual Motion",
@@ -182,7 +182,7 @@
       "title": "Sealed Astral-Tide Aspect of the Halo",
       "god_archetype": "regional_aspect",
       "seal_status": "sealed_regional_aspect",
-      "mvp_apostle_title": "Eclipse-Cantor Nocturne (MVP \u2014 Direct Dream-Eater Subordinate)",
+      "mvp_apostle_title": "Eclipse-Cantor Nocturne (MVP — Direct Dream-Eater Subordinate)",
       "status": "canon",
       "core_rationale": "Astral-and-Leviathan aspect sealed inside the inverted-gravity crater of Continent 03, where Lunar and Dark-Lunar citadels harvest starlight and umbral refraction.",
       "domain": "Starlight Tides, Inverted Gravity, and Memory Glass",
@@ -195,7 +195,7 @@
       "id": "epoch-1-1-creation",
       "chapter_code": "1.1",
       "era_order": 1,
-      "name": "1.1 Creation \u2014 The Primordial Crucible & Birth of the Twelve Lineages",
+      "name": "1.1 Creation — The Primordial Crucible & Birth of the Twelve Lineages",
       "kind": "creation",
       "status": "canon",
       "core_rationale": "Out of the primordial elemental crucible emerged the landmasses, oceans, and the twelve living lineages: six sentient mortal races (Human/Demi-Human, Lunar, Ogre/Orc, Dark-Lunar, miniature high-strength Dwarf, and electro-warrior Furral) alongside six wild monster ecologies (Beast/Brute, Robotic cores, Undead husks, Fish, Insect/Arachnia, and sentient Plant flora).",
@@ -222,10 +222,10 @@
       "id": "epoch-1-2-age-of-the-gods",
       "chapter_code": "1.2",
       "era_order": 2,
-      "name": "1.2 Age Of The Gods \u2014 Dominion of the Five Divine Orders",
+      "name": "1.2 Age Of The Gods — Dominion of the Five Divine Orders",
       "kind": "awakening",
       "status": "canon",
-      "core_rationale": "Before mortal self-rule, the five divine orders\u2014Angel (Seraphiel), Demon (Malphas), Legendary Beast (Fenrir-Kael), Leviathan (Thalassor), and the Threefold Legendary Dragon (Earth, Fire, Thunder)\u2014claimed absolute dominion over the skies, seas, and faultlines, elevating chosen Apostles as top-tier MVP commanders over the mortal races.",
+      "core_rationale": "Before mortal self-rule, the five divine orders—Angel (Seraphiel), Demon (Malphas), Legendary Beast (Fenrir-Kael), Leviathan (Thalassor), and the Threefold Legendary Dragon (Earth, Fire, Thunder)—claimed absolute dominion over the skies, seas, and faultlines, elevating chosen Apostles as top-tier MVP commanders over the mortal races.",
       "involved_god_ids": [
         "god-angel",
         "god-demon",
@@ -241,7 +241,17 @@
           "spawned_continent_ids": [
             "continent-01-hearthbloom-basin",
             "continent-02-clockwork-steppe",
-            "continent-03-shattered-halo"
+            "continent-03-shattered-halo",
+            "continent-04-verdant",
+            "continent-05-frostbound",
+            "continent-06-embercaldera",
+            "continent-07-stormtide",
+            "continent-08-umbral",
+            "continent-09-astral",
+            "continent-10-abyssal-underwater",
+            "continent-11-buried-maw-underearth",
+            "continent-12-astral-sky-tower",
+            "continent-13-pale-crossing-death-realm"
           ]
         }
       ]
@@ -250,7 +260,7 @@
       "id": "epoch-1-3-the-god-wars",
       "chapter_code": "1.3",
       "era_order": 3,
-      "name": "1.3 The God Wars \u2014 Clash of Pantheons & Shattering of the Continents",
+      "name": "1.3 The God Wars — Clash of Pantheons & Shattering of the Continents",
       "kind": "great_war",
       "status": "canon",
       "core_rationale": "Total war erupted between Angel, Demon, Legendary Beast, Leviathan, and the Three-Element Legendary Dragon (alongside regional aspects Sola, Krono, and Vesper). Their cataclysmic weapons fractured the world into three continents, spawning war-construct Raid Bosses and threatening to annihilate all six mortal races.",
@@ -295,10 +305,10 @@
       "id": "epoch-1-4-god-seal-magic",
       "chapter_code": "1.4",
       "era_order": 4,
-      "name": "1.4 God Seal Magic \u2014 Every God Sealed by The Architect",
+      "name": "1.4 God Seal Magic — Every God Sealed by The Architect",
       "kind": "accord",
       "status": "canon",
-      "core_rationale": "Rising from the ashes of the God Wars, a mortal human woman known as The Architect (Aethelgard) wove the supreme God Seal Magic. She bound every single God\u2014Angel, Demon, Legendary Beast, Leviathan, and the Legendary Dragon\u2014into slumbering vaults beneath the world, allowing the six mortal races to build their Racial Home Towns, establish the Neutral Adventure Guild, and unite the Blacksmith Clan.",
+      "core_rationale": "Rising from the ashes of the God Wars, a mortal human woman known as The Architect (Aethelgard) wove the supreme God Seal Magic. She bound every single God—Angel, Demon, Legendary Beast, Leviathan, and the Legendary Dragon—into slumbering vaults beneath the world, allowing the six mortal races to build their Racial Home Towns, establish the Neutral Adventure Guild, and unite the Blacksmith Clan.",
       "involved_god_ids": [
         "god-the-architect",
         "god-angel",
@@ -318,7 +328,17 @@
           "spawned_continent_ids": [
             "continent-01-hearthbloom-basin",
             "continent-02-clockwork-steppe",
-            "continent-03-shattered-halo"
+            "continent-03-shattered-halo",
+            "continent-04-verdant",
+            "continent-05-frostbound",
+            "continent-06-embercaldera",
+            "continent-07-stormtide",
+            "continent-08-umbral",
+            "continent-09-astral",
+            "continent-10-abyssal-underwater",
+            "continent-11-buried-maw-underearth",
+            "continent-12-astral-sky-tower",
+            "continent-13-pale-crossing-death-realm"
           ]
         }
       ]
@@ -330,7 +350,7 @@
         "id": "race-human-demi-human",
         "race_key": "human_demi_human",
         "name": "Maro Folk",
-        "icon": "\ud83e\uddec",
+        "icon": "🧬",
         "archetype_reference": "Everyday valley people, the most common race and the base body for the other five. Theme: The Short Candle, begin what you cannot finish.",
         "can_be_player": true,
         "can_be_mob": true,
@@ -358,7 +378,7 @@
         "id": "race-dwarf",
         "race_key": "dwarf",
         "name": "Ondo Forge",
-        "icon": "\ud83d\udd28",
+        "icon": "🔨",
         "archetype_reference": "Short, sturdy, young-looking red-haired makers with work goggles and great strength for their size. Theme: The Things We Leave, make what is loved after you are gone.",
         "can_be_player": true,
         "can_be_mob": true,
@@ -386,7 +406,7 @@
         "id": "race-ogre-orc",
         "race_key": "ogre_orc",
         "name": "Daro Guard",
-        "icon": "\ud83d\udd25",
+        "icon": "🔥",
         "archetype_reference": "The tallest race: broad, green-skinned, horned guardians sworn to hold the subterranean Demon and Dragon vents. Theme: The Unbroken Watch, when does loyalty become a prison?",
         "can_be_player": true,
         "can_be_mob": true,
@@ -399,7 +419,7 @@
         "continent_id": "continent-01-hearthbloom-basin",
         "district_id": "district-ash-bellows-trench",
         "hunting_area_id": "hunting-area-firebrick-duct",
-        "farming_area_id": "hunting-area-celadon-causeway",
+        "farming_area_id": "hunting-area-resin-arch-tunnel",
         "convergence_hub_town_id": "town-kilnwatch-bastion",
         "ancestral_expedition_citadel_id": "town-bellows-hearth",
         "farming_resources": [
@@ -414,7 +434,7 @@
         "id": "race-furral",
         "race_key": "furral",
         "name": "Tava Kin",
-        "icon": "\u26a1",
+        "icon": "⚡",
         "archetype_reference": "Quick, cheerful dog-eared beastfolk who carry static charge through fur and brass conductors. Theme: The Passing Spark, imperfect remembrance beats silence.",
         "can_be_player": true,
         "can_be_mob": true,
@@ -442,7 +462,7 @@
         "id": "race-lunar",
         "race_key": "lunar",
         "name": "Linde Folk",
-        "icon": "\ud83c\udf19",
+        "icon": "🌙",
         "archetype_reference": "Slim, long-lived, pointed-eared star-weavers and singers of the porcelain-mirror sanctuaries. Theme: The Endless Farewell, choose to love what you will outlive.",
         "can_be_player": true,
         "can_be_mob": true,
@@ -455,7 +475,7 @@
         "continent_id": "continent-01-hearthbloom-basin",
         "district_id": "district-porcelain-cradle",
         "hunting_area_id": "hunting-area-celadon-causeway",
-        "farming_area_id": "hunting-area-resin-arch-tunnel",
+        "farming_area_id": "hunting-area-lotus-kiln-rim",
         "convergence_hub_town_id": "town-kilnwatch-bastion",
         "ancestral_expedition_citadel_id": "town-starfall-haven",
         "farming_resources": [
@@ -463,14 +483,14 @@
           "Celadon Mirror-Quartz",
           "Astral Loom Dew"
         ],
-        "niched_story": "Linde Folk star-weavers begin their pilgrimage in Linde Glaze (Lv.1-10), weaving starlight wards across Celadon Causeway before uniting with all six races at Kilnwatch Bastion (Lv.10-20) to prepare for the sky-ascension to Starfall Haven.",
+        "niched_story": "Linde Folk star-weavers begin their pilgrimage in Linde Glaze (Lv.1-10), weaving starlight wards across Celadon Causeway and climbing the Lotus Kiln Rim stairs through Cinder Apron Terraces to unite with all six races at Kilnwatch Bastion (Lv.10-20) before the sky-ascension to Starfall Haven.",
         "combat_trait": "Astral Grace & Bow/Spell Precision: Extended ranged/spell reach and low-gravity aerial step."
       },
       {
         "id": "race-dark-lunar",
         "race_key": "dark_lunar",
         "name": "Silme Seers",
-        "icon": "\ud83c\udf11",
+        "icon": "🌑",
         "archetype_reference": "Pale-haired, violet-skinned shadow scholars and seal-listeners of the twilight belfries. Theme: The Burden of Knowing, truth does not always bring peace.",
         "can_be_player": true,
         "can_be_mob": true,
@@ -704,8 +724,8 @@
         "Equipment Refinement, Durability Repair & Job-Weapon Promotion"
       ],
       "racial_anvil_branches": [
-        "Hearth-Kiln Anvil (Lantern Hollow & Kilnwatch Bastion)",
-        "Tontatta Micro-Press Foundry (Root-Train Roundhouse)",
+        "Hearth-Kiln Anvil (Maro Bell & Kilnwatch Bastion)",
+        "Tontatta Micro-Press Foundry (Ondo Kiln)",
         "Galvanic Induction Forge (Inductor Switchyard)",
         "Astral & Umbral Prism-Kiln (Starfall Haven & Umbrage Focal Sanctum)"
       ]
@@ -722,7 +742,7 @@
       ]
     },
     "quest_progression_loop": {
-      "progression_philosophy": "Players progress by weaving together three distinct quest tracks\u2014grinding levels, farming regional materials, advancing their combat Job, and uncovering the fracturing God Seals.",
+      "progression_philosophy": "Players progress by weaving together three distinct quest tracks—grinding levels, farming regional materials, advancing their combat Job, and uncovering the fracturing God Seals.",
       "tracks": [
         {
           "track_key": "main_quest",
@@ -739,7 +759,7 @@
         {
           "track_key": "side_quest",
           "name": "Side Quests (Home Town Stories, Hunting & Farming Commissions)",
-          "purpose": "Traded freely at the Neutral Adventure Guild counter\u2014covering local racial home town stories, monster culling in adjacent hunting areas, and resource farming runs.",
+          "purpose": "Traded freely at the Neutral Adventure Guild counter—covering local racial home town stories, monster culling in adjacent hunting areas, and resource farming runs.",
           "reward_focus": "EXP Grind Efficiency, Crafting Materials, Guild Tokens, and Regional Reputation"
         }
       ]
@@ -758,7 +778,7 @@
         {
           "rank": 2,
           "tier_key": "mvp_boss",
-          "name": "MVP Boss (Top-Tier Active Sovereign \u2014 Direct Subordinate of a God)",
+          "name": "MVP Boss (Top-Tier Active Sovereign — Direct Subordinate of a God)",
           "cosmic_role": "The supreme active combat threat in the world. Every MVP Boss is the direct Apostle/Subordinate of one of the Sealed Gods (e.g., Arch-Valkyrie Caelia for Angel, Dread-Lord Ignisazar for Demon, Tri-Scale Volcanor for Legendary Dragon).",
           "power_relationship": "Strictly higher than any Raid Boss (MVP > Raid Boss). Announces spawn server-wide, commands multi-phase divine mechanics, and requires elite coordinated hunters.",
           "loot_tier": "MVP God-Apostle Cards, Divine Weapon Cores, and Crown Cosmetics"
@@ -766,7 +786,7 @@
         {
           "rank": 3,
           "tier_key": "raid_boss",
-          "name": "Raid Boss (Lower Tier than MVP \u2014 Dungeon Warden / Great War Construct)",
+          "name": "Raid Boss (Lower Tier than MVP — Dungeon Warden / Great War Construct)",
           "cosmic_role": "Catacomb B1 seal-wardens, runaway God War siege engines, and mutated regional apex monsters guarding dungeon vaults.",
           "power_relationship": "Strictly subordinate in power and authority to MVP Bosses (Raid Boss < MVP Boss), serving as structured multi-party dungeon milestones.",
           "loot_tier": "Raid Set Armor Materials, Blacksmith Alloy Ingots, and Dungeon Seal Keys"
@@ -866,7 +886,7 @@
       "phases": [
         {
           "phase_key": "early",
-          "name": "Early Growth Phase (Lv. 1\u201330 \u00b7 Priority Focus: Lv. 1\u201325)",
+          "name": "Early Growth Phase (Lv. 1–30 · Priority Focus: Lv. 1–25)",
           "level_band": [
             1,
             30
@@ -879,13 +899,13 @@
                 10
               ],
               "priority_focus": true,
-              "title": "Stage A (Lv. 1\u201310) \u00b7 Learning Period in Racial Home Towns",
+              "title": "Stage A (Lv. 1–10) · Learning Period in Racial Home Towns",
               "class_milestone": "Novice / Racial Initiate (Basic Skill Usage & System Equip Tutorial)",
               "adventure_quest_tier": "F-Tier Adventure Quests (Home Town Tutorial & Local Culling/Farming)",
               "equipment_unlock": "Starter System Equip (Lv. 1) -> Forged Equipment + Weapon (Lv. 10) at Home Town Blacksmith Anvil",
               "skill_unlocks": "Basic Attack Combo, Racial Innate Trait, and Lv. 5/10 Novice Active Skill",
               "consumable_unlocks": "Minor Hearth-Herb Potion, Sweet Clover Sap (SP), Novice Warp Feather",
-              "boss_milestone": "Field Leader / Mini-Boss Tutorial (Lv. 8\u201310 Gatekeeper in adjacent Hunting Area)",
+              "boss_milestone": "Field Leader / Mini-Boss Tutorial (Lv. 8–10 Gatekeeper in adjacent Hunting Area)",
               "bound_town_and_hunting_nodes": [
                 "town-lantern-hollow",
                 "hunting-area-clover-south-gate",
@@ -908,7 +928,7 @@
                 20
               ],
               "priority_focus": true,
-              "title": "Stage B (Lv. 10\u201320) \u00b7 Change 1st Class & All-Race Convergence Guilding",
+              "title": "Stage B (Lv. 10–20) · Change 1st Class & All-Race Convergence Guilding",
               "class_milestone": "Change 1st Class at Lv. 10 (Swordman, Mage, Archer, Acolyte, Thief/Scout, Tinker-Smith) via Job Quest",
               "adventure_quest_tier": "E-Tier Adventure Quests (Cross-Race Party Commissions & Guild Registration at Kilnwatch Bastion)",
               "equipment_unlock": "1st-Class Job Armor Set & Refined Lv. 15 Alloy Gear at the Six-Anvil Foundry",
@@ -931,7 +951,7 @@
                 25
               ],
               "priority_focus": true,
-              "title": "Stage C (Lv. 20\u201325) \u00b7 First Major Dungeon Raid Boss & D-Tier Quests",
+              "title": "Stage C (Lv. 20–25) · First Major Dungeon Raid Boss & D-Tier Quests",
               "class_milestone": "1st-Class Mastery Peak (Unlocking 6-Player Party Synergy Combos)",
               "adventure_quest_tier": "D-Tier Adventure Quests (Multi-Race Catacomb Bounties & Continent 01->02 Escort Charters)",
               "equipment_unlock": "New Equipment + Weapon (Lv. 20) forged from combined 6-race materials & First Raid Boss Cores",
@@ -954,8 +974,8 @@
                 30
               ],
               "priority_focus": false,
-              "title": "Stage D (Lv. 25\u201330) \u00b7 Prepare Change 2nd Class [Learn & Try] + Speed/Magic Boosters",
-              "class_milestone": "Prepare Change 2nd Class [Learn & Try Trial Mode] \u2014 sample 2nd-Class specializations before committing at Lv. 30",
+              "title": "Stage D (Lv. 25–30) · Prepare Change 2nd Class [Learn & Try] + Speed/Magic Boosters",
+              "class_milestone": "Prepare Change 2nd Class [Learn & Try Trial Mode] — sample 2nd-Class specializations before committing at Lv. 30",
               "adventure_quest_tier": "D+ Trial Commissions (Clockwork Steppe Frontier & Pre-2nd Job Trials)",
               "equipment_unlock": "Pre-Promotion Trial Relics & Lv. 25 Calibration Sub-Gear",
               "skill_unlocks": "2nd-Class Preview Stance Skills & Stamina/Cast-Rhythm Passives",
@@ -973,7 +993,7 @@
         },
         {
           "phase_key": "middle",
-          "name": "Middle Growth Phase (Lv. 30\u201360 \u00b7 2nd Class, First MVP & Team Skills)",
+          "name": "Middle Growth Phase (Lv. 30–60 · 2nd Class, First MVP & Team Skills)",
           "level_band": [
             30,
             60
@@ -986,10 +1006,10 @@
                 40
               ],
               "priority_focus": false,
-              "title": "Stage E (Lv. 30\u201340) \u00b7 Change 2nd Class & Lv. 30 Weapon",
+              "title": "Stage E (Lv. 30–40) · Change 2nd Class & Lv. 30 Weapon",
               "class_milestone": "Change 2nd Class (Knight/Crusader, Wizard/Sage, Hunter/Bard, Priest/Monk, Assassin/Rogue, Alchemist/Blacksmith)",
               "adventure_quest_tier": "E-Tier (2nd-Rank Guild Tier) Adventure Quests across Continent 02 & Lower Continent 03",
-              "equipment_unlock": "New Weapon (Lv. 30) \u2014 2nd-Class Signature Arms",
+              "equipment_unlock": "New Weapon (Lv. 30) — 2nd-Class Signature Arms",
               "skill_unlocks": "Core 2nd-Class Specialization Skills",
               "consumable_unlocks": "Galvanic Mana Cell, High-Grade Recovery Draught",
               "boss_milestone": "Continent 02 Regional Raid Bosses (Faraday Dynamo Vault B1 & Worm-Drive Gearbox B1)",
@@ -1007,13 +1027,13 @@
                 45
               ],
               "priority_focus": false,
-              "title": "Stage F (Lv. 40\u201345) \u00b7 Boss + 1st MVP (Lowest-Rank MVP Entry) & Team Skills",
+              "title": "Stage F (Lv. 40–45) · Boss + 1st MVP (Lowest-Rank MVP Entry) & Team Skills",
               "class_milestone": "Guild Raid Squad Certification (Coordinated Party Formation)",
               "adventure_quest_tier": "D-Tier (2nd-Rank Guild Tier) High-Risk MVP & Raid Bounties",
               "equipment_unlock": "MVP-Shard Socketed Sub-Armor & Seal-Ward Accessories",
               "skill_unlocks": "New Team Skills (Synchronized Party Auras, Link-Shields & Combo Finishers)",
               "consumable_unlocks": "Seal-Ward Barrier Scroll, Group Resurrection Chime",
-              "boss_milestone": "Raid Boss + 1st MVP Boss (Lowest-Rank God Apostle that Lv. 40\u201345 parties can damage and contest)",
+              "boss_milestone": "Raid Boss + 1st MVP Boss (Lowest-Rank God Apostle that Lv. 40–45 parties can damage and contest)",
               "bound_town_and_hunting_nodes": [
                 "town-prism-zenith",
                 "dungeon-pendulum-sanctum",
@@ -1028,10 +1048,10 @@
                 50
               ],
               "priority_focus": false,
-              "title": "Stage G (Lv. 45\u201350) \u00b7 New Skills & Equipment + Weapon (Lv. 50)",
+              "title": "Stage G (Lv. 45–50) · New Skills & Equipment + Weapon (Lv. 50)",
               "class_milestone": "Upper 2nd-Class Mastery",
               "adventure_quest_tier": "Shattered Halo Apex Guild Commissions",
-              "equipment_unlock": "New Equipment + Weapon (Lv. 50) \u2014 Star-Steel & Umbral-Prism Tier",
+              "equipment_unlock": "New Equipment + Weapon (Lv. 50) — Star-Steel & Umbral-Prism Tier",
               "skill_unlocks": "High-Tier 2nd-Class Ultimate AoE & Control Skills",
               "consumable_unlocks": "Astral Gravity Tonic, Starlight Focus Elixir",
               "boss_milestone": "Shattered Halo Catacomb Raid Bosses & Mid-Rank MVP Apostles",
@@ -1049,7 +1069,7 @@
                 60
               ],
               "priority_focus": false,
-              "title": "Stage H (Lv. 50\u201360) \u00b7 Cast Speed / ATK Boosters & Equipment + Weapon (Lv. 60)",
+              "title": "Stage H (Lv. 50–60) · Cast Speed / ATK Boosters & Equipment + Weapon (Lv. 60)",
               "class_milestone": "Veteran 2nd-Class Peak",
               "adventure_quest_tier": "Continental Seal-Defense Operations",
               "equipment_unlock": "New Equipment + Weapon (Lv. 60)",
@@ -1067,7 +1087,7 @@
         },
         {
           "phase_key": "late",
-          "name": "Late / Endgame Growth Phase (Lv. 60\u201399 \u00b7 Accessories, Team & Unique Skills)",
+          "name": "Late / Endgame Growth Phase (Lv. 60–99 · Accessories, Team & Unique Skills)",
           "level_band": [
             60,
             99
@@ -1080,10 +1100,10 @@
                 70
               ],
               "priority_focus": false,
-              "title": "Stage I (Lv. 60\u201370) \u00b7 New Accessories (Lv. 60) & New Team Skill",
+              "title": "Stage I (Lv. 60–70) · New Accessories (Lv. 60) & New Team Skill",
               "class_milestone": "Transcendent Seal-Bearer Preparation",
               "adventure_quest_tier": "Master Guild Seal Expeditions",
-              "equipment_unlock": "New Accessories (Lv. 60) \u2014 God-Seal Relic Rings & Amulets",
+              "equipment_unlock": "New Accessories (Lv. 60) — God-Seal Relic Rings & Amulets",
               "skill_unlocks": "New Team Skill (Multi-Party Raid Link Formation)",
               "consumable_unlocks": "High-Purity Seal Ambrosia",
               "boss_milestone": "Elder Catacomb Raid Bosses & Sealed-God Apostle MVPs",
@@ -1099,7 +1119,7 @@
                 80
               ],
               "priority_focus": false,
-              "title": "Stage J (Lv. 70\u201380) \u00b7 New Unique Skill & Awakened Lv. 50+ Relic Equipment/Weapon",
+              "title": "Stage J (Lv. 70–80) · New Unique Skill & Awakened Lv. 50+ Relic Equipment/Weapon",
               "class_milestone": "Awakened Class Lineage",
               "adventure_quest_tier": "Grand Seal Vault Bounties",
               "equipment_unlock": "Awakened Relic Equipment + Weapon (Refined Lv. 50 Base -> Mythic Awakening)",
@@ -1118,7 +1138,7 @@
                 90
               ],
               "priority_focus": false,
-              "title": "Stage K (Lv. 80\u201390) \u00b7 Awakened Accessories (Lv. 60+) & New Team Skill",
+              "title": "Stage K (Lv. 80–90) · Awakened Accessories (Lv. 60+) & New Team Skill",
               "class_milestone": "Sovereign Guild Commander",
               "adventure_quest_tier": "Architect Meridian Defense Charters",
               "equipment_unlock": "Awakened Seal Accessories (Lv. 60 Base -> Sovereign Set)",
@@ -1137,7 +1157,7 @@
                 99
               ],
               "priority_focus": false,
-              "title": "Stage L (Lv. 90\u201399) \u00b7 Final Unique Skill & Architect Seal Aura",
+              "title": "Stage L (Lv. 90–99) · Final Unique Skill & Architect Seal Aura",
               "class_milestone": "Level 99 Sovereign (Maximum Mortal Resonance)",
               "adventure_quest_tier": "S-Rank Planetary Seal Defense",
               "equipment_unlock": "Endgame God-Seal Socketed Masterworks",
@@ -1153,7 +1173,7 @@
         }
       ],
       "early_focus_1_to_25_deep_dive": {
-        "summary": "Primary playable production focus covering Levels 1 to 25 (Stages A, B, and C, plus the Stage D Lv. 25\u201330 2nd-Class Trial bridge). Every race starts in their own Continent 01 Home Town (Lv. 1\u201310, Stage A), converges at Kilnwatch Bastion at Lv. 10 for 1st Class Change and Guilding (Lv. 10\u201320, Stage B), and tackles the first major Dungeon Raid Bosses and Lv. 20 Weapons at Lv. 20\u201325 (Stage C).",
+        "summary": "Primary playable production focus covering Levels 1 to 25 (Stages A, B, and C, plus the Stage D Lv. 25–30 2nd-Class Trial bridge). Every race starts in their own Continent 01 Home Town (Lv. 1–10, Stage A), converges at Kilnwatch Bastion at Lv. 10 for 1st Class Change and Guilding (Lv. 10–20, Stage B), and tackles the first major Dungeon Raid Bosses and Lv. 20 Weapons at Lv. 20–25 (Stage C).",
         "stage_a_1_to_10": {
           "level_range": [
             1,
@@ -1191,7 +1211,7 @@
               "race_key": "ogre_orc",
               "home_town_id": "town-draft-kiln-post",
               "hunting_area_id": "hunting-area-firebrick-duct",
-              "farming_area_id": "hunting-area-celadon-causeway",
+              "farming_area_id": "hunting-area-resin-arch-tunnel",
               "lv10_weapon_forged": "Lv.10 Crucible Cinder-Cleaver / Basalt Greatclub"
             },
             {
@@ -1205,7 +1225,7 @@
               "race_key": "lunar",
               "home_town_id": "town-porcelain-loom-sanctuary",
               "hunting_area_id": "hunting-area-celadon-causeway",
-              "farming_area_id": "hunting-area-resin-arch-tunnel",
+              "farming_area_id": "hunting-area-lotus-kiln-rim",
               "lv10_weapon_forged": "Lv.10 Celadon Star-Bow / Loom-Quartz Wand"
             },
             {
@@ -1233,7 +1253,7 @@
           ],
           "adventure_quest_rank": "E-Tier Adventure Quest (Unlocked at Lv. 10 upon registering at Kilnwatch Bastion Grand Guild Hall)",
           "convergence_guild_hub_id": "town-kilnwatch-bastion",
-          "equipment_and_weapon_tier": "Lv. 10\u201315 1st-Class Job Uniform + Multi-Race Alloy Sub-Equipment",
+          "equipment_and_weapon_tier": "Lv. 10–15 1st-Class Job Uniform + Multi-Race Alloy Sub-Equipment",
           "consumables": [
             "Medium Glaze-Draft Potion",
             "Blue Mana-Resin Syrup",
@@ -1265,11 +1285,11 @@
           "core_experience": "First Major Boss & Lv. 20 Equipment Spike: 6-player cross-race parties take on D-Tier Adventure Quests, challenge their first full Catacomb Raid Bosses (Rank 3 Wardens), and forge Lv. 20 Weapons + Equipment sets before bridging into Continent 02.",
           "adventure_quest_rank": "D-Tier Adventure Quest (Party Boss Bounties & Glaze-Barge / Pinion Terminus Escorts)",
           "boss_encounters": [
-            "Kiln-Crag Siege Golem (Raid Boss \u00b7 dungeon-ember-bellows-chamber Lv. 20)",
-            "Drowned Ceramic Leviathan-Spawn (Raid Boss \u00b7 dungeon-sunken-potter-hold Lv. 20)",
-            "Runaway Escapement Warden (Raid Boss \u00b7 dungeon-pendulum-shaft Lv. 22\u201325)"
+            "Kiln-Crag Siege Golem (Raid Boss · dungeon-ember-bellows-chamber Lv. 20)",
+            "Drowned Ceramic Leviathan-Spawn (Raid Boss · dungeon-sunken-potter-hold Lv. 20)",
+            "Runaway Escapement Warden (Raid Boss · dungeon-pendulum-shaft Lv. 22–25)"
           ],
-          "equipment_and_weapon_tier": "New Equipment + Weapon (Lv. 20) \u2014 Boss-Core Socketed Weapons & 4-Piece Dungeon Armor Sets",
+          "equipment_and_weapon_tier": "New Equipment + Weapon (Lv. 20) — Boss-Core Socketed Weapons & 4-Piece Dungeon Armor Sets",
           "skills": [
             "Swordman: Magnum Break (Fire AoE) & Endure",
             "Mage: Fireball (AoE), Frost Diver & Soul Strike",
@@ -1296,7 +1316,7 @@
           "second_class_trial_preview": "Interactive Mentor Trial Arena in Escapement Anvil & Bellows Hearth allowing players to test both 2nd-Class branches (e.g. Knight vs Crusader, Wizard vs Sage) before locking in at Level 30.",
           "booster_consumables": [
             "Magic Booster (Amplifies MATK & Elemental Resonance for 15m)",
-            "ASPD Booster (Awakening Clock-Spring Potion \u00b7 +15% Attack Speed for 15m)"
+            "ASPD Booster (Awakening Clock-Spring Potion · +15% Attack Speed for 15m)"
           ],
           "skills": [
             "Trial Stance Preview Skill (Temporary 2nd-Class Signature Skill usable during Job Trial Quests)",
@@ -1312,7 +1332,7 @@
       }
     },
     "world_continent_map_chain": {
-      "chain_architecture_law": "Hub-and-Spoke Radial Convergence on Continent 01 (Stages A->B->C, Lv.1\u201325) transitioning via Cinder Apron & Pinion Terminus into the Continent 02 Linear Gear-Highway (Stages D->E, Lv.25\u201340), and ascending via the Astrolabe Rift into the Continent 03 Vertical Sky-Archipelago Ring (Stages F->L, Lv.40\u201399).",
+      "chain_architecture_law": "Hub-and-Spoke Radial Convergence on Continent 01 (Stages A->B->C, Lv.1–25) transitioning via Cinder Apron & Pinion Terminus into the Continent 02 Linear Gear-Highway (Stages D->E, Lv.25–40), and ascending via the Astrolabe Rift into the Continent 03 Vertical Sky-Archipelago Ring (Stages F->L, Lv.40–99).",
       "early_focus_hub_and_spoke_1_to_25": {
         "stage_a_spokes_1_to_10": [
           {
@@ -1337,7 +1357,7 @@
             "district_id": "district-ash-bellows-trench",
             "home_town_id": "town-draft-kiln-post",
             "hunting_node_id": "hunting-area-firebrick-duct",
-            "farming_node_id": "hunting-area-celadon-causeway",
+            "farming_node_id": "hunting-area-resin-arch-tunnel",
             "tutorial_catacomb_id": "dungeon-ember-bellows-chamber",
             "portal_chain_to_kilnwatch": [
               "town-draft-kiln-post",
@@ -1352,13 +1372,12 @@
             "district_id": "district-porcelain-cradle",
             "home_town_id": "town-porcelain-loom-sanctuary",
             "hunting_node_id": "hunting-area-celadon-causeway",
-            "farming_node_id": "hunting-area-resin-arch-tunnel",
+            "farming_node_id": "hunting-area-lotus-kiln-rim",
             "tutorial_catacomb_id": "dungeon-medallion-heart-vault",
             "portal_chain_to_kilnwatch": [
               "town-porcelain-loom-sanctuary",
-              "hunting-area-celadon-causeway",
-              "town-draft-kiln-post",
-              "hunting-area-firebrick-duct",
+              "hunting-area-lotus-kiln-rim",
+              "hunting-area-cinder-apron",
               "town-kilnwatch-bastion"
             ]
           },
@@ -1374,8 +1393,6 @@
             "portal_chain_to_kilnwatch": [
               "town-root-train-roundhouse",
               "hunting-area-resin-arch-tunnel",
-              "town-porcelain-loom-sanctuary",
-              "hunting-area-celadon-causeway",
               "town-draft-kiln-post",
               "hunting-area-firebrick-duct",
               "town-kilnwatch-bastion"
@@ -1397,8 +1414,6 @@
               "hunting-area-cobalt-sandbar-ford",
               "town-root-train-roundhouse",
               "hunting-area-resin-arch-tunnel",
-              "town-porcelain-loom-sanctuary",
-              "hunting-area-celadon-causeway",
               "town-draft-kiln-post",
               "hunting-area-firebrick-duct",
               "town-kilnwatch-bastion"
@@ -1424,8 +1439,6 @@
               "hunting-area-cobalt-sandbar-ford",
               "town-root-train-roundhouse",
               "hunting-area-resin-arch-tunnel",
-              "town-porcelain-loom-sanctuary",
-              "hunting-area-celadon-causeway",
               "town-draft-kiln-post",
               "hunting-area-firebrick-duct",
               "town-kilnwatch-bastion"
@@ -1445,7 +1458,7 @@
             "hunting-area-kiln-east-orchard",
             "hunting-area-firebrick-duct",
             "hunting-area-cinder-apron",
-            "hunting-area-celadon-causeway"
+            "hunting-area-lotus-kiln-rim"
           ],
           "connected_catacomb_dungeons": [
             "dungeon-kiln-cellar",
@@ -1459,8 +1472,7 @@
             "hunting-area-firebrick-duct",
             "town-draft-kiln-post",
             "dungeon-ember-bellows-chamber",
-            "hunting-area-celadon-causeway",
-            "town-porcelain-loom-sanctuary",
+            "town-draft-kiln-post",
             "hunting-area-resin-arch-tunnel",
             "town-root-train-roundhouse",
             "hunting-area-cobalt-sandbar-ford",
@@ -1502,7 +1514,7 @@
       "continent_chains": [
         {
           "continent_id": "continent-01-hearthbloom-basin",
-          "continent_name": "Hearthbloom Basin (Early Game Hub-and-Spoke \u00b7 Stages A, B, C)",
+          "continent_name": "Hearthbloom Basin (Early Game Hub-and-Spoke · Stages A, B, C)",
           "growth_stages": [
             "A",
             "B",
@@ -1512,7 +1524,7 @@
             1,
             25
           ],
-          "topology_pattern": "6 Racial Starter Spokes (Lv.1\u201310) -> Central Kilnwatch Bastion Convergence Hub (Lv.10\u201320) -> Glaze-Barge & Cinder Apron Raid Exits (Lv.20\u201325)",
+          "topology_pattern": "6 Racial Starter Spokes (Lv.1–10) -> Central Kilnwatch Bastion Convergence Hub (Lv.10–20) -> Glaze-Barge & Cinder Apron Raid Exits (Lv.20–25)",
           "ordered_district_chain": [
             "district-teacup-meadows",
             "district-kilnfire-terraces",
@@ -1528,12 +1540,13 @@
           "ordered_mainline_node_chain": [
             "hunting-area-clover-south-gate",
             "town-lantern-hollow",
-            "hunting-area-kiln-east-orchard",
+            "hunting-area-celadon-causeway",
+            "town-porcelain-loom-sanctuary",
+            "hunting-area-lotus-kiln-rim",
+            "hunting-area-cinder-apron",
             "town-kilnwatch-bastion",
             "hunting-area-firebrick-duct",
             "town-draft-kiln-post",
-            "hunting-area-celadon-causeway",
-            "town-porcelain-loom-sanctuary",
             "hunting-area-resin-arch-tunnel",
             "town-root-train-roundhouse",
             "hunting-area-cobalt-sandbar-ford",
@@ -1550,7 +1563,7 @@
         },
         {
           "continent_id": "continent-02-clockwork-steppe",
-          "continent_name": "The Clockwork Steppe (Middle Game Gear-Highway \u00b7 Stages C, D, E)",
+          "continent_name": "The Clockwork Steppe (Middle Game Gear-Highway · Stages C, D, E)",
           "growth_stages": [
             "C",
             "D",
@@ -1601,7 +1614,7 @@
         },
         {
           "continent_id": "continent-03-shattered-halo",
-          "continent_name": "The Shattered Halo (Middle-to-Late Sky-Archipelago Ring \u00b7 Stages E..L)",
+          "continent_name": "The Shattered Halo (Middle-to-Late Sky-Archipelago Ring · Stages E..L)",
           "growth_stages": [
             "E",
             "F",
@@ -1659,10 +1672,10 @@
       "inter_continent_bridges": [
         {
           "bridge_id": "bridge-c01-to-c02-cinder-viaduct",
-          "name": "Kettle-Whistle Viaduct & Cinder Apron Corridor (Continent 01 \u2794 Continent 02)",
+          "name": "Kettle-Whistle Viaduct & Cinder Apron Corridor (Continent 01 ➔ Continent 02)",
           "from_continent_id": "continent-01-hearthbloom-basin",
           "to_continent_id": "continent-02-clockwork-steppe",
-          "unlock_stage": "Stage B -> Stage C (Lv. 15\u201320 Guild Expedition)",
+          "unlock_stage": "Stage B -> Stage C (Lv. 15–20 Guild Expedition)",
           "unlock_level": 15,
           "portal_node_sequence": [
             "town-kilnwatch-bastion",
@@ -1672,10 +1685,10 @@
         },
         {
           "bridge_id": "bridge-c02-to-c03-astrolabe-rift",
-          "name": "The Astrolabe Dimensional Rift & Tether Causeway (Continent 02 \u2794 Continent 03)",
+          "name": "The Astrolabe Dimensional Rift & Tether Causeway (Continent 02 ➔ Continent 03)",
           "from_continent_id": "continent-02-clockwork-steppe",
           "to_continent_id": "continent-03-shattered-halo",
-          "unlock_stage": "Stage E -> Stage F (Lv. 35\u201340 2nd-Class Sky Ascension)",
+          "unlock_stage": "Stage E -> Stage F (Lv. 35–40 2nd-Class Sky Ascension)",
           "unlock_level": 35,
           "portal_node_sequence": [
             "town-pinion-terminus",
@@ -1698,7 +1711,7 @@
       "hunting_area_id": "hunting-area-clover-south-gate",
       "farming_area_id": "hunting-area-kiln-east-orchard",
       "convergence_hub_town_id": "town-kilnwatch-bastion",
-      "arrival_narrative": "Awakening in Lantern Hollow (Lv.1-10), Human and Demi-Human initiates defend the First Meridian Keystone before marching east through Kiln East Orchard at Lv.10 to join all six races at Kilnwatch Bastion for guilding and party quests."
+      "arrival_narrative": "Awakening in Maro Bell (Lv.1-10), Human and Demi-Human initiates defend the First Meridian Keystone before marching east through Kiln East Orchard at Lv.10 to join all six races at Kilnwatch Bastion for guilding and party quests."
     },
     {
       "race_id": "race-dwarf",
@@ -1709,7 +1722,7 @@
       "hunting_area_id": "hunting-area-cobalt-sandbar-ford",
       "farming_area_id": "hunting-area-resin-arch-tunnel",
       "convergence_hub_town_id": "town-kilnwatch-bastion",
-      "arrival_narrative": "Tiny, super-strong Dwarf smith-scouts start in Root-Train Roundhouse (Lv.1-10) clearing insectoid swarms from the banyan root-railways, then ride the resin-arch line to Kilnwatch Bastion at Lv.10-20 to forge multi-race guild gear."
+      "arrival_narrative": "Tiny, super-strong Dwarf smith-scouts start in Ondo Kiln (Lv.1-10) clearing insectoid swarms from the banyan root-railways, then ride the resin-arch line to Kilnwatch Bastion at Lv.10-20 to forge multi-race guild gear."
     },
     {
       "race_id": "race-ogre-orc",
@@ -1718,9 +1731,9 @@
       "district_id": "district-ash-bellows-trench",
       "town_node_id": "town-draft-kiln-post",
       "hunting_area_id": "hunting-area-firebrick-duct",
-      "farming_area_id": "hunting-area-celadon-causeway",
+      "farming_area_id": "hunting-area-resin-arch-tunnel",
       "convergence_hub_town_id": "town-kilnwatch-bastion",
-      "arrival_narrative": "Ogre and Orc vanguard initiates temper their resolve at Draft-Kiln Post (Lv.1-10) in the Ash-Bellows Trench before ascending Firebrick Duct at Lv.10-20 to serve as front-line tanks for multi-race parties in Kilnwatch Bastion."
+      "arrival_narrative": "Ogre and Orc vanguard initiates temper their resolve at Daro Post (Lv.1-10) in the Ash-Bellows Trench before ascending Firebrick Duct at Lv.10-20 to serve as front-line tanks for multi-race parties in Kilnwatch Bastion."
     },
     {
       "race_id": "race-furral",
@@ -1731,7 +1744,7 @@
       "hunting_area_id": "hunting-area-ginger-aqueduct-bridge",
       "farming_area_id": "hunting-area-cinnamon-bark-viaduct",
       "convergence_hub_town_id": "town-kilnwatch-bastion",
-      "arrival_narrative": "Young Furral electro-warriors train atop the wind-turbines of Cinnamon-Mill Haven (Lv.1-10), harvesting static amber before converging at Kilnwatch Bastion & Glaze-Barge Quay (Lv.10-20) to form guilds bound for their ancestral Inductor Switchyard."
+      "arrival_narrative": "Young Furral electro-warriors train atop the wind-turbines of Tava Fair (Lv.1-10), harvesting static amber before converging at Kilnwatch Bastion & Glaze-Barge Quay (Lv.10-20) to form guilds bound for their ancestral Inductor Switchyard."
     },
     {
       "race_id": "race-lunar",
@@ -1740,9 +1753,9 @@
       "district_id": "district-porcelain-cradle",
       "town_node_id": "town-porcelain-loom-sanctuary",
       "hunting_area_id": "hunting-area-celadon-causeway",
-      "farming_area_id": "hunting-area-resin-arch-tunnel",
+      "farming_area_id": "hunting-area-lotus-kiln-rim",
       "convergence_hub_town_id": "town-kilnwatch-bastion",
-      "arrival_narrative": "Lunar star-weavers begin their pilgrimage in Porcelain Loom Sanctuary (Lv.1-10), weaving starlight wards across Celadon Causeway before uniting with all six races at Kilnwatch Bastion (Lv.10-20) to prepare for the sky-ascension to Starfall Haven."
+      "arrival_narrative": "Lunar star-weavers begin their pilgrimage in Linde Glaze (Lv.1-10), weaving starlight wards across Celadon Causeway and climbing Lotus Kiln Rim into Cinder Apron Terraces before uniting with all six races at Kilnwatch Bastion (Lv.10-20) to prepare for the sky-ascension to Starfall Haven."
     },
     {
       "race_id": "race-dark-lunar",
@@ -1753,7 +1766,7 @@
       "hunting_area_id": "hunting-area-apricot-aqueduct-terrace",
       "farming_area_id": "hunting-area-chime-pipe-colonnade",
       "convergence_hub_town_id": "town-kilnwatch-bastion",
-      "arrival_narrative": "Dark-Lunar shadow-scholars keep vigil in Carillon Hearth Belfry (Lv.1-10) listening for Demon-seal tremors in the wind-chime canyons, then join multi-race guilds at Kilnwatch Bastion & Glaze-Barge Quay (Lv.10-20) to unlock the Umbrage Prism Atolls."
+      "arrival_narrative": "Dark-Lunar shadow-scholars keep vigil in Silme Echo (Lv.1-10) listening for Demon-seal tremors in the wind-chime canyons, then join multi-race guilds at Kilnwatch Bastion & Glaze-Barge Quay (Lv.10-20) to unlock the Umbrage Prism Atolls."
     }
   ],
   "long_term_governance_checklist": [
@@ -1764,7 +1777,7 @@
       "invariant_rule": "Every playable race (Human/Demi-Human, Lunar, Ogre/Orc, Dark-Lunar, Dwarf, Furral) must bind to an existing canon Town node and valid adjacent Hunting & Farming areas in the same District.",
       "cli_command": "python3 scripts/studio_world_governance.py --check",
       "verified": true,
-      "evidence": "All 6 playable races map to verified canon Town nodes (town-lantern-hollow, town-root-train-roundhouse, town-kilnwatch-bastion, town-inductor-switchyard, town-starfall-haven, town-umbrage-focal-sanctum) with open portals to their Hunting and Farming nodes."
+      "evidence": "All 6 playable races map to verified canon Town nodes (town-lantern-hollow, town-root-train-roundhouse, town-draft-kiln-post, town-cinnamon-mill-haven, town-porcelain-loom-sanctuary, town-carillon-hearth-belfry) with open portals to their Hunting and Farming nodes."
     },
     {
       "gate_id": "GOV-02",
@@ -1809,7 +1822,7 @@
       "invariant_rule": "Boss hierarchy must enforce GOD_SEALED > MVP_GOD_SUBORDINATE > RAID_BOSS > MINI_BOSS > NORMAL_MOB, where every Sealed God has a named top-tier MVP Subordinate ranked strictly above Dungeon Raid Bosses.",
       "cli_command": "python3 scripts/studio_world_governance.py --audit-bosses",
       "verified": true,
-      "evidence": "Rank 1 (Sealed Gods) > Rank 2 (MVP Boss \u2014 Direct God Subordinate) > Rank 3 (Raid Boss \u2014 Dungeon Warden) > Rank 4 (Field Mob) is enforced across all 6 God-Tier entities."
+      "evidence": "Rank 1 (Sealed Gods) > Rank 2 (MVP Boss — Direct God Subordinate) > Rank 3 (Raid Boss — Dungeon Warden) > Rank 4 (Field Mob) is enforced across all 6 God-Tier entities."
     },
     {
       "gate_id": "GOV-07",
@@ -1818,34 +1831,34 @@
       "invariant_rule": "All 6 Playable Races must start on Continent 01 (Lv.1-10) in distinct canon Home Towns and have open-portal reachability to the shared Level 10-20 Convergence Hubs (Kilnwatch Bastion, Glaze-Barge Quay, Pinion Terminus) for guilding, party matchmaking, and quest trading.",
       "cli_command": "python3 scripts/studio_world_governance.py --check",
       "verified": true,
-      "evidence": "All 6 Playable Races start in canon Continent 01 towns (Lantern Hollow, Root-Train Roundhouse, Draft-Kiln Post, Cinnamon-Mill Haven, Porcelain Loom Sanctuary, Carillon Hearth Belfry) with verified open-portal paths into Kilnwatch Bastion (Lv.10-20 Primary Convergence Hub)."
+      "evidence": "All 6 Playable Races start in canon Continent 01 towns (Maro Bell, Ondo Kiln, Daro Post, Tava Fair, Linde Glaze, Silme Echo) with verified open-portal paths into Kilnwatch Bastion (Lv.10-20 Primary Convergence Hub)."
     },
     {
       "gate_id": "GOV-08",
       "category": "level_growth_path_1_to_25",
-      "title": "Level 1\u201399 Growth Path (Stages A\u2013L) with Lv. 1\u201325 Early Focus (A: 1\u201310, B: 10\u201320, C: 20\u201325, D: 25\u201330)",
-      "invariant_rule": "shared_world_systems.level_growth_path must define all 12 segments (A..L across Early 1\u201330, Middle 30\u201360, Late 60\u201399) with priority_focus_band=[1, 25] and deep-dive bindings for Stage A (Lv.1\u201310 F-quest + Lv.10 weapon), Stage B (Lv.10\u201320 1st Class + E-quest at Kilnwatch Bastion), Stage C (Lv.20\u201325 Boss + D-quest + Lv.20 weapon), and Stage D (Lv.25\u201330 Prepare 2nd Class + Magic/ASPD Boosters).",
+      "title": "Level 1–99 Growth Path (Stages A–L) with Lv. 1–25 Early Focus (A: 1–10, B: 10–20, C: 20–25, D: 25–30)",
+      "invariant_rule": "shared_world_systems.level_growth_path must define all 12 segments (A..L across Early 1–30, Middle 30–60, Late 60–99) with priority_focus_band=[1, 25] and deep-dive bindings for Stage A (Lv.1–10 F-quest + Lv.10 weapon), Stage B (Lv.10–20 1st Class + E-quest at Kilnwatch Bastion), Stage C (Lv.20–25 Boss + D-quest + Lv.20 weapon), and Stage D (Lv.25–30 Prepare 2nd Class + Magic/ASPD Boosters).",
       "cli_command": "python3 scripts/studio_world_governance.py --audit-growth",
       "verified": true,
-      "evidence": "All 12 growth stages (A..L) are mapped to canon Studio towns, hunting areas, and catacomb dungeons, with full Lv. 1\u201325 deep-dive specifications for all 6 playable races and 6 first-class jobs."
+      "evidence": "All 12 growth stages (A..L) are mapped to canon Studio towns, hunting areas, and catacomb dungeons, with full Lv. 1–25 deep-dive specifications for all 6 playable races and 6 first-class jobs."
     },
     {
       "gate_id": "GOV-09",
       "category": "world_continent_map_chain",
       "title": "End-to-End World Continent Area Map Chain (6 Spokes -> Kilnwatch Hub -> 3-Continent Mainline)",
-      "invariant_rule": "shared_world_systems.world_continent_map_chain must define verified step-by-step open-portal sequences for all 6 Stage A Racial Spokes into Kilnwatch Bastion (Stage B), both Stage C Raid & Bridge branches, the 20-node Continent 01 chain, the 22-node Continent 02 chain, the 22-node Continent 03 chain, and both inter-continental bridges.",
+      "invariant_rule": "shared_world_systems.world_continent_map_chain must define verified step-by-step open-portal sequences for all 6 Stage A Racial Spokes into Kilnwatch Bastion (Stage B), both Stage C Raid & Bridge branches, the 21-node Continent 01 chain, the 22-node Continent 02 chain, the 22-node Continent 03 chain, and both inter-continental bridges.",
       "cli_command": "python3 scripts/studio_world_governance.py --audit-map-chain",
       "verified": true,
-      "evidence": "Every single adjacent pair in all 6 racial spoke chains, all 3 continental mainline chains (64 overland nodes), and both inter-continent bridges is verified to have an active open portal in content/studio/nodes/."
+      "evidence": "Every single adjacent pair in all 6 racial spoke chains, all 3 continental mainline chains (65 overland nodes), and both inter-continent bridges is verified to have an active open portal in content/studio/nodes/."
     },
     {
       "gate_id": "GOV-10",
       "category": "t_shaped_world_atlas",
       "title": "L2J.RU / L2Hub / PMFun Top-Down T-Shaped World Atlas & Zone Database",
-      "invariant_rule": "content/studio/t_shaped_world_atlas.json must validate against t-shaped-world-atlas.schema.json, indexing T-Breadth across all 6 zone categories (Starting Towns, Castle/Hub Towns, Fields, Regular Dungeons, God-Seal Catacombs, Harbors/Clan Halls/Forts) and T-Depth 100% validation on District D01 (Lantern Hollow Village + Clover South-Gate Meadow + Kiln Cellar Ruins + 3 Mob Drop/Spoil Sheets).",
+      "invariant_rule": "content/studio/t_shaped_world_atlas.json must validate against t-shaped-world-atlas.schema.json, indexing T-Breadth across all 6 zone categories (Starting Towns, Castle/Hub Towns, Fields, Regular Dungeons, God-Seal Catacombs, Harbors/Clan Halls/Forts) and T-Depth 100% validation on District D01 (Maro Bell Village + Clover South-Gate Meadow + Kiln Cellar Ruins + 3 Mob Drop/Spoil Sheets).",
       "cli_command": "python3 scripts/studio_world_governance.py --audit-t-atlas",
       "verified": true,
-      "evidence": "T-Breadth indexes 3 continents ([16_10]..[25_25]), 6 starting villages, 10 castle/hub towns, 25 field zones, 12 regular dungeons, 8 God-Seal catacombs, and 9 harbors/clan halls/forts; T-Depth validates Lantern Hollow + Clover South-Gate + Kiln Cellar Ruins + Prairie Keltir (20535) / Kiln Salamander (20109) / Discarded Kiln-Guardian (25372)."
+      "evidence": "T-Breadth indexes 3 continents ([16_10]..[25_25]), 6 starting villages, 10 castle/hub towns, 25 field zones, 12 regular dungeons, 8 God-Seal catacombs, and 9 harbors/clan halls/forts; T-Depth validates Maro Bell + Clover South-Gate + Kiln Cellar Ruins + Prairie Keltir (20535) / Kiln Salamander (20109) / Discarded Kiln-Guardian (25372)."
     }
   ]
 }

@@ -182,3 +182,19 @@ test("the real content/review-queue.json survives a round trip with all its keys
   assert.deepEqual(out, original);
   assert.deepEqual(Object.keys(out).sort(), Object.keys(original).sort());
 });
+
+test("rebase preserves a clear() executed while the initial save POST was in flight", () => {
+  const s = createStore({ committed: {}, local: {} });
+  s.set("player", "reject", "smoke: reject");
+  const sent = s.effective();
+  // User clears before the POST response arrives and calls rebase(sent).
+  s.clear("player");
+  assert.equal(s.get("player"), null);
+  s.rebase(sent);
+  assert.equal(s.get("player"), null);
+  assert.deepEqual(s.effective(), {});
+  assert.equal(s.unsavedCount(), 1);
+  // Second POST deletes it on the server and rebases to {}.
+  s.rebase({});
+  assert.equal(s.unsavedCount(), 0);
+});

@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-shattered-glaze-catacombs",
+  "name": "Shattered Glaze Catacombs",
+  "map_id": null,
+  "parent_district_id": "district-abyssal-a2-glazed-domes",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Dark collapsed porcelain vault-chambers and narrow deep-sea trench passages.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    35,
+    38
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Veterans warn that Shattered Glaze Catacombs inside Floor A2 · Glazed Domes swarms with hostile dungeon packs and rare drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of Abyssal Underwater at Lv 35-38.",
+    "unanswered_question": "What rare elite or ancient relic waits in the deepest recess of Shattered Glaze Catacombs?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor A2 · Glazed Domes (district-abyssal-a2-glazed-domes) under continent-10-abyssal-underwater at grid [1, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Abyssal Underwater hostile dungeon identity at Lv 35-38."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-abyssal-a2-glazed-domes.grid_nodes at [1, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-shard-shell-nautiloid",
+      "monster_id": "mob-shard-shell-nautiloid",
+      "monster_name": "Shard-Shell Nautiloid",
+      "spawn_count": 10,
+      "respawn_seconds": 13.5,
+      "level": 35,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-chambered-glaze-shell",
+          "item_name": "Chambered Glaze Shell",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-ink-sac-concentrate",
+          "item_name": "Abyssal Ink Concentrates",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-shard-shell-nautiloid",
+        "card_name": "Shard-Shell Nautiloid Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Magic Defense +7, Water Resistance +10%"
+      }
+    },
+    {
+      "spawn_id": "spawn-sunken-kiln-relic-shade",
+      "monster_id": "mob-sunken-kiln-relic-shade",
+      "monster_name": "Sunken Kiln-Relic Shade",
+      "spawn_count": 8,
+      "respawn_seconds": 16.0,
+      "level": 37,
+      "element": "Ghost",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-cold-ash-ectoplasm",
+          "item_name": "Cold-Ash Ectoplasm",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-cracked-seal-sherd",
+          "item_name": "Cracked Seal Sherd",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-sunken-kiln-relic-shade",
+        "card_name": "Sunken Kiln-Relic Shade Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Ghost Resistance +15%, Flee Rate +6"
+      }
+    },
+    {
+      "spawn_id": "spawn-cracked-urn-golem",
+      "monster_id": "mob-cracked-urn-golem",
+      "monster_name": "Cracked Urn-Golem",
+      "spawn_count": 7,
+      "respawn_seconds": 17.5,
+      "level": 38,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-kiln-fired-ceramic-plate",
+          "item_name": "Kiln-Fired Ceramic Plate",
+          "drop_chance_percent": 34.0
+        },
+        {
+          "item_id": "item-pressurized-seal-core",
+          "item_name": "Pressurized Seal Core",
+          "drop_chance_percent": 16.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-cracked-urn-golem",
+        "card_name": "Cracked Urn-Golem Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Physical Defense +10, Max HP +150"
+      }
+    }
+  ]
+}

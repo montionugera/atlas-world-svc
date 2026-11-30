@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "id": "continent-06-embercaldera",
+  "name": "Embercaldera",
+  "status": "mystery",
+  "core_rationale": "Great volcanic caldera and basalt pillar canyons scorched by Malphas's abyssal crucible during the God Wars, housing Forge Harbor Bastion and the Caldera Molten Heart.",
+  "parent_world_history_causes": {
+    "world_history_id": "world-history-cradle-of-embers",
+    "god_patron_ids": [
+      "god-demon"
+    ],
+    "war_scar_ids": [
+      "scar-architect-seal-lattice",
+      "scar-divine-citadel-pillars"
+    ],
+    "causal_summary": "Sealed Demon crucible vents heat ochre sulfur terraces and obsidian canyons around The Architect's deepest containment ring."
+  },
+  "level_band": {
+    "min_level": 40,
+    "max_level": 60
+  },
+  "climate_profile": {
+    "macro_biome": "Volcanic basalt canyons, ochre sulfur terraces, petrified ash-forests, and molten lava rivers",
+    "weather_phenomena": [
+      "Glowing ember-ash updrafts drifting across hexagonal basalt arches and lighting twilight plumes crimson",
+      "Sulfur heat-haze shimmering over ochre terraces and obsidian bridges while warm mineral vents hiss underfoot",
+      "Dry volcanic static storms crackling silently inside towering ash columns above the Caldera Molten Heart",
+      "Soft grey ash-falls settling silently across the Petrified Ash-Forest after deep caldera tremors"
+    ],
+    "skybox_palette": "Smoldering amber-crimson horizon lit by volcanic plume glow and drifting cinder sparks"
+  },
+  "civilization_style": {
+    "culture_archetype": "Basalt forge-guards, sulfur miners, and obsidian bridge wardens",
+    "architecture_motif": "Heavy basalt bastions, iron slag-viaducts, and heat-shielded lantern shrines",
+    "character_scale_adaptation": "Lava-arch viaducts measure 5.0m wide (>= 3.5m law) with 0.16m basalt steps and 0.60m anvil-tables for 1.05m adventurers."
+  },
+  "travel_links": [
+    {
+      "target_continent_id": "continent-01-hearthbloom-basin",
+      "travel_mode": "sea_ship",
+      "hub_name": "Forge Harbor Bastion",
+      "status": "locked_by_mystery",
+      "unlock_rationale": "Ash-shielded ironclad vessels cross the boiling eastern straits out of Forge Harbor Bastion, braving floating pumice rafts, sulfur squalls, and caldera tremors once the outer Fog of Lore recedes."
+    }
+  ],
+  "district_ids": [
+    "district-embercaldera-ash-coast",
+    "district-embercaldera-molten-caldera"
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Forge-guards say the molten river beneath Lava-Bridge Camp slows whenever the Caldera Molten Heart beats.",
+    "visual_silhouette": "Jagged basalt spires and glowing lava viaducts encircling a smoking volcanic caldera.",
+    "unanswered_question": "How long can the basalt containment rings hold back the Caldera Molten Heart?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Directly inherits god-demon and scar-architect-seal-lattice from world-history-cradle-of-embers."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Jagged basalt spires and glowing lava viaducts encircling a smoking volcanic caldera."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: full 1.05m character scale metrics and prop kits will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: organizes 2 Mystery district(s) for Lv 40-60 progression without district_links."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains all districts and nodes in Mystery status behind Fog of Lore with complete mystery_hook."
+    }
+  }
+}

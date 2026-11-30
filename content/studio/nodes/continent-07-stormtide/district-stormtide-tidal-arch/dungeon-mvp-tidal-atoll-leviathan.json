@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dungeon-mvp-tidal-atoll-leviathan",
+  "name": "Circular Reef Ring — Tidal Atoll Leviathan",
+  "map_id": null,
+  "parent_district_id": "district-stormtide-tidal-arch",
+  "parent_continent_id": "continent-07-stormtide",
+  "node_type": "dungeon",
+  "status": "mystery",
+  "core_rationale": "Submerged circular reef arena haunted by the Tidal Atoll Leviathan.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    0
+  ],
+  "floor_index": -1,
+  "level_range": [
+    50,
+    53
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Circular Reef Ring — Tidal Atoll Leviathan within Tidal Atoll & Trench Rim, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Tidal Atoll & Trench Rim by landmarks characteristic of Stormtide at Lv 50-53.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Circular Reef Ring — Tidal Atoll Leviathan once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Tidal Atoll & Trench Rim (district-stormtide-tidal-arch) under continent-07-stormtide at grid [1, 0] (floor -1)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Stormtide visual identity within Tidal Atoll & Trench Rim at Lv 50-53."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-stormtide-tidal-arch.grid_nodes at [1, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

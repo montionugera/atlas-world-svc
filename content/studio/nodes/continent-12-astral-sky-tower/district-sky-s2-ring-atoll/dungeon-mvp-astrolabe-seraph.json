@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dungeon-mvp-astrolabe-seraph",
+  "name": "Central Sky-Spire — Astrolabe Seraph",
+  "map_id": null,
+  "parent_district_id": "district-sky-s2-ring-atoll",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "node_type": "dungeon",
+  "status": "mystery",
+  "core_rationale": "Suspended central astrolabe sanctum ruled by the Regional MVP Astrolabe Seraph.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": -2,
+  "level_range": [
+    43,
+    45
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Central Sky-Spire — Astrolabe Seraph within Floor S2 · Ring-Atoll, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor S2 · Ring-Atoll by landmarks characteristic of Astral Sky Tower at Lv 43-45.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Central Sky-Spire — Astrolabe Seraph once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor S2 · Ring-Atoll (district-sky-s2-ring-atoll) under continent-12-astral-sky-tower at grid [1, 1] (floor -2)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral Sky Tower visual identity within Floor S2 · Ring-Atoll at Lv 43-45."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-sky-s2-ring-atoll.grid_nodes at [1, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

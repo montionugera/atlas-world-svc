@@ -1,0 +1,79 @@
+[gd_scene load_steps=7 format=3 uid="uid://marov3terraintest01"]
+
+[ext_resource type="Script" path="res://scenes/verify/maro_v3_terrain_test.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-bell-v3/maro_bell_v3_terrain.glb" id="2_terrain"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-bell-v3/maro_bell_v3_water.glb" id="3_water"]
+[ext_resource type="Shader" path="res://assets/shaders/maro_sky_clouds.gdshader" id="4_sky"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky_v3"]
+shader = ExtResource("4_sky")
+shader_parameter/sky_top_color = Color(0.07, 0.36, 0.88, 1)
+shader_parameter/sky_mid_color = Color(0.30, 0.66, 0.96, 1)
+shader_parameter/horizon_color = Color(0.88, 0.94, 0.99, 1)
+shader_parameter/ground_color = Color(0.42, 0.58, 0.72, 1)
+shader_parameter/cloud_lit_color = Color(1, 0.99, 0.95, 1)
+shader_parameter/cloud_shadow_color = Color(0.54, 0.68, 0.90, 1)
+shader_parameter/sun_color = Color(1, 0.94, 0.78, 1)
+shader_parameter/sun_size = 0.032
+shader_parameter/sun_halo_strength = 0.46
+shader_parameter/cloud_coverage = 0.50
+shader_parameter/cloud_softness = 0.26
+shader_parameter/cloud_speed = 0.008
+shader_parameter/time_offset = 0.0
+
+[sub_resource type="Sky" id="Sky_v3"]
+sky_material = SubResource("ShaderMaterial_sky_v3")
+
+[sub_resource type="Environment" id="Environment_v3"]
+background_mode = 2
+sky = SubResource("Sky_v3")
+ambient_light_source = 3
+ambient_light_color = Color(0.52, 0.72, 0.98, 1)
+ambient_light_sky_contribution = 0.45
+ambient_light_energy = 0.30
+tonemap_mode = 2
+tonemap_exposure = 0.98
+tonemap_white = 4.6
+ssao_enabled = true
+ssao_radius = 2.6
+ssao_intensity = 2.6
+ssao_power = 1.45
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.76, 0.88, 0.98, 1)
+fog_sun_scatter = 0.62
+fog_density = 0.26
+fog_aerial_perspective = 0.45
+fog_sky_affect = 0.04
+fog_depth_begin = 115.0
+fog_depth_end = 360.0
+adjustment_enabled = true
+adjustment_brightness = 1.00
+adjustment_contrast = 1.12
+adjustment_saturation = 1.10
+
+[node name="MaroV3TerrainTest" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_v3")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-26, 48, 0)
+light_color = Color(1, 0.92, 0.76, 1)
+light_energy = 2.05
+shadow_enabled = true
+shadow_bias = 0.025
+shadow_normal_bias = 0.65
+directional_shadow_mode = 2
+directional_shadow_max_distance = 380.0
+
+[node name="FillLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-42, -135, 0)
+light_color = Color(0.48, 0.72, 1.0, 1)
+light_energy = 0.28
+shadow_enabled = false
+
+[node name="TerrainRoot" parent="." instance=ExtResource("2_terrain")]
+
+[node name="WaterRoot" parent="." instance=ExtResource("3_water")]

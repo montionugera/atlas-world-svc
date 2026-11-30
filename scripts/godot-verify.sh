@@ -33,9 +33,19 @@ bounded "$BUILD_SECS" dotnet build "$PROJECT/GameClient.csproj" -nologo -v q; rc
 if timed_out "$rc"; then echo "❌ dotnet build timed out after ${BUILD_SECS}s"; exit 1; fi
 [ "$rc" -eq 0 ] || { echo "❌ dotnet build failed"; exit 1; }
 
+# F-234: MaroBellVerify loads the gitignored studio-cache town GLB and checks it against the committed gate report;
+# sync the committed GLB over a missing/stale copy so every checkout verifies the same bytes.
+synced=0
+TOWN_SRC="$PROJECT/assets/models/env/maro-bell/maro_bell_m1_masterplan.glb"
+TOWN_DST="$PROJECT/studio-cache/env/m1/maro_bell_m1_masterplan.glb"
+if [ -f "$TOWN_SRC" ] && ! cmp -s "$TOWN_SRC" "$TOWN_DST"; then
+  mkdir -p "$(dirname "$TOWN_DST")" && cp "$TOWN_SRC" "$TOWN_DST" && synced=1 \
+    && echo "▶ synced committed town GLB into studio-cache"
+fi
+
 # A fresh worktree has no .godot/imported and a fresh pull has no .import sidecar. Import first,
 # or the res:// loads fail and the probe reports a confusing "instances a Node3D" FAIL.
-needs_import=0
+needs_import=$synced
 [ -d "$PROJECT/.godot/imported" ] || needs_import=1
 for g in "$PROJECT"/studio-cache/*.glb; do
   if [ -e "$g" ]; then
@@ -76,6 +86,17 @@ for ogg in "$PROJECT"/assets/audio/*.ogg; do
     fi
   fi
 done
+# F-234 P2b.5: a texture-only fix round must not render the old imported maps.
+for png in "$PROJECT"/assets/models/env/maro-bell/m6-kit/textures/*.png; do
+  if [ -e "$png" ]; then
+    if [ ! -e "$png.import" ]; then
+      needs_import=1
+    else
+      ctex=$(grep -m1 '^path="res://\.godot/imported/' "$png.import" 2>/dev/null | cut -d'"' -f2 | sed 's|^res://||')
+      if [ -z "$ctex" ] || [ ! -e "$PROJECT/$ctex" ] || [ "$png" -nt "$PROJECT/$ctex" ]; then needs_import=1; fi
+    fi
+  fi
+done
 # Check procedural environment / asset .glb files under assets/ for missing or stale imports / .scn files
 if [ "$needs_import" = 0 ] && [ -d "$PROJECT/assets" ]; then
   while IFS= read -r -d '' g; do
@@ -83,6 +104,8 @@ if [ "$needs_import" = 0 ] && [ -d "$PROJECT/assets" ]; then
       needs_import=1
       break
     fi
+    # importer="skip" (F-234 M6 kit GLBs: gates-only / loaded raw by GltfDocument): Godot never imports it, no .scn to check
+    grep -q '^importer="skip"' "$g.import" && continue
     scn=$(grep -m1 '^path="res://\.godot/imported/' "$g.import" 2>/dev/null | cut -d'"' -f2 | sed 's|^res://||')
     if [ -z "$scn" ] || [ ! -e "$PROJECT/$scn" ] || [ "$g" -nt "$PROJECT/$scn" ]; then
       needs_import=1

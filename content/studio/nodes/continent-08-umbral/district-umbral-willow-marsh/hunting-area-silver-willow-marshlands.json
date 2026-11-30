@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-silver-willow-marshlands",
+  "name": "Silver-Willow Marshlands",
+  "map_id": null,
+  "parent_district_id": "district-umbral-willow-marsh",
+  "parent_continent_id": "continent-08-umbral",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Misty willow wetlands where hunters harvest night-reed fibers and spectral wisps.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    40,
+    46
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Silver-Willow Marshlands within Silver-Willow Marsh & West Mesa, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Silver-Willow Marsh & West Mesa by landmarks characteristic of Umbral at Lv 40-46.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Silver-Willow Marshlands once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Silver-Willow Marsh & West Mesa (district-umbral-willow-marsh) under continent-08-umbral at grid [1, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Umbral visual identity within Silver-Willow Marsh & West Mesa at Lv 40-46."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-umbral-willow-marsh.grid_nodes at [1, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-silver-willow-wisp",
+      "monster_id": "mob-silver-willow-wisp",
+      "monster_name": "Silver-Willow Lantern-Wisp",
+      "spawn_count": 11,
+      "respawn_seconds": 12.5,
+      "level": 41,
+      "element": "Ghost",
+      "size": "Small",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-spectral-willow-pollen",
+          "item_name": "Spectral Willow Pollen",
+          "drop_chance_percent": 42.0
+        },
+        {
+          "item_id": "item-pale-marsh-wick",
+          "item_name": "Pale Marsh Wick",
+          "drop_chance_percent": 23.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-silver-willow-wisp",
+        "card_name": "Silver-Willow Lantern-Wisp Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "INT +2, Max SP +60."
+      }
+    },
+    {
+      "spawn_id": "spawn-weeping-willow-strangler",
+      "monster_id": "mob-weeping-willow-strangler",
+      "monster_name": "Weeping Willow-Strangler",
+      "spawn_count": 7,
+      "respawn_seconds": 18.0,
+      "level": 43,
+      "element": "Shadow",
+      "size": "Large",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-silver-bark-tendril",
+          "item_name": "Silver-Bark Tendril",
+          "drop_chance_percent": 44.0
+        },
+        {
+          "item_id": "item-night-reed-sap",
+          "item_name": "Night-Reed Sap",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-weeping-willow-strangler",
+        "card_name": "Weeping Willow-Strangler Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Max HP +220, Shadow resistance +10%."
+      }
+    },
+    {
+      "spawn_id": "spawn-marsh-twilight-hound",
+      "monster_id": "mob-marsh-twilight-hound",
+      "monster_name": "Marsh Twilight-Hound",
+      "spawn_count": 9,
+      "respawn_seconds": 14.5,
+      "level": 45,
+      "element": "Shadow",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-violet-mist-pelt",
+          "item_name": "Violet-Mist Pelt",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-bog-runner-fang",
+          "item_name": "Bog-Runner Fang",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-marsh-twilight-hound",
+        "card_name": "Marsh Twilight-Hound Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "AGI +2, FLEE +8."
+      }
+    }
+  ]
+}

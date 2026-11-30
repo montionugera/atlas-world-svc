@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_clean_window_glass.gdshader" id="1_shd"]
+
+[resource]
+resource_name = "mat_lantern_glass"
+shader = ExtResource("1_shd")
+shader_parameter/deep_indigo_color = Color(0.58, 0.26, 0.06, 1.0)
+shader_parameter/candle_warm_color = Color(1.00, 0.64, 0.16, 1.0)
+shader_parameter/candle_strength = 1.45
+shader_parameter/fresnel_strength = 0.36
+shader_parameter/emission_cap = 3.20
+shader_parameter/is_lantern_pane = 1.0

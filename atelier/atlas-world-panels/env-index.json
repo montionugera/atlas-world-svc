@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "One row per PNG under atelier/art-forge/out/env/ — art-forge's environment concept renders (the A1-ART-02 Millcross roll batch). The storybook's OWN registry for this artifact type, exactly as maps-index.json registers mapforge sheets and world-index.json registers the civil layer: the 2026-08-15 owner rule (every produced artifact must be observable in a review surface) made mechanical for env renders by tests/env-index.test.mjs, closing the gap the town-canon reviewer flagged in docs/worldbuilding/reviews/2026-08-30-millcross-dev-roll-verdict.md (open question 2: \"Wire art-forge env renders into the storybook before the next roll\"). seed/control/strength/briefHash are transcribed from atelier/art-forge/runs/A1-ART-02.json render entries matched by output path (provenance \"run-log\"); rows the run log does not record carry provenance \"filename\" and briefHash null, with seed/strength taken from the filename itself. The renders are gitignored (atelier/art-forge/.gitignore ignores out/), so the gate is existence-based: it enforces full parity wherever the renders exist and passes vacuously in a checkout without them. `reviews` links the verdict sheet that judged a render; an empty array is honest for the un-reviewed engineering probes (baseline sweeps, guard probes, anchor/segment experiments).",
+  "note": "One row per PNG under atelier/art-forge/out/env/ \u2014 art-forge's environment concept renders (the A1-ART-02 Millcross roll batch). The storybook's OWN registry for this artifact type, exactly as maps-index.json registers mapforge sheets and world-index.json registers the civil layer: the 2026-08-15 owner rule (every produced artifact must be observable in a review surface) made mechanical for env renders by tests/env-index.test.mjs, closing the gap the town-canon reviewer flagged in docs/worldbuilding/reviews/2026-08-30-millcross-dev-roll-verdict.md (open question 2: \"Wire art-forge env renders into the storybook before the next roll\"). seed/control/strength/briefHash are transcribed from atelier/art-forge/runs/A1-ART-02.json render entries matched by output path (provenance \"run-log\"); rows the run log does not record carry provenance \"filename\" and briefHash null, with seed/strength taken from the filename itself. The renders are gitignored (atelier/art-forge/.gitignore ignores out/), so the gate is existence-based: it enforces full parity wherever the renders exist and passes vacuously in a checkout without them. `reviews` links the verdict sheet that judged a render; an empty array is honest for the un-reviewed engineering probes (baseline sweeps, guard probes, anchor/segment experiments).",
   "renders": [
     {
       "id": "A1-ART-02-none-seed12345",
@@ -146,7 +146,7 @@
       "reviews": [
         "docs/worldbuilding/reviews/2026-08-30-millcross-dev-roll-verdict.md"
       ],
-      "note": "OVERWRITTEN 2026-08-30 15:21-15:25Z by the colour-anchor roll's base pass (invoked without --strength, defaulted to 0.30) — the file on disk is a colour-anchor-era brief render at strength 0.30, not the reviewed v2-era cell this row originally indexed (briefHash 47928a1704220c52, REJECT per the dev-roll verdict; provenance chain in runs/A1-ART-02.json). Rail for the next anchor run: pass --strength explicitly so the base pass cannot clobber reviewed filenames."
+      "note": "OVERWRITTEN 2026-08-30 15:21-15:25Z by the colour-anchor roll's base pass (invoked without --strength, defaulted to 0.30) \u2014 the file on disk is a colour-anchor-era brief render at strength 0.30, not the reviewed v2-era cell this row originally indexed (briefHash 47928a1704220c52, REJECT per the dev-roll verdict; provenance chain in runs/A1-ART-02.json). Rail for the next anchor run: pass --strength explicitly so the base pass cannot clobber reviewed filenames."
     },
     {
       "id": "A1-ART-02-dev-seed42424-s0.30",
@@ -160,7 +160,7 @@
       "reviews": [
         "docs/worldbuilding/reviews/2026-08-30-millcross-dev-roll-verdict.md"
       ],
-      "note": "OVERWRITTEN 2026-08-30 15:21-15:25Z by the colour-anchor roll's base pass (invoked without --strength, defaulted to 0.30) — the file on disk is a colour-anchor-era brief render at strength 0.30, not the reviewed v2-era cell this row originally indexed (briefHash 47928a1704220c52, REJECT per the dev-roll verdict; provenance chain in runs/A1-ART-02.json). Rail for the next anchor run: pass --strength explicitly so the base pass cannot clobber reviewed filenames."
+      "note": "OVERWRITTEN 2026-08-30 15:21-15:25Z by the colour-anchor roll's base pass (invoked without --strength, defaulted to 0.30) \u2014 the file on disk is a colour-anchor-era brief render at strength 0.30, not the reviewed v2-era cell this row originally indexed (briefHash 47928a1704220c52, REJECT per the dev-roll verdict; provenance chain in runs/A1-ART-02.json). Rail for the next anchor run: pass --strength explicitly so the base pass cannot clobber reviewed filenames."
     },
     {
       "id": "A1-ART-02-dev-seed10001-s0.30",
@@ -174,7 +174,7 @@
       "reviews": [
         "docs/worldbuilding/reviews/2026-08-30-millcross-dev-roll-verdict.md"
       ],
-      "note": "OVERWRITTEN 2026-08-30 15:21-15:25Z by the colour-anchor roll's base pass (invoked without --strength, defaulted to 0.30) — the file on disk is a colour-anchor-era brief render at strength 0.30, not the reviewed v2-era cell this row originally indexed (briefHash 47928a1704220c52, REJECT per the dev-roll verdict; provenance chain in runs/A1-ART-02.json). Rail for the next anchor run: pass --strength explicitly so the base pass cannot clobber reviewed filenames."
+      "note": "OVERWRITTEN 2026-08-30 15:21-15:25Z by the colour-anchor roll's base pass (invoked without --strength, defaulted to 0.30) \u2014 the file on disk is a colour-anchor-era brief render at strength 0.30, not the reviewed v2-era cell this row originally indexed (briefHash 47928a1704220c52, REJECT per the dev-roll verdict; provenance chain in runs/A1-ART-02.json). Rail for the next anchor run: pass --strength explicitly so the base pass cannot clobber reviewed filenames."
     },
     {
       "id": "A1-ART-02-dev-anchor-seed10001",
@@ -359,7 +359,7 @@
       "briefHash": "b7658d8607bbbe70",
       "provenance": "run-log",
       "reviews": [],
-      "note": "Un-consumed depth base pass of the colour-anchor runs (rail 6: own filename + anchorBase ledger flag). Comparison cell only, not part of any roll under review; re-written by each anchor run — current file is the anchor-r3 era, briefHash b7658d8607bbbe70."
+      "note": "Un-consumed depth base pass of the colour-anchor runs (rail 6: own filename + anchorBase ledger flag). Comparison cell only, not part of any roll under review; re-written by each anchor run \u2014 current file is the anchor-r3 era, briefHash b7658d8607bbbe70."
     },
     {
       "id": "A1-ART-02-dev-anchorbase-seed42424-s0.40",
@@ -371,7 +371,7 @@
       "briefHash": "b7658d8607bbbe70",
       "provenance": "run-log",
       "reviews": [],
-      "note": "Un-consumed depth base pass of the colour-anchor runs (rail 6: own filename + anchorBase ledger flag). Comparison cell only, not part of any roll under review; re-written by each anchor run — current file is the anchor-r3 era, briefHash b7658d8607bbbe70."
+      "note": "Un-consumed depth base pass of the colour-anchor runs (rail 6: own filename + anchorBase ledger flag). Comparison cell only, not part of any roll under review; re-written by each anchor run \u2014 current file is the anchor-r3 era, briefHash b7658d8607bbbe70."
     },
     {
       "id": "A1-ART-02-dev-anchorbase-seed10001-s0.40",
@@ -383,7 +383,7 @@
       "briefHash": "b7658d8607bbbe70",
       "provenance": "run-log",
       "reviews": [],
-      "note": "Un-consumed depth base pass of the colour-anchor runs (rail 6: own filename + anchorBase ledger flag). Comparison cell only, not part of any roll under review; re-written by each anchor run — current file is the anchor-r3 era, briefHash b7658d8607bbbe70."
+      "note": "Un-consumed depth base pass of the colour-anchor runs (rail 6: own filename + anchorBase ledger flag). Comparison cell only, not part of any roll under review; re-written by each anchor run \u2014 current file is the anchor-r3 era, briefHash b7658d8607bbbe70."
     },
     {
       "id": "A1-ART-02-dev-anchor-anchor-r3-seed12345",
@@ -397,7 +397,7 @@
       "reviews": [
         "docs/worldbuilding/reviews/2026-08-30-millcross-anchor-r3-roll-verdict.md"
       ],
-      "note": "v7 colour-anchor roll (rail-7 rolltag — v6 cells left untouched): corrected base per the v6 verdict (queue-occluded left flank dropped, right flank #c6c2b6, wheel re-valued #3a2c1c re-centred clear of the queue, towers moved apart) + register fix. Awaiting verdict."
+      "note": "v7 colour-anchor roll (rail-7 rolltag \u2014 v6 cells left untouched): corrected base per the v6 verdict (queue-occluded left flank dropped, right flank #c6c2b6, wheel re-valued #3a2c1c re-centred clear of the queue, towers moved apart) + register fix. Awaiting verdict."
     },
     {
       "id": "A1-ART-02-dev-anchor-anchor-r3-seed42424",
@@ -411,7 +411,7 @@
       "reviews": [
         "docs/worldbuilding/reviews/2026-08-30-millcross-anchor-r3-roll-verdict.md"
       ],
-      "note": "v7 colour-anchor roll (rail-7 rolltag — v6 cells left untouched): corrected base per the v6 verdict (queue-occluded left flank dropped, right flank #c6c2b6, wheel re-valued #3a2c1c re-centred clear of the queue, towers moved apart) + register fix. Awaiting verdict."
+      "note": "v7 colour-anchor roll (rail-7 rolltag \u2014 v6 cells left untouched): corrected base per the v6 verdict (queue-occluded left flank dropped, right flank #c6c2b6, wheel re-valued #3a2c1c re-centred clear of the queue, towers moved apart) + register fix. Awaiting verdict."
     },
     {
       "id": "A1-ART-02-dev-anchor-anchor-r3-seed10001",
@@ -425,7 +425,7 @@
       "reviews": [
         "docs/worldbuilding/reviews/2026-08-30-millcross-anchor-r3-roll-verdict.md"
       ],
-      "note": "v7 colour-anchor roll (rail-7 rolltag — v6 cells left untouched): corrected base per the v6 verdict (queue-occluded left flank dropped, right flank #c6c2b6, wheel re-valued #3a2c1c re-centred clear of the queue, towers moved apart) + register fix. Awaiting verdict."
+      "note": "v7 colour-anchor roll (rail-7 rolltag \u2014 v6 cells left untouched): corrected base per the v6 verdict (queue-occluded left flank dropped, right flank #c6c2b6, wheel re-valued #3a2c1c re-centred clear of the queue, towers moved apart) + register fix. Awaiting verdict."
     },
     {
       "id": "A1-ART-02-segment-seed42424-s0.45",
@@ -467,7 +467,7 @@
       "reviews": [
         "docs/worldbuilding/reviews/2026-08-30-millcross-materials-probe-verdict.md"
       ],
-      "note": "Materials probe (owner-approved, one cell): positive-only plaster/shingle rewording, rolltag-isolated per rail 7 — the confirmed cell was not overwritten. REJECT per the probe verdict: the reword did not land; fachwerk/slate persist (sampler-side drift measured)."
+      "note": "Materials probe (owner-approved, one cell): positive-only plaster/shingle rewording, rolltag-isolated per rail 7 \u2014 the confirmed cell was not overwritten. REJECT per the probe verdict: the reword did not land; fachwerk/slate persist (sampler-side drift measured)."
     },
     {
       "id": "A1-ART-02-segment-subject-probe-seed12345-s0.45",
@@ -481,7 +481,7 @@
       "reviews": [
         "docs/worldbuilding/reviews/2026-09-01-millcross-subject-probe-verdict.md"
       ],
-      "note": "SHIPPED cell of record (verdict #18, 2026-09-01): subject-probe seed 12345 s0.45, briefHash c0ef116c7e149adf — ACCEPT-AS-SHIP-CELL under the AMENDED canon (materials option b; mill housing register mass-and-wheel, wheel-over-race best-effort); named remainder carried: ford legibility, watermark, lamp-post, mill weak-presence; fachwerk-clean reference. Final sheet: docs/worldbuilding/reviews/2026-09-01-millcross-final-cell-verdict.md."
+      "note": "SHIPPED cell of record (verdict #18, 2026-09-01): subject-probe seed 12345 s0.45, briefHash c0ef116c7e149adf \u2014 ACCEPT-AS-SHIP-CELL under the AMENDED canon (materials option b; mill housing register mass-and-wheel, wheel-over-race best-effort); named remainder carried: ford legibility, watermark, lamp-post, mill weak-presence; fachwerk-clean reference. Final sheet: docs/worldbuilding/reviews/2026-09-01-millcross-final-cell-verdict.md."
     },
     {
       "id": "A1-ART-02-dev-refine-materials-r1-seed12345",
@@ -495,7 +495,7 @@
       "reviews": [
         "docs/worldbuilding/reviews/2026-09-01-millcross-materials-refine-verdict.md"
       ],
-      "note": "Materials refine (subject-probe verdict open question 1 (a), owner-approved continuation): anchor-recipe img2img (dev, denoise 0.75) over the subject-probe cell, rolltag-isolated per rail 7 — refineSource names the input cell in the ledger row. REJECT per the materials-refine verdict (#13): register flipped to flat vector and decorative fachwerk returned (both VETO-class); no targeted fail moved. The 0.75 operating point is measured harmful on a finished cell; the refine lineage terminated here."
+      "note": "Materials refine (subject-probe verdict open question 1 (a), owner-approved continuation): anchor-recipe img2img (dev, denoise 0.75) over the subject-probe cell, rolltag-isolated per rail 7 \u2014 refineSource names the input cell in the ledger row. REJECT per the materials-refine verdict (#13): register flipped to flat vector and decorative fachwerk returned (both VETO-class); no targeted fail moved. The 0.75 operating point is measured harmful on a finished cell; the refine lineage terminated here."
     },
     {
       "id": "A1-ART-02-dev-refine-materials-r2-seed12345",
@@ -509,7 +509,7 @@
       "reviews": [
         "docs/worldbuilding/reviews/2026-09-01-millcross-materials-refine-r2-verdict.md"
       ],
-      "note": "Low-denoise refine re-measure (materials-refine verdict open question 1 (a), owner-approved, one cell): anchor-recipe img2img at denoise 0.45 over the subject-probe cell — the 0.75 operating point was measured harmful on a finished cell, the window re-measured low first. Ledger row records model/steps/cfg/guidance/denoise (rail 3 retired). REJECT per the materials-refine-r2 verdict (#14): zero targeted materials moved, built-surface register drifted toward flat vector, and modern car-like vehicles surfaced in the gate queue (VETO) — the img2img materials-refine lever is measured DEAD at both window ends; the subject-probe cell stands as cell of record."
+      "note": "Low-denoise refine re-measure (materials-refine verdict open question 1 (a), owner-approved, one cell): anchor-recipe img2img at denoise 0.45 over the subject-probe cell \u2014 the 0.75 operating point was measured harmful on a finished cell, the window re-measured low first. Ledger row records model/steps/cfg/guidance/denoise (rail 3 retired). REJECT per the materials-refine-r2 verdict (#14): zero targeted materials moved, built-surface register drifted toward flat vector, and modern car-like vehicles surfaced in the gate queue (VETO) \u2014 the img2img materials-refine lever is measured DEAD at both window ends; the subject-probe cell stands as cell of record."
     },
     {
       "id": "A1-ART-02-mill-emphasis-seed12345-s0.45",
@@ -523,7 +523,7 @@
       "reviews": [
         "docs/worldbuilding/reviews/2026-09-01-millcross-mill-emphasis-verdict.md"
       ],
-      "note": "Mill control-map emphasis (owner decisions 2026-09-01: canon amendment option b + one mill-emphasis cell): the mill mass edits landed in the amended brief (briefHash 60a4ce93c66997bf) and the cell rolled on the DEPTH path — materialization deviation from the prescribed segment path, disclosed in the verdict sheet header. REJECT per the mill-emphasis verdict (#15, one VETO): mill-wheel finally rendered (first in 16 rolls, over the race), housing taller/left-extended but rendered light stone not timber-dark; race-channel distinct-dark not delivered; NEW VETO red modern pickup at the right edge; decorative fachwerk regressed, cart queue absent, crenellated castle-register tower; watermark persists. Crenellation referencePolicy rail proposed (owner open). Cell of record remains the subject-probe cell."
+      "note": "Mill control-map emphasis (owner decisions 2026-09-01: canon amendment option b + one mill-emphasis cell): the mill mass edits landed in the amended brief (briefHash 60a4ce93c66997bf) and the cell rolled on the DEPTH path \u2014 materialization deviation from the prescribed segment path, disclosed in the verdict sheet header. REJECT per the mill-emphasis verdict (#15, one VETO): mill-wheel finally rendered (first in 16 rolls, over the race), housing taller/left-extended but rendered light stone not timber-dark; race-channel distinct-dark not delivered; NEW VETO red modern pickup at the right edge; decorative fachwerk regressed, cart queue absent, crenellated castle-register tower; watermark persists. Crenellation referencePolicy rail proposed (owner open). Cell of record remains the subject-probe cell."
     },
     {
       "id": "A1-ART-02-segment-mill-emphasis-r2-seed12345-s0.45",
@@ -537,7 +537,7 @@
       "reviews": [
         "docs/worldbuilding/reviews/2026-09-01-millcross-mill-emphasis-r2-verdict.md"
       ],
-      "note": "Mill control-map re-roll on the prescribed segment path (owner-approved 2026-09-01 after verdict #15; race-channel lifted to mg plane per the represcription verdict after pre-roll verify found the bg-plane band structurally overpainted — visible sliver 0.63%). REJECT per the mill-emphasis-r2 verdict (#16, no VETO — era clean): race slot legible for the first time in 17 rolls, ox-cart queue restored, right-edge era check clean; wheel present but arch-mounted ornament not over the race, housing flipped to tan stone again (sampler 0-for-2 across both paths — values measured exhausted), storybook fachwerk braces persist on the right row, crenellated crown (now-banned class), watermark chronic. Subject-probe cell remains cell of record; this cell stands as mill-geometry evidence. Next: owner decision on one-variable seed-change cell (mill-emphasis-r3, seed 42424, identical brief)."
+      "note": "Mill control-map re-roll on the prescribed segment path (owner-approved 2026-09-01 after verdict #15; race-channel lifted to mg plane per the represcription verdict after pre-roll verify found the bg-plane band structurally overpainted \u2014 visible sliver 0.63%). REJECT per the mill-emphasis-r2 verdict (#16, no VETO \u2014 era clean): race slot legible for the first time in 17 rolls, ox-cart queue restored, right-edge era check clean; wheel present but arch-mounted ornament not over the race, housing flipped to tan stone again (sampler 0-for-2 across both paths \u2014 values measured exhausted), storybook fachwerk braces persist on the right row, crenellated crown (now-banned class), watermark chronic. Subject-probe cell remains cell of record; this cell stands as mill-geometry evidence. Next: owner decision on one-variable seed-change cell (mill-emphasis-r3, seed 42424, identical brief)."
     },
     {
       "id": "A1-ART-02-segment-mill-emphasis-r3-seed42424-s0.45",
@@ -551,7 +551,330 @@
       "reviews": [
         "docs/worldbuilding/reviews/2026-09-01-millcross-mill-emphasis-r3-verdict.md"
       ],
-      "note": "One-variable seed change (verdict #16 recommendation, owner-approved): seed 42424, identical brief (briefHash 9c10d497b9ca3d0a). REJECT per the mill-emphasis-r3 verdict (#17): housing tan stone cleared (seed-locked) but renders flat charcoal slab — timber register SYSTEMATIC 0-for-3 paths; storybook fachwerk braces returned (briefHash-dependent: subject-probe hash clean, amended hash regresses); wheel absent entirely (pale disc reads moon-orb) — wheel-over-race SYSTEMATIC across two seeds; prescribed race slot occluded by sign+parapet, race re-rendered as white weir cascade (race legibility seed-fragile: r2 MET, r3 FAIL). Crown cleared; queue + era edges MET. Subject-probe cell remains cell of record. Seed lever SPENT/INERT per the reviewer rail."
+      "note": "One-variable seed change (verdict #16 recommendation, owner-approved): seed 42424, identical brief (briefHash 9c10d497b9ca3d0a). REJECT per the mill-emphasis-r3 verdict (#17): housing tan stone cleared (seed-locked) but renders flat charcoal slab \u2014 timber register SYSTEMATIC 0-for-3 paths; storybook fachwerk braces returned (briefHash-dependent: subject-probe hash clean, amended hash regresses); wheel absent entirely (pale disc reads moon-orb) \u2014 wheel-over-race SYSTEMATIC across two seeds; prescribed race slot occluded by sign+parapet, race re-rendered as white weir cascade (race legibility seed-fragile: r2 MET, r3 FAIL). Crown cleared; queue + era edges MET. Subject-probe cell remains cell of record. Seed lever SPENT/INERT per the reviewer rail."
+    }
+  ],
+  "m6": [
+    {
+      "id": "m6-view1-d1-street-3q",
+      "file": "atelier/atlas-world-panels/m6-env-plates/m6_view1_d1_street_3q_raw.jpg",
+      "kind": "plate",
+      "view": "view 1 (hero street 3/4)",
+      "build": "9c54706 (town f148c864140b)",
+      "sha256_original": "beb95f561650e919517d793f8aebb0c5041b93dea2f0eccaa7229c727a25ec06",
+      "note": "D1 hero house street three-quarter plate with 1.00 m and 1.58 m scale figures (P4 final)."
+    },
+    {
+      "id": "m6-view2-d1-front-ortho",
+      "file": "atelier/atlas-world-panels/m6-env-plates/m6_view2_d1_front_ortho.jpg",
+      "kind": "plate",
+      "view": "view 2 (hero front ortho)",
+      "build": "9c54706 (town f148c864140b)",
+      "sha256_original": "1f1f38d2dc848d8b7fb8615344337b355a10402c4b56caf62ab0332c7c200563",
+      "note": "D1 hero house front orthographic elevation (P4 final)."
+    },
+    {
+      "id": "m6-view3-d1-side-ortho",
+      "file": "atelier/atlas-world-panels/m6-env-plates/m6_view3_d1_side_ortho.jpg",
+      "kind": "plate",
+      "view": "view 3 (hero side ortho)",
+      "build": "9c54706 (town f148c864140b)",
+      "sha256_original": "dae5c0c39a7049ef185defffd196fb868d78526182812a3194c92f0afaf92d94",
+      "note": "D1 hero house side orthographic elevation (P4 final)."
+    },
+    {
+      "id": "m6-view4-d1-back-ortho",
+      "file": "atelier/atlas-world-panels/m6-env-plates/m6_view4_d1_back_ortho.jpg",
+      "kind": "plate",
+      "view": "view 4 (hero back ortho)",
+      "build": "9c54706 (town f148c864140b)",
+      "sha256_original": "ec536fcec0f804befadf89afe0695c813f94c73491ce70d19377486ef76b0330",
+      "note": "D1 hero house rear orthographic elevation (P4 final)."
+    },
+    {
+      "id": "m6-view5-d1-hero-3q",
+      "file": "atelier/atlas-world-panels/m6-env-plates/m6_view5_d1_hero_3q_raw.jpg",
+      "kind": "plate",
+      "view": "view 5 (hero 3/4 closeup)",
+      "build": "9c54706 (town f148c864140b)",
+      "sha256_original": "f2b55ec422481b28da733095c6177caf55a8099cf45f344c93f26aee34454aaf",
+      "note": "D1 hero house close three-quarter plate (P4 final)."
+    },
+    {
+      "id": "m6-view6-d1-mannequin",
+      "file": "atelier/atlas-world-panels/m6-env-plates/m6_view6_d1_mannequin_raw.jpg",
+      "kind": "plate",
+      "view": "view 6 (hero scale markers)",
+      "build": "9c54706 (town f148c864140b)",
+      "sha256_original": "5fb9731929ec87a8dfbc6671f2407697fc81be4b5306e8e369afb30c47d3a065",
+      "note": "D1 hero house beside 1.00 m and 1.58 m character scale markers (P4 final)."
+    },
+    {
+      "id": "m6-view7a-lineup-3q-a",
+      "file": "atelier/atlas-world-panels/m6-env-plates/m6_view7a_lineup_d1_d3_d6_d7_3q_raw.jpg",
+      "kind": "plate",
+      "view": "view 7a (lineup D1/D3/D6/D7 3/4)",
+      "build": "9c54706 (town f148c864140b)",
+      "sha256_original": "e2658b6122e3469756be3243ae02cbedd41241687734a54bb4331025f588627b",
+      "note": "Kit lineup D1, D3, D6, D7 three-quarter plate (P4 final)."
+    },
+    {
+      "id": "m6-view7b-lineup-3q-b",
+      "file": "atelier/atlas-world-panels/m6-env-plates/m6_view7b_lineup_d2_d4_d5_d2r_3q_raw.jpg",
+      "kind": "plate",
+      "view": "view 7b (lineup D2/D4/D5/D2r 3/4)",
+      "build": "9c54706 (town f148c864140b)",
+      "sha256_original": "103366b11552998aff1d1a1aaaf1a94aecdc1692a3466d82b33dce454ed5bb59",
+      "note": "Kit lineup D2, D4, D5, D2r three-quarter plate (P4 final)."
+    },
+    {
+      "id": "m6-view7c-lineup-elev-a",
+      "file": "atelier/atlas-world-panels/m6-env-plates/m6_view7c_lineup_d1_d3_d6_d7_elev_ortho.jpg",
+      "kind": "plate",
+      "view": "view 7c (lineup D1/D3/D6/D7 ortho)",
+      "build": "9c54706 (town f148c864140b)",
+      "sha256_original": "6a9a44405b4222f0702d3667c5b775b76b0c5bd8686d33bc8a840687aa54dbbf",
+      "note": "Kit lineup D1, D3, D6, D7 elevation orthographic plate (P4 final)."
+    },
+    {
+      "id": "m6-view7d-lineup-elev-b",
+      "file": "atelier/atlas-world-panels/m6-env-plates/m6_view7d_lineup_d2_d4_d5_d2r_elev_ortho.jpg",
+      "kind": "plate",
+      "view": "view 7d (lineup D2/D4/D5/D2r ortho)",
+      "build": "9c54706 (town f148c864140b)",
+      "sha256_original": "c9b9d95d26c479f66e9afa2d53b4867f3e82f49a132544b4402ae3af2b3ba137",
+      "note": "Kit lineup D2, D4, D5, D2r elevation orthographic plate (P4 final)."
+    },
+    {
+      "id": "m6-view8-kit-exploded",
+      "file": "atelier/atlas-world-panels/m6-env-plates/m6_view8_kit_exploded_ortho.jpg",
+      "kind": "plate",
+      "view": "view 8 (kit exploded ortho)",
+      "build": "9c54706 (town f148c864140b)",
+      "sha256_original": "889f89e09d38e77b17e100ae487800a3ad6a818d655b35240a181c148823b662",
+      "note": "Kit exploded module sheet \u2014 54 modules across 4 shelves (P4 final)."
+    },
+    {
+      "id": "m6-view9-street-eye",
+      "file": "atelier/atlas-world-panels/m6-env-plates/m6_view9_street_eye_raw.jpg",
+      "kind": "plate",
+      "view": "view 9 (street eye height)",
+      "build": "9c54706 (town f148c864140b)",
+      "sha256_original": "ff9a7fd51af8b8dc27fa28e18cd52c1e763f4bae79ffdd307bbf0f512c5a3024",
+      "note": "10-house market street eye-height plate from south end setback with 1.00 m / 1.58 m scale figures beside D1 door (P4 final)."
+    },
+    {
+      "id": "m6-view10-street-3q",
+      "file": "atelier/atlas-world-panels/m6-env-plates/m6_view10_street_3q_raw.jpg",
+      "kind": "plate",
+      "view": "view 10 (street raised 3/4)",
+      "build": "9c54706 (town f148c864140b)",
+      "sha256_original": "40bf90c1bb2b062845b175ff3090447a4e95081dfb9eb6c10d7c8a31109b5d5c",
+      "note": "10-house market street raised three-quarter plate from south-east framing both sides and roof mix (P4 final)."
+    },
+    {
+      "id": "m6-view11-street-playcam",
+      "file": "atelier/atlas-world-panels/m6-env-plates/m6_view11_street_playcam_raw.jpg",
+      "kind": "plate",
+      "view": "view 11 (street playcam)",
+      "build": "9c54706 (town f148c864140b)",
+      "sha256_original": "c6351cb45093c24e7bfcac744df91f6760111a39940fe8f6273f6a7252d5187a",
+      "note": "10-house market street playable CameraRig plate (pitch 0.07 rad, distance 7 m) facing north (P4 surgical polish)."
+    },
+    {
+      "id": "m6-tex-kit-basecolor",
+      "file": "game-client/assets/models/env/maro-bell/m6-kit/textures/m6_kit_basecolor.png",
+      "kind": "texture",
+      "view": "kit basecolor (2048 px)",
+      "build": "9c54706 (town f148c864140b)",
+      "sha256_original": "beb23b21cf445e80efad7c629edcbf9abc285f1eaef39862420db2a1b623ffaa",
+      "note": "Shared procedural M6 kit basecolour atlas (plaster, stone, timber, roof tiles, joinery)."
+    },
+    {
+      "id": "m6-tex-kit-normal",
+      "file": "game-client/assets/models/env/maro-bell/m6-kit/textures/m6_kit_normal.png",
+      "kind": "texture",
+      "view": "kit normal (2048 px)",
+      "build": "9c54706 (town f148c864140b)",
+      "sha256_original": "502adc752c5249e6f8507e75b7214a50935d0380bc84fd495b52aae01111a912",
+      "note": "Shared procedural M6 kit tangent-space normal map."
+    },
+    {
+      "id": "m6-tex-kit-orm",
+      "file": "game-client/assets/models/env/maro-bell/m6-kit/textures/m6_kit_orm.png",
+      "kind": "texture",
+      "view": "kit ORM + height (2048 px)",
+      "build": "9c54706 (town f148c864140b)",
+      "sha256_original": "b533670591578fe35c5ee939b512615b91dc1b6774742a95e236c30ee5a48ad5",
+      "note": "Shared procedural M6 kit occlusion / roughness / metallic-height map."
+    },
+    {
+      "id": "m6-tex-d1-detail",
+      "file": "game-client/assets/models/env/maro-bell/m6-kit/textures/m6_d1_detail.png",
+      "kind": "texture",
+      "view": "D1 detail (1024 px)",
+      "build": "9c54706 (town f148c864140b)",
+      "sha256_original": "61d8ff06a612c159f9067358ea2604def2e3c01f4f8f3218a4a1fcf0a7cf92de",
+      "note": "D1 hero house procedural weathering detail map (rain streaks, ground dirt, cracks, repairs)."
+    }
+  ],
+  "m7": [
+    {
+      "id": "m7-view1-riverside-bridge",
+      "file": "atelier/atlas-world-panels/m7-env-plates/m7_view1_riverside_bridge.jpg",
+      "kind": "plate",
+      "view": "view 1 (riverside bridge & quay)",
+      "build": "295431731 (M7 R15b Neon)",
+      "sha256_original": "24c318f207e8026d2e00d1150f8226eb142f48cf872e978dc17c4b3b2c4ddf61",
+      "note": "Riverside market quay with crimson/blue/marigold stalls, moored boats, full 3-Arch Bridge with banners, and rising Bell Sanctuary."
+    },
+    {
+      "id": "m7-view2-market-boulevard",
+      "file": "atelier/atlas-world-panels/m7-env-plates/m7_view2_market_boulevard.jpg",
+      "kind": "plate",
+      "view": "view 2 (market boulevard)",
+      "build": "295431731 (M7 R15b Neon)",
+      "sha256_original": "423e1f1df63e35a09c4219bc080fb322a7b30fefbd2764fbeb49b12dfd67f0e6",
+      "note": "Pedestrian hero approach up the bustling stocked market boulevard framing Astrolabe, cherry blossoms, and Great Bell Sanctuary."
+    },
+    {
+      "id": "m7-view3-central-plaza",
+      "file": "atelier/atlas-world-panels/m7-env-plates/m7_view3_central_plaza.jpg",
+      "kind": "plate",
+      "view": "view 3 (central plaza & astrolabe)",
+      "build": "295431731 (M7 R15b Neon)",
+      "sha256_original": "96dae871bcd04465df9bd60cdfbde53573742c4f3f81dc638ab98cfe5033d1cf",
+      "note": "Central Plaza framing Golden Astrolabe fountain, stone benches, lavender planters, market stalls, and Great Bell Sanctuary."
+    },
+    {
+      "id": "m7-view4-bell-sanctuary",
+      "file": "atelier/atlas-world-panels/m7-env-plates/m7_view4_bell_sanctuary.jpg",
+      "kind": "plate",
+      "view": "view 4 (bell sanctuary & grand stairs)",
+      "build": "295431731 (M7 R15b Neon)",
+      "sha256_original": "e2ce378028d633bcc1cf7731f80acc6a05eaf9845d68ff2a4c355c136169f643",
+      "note": "Grounded plaza approach framing foreground market stalls, blossoms, dressed intermediate landings, harmonized sandstone runner, and Great Bell."
+    },
+    {
+      "id": "m7-view5-birds-eye-town",
+      "file": "atelier/atlas-world-panels/m7-env-plates/m7_view5_birds_eye_town.jpg",
+      "kind": "plate",
+      "view": "view 5 (bird's-eye 9-zone town)",
+      "build": "295431731 (M7 R15b Neon)",
+      "sha256_original": "cbd8c253273107d4f816de1c6e2c5cf372a81d8ae007e5d195ebf5eefdeed784",
+      "note": "High 3/4 aerial overview of dense 9-zone Maro Bell town (520+ buildings, 4,127 MultiMesh instances), twin waterfalls, aqueduct, and forested alpine hills."
+    }
+  ],
+  "linde_m7": [
+    {
+      "id": "linde-m7-view1-lower-plaza",
+      "file": "atelier/atlas-world-panels/linde-m7-env-plates/linde_m7_view1_lower_plaza.jpg",
+      "kind": "plate",
+      "view": "view 1 (lower plaza & fountain)",
+      "build": "c03b16659 (Linde M7 R3)",
+      "sha256_original": "608e44826a316559e46897aac7f6755a44808b6327382291837206ae971347ca",
+      "note": "Lower Plaza Delft tile medallions, wisteria-draped porcelain fountain with spray mist, pottery stalls, drifting sakura petals, and 3 grounded 1.30m townsfolk."
+    },
+    {
+      "id": "linde-m7-view2-colonnade-walk",
+      "file": "atelier/atlas-world-panels/linde-m7-env-plates/linde_m7_view2_colonnade_walk.jpg",
+      "kind": "plate",
+      "view": "view 2 (colonnade & garden walk)",
+      "build": "c03b16659 (Linde M7 R3)",
+      "sha256_original": "e24f9566c8b9c2594ed511e1e1432a3266033f1cd4487f52cbfdeb29784b6a31",
+      "note": "Tier 1 sweeping porcelain colonnade framing uncropped gazebo pavilion, MultiMesh hydrangea/lavender borders, amphoras, benches, and 3 strolling 1.30m NPCs."
+    },
+    {
+      "id": "linde-m7-view3-kiln-quarter",
+      "file": "atelier/atlas-world-panels/linde-m7-env-plates/linde_m7_view3_kiln_quarter.jpg",
+      "kind": "plate",
+      "view": "view 3 (kiln workshop quarter)",
+      "build": "c03b16659 (Linde M7 R3)",
+      "sha256_original": "09cef01c5117d8f4d1d54d76a9d7584f2159427527a488f8d72d0516ca8be709",
+      "note": "Kiln Quarter with dormered brick-and-porcelain workshops, warm terracotta baking ovens, timber eaves, ceramic display carts/crates, and 3 grounded artisans."
+    },
+    {
+      "id": "linde-m7-view4-guild-conservatory",
+      "file": "atelier/atlas-world-panels/linde-m7-env-plates/linde_m7_view4_guild_conservatory.jpg",
+      "kind": "plate",
+      "view": "view 4 (guild hall & conservatory)",
+      "build": "c03b16659 (Linde M7 R3)",
+      "sha256_original": "93201feb10f68effd97b2fdd35aa611c4ed2a66ea2660c96642dfe562965e9cf",
+      "note": "Amphitheater climb to aquamarine Crystal Conservatory Dome (29.65m <= 30m cap) and Civic Guild Hall (21.95m) with terraced flora and 3 grounded townsfolk."
+    },
+    {
+      "id": "linde-m7-view5-amphitheater",
+      "file": "atelier/atlas-world-panels/linde-m7-env-plates/linde_m7_view5_amphitheater.jpg",
+      "kind": "plate",
+      "view": "view 5 (amphitheater overview)",
+      "build": "c03b16659 (Linde M7 R3)",
+      "sha256_original": "48826c2f80d2d55925bf958437cd681e599e7482838bfab699d3c59a3c7420b2",
+      "note": "Three-quarter establishing overview of tiered porcelain garden town, un-walled south causeway, and 2,647 MultiMesh sakura, cypress, and broadleaf hill groves."
+    },
+    {
+      "id": "linde-m7-view6-top-down",
+      "file": "atelier/atlas-world-panels/linde-m7-env-plates/linde_m7_view6_top_down.jpg",
+      "kind": "plate",
+      "view": "view 6 (top-down spatial plan)",
+      "build": "c03b16659 (Linde M7 R3)",
+      "sha256_original": "6ba75f7a660d8c9806ea60a150861d28a4d7dabdad7930338bc2f0359e21861b",
+      "note": "High oblique plan confirming radial terrace layout, 0 outer fortress wall/moat, 5 walkable routes (0% blocked), and forested perpetual-spring hillsides."
+    }
+  ],
+  "maro_v2_m7": [
+    {
+      "id": "maro-v2-m7-view1-quay-market",
+      "file": "atelier/atlas-world-panels/m7-v2-env-plates/maro_v2_m7_view1_quay_market.jpg",
+      "kind": "plate",
+      "view": "view 1 (quay market & riverfront)",
+      "build": "F-270 M7 R6 (from e62417ca7)",
+      "sha256_original": "337319733fa8fb8c637a97e03672abe8fc5da32a9bd8661246510724f9da3fa9",
+      "note": "Crescent Quay Market promenade with half-timbered shops, crimson/blue stalls, hydrangea/lavender curb planters, moored skiffs, S-Bridge, and grounded 1.30m Maro Folk."
+    },
+    {
+      "id": "maro-v2-m7-view2-plaza-fountain",
+      "file": "atelier/atlas-world-panels/m7-v2-env-plates/maro_v2_m7_view2_plaza_fountain.jpg",
+      "kind": "plate",
+      "view": "view 2 (central plaza & astrolabe)",
+      "build": "F-270 M7 R6 (from e62417ca7)",
+      "sha256_original": "4f2051199ff1bc32f9fd5ae23338c99442a9b4bedf7ea735c362ae90fc3e124e",
+      "note": "Tier 2 Central Plaza with Golden Astrolabe fountain spray, terrace blossom trees, grounded 1.30m townsfolk, and rising Bell Sanctuary landmark."
+    },
+    {
+      "id": "maro-v2-m7-view3-bridge-waterfalls",
+      "file": "atelier/atlas-world-panels/m7-v2-env-plates/maro_v2_m7_view3_bridge_waterfalls.jpg",
+      "kind": "plate",
+      "view": "view 3 (S-bridge, river & twin waterfalls)",
+      "build": "F-270 M7 R6 (from e62417ca7)",
+      "sha256_original": "643c616dadeb8a81e4d92e047ea612d10e87fce6eabdffe6fa46307747e5026a",
+      "note": "Two-bend S-curved 4-arch stone bridge spanning reflective jade-turquoise river with moored boats, frothy twin waterfall cascades, mist, and densely forested hillside groves."
+    },
+    {
+      "id": "maro-v2-m7-view4-bell-sanctuary",
+      "file": "atelier/atlas-world-panels/m7-v2-env-plates/maro_v2_m7_view4_bell_sanctuary.jpg",
+      "kind": "plate",
+      "view": "view 4 (bell sanctuary approach)",
+      "build": "F-270 M7 R6 (from e62417ca7)",
+      "sha256_original": "a63f3a6fc105fe830b883a1b9d0109f630b5b7c3492a68e4c400d55c8c8680d2",
+      "note": "Asymmetric terraced grand stair climb to the 29.94m Great Bell Sanctuary (royal-blue/gold belfry canopy), grounded 1.30m pilgrim, hillside cottages, and lush terrace flora."
+    },
+    {
+      "id": "maro-v2-m7-view5-town-overview",
+      "file": "atelier/atlas-world-panels/m7-v2-env-plates/maro_v2_m7_view5_town_overview.jpg",
+      "kind": "plate",
+      "view": "view 5 (9-zone hillside overview)",
+      "build": "F-270 M7 R6 (from e62417ca7)",
+      "sha256_original": "95f384911cb7a81f041d72b4718bd45a94ae0b2893ce13d7fba9127c48d755d0",
+      "note": "Three-quarter establishing overview of the sunlit 9-zone hillside town with varied terracotta/slate-blue/ochre roofs, 3,195 MultiMesh outskirts groves/meadows, and emerald-blue distant ridges."
+    },
+    {
+      "id": "maro-v2-m7-view6-top-down",
+      "file": "atelier/atlas-world-panels/m7-v2-env-plates/maro_v2_m7_view6_top_down.jpg",
+      "kind": "plate",
+      "view": "view 6 (top-down spatial plan)",
+      "build": "F-270 M7 R6 (from e62417ca7)",
+      "sha256_original": "7d18bb0f2821660dde8f8e28eb5a074d7ee371137154b9e73afb798fadd0a136",
+      "note": "High oblique spatial plan confirming non-circular asymmetric hillside layout (river strictly in southern valley), 5/5 unobstructed walkable routes, and organic MultiMesh woodland/meadow clusters."
     }
   ]
 }

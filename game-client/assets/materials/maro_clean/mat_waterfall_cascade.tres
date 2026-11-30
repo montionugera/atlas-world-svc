@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_waterfall_cascade.gdshader" id="1_shd"]
+[ext_resource type="Texture2D" path="res://assets/textures/env/maro-clean/waterfall_foam_cascade_albedo.png" id="2_wf"]
+
+[resource]
+resource_name = "mat_waterfall_cascade"
+shader = ExtResource("1_shd")
+shader_parameter/water_deep = Color(0.08, 0.42, 0.66, 1)
+shader_parameter/water_turquoise = Color(0.24, 0.72, 0.90, 1)
+shader_parameter/foam_white = Color(0.92, 0.96, 0.98, 1)
+shader_parameter/fall_speed = 1.25
+shader_parameter/opacity = 0.96
+shader_parameter/edge_softness = 0.16
+shader_parameter/time_offset = 0.0
+shader_parameter/use_manual_time = false
+shader_parameter/manual_time = 0.0
+shader_parameter/cascade_tex = ExtResource("2_wf")
+shader_parameter/use_cascade_tex = true

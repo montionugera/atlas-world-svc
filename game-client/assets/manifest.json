@@ -265,7 +265,7 @@
       }
     },
     "npc:maro_folk_girl": {
-      "scene": "res://studio-cache/44d527b739a0a3ebf81b9da31473092e7e67939227dc79d1776927c6703aaf2c.glb",
+      "scene": "res://studio-cache/ea2829d7c7e95a31010276acea48363a6bb8c997a8bfc1f307f29db0e03b85f9.glb",
       "source": "Asset Studio library asset 01a1bc6e-5925-7f2d-a09d-10398f9abf67 (client atlas-world); bytes not in this repo",
       "license": "studio-private",
       "tier": "bespoke",
@@ -274,7 +274,7 @@
         "from": "asset-studio",
         "assetStudioAsset": "01a1bc6e-5925-7f2d-a09d-10398f9abf67",
         "tag": "reviewed:v1",
-        "sha256": "44d527b739a0a3ebf81b9da31473092e7e67939227dc79d1776927c6703aaf2c"
+        "sha256": "ea2829d7c7e95a31010276acea48363a6bb8c997a8bfc1f307f29db0e03b85f9"
       },
       "anims": {
         "idle": "idle",
@@ -1241,6 +1241,885 @@
         "assetStudioAsset": "01a1dfa5-2163-7870-8b3f-2deebe8c524a",
         "tag": "maro-concept-overhaul-1115",
         "sha256": "aabb385c123e86931cc88d8b19af5d615c85e155c382d7a99089d3d1cef2bf00"
+      }
+    },
+    "mob:hobgoblin_mvp": {
+      "scene": "res://studio-cache/f7ee5fa81ec130239200e624df9a02bd7e4dda7e757e6e51528ef69e46d02e61.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20944-9eea-7044-818f-6fbc5b59b1e3 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20944-9eea-7044-818f-6fbc5b59b1e3",
+        "tag": "batch1-v1-approved",
+        "sha256": "f7ee5fa81ec130239200e624df9a02bd7e4dda7e757e6e51528ef69e46d02e61"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack",
+          "attack_sweep"
+        ],
+        "death": "death"
+      }
+    },
+    "mob:hobgoblin_raid": {
+      "scene": "res://studio-cache/455b0b2b09516fc0618f6490fc57ed23b44639cd950181a4143cb090baa203c3.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e0d-0c77-74fe-bf51-3c13a2cd87da (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e0d-0c77-74fe-bf51-3c13a2cd87da",
+        "tag": "batch1-v3-1124",
+        "sha256": "455b0b2b09516fc0618f6490fc57ed23b44639cd950181a4143cb090baa203c3"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:goblin_elite": {
+      "scene": "res://studio-cache/39a949a6d708ae3145de80ab05e7ec68e912616d753ebae4569db56d8f5004af.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e0d-0feb-736f-b549-2fc357ea49ee (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e0d-0feb-736f-b549-2fc357ea49ee",
+        "tag": "batch1-v3-1124",
+        "sha256": "39a949a6d708ae3145de80ab05e7ec68e912616d753ebae4569db56d8f5004af"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack",
+          "attack_sweep"
+        ],
+        "death": "death"
+      }
+    },
+    "mob:goblin_normal": {
+      "scene": "res://studio-cache/5f2ed76c015008568df636d6d6a990df80e977d19eef57038baa6ae47d7289d2.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e0d-1329-725a-80b6-e181822c06b9 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e0d-1329-725a-80b6-e181822c06b9",
+        "tag": "batch1-v3-1124",
+        "sha256": "5f2ed76c015008568df636d6d6a990df80e977d19eef57038baa6ae47d7289d2"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:goblin_minion": {
+      "scene": "res://studio-cache/617fd12fd5a50c86c778f46707b2845096c525045ede9d731c27ffa4177ff6de.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e0d-1659-7e06-a9a2-8b1ac47c3c0e (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e0d-1659-7e06-a9a2-8b1ac47c3c0e",
+        "tag": "batch1-v3-1124",
+        "sha256": "617fd12fd5a50c86c778f46707b2845096c525045ede9d731c27ffa4177ff6de"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:time_shard_wolf_mvp": {
+      "scene": "res://studio-cache/8380dce24b47123f7e9a09f92bb85aca8ad02c91ceba78f2c038d7191cb1ce66.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e57-65aa-7220-bea5-c2468c72ca99 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e57-65aa-7220-bea5-c2468c72ca99",
+        "tag": "batch1-v6-1124",
+        "sha256": "8380dce24b47123f7e9a09f92bb85aca8ad02c91ceba78f2c038d7191cb1ce66"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:time_shard_wolf_raid": {
+      "scene": "res://studio-cache/9dfd44c2f2f4257655db68c348d0088e02bb214fdda85ad77add47cc51e57028.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e57-6930-7b88-a8d8-19d74d9ea07d (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e57-6930-7b88-a8d8-19d74d9ea07d",
+        "tag": "batch1-v6-1124",
+        "sha256": "9dfd44c2f2f4257655db68c348d0088e02bb214fdda85ad77add47cc51e57028"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:frost_wolf_elite": {
+      "scene": "res://studio-cache/5d313e357a67b83827b275359c9c29396dac912a1a318bc9087d821e450749b9.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e57-6c9c-739c-89a3-0dfd298932ec (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e57-6c9c-739c-89a3-0dfd298932ec",
+        "tag": "batch1-v6-1124",
+        "sha256": "5d313e357a67b83827b275359c9c29396dac912a1a318bc9087d821e450749b9"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:frost_wolf_normal": {
+      "scene": "res://studio-cache/39d4251136cfd79a1c7cb46fe106426ca2cae18b07e194c3bc3161b2bf9a7df0.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e57-6fe2-70d8-bcd1-6dbe092a1ddd (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e57-6fe2-70d8-bcd1-6dbe092a1ddd",
+        "tag": "batch1-v6-1124",
+        "sha256": "39d4251136cfd79a1c7cb46fe106426ca2cae18b07e194c3bc3161b2bf9a7df0"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:frost_wolf_minion": {
+      "scene": "res://studio-cache/843e073c0bd4ee9a8d4a9565f974fb00717d17650b9ac514b9e9816bbb7068f7.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e57-733a-7f6b-882a-d9e0d7240e74 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e57-733a-7f6b-882a-d9e0d7240e74",
+        "tag": "batch1-v6-1124",
+        "sha256": "843e073c0bd4ee9a8d4a9565f974fb00717d17650b9ac514b9e9816bbb7068f7"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:crystal_golem_mvp": {
+      "scene": "res://studio-cache/9108c5ab7ae3bfd7a916eb56bb8b251efc734aa4a352fec176b06a3f2cbba597.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e33-7a66-7a33-9ff1-36b7dbb74cbf (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e33-7a66-7a33-9ff1-36b7dbb74cbf",
+        "tag": "batch1-v4-1124",
+        "sha256": "9108c5ab7ae3bfd7a916eb56bb8b251efc734aa4a352fec176b06a3f2cbba597"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack",
+          "attack_sweep"
+        ],
+        "death": "death"
+      }
+    },
+    "mob:crystal_golem_raid": {
+      "scene": "res://studio-cache/08be9e5410295947d389f13fa37e2651a5925bba8296fa0af6f2c801a5b1e64a.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e33-7e18-7b68-be50-4b8f8fe8afab (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e33-7e18-7b68-be50-4b8f8fe8afab",
+        "tag": "batch1-v4-1124",
+        "sha256": "08be9e5410295947d389f13fa37e2651a5925bba8296fa0af6f2c801a5b1e64a"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack",
+          "attack_sweep"
+        ],
+        "death": "death"
+      }
+    },
+    "mob:crystal_golem_elite": {
+      "scene": "res://studio-cache/e70ab43ed7044c27e29cf73f5e61890861e6db7a7e716f02bd7151197bfa3f39.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e33-81c5-71c5-82dc-06ef17b3f352 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e33-81c5-71c5-82dc-06ef17b3f352",
+        "tag": "batch1-v4-1124",
+        "sha256": "e70ab43ed7044c27e29cf73f5e61890861e6db7a7e716f02bd7151197bfa3f39"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack",
+          "attack_sweep"
+        ],
+        "death": "death"
+      }
+    },
+    "mob:moss_stone_golem_normal": {
+      "scene": "res://studio-cache/5e35d0a7d20d8609dbe0710be0e9b48f47a28216fe2f3203a8d6c04bcd9dce29.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e33-851a-72cc-b9e8-e413f59cadec (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e33-851a-72cc-b9e8-e413f59cadec",
+        "tag": "batch1-v4-1124",
+        "sha256": "5e35d0a7d20d8609dbe0710be0e9b48f47a28216fe2f3203a8d6c04bcd9dce29"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:moss_stone_golem_minion": {
+      "scene": "res://studio-cache/744bdd281183676fca8ac71fd84a416b8961fff3f6c761c2d7484ce850ef4276.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e33-885b-7777-8ae4-72ffd7d9d9c9 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e33-885b-7777-8ae4-72ffd7d9d9c9",
+        "tag": "batch1-v4-1124",
+        "sha256": "744bdd281183676fca8ac71fd84a416b8961fff3f6c761c2d7484ce850ef4276"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:sporecap_mvp": {
+      "scene": "res://studio-cache/4bb22750fe5dc7e4db614bc21c27163aca6daeb587ef229233b25368db7c7ff5.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e0d-3ce3-7f9c-b5e2-4184cab5857d (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e0d-3ce3-7f9c-b5e2-4184cab5857d",
+        "tag": "batch1-v3-1124",
+        "sha256": "4bb22750fe5dc7e4db614bc21c27163aca6daeb587ef229233b25368db7c7ff5"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:sporecap_raid": {
+      "scene": "res://studio-cache/ba9b0a506f04e4b05b0c3bc414b7f902bfa9fe7f8fffe91ab5fa23a6b941d3a7.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e0d-3fc3-75f6-8c38-fa6bbc89147c (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e0d-3fc3-75f6-8c38-fa6bbc89147c",
+        "tag": "batch1-v3-1124",
+        "sha256": "ba9b0a506f04e4b05b0c3bc414b7f902bfa9fe7f8fffe91ab5fa23a6b941d3a7"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:sporecap_elite": {
+      "scene": "res://studio-cache/c7da3bb454eb818c130a758c664b3fcf6b167744684268b6153f19271a57c17c.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e0d-428c-7074-883f-9c5a0c49d963 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e0d-428c-7074-883f-9c5a0c49d963",
+        "tag": "batch1-v3-1124",
+        "sha256": "c7da3bb454eb818c130a758c664b3fcf6b167744684268b6153f19271a57c17c"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:sporecap_normal": {
+      "scene": "res://studio-cache/2ed5e7f0de212a32da97b8e16aac619c3fd506d1ab5e95663596b16ada6f9bfa.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e0d-454a-7b35-bd97-716b6b3b4643 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e0d-454a-7b35-bd97-716b6b3b4643",
+        "tag": "batch1-v3-1124",
+        "sha256": "2ed5e7f0de212a32da97b8e16aac619c3fd506d1ab5e95663596b16ada6f9bfa"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:sporecap_minion": {
+      "scene": "res://studio-cache/a6506534695b3f92ffa4e33cb82c04ad198d46a681ebea08697fe31bf0cb4b6f.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e0d-4813-7d73-b217-f5c5204cf412 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e0d-4813-7d73-b217-f5c5204cf412",
+        "tag": "batch1-v3-1124",
+        "sha256": "a6506534695b3f92ffa4e33cb82c04ad198d46a681ebea08697fe31bf0cb4b6f"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:rift_dragon_mvp": {
+      "scene": "res://studio-cache/0d00e84758fcaf00b95c5e6b6a9ede144b2decc449862ec75cbad7265dcda261.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a21b2d-f6cf-7c0f-9de4-47d3d7d2c2f8 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a21b2d-f6cf-7c0f-9de4-47d3d7d2c2f8",
+        "tag": "batch2-v4-signed",
+        "sha256": "0d00e84758fcaf00b95c5e6b6a9ede144b2decc449862ec75cbad7265dcda261"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack",
+          "attack_sweep"
+        ],
+        "death": "death"
+      }
+    },
+    "mob:rift_dragon_raid": {
+      "scene": "res://studio-cache/f40df300581e7f2a2c4ba44728aa7514abce3c4cf636781b04b23b797c850eed.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a21b2d-fa6d-7404-87eb-994b6351cbcc (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a21b2d-fa6d-7404-87eb-994b6351cbcc",
+        "tag": "batch2-v4-signed",
+        "sha256": "f40df300581e7f2a2c4ba44728aa7514abce3c4cf636781b04b23b797c850eed"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack",
+          "attack_sweep"
+        ],
+        "death": "death"
+      }
+    },
+    "mob:rift_dragon_elite": {
+      "scene": "res://studio-cache/f950a3909497341d8f42c7c7993390aee48201009d6ba8ad82f48b390c35f67d.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a21b2d-fdc4-722f-83a8-ac3a3385adb4 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a21b2d-fdc4-722f-83a8-ac3a3385adb4",
+        "tag": "batch2-v4-signed",
+        "sha256": "f950a3909497341d8f42c7c7993390aee48201009d6ba8ad82f48b390c35f67d"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:rift_dragon_normal": {
+      "scene": "res://studio-cache/a559907a23d6b4dbac448182fe6db6ce45edaef395c52775dfd8b2495326f8e4.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a21b2e-00ae-7ec1-b0a3-d6f71a240ed9 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a21b2e-00ae-7ec1-b0a3-d6f71a240ed9",
+        "tag": "batch2-v4-signed",
+        "sha256": "a559907a23d6b4dbac448182fe6db6ce45edaef395c52775dfd8b2495326f8e4"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:rift_dragon_minion": {
+      "scene": "res://studio-cache/7e87a23c1a0898e25c98f991298f09e38c40d485a324e45b1507bd10d58d2c84.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a21b2e-0376-7c8c-8bb9-ce47f4b0f40a (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a21b2e-0376-7c8c-8bb9-ce47f4b0f40a",
+        "tag": "batch2-v4-signed",
+        "sha256": "7e87a23c1a0898e25c98f991298f09e38c40d485a324e45b1507bd10d58d2c84"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:river_croc_mvp": {
+      "scene": "res://studio-cache/5162aaefcd60ccd108f40369980a47a4e614e65b17e14f3118b68042151708bd.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a21b2e-06e4-7c85-85cd-2fba712587bd (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a21b2e-06e4-7c85-85cd-2fba712587bd",
+        "tag": "batch2-v4-signed",
+        "sha256": "5162aaefcd60ccd108f40369980a47a4e614e65b17e14f3118b68042151708bd"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack",
+          "attack_sweep"
+        ],
+        "death": "death"
+      }
+    },
+    "mob:river_croc_raid": {
+      "scene": "res://studio-cache/d23a6796c24ed0d0057966d95bc076ac82eb697373cb83c959c48153bf0b6edd.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a21b2e-0a2e-7c5f-8ef5-045be6c37786 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a21b2e-0a2e-7c5f-8ef5-045be6c37786",
+        "tag": "batch2-v4-signed",
+        "sha256": "d23a6796c24ed0d0057966d95bc076ac82eb697373cb83c959c48153bf0b6edd"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack",
+          "attack_sweep"
+        ],
+        "death": "death"
+      }
+    },
+    "mob:river_croc_elite": {
+      "scene": "res://studio-cache/0f7bedccf534fd0ade8794c2fb40ac76ba3fc362d15297a3fa3704e653a9b7ae.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a21b2e-0d4d-77d4-96bf-00dc1e2352ae (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a21b2e-0d4d-77d4-96bf-00dc1e2352ae",
+        "tag": "batch2-v4-signed",
+        "sha256": "0f7bedccf534fd0ade8794c2fb40ac76ba3fc362d15297a3fa3704e653a9b7ae"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:river_croc_normal": {
+      "scene": "res://studio-cache/d393d04485091fbdcbcbba3b68955d3b10d57ebc42fd80af31814e73d834f75e.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a21b2e-1058-7a30-98e3-d8ab1d2c72b1 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a21b2e-1058-7a30-98e3-d8ab1d2c72b1",
+        "tag": "batch2-v4-signed",
+        "sha256": "d393d04485091fbdcbcbba3b68955d3b10d57ebc42fd80af31814e73d834f75e"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:river_croc_minion": {
+      "scene": "res://studio-cache/dfd09605def5324d34333fabd3ba125176313ef5d27b65674e661eee43bc4bb3.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a21b2e-1396-70bf-8516-5e2282147419 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a21b2e-1396-70bf-8516-5e2282147419",
+        "tag": "batch2-v4-signed",
+        "sha256": "dfd09605def5324d34333fabd3ba125176313ef5d27b65674e661eee43bc4bb3"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:sky_hawk_mvp": {
+      "scene": "res://studio-cache/752e2ba4a766459cd7107955e0f82b73107fd6c78456832f92bf11202eb6005f.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a21b2e-16c7-71ff-a87d-d278766b5ed6 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a21b2e-16c7-71ff-a87d-d278766b5ed6",
+        "tag": "batch2-v4-signed",
+        "sha256": "752e2ba4a766459cd7107955e0f82b73107fd6c78456832f92bf11202eb6005f"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack",
+          "attack_sweep"
+        ],
+        "death": "death"
+      }
+    },
+    "mob:sky_hawk_raid": {
+      "scene": "res://studio-cache/4f9a42cd076a0e27c43fbb5d216ec323da87d2b39e58dc0b15f7c15226c6418b.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a21b2e-19f0-779d-bae2-338b0cd254dd (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a21b2e-19f0-779d-bae2-338b0cd254dd",
+        "tag": "batch2-v4-signed",
+        "sha256": "4f9a42cd076a0e27c43fbb5d216ec323da87d2b39e58dc0b15f7c15226c6418b"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack",
+          "attack_sweep"
+        ],
+        "death": "death"
+      }
+    },
+    "mob:sky_hawk_elite": {
+      "scene": "res://studio-cache/93d04b09a893cfa346f2cac30c05459a9ab11ebe0881d8a471a86843d140aea5.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a21b2e-1d00-74a0-9042-c112d7293441 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a21b2e-1d00-74a0-9042-c112d7293441",
+        "tag": "batch2-v4-signed",
+        "sha256": "93d04b09a893cfa346f2cac30c05459a9ab11ebe0881d8a471a86843d140aea5"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:sky_hawk_normal": {
+      "scene": "res://studio-cache/31707f8a2ff4aea216cd1a1b304ec046ede10781e224d6f127fe2efdf5b0e43d.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a21b2e-2022-701e-90f6-4725388c5442 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a21b2e-2022-701e-90f6-4725388c5442",
+        "tag": "batch2-v4-signed",
+        "sha256": "31707f8a2ff4aea216cd1a1b304ec046ede10781e224d6f127fe2efdf5b0e43d"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:sky_hawk_minion": {
+      "scene": "res://studio-cache/5b2628ec79abc811ef1c7d58a2d12a5cddab06d7b99d9ac1f8b7717f72cbd119.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a21b2e-2326-7957-b855-3f5aa36ba4d2 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a21b2e-2326-7957-b855-3f5aa36ba4d2",
+        "tag": "batch2-v4-signed",
+        "sha256": "5b2628ec79abc811ef1c7d58a2d12a5cddab06d7b99d9ac1f8b7717f72cbd119"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:stoneback_turtle_mvp": {
+      "scene": "res://studio-cache/fe682e300d51db9780f529761a9b028fcdbb249d60511d94369a8f3e4741afc8.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a21b2e-2689-7900-8c5b-b8387c8a7027 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a21b2e-2689-7900-8c5b-b8387c8a7027",
+        "tag": "batch2-v4-signed",
+        "sha256": "fe682e300d51db9780f529761a9b028fcdbb249d60511d94369a8f3e4741afc8"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack",
+          "attack_sweep"
+        ],
+        "death": "death"
+      }
+    },
+    "mob:stoneback_turtle_raid": {
+      "scene": "res://studio-cache/eb47dbd041c3dfae25e4c8e68849a3466aa2133b215d8cf2958c545191750aec.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a21b2e-29df-7bb6-9997-5ae3a2f9280c (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a21b2e-29df-7bb6-9997-5ae3a2f9280c",
+        "tag": "batch2-v4-signed",
+        "sha256": "eb47dbd041c3dfae25e4c8e68849a3466aa2133b215d8cf2958c545191750aec"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack",
+          "attack_sweep"
+        ],
+        "death": "death"
+      }
+    },
+    "mob:stoneback_turtle_elite": {
+      "scene": "res://studio-cache/738a5517838bd9db7c174bab9e7bb7da22ce620c554e35b72ab45aaecdea9b97.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a21b2e-2cf6-735e-9fc0-8d0457b4d916 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a21b2e-2cf6-735e-9fc0-8d0457b4d916",
+        "tag": "batch2-v4-signed",
+        "sha256": "738a5517838bd9db7c174bab9e7bb7da22ce620c554e35b72ab45aaecdea9b97"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:stoneback_turtle_normal": {
+      "scene": "res://studio-cache/90e4fe485ea287f2ff3e02652f6898f180636071fea062bd806314fcd949c692.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a21b2e-304a-77d8-ba49-e2b5d636d6c0 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a21b2e-304a-77d8-ba49-e2b5d636d6c0",
+        "tag": "batch2-v4-signed",
+        "sha256": "90e4fe485ea287f2ff3e02652f6898f180636071fea062bd806314fcd949c692"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      }
+    },
+    "mob:stoneback_turtle_minion": {
+      "scene": "res://studio-cache/34c71dc02f35739ea6cc0330353d85a4d66631e9de22f704754a12d80c7f94e2.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a21b2e-3385-73a3-a6b9-2c597a258b20 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a21b2e-3385-73a3-a6b9-2c597a258b20",
+        "tag": "batch2-v4-signed",
+        "sha256": "34c71dc02f35739ea6cc0330353d85a4d66631e9de22f704754a12d80c7f94e2"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
       }
     }
   }

@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "town-death-raid-staging-camp",
+  "name": "Pale Cliff Raid Staging Camp",
+  "map_id": null,
+  "parent_district_id": "district-death-d3-pale-sovereign",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "town",
+  "status": "mystery",
+  "core_rationale": "West ledge camp marked by twin obsidian monoliths and pale lanterns before the raid peninsula.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    51,
+    55
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Pale Cliff Raid Staging Camp within Floor D3 · Pale Sovereign, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor D3 · Pale Sovereign by landmarks characteristic of Pale Crossing — Death Realm at Lv 51-55.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Pale Cliff Raid Staging Camp once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D3 · Pale Sovereign (district-death-d3-pale-sovereign) under continent-13-pale-crossing-death-realm at grid [0, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing — Death Realm visual identity within Floor D3 · Pale Sovereign at Lv 51-55."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d3-pale-sovereign.grid_nodes at [0, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

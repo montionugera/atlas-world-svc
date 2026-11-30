@@ -233,4 +233,4 @@ Legend link: the Wardens keep an incomplete ledger associated with the Last Cala
 
 ## Never use (retired names)
 
-Lumi, Adena, Mammon, Soulshot, Spiritshot, Giran, Seven Signs, Tontatta, Mink, Lunarian, Bahamut, Fenrir, Ninth Cala Knight, Mira, Thessa
+Lumi, Adena, Mammon, Soulshot, Spiritshot, Giran, Seven Signs, Tontatta, Mink, Lunarian, Bahamut, Fenrir, Ninth Cala Knight, Mira, Thessa, Lantern Hollow, Root-Train Roundhouse, Porcelain Loom Sanctuary, Draft-Kiln Post, Cinnamon-Mill Haven, Carillon Hearth Belfry, Porcelain Loom, Carillon Belfry

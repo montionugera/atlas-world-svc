@@ -1,0 +1,1319 @@
+[gd_scene load_steps=68 format=3 uid="uid://marobellcleanassetzoo01"]
+
+[ext_resource type="Script" path="res://src/World/MaroBellAssetZoo.cs" id="1_ctrl"]
+[ext_resource type="Shader" path="res://assets/shaders/maro_sky_clouds.gdshader" id="2_sky"]
+[ext_resource type="Material" path="res://assets/materials/maro_clean/mat_promenade_cobble.tres" id="3_prom_mat"]
+[ext_resource type="Material" path="res://assets/materials/maro_clean/mat_meadow_ground.tres" id="4_meadow_mat"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/curb_border_straight.glb" id="5_curb"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/hydrangea_planter_clean.glb" id="6_planter"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/tree_emerald_fluffy.glb" id="7_tree_em"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/tree_blossom_fluffy.glb" id="8_tree_bl"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/bush_emerald_large.glb" id="9_bush_em"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/bush_blossom_small.glb" id="10_bush_bl"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/astrolabe_fountain_clean.glb" id="11_fountain"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/plaza_bench_clean.glb" id="12_bench"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_townhouse_walkin_body.glb" id="13_house_body"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_townhouse_walkin_roof.glb" id="14_house_roof"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_bell_banner_clean.glb" id="15_banner"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/terrace_stairs_120cm.glb" id="16_stairs"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/market_stall_clean.glb" id="17_stall"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/street_lantern_clean.glb" id="18_lantern"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/tree_planter_bed_clean.glb" id="19_tree_bed"]
+[ext_resource type="PackedScene" path="res://assets/models/env/maro-clean/maro_townhouse_terracotta_roof.glb" id="20_house_roof_tc"]
+[ext_resource type="Texture2D" path="res://assets/textures/env/maro-clean/ashlar_limestone_albedo.png" id="21_ashlar_tex"]
+[ext_resource type="Shader" path="res://assets/shaders/maro_river_water.gdshader" id="22_river_shd"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("2_sky")
+shader_parameter/sky_top_color = Color(0.10, 0.42, 0.90, 1)
+shader_parameter/sky_mid_color = Color(0.30, 0.67, 0.97, 1)
+shader_parameter/horizon_color = Color(0.92, 0.95, 0.98, 1)
+shader_parameter/ground_color = Color(0.46, 0.62, 0.74, 1)
+shader_parameter/cloud_lit_color = Color(1, 0.99, 0.95, 1)
+shader_parameter/cloud_shadow_color = Color(0.56, 0.70, 0.90, 1)
+shader_parameter/sun_color = Color(1, 0.95, 0.82, 1)
+shader_parameter/sun_size = 0.032
+shader_parameter/sun_halo_strength = 0.45
+shader_parameter/cloud_coverage = 0.48
+shader_parameter/cloud_softness = 0.28
+shader_parameter/cloud_speed = 0.006
+shader_parameter/time_offset = 0.0
+
+[sub_resource type="Sky" id="Sky_maro"]
+sky_material = SubResource("ShaderMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_maro"]
+background_mode = 2
+sky = SubResource("Sky_maro")
+ambient_light_source = 3
+ambient_light_color = Color(0.48, 0.64, 0.92, 1)
+ambient_light_sky_contribution = 0.70
+ambient_light_energy = 0.28
+tonemap_mode = 2
+tonemap_exposure = 0.96
+tonemap_white = 5.5
+ssao_enabled = true
+ssao_radius = 1.15
+ssao_intensity = 1.45
+ssao_power = 1.45
+ssao_detail = 0.45
+ssil_enabled = false
+glow_enabled = true
+glow_intensity = 0.34
+glow_strength = 0.62
+glow_bloom = 0.08
+glow_hdr_threshold = 1.08
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.76, 0.88, 0.98, 1)
+fog_sun_scatter = 0.45
+fog_density = 0.28
+fog_aerial_perspective = 0.48
+fog_sky_affect = 0.02
+fog_depth_begin = 38.0
+fog_depth_end = 135.0
+fog_depth_curve = 1.15
+adjustment_enabled = true
+adjustment_brightness = 1.00
+adjustment_contrast = 1.05
+adjustment_saturation = 0.96
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_promenade"]
+size = Vector2(60, 13)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_promenade"]
+size = Vector3(60, 0.4, 13)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_meadow_ns"]
+size = Vector2(160, 60)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_meadow_ew"]
+size = Vector2(50, 13)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_meadow"]
+size = Vector3(160, 0.4, 133)
+
+[sub_resource type="Gradient" id="Gradient_splash_fade"]
+offsets = PackedFloat32Array(0, 0.18, 0.72, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.72, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_splash_fade"]
+gradient = SubResource("Gradient_splash_fade")
+width = 64
+
+[sub_resource type="Gradient" id="Gradient_splash_radial"]
+offsets = PackedFloat32Array(0, 0.32, 0.76, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.82, 1, 1, 1, 0.16, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_splash"]
+gradient = SubResource("Gradient_splash_radial")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_splash"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.04
+emission_ring_radius = 0.22
+emission_ring_inner_radius = 0.02
+direction = Vector3(0, 1, 0)
+spread = 48.0
+initial_velocity_min = 1.65
+initial_velocity_max = 2.75
+gravity = Vector3(0, -7.2, 0)
+scale_min = 0.70
+scale_max = 1.40
+color = Color(0.97, 1, 1, 0.94)
+color_ramp = SubResource("GradientTexture1D_splash_fade")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_splash_quad"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = SubResource("GradientTexture2D_splash")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_splash"]
+material = SubResource("StandardMaterial3D_splash_quad")
+size = Vector2(0.16, 0.16)
+
+[sub_resource type="SphereMesh" id="SphereMesh_valley_hill"]
+material = ExtResource("4_meadow_mat")
+radius = 18.0
+height = 12.0
+radial_segments = 20
+rings = 10
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_distant_ridge"]
+albedo_color = Color(0.46, 0.64, 0.78, 1)
+roughness = 0.96
+specular_mode = 2
+
+[sub_resource type="SphereMesh" id="SphereMesh_distant_ridge"]
+material = SubResource("StandardMaterial3D_distant_ridge")
+radius = 28.0
+height = 22.0
+radial_segments = 24
+rings = 10
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_windmill_tower"]
+albedo_color = Color(0.84, 0.79, 0.70, 1)
+roughness = 0.88
+specular_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_windmill_roof"]
+albedo_color = Color(0.24, 0.36, 0.56, 1)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_windmill_sails"]
+albedo_color = Color(0.92, 0.88, 0.78, 1)
+roughness = 0.85
+specular_mode = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_windmill_tower"]
+material = SubResource("StandardMaterial3D_windmill_tower")
+top_radius = 1.05
+bottom_radius = 1.65
+height = 9.0
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_windmill_roof"]
+material = SubResource("StandardMaterial3D_windmill_roof")
+top_radius = 0.05
+bottom_radius = 1.35
+height = 2.4
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_windmill_sail_v"]
+material = SubResource("StandardMaterial3D_windmill_sails")
+size = Vector3(0.58, 4.8, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_windmill_sail_h"]
+material = SubResource("StandardMaterial3D_windmill_sails")
+size = Vector3(4.8, 0.58, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_backdrop_limestone"]
+albedo_color = Color(0.92, 0.87, 0.78, 1)
+albedo_texture = ExtResource("21_ashlar_tex")
+roughness = 0.90
+specular_mode = 2
+uv1_scale = Vector3(0.28, 0.28, 0.28)
+uv1_triplanar = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_terrace_pedestal"]
+material = SubResource("StandardMaterial3D_backdrop_limestone")
+size = Vector3(11.6, 1.24, 9.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_retaining_wall_12"]
+material = SubResource("StandardMaterial3D_backdrop_limestone")
+size = Vector3(12.0, 1.24, 0.65)
+
+[sub_resource type="BoxMesh" id="BoxMesh_retaining_wall_14"]
+material = SubResource("StandardMaterial3D_backdrop_limestone")
+size = Vector3(14.0, 1.24, 0.65)
+
+[sub_resource type="BoxMesh" id="BoxMesh_aqueduct_pier"]
+material = SubResource("StandardMaterial3D_backdrop_limestone")
+size = Vector3(1.8, 11.0, 2.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_aqueduct_deck"]
+material = SubResource("StandardMaterial3D_backdrop_limestone")
+size = Vector3(48.0, 2.0, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_aqueduct_parapet"]
+material = SubResource("StandardMaterial3D_backdrop_limestone")
+size = Vector3(48.0, 0.9, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_aqueduct_spandrel"]
+material = SubResource("StandardMaterial3D_backdrop_limestone")
+size = Vector3(2.2, 2.4, 1.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sanctuary_plinth"]
+material = SubResource("StandardMaterial3D_backdrop_limestone")
+size = Vector3(9.0, 10.0, 9.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sanctuary_tower"]
+material = SubResource("StandardMaterial3D_backdrop_limestone")
+size = Vector3(5.6, 12.0, 5.6)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_sanctuary_roof"]
+material = SubResource("StandardMaterial3D_windmill_roof")
+top_radius = 0.08
+bottom_radius = 4.3
+height = 4.8
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_sanctuary_spire"]
+material = SubResource("StandardMaterial3D_windmill_sails")
+top_radius = 0.04
+bottom_radius = 0.28
+height = 2.2
+radial_segments = 8
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_backdrop_river"]
+render_priority = 0
+shader = ExtResource("22_river_shd")
+shader_parameter/shallow_color = Color(0.09, 0.64, 0.62, 1)
+shader_parameter/deep_color = Color(0.02, 0.28, 0.54, 1)
+shader_parameter/foam_color = Color(0.90, 0.98, 0.96, 1)
+shader_parameter/deep_distance = 3.2
+shader_parameter/foam_distance = 0.45
+shader_parameter/flow_speed = 0.35
+shader_parameter/normal_strength = 0.35
+shader_parameter/ripple_scale = 5.0
+shader_parameter/water_opacity = 0.97
+shader_parameter/sparkle_strength = 0.42
+shader_parameter/refraction_strength = 0.0
+shader_parameter/time_offset = 0.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_backdrop_river"]
+material = SubResource("ShaderMaterial_backdrop_river")
+size = Vector2(92, 22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_quay_wall_e"]
+material = SubResource("StandardMaterial3D_backdrop_limestone")
+size = Vector3(0.8, 0.65, 56)
+
+[sub_resource type="BoxMesh" id="BoxMesh_quay_wall_fare"]
+material = SubResource("StandardMaterial3D_backdrop_limestone")
+size = Vector3(1.0, 1.35, 56)
+
+[sub_resource type="BoxMesh" id="BoxMesh_river_bridge_deck"]
+material = SubResource("StandardMaterial3D_backdrop_limestone")
+size = Vector3(24.0, 0.75, 4.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_river_bridge_pier"]
+material = SubResource("StandardMaterial3D_backdrop_limestone")
+size = Vector3(1.2, 2.5, 5.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_river_bridge_parapet"]
+material = SubResource("StandardMaterial3D_backdrop_limestone")
+size = Vector3(24.0, 0.85, 0.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_eastbank_pedestal"]
+material = SubResource("StandardMaterial3D_backdrop_limestone")
+size = Vector3(11.6, 1.44, 9.2)
+
+[node name="MaroBellAssetZoo" type="Node3D"]
+script = ExtResource("1_ctrl")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_maro")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.743145, -0.411457, 0.527676, 0, 0.788011, 0.615661, -0.669131, -0.457526, 0.585606, 0, 18, 0)
+rotation_degrees = Vector3(-38, 42, 0)
+light_color = Color(1, 0.92, 0.77, 1)
+light_energy = 1.44
+light_angular_distance = 0.2
+shadow_enabled = true
+shadow_bias = 0.025
+shadow_normal_bias = 1.2
+shadow_blur = 1.4
+directional_shadow_mode = 2
+directional_shadow_split_1 = 0.14
+directional_shadow_split_2 = 0.34
+directional_shadow_split_3 = 0.62
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 65.0
+
+[node name="FillLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-45, -135, 0)
+light_color = Color(0.50, 0.68, 0.96, 1)
+light_energy = 0.18
+shadow_enabled = false
+
+[node name="Ground" type="Node3D" parent="."]
+
+[node name="FlagstonePromenade" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0.5)
+material_override = ExtResource("3_prom_mat")
+mesh = SubResource("PlaneMesh_promenade")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Ground/FlagstonePromenade"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground/FlagstonePromenade/StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+shape = SubResource("BoxShape3D_promenade")
+
+[node name="MeadowNorth" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -36)
+material_override = ExtResource("4_meadow_mat")
+mesh = SubResource("PlaneMesh_meadow_ns")
+
+[node name="MeadowSouth" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 37)
+material_override = ExtResource("4_meadow_mat")
+mesh = SubResource("PlaneMesh_meadow_ns")
+
+[node name="MeadowWest" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53, 0, 0.5)
+material_override = ExtResource("4_meadow_mat")
+mesh = SubResource("PlaneMesh_meadow_ew")
+
+[node name="MeadowEast" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57, 0, 0.5)
+material_override = ExtResource("4_meadow_mat")
+mesh = SubResource("PlaneMesh_meadow_ew")
+
+[node name="MeadowCollision" type="StaticBody3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.205, 0.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground/MeadowCollision"]
+shape = SubResource("BoxShape3D_meadow")
+
+[node name="CurbsNorth" type="Node3D" parent="Ground"]
+
+[node name="CurbN_00" parent="Ground/CurbsNorth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, -6)
+
+[node name="CurbN_01" parent="Ground/CurbsNorth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -6)
+
+[node name="CurbN_02" parent="Ground/CurbsNorth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -6)
+
+[node name="CurbN_03" parent="Ground/CurbsNorth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -6)
+
+[node name="CurbN_04" parent="Ground/CurbsNorth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -6)
+
+[node name="CurbN_05" parent="Ground/CurbsNorth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -6)
+
+[node name="CurbN_06" parent="Ground/CurbsNorth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -6)
+
+[node name="CurbN_07" parent="Ground/CurbsNorth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -6)
+
+[node name="CurbN_08" parent="Ground/CurbsNorth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -6)
+
+[node name="CurbN_09" parent="Ground/CurbsNorth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -6)
+
+[node name="CurbN_10" parent="Ground/CurbsNorth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -6)
+
+[node name="CurbN_11" parent="Ground/CurbsNorth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -6)
+
+[node name="CurbN_12" parent="Ground/CurbsNorth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -6)
+
+[node name="CurbN_13" parent="Ground/CurbsNorth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, -6)
+
+[node name="CurbN_14" parent="Ground/CurbsNorth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -6)
+
+[node name="CurbsSouth" type="Node3D" parent="Ground"]
+
+[node name="CurbS_00" parent="Ground/CurbsSouth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, 7)
+
+[node name="CurbS_01" parent="Ground/CurbsSouth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, 7)
+
+[node name="CurbS_02" parent="Ground/CurbsSouth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 7)
+
+[node name="CurbS_03" parent="Ground/CurbsSouth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 7.42)
+
+[node name="CurbS_04" parent="Ground/CurbsSouth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 7.42)
+
+[node name="CurbS_05" parent="Ground/CurbsSouth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 7)
+
+[node name="CurbS_06" parent="Ground/CurbsSouth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 7)
+
+[node name="CurbS_07" parent="Ground/CurbsSouth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 7)
+
+[node name="CurbS_08" parent="Ground/CurbsSouth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 7)
+
+[node name="CurbS_09" parent="Ground/CurbsSouth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 7.42)
+
+[node name="CurbS_10" parent="Ground/CurbsSouth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 7.42)
+
+[node name="CurbS_11" parent="Ground/CurbsSouth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 7)
+
+[node name="CurbS_12" parent="Ground/CurbsSouth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 7)
+
+[node name="CurbS_13" parent="Ground/CurbsSouth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 7)
+
+[node name="CurbS_14" parent="Ground/CurbsSouth" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 7)
+
+[node name="CurbS_Return_W1" parent="Ground/CurbsSouth" instance=ExtResource("5_curb")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -0.14, 0, 0, -16, 0, 7.21)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="CurbS_Return_W2" parent="Ground/CurbsSouth" instance=ExtResource("5_curb")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -0.14, 0, 0, -8, 0, 7.21)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="CurbS_Return_E1" parent="Ground/CurbsSouth" instance=ExtResource("5_curb")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -0.14, 0, 0, 8, 0, 7.21)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="CurbS_Return_E2" parent="Ground/CurbsSouth" instance=ExtResource("5_curb")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -0.14, 0, 0, 16, 0, 7.21)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Exhibits" type="Node3D" parent="."]
+
+[node name="Exhibit1_Ground" type="Node3D" parent="Exhibits"]
+
+[node name="Planter_Ex1_W" parent="Exhibits/Exhibit1_Ground" instance=ExtResource("6_planter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 0, 5.4)
+
+[node name="Planter_Ex1_E" parent="Exhibits/Exhibit1_Ground" instance=ExtResource("6_planter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 0, 5.4)
+
+[node name="Bush_Curb_W1" parent="Exhibits/Exhibit1_Ground" instance=ExtResource("9_bush_em")]
+transform = Transform3D(0.920505, 0, 0.390731, 0, 1, 0, -0.390731, 0, 0.920505, -23.6, 0, 6.2)
+rotation_degrees = Vector3(0, 23, 0)
+
+[node name="Bush_Curb_W2" parent="Exhibits/Exhibit1_Ground" instance=ExtResource("10_bush_bl")]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -22.5, 0, 6.3)
+rotation_degrees = Vector3(0, -30, 0)
+
+[node name="Bush_Curb_E1" parent="Exhibits/Exhibit1_Ground" instance=ExtResource("9_bush_em")]
+transform = Transform3D(0.882948, 0, -0.469472, 0, 1, 0, 0.469472, 0, 0.882948, -16.8, 0, 6.2)
+rotation_degrees = Vector3(0, -28, 0)
+
+[node name="Bush_Curb_E2" parent="Exhibits/Exhibit1_Ground" instance=ExtResource("10_bush_bl")]
+transform = Transform3D(0.95, 0, 0.31, 0, 1, 0, -0.31, 0, 0.95, -15.4, 0, 6.6)
+
+[node name="Bush_Curb_N1" parent="Exhibits/Exhibit1_Ground" instance=ExtResource("9_bush_em")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.2, 0, -5.25)
+
+[node name="Planter_Curb_N1" parent="Exhibits/Exhibit1_Ground" instance=ExtResource("6_planter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -5.3)
+
+[node name="Planter_Curb_S1" parent="Exhibits/Exhibit1_Ground" instance=ExtResource("6_planter")]
+transform = Transform3D(0.984808, 0, -0.173648, 0, 1, 0, 0.173648, 0, 0.984808, -13.6, 0, 6.5)
+rotation_degrees = Vector3(0, -10, 0)
+
+[node name="Bush_Curb_S1" parent="Exhibits/Exhibit1_Ground" instance=ExtResource("10_bush_bl")]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, -12.1, 0, 6.75)
+rotation_degrees = Vector3(0, 25, 0)
+
+[node name="Exhibit2_Flora" type="Node3D" parent="Exhibits"]
+
+[node name="TreeBed_Emerald" parent="Exhibits/Exhibit2_Flora" instance=ExtResource("19_tree_bed")]
+transform = Transform3D(-0.422618, 0, 0.906308, 0, 1, 0, -0.906308, 0, -0.422618, -12.2, 0, -2)
+rotation_degrees = Vector3(0, 115, 0)
+
+[node name="TreeBed_Blossom" parent="Exhibits/Exhibit2_Flora" instance=ExtResource("19_tree_bed")]
+transform = Transform3D(0.819152, 0, -0.573576, 0, 1, 0, 0.573576, 0, 0.819152, -7.5, 0, -2)
+rotation_degrees = Vector3(0, -35, 0)
+
+[node name="TreeEmeraldFluffy" parent="Exhibits/Exhibit2_Flora" instance=ExtResource("7_tree_em")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.2, 0, -2)
+
+[node name="TreeBlossomFluffy" parent="Exhibits/Exhibit2_Flora" instance=ExtResource("8_tree_bl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -2)
+
+[node name="BushEmeraldLarge" parent="Exhibits/Exhibit2_Flora" instance=ExtResource("9_bush_em")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.15, 0, -1.1)
+
+[node name="BushBlossomSmall" parent="Exhibits/Exhibit2_Flora" instance=ExtResource("10_bush_bl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.75, 0, -1.2)
+
+[node name="Bush_Curb_Ex2" parent="Exhibits/Exhibit2_Flora" instance=ExtResource("9_bush_em")]
+transform = Transform3D(0.85, 0, 0.52, 0, 1, 0, -0.52, 0, 0.85, -4.85, 0, -2.1)
+
+[node name="Planter_Curb_Ex2" parent="Exhibits/Exhibit2_Flora" instance=ExtResource("6_planter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 0, 5.15)
+
+[node name="Bush_Bed_Em_W" parent="Exhibits/Exhibit2_Flora" instance=ExtResource("9_bush_em")]
+transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, -13.85, 0, -3.15)
+rotation_degrees = Vector3(0, 35, 0)
+
+[node name="Bush_Bed_Bl_Mid" parent="Exhibits/Exhibit2_Flora" instance=ExtResource("10_bush_bl")]
+transform = Transform3D(0.927184, 0, -0.374607, 0, 1, 0, 0.374607, 0, 0.927184, -9.85, 0, -0.65)
+rotation_degrees = Vector3(0, -22, 0)
+
+[node name="Bush_Bed_Bl_E" parent="Exhibits/Exhibit2_Flora" instance=ExtResource("10_bush_bl")]
+transform = Transform3D(0.669131, 0, 0.743145, 0, 1, 0, -0.743145, 0, 0.669131, -6.15, 0, -3.25)
+rotation_degrees = Vector3(0, 48, 0)
+
+[node name="Planter_Flora_Mid" parent="Exhibits/Exhibit2_Flora" instance=ExtResource("6_planter")]
+transform = Transform3D(0.990268, 0, 0.139173, 0, 1, 0, -0.139173, 0, 0.990268, -9.85, 0, -3.55)
+rotation_degrees = Vector3(0, 8, 0)
+
+[node name="PlazaBench_Ex2" parent="Exhibits/Exhibit2_Flora" instance=ExtResource("12_bench")]
+transform = Transform3D(0.996195, 0, -0.087156, 0, 1, 0, 0.087156, 0, 0.996195, -9.85, 0, 0.45)
+rotation_degrees = Vector3(0, -5, 0)
+
+[node name="Planter_Curb_S2" parent="Exhibits/Exhibit2_Flora" instance=ExtResource("6_planter")]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, -9.6, 0, 6.5)
+rotation_degrees = Vector3(0, 10, 0)
+
+[node name="Bush_Curb_S2" parent="Exhibits/Exhibit2_Flora" instance=ExtResource("9_bush_em")]
+transform = Transform3D(0.927184, 0, -0.374607, 0, 1, 0, 0.374607, 0, 0.927184, -6.4, 0, 6.1)
+rotation_degrees = Vector3(0, -22, 0)
+
+[node name="Exhibit3_Fountain" type="Node3D" parent="Exhibits"]
+
+[node name="AstrolabeFountain" parent="Exhibits/Exhibit3_Fountain" instance=ExtResource("11_fountain")]
+
+[node name="PlazaBench_W" parent="Exhibits/Exhibit3_Fountain" instance=ExtResource("12_bench")]
+transform = Transform3D(0.139173, 0, 0.990268, 0, 1, 0, -0.990268, 0, 0.139173, -4.55, 0, -0.35)
+rotation_degrees = Vector3(0, 82, 0)
+
+[node name="PlazaBench_E" parent="Exhibits/Exhibit3_Fountain" instance=ExtResource("12_bench")]
+transform = Transform3D(0.139173, 0, -0.990268, 0, 1, 0, 0.990268, 0, 0.139173, 4.55, 0, -0.35)
+rotation_degrees = Vector3(0, -82, 0)
+
+[node name="Planter_Fountain_NW" parent="Exhibits/Exhibit3_Fountain" instance=ExtResource("6_planter")]
+transform = Transform3D(0.819152, 0, -0.573576, 0, 1, 0, 0.573576, 0, 0.819152, -3.8, 0, -2.6)
+rotation_degrees = Vector3(0, -35, 0)
+
+[node name="Planter_Fountain_NE" parent="Exhibits/Exhibit3_Fountain" instance=ExtResource("6_planter")]
+transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, 3.8, 0, -2.6)
+rotation_degrees = Vector3(0, 35, 0)
+
+[node name="FountainSplash_0" type="GPUParticles3D" parent="Exhibits/Exhibit3_Fountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 0.56, 0)
+cast_shadow = 0
+amount = 48
+lifetime = 0.80
+preprocess = 0.5
+fixed_fps = 30
+visibility_aabb = AABB(-1, -0.5, -1, 2, 2, 2)
+process_material = SubResource("ParticleProcessMaterial_splash")
+draw_pass_1 = SubResource("QuadMesh_splash")
+
+[node name="FountainSplash_1" type="GPUParticles3D" parent="Exhibits/Exhibit3_Fountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, -1.55)
+cast_shadow = 0
+amount = 48
+lifetime = 0.80
+preprocess = 0.5
+fixed_fps = 30
+visibility_aabb = AABB(-1, -0.5, -1, 2, 2, 2)
+process_material = SubResource("ParticleProcessMaterial_splash")
+draw_pass_1 = SubResource("QuadMesh_splash")
+
+[node name="FountainSplash_2" type="GPUParticles3D" parent="Exhibits/Exhibit3_Fountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 0.56, 0)
+cast_shadow = 0
+amount = 48
+lifetime = 0.80
+preprocess = 0.5
+fixed_fps = 30
+visibility_aabb = AABB(-1, -0.5, -1, 2, 2, 2)
+process_material = SubResource("ParticleProcessMaterial_splash")
+draw_pass_1 = SubResource("QuadMesh_splash")
+
+[node name="FountainSplash_3" type="GPUParticles3D" parent="Exhibits/Exhibit3_Fountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 1.55)
+cast_shadow = 0
+amount = 48
+lifetime = 0.80
+preprocess = 0.5
+fixed_fps = 30
+visibility_aabb = AABB(-1, -0.5, -1, 2, 2, 2)
+process_material = SubResource("ParticleProcessMaterial_splash")
+draw_pass_1 = SubResource("QuadMesh_splash")
+
+[node name="Exhibit4_Townhouse" type="Node3D" parent="Exhibits"]
+
+[node name="TownhouseBody" parent="Exhibits/Exhibit4_Townhouse" instance=ExtResource("13_house_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -2.2)
+
+[node name="TownhouseRoof" parent="Exhibits/Exhibit4_Townhouse" instance=ExtResource("14_house_roof")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -2.2)
+
+[node name="Banner_W" parent="Exhibits/Exhibit4_Townhouse" instance=ExtResource("15_banner")]
+transform = Transform3D(0.951057, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.951057, 7.1, 0, 2.5)
+rotation_degrees = Vector3(0, 18, 0)
+
+[node name="Banner_E" parent="Exhibits/Exhibit4_Townhouse" instance=ExtResource("15_banner")]
+transform = Transform3D(-0.819152, 0, -0.573576, 0, 1, 0, 0.573576, 0, -0.819152, 16.7, 0, 3.6)
+rotation_degrees = Vector3(0, -145, 0)
+
+[node name="Planter_House_W" parent="Exhibits/Exhibit4_Townhouse" instance=ExtResource("6_planter")]
+transform = Transform3D(0.994522, 0, 0.104528, 0, 1, 0, -0.104528, 0, 0.994522, 9.3, 0, 2.1)
+rotation_degrees = Vector3(0, 6, 0)
+
+[node name="Planter_House_E" parent="Exhibits/Exhibit4_Townhouse" instance=ExtResource("6_planter")]
+transform = Transform3D(0.970296, 0, -0.241922, 0, 1, 0, 0.241922, 0, 0.970296, 14.9, 0, 2.15)
+rotation_degrees = Vector3(0, -14, 0)
+
+[node name="Bush_House_SW" parent="Exhibits/Exhibit4_Townhouse" instance=ExtResource("9_bush_em")]
+transform = Transform3D(0.933580, 0, 0.358368, 0, 1, 0, -0.358368, 0, 0.933580, 7.2, 0, 1.85)
+rotation_degrees = Vector3(0, 21, 0)
+
+[node name="Bush_House_SE" parent="Exhibits/Exhibit4_Townhouse" instance=ExtResource("10_bush_bl")]
+transform = Transform3D(0.913545, 0, -0.406737, 0, 1, 0, 0.406737, 0, 0.913545, 16.8, 0, 1.85)
+rotation_degrees = Vector3(0, -24, 0)
+
+[node name="Bush_House_W2" parent="Exhibits/Exhibit4_Townhouse" instance=ExtResource("10_bush_bl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 0, -1.2)
+
+[node name="Planter_Curb_S3" parent="Exhibits/Exhibit4_Townhouse" instance=ExtResource("6_planter")]
+transform = Transform3D(0.984808, 0, -0.173648, 0, 1, 0, 0.173648, 0, 0.984808, 9.6, 0, 6.5)
+rotation_degrees = Vector3(0, -10, 0)
+
+[node name="Bush_Curb_S3" parent="Exhibits/Exhibit4_Townhouse" instance=ExtResource("10_bush_bl")]
+transform = Transform3D(0.927184, 0, 0.374607, 0, 1, 0, -0.374607, 0, 0.927184, 11.1, 0, 6.75)
+rotation_degrees = Vector3(0, 22, 0)
+
+[node name="Bush_Curb_S4" parent="Exhibits/Exhibit4_Townhouse" instance=ExtResource("9_bush_em")]
+transform = Transform3D(0.882948, 0, -0.469472, 0, 1, 0, 0.469472, 0, 0.882948, 12.7, 0, 6.6)
+rotation_degrees = Vector3(0, -28, 0)
+
+[node name="Planter_Curb_S4" parent="Exhibits/Exhibit4_Townhouse" instance=ExtResource("6_planter")]
+transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, 14.45, 0, 6.5)
+rotation_degrees = Vector3(0, 12, 0)
+
+[node name="HearthLight" type="OmniLight3D" parent="Exhibits/Exhibit4_Townhouse"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.72, -4.65)
+light_color = Color(1, 0.54, 0.16, 1)
+light_energy = 3.8
+omni_range = 6.5
+omni_attenuation = 1.35
+
+[node name="InteriorFillLight" type="OmniLight3D" parent="Exhibits/Exhibit4_Townhouse"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2.55, -2.2)
+light_color = Color(0.86, 0.84, 0.92, 1)
+light_energy = 0.30
+omni_range = 7.5
+omni_attenuation = 1.1
+
+[node name="Exhibit5_Terrace" type="Node3D" parent="Exhibits"]
+
+[node name="TerraceStairs" parent="Exhibits/Exhibit5_Terrace" instance=ExtResource("16_stairs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, -2.5)
+
+[node name="Banner_Terrace" parent="Exhibits/Exhibit5_Terrace" instance=ExtResource("15_banner")]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 26.2, 1.2, -2.5)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="MarketStall" parent="Exhibits/Exhibit5_Terrace" instance=ExtResource("17_stall")]
+transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, 21.4, 0, 3)
+rotation_degrees = Vector3(0, 12, 0)
+
+[node name="StreetLantern" parent="Exhibits/Exhibit5_Terrace" instance=ExtResource("18_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.2, 0, 3.15)
+
+[node name="StreetLanternLight" type="OmniLight3D" parent="Exhibits/Exhibit5_Terrace"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.2, 2.55, 3.6)
+light_color = Color(1, 0.7, 0.24, 1)
+light_energy = 1.6
+omni_range = 4.6
+omni_attenuation = 1.2
+
+[node name="StreetLantern_W" parent="Exhibits/Exhibit5_Terrace" instance=ExtResource("18_lantern")]
+transform = Transform3D(0.951057, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.951057, 18.35, 0, 3.15)
+rotation_degrees = Vector3(0, 18, 0)
+
+[node name="StreetLanternLight_W" type="OmniLight3D" parent="Exhibits/Exhibit5_Terrace"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 2.55, 3.59)
+light_color = Color(1, 0.7, 0.24, 1)
+light_energy = 1.6
+omni_range = 4.6
+omni_attenuation = 1.2
+
+[node name="MarketStall_E" parent="Exhibits/Exhibit5_Terrace" instance=ExtResource("17_stall")]
+transform = Transform3D(0.913545, 0, -0.406737, 0, 1, 0, 0.406737, 0, 0.913545, 28.45, 0, 2.3)
+rotation_degrees = Vector3(0, -24, 0)
+
+[node name="Planter_Ex5_Market" parent="Exhibits/Exhibit5_Terrace" instance=ExtResource("6_planter")]
+transform = Transform3D(0.258819, 0, 0.965926, 0, 1, 0, -0.965926, 0, 0.258819, 24.95, 0, 1.25)
+rotation_degrees = Vector3(0, 75, 0)
+
+[node name="Planter_Ex5_MarketE" parent="Exhibits/Exhibit5_Terrace" instance=ExtResource("6_planter")]
+transform = Transform3D(0.913545, 0, -0.406737, 0, 1, 0, 0.406737, 0, 0.913545, 26.85, 0, 4.85)
+rotation_degrees = Vector3(0, -24, 0)
+
+[node name="PlazaBench_Ex5" parent="Exhibits/Exhibit5_Terrace" instance=ExtResource("12_bench")]
+transform = Transform3D(0.809017, 0, -0.587785, 0, 1, 0, 0.587785, 0, 0.809017, 31.1, 0, 4.3)
+rotation_degrees = Vector3(0, -36, 0)
+
+[node name="Planter_Stairs_W" parent="Exhibits/Exhibit5_Terrace" instance=ExtResource("6_planter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.7, 0, -0.6)
+
+[node name="Planter_Stairs_E" parent="Exhibits/Exhibit5_Terrace" instance=ExtResource("6_planter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.3, 0, -0.6)
+
+[node name="Bush_Stairs_W" parent="Exhibits/Exhibit5_Terrace" instance=ExtResource("9_bush_em")]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, 18.1, 0, 1.2)
+rotation_degrees = Vector3(0, 25, 0)
+
+[node name="Bush_Stairs_E" parent="Exhibits/Exhibit5_Terrace" instance=ExtResource("10_bush_bl")]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 30.4, 0, -0.25)
+rotation_degrees = Vector3(0, -30, 0)
+
+[node name="Bush_Curb_Ex5" parent="Exhibits/Exhibit5_Terrace" instance=ExtResource("9_bush_em")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.9, 0, -0.6)
+
+[node name="ValleyBackdrop" type="Node3D" parent="."]
+
+[node name="ValleyHill_W" type="MeshInstance3D" parent="ValleyBackdrop"]
+transform = Transform3D(1.5, 0, 0, 0, 0.78, 0, 0, 0, 1.1, -44, -2.2, -38)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_valley_hill")
+
+[node name="ValleyHill_NW" type="MeshInstance3D" parent="ValleyBackdrop"]
+transform = Transform3D(1.8, 0, 0, 0, 0.85, 0, 0, 0, 1.2, -14, -2.0, -46)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_valley_hill")
+
+[node name="ValleyHill_Center" type="MeshInstance3D" parent="ValleyBackdrop"]
+transform = Transform3D(2.2, 0, 0, 0, 0.95, 0, 0, 0, 1.3, 16, -2.2, -52)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_valley_hill")
+
+[node name="ValleyHill_NE" type="MeshInstance3D" parent="ValleyBackdrop"]
+transform = Transform3D(1.8, 0, 0, 0, 0.9, 0, 0, 0, 1.2, 44, -1.8, -48)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_valley_hill")
+
+[node name="ValleyHill_Far" type="MeshInstance3D" parent="ValleyBackdrop"]
+transform = Transform3D(3.4, 0, 0, 0, 1.15, 0, 0, 0, 1.4, 0, -2.4, -58)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_valley_hill")
+
+[node name="ValleyHill_FarW" type="MeshInstance3D" parent="ValleyBackdrop"]
+transform = Transform3D(2.2, 0, 0, 0, 0.85, 0, 0, 0, 1.3, -70, -2.2, -48)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_valley_hill")
+
+[node name="ValleyHill_FarE" type="MeshInstance3D" parent="ValleyBackdrop"]
+transform = Transform3D(2.2, 0, 0, 0, 0.85, 0, 0, 0, 1.3, 90, -2.2, -32)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_valley_hill")
+
+[node name="ValleyHill_EastClose" type="MeshInstance3D" parent="ValleyBackdrop"]
+transform = Transform3D(1.5, 0, 0, 0, 0.72, 0, 0, 0, 1.5, 86, -2.4, -2)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_valley_hill")
+
+[node name="BackdropRidge_W" type="MeshInstance3D" parent="ValleyBackdrop"]
+transform = Transform3D(2.4, 0, 0, 0, 1.05, 0, 0, 0, 1.2, -82, -5.0, -90)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_distant_ridge")
+
+[node name="BackdropRidge_NW" type="MeshInstance3D" parent="ValleyBackdrop"]
+transform = Transform3D(2.6, 0, 0, 0, 1.25, 0, 0, 0, 1.2, -38, -4.6, -94)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_distant_ridge")
+
+[node name="BackdropRidge_C" type="MeshInstance3D" parent="ValleyBackdrop"]
+transform = Transform3D(2.8, 0, 0, 0, 1.35, 0, 0, 0, 1.3, 4, -4.4, -100)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_distant_ridge")
+
+[node name="BackdropRidge_NE" type="MeshInstance3D" parent="ValleyBackdrop"]
+transform = Transform3D(2.5, 0, 0, 0, 1.18, 0, 0, 0, 1.2, 46, -4.8, -92)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_distant_ridge")
+
+[node name="BackdropRidge_E" type="MeshInstance3D" parent="ValleyBackdrop"]
+transform = Transform3D(2.4, 0, 0, 0, 1.05, 0, 0, 0, 1.2, 86, -5.0, -88)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_distant_ridge")
+
+[node name="BackdropAqueduct" type="Node3D" parent="ValleyBackdrop"]
+transform = Transform3D(0.994522, 0, -0.104528, 0, 1, 0, 0.104528, 0, 0.994522, 6, 0, -42)
+rotation_degrees = Vector3(0, -6, 0)
+
+[node name="AqueductDeck" type="MeshInstance3D" parent="ValleyBackdrop/BackdropAqueduct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aqueduct_deck")
+
+[node name="AqueductParapet" type="MeshInstance3D" parent="ValleyBackdrop/BackdropAqueduct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.45, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aqueduct_parapet")
+
+[node name="AqueductPier_0" type="MeshInstance3D" parent="ValleyBackdrop/BackdropAqueduct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 5.0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aqueduct_pier")
+
+[node name="AqueductPier_1" type="MeshInstance3D" parent="ValleyBackdrop/BackdropAqueduct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 5.0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aqueduct_pier")
+
+[node name="AqueductPier_2" type="MeshInstance3D" parent="ValleyBackdrop/BackdropAqueduct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5.0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aqueduct_pier")
+
+[node name="AqueductPier_3" type="MeshInstance3D" parent="ValleyBackdrop/BackdropAqueduct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 5.0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aqueduct_pier")
+
+[node name="AqueductPier_4" type="MeshInstance3D" parent="ValleyBackdrop/BackdropAqueduct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 5.0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aqueduct_pier")
+
+[node name="AqueductPier_5" type="MeshInstance3D" parent="ValleyBackdrop/BackdropAqueduct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 5.0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aqueduct_pier")
+
+[node name="AqueductSpandrel_0" type="MeshInstance3D" parent="ValleyBackdrop/BackdropAqueduct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 9.0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aqueduct_spandrel")
+
+[node name="AqueductSpandrel_1" type="MeshInstance3D" parent="ValleyBackdrop/BackdropAqueduct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 9.0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aqueduct_spandrel")
+
+[node name="AqueductSpandrel_2" type="MeshInstance3D" parent="ValleyBackdrop/BackdropAqueduct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aqueduct_spandrel")
+
+[node name="AqueductSpandrel_3" type="MeshInstance3D" parent="ValleyBackdrop/BackdropAqueduct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 9.0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aqueduct_spandrel")
+
+[node name="AqueductSpandrel_4" type="MeshInstance3D" parent="ValleyBackdrop/BackdropAqueduct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 9.0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aqueduct_spandrel")
+
+[node name="BackdropSanctuaryTower" type="Node3D" parent="ValleyBackdrop"]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 26, 0, -44)
+rotation_degrees = Vector3(0, -15, 0)
+
+[node name="SanctuaryPlinth" type="MeshInstance3D" parent="ValleyBackdrop/BackdropSanctuaryTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_sanctuary_plinth")
+
+[node name="SanctuaryShaft" type="MeshInstance3D" parent="ValleyBackdrop/BackdropSanctuaryTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.5, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_sanctuary_tower")
+
+[node name="SanctuaryRoof" type="MeshInstance3D" parent="ValleyBackdrop/BackdropSanctuaryTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21.8, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_sanctuary_roof")
+
+[node name="SanctuarySpire" type="MeshInstance3D" parent="ValleyBackdrop/BackdropSanctuaryTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 24.9, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_sanctuary_spire")
+
+[node name="BackdropWindmill" type="Node3D" parent="ValleyBackdrop"]
+transform = Transform3D(0.956305, 0, -0.292372, 0, 1, 0, 0.292372, 0, 0.956305, 44, 4.5, -49)
+rotation_degrees = Vector3(0, -17, 0)
+
+[node name="BackdropWindmillTower" type="MeshInstance3D" parent="ValleyBackdrop/BackdropWindmill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_windmill_tower")
+
+[node name="BackdropWindmillRoof" type="MeshInstance3D" parent="ValleyBackdrop/BackdropWindmill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_windmill_roof")
+
+[node name="BackdropWindmillRotor" type="Node3D" parent="ValleyBackdrop/BackdropWindmill"]
+transform = Transform3D(0.882948, -0.469472, 0, 0.469472, 0.882948, 0, 0, 0, 1, 0, 3.2, 1.35)
+rotation_degrees = Vector3(0, 0, 28)
+
+[node name="BackdropWindmillSailV" type="MeshInstance3D" parent="ValleyBackdrop/BackdropWindmill/BackdropWindmillRotor"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_windmill_sail_v")
+
+[node name="BackdropWindmillSailH" type="MeshInstance3D" parent="ValleyBackdrop/BackdropWindmill/BackdropWindmillRotor"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_windmill_sail_h")
+
+[node name="BackdropTerraceWall_W" type="Node3D" parent="ValleyBackdrop"]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, -21, 0, -11.5)
+rotation_degrees = Vector3(0, 10, 0)
+
+[node name="WallBody_W" type="MeshInstance3D" parent="ValleyBackdrop/BackdropTerraceWall_W"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.60, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_retaining_wall_12")
+
+[node name="WallCap_W0" parent="ValleyBackdrop/BackdropTerraceWall_W" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.8, -4, 1.15, 0)
+
+[node name="WallCap_W1" parent="ValleyBackdrop/BackdropTerraceWall_W" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.8, 0, 1.15, 0)
+
+[node name="WallCap_W2" parent="ValleyBackdrop/BackdropTerraceWall_W" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.8, 4, 1.15, 0)
+
+[node name="BackdropTerraceWall_C" type="Node3D" parent="ValleyBackdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -12.8)
+
+[node name="WallBody_C" type="MeshInstance3D" parent="ValleyBackdrop/BackdropTerraceWall_C"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.60, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_retaining_wall_14")
+
+[node name="WallCap_C0" parent="ValleyBackdrop/BackdropTerraceWall_C" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.8, -4.5, 1.15, 0)
+
+[node name="WallCap_C1" parent="ValleyBackdrop/BackdropTerraceWall_C" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.8, 0, 1.15, 0)
+
+[node name="WallCap_C2" parent="ValleyBackdrop/BackdropTerraceWall_C" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.8, 4.5, 1.15, 0)
+
+[node name="BackdropTerraceWall_E" type="Node3D" parent="ValleyBackdrop"]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 26.5, 0, -11.5)
+rotation_degrees = Vector3(0, -15, 0)
+
+[node name="WallBody_E" type="MeshInstance3D" parent="ValleyBackdrop/BackdropTerraceWall_E"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.60, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_retaining_wall_12")
+
+[node name="WallCap_E0" parent="ValleyBackdrop/BackdropTerraceWall_E" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.8, -4, 1.15, 0)
+
+[node name="WallCap_E1" parent="ValleyBackdrop/BackdropTerraceWall_E" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.8, 0, 1.15, 0)
+
+[node name="WallCap_E2" parent="ValleyBackdrop/BackdropTerraceWall_E" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.8, 4, 1.15, 0)
+
+[node name="BackdropHouse_1" type="Node3D" parent="ValleyBackdrop"]
+transform = Transform3D(0.882948, 0, 0.469472, 0, 1, 0, -0.469472, 0, 0.882948, -26, 0, -17)
+rotation_degrees = Vector3(0, 28, 0)
+
+[node name="BackdropHouse_1_Body" parent="ValleyBackdrop/BackdropHouse_1" instance=ExtResource("13_house_body")]
+
+[node name="BackdropHouse_1_Roof" parent="ValleyBackdrop/BackdropHouse_1" instance=ExtResource("20_house_roof_tc")]
+
+[node name="BackdropWall_1a" parent="ValleyBackdrop/BackdropHouse_1" instance=ExtResource("5_curb")]
+transform = Transform3D(0.9, 0, 0, 0, 2, 0, 0, 0, 1, -2.5, 0, 4.6)
+
+[node name="BackdropWall_1b" parent="ValleyBackdrop/BackdropHouse_1" instance=ExtResource("5_curb")]
+transform = Transform3D(0.9, 0, 0, 0, 2, 0, 0, 0, 1, 2.5, 0, 4.6)
+
+[node name="BackdropHouse_2_Terrace" type="Node3D" parent="ValleyBackdrop"]
+transform = Transform3D(0.970296, 0, 0.241922, 0, 1, 0, -0.241922, 0, 0.970296, -15, 0, -21.5)
+rotation_degrees = Vector3(0, 14, 0)
+
+[node name="Pedestal_2" type="MeshInstance3D" parent="ValleyBackdrop/BackdropHouse_2_Terrace"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.60, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_terrace_pedestal")
+
+[node name="BackdropHouse_2_Body" parent="ValleyBackdrop/BackdropHouse_2_Terrace" instance=ExtResource("13_house_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.20, 0)
+
+[node name="BackdropHouse_2_Roof" parent="ValleyBackdrop/BackdropHouse_2_Terrace" instance=ExtResource("14_house_roof")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.20, 0)
+
+[node name="BackdropHouse_3" type="Node3D" parent="ValleyBackdrop"]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, -3, 0, -19.5)
+rotation_degrees = Vector3(0, -15, 0)
+
+[node name="BackdropHouse_3_Body" parent="ValleyBackdrop/BackdropHouse_3" instance=ExtResource("13_house_body")]
+
+[node name="BackdropHouse_3_Roof" parent="ValleyBackdrop/BackdropHouse_3" instance=ExtResource("20_house_roof_tc")]
+
+[node name="BackdropWall_3a" parent="ValleyBackdrop/BackdropHouse_3" instance=ExtResource("5_curb")]
+transform = Transform3D(0.9, 0, 0, 0, 2, 0, 0, 0, 1, -2.5, 0, 4.6)
+
+[node name="BackdropWall_3b" parent="ValleyBackdrop/BackdropHouse_3" instance=ExtResource("5_curb")]
+transform = Transform3D(0.9, 0, 0, 0, 2, 0, 0, 0, 1, 2.5, 0, 4.6)
+
+[node name="BackdropHouse_4_Terrace" type="Node3D" parent="ValleyBackdrop"]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 9.5, 0, -23)
+rotation_degrees = Vector3(0, 15, 0)
+
+[node name="Pedestal_4" type="MeshInstance3D" parent="ValleyBackdrop/BackdropHouse_4_Terrace"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.60, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_terrace_pedestal")
+
+[node name="BackdropHouse_4_Body" parent="ValleyBackdrop/BackdropHouse_4_Terrace" instance=ExtResource("13_house_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.20, 0)
+
+[node name="BackdropHouse_4_Roof" parent="ValleyBackdrop/BackdropHouse_4_Terrace" instance=ExtResource("14_house_roof")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.20, 0)
+
+[node name="BackdropHouse_5" type="Node3D" parent="ValleyBackdrop"]
+transform = Transform3D(0.898794, 0, -0.438371, 0, 1, 0, 0.438371, 0, 0.898794, 22.5, 0, -17)
+rotation_degrees = Vector3(0, -26, 0)
+
+[node name="BackdropHouse_5_Body" parent="ValleyBackdrop/BackdropHouse_5" instance=ExtResource("13_house_body")]
+
+[node name="BackdropHouse_5_Roof" parent="ValleyBackdrop/BackdropHouse_5" instance=ExtResource("20_house_roof_tc")]
+
+[node name="BackdropWall_5a" parent="ValleyBackdrop/BackdropHouse_5" instance=ExtResource("5_curb")]
+transform = Transform3D(0.9, 0, 0, 0, 2, 0, 0, 0, 1, -2.5, 0, 4.6)
+
+[node name="BackdropWall_5b" parent="ValleyBackdrop/BackdropHouse_5" instance=ExtResource("5_curb")]
+transform = Transform3D(0.9, 0, 0, 0, 2, 0, 0, 0, 1, 2.5, 0, 4.6)
+
+[node name="BackdropHouse_6" type="Node3D" parent="ValleyBackdrop"]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 34.5, 0, -13.5)
+rotation_degrees = Vector3(0, -30, 0)
+
+[node name="BackdropHouse_6_Body" parent="ValleyBackdrop/BackdropHouse_6" instance=ExtResource("13_house_body")]
+
+[node name="BackdropHouse_6_Roof" parent="ValleyBackdrop/BackdropHouse_6" instance=ExtResource("14_house_roof")]
+
+[node name="BackdropWall_6a" parent="ValleyBackdrop/BackdropHouse_6" instance=ExtResource("5_curb")]
+transform = Transform3D(0.9, 0, 0, 0, 2, 0, 0, 0, 1, -2.5, 0, 4.6)
+
+[node name="BackdropWall_6b" parent="ValleyBackdrop/BackdropHouse_6" instance=ExtResource("5_curb")]
+transform = Transform3D(0.9, 0, 0, 0, 2, 0, 0, 0, 1, 2.5, 0, 4.6)
+
+[node name="BackdropTree_01" parent="ValleyBackdrop" instance=ExtResource("7_tree_em")]
+transform = Transform3D(0.951623, 0, 0.443749, 0, 1.05, 0, -0.443749, 0, 0.951623, -31, 0, -11)
+
+[node name="BackdropTree_02" parent="ValleyBackdrop" instance=ExtResource("8_tree_bl")]
+transform = Transform3D(0.85, 0, -0.45, 0, 0.96, 0, 0.45, 0, 0.85, -34, 0, -4)
+
+[node name="BackdropTree_03" parent="ValleyBackdrop" instance=ExtResource("7_tree_em")]
+transform = Transform3D(-0.376222, 0, 1.03366, 0, 1.08, 0, -1.03366, 0, -0.376222, -32, 0, 3)
+
+[node name="BackdropTree_04" parent="ValleyBackdrop" instance=ExtResource("8_tree_bl")]
+transform = Transform3D(0.743145, 0, 0.669131, 0, 1, 0, -0.669131, 0, 0.743145, -29, 0, -24)
+
+[node name="BackdropTree_05" parent="ValleyBackdrop" instance=ExtResource("7_tree_em")]
+transform = Transform3D(-0.619462, 0, -0.884684, 0, 1.08, 0, 0.884684, 0, -0.619462, -21, 0, -28)
+
+[node name="BackdropTree_06" parent="ValleyBackdrop" instance=ExtResource("8_tree_bl")]
+transform = Transform3D(0.238114, 0, 0.888652, 0, 0.92, 0, -0.888652, 0, 0.238114, -13.5, 0, -16.5)
+
+[node name="BackdropTree_07" parent="ValleyBackdrop" instance=ExtResource("7_tree_em")]
+transform = Transform3D(0.835535, 0, -0.585048, 0, 1.02, 0, 0.585048, 0, 0.835535, -9, 0, -28)
+
+[node name="BackdropTree_08" parent="ValleyBackdrop" instance=ExtResource("8_tree_bl")]
+transform = Transform3D(0.92, 0, 0.45, 0, 1.02, 0, -0.45, 0, 0.92, -6.5, 0, -29)
+
+[node name="BackdropTree_09" parent="ValleyBackdrop" instance=ExtResource("7_tree_em")]
+transform = Transform3D(0.65, 0, -0.85, 0, 1.04, 0, 0.85, 0, 0.65, 9.5, 0, -16.5)
+
+[node name="BackdropTree_10" parent="ValleyBackdrop" instance=ExtResource("8_tree_bl")]
+transform = Transform3D(-0.5, 0, 0.82, 0, 0.96, 0, -0.82, 0, -0.5, 16.5, 0, -15)
+
+[node name="BackdropTree_11" parent="ValleyBackdrop" instance=ExtResource("7_tree_em")]
+transform = Transform3D(0.96, 0, 0.48, 0, 1.07, 0, -0.48, 0, 0.96, 17.5, 0, -29)
+
+[node name="BackdropTree_12" parent="ValleyBackdrop" instance=ExtResource("8_tree_bl")]
+transform = Transform3D(0.84, 0, -0.54, 0, 1, 0, 0.54, 0, 0.84, 28.5, 0, -25)
+
+[node name="BackdropTree_13" parent="ValleyBackdrop" instance=ExtResource("7_tree_em")]
+transform = Transform3D(-0.74, 0, -0.78, 0, 1.08, 0, 0.78, 0, -0.74, 31, 0, -21)
+
+[node name="BackdropTree_14" parent="ValleyBackdrop" instance=ExtResource("8_tree_bl")]
+transform = Transform3D(0.45, 0, 0.89, 0, 1, 0, -0.89, 0, 0.45, 64.5, 1.4, -18)
+
+[node name="BackdropTree_15" parent="ValleyBackdrop" instance=ExtResource("7_tree_em")]
+transform = Transform3D(0.88, 0, -0.52, 0, 1.02, 0, 0.52, 0, 0.88, 37.5, 0, -4.5)
+
+[node name="BackdropTree_16" parent="ValleyBackdrop" instance=ExtResource("8_tree_bl")]
+transform = Transform3D(-0.62, 0, 0.78, 0, 1, 0, -0.78, 0, -0.62, 65, 1.4, -6)
+
+[node name="BackdropTree_17" parent="ValleyBackdrop" instance=ExtResource("7_tree_em")]
+transform = Transform3D(0.75, 0, 0.66, 0, 1, 0, -0.66, 0, 0.75, 36.5, 0, 4.5)
+
+[node name="BackdropTree_18" parent="ValleyBackdrop" instance=ExtResource("8_tree_bl")]
+transform = Transform3D(0.95, 0, -0.32, 0, 1.02, 0, 0.32, 0, 0.95, -24, 0, -27)
+
+[node name="ValleyHill_SW" type="MeshInstance3D" parent="ValleyBackdrop"]
+transform = Transform3D(1.6, 0, 0, 0, 0.80, 0, 0, 0, 1.2, -48, -2.2, 30)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_valley_hill")
+
+[node name="ValleyHill_SE" type="MeshInstance3D" parent="ValleyBackdrop"]
+transform = Transform3D(1.6, 0, 0, 0, 0.80, 0, 0, 0, 1.2, 74, -2.2, 30)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_valley_hill")
+
+[node name="BackdropHouse_SW" type="Node3D" parent="ValleyBackdrop"]
+transform = Transform3D(-0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, -0.819152, -24, 0, 18.5)
+rotation_degrees = Vector3(0, 145, 0)
+
+[node name="BackdropHouse_SW_Body" parent="ValleyBackdrop/BackdropHouse_SW" instance=ExtResource("13_house_body")]
+
+[node name="BackdropHouse_SW_Roof" parent="ValleyBackdrop/BackdropHouse_SW" instance=ExtResource("20_house_roof_tc")]
+
+[node name="BackdropHouse_SE" type="Node3D" parent="ValleyBackdrop"]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 36.5, 0, 15.5)
+rotation_degrees = Vector3(0, -135, 0)
+
+[node name="BackdropHouse_SE_Body" parent="ValleyBackdrop/BackdropHouse_SE" instance=ExtResource("13_house_body")]
+
+[node name="BackdropHouse_SE_Roof" parent="ValleyBackdrop/BackdropHouse_SE" instance=ExtResource("14_house_roof")]
+
+[node name="BackdropTree_S1" parent="ValleyBackdrop" instance=ExtResource("7_tree_em")]
+transform = Transform3D(0.92, 0, 0.39, 0, 1.04, 0, -0.39, 0, 0.92, -29, 0, 12.5)
+
+[node name="BackdropTree_S2" parent="ValleyBackdrop" instance=ExtResource("8_tree_bl")]
+transform = Transform3D(0.84, 0, -0.54, 0, 1.0, 0, 0.54, 0, 0.84, -19, 0, 22)
+
+[node name="BackdropTree_S3" parent="ValleyBackdrop" instance=ExtResource("7_tree_em")]
+transform = Transform3D(-0.62, 0, 0.78, 0, 1.02, 0, -0.78, 0, -0.62, -8.5, 0, 22.5)
+
+[node name="BackdropTree_S4" parent="ValleyBackdrop" instance=ExtResource("8_tree_bl")]
+transform = Transform3D(0.76, 0, 0.65, 0, 0.98, 0, -0.65, 0, 0.76, 29, 0, 16.5)
+
+[node name="BackdropTree_S5" parent="ValleyBackdrop" instance=ExtResource("7_tree_em")]
+transform = Transform3D(0.88, 0, -0.47, 0, 1.04, 0, 0.47, 0, 0.88, 63.5, 0.4, 8.5)
+
+[node name="BackdropTerraceWall_SW" type="Node3D" parent="ValleyBackdrop"]
+transform = Transform3D(0.978148, 0, -0.207912, 0, 1, 0, 0.207912, 0, 0.978148, -24, 0, 22)
+rotation_degrees = Vector3(0, -12, 0)
+
+[node name="WallBody_SW" type="MeshInstance3D" parent="ValleyBackdrop/BackdropTerraceWall_SW"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_retaining_wall_12")
+
+[node name="WallCap_SW0" parent="ValleyBackdrop/BackdropTerraceWall_SW" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.8, -4, 1.15, 0)
+
+[node name="WallCap_SW1" parent="ValleyBackdrop/BackdropTerraceWall_SW" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.8, 0, 1.15, 0)
+
+[node name="WallCap_SW2" parent="ValleyBackdrop/BackdropTerraceWall_SW" instance=ExtResource("5_curb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.8, 4, 1.15, 0)
+
+[node name="BackdropHouse_SW2" type="Node3D" parent="ValleyBackdrop"]
+transform = Transform3D(-0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.939693, -14.5, 0, 26.5)
+rotation_degrees = Vector3(0, 160, 0)
+
+[node name="Pedestal_SW2" type="MeshInstance3D" parent="ValleyBackdrop/BackdropHouse_SW2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_terrace_pedestal")
+
+[node name="BackdropHouse_SW2_Body" parent="ValleyBackdrop/BackdropHouse_SW2" instance=ExtResource("13_house_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="BackdropHouse_SW2_Roof" parent="ValleyBackdrop/BackdropHouse_SW2" instance=ExtResource("14_house_roof")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="BackdropHouse_SW3" type="Node3D" parent="ValleyBackdrop"]
+transform = Transform3D(-0.642788, 0, 0.766044, 0, 1, 0, -0.766044, 0, -0.642788, -32, 0, 21)
+rotation_degrees = Vector3(0, 130, 0)
+
+[node name="BackdropHouse_SW3_Body" parent="ValleyBackdrop/BackdropHouse_SW3" instance=ExtResource("13_house_body")]
+
+[node name="BackdropHouse_SW3_Roof" parent="ValleyBackdrop/BackdropHouse_SW3" instance=ExtResource("20_house_roof_tc")]
+
+[node name="BackdropTree_SW1" parent="ValleyBackdrop" instance=ExtResource("7_tree_em")]
+transform = Transform3D(0.92, 0, 0.38, 0, 1, 0, -0.38, 0, 0.92, -21, 0, 29)
+
+[node name="BackdropTree_SW2" parent="ValleyBackdrop" instance=ExtResource("8_tree_bl")]
+transform = Transform3D(0.84, 0, -0.5, 0, 0.98, 0, 0.5, 0, 0.84, -30, 0, 26)
+
+[node name="BackdropTree_SW3" parent="ValleyBackdrop" instance=ExtResource("7_tree_em")]
+transform = Transform3D(0.72, 0, -0.72, 0, 1.02, 0, 0.72, 0, 0.72, -8, 0, 29)
+
+[node name="ValleyHill_SouthClose" type="MeshInstance3D" parent="ValleyBackdrop"]
+transform = Transform3D(2.2, 0, 0, 0, 0.95, 0, 0, 0, 1.3, -22, -2.4, 44)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_valley_hill")
+
+[node name="BackdropQuayWall_E" type="MeshInstance3D" parent="ValleyBackdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.8, 0.32, -6)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_quay_wall_e")
+
+[node name="BackdropQuayWall_FarE" type="MeshInstance3D" parent="ValleyBackdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.2, 0.65, -6)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_quay_wall_fare")
+
+[node name="BackdropRiverChannel" type="MeshInstance3D" parent="ValleyBackdrop"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 51, 0.04, -8)
+rotation_degrees = Vector3(0, 90, 0)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_backdrop_river")
+
+[node name="BackdropRiverBridge" type="Node3D" parent="ValleyBackdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 0, -17)
+
+[node name="BridgeDeck" type="MeshInstance3D" parent="ValleyBackdrop/BackdropRiverBridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_river_bridge_deck")
+
+[node name="BridgePier_0" type="MeshInstance3D" parent="ValleyBackdrop/BackdropRiverBridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.15, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_river_bridge_pier")
+
+[node name="BridgePier_1" type="MeshInstance3D" parent="ValleyBackdrop/BackdropRiverBridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.15, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_river_bridge_pier")
+
+[node name="BridgePier_2" type="MeshInstance3D" parent="ValleyBackdrop/BackdropRiverBridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.15, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_river_bridge_pier")
+
+[node name="BridgePier_3" type="MeshInstance3D" parent="ValleyBackdrop/BackdropRiverBridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.15, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_river_bridge_pier")
+
+[node name="BridgeParapet_N" type="MeshInstance3D" parent="ValleyBackdrop/BackdropRiverBridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, -2.1)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_river_bridge_parapet")
+
+[node name="BridgeParapet_S" type="MeshInstance3D" parent="ValleyBackdrop/BackdropRiverBridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, 2.1)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_river_bridge_parapet")
+
+[node name="BackdropHouse_EastBank" type="Node3D" parent="ValleyBackdrop"]
+transform = Transform3D(0.087156, 0, -0.996195, 0, 1, 0, 0.996195, 0, 0.087156, 66, 0, -11)
+rotation_degrees = Vector3(0, -85, 0)
+
+[node name="Pedestal_EastBank" type="MeshInstance3D" parent="ValleyBackdrop/BackdropHouse_EastBank"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_eastbank_pedestal")
+
+[node name="BackdropHouse_EastBank_Body" parent="ValleyBackdrop/BackdropHouse_EastBank" instance=ExtResource("13_house_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+
+[node name="BackdropHouse_EastBank_Roof" parent="ValleyBackdrop/BackdropHouse_EastBank" instance=ExtResource("20_house_roof_tc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)

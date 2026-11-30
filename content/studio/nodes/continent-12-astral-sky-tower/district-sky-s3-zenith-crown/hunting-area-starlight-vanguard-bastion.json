@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-starlight-vanguard-bastion",
+  "name": "Starlight Vanguard Bastion",
+  "map_id": null,
+  "parent_district_id": "district-sky-s3-zenith-crown",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "High marble ramparts flanking the west side of the Raid Staging Camp under twilight stars.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    46,
+    50
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Starlight Vanguard Bastion across Floor S3 \u00b7 Zenith Crown, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Astral Sky Tower at Lv 46-50, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Starlight Vanguard Bastion when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor S3 \u00b7 Zenith Crown (district-sky-s3-zenith-crown) under continent-12-astral-sky-tower at grid [0, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral Sky Tower visual identity within Floor S3 \u00b7 Zenith Crown at Lv 46-50."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-sky-s3-zenith-crown.grid_nodes at [0, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-starlight-rampart-bearer",
+      "monster_id": "mob-starlight-rampart-bearer",
+      "monster_name": "Starlight Rampart-Bearer",
+      "spawn_count": 9,
+      "respawn_seconds": 14.5,
+      "level": 47,
+      "element": "Holy",
+      "size": "Medium",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-starlight-tower-kite",
+          "item_name": "Starlight Tower Kite",
+          "drop_chance_percent": 42.0
+        },
+        {
+          "item_id": "item-zenith-vanguard-insignia",
+          "item_name": "Zenith Vanguard Insignia",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-starlight-rampart-bearer",
+        "card_name": "Starlight Rampart-Bearer Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Shield",
+        "modifier_summary": "DEF +6, MDEF +5"
+      }
+    },
+    {
+      "spawn_id": "spawn-bastion-marble-colossus",
+      "monster_id": "mob-bastion-marble-colossus",
+      "monster_name": "Bastion Marble Colossus",
+      "spawn_count": 6,
+      "respawn_seconds": 19.0,
+      "level": 49,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-stratospheric-marble-block",
+          "item_name": "Stratospheric Marble Block",
+          "drop_chance_percent": 46.0
+        },
+        {
+          "item_id": "item-colossus-gold-sinew",
+          "item_name": "Colossus Gold Sinew",
+          "drop_chance_percent": 16.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-bastion-marble-colossus",
+        "card_name": "Bastion Marble Colossus Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "STR +2, Max HP +400"
+      }
+    },
+    {
+      "spawn_id": "spawn-twilight-lichen-wisp",
+      "monster_id": "mob-twilight-lichen-wisp",
+      "monster_name": "Twilight Lichen-Wisp",
+      "spawn_count": 11,
+      "respawn_seconds": 11.5,
+      "level": 48,
+      "element": "Wind",
+      "size": "Small",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-silver-sky-lichen",
+          "item_name": "Silver Sky Lichen",
+          "drop_chance_percent": 52.0
+        },
+        {
+          "item_id": "item-starlight-spore-capsule",
+          "item_name": "Starlight Spore Capsule",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-twilight-lichen-wisp",
+        "card_name": "Twilight Lichen-Wisp Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "SP Recovery +15%, INT +1"
+      }
+    }
+  ]
+}

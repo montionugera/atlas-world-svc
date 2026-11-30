@@ -1,0 +1,237 @@
+{
+  "schema_version": "1.0.0",
+  "id": "district-underearth-u1-radial-underroot",
+  "name": "Floor U1 · Radial Underroot",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "status": "mystery",
+  "core_rationale": "Floor U1 of Buried Maw (Lv 25-32) with Underroot Central Camp, mushroom & crystal caverns, and Root-Golem.",
+  "local_conflict": "Spore-beasts and the Root-Golem guard the three cavern wings radiating from the sunlit chasm.",
+  "level_band_label": "Levels 25 to 32",
+  "level_range": [
+    25,
+    32
+  ],
+  "ecological_monster_families": [
+    "plant",
+    "insect",
+    "construct"
+  ],
+  "grid_dimensions": {
+    "columns": 3,
+    "rows": 3
+  },
+  "grid_nodes": [
+    {
+      "node_id": "town-underroot-central-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        25,
+        28
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-bioluminescent-mushroom-basin",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        25,
+        28
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-crystal-vein-lake-cavern",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        28,
+        32
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-mvp-root-golem",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        2
+      ],
+      "floor_index": -1,
+      "level_range": [
+        30,
+        32
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-sunbeam-root-arch-gallery",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        26,
+        30
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-amber-sap-mine-terraces",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        29,
+        32
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-tangled-root-warrens",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        26,
+        29
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-fungal-spore-chasm",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        29,
+        32
+      ],
+      "is_starter_town": false
+    }
+  ],
+  "portal_edges": [],
+  "mystery_hook": {
+    "in_world_rumor": "Scout lanterns dim near the Petrified Root-Vault until the Root-Golem's amber core wakes.",
+    "visual_silhouette": "A sunlit central chasm hub radiating outward into glowing blue mushroom and crystal caves.",
+    "unanswered_question": "Where do the petrified roots arching across Floor U1 actually terminate?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Belongs to continent-11-buried-maw-underearth and extends the sealed regional frontier for Lv 25-32."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "A sunlit central chasm hub radiating outward into glowing blue mushroom and crystal caves."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: district scale metrics for 1.05m characters will be bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 8 unique nodes registered inside 3x3 grid."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Preserves district and all child nodes in Mystery status with complete mystery_hook."
+    }
+  },
+  "geography": {
+    "terrain_group": "Old Wilds",
+    "map_position": {
+      "x": 50,
+      "y": 60
+    },
+    "elevation_band": 2,
+    "biome": "A sun-pierced central sinkhole hub radiating outward through colossal petrified roots into glowing turquoise mushroom basins, quartz-veined lakes, and amber-sap mines.",
+    "climate": {
+      "temperature": "mild",
+      "moisture": "wet"
+    },
+    "weather": [
+      {
+        "name": "Noon sunbeam shaft",
+        "when": "midday when light drops straight down the chasm",
+        "feel": "Warm golden dust motes illuminate the central root-arch gallery while outer wings stay twilight blue."
+      },
+      {
+        "name": "Luminescent spore mist",
+        "when": "every few hours as fungal caps release spores",
+        "feel": "Cool turquoise haze drifts over the mushroom basin and settles softly on explorer lanterns."
+      },
+      {
+        "name": "Root-sap drip",
+        "when": "after surface rains percolate downward",
+        "feel": "Warm resin-scented droplets patter down from overhead timber-braced root vaults."
+      }
+    ],
+    "water": "Mineral-rich seepage feeds Crystal-Vein Lake Cavern before trickling through terraced amber-sap channels toward Floor U2's steam shafts.",
+    "far_landmark": "The towering central sinkhole shaft above Underroot Central Camp, ringed by gnarled petrified roots thick as fortress towers.",
+    "discovery_hooks": [
+      "Abandoned rope-and-plank surveyor bridges spanning Fungal Spore-Chasm toward forgotten mine shafts.",
+      "Amber-sap veins glowing warm honey-gold beneath timber mining braces beside the Floor U2 spiral stairs.",
+      "Ancient root-carved alcoves in Sunbeam Root-Arch Gallery where scout lanterns spontaneously rekindle."
+    ],
+    "encounter_bands": {
+      "starter": null,
+      "main": [
+        25,
+        32
+      ],
+      "identity": "Radial subterranean fungal and root cavern hub descending from the Buried Maw chasm",
+      "chapter": null,
+      "status": "proposed"
+    },
+    "gameplay": {
+      "new_player": "Lv 25-32 subterranean entry floor; solo and duo hunters gather luminous spores, amber resin, and quartz shards around Underroot Central Camp",
+      "veteran_return": "Harvesting rare fungal alchemy caps and amber-sap ore while farming Root-Golem core fragments",
+      "party_content": "1-3: Mushroom Basin and Root-Warrens loops; 4-5: Petrified Root-Vault encounter against the Root-Golem",
+      "cross_race_reason": "Surface miners, Tava herbalists, and Silme surveyors share campfire benches at Underroot Central Camp before splitting down radial wings",
+      "party_hub_role": "find_party",
+      "status": "proposed"
+    },
+    "status": "proposed"
+  }
+}

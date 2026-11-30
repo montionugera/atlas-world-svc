@@ -82,6 +82,11 @@ if grep -qE '^game-client/src/World/.*\.cs$' <<<"$CHANGED" && [ -f "$REPO_ROOT/s
   run_step "env camera parity gate (F-232)" node --test "$REPO_ROOT/scripts/tests/env-cam-parity.test.mjs"
 fi
 
+# 4c. M6 kit gates (F-234) whenever the maro-bell assets (kit, GLB, gate report) change (touched test files already run via DIRECT_MJS)
+if grep -qE '^game-client/assets/models/env/maro-bell/' <<<"$CHANGED"; then
+  run_step "M6 kit gates (F-234)" node --test "$REPO_ROOT/scripts/tests/m6-kit-manifest.test.mjs" "$REPO_ROOT/scripts/tests/m6-house-gates.test.mjs" "$REPO_ROOT/scripts/tests/m6-kit-gates.test.mjs" "$REPO_ROOT/scripts/tests/m6-street.test.mjs"
+fi
+
 # 5. Content spine / digest quick check (~1s)
 if grep -qE '^content/' <<<"$CHANGED"; then
   run_step "content: spine & world digest" bash -c "node '$REPO_ROOT/scripts/check_content.mjs' --only=spine && node '$REPO_ROOT/scripts/check_world_digest.mjs' --check"

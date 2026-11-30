@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" load_steps=1 format=3]
+
+[resource]
+resource_name = "mat_wrought_iron"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.145, 0.160, 0.195, 1.0)
+metallic = 0.78
+roughness = 0.40
+metallic_specular = 0.55

@@ -1,0 +1,38 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_clean_river_water.gdshader" id="1_shd"]
+
+[resource]
+resource_name = "mat_river_water"
+shader = ExtResource("1_shd")
+shader_parameter/shallow_jade = Color(0.12, 0.68, 0.68, 1)
+shader_parameter/mid_turquoise = Color(0.04, 0.46, 0.74, 1)
+shader_parameter/deep_teal = Color(0.02, 0.24, 0.56, 1)
+shader_parameter/sky_reflect_tint = Color(0.18, 0.58, 0.94, 1)
+shader_parameter/sun_glint_tint = Color(1.00, 0.96, 0.78, 1)
+shader_parameter/foam_white = Color(0.92, 0.97, 0.99, 1)
+shader_parameter/flow_speed = 0.82
+shader_parameter/deep_depth_m = 2.6
+shader_parameter/foam_depth_m = 0.38
+shader_parameter/sparkle_strength = 0.98
+shader_parameter/flow_dir = Vector2(-1, 0)
+shader_parameter/bridge_pier_a = Vector2(36.34, 39)
+shader_parameter/bridge_pier_b = Vector2(36.96, 51)
+shader_parameter/pier_wake_strength = 0.82
+shader_parameter/bridge_shadow_x = 36.65
+shader_parameter/bridge_shadow_half_w = 5.4
+shader_parameter/bridge_shadow_strength = 0.32
+shader_parameter/fountain_ripple_strength = 0.0
+shader_parameter/waterfall_wake_strength = 0.88
+shader_parameter/boat_wake_strength = 0.55
+shader_parameter/waterfall_west_xz = Vector2(-54.49, 27.23)
+shader_parameter/waterfall_east_xz = Vector2(57.74, 27.12)
+shader_parameter/boat_a_xz = Vector2(-21.5, 34.0)
+shader_parameter/boat_b_xz = Vector2(20.4, 35.8)
+shader_parameter/boat_c_xz = Vector2(-4.2, 41.8)
+shader_parameter/dock_w_xz = Vector2(-16.45, 26.8)
+shader_parameter/dock_e_xz = Vector2(13.48, 29.2)
+shader_parameter/sun_direction = Vector3(0.65, 0.56, 0.51)
+shader_parameter/time_offset = 0.0
+shader_parameter/use_manual_time = false
+shader_parameter/manual_time = 0.0

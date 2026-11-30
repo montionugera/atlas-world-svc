@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "id": "continent-07-stormtide",
+  "name": "Stormtide",
+  "status": "mystery",
+  "core_rationale": "Monsoon archipelago of wind-swept cliff pastures and stone sea-bridges formed by Thalassor's surging tides, linking down to Underwater Realm A1.",
+  "parent_world_history_causes": {
+    "world_history_id": "world-history-cradle-of-embers",
+    "god_patron_ids": [
+      "god-leviathan"
+    ],
+    "war_scar_ids": [
+      "scar-architect-seal-lattice",
+      "scar-divine-citadel-pillars"
+    ],
+    "causal_summary": "Leviathan tide-currents carve coral atolls and feed the physical trench stairs descending into the Abyssal Sea."
+  },
+  "level_band": {
+    "min_level": 35,
+    "max_level": 55
+  },
+  "climate_profile": {
+    "macro_biome": "Monsoon sea-cliff archipelagos, shipwreck sand coves, and arched limestone sea-bridges",
+    "weather_phenomena": [
+      "Salt-spray monsoon squalls turning copper-verdigris lighthouses bright and driving wind-turbine sails at full speed",
+      "Sudden calm eye-of-storm clearings over coral atolls revealing deep cerulean drop-offs into the Abyssal Trench",
+      "High-tide thunder-squalls battering limestone sea-arches with leaping white surf and ozone-charged gusts",
+      "Cool trench mist welling upward along Thalassor's Trench Stairs at night under silver cloud-breaks"
+    ],
+    "skybox_palette": "Dramatic slate-blue storm clouds parted by silver shafts of sea-sunlight"
+  },
+  "civilization_style": {
+    "culture_archetype": "Windmill lighthouse keepers, reef pilots, and deep-trench divers",
+    "architecture_motif": "Whitewashed stone lighthouses, canvas-sailed windmills, and arched tidal causeways",
+    "character_scale_adaptation": "Sea-bridge causeways stand 4.5m wide (>= 3.5m law) with 0.15m sea-wall steps and 0.60m harbor tables for 1.05m adventurers."
+  },
+  "travel_links": [
+    {
+      "target_continent_id": "continent-10-abyssal-underwater",
+      "travel_mode": "sea_stair_descent",
+      "hub_name": "Trench Rim Camp",
+      "status": "locked_by_mystery",
+      "unlock_rationale": "Stepped stone switchbacks of Thalassor's Trench Stairs descend physically from Trench Rim Camp through roaring tidal spray, crushing whirlpool cross-currents, and sea-serpent ledges into Underwater A1 once unsealed."
+    }
+  ],
+  "district_ids": [
+    "district-stormtide-windmill-coves",
+    "district-stormtide-tidal-arch"
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Lighthouse keepers say the sea level around the circular reef ring drops twenty meters before the Leviathan surfaces.",
+    "visual_silhouette": "Spinning coastal windmills, arched stone sea-bridges, and a swirling turquoise trench gate.",
+    "unanswered_question": "How do Thalassor's Trench Stairs hold back the ocean wall for descending travelers?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Directly inherits god-leviathan and scar-architect-seal-lattice from world-history-cradle-of-embers."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Spinning coastal windmills, arched stone sea-bridges, and a swirling turquoise trench gate."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: full 1.05m character scale metrics and prop kits will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: organizes 2 Mystery district(s) for Lv 35-55 progression without district_links."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains all districts and nodes in Mystery status behind Fog of Lore with complete mystery_hook."
+    }
+  }
+}

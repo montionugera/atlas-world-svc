@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dungeon-mvp-mirror-lake-wyvern",
+  "name": "Mirror-Lake Cavern — Mirror-Lake Wyvern",
+  "map_id": null,
+  "parent_district_id": "district-frostbound-sapphire-fjords",
+  "parent_continent_id": "continent-05-frostbound",
+  "node_type": "dungeon",
+  "status": "mystery",
+  "core_rationale": "Frozen lake-basin hollow where the territorial Mirror-Lake Wyvern roosts above crystal ice.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    0
+  ],
+  "floor_index": -1,
+  "level_range": [
+    40,
+    43
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Mirror-Lake Cavern — Mirror-Lake Wyvern within Sapphire Fjords & Taiga, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Sapphire Fjords & Taiga by landmarks characteristic of Frostbound at Lv 40-43.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Mirror-Lake Cavern — Mirror-Lake Wyvern once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Sapphire Fjords & Taiga (district-frostbound-sapphire-fjords) under continent-05-frostbound at grid [0, 0] (floor -1)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Frostbound visual identity within Sapphire Fjords & Taiga at Lv 40-43."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-frostbound-sapphire-fjords.grid_nodes at [0, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

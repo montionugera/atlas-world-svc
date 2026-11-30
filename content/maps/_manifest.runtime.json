@@ -355,8 +355,8 @@
         1
       ],
       "levelRange": [
-        16,
-        18
+        20,
+        25
       ]
     },
     {
@@ -391,8 +391,8 @@
         1
       ],
       "levelRange": [
-        14,
-        15
+        28,
+        32
       ]
     },
     {
@@ -954,6 +954,24 @@
       ]
     },
     {
+      "mapId": "lotus-kiln-rim",
+      "nodeId": "hunting-area-lotus-kiln-rim",
+      "name": "Lotus Kiln Rim",
+      "districtId": "district-porcelain-cradle",
+      "continentId": "continent-01-hearthbloom-basin",
+      "nodeType": "hunting_area",
+      "status": "canon",
+      "isStarterTown": false,
+      "gridCoordinates": [
+        1,
+        0
+      ],
+      "levelRange": [
+        10,
+        15
+      ]
+    },
+    {
       "mapId": "metronome-bridge",
       "nodeId": "hunting-area-metronome-bridge",
       "name": "Metronome Suspension Bridge",
@@ -1262,7 +1280,7 @@
     {
       "mapId": "carillon-hearth-belfry",
       "nodeId": "town-carillon-hearth-belfry",
-      "name": "Carillon Hearth Belfry",
+      "name": "Silme Echo",
       "districtId": "district-terracotta-wind-chimes",
       "continentId": "continent-01-hearthbloom-basin",
       "nodeType": "town",
@@ -1298,7 +1316,7 @@
     {
       "mapId": "cinnamon-mill-haven",
       "nodeId": "town-cinnamon-mill-haven",
-      "name": "Cinnamon-Mill Haven",
+      "name": "Tava Fair",
       "districtId": "district-cinnamon-bellows-bluff",
       "continentId": "continent-01-hearthbloom-basin",
       "nodeType": "town",
@@ -1334,7 +1352,7 @@
     {
       "mapId": "draft-kiln-post",
       "nodeId": "town-draft-kiln-post",
-      "name": "Draft-Kiln Post",
+      "name": "Daro Post",
       "districtId": "district-ash-bellows-trench",
       "continentId": "continent-01-hearthbloom-basin",
       "nodeType": "town",
@@ -1478,7 +1496,7 @@
     {
       "mapId": "lantern-hollow",
       "nodeId": "town-lantern-hollow",
-      "name": "Lantern Hollow",
+      "name": "Maro Bell",
       "districtId": "district-teacup-meadows",
       "continentId": "continent-01-hearthbloom-basin",
       "nodeType": "town",
@@ -1622,7 +1640,7 @@
     {
       "mapId": "porcelain-loom-sanctuary",
       "nodeId": "town-porcelain-loom-sanctuary",
-      "name": "Porcelain Loom Sanctuary",
+      "name": "Linde Glaze",
       "districtId": "district-porcelain-cradle",
       "continentId": "continent-01-hearthbloom-basin",
       "nodeType": "town",
@@ -1658,7 +1676,7 @@
     {
       "mapId": "root-train-roundhouse",
       "nodeId": "town-root-train-roundhouse",
-      "name": "Root-Train Roundhouse",
+      "name": "Ondo Kiln",
       "districtId": "district-amber-root-hollows",
       "continentId": "continent-01-hearthbloom-basin",
       "nodeType": "town",
@@ -2773,27 +2791,6 @@
       },
       "lockMessage": null
     },
-    "portal-celadon-causeway-west-kiln-post": {
-      "portalId": "portal-celadon-causeway-west-kiln-post",
-      "sourceNodeId": "hunting-area-celadon-causeway",
-      "sourceMapId": "celadon-causeway",
-      "direction": "West",
-      "targetNodeId": "town-draft-kiln-post",
-      "targetMapId": "draft-kiln-post",
-      "targetDirection": "East",
-      "gateState": "open",
-      "triggerBoxMeters": {
-        "x": 16.0,
-        "y": 200.0,
-        "width": 1.2,
-        "height": 2.4
-      },
-      "arrivalPointMeters": {
-        "x": 20.0,
-        "y": 200.0
-      },
-      "lockMessage": null
-    },
     "portal-centrifugal-gantry-east-governor-hub": {
       "portalId": "portal-centrifugal-gantry-east-governor-hub",
       "sourceNodeId": "hunting-area-centrifugal-gantry-span",
@@ -2898,6 +2895,27 @@
         "y": 20.0
       },
       "lockMessage": "Superheated porcelain glaze-steam billows from the northern Slag Chasm; the Guild of Potters has sealed the bridge until the Great Damper is cooled."
+    },
+    "portal-cinder-apron-south-lotus": {
+      "portalId": "portal-cinder-apron-south-lotus",
+      "sourceNodeId": "hunting-area-cinder-apron",
+      "sourceMapId": "cinder-apron",
+      "direction": "South",
+      "targetNodeId": "hunting-area-lotus-kiln-rim",
+      "targetMapId": "lotus-kiln-rim",
+      "targetDirection": "North",
+      "gateState": "open",
+      "triggerBoxMeters": {
+        "x": 200.0,
+        "y": 384.0,
+        "width": 2.4,
+        "height": 1.2
+      },
+      "arrivalPointMeters": {
+        "x": 200.0,
+        "y": 380.0
+      },
+      "lockMessage": null
     },
     "portal-cinder-apron-east-pinion": {
       "portalId": "portal-cinder-apron-east-pinion",
@@ -3340,6 +3358,48 @@
       },
       "lockMessage": null
     },
+    "portal-lotus-kiln-rim-north-cinder": {
+      "portalId": "portal-lotus-kiln-rim-north-cinder",
+      "sourceNodeId": "hunting-area-lotus-kiln-rim",
+      "sourceMapId": "lotus-kiln-rim",
+      "direction": "North",
+      "targetNodeId": "hunting-area-cinder-apron",
+      "targetMapId": "cinder-apron",
+      "targetDirection": "South",
+      "gateState": "open",
+      "triggerBoxMeters": {
+        "x": 200.0,
+        "y": 16.0,
+        "width": 2.4,
+        "height": 1.2
+      },
+      "arrivalPointMeters": {
+        "x": 200.0,
+        "y": 20.0
+      },
+      "lockMessage": null
+    },
+    "portal-lotus-kiln-rim-south-sanctuary": {
+      "portalId": "portal-lotus-kiln-rim-south-sanctuary",
+      "sourceNodeId": "hunting-area-lotus-kiln-rim",
+      "sourceMapId": "lotus-kiln-rim",
+      "direction": "South",
+      "targetNodeId": "town-porcelain-loom-sanctuary",
+      "targetMapId": "porcelain-loom-sanctuary",
+      "targetDirection": "North",
+      "gateState": "open",
+      "triggerBoxMeters": {
+        "x": 200.0,
+        "y": 384.0,
+        "width": 2.4,
+        "height": 1.2
+      },
+      "arrivalPointMeters": {
+        "x": 200.0,
+        "y": 380.0
+      },
+      "lockMessage": null
+    },
     "portal-metronome-bridge-east-pivot": {
       "portalId": "portal-metronome-bridge-east-pivot",
       "sourceNodeId": "hunting-area-metronome-bridge",
@@ -3571,13 +3631,13 @@
       },
       "lockMessage": null
     },
-    "portal-resin-arch-west-sanctuary": {
-      "portalId": "portal-resin-arch-west-sanctuary",
+    "portal-resin-arch-west-kiln-post": {
+      "portalId": "portal-resin-arch-west-kiln-post",
       "sourceNodeId": "hunting-area-resin-arch-tunnel",
       "sourceMapId": "resin-arch-tunnel",
       "direction": "West",
-      "targetNodeId": "town-porcelain-loom-sanctuary",
-      "targetMapId": "porcelain-loom-sanctuary",
+      "targetNodeId": "town-draft-kiln-post",
+      "targetMapId": "draft-kiln-post",
       "targetDirection": "East",
       "gateState": "open",
       "triggerBoxMeters": {
@@ -4556,15 +4616,15 @@
         "x": 200.0,
         "y": 20.0
       },
-      "lockMessage": "Molten celadon glaze-vapor vents through the northern Glaze Flue; the Draft-Kiln Masons require the Bellows Counterweight Key before unbolting the northern louver."
+      "lockMessage": "Molten celadon glaze-vapor vents through the northern Glaze Flue; the Daro Post Masons require the Bellows Counterweight Key before unbolting the northern louver."
     },
-    "portal-draft-kiln-post-east-celadon": {
-      "portalId": "portal-draft-kiln-post-east-celadon",
+    "portal-draft-kiln-post-east-resin": {
+      "portalId": "portal-draft-kiln-post-east-resin",
       "sourceNodeId": "town-draft-kiln-post",
       "sourceMapId": "draft-kiln-post",
       "direction": "East",
-      "targetNodeId": "hunting-area-celadon-causeway",
-      "targetMapId": "celadon-causeway",
+      "targetNodeId": "hunting-area-resin-arch-tunnel",
+      "targetMapId": "resin-arch-tunnel",
       "targetDirection": "West",
       "gateState": "open",
       "triggerBoxMeters": {
@@ -5818,15 +5878,15 @@
       },
       "lockMessage": null
     },
-    "portal-porcelain-sanctuary-north-fog": {
-      "portalId": "portal-porcelain-sanctuary-north-fog",
+    "portal-porcelain-sanctuary-north-lotus": {
+      "portalId": "portal-porcelain-sanctuary-north-lotus",
       "sourceNodeId": "town-porcelain-loom-sanctuary",
       "sourceMapId": "porcelain-loom-sanctuary",
       "direction": "North",
       "targetNodeId": "hunting-area-lotus-kiln-rim",
-      "targetMapId": null,
+      "targetMapId": "lotus-kiln-rim",
       "targetDirection": "South",
-      "gateState": "fog_of_lore",
+      "gateState": "open",
       "triggerBoxMeters": {
         "x": 200.0,
         "y": 16.0,
@@ -5836,27 +5896,6 @@
       "arrivalPointMeters": {
         "x": 200.0,
         "y": 20.0
-      },
-      "lockMessage": "Boiling lotus-glaze steam curtains seal the northern Lotus Kiln Rim; Loom-Mother Cera requires the Medallion Heart-Chime before opening the northern terrace."
-    },
-    "portal-porcelain-sanctuary-east-resin": {
-      "portalId": "portal-porcelain-sanctuary-east-resin",
-      "sourceNodeId": "town-porcelain-loom-sanctuary",
-      "sourceMapId": "porcelain-loom-sanctuary",
-      "direction": "East",
-      "targetNodeId": "hunting-area-resin-arch-tunnel",
-      "targetMapId": "resin-arch-tunnel",
-      "targetDirection": "West",
-      "gateState": "open",
-      "triggerBoxMeters": {
-        "x": 384.0,
-        "y": 200.0,
-        "width": 1.2,
-        "height": 2.4
-      },
-      "arrivalPointMeters": {
-        "x": 380.0,
-        "y": 200.0
       },
       "lockMessage": null
     },

@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-petrified-ash-forest",
+  "name": "Petrified Ash-Forest",
+  "map_id": null,
+  "parent_district_id": "district-embercaldera-ash-coast",
+  "parent_continent_id": "continent-06-embercaldera",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Stone-calcified woodland where ash-stalkers ambush travelers among grey trunks.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    43,
+    49
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Petrified Ash-Forest within Ash-Coast & Sulfur Terraces, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Ash-Coast & Sulfur Terraces by landmarks characteristic of Embercaldera at Lv 43-49.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Petrified Ash-Forest once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Ash-Coast & Sulfur Terraces (district-embercaldera-ash-coast) under continent-06-embercaldera at grid [2, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Embercaldera visual identity within Ash-Coast & Sulfur Terraces at Lv 43-49."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-embercaldera-ash-coast.grid_nodes at [2, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-ash-trunk-stalker",
+      "monster_id": "mob-ash-trunk-stalker",
+      "monster_name": "Ash-Trunk Stalker",
+      "spawn_count": 9,
+      "respawn_seconds": 14.5,
+      "level": 44,
+      "element": "Shadow",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-calcified-ash-fang",
+          "item_name": "Calcified Ash-Fang",
+          "drop_chance_percent": 41.0
+        },
+        {
+          "item_id": "item-grey-soot-mane",
+          "item_name": "Grey Soot-Mane",
+          "drop_chance_percent": 25.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ash-trunk-stalker",
+        "card_name": "Ash-Trunk Stalker Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "ATK +18, CRIT +4."
+      }
+    },
+    {
+      "spawn_id": "spawn-petrified-bough-golem",
+      "monster_id": "mob-petrified-bough-golem",
+      "monster_name": "Petrified Bough-Golem",
+      "spawn_count": 7,
+      "respawn_seconds": 18.5,
+      "level": 46,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-silicified-heartwood",
+          "item_name": "Silicified Heartwood",
+          "drop_chance_percent": 42.0
+        },
+        {
+          "item_id": "item-cinder-resin-nodule",
+          "item_name": "Cinder-Resin Nodule",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-petrified-bough-golem",
+        "card_name": "Petrified Bough-Golem Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Armor",
+        "modifier_summary": "DEF +6, reduces physical damage from Medium monsters by 8%."
+      }
+    },
+    {
+      "spawn_id": "spawn-smolder-fiend-ambusher",
+      "monster_id": "mob-smolder-fiend-ambusher",
+      "monster_name": "Smolder-Fiend Ambusher",
+      "spawn_count": 8,
+      "respawn_seconds": 16.5,
+      "level": 48,
+      "element": "Fire",
+      "size": "Medium",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-ember-veined-claw",
+          "item_name": "Ember-Veined Claw",
+          "drop_chance_percent": 37.0
+        },
+        {
+          "item_id": "item-petrified-ember-eye",
+          "item_name": "Petrified Ember Eye",
+          "drop_chance_percent": 17.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-smolder-fiend-ambusher",
+        "card_name": "Smolder-Fiend Ambusher Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Garment",
+        "modifier_summary": "FLEE +9, Fire damage taken -10%."
+      }
+    }
+  ]
+}

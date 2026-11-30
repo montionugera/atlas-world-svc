@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://lpj5jspgcajo"
-path="res://.godot/imported/blackknight_blackknight_texture.png-6b327cd8f39a8314d7af3c6a84ca1591.ctex"
+path.s3tc="res://.godot/imported/blackknight_blackknight_texture.png-6b327cd8f39a8314d7af3c6a84ca1591.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e493e7c157c4fc2cf22f8d3cc3a7919e"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/blackknight_blackknight_texture.png"
-dest_files=["res://.godot/imported/blackknight_blackknight_texture.png-6b327cd8f39a8314d7af3c6a84ca1591.ctex"]
+dest_files=["res://.godot/imported/blackknight_blackknight_texture.png-6b327cd8f39a8314d7af3c6a84ca1591.s3tc.ctex"]
 
 [params]
 

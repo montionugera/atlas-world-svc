@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "town-glazed-dome-camp",
+  "name": "Glazed Dome Save Camp",
+  "map_id": null,
+  "parent_district_id": "district-abyssal-a2-glazed-domes",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "node_type": "town",
+  "status": "mystery",
+  "core_rationale": "Forward glazed-porcelain hub offering repair anvils and party rallying on Floor A2.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    33,
+    37
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Glazed Dome Save Camp within Floor A2 · Glazed Domes, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor A2 · Glazed Domes by landmarks characteristic of Abyssal Sea — Underwater Realm at Lv 33-37.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Glazed Dome Save Camp once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor A2 · Glazed Domes (district-abyssal-a2-glazed-domes) under continent-10-abyssal-underwater at grid [0, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Abyssal Sea — Underwater Realm visual identity within Floor A2 · Glazed Domes at Lv 33-37."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-abyssal-a2-glazed-domes.grid_nodes at [0, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

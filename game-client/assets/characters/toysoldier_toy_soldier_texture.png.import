@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1lkfuu5sj8is"
-path="res://.godot/imported/toysoldier_toy_soldier_texture.png-a310b0d466339bfc845627acf77306c4.ctex"
+path.s3tc="res://.godot/imported/toysoldier_toy_soldier_texture.png-a310b0d466339bfc845627acf77306c4.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "14a49d69a17d1bcf5e10600d95aea7ab"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/toysoldier_toy_soldier_texture.png"
-dest_files=["res://.godot/imported/toysoldier_toy_soldier_texture.png-a310b0d466339bfc845627acf77306c4.ctex"]
+dest_files=["res://.godot/imported/toysoldier_toy_soldier_texture.png-a310b0d466339bfc845627acf77306c4.s3tc.ctex"]
 
 [params]
 

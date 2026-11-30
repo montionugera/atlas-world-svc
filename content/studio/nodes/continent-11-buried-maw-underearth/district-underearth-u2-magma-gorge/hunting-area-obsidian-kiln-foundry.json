@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-obsidian-kiln-foundry",
+  "name": "Obsidian Kiln-Foundry",
+  "map_id": null,
+  "parent_district_id": "district-underearth-u2-magma-gorge",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "South shelf slag-foundry guarded by ember-forged brutes and obsidian drakes.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    38,
+    42
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Obsidian Kiln-Foundry within Floor U2 · E–W Magma Gorge, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor U2 · E–W Magma Gorge by landmarks characteristic of Buried Maw — Under-Earth Realm at Lv 38-42.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Obsidian Kiln-Foundry once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor U2 · E–W Magma Gorge (district-underearth-u2-magma-gorge) under continent-11-buried-maw-underearth at grid [1, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Buried Maw — Under-Earth Realm visual identity within Floor U2 · E–W Magma Gorge at Lv 38-42."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-underearth-u2-magma-gorge.grid_nodes at [1, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-obsidian-anvil-brute",
+      "monster_id": "mob-obsidian-anvil-brute",
+      "monster_name": "Obsidian Anvil-Brute",
+      "spawn_count": 7,
+      "respawn_seconds": 18.0,
+      "level": 38,
+      "element": "Fire",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-chipped-obsidian-anvil",
+          "item_name": "Chipped Obsidian Block",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-forged-iron-shoulder",
+          "item_name": "Forged Iron Plate",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-obsidian-anvil-brute",
+        "card_name": "Obsidian Anvil-Brute Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Physical Attack +21, Stun Chance +3%"
+      }
+    },
+    {
+      "spawn_id": "spawn-kiln-spark-salamander",
+      "monster_id": "mob-kiln-spark-salamander",
+      "monster_name": "Kiln-Spark Salamander",
+      "spawn_count": 9,
+      "respawn_seconds": 15.5,
+      "level": 40,
+      "element": "Fire",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-spark-spotted-tail",
+          "item_name": "Spark-Spotted Tail",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-heatproof-newt-skin",
+          "item_name": "Heatproof Salamander Skin",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-kiln-spark-salamander",
+        "card_name": "Kiln-Spark Salamander Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Fire Resistance +15%, Flee Rate +6"
+      }
+    },
+    {
+      "spawn_id": "spawn-furnace-pact-overfiend",
+      "monster_id": "mob-furnace-pact-overfiend",
+      "monster_name": "Furnace-Pact Overfiend",
+      "spawn_count": 6,
+      "respawn_seconds": 20.0,
+      "level": 42,
+      "element": "Fire",
+      "size": "Large",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-obsidian-pact-signet",
+          "item_name": "Obsidian Pact Signet",
+          "drop_chance_percent": 31.0
+        },
+        {
+          "item_id": "item-boiling-foundry-slag",
+          "item_name": "Boiling Foundry Slag",
+          "drop_chance_percent": 15.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-furnace-pact-overfiend",
+        "card_name": "Furnace-Pact Overfiend Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "MATK +16, Fire Magic Damage +7%"
+      }
+    }
+  ]
+}

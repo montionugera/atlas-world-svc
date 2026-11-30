@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bw1g5acbras5x"
-path="res://.godot/imported/bush_Flowers.png-39947b158664649597c261196ae36292.ctex"
+path.s3tc="res://.godot/imported/bush_Flowers.png-39947b158664649597c261196ae36292.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "45566f246bb91ea26e812cac641b494f"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/env/bush_Flowers.png"
-dest_files=["res://.godot/imported/bush_Flowers.png-39947b158664649597c261196ae36292.ctex"]
+dest_files=["res://.godot/imported/bush_Flowers.png-39947b158664649597c261196ae36292.s3tc.ctex"]
 
 [params]
 

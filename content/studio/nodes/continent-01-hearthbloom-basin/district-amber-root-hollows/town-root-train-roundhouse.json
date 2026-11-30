@@ -2,7 +2,7 @@
   "unitContract": "metres-v1",
   "schema_version": "1.0.0",
   "id": "town-root-train-roundhouse",
-  "name": "Root-Train Roundhouse",
+  "name": "Ondo Kiln",
   "map_id": "root-train-roundhouse",
   "parent_district_id": "district-amber-root-hollows",
   "parent_continent_id": "continent-01-hearthbloom-basin",

@@ -1,0 +1,3633 @@
+{
+ "name": "Maro Bell v3 town (F-296 layers 1-3 grey box)",
+ "map_id": "maro_bell",
+ "version": "3.0-town",
+ "source": "walk skeleton of the v3 slice extended over maro_bell_v2.json v2.4; lots re-seated by tools/town_pipeline_v3/author_maro_town.py, see MARO_BELL_V3_TOWN_CHANGES.md",
+ "unit_contract": "1u = 1m",
+ "scene": "res://scenes/towns/maro_bell_v3_town_greybox.tscn",
+ "scale_contract": {
+  "min_walkway_clear_m": 3.5,
+  "max_step_up_m": 0.32,
+  "door_apron_max_m": 1.5,
+  "player_reference_height_m": 0.94,
+  "height_ratios": {
+   "railing": 0.62,
+   "sit_rim": 0.36,
+   "bed_kerb": 0.1,
+   "above_head_wall": 2.55,
+   "door": 1.6,
+   "door_width": 0.95
+  }
+ },
+ "parapets": {
+  "default": "railing",
+  "by_kind": {
+   "gate": "above_head_wall"
+  },
+  "by_piece": {
+   "central_compass_plaza_w": "sit_rim",
+   "central_compass_plaza_e": "sit_rim"
+  },
+  "by_edge": {}
+ },
+ "levels": {
+  "river_wade": -0.6,
+  "forecourt": 3.2,
+  "town_lower": 5.2,
+  "terrace": 8.4,
+  "dock": 1.2,
+  "citadel": 12.4
+ },
+ "base_y": -3.0,
+ "spawn": {
+  "node": "n_outer_gate",
+  "yaw_deg": 155.9
+ },
+ "teleports": [
+  "n_outer_gate",
+  "n_main_gate",
+  "n_plaza_south",
+  "n_ring_w",
+  "n_ring_se",
+  "n_dock_stair_foot",
+  "n_ring_nw",
+  "n_royal_head_2",
+  "n_ring_e_landing"
+ ],
+ "probes": [
+  {
+   "id": "softlock_slot_between_bridge_and_wade",
+   "group": "exits",
+   "from": [
+    -30.1092276438475,
+    2.74449295401573,
+    91.6118289872408
+   ],
+   "dir": [
+    -0.113278,
+    -0.988864
+   ],
+   "seconds": [
+    0.5,
+    1.0,
+    1.5,
+    2.0,
+    2.5,
+    3.0
+   ]
+  },
+  {
+   "id": "plaza_wall_top_from_stair",
+   "group": "roof_reach",
+   "from": [
+    -10.0912707489133,
+    6.70973196029663,
+    -11.3339844092727
+   ],
+   "dir": [
+    0.99,
+    -0.14
+   ],
+   "seconds": [
+    2.0
+   ]
+  },
+  {
+   "id": "plaza_wall_top_from_stair_due_east",
+   "group": "roof_reach",
+   "from": [
+    -10.0912707489133,
+    6.70973196029663,
+    -11.3339844092727
+   ],
+   "dir": [
+    1.0,
+    0.0
+   ],
+   "seconds": [
+    2.0
+   ]
+  }
+ ],
+ "route": [
+  "n_outer_gate",
+  "n_bridge_south",
+  "n_main_gate",
+  "n_plaza_south",
+  "n_plaza_west",
+  "n_stair_foot",
+  "n_stair_head"
+ ],
+ "nodes": [
+  {
+   "id": "n_outer_gate",
+   "x": -39.5,
+   "z": 88.5,
+   "level": "forecourt",
+   "kind": "gate"
+  },
+  {
+   "id": "n_bridge_south",
+   "x": -36.5,
+   "z": 81.8,
+   "level": "forecourt",
+   "kind": "junction"
+  },
+  {
+   "id": "n_main_gate",
+   "x": -25.07,
+   "z": 56.3,
+   "level": "town_lower",
+   "kind": "gate"
+  },
+  {
+   "id": "n_plaza_south",
+   "x": -4.68,
+   "z": 10.51,
+   "level": "town_lower",
+   "kind": "junction"
+  },
+  {
+   "id": "n_plaza_west",
+   "x": -5.65,
+   "z": -7.76,
+   "level": "town_lower",
+   "kind": "junction"
+  },
+  {
+   "id": "n_stair_foot",
+   "x": -7.41,
+   "z": -10.19,
+   "level": "town_lower",
+   "kind": "stair_end"
+  },
+  {
+   "id": "n_stair_head",
+   "x": -10.52,
+   "z": -14.48,
+   "level": "terrace",
+   "kind": "stair_end"
+  },
+  {
+   "id": "n_shore_top",
+   "x": -30.26,
+   "z": 89.9,
+   "level": "forecourt",
+   "kind": "stair_end"
+  },
+  {
+   "id": "n_shore_bottom",
+   "x": -23.88,
+   "z": 92.76,
+   "level": "river_wade",
+   "kind": "stair_end"
+  },
+  {
+   "id": "n_plaza_av_west",
+   "x": -11.46,
+   "z": 1.0,
+   "level": "town_lower",
+   "kind": "junction"
+  },
+  {
+   "id": "n_gate_west",
+   "x": -64.25,
+   "z": 5.62,
+   "level": "town_lower",
+   "kind": "gate"
+  },
+  {
+   "id": "n_west_bank",
+   "x": -90.0,
+   "z": 7.87,
+   "level": "town_lower",
+   "kind": "junction"
+  },
+  {
+   "id": "n_ring_w",
+   "x": -30.88,
+   "z": 2.7,
+   "level": "town_lower",
+   "kind": "junction"
+  },
+  {
+   "id": "n_ring_sw_bend",
+   "x": -25.15,
+   "z": 17.61,
+   "level": "town_lower",
+   "kind": "junction"
+  },
+  {
+   "id": "n_ring_s",
+   "x": -12.61,
+   "z": 28.32,
+   "level": "town_lower",
+   "kind": "junction"
+  },
+  {
+   "id": "n_market_court",
+   "x": -39.89,
+   "z": 27.93,
+   "level": "town_lower",
+   "kind": "junction"
+  },
+  {
+   "id": "n_plaza_av_east",
+   "x": 11.47,
+   "z": 0.8,
+   "level": "town_lower",
+   "kind": "junction"
+  },
+  {
+   "id": "n_gate_east",
+   "x": 64.84,
+   "z": 4.53,
+   "level": "town_lower",
+   "kind": "gate"
+  },
+  {
+   "id": "n_ring_e",
+   "x": 30.92,
+   "z": 2.16,
+   "level": "town_lower",
+   "kind": "junction"
+  },
+  {
+   "id": "n_plaza_av_se",
+   "x": 7.71,
+   "z": 9.19,
+   "level": "town_lower",
+   "kind": "junction"
+  },
+  {
+   "id": "n_se_overlook",
+   "x": 38.63,
+   "z": 46.03,
+   "level": "town_lower",
+   "kind": "junction"
+  },
+  {
+   "id": "n_ring_se",
+   "x": 19.93,
+   "z": 23.75,
+   "level": "town_lower",
+   "kind": "junction"
+  },
+  {
+   "id": "n_ring_s_bend",
+   "x": 4.27,
+   "z": 30.4,
+   "level": "town_lower",
+   "kind": "junction"
+  },
+  {
+   "id": "n_dock_stair_head",
+   "x": 9.21,
+   "z": 62.22,
+   "level": "town_lower",
+   "kind": "stair_end"
+  },
+  {
+   "id": "n_dock_stair_foot",
+   "x": 10.44,
+   "z": 70.12,
+   "level": "dock",
+   "kind": "stair_end"
+  },
+  {
+   "id": "n_craft_yard",
+   "x": -31.74,
+   "z": -43.69,
+   "level": "terrace",
+   "kind": "junction"
+  },
+  {
+   "id": "n_ring_nw",
+   "x": -18.22,
+   "z": -25.08,
+   "level": "terrace",
+   "kind": "junction"
+  },
+  {
+   "id": "n_stair_w_foot",
+   "x": -31.13,
+   "z": -0.19,
+   "level": "town_lower",
+   "kind": "stair_end"
+  },
+  {
+   "id": "n_stair_w_head",
+   "x": -31.74,
+   "z": -7.16,
+   "level": "terrace",
+   "kind": "stair_end"
+  },
+  {
+   "id": "n_ring_w_landing",
+   "x": -32.05,
+   "z": -10.65,
+   "level": "terrace",
+   "kind": "junction"
+  },
+  {
+   "id": "n_craft_court",
+   "x": -42.0,
+   "z": -27.0,
+   "level": "terrace",
+   "kind": "junction"
+  },
+  {
+   "id": "n_plaza_av_north",
+   "x": 3.6,
+   "z": -8.9,
+   "level": "town_lower",
+   "kind": "junction"
+  },
+  {
+   "id": "n_royal_foot_1",
+   "x": 4.72,
+   "z": -11.68,
+   "level": "town_lower",
+   "kind": "stair_end"
+  },
+  {
+   "id": "n_royal_head_1",
+   "x": 7.04,
+   "z": -17.43,
+   "level": "terrace",
+   "kind": "stair_end"
+  },
+  {
+   "id": "n_royal_foot_2",
+   "x": 13.11,
+   "z": -32.45,
+   "level": "terrace",
+   "kind": "stair_end"
+  },
+  {
+   "id": "n_royal_head_2",
+   "x": 15.96,
+   "z": -39.5,
+   "level": "citadel",
+   "kind": "stair_end"
+  },
+  {
+   "id": "n_ring_n",
+   "x": 11.61,
+   "z": -28.74,
+   "level": "terrace",
+   "kind": "junction"
+  },
+  {
+   "id": "n_ring_n_bend",
+   "x": -3.74,
+   "z": -30.47,
+   "level": "terrace",
+   "kind": "junction"
+  },
+  {
+   "id": "n_stair_e_foot",
+   "x": 31.12,
+   "z": -0.73,
+   "level": "town_lower",
+   "kind": "stair_end"
+  },
+  {
+   "id": "n_stair_e_head",
+   "x": 31.61,
+   "z": -7.72,
+   "level": "terrace",
+   "kind": "stair_end"
+  },
+  {
+   "id": "n_ring_e_landing",
+   "x": 31.85,
+   "z": -11.21,
+   "level": "terrace",
+   "kind": "junction"
+  },
+  {
+   "id": "n_residence_court",
+   "x": 55.0,
+   "z": -25.0,
+   "level": "terrace",
+   "kind": "junction"
+  },
+  {
+   "id": "n_ring_ne_bend",
+   "x": 23.52,
+   "z": -19.73,
+   "level": "terrace",
+   "kind": "junction"
+  }
+ ],
+ "roads": [
+  {
+   "id": "forecourt_approach",
+   "from": "n_outer_gate",
+   "to": "n_bridge_south",
+   "width": 7.4,
+   "kind": "road",
+   "sides": "wall"
+  },
+  {
+   "id": "bridge_south_main",
+   "from": "n_bridge_south",
+   "to": "n_main_gate",
+   "width": 7.4,
+   "kind": "ramp",
+   "sides": "wall"
+  },
+  {
+   "id": "avenue_south_main_gate",
+   "from": "n_main_gate",
+   "to": "n_plaza_south",
+   "width": 6.6,
+   "kind": "road",
+   "sides": [
+    "wall",
+    "ground"
+   ]
+  },
+  {
+   "id": "plaza_stair_approach",
+   "from": "n_plaza_west",
+   "to": "n_stair_foot",
+   "width": 5.0,
+   "kind": "road",
+   "sides": "wall"
+  },
+  {
+   "id": "stair_craft_nw_entry",
+   "from": "n_stair_foot",
+   "to": "n_stair_head",
+   "width": 5.0,
+   "kind": "stair",
+   "sides": "wall"
+  },
+  {
+   "id": "shore_ramp_west",
+   "from": "n_shore_top",
+   "to": "n_shore_bottom",
+   "width": 5.0,
+   "kind": "ramp",
+   "sides": "wall"
+  },
+  {
+   "id": "avenue_west_market_bridge",
+   "from": "n_plaza_av_west",
+   "to": "n_gate_west",
+   "width": 5.8,
+   "kind": "road",
+   "sides": "ground"
+  },
+  {
+   "id": "bridge_west_river",
+   "from": "n_west_bank",
+   "to": "n_gate_west",
+   "width": 6.6,
+   "kind": "road",
+   "sides": "wall"
+  },
+  {
+   "id": "ring_inner_s_sw",
+   "from": "n_ring_s",
+   "to": "n_ring_sw_bend",
+   "width": 5.4,
+   "kind": "road",
+   "sides": "ground"
+  },
+  {
+   "id": "ring_inner_sw_w",
+   "from": "n_ring_sw_bend",
+   "to": "n_ring_w",
+   "width": 5.4,
+   "kind": "road",
+   "sides": "ground"
+  },
+  {
+   "id": "market_lane",
+   "from": "n_ring_sw_bend",
+   "to": "n_market_court",
+   "width": 4.8,
+   "kind": "road",
+   "sides": "ground"
+  },
+  {
+   "id": "avenue_east_gate_road",
+   "from": "n_plaza_av_east",
+   "to": "n_gate_east",
+   "width": 5.8,
+   "kind": "road",
+   "sides": "ground"
+  },
+  {
+   "id": "avenue_se_sakura_park",
+   "from": "n_plaza_av_se",
+   "to": "n_se_overlook",
+   "width": 4.8,
+   "kind": "road",
+   "sides": "ground"
+  },
+  {
+   "id": "ring_inner_e_se",
+   "from": "n_ring_e",
+   "to": "n_ring_se",
+   "width": 5.4,
+   "kind": "road",
+   "sides": "ground"
+  },
+  {
+   "id": "ring_inner_se_s",
+   "from": "n_ring_se",
+   "to": "n_ring_s_bend",
+   "width": 5.4,
+   "kind": "road",
+   "sides": "ground"
+  },
+  {
+   "id": "ring_inner_s_bend_s",
+   "from": "n_ring_s_bend",
+   "to": "n_ring_s",
+   "width": 5.4,
+   "kind": "road",
+   "sides": "ground"
+  },
+  {
+   "id": "south_dock_lane",
+   "from": "n_ring_s_bend",
+   "to": "n_dock_stair_head",
+   "width": 4.8,
+   "kind": "road",
+   "sides": [
+    "wall",
+    "wall"
+   ]
+  },
+  {
+   "id": "stair_dock_south",
+   "from": "n_dock_stair_head",
+   "to": "n_dock_stair_foot",
+   "width": 4.8,
+   "kind": "stair",
+   "sides": "wall"
+  },
+  {
+   "id": "avenue_nw_crafting",
+   "from": "n_stair_head",
+   "to": "n_craft_yard",
+   "width": 4.8,
+   "kind": "road",
+   "sides": "ground"
+  },
+  {
+   "id": "stair_ring_w_approach",
+   "from": "n_ring_w",
+   "to": "n_stair_w_foot",
+   "width": 5.2,
+   "kind": "road",
+   "sides": "wall"
+  },
+  {
+   "id": "stair_ring_w_to_craft",
+   "from": "n_stair_w_foot",
+   "to": "n_stair_w_head",
+   "width": 5.2,
+   "kind": "stair",
+   "sides": "wall"
+  },
+  {
+   "id": "ring_inner_w_nw",
+   "from": "n_ring_w_landing",
+   "to": "n_ring_nw",
+   "width": 5.4,
+   "kind": "road",
+   "sides": "ground"
+  },
+  {
+   "id": "craft_lane",
+   "from": "n_ring_w_landing",
+   "to": "n_craft_court",
+   "width": 4.8,
+   "kind": "road",
+   "sides": "ground"
+  },
+  {
+   "id": "royal_plaza_approach",
+   "from": "n_plaza_av_north",
+   "to": "n_royal_foot_1",
+   "width": 6.4,
+   "kind": "road",
+   "sides": "wall"
+  },
+  {
+   "id": "stair_sanctuary_royal_1",
+   "from": "n_royal_foot_1",
+   "to": "n_royal_head_1",
+   "width": 6.4,
+   "kind": "stair",
+   "sides": "wall"
+  },
+  {
+   "id": "avenue_royal_sanctuary",
+   "from": "n_royal_head_1",
+   "to": "n_royal_foot_2",
+   "width": 6.4,
+   "kind": "road",
+   "sides": [
+    "wall",
+    "wall"
+   ]
+  },
+  {
+   "id": "stair_sanctuary_royal_2",
+   "from": "n_royal_foot_2",
+   "to": "n_royal_head_2",
+   "width": 6.4,
+   "kind": "stair",
+   "sides": "wall"
+  },
+  {
+   "id": "ring_inner_nw_n_bend",
+   "from": "n_ring_nw",
+   "to": "n_ring_n_bend",
+   "width": 5.4,
+   "kind": "road",
+   "sides": "ground"
+  },
+  {
+   "id": "ring_inner_n_bend_n",
+   "from": "n_ring_n_bend",
+   "to": "n_ring_n",
+   "width": 5.4,
+   "kind": "road",
+   "sides": "ground"
+  },
+  {
+   "id": "stair_ring_e_approach",
+   "from": "n_ring_e",
+   "to": "n_stair_e_foot",
+   "width": 5.2,
+   "kind": "road",
+   "sides": "wall"
+  },
+  {
+   "id": "stair_ring_e_to_res",
+   "from": "n_stair_e_foot",
+   "to": "n_stair_e_head",
+   "width": 5.2,
+   "kind": "stair",
+   "sides": "wall"
+  },
+  {
+   "id": "residence_lane",
+   "from": "n_ring_e_landing",
+   "to": "n_residence_court",
+   "width": 4.8,
+   "kind": "road",
+   "sides": "ground"
+  },
+  {
+   "id": "ring_inner_n_ne",
+   "from": "n_ring_n",
+   "to": "n_ring_ne_bend",
+   "width": 5.4,
+   "kind": "road",
+   "sides": "ground"
+  },
+  {
+   "id": "ring_inner_ne_e",
+   "from": "n_ring_ne_bend",
+   "to": "n_ring_e_landing",
+   "width": 5.4,
+   "kind": "road",
+   "sides": [
+    "ground",
+    "wall"
+   ]
+  }
+ ],
+ "courts": [
+  {
+   "id": "south_bridge_forecourt",
+   "level": "forecourt",
+   "polygon": [
+    [
+     -31.29,
+     92.18
+    ],
+    [
+     -28.29,
+     85.48
+    ],
+    [
+     -33.12,
+     83.32
+    ],
+    [
+     -44.71,
+     78.12
+    ],
+    [
+     -47.71,
+     84.82
+    ]
+   ],
+   "edges": [
+    "wall",
+    "shore_with_exit",
+    "drop_with_recovery",
+    "drop_with_recovery",
+    "wall"
+   ]
+  },
+  {
+   "id": "terrace_landing_nw",
+   "level": "terrace",
+   "polygon": [
+    [
+     -13.76,
+     -12.13
+    ],
+    [
+     -19.04,
+     -19.42
+    ],
+    [
+     -12.56,
+     -24.11
+    ],
+    [
+     -7.28,
+     -16.83
+    ]
+   ],
+   "edges": [
+    "wall",
+    "wall",
+    "wall",
+    "wall"
+   ]
+  },
+  {
+   "id": "river_wade_north",
+   "level": "river_wade",
+   "surface": "water_floor",
+   "polygon": [
+    [
+     -33.12,
+     83.32
+    ],
+    [
+     -28.22,
+     72.36
+    ],
+    [
+     -16.99,
+     77.39
+    ],
+    [
+     -21.9,
+     88.35
+    ]
+   ],
+   "edges": [
+    "drop_with_recovery",
+    "drop_with_recovery",
+    "drop_with_recovery",
+    "wall"
+   ]
+  },
+  {
+   "id": "river_wade_west",
+   "level": "river_wade",
+   "surface": "water_floor",
+   "polygon": [
+    [
+     -25.72,
+     96.87
+    ],
+    [
+     -16.99,
+     77.39
+    ],
+    [
+     -9.69,
+     80.67
+    ],
+    [
+     -18.42,
+     100.14
+    ]
+   ],
+   "edges": [
+    "drop_with_recovery",
+    "drop_with_recovery",
+    "drop_with_recovery",
+    "drop_with_recovery"
+   ]
+  },
+  {
+   "id": "central_compass_plaza_w",
+   "level": "town_lower",
+   "polygon": [
+    [
+     0.0,
+     12.8
+    ],
+    [
+     -3.31,
+     12.36
+    ],
+    [
+     -6.4,
+     11.09
+    ],
+    [
+     -9.05,
+     9.05
+    ],
+    [
+     -11.09,
+     6.4
+    ],
+    [
+     -12.36,
+     3.31
+    ],
+    [
+     -12.8,
+     -0.0
+    ],
+    [
+     -12.36,
+     -3.31
+    ],
+    [
+     -11.09,
+     -6.4
+    ],
+    [
+     -9.43,
+     -8.72
+    ],
+    [
+     -5.39,
+     -11.66
+    ],
+    [
+     -3.31,
+     -12.36
+    ],
+    [
+     0.0,
+     -12.8
+    ],
+    [
+     0.0,
+     -2.8
+    ],
+    [
+     -1.98,
+     -1.98
+    ],
+    [
+     -2.8,
+     0.0
+    ],
+    [
+     -1.98,
+     1.98
+    ],
+    [
+     0.0,
+     2.8
+    ]
+   ],
+   "edges": [
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall"
+   ]
+  },
+  {
+   "id": "central_compass_plaza_e",
+   "level": "town_lower",
+   "polygon": [
+    [
+     0.0,
+     -12.8
+    ],
+    [
+     1.75,
+     -12.88
+    ],
+    [
+     7.69,
+     -10.48
+    ],
+    [
+     9.05,
+     -9.05
+    ],
+    [
+     11.09,
+     -6.4
+    ],
+    [
+     12.36,
+     -3.31
+    ],
+    [
+     12.8,
+     0.0
+    ],
+    [
+     12.36,
+     3.31
+    ],
+    [
+     11.09,
+     6.4
+    ],
+    [
+     9.05,
+     9.05
+    ],
+    [
+     6.4,
+     11.09
+    ],
+    [
+     3.31,
+     12.36
+    ],
+    [
+     0.0,
+     12.8
+    ],
+    [
+     0.0,
+     2.8
+    ],
+    [
+     1.98,
+     1.98
+    ],
+    [
+     2.8,
+     0.0
+    ],
+    [
+     1.98,
+     -1.98
+    ],
+    [
+     0.0,
+     -2.8
+    ]
+   ],
+   "edges": [
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall"
+   ]
+  },
+  {
+   "id": "west_bank_landing",
+   "level": "town_lower",
+   "polygon": [
+    [
+     -88.57,
+     12.76
+    ],
+    [
+     -98.53,
+     13.64
+    ],
+    [
+     -99.4,
+     3.67
+    ],
+    [
+     -89.44,
+     2.8
+    ]
+   ],
+   "edges": [
+    "wall",
+    "ground",
+    "wall",
+    "wall"
+   ]
+  },
+  {
+   "id": "ring_bend_sw",
+   "level": "town_lower",
+   "polygon": [
+    [
+     -25.94,
+     22.07
+    ],
+    [
+     -29.61,
+     16.82
+    ],
+    [
+     -24.36,
+     13.15
+    ],
+    [
+     -20.69,
+     18.4
+    ]
+   ],
+   "edges": [
+    "ground",
+    "ground",
+    "ground",
+    "ground"
+   ]
+  },
+  {
+   "id": "market_court",
+   "level": "town_lower",
+   "polygon": [
+    [
+     -35.38,
+     30.88
+    ],
+    [
+     -43.58,
+     36.61
+    ],
+    [
+     -49.31,
+     28.42
+    ],
+    [
+     -41.12,
+     22.69
+    ]
+   ],
+   "edges": [
+    "ground",
+    "ground",
+    "ground",
+    "ground"
+   ]
+  },
+  {
+   "id": "se_cliff_overlook",
+   "level": "town_lower",
+   "polygon": [
+    [
+     39.25,
+     38.99
+    ],
+    [
+     45.67,
+     46.65
+    ],
+    [
+     38.01,
+     53.07
+    ],
+    [
+     31.59,
+     45.41
+    ]
+   ],
+   "edges": [
+    "ground",
+    "ground",
+    "ground",
+    "ground"
+   ]
+  },
+  {
+   "id": "ring_bend_s",
+   "level": "town_lower",
+   "polygon": [
+    [
+     7.88,
+     33.12
+    ],
+    [
+     1.55,
+     34.01
+    ],
+    [
+     0.66,
+     27.68
+    ],
+    [
+     6.99,
+     26.79
+    ]
+   ],
+   "edges": [
+    "ground",
+    "ground",
+    "ground",
+    "ground"
+   ]
+  },
+  {
+   "id": "dock_south_harbor",
+   "level": "dock",
+   "polygon": [
+    [
+     14.89,
+     69.43
+    ],
+    [
+     15.96,
+     76.35
+    ],
+    [
+     7.07,
+     77.73
+    ],
+    [
+     5.99,
+     70.81
+    ]
+   ],
+   "edges": [
+    "wall",
+    "wall",
+    "wall",
+    "wall"
+   ]
+  },
+  {
+   "id": "craft_yard",
+   "level": "terrace",
+   "polygon": [
+    [
+     -34.72,
+     -38.43
+    ],
+    [
+     -41.19,
+     -47.33
+    ],
+    [
+     -32.29,
+     -53.8
+    ],
+    [
+     -25.82,
+     -44.9
+    ]
+   ],
+   "edges": [
+    "ground",
+    "ground",
+    "ground",
+    "ground"
+   ]
+  },
+  {
+   "id": "ring_landing_w",
+   "level": "terrace",
+   "polygon": [
+    [
+     -35.23,
+     -6.86
+    ],
+    [
+     -35.84,
+     -13.83
+    ],
+    [
+     -28.87,
+     -14.44
+    ],
+    [
+     -28.26,
+     -7.47
+    ]
+   ],
+   "edges": [
+    "wall",
+    "ground",
+    "wall",
+    "wall"
+   ]
+  },
+  {
+   "id": "craft_court",
+   "level": "terrace",
+   "polygon": [
+    [
+     -45.23,
+     -22.69
+    ],
+    [
+     -50.43,
+     -31.23
+    ],
+    [
+     -41.89,
+     -36.43
+    ],
+    [
+     -36.69,
+     -27.89
+    ]
+   ],
+   "edges": [
+    "ground",
+    "ground",
+    "ground",
+    "ground"
+   ]
+  },
+  {
+   "id": "sanctuary_court",
+   "level": "citadel",
+   "polygon": [
+    [
+     1.13,
+     -45.49
+    ],
+    [
+     4.5,
+     -53.84
+    ],
+    [
+     34.17,
+     -41.85
+    ],
+    [
+     30.79,
+     -33.51
+    ]
+   ],
+   "edges": [
+    "wall",
+    "wall",
+    "wall",
+    "wall"
+   ]
+  },
+  {
+   "id": "ring_bend_n",
+   "level": "terrace",
+   "polygon": [
+    [
+     -7.31,
+     -33.26
+    ],
+    [
+     -0.95,
+     -34.04
+    ],
+    [
+     -0.17,
+     -27.68
+    ],
+    [
+     -6.53,
+     -26.9
+    ]
+   ],
+   "edges": [
+    "ground",
+    "ground",
+    "ground",
+    "ground"
+   ]
+  },
+  {
+   "id": "ring_landing_e",
+   "level": "terrace",
+   "polygon": [
+    [
+     28.11,
+     -7.96
+    ],
+    [
+     28.6,
+     -14.95
+    ],
+    [
+     35.59,
+     -14.46
+    ],
+    [
+     35.1,
+     -7.47
+    ]
+   ],
+   "edges": [
+    "wall",
+    "ground",
+    "wall",
+    "wall"
+   ]
+  },
+  {
+   "id": "residence_court",
+   "level": "terrace",
+   "polygon": [
+    [
+     50.72,
+     -28.27
+    ],
+    [
+     59.31,
+     -33.39
+    ],
+    [
+     64.43,
+     -24.8
+    ],
+    [
+     55.84,
+     -19.68
+    ]
+   ],
+   "edges": [
+    "ground",
+    "ground",
+    "ground",
+    "ground"
+   ]
+  },
+  {
+   "id": "ring_bend_ne",
+   "level": "terrace",
+   "polygon": [
+    [
+     23.92,
+     -24.24
+    ],
+    [
+     28.03,
+     -19.33
+    ],
+    [
+     23.12,
+     -15.22
+    ],
+    [
+     19.01,
+     -20.13
+    ]
+   ],
+   "edges": [
+    "ground",
+    "ground",
+    "ground",
+    "ground"
+   ]
+  }
+ ],
+ "water": [
+  {
+   "id": "river_south_bend",
+   "y": 0.0,
+   "polygon": [
+    [
+     -52.37,
+     48.76
+    ],
+    [
+     4.21,
+     74.12
+    ],
+    [
+     -14.2,
+     115.18
+    ],
+    [
+     -34.28,
+     106.18
+    ],
+    [
+     -28.55,
+     93.41
+    ],
+    [
+     -31.74,
+     91.98
+    ],
+    [
+     -28.95,
+     85.74
+    ],
+    [
+     -33.78,
+     83.57
+    ],
+    [
+     -30.65,
+     76.58
+    ],
+    [
+     -59.12,
+     63.82
+    ]
+   ]
+  },
+  {
+   "id": "river_east_reach",
+   "y": 0.0,
+   "polygon": [
+    [
+     4.21,
+     74.12
+    ],
+    [
+     9.26,
+     70.48
+    ],
+    [
+     14.59,
+     70.26
+    ],
+    [
+     19.89,
+     69.9
+    ],
+    [
+     25.06,
+     69.46
+    ],
+    [
+     30.0,
+     69.0
+    ],
+    [
+     34.72,
+     68.59
+    ],
+    [
+     39.28,
+     68.2
+    ],
+    [
+     43.68,
+     67.7
+    ],
+    [
+     47.92,
+     67.01
+    ],
+    [
+     52.0,
+     66.0
+    ],
+    [
+     55.89,
+     64.58
+    ],
+    [
+     59.58,
+     62.83
+    ],
+    [
+     63.14,
+     60.89
+    ],
+    [
+     66.59,
+     58.9
+    ],
+    [
+     70.0,
+     57.0
+    ],
+    [
+     73.23,
+     55.09
+    ],
+    [
+     76.26,
+     53.06
+    ],
+    [
+     79.26,
+     51.1
+    ],
+    [
+     82.45,
+     49.35
+    ],
+    [
+     86.0,
+     48.0
+    ],
+    [
+     90.37,
+     47.12
+    ],
+    [
+     95.42,
+     46.6
+    ],
+    [
+     100.5,
+     46.32
+    ],
+    [
+     104.91,
+     46.16
+    ],
+    [
+     108.0,
+     46.0
+    ],
+    [
+     108.0,
+     66.0
+    ],
+    [
+     106.32,
+     68.54
+    ],
+    [
+     104.08,
+     72.19
+    ],
+    [
+     101.28,
+     76.37
+    ],
+    [
+     97.92,
+     80.5
+    ],
+    [
+     94.0,
+     84.0
+    ],
+    [
+     89.42,
+     86.93
+    ],
+    [
+     84.19,
+     89.66
+    ],
+    [
+     78.45,
+     92.14
+    ],
+    [
+     72.34,
+     94.27
+    ],
+    [
+     66.0,
+     96.0
+    ],
+    [
+     59.31,
+     97.27
+    ],
+    [
+     52.18,
+     98.14
+    ],
+    [
+     44.78,
+     98.66
+    ],
+    [
+     37.33,
+     98.93
+    ],
+    [
+     30.0,
+     99.0
+    ],
+    [
+     22.7,
+     98.9
+    ],
+    [
+     15.31,
+     98.57
+    ],
+    [
+     7.97,
+     97.99
+    ],
+    [
+     0.82,
+     97.14
+    ],
+    [
+     -6.0,
+     96.0
+    ]
+   ]
+  },
+  {
+   "id": "river_west_reach",
+   "y": 0.0,
+   "polygon": [
+    [
+     -52.37,
+     48.76
+    ],
+    [
+     -57.92,
+     47.46
+    ],
+    [
+     -61.23,
+     43.33
+    ],
+    [
+     -64.0,
+     39.0
+    ],
+    [
+     -66.13,
+     34.43
+    ],
+    [
+     -67.72,
+     29.58
+    ],
+    [
+     -68.88,
+     24.5
+    ],
+    [
+     -69.77,
+     19.29
+    ],
+    [
+     -70.5,
+     14.0
+    ],
+    [
+     -71.02,
+     8.53
+    ],
+    [
+     -71.23,
+     2.82
+    ],
+    [
+     -71.23,
+     -2.94
+    ],
+    [
+     -71.12,
+     -8.61
+    ],
+    [
+     -71.0,
+     -14.0
+    ],
+    [
+     -70.83,
+     -19.28
+    ],
+    [
+     -70.54,
+     -24.56
+    ],
+    [
+     -70.2,
+     -29.6
+    ],
+    [
+     -69.83,
+     -34.16
+    ],
+    [
+     -69.5,
+     -38.0
+    ],
+    [
+     -69.18,
+     -41.06
+    ],
+    [
+     -68.83,
+     -43.49
+    ],
+    [
+     -68.49,
+     -45.39
+    ],
+    [
+     -68.2,
+     -46.86
+    ],
+    [
+     -68.0,
+     -48.0
+    ],
+    [
+     -86.0,
+     -48.0
+    ],
+    [
+     -86.33,
+     -44.8
+    ],
+    [
+     -86.82,
+     -40.32
+    ],
+    [
+     -87.36,
+     -35.04
+    ],
+    [
+     -87.79,
+     -29.44
+    ],
+    [
+     -88.0,
+     -24.0
+    ],
+    [
+     -87.92,
+     -18.62
+    ],
+    [
+     -87.63,
+     -12.99
+    ],
+    [
+     -87.23,
+     -7.25
+    ],
+    [
+     -86.82,
+     -1.54
+    ],
+    [
+     -86.5,
+     4.0
+    ],
+    [
+     -86.39,
+     9.34
+    ],
+    [
+     -86.42,
+     14.59
+    ],
+    [
+     -86.42,
+     19.77
+    ],
+    [
+     -86.17,
+     24.9
+    ],
+    [
+     -85.5,
+     30.0
+    ],
+    [
+     -84.42,
+     35.14
+    ],
+    [
+     -83.05,
+     40.31
+    ],
+    [
+     -81.37,
+     45.41
+    ],
+    [
+     -79.36,
+     50.34
+    ],
+    [
+     -77.0,
+     55.0
+    ],
+    [
+     -74.26,
+     59.46
+    ],
+    [
+     -59.12,
+     63.82
+    ]
+   ]
+  }
+ ],
+ "masses": [
+  {
+   "id": "Plaza_AstrolabeFountain",
+   "structure": true,
+   "y": 5.2,
+   "height": 5.4,
+   "footprint": [
+    [
+     0.0,
+     -2.8
+    ],
+    [
+     -1.98,
+     -1.98
+    ],
+    [
+     -2.8,
+     0.0
+    ],
+    [
+     -1.98,
+     1.98
+    ],
+    [
+     0.0,
+     2.8
+    ],
+    [
+     1.98,
+     1.98
+    ],
+    [
+     2.8,
+     0.0
+    ],
+    [
+     1.98,
+     -1.98
+    ]
+   ],
+   "source": "v2.4 hero_fountain as a plain collider mass"
+  },
+  {
+   "id": "Lot_Sanctuary_Cathedral",
+   "footprint": [
+    [
+     13.772,
+     -50.093
+    ],
+    [
+     25.268,
+     -45.447
+    ],
+    [
+     29.54,
+     -56.017
+    ],
+    [
+     18.043,
+     -60.663
+    ]
+   ],
+   "y": 12.4,
+   "height": 28.0,
+   "district": "sanctuary_citadel",
+   "source": "v2.4 lot, re-seated flush to sanctuary_court",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Guild_Hall_Hero",
+   "footprint": [
+    [
+     -21.576,
+     40.341
+    ],
+    [
+     -17.101,
+     30.292
+    ],
+    [
+     -24.958,
+     26.794
+    ],
+    [
+     -29.432,
+     36.843
+    ]
+   ],
+   "y": 5.2,
+   "height": 14.5,
+   "district": "adventurers_guild",
+   "source": "v2.4 lot, re-seated flush to avenue_south_main_gate",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Craft_Smithy_Mid1",
+   "footprint": [
+    [
+     -23.333,
+     -36.201
+    ],
+    [
+     -18.514,
+     -29.567
+    ],
+    [
+     -13.174,
+     -33.446
+    ],
+    [
+     -17.993,
+     -40.08
+    ]
+   ],
+   "y": 8.4,
+   "height": 11.6,
+   "district": "crafting_quarter",
+   "source": "v2.4 lot, re-seated flush to avenue_nw_crafting",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Market_Bakery_In1",
+   "footprint": [
+    [
+     -25.153,
+     -0.713
+    ],
+    [
+     -16.984,
+     -1.428
+    ],
+    [
+     -17.56,
+     -8.002
+    ],
+    [
+     -25.729,
+     -7.288
+    ]
+   ],
+   "y": 5.2,
+   "height": 11.6,
+   "district": "market_district",
+   "source": "v2.4 lot, re-seated flush to avenue_west_market_bridge",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Market_Tailor_Mid3",
+   "footprint": [
+    [
+     -35.116,
+     5.981
+    ],
+    [
+     -43.285,
+     6.696
+    ],
+    [
+     -42.709,
+     13.271
+    ],
+    [
+     -34.54,
+     12.556
+    ]
+   ],
+   "y": 5.2,
+   "height": 11.6,
+   "district": "market_district",
+   "source": "v2.4 lot, re-seated flush to avenue_west_market_bridge",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Guild_Tavern_In1",
+   "footprint": [
+    [
+     -12.423,
+     19.787
+    ],
+    [
+     -9.088,
+     12.296
+    ],
+    [
+     -15.117,
+     9.611
+    ],
+    [
+     -18.453,
+     17.102
+    ]
+   ],
+   "y": 5.2,
+   "height": 11.6,
+   "district": "adventurers_guild",
+   "source": "v2.4 lot, re-seated flush to avenue_south_main_gate",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Park_Villa_Mid1",
+   "footprint": [
+    [
+     42.691,
+     5.889
+    ],
+    [
+     34.511,
+     5.317
+    ],
+    [
+     34.051,
+     11.901
+    ],
+    [
+     42.231,
+     12.473
+    ]
+   ],
+   "y": 5.2,
+   "height": 11.6,
+   "district": "garden_park",
+   "source": "v2.4 lot, re-seated flush to avenue_east_gate_road",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Res_Inn_Mid2",
+   "footprint": [
+    [
+     44.2,
+     -15.773
+    ],
+    [
+     37.156,
+     -11.577
+    ],
+    [
+     40.533,
+     -5.907
+    ],
+    [
+     47.578,
+     -10.103
+    ]
+   ],
+   "y": 8.4,
+   "height": 11.6,
+   "district": "hillside_residences",
+   "source": "v2.4 lot, re-seated flush to residence_lane",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Craft_Forge_In1",
+   "footprint": [
+    [
+     -28.118,
+     -18.655
+    ],
+    [
+     -22.859,
+     -24.142
+    ],
+    [
+     -27.335,
+     -28.432
+    ],
+    [
+     -32.594,
+     -22.945
+    ]
+   ],
+   "y": 8.4,
+   "height": 11.2,
+   "district": "crafting_quarter",
+   "source": "v2.4 lot, re-seated flush to ring_inner_w_nw",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Craft_Kiln_Mid2",
+   "footprint": [
+    [
+     -25.686,
+     -31.273
+    ],
+    [
+     -30.153,
+     -37.422
+    ],
+    [
+     -35.169,
+     -33.778
+    ],
+    [
+     -30.702,
+     -27.629
+    ]
+   ],
+   "y": 8.4,
+   "height": 11.2,
+   "district": "crafting_quarter",
+   "source": "v2.4 lot, re-seated flush to avenue_nw_crafting",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Craft_Foundry_Out1",
+   "footprint": [
+    [
+     -30.526,
+     -51.373
+    ],
+    [
+     -26.057,
+     -45.226
+    ],
+    [
+     -21.042,
+     -48.872
+    ],
+    [
+     -25.511,
+     -55.019
+    ]
+   ],
+   "y": 8.4,
+   "height": 11.2,
+   "district": "crafting_quarter",
+   "source": "v2.4 lot, re-seated flush to craft_yard",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Market_Cloth_Mid1",
+   "footprint": [
+    [
+     -43.583,
+     0.9
+    ],
+    [
+     -36.012,
+     0.238
+    ],
+    [
+     -36.552,
+     -5.939
+    ],
+    [
+     -44.123,
+     -5.276
+    ]
+   ],
+   "y": 5.2,
+   "height": 11.2,
+   "district": "market_district",
+   "source": "v2.4 lot, re-seated flush to avenue_west_market_bridge",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Market_Apoth_Out2",
+   "footprint": [
+    [
+     -54.541,
+     1.859
+    ],
+    [
+     -46.97,
+     1.197
+    ],
+    [
+     -47.51,
+     -4.98
+    ],
+    [
+     -55.081,
+     -4.317
+    ]
+   ],
+   "y": 5.2,
+   "height": 11.2,
+   "district": "market_district",
+   "source": "v2.4 lot, re-seated flush to avenue_west_market_bridge",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Guild_Armory_In2",
+   "footprint": [
+    [
+     -3.293,
+     15.506
+    ],
+    [
+     -6.384,
+     22.449
+    ],
+    [
+     -0.72,
+     24.971
+    ],
+    [
+     2.371,
+     18.029
+    ]
+   ],
+   "y": 5.2,
+   "height": 11.2,
+   "district": "adventurers_guild",
+   "source": "v2.4 lot, re-seated flush to avenue_south_main_gate",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Guild_Barracks_SW",
+   "footprint": [
+    [
+     -35.38,
+     30.88
+    ],
+    [
+     -41.61,
+     35.233
+    ],
+    [
+     -38.058,
+     40.315
+    ],
+    [
+     -31.829,
+     35.962
+    ]
+   ],
+   "y": 5.2,
+   "height": 11.2,
+   "district": "adventurers_guild",
+   "source": "v2.4 lot, re-seated flush to market_court",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Park_Manor_Mid3",
+   "footprint": [
+    [
+     7.409,
+     34.973
+    ],
+    [
+     8.575,
+     42.483
+    ],
+    [
+     14.701,
+     41.532
+    ],
+    [
+     13.535,
+     34.021
+    ]
+   ],
+   "y": 5.2,
+   "height": 11.2,
+   "district": "garden_park",
+   "source": "v2.4 lot, re-seated flush to south_dock_lane",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Park_Blossom_Out3",
+   "footprint": [
+    [
+     9.25,
+     46.831
+    ],
+    [
+     10.415,
+     54.341
+    ],
+    [
+     16.542,
+     53.389
+    ],
+    [
+     15.376,
+     45.879
+    ]
+   ],
+   "y": 5.2,
+   "height": 11.2,
+   "district": "garden_park",
+   "source": "v2.4 lot, re-seated flush to south_dock_lane",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Res_GrandInn_In1",
+   "footprint": [
+    [
+     35.347,
+     -16.087
+    ],
+    [
+     41.876,
+     -19.976
+    ],
+    [
+     38.703,
+     -25.303
+    ],
+    [
+     32.174,
+     -21.413
+    ]
+   ],
+   "y": 8.4,
+   "height": 11.2,
+   "district": "hillside_residences",
+   "source": "v2.4 lot, re-seated flush to residence_lane",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Res_Townhouse_In2",
+   "footprint": [
+    [
+     43.079,
+     -20.692
+    ],
+    [
+     49.608,
+     -24.582
+    ],
+    [
+     46.436,
+     -29.908
+    ],
+    [
+     39.906,
+     -26.019
+    ]
+   ],
+   "y": 8.4,
+   "height": 11.2,
+   "district": "hillside_residences",
+   "source": "v2.4 lot, re-seated flush to residence_lane",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Res_Loft_Out2",
+   "footprint": [
+    [
+     51.933,
+     -20.379
+    ],
+    [
+     45.403,
+     -16.49
+    ],
+    [
+     48.576,
+     -11.163
+    ],
+    [
+     55.106,
+     -15.053
+    ]
+   ],
+   "y": 8.4,
+   "height": 11.2,
+   "district": "hillside_residences",
+   "source": "v2.4 lot, re-seated flush to residence_lane",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Citadel_Cloister_E1",
+   "footprint": [
+    [
+     33.607,
+     -40.46
+    ],
+    [
+     30.902,
+     -33.787
+    ],
+    [
+     36.463,
+     -31.533
+    ],
+    [
+     39.167,
+     -38.206
+    ]
+   ],
+   "y": 12.4,
+   "height": 10.8,
+   "district": "sanctuary_citadel",
+   "source": "v2.4 lot, re-seated flush to sanctuary_court",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Craft_Alchemy_In3",
+   "footprint": [
+    [
+     -37.479,
+     -14.955
+    ],
+    [
+     -41.222,
+     -21.106
+    ],
+    [
+     -46.348,
+     -17.986
+    ],
+    [
+     -42.605,
+     -11.836
+    ]
+   ],
+   "y": 8.4,
+   "height": 10.8,
+   "district": "crafting_quarter",
+   "source": "v2.4 lot, re-seated flush to craft_lane",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Market_Grocer_Mid2",
+   "footprint": [
+    [
+     -44.58,
+     6.81
+    ],
+    [
+     -51.752,
+     7.437
+    ],
+    [
+     -51.229,
+     13.414
+    ],
+    [
+     -44.057,
+     12.787
+    ]
+   ],
+   "y": 5.2,
+   "height": 10.8,
+   "district": "market_district",
+   "source": "v2.4 lot, re-seated flush to avenue_west_market_bridge",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Guild_Gate_MidE",
+   "footprint": [
+    [
+     -11.225,
+     33.32
+    ],
+    [
+     -14.154,
+     39.898
+    ],
+    [
+     -8.673,
+     42.338
+    ],
+    [
+     -5.744,
+     35.761
+    ]
+   ],
+   "y": 5.2,
+   "height": 10.8,
+   "district": "adventurers_guild",
+   "source": "v2.4 lot, re-seated flush to avenue_south_main_gate",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Guild_Watch_S",
+   "footprint": [
+    [
+     -14.683,
+     41.085
+    ],
+    [
+     -17.611,
+     47.663
+    ],
+    [
+     -12.13,
+     50.103
+    ],
+    [
+     -9.201,
+     43.526
+    ]
+   ],
+   "y": 5.2,
+   "height": 10.8,
+   "district": "adventurers_guild",
+   "source": "v2.4 lot, re-seated flush to avenue_south_main_gate",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Park_Teahouse_In1",
+   "footprint": [
+    [
+     22.241,
+     4.46
+    ],
+    [
+     15.059,
+     3.958
+    ],
+    [
+     14.64,
+     9.943
+    ],
+    [
+     21.823,
+     10.445
+    ]
+   ],
+   "y": 5.2,
+   "height": 10.8,
+   "district": "garden_park",
+   "source": "v2.4 lot, re-seated flush to avenue_east_gate_road",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Park_Breeze_Out1",
+   "footprint": [
+    [
+     53.665,
+     6.656
+    ],
+    [
+     46.482,
+     6.154
+    ],
+    [
+     46.064,
+     12.139
+    ],
+    [
+     53.246,
+     12.641
+    ]
+   ],
+   "y": 5.2,
+   "height": 10.8,
+   "district": "garden_park",
+   "source": "v2.4 lot, re-seated flush to avenue_east_gate_road",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Res_Villa_Mid1",
+   "footprint": [
+    [
+     42.597,
+     0.068
+    ],
+    [
+     49.779,
+     0.57
+    ],
+    [
+     50.198,
+     -5.415
+    ],
+    [
+     43.015,
+     -5.917
+    ]
+   ],
+   "y": 5.2,
+   "height": 10.8,
+   "district": "hillside_residences",
+   "source": "v2.4 lot, re-seated flush to avenue_east_gate_road",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Res_Gable_Out3",
+   "footprint": [
+    [
+     50.72,
+     -28.27
+    ],
+    [
+     56.905,
+     -31.956
+    ],
+    [
+     53.833,
+     -37.11
+    ],
+    [
+     47.648,
+     -33.424
+    ]
+   ],
+   "y": 8.4,
+   "height": 10.8,
+   "district": "hillside_residences",
+   "source": "v2.4 lot, re-seated flush to residence_court",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Citadel_WestChapel",
+   "footprint": [
+    [
+     4.5,
+     -53.84
+    ],
+    [
+     11.176,
+     -51.142
+    ],
+    [
+     13.349,
+     -56.52
+    ],
+    [
+     6.673,
+     -59.218
+    ]
+   ],
+   "y": 12.4,
+   "height": 11.5,
+   "district": "sanctuary_citadel",
+   "source": "v2.4 lot, re-seated flush to sanctuary_court",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Citadel_EastChapel",
+   "footprint": [
+    [
+     27.215,
+     -44.66
+    ],
+    [
+     33.891,
+     -41.963
+    ],
+    [
+     36.064,
+     -47.34
+    ],
+    [
+     29.388,
+     -50.038
+    ]
+   ],
+   "y": 12.4,
+   "height": 11.5,
+   "district": "sanctuary_citadel",
+   "source": "v2.4 lot, re-seated flush to sanctuary_court",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Citadel_Cloister_W1",
+   "footprint": [
+    [
+     1.13,
+     -45.49
+    ],
+    [
+     3.75,
+     -51.981
+    ],
+    [
+     -1.629,
+     -54.152
+    ],
+    [
+     -4.248,
+     -47.661
+    ]
+   ],
+   "y": 12.4,
+   "height": 7.8,
+   "district": "sanctuary_citadel",
+   "source": "v2.4 lot, re-seated flush to sanctuary_court",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Craft_Smelter_In2",
+   "footprint": [
+    [
+     -21.46,
+     -17.797
+    ],
+    [
+     -26.304,
+     -12.743
+    ],
+    [
+     -22.116,
+     -8.73
+    ],
+    [
+     -17.273,
+     -13.784
+    ]
+   ],
+   "y": 8.4,
+   "height": 7.8,
+   "district": "crafting_quarter",
+   "source": "v2.4 lot, re-seated flush to ring_inner_w_nw",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Craft_Tannery_Mid3",
+   "footprint": [
+    [
+     -45.23,
+     -22.69
+    ],
+    [
+     -48.871,
+     -28.669
+    ],
+    [
+     -53.824,
+     -25.652
+    ],
+    [
+     -50.184,
+     -19.674
+    ]
+   ],
+   "y": 8.4,
+   "height": 7.8,
+   "district": "crafting_quarter",
+   "source": "v2.4 lot, re-seated flush to craft_court",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Craft_Depot_Out3",
+   "footprint": [
+    [
+     -48.295,
+     -32.53
+    ],
+    [
+     -42.316,
+     -36.171
+    ],
+    [
+     -45.332,
+     -41.125
+    ],
+    [
+     -51.311,
+     -37.484
+    ]
+   ],
+   "y": 8.4,
+   "height": 7.8,
+   "district": "crafting_quarter",
+   "source": "v2.4 lot, re-seated flush to craft_court",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Market_Spice_In2",
+   "footprint": [
+    [
+     -36.351,
+     22.523
+    ],
+    [
+     -30.617,
+     18.508
+    ],
+    [
+     -33.944,
+     13.757
+    ],
+    [
+     -39.678,
+     17.772
+    ]
+   ],
+   "y": 5.2,
+   "height": 7.8,
+   "district": "market_district",
+   "source": "v2.4 lot, re-seated flush to market_lane",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Market_Jewel_Mid4",
+   "footprint": [
+    [
+     -47.262,
+     26.987
+    ],
+    [
+     -41.526,
+     22.974
+    ],
+    [
+     -44.851,
+     18.222
+    ],
+    [
+     -50.586,
+     22.234
+    ]
+   ],
+   "y": 5.2,
+   "height": 7.8,
+   "district": "market_district",
+   "source": "v2.4 lot, re-seated flush to market_court",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Market_Merc_Out3",
+   "footprint": [
+    [
+     -45.013,
+     34.562
+    ],
+    [
+     -49.026,
+     28.826
+    ],
+    [
+     -53.778,
+     32.151
+    ],
+    [
+     -49.766,
+     37.886
+    ]
+   ],
+   "y": 5.2,
+   "height": 7.8,
+   "district": "market_district",
+   "source": "v2.4 lot, re-seated flush to market_court",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Guild_HallAnnex_W",
+   "footprint": [
+    [
+     -24.83,
+     47.649
+    ],
+    [
+     -21.983,
+     41.255
+    ],
+    [
+     -27.281,
+     38.895
+    ],
+    [
+     -30.129,
+     45.29
+    ]
+   ],
+   "y": 5.2,
+   "height": 7.8,
+   "district": "adventurers_guild",
+   "source": "v2.4 lot, re-seated flush to avenue_south_main_gate",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Guild_Stable_E",
+   "footprint": [
+    [
+     4.844,
+     49.742
+    ],
+    [
+     3.77,
+     42.825
+    ],
+    [
+     -1.961,
+     43.715
+    ],
+    [
+     -0.887,
+     50.632
+    ]
+   ],
+   "y": 5.2,
+   "height": 7.8,
+   "district": "adventurers_guild",
+   "source": "v2.4 lot, re-seated flush to south_dock_lane",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Park_Florist_In2",
+   "footprint": [
+    [
+     13.327,
+     19.615
+    ],
+    [
+     8.826,
+     14.253
+    ],
+    [
+     4.384,
+     17.982
+    ],
+    [
+     8.884,
+     23.344
+    ]
+   ],
+   "y": 5.2,
+   "height": 7.8,
+   "district": "garden_park",
+   "source": "v2.4 lot, re-seated flush to avenue_se_sakura_park",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Park_Pavilion_Mid4",
+   "footprint": [
+    [
+     25.22,
+     33.786
+    ],
+    [
+     20.72,
+     28.424
+    ],
+    [
+     16.277,
+     32.152
+    ],
+    [
+     20.777,
+     37.514
+    ]
+   ],
+   "y": 5.2,
+   "height": 7.8,
+   "district": "garden_park",
+   "source": "v2.4 lot, re-seated flush to avenue_se_sakura_park",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Park_Lantern_Out4",
+   "footprint": [
+    [
+     32.292,
+     42.211
+    ],
+    [
+     27.791,
+     36.849
+    ],
+    [
+     23.349,
+     40.578
+    ],
+    [
+     27.849,
+     45.94
+    ]
+   ],
+   "y": 5.2,
+   "height": 7.8,
+   "district": "garden_park",
+   "source": "v2.4 lot, re-seated flush to avenue_se_sakura_park",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Res_Cottage_Mid3",
+   "footprint": [
+    [
+     61.853,
+     -23.264
+    ],
+    [
+     55.84,
+     -19.68
+    ],
+    [
+     58.81,
+     -14.698
+    ],
+    [
+     64.823,
+     -18.282
+    ]
+   ],
+   "y": 8.4,
+   "height": 7.8,
+   "district": "hillside_residences",
+   "source": "v2.4 lot, re-seated flush to residence_court",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Citadel_Cloister_W2",
+   "footprint": [
+    [
+     8.537,
+     -42.498
+    ],
+    [
+     2.417,
+     -44.97
+    ],
+    [
+     0.395,
+     -39.963
+    ],
+    [
+     6.514,
+     -37.491
+    ]
+   ],
+   "y": 12.4,
+   "height": 7.6,
+   "district": "sanctuary_citadel",
+   "source": "v2.4 lot, re-seated flush to sanctuary_court",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Citadel_Cloister_E2",
+   "footprint": [
+    [
+     29.863,
+     -33.885
+    ],
+    [
+     23.743,
+     -36.356
+    ],
+    [
+     21.721,
+     -31.349
+    ],
+    [
+     27.84,
+     -28.878
+    ]
+   ],
+   "y": 12.4,
+   "height": 7.6,
+   "district": "sanctuary_citadel",
+   "source": "v2.4 lot, re-seated flush to sanctuary_court",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Craft_Mill_Out2",
+   "footprint": [
+    [
+     -36.484,
+     -40.857
+    ],
+    [
+     -40.365,
+     -46.195
+    ],
+    [
+     -44.733,
+     -43.02
+    ],
+    [
+     -40.852,
+     -37.681
+    ]
+   ],
+   "y": 8.4,
+   "height": 7.6,
+   "district": "crafting_quarter",
+   "source": "v2.4 lot, re-seated flush to craft_yard",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Market_Wine_Out1",
+   "footprint": [
+    [
+     -17.184,
+     4.412
+    ],
+    [
+     -23.759,
+     4.987
+    ],
+    [
+     -23.288,
+     10.367
+    ],
+    [
+     -16.714,
+     9.791
+    ]
+   ],
+   "y": 5.2,
+   "height": 7.6,
+   "district": "market_district",
+   "source": "v2.4 lot, re-seated flush to avenue_west_market_bridge",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Market_Bazaar_Out4",
+   "footprint": [
+    [
+     -29.917,
+     23.878
+    ],
+    [
+     -35.324,
+     27.663
+    ],
+    [
+     -32.227,
+     32.086
+    ],
+    [
+     -26.82,
+     28.301
+    ]
+   ],
+   "y": 5.2,
+   "height": 7.6,
+   "district": "market_district",
+   "source": "v2.4 lot, re-seated flush to market_lane",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Guild_Guard_W",
+   "footprint": [
+    [
+     6.071,
+     57.647
+    ],
+    [
+     5.059,
+     51.125
+    ],
+    [
+     -0.277,
+     51.954
+    ],
+    [
+     0.735,
+     58.476
+    ]
+   ],
+   "y": 5.2,
+   "height": 7.6,
+   "district": "adventurers_guild",
+   "source": "v2.4 lot, re-seated flush to south_dock_lane",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Park_Cottage_Mid2",
+   "footprint": [
+    [
+     28.79,
+     12.297
+    ],
+    [
+     25.796,
+     18.178
+    ],
+    [
+     30.608,
+     20.628
+    ],
+    [
+     33.602,
+     14.746
+    ]
+   ],
+   "y": 5.2,
+   "height": 7.6,
+   "district": "garden_park",
+   "source": "v2.4 lot, re-seated flush to ring_inner_e_se",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Park_Terrace_Out2",
+   "footprint": [
+    [
+     31.085,
+     33.307
+    ],
+    [
+     35.328,
+     38.362
+    ],
+    [
+     39.464,
+     34.891
+    ],
+    [
+     35.221,
+     29.835
+    ]
+   ],
+   "y": 5.2,
+   "height": 7.6,
+   "district": "garden_park",
+   "source": "v2.4 lot, re-seated flush to avenue_se_sakura_park",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Park_Corner_Out5",
+   "footprint": [
+    [
+     39.25,
+     38.99
+    ],
+    [
+     43.489,
+     44.048
+    ],
+    [
+     47.628,
+     40.58
+    ],
+    [
+     43.389,
+     35.521
+    ]
+   ],
+   "y": 5.2,
+   "height": 7.6,
+   "district": "garden_park",
+   "source": "v2.4 lot, re-seated flush to se_cliff_overlook",
+   "door": {
+    "edge": 0
+   }
+  },
+  {
+   "id": "Lot_Res_Gatehouse_Out1",
+   "footprint": [
+    [
+     51.076,
+     0.661
+    ],
+    [
+     57.66,
+     1.121
+    ],
+    [
+     58.036,
+     -4.266
+    ],
+    [
+     51.453,
+     -4.726
+    ]
+   ],
+   "y": 5.2,
+   "height": 7.6,
+   "district": "hillside_residences",
+   "source": "v2.4 lot, re-seated flush to avenue_east_gate_road",
+   "door": {
+    "edge": 0
+   }
+  }
+ ],
+ "gates": [
+  {
+   "id": "Gate_South_Outer",
+   "node": "n_outer_gate",
+   "approach": "n_bridge_south",
+   "opening_m": 8.2,
+   "depth_m": 6.0,
+   "tower_width_m": 5.0,
+   "tower_height_m": 12.0,
+   "lintel_clear_m": 4.5,
+   "far_edge": "wall"
+  },
+  {
+   "id": "Gate_South_Main",
+   "node": "n_main_gate",
+   "approach": "n_bridge_south",
+   "opening_m": 8.2,
+   "depth_m": 6.0,
+   "tower_width_m": 5.0,
+   "tower_height_m": 12.0,
+   "lintel_clear_m": 4.5,
+   "far_edge": "wall"
+  },
+  {
+   "id": "Gate_West_Bridge",
+   "node": "n_gate_west",
+   "approach": "n_west_bank",
+   "opening_m": 8.2,
+   "depth_m": 6.0,
+   "tower_width_m": 5.0,
+   "tower_height_m": 12.0,
+   "lintel_clear_m": 4.5,
+   "far_edge": "wall"
+  },
+  {
+   "id": "Gate_East_Highway",
+   "node": "n_gate_east",
+   "approach": "n_plaza_av_east",
+   "opening_m": 8.2,
+   "depth_m": 6.0,
+   "tower_width_m": 5.0,
+   "tower_height_m": 12.0,
+   "lintel_clear_m": 4.5,
+   "far_edge": "wall"
+  }
+ ],
+ "city_walls": [
+  {
+   "id": "Wall_South_Main_E",
+   "anchor": "Gate_South_Main:stub_l",
+   "length_m": 10.0,
+   "height_m": 7.0,
+   "thick_m": 1.6
+  },
+  {
+   "id": "Wall_South_Main_W",
+   "anchor": "Gate_South_Main:stub_r",
+   "length_m": 10.0,
+   "height_m": 7.0,
+   "thick_m": 1.6
+  },
+  {
+   "id": "Wall_South_Outer_W",
+   "anchor": "Gate_South_Outer:stub_l",
+   "length_m": 10.0,
+   "height_m": 7.0,
+   "thick_m": 1.6
+  },
+  {
+   "id": "Wall_South_Outer_E",
+   "anchor": "Gate_South_Outer:stub_r",
+   "length_m": 2.4,
+   "height_m": 7.0,
+   "thick_m": 1.6
+  },
+  {
+   "id": "Wall_West_S",
+   "anchor": "Gate_West_Bridge:stub_l",
+   "length_m": 12.0,
+   "height_m": 7.0,
+   "thick_m": 1.6
+  },
+  {
+   "id": "Wall_West_N",
+   "anchor": "Gate_West_Bridge:stub_r",
+   "length_m": 12.0,
+   "height_m": 7.0,
+   "thick_m": 1.6
+  },
+  {
+   "id": "Wall_East_S",
+   "anchor": "Gate_East_Highway:stub_l",
+   "length_m": 12.0,
+   "height_m": 7.0,
+   "thick_m": 1.6
+  },
+  {
+   "id": "Wall_East_N",
+   "anchor": "Gate_East_Highway:stub_r",
+   "length_m": 12.0,
+   "height_m": 7.0,
+   "thick_m": 1.6
+  }
+ ],
+ "ground_walks": [
+  {
+   "id": "ground_west_riverbed_to_forecourt",
+   "pts": [
+    [
+     -39.44,
+     68.8
+    ],
+    [
+     -42.51,
+     75.65
+    ],
+    [
+     -43.34,
+     82.4
+    ]
+   ]
+  }
+ ],
+ "planting": {
+  "beds": [
+   {
+    "id": "bed_avenue_east_gate_road_right",
+    "road": "avenue_east_gate_road",
+    "side": "right",
+    "from_m": 3.0,
+    "length_m": 6.0,
+    "depth_m": 2.6
+   },
+   {
+    "id": "bed_avenue_east_gate_road_left",
+    "road": "avenue_east_gate_road",
+    "side": "left",
+    "from_m": 44.0,
+    "length_m": 6.0,
+    "depth_m": 2.6
+   },
+   {
+    "id": "bed_avenue_se_sakura_park_right",
+    "road": "avenue_se_sakura_park",
+    "side": "right",
+    "from_m": 23.0,
+    "length_m": 6.0,
+    "depth_m": 2.6
+   }
+  ],
+  "pits": [
+   {
+    "id": "pit_avenue_east_gate_road_right_24",
+    "road": "avenue_east_gate_road",
+    "side": "right",
+    "from_m": 24.0
+   },
+   {
+    "id": "pit_avenue_east_gate_road_right_47",
+    "road": "avenue_east_gate_road",
+    "side": "right",
+    "from_m": 47.2
+   }
+  ],
+  "trees": [
+   {
+    "id": "tree_1_a",
+    "in": "bed_avenue_east_gate_road_right",
+    "at": [
+     0.2,
+     0.5
+    ]
+   },
+   {
+    "id": "tree_1_b",
+    "in": "bed_avenue_east_gate_road_right",
+    "at": [
+     0.8,
+     0.5
+    ]
+   },
+   {
+    "id": "tree_2",
+    "in": "pit_avenue_east_gate_road_right_24"
+   },
+   {
+    "id": "tree_3",
+    "in": "pit_avenue_east_gate_road_right_47"
+   },
+   {
+    "id": "tree_4_a",
+    "in": "bed_avenue_east_gate_road_left",
+    "at": [
+     0.2,
+     0.5
+    ]
+   },
+   {
+    "id": "tree_4_b",
+    "in": "bed_avenue_east_gate_road_left",
+    "at": [
+     0.8,
+     0.5
+    ]
+   },
+   {
+    "id": "tree_5_a",
+    "in": "bed_avenue_se_sakura_park_right",
+    "at": [
+     0.2,
+     0.5
+    ]
+   },
+   {
+    "id": "tree_5_b",
+    "in": "bed_avenue_se_sakura_park_right",
+    "at": [
+     0.8,
+     0.5
+    ]
+   }
+  ]
+ }
+}

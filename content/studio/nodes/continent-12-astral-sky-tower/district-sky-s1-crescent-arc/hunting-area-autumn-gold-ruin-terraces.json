@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-autumn-gold-ruin-terraces",
+  "name": "Autumn-Gold Ruin Terraces",
+  "map_id": null,
+  "parent_district_id": "district-sky-s1-crescent-arc",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Sun-warmed fallen colonnades patrolled by winged sky-beasts.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    33,
+    36
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Autumn-Gold Ruin Terraces within Floor S1 \u00b7 Crescent Arc, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor S1 \u00b7 Crescent Arc by landmarks characteristic of Astral Sky Tower at Lv 33-36.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Autumn-Gold Ruin Terraces once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor S1 \u00b7 Crescent Arc (district-sky-s1-crescent-arc) under continent-12-astral-sky-tower at grid [1, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral Sky Tower visual identity within Floor S1 \u00b7 Crescent Arc at Lv 33-36."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-sky-s1-crescent-arc.grid_nodes at [1, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-amber-plume-falcon",
+      "monster_id": "mob-amber-plume-falcon",
+      "monster_name": "Amber-Plume Falcon",
+      "spawn_count": 11,
+      "respawn_seconds": 10.0,
+      "level": 34,
+      "element": "Wind",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-amber-tail-plume",
+          "item_name": "Amber Tail Plume",
+          "drop_chance_percent": 48.0
+        },
+        {
+          "item_id": "item-gilded-beak-fragment",
+          "item_name": "Gilded Beak Fragment",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-amber-plume-falcon",
+        "card_name": "Amber-Plume Falcon Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "HIT +10, Critical Rate +4"
+      }
+    },
+    {
+      "spawn_id": "spawn-colonnade-sun-acolyte",
+      "monster_id": "mob-colonnade-sun-acolyte",
+      "monster_name": "Colonnade Sun-Acolyte",
+      "spawn_count": 9,
+      "respawn_seconds": 13.0,
+      "level": 35,
+      "element": "Holy",
+      "size": "Medium",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-sun-bleached-stole",
+          "item_name": "Sun-Bleached Stole",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-alabaster-prayer-seal",
+          "item_name": "Alabaster Prayer Seal",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-colonnade-sun-acolyte",
+        "card_name": "Colonnade Sun-Acolyte Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Holy Resistance +12%, MDEF +4"
+      }
+    },
+    {
+      "spawn_id": "spawn-ruin-sandstone-sentinel",
+      "monster_id": "mob-ruin-sandstone-sentinel",
+      "monster_name": "Ruin Sandstone Sentinel",
+      "spawn_count": 7,
+      "respawn_seconds": 16.0,
+      "level": 36,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-carved-fluted-capital",
+          "item_name": "Carved Fluted Capital",
+          "drop_chance_percent": 45.0
+        },
+        {
+          "item_id": "item-golden-mortar-core",
+          "item_name": "Golden Mortar Core",
+          "drop_chance_percent": 21.0
+        },
+        {
+          "item_id": "item-alabaster-mason-chisel",
+          "item_name": "Alabaster Mason Chisel",
+          "drop_chance_percent": 9.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ruin-sandstone-sentinel",
+        "card_name": "Ruin Sandstone Sentinel Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Damage from Large monsters -10%, DEF +3"
+      }
+    }
+  ]
+}

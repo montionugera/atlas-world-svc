@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-snowdrift-causeway-plains",
+  "name": "Snowdrift Causeway Plains",
+  "map_id": null,
+  "parent_district_id": "district-frostbound-sapphire-fjords",
+  "parent_continent_id": "continent-05-frostbound",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Wide windswept snow plains linking Pass Hearth Camp to Fjord Harbor, frequented by frost-wolves and tusk-boars.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    32,
+    38
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Snowdrift Causeway Plains across Sapphire Fjords & Taiga, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Frostbound at Lv 32-38, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Snowdrift Causeway Plains when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Sapphire Fjords & Taiga (district-frostbound-sapphire-fjords) under continent-05-frostbound at grid [1, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Frostbound visual identity within Sapphire Fjords & Taiga at Lv 32-38."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-frostbound-sapphire-fjords.grid_nodes at [1, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-snowdrift-tusk-boar",
+      "monster_id": "mob-snowdrift-tusk-boar",
+      "monster_name": "Snowdrift Tusk-Boar",
+      "spawn_count": 8,
+      "respawn_seconds": 16.0,
+      "level": 33,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-curved-ivory-tusk",
+          "item_name": "Curved Ivory Tusk",
+          "drop_chance_percent": 41.0
+        },
+        {
+          "item_id": "item-woolly-snow-hide",
+          "item_name": "Woolly Snow Hide",
+          "drop_chance_percent": 29.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-snowdrift-tusk-boar",
+        "card_name": "Snowdrift Tusk-Boar Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Armor",
+        "modifier_summary": "VIT +2, Max HP +200."
+      }
+    },
+    {
+      "spawn_id": "spawn-causeway-blizzard-sprite",
+      "monster_id": "mob-causeway-blizzard-sprite",
+      "monster_name": "Causeway Blizzard-Sprite",
+      "spawn_count": 11,
+      "respawn_seconds": 12.0,
+      "level": 35,
+      "element": "Wind",
+      "size": "Small",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-packed-sleet-crystal",
+          "item_name": "Packed Sleet Crystal",
+          "drop_chance_percent": 43.0
+        },
+        {
+          "item_id": "item-gale-frost-powder",
+          "item_name": "Gale Frost Powder",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-causeway-blizzard-sprite",
+        "card_name": "Causeway Blizzard-Sprite Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "DEX +2, Cast Time -4%."
+      }
+    },
+    {
+      "spawn_id": "spawn-ice-pack-fenrir-hound",
+      "monster_id": "mob-ice-pack-fenrir-hound",
+      "monster_name": "Ice-Pack Direhound",
+      "spawn_count": 9,
+      "respawn_seconds": 14.5,
+      "level": 37,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-frostbitten-collar-fur",
+          "item_name": "Frostbitten Collar Fur",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-sapphire-claw-shard",
+          "item_name": "Sapphire Claw Shard",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ice-pack-fenrir-hound",
+        "card_name": "Ice-Pack Direhound Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "AGI +2, Water damage taken -8%."
+      }
+    }
+  ]
+}

@@ -190,7 +190,7 @@ if [ "${1:-}" = "--print-rust-selector" ]; then
 fi
 
 # F-174: the pipeline-character section runs only when one of these paths changed.
-PIPELINE_CHAR_PATHS='^(game-client/|atelier/asset-forge/|\.gitignore$|\.github/workflows/ci\.yml$|content/asset-taxonomy\.json$|content/generated/asset-keys\.json$|art-source/LICENSES\.md$|scripts/check_asset_manifest\.mjs$|scripts/bake_thumbnails\.mjs$|scripts/lib/(anim-clips|pull-entry|studio-pull|studio-token|license-policy|thumbkey)\.mjs$|scripts/studio-pull\.mjs$|scripts/godot-verify\.sh$|scripts/precheck\.sh$|content/maps/maro-bell\.json$|scripts/tests/maro-bell\.test\.mjs$|scripts/tests/(studio-pull|pull-entry|godot-verify|anim-clips|precheck-pipeline-char|bake-thumbnails-pull)\.test\.mjs$|scripts/tests/fixtures/studio/)'
+PIPELINE_CHAR_PATHS='^(game-client/|tools/town_pipeline_v3/|scripts/town-v3-[a-z-]+\.sh$|atelier/asset-forge/|\.gitignore$|\.github/workflows/ci\.yml$|content/asset-taxonomy\.json$|content/generated/asset-keys\.json$|art-source/LICENSES\.md$|scripts/check_asset_manifest\.mjs$|scripts/bake_thumbnails\.mjs$|scripts/lib/(anim-clips|pull-entry|studio-pull|studio-token|license-policy|thumbkey)\.mjs$|scripts/studio-pull\.mjs$|scripts/godot-verify\.sh$|scripts/precheck\.sh$|content/maps/maro-bell\.json$|scripts/tests/maro-bell\.test\.mjs$|scripts/tests/(studio-pull|pull-entry|godot-verify|anim-clips|precheck-pipeline-char|bake-thumbnails-pull)\.test\.mjs$|scripts/tests/fixtures/studio/)'
 if [ "${1:-}" = "--print-pipeline-char-selector" ]; then
   paths=$(cat) || exit 1
   if grep -qE "$PIPELINE_CHAR_PATHS" <<<"$paths"; then echo RUN; else echo SKIP; fi
@@ -459,6 +459,14 @@ studio_hierarchy() {
   python3 "$REPO_ROOT/scripts/validate_studio_hierarchy.py" --check
 }
 
+# Godot 4.7 3D import invariants (--strict-3d): locks in the 5 zero-baseline
+# 3D import checks (3D VRAM compress/mode=2, 3D mipmaps, 3D/.glb .import
+# sidecars, GLB import params, 3D PNG <= maxTextureSize) plus audit unit tests.
+godot_import_audit() {
+  python3 "$REPO_ROOT/.agents/skills/godot-asset-integration/scripts/test_audit_godot_imports.py" || return 1
+  python3 "$REPO_ROOT/.agents/skills/godot-asset-integration/scripts/audit_godot_imports.py" --strict-3d
+}
+
 # scripts/system-deps.json is the declared source of truth for system-level
 # (non-npm) binaries this repo shells out to (magick, rsvg-convert, ...).
 # Check-only here (no --install) — Gate 1 runs on a developer's own machine,
@@ -550,11 +558,15 @@ pipeline_char_section() {
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_ANIM '^\[AnimationVerify\] RESULT: PASS' || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_MARO_BELL '^\[MaroBellVerify\] VERDICT PASS$' || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_PIPELINE_CHAR '^\[PipelineCharVerify\] VERDICT PASS$' || return 1
-  "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_PLAYTEST_SANDBOX '^\[PlaytestSandboxVerify\] VERDICT PASS$'
+  "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_PLAYTEST_SANDBOX '^\[PlaytestSandboxVerify\] VERDICT PASS$' || return 1
+  local town="$REPO_ROOT/game-client/assets/data/towns/maro_bell_v3_town"
+  python3 "$REPO_ROOT/tools/town_pipeline_v3/town_v3.py" bake "$town.json" "$town.baked.json" --verify || return 1
+  "$REPO_ROOT/scripts/town-v3-slice-check.sh"
 }
 
 map_builder_tests() { ( cd "$REPO_ROOT" && node --test --test-concurrency="$ATLAS_MAX_WORKERS" atelier/map-builder/tests/*.test.mjs ) }
 env_cam_parity_tests() { ( cd "$REPO_ROOT" && node --test scripts/tests/env-cam-parity.test.mjs ) }
+m6_kit_tests() { ( cd "$REPO_ROOT" && node --test scripts/tests/m6-kit-manifest.test.mjs scripts/tests/m6-house-gates.test.mjs scripts/tests/m6-kit-gates.test.mjs scripts/tests/m6-street.test.mjs ) }
 
 # F-156: atlas explorer probes (scripts/probes/). atlas_ux_probe.py is pure Python (no server, no browser);
 # atlas_zoom_drift_check.mjs and atlas_phone_touch_audit.mjs drive headless Chrome against a throwaway
@@ -591,7 +603,7 @@ explorer_probes() {
     return 0
   fi
   export CHROME_BIN="$chrome"
-  export ATLAS_PROBE_TABS="${ATLAS_PROBE_TABS:-2}"
+  export ATLAS_PROBE_TABS="${ATLAS_PROBE_TABS:-4}"
   # Each probe runs in the background with its OWN log file and its OWN watchdog
   # (not `timeout(1)`: that moves node into its own process group and the Chrome
   # probe stalls). Both hit the same server; each launches its own Chrome with a
@@ -601,7 +613,7 @@ explorer_probes() {
     (
       node "$1" --url "$2" > "$3" 2>&1 &
       local p=$! w prc
-      ( sleep 900; kill "$p" 2>/dev/null ) &
+      ( sleep "${ATLAS_PROBE_TIMEOUT:-900}"; kill_tree "$p" 2>/dev/null ) &
       w=$!
       wait "$p"; prc=$?
       pkill -P "$w" 2>/dev/null; kill "$w" 2>/dev/null; wait "$w" 2>/dev/null
@@ -611,7 +623,7 @@ explorer_probes() {
   local port log pid rc=0
   port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])') || return 1
   log=$(mktemp)
-  python3 "$REPO_ROOT/scripts/catalog_explorer_web.py" --port "$port" >"$log" 2>&1 &
+  ATLAS_BUNDLE_CACHE=1 python3 "$REPO_ROOT/scripts/catalog_explorer_web.py" --port "$port" >"$log" 2>&1 &
   pid=$!
   local zp="" tp="" rp=""
   trap 'kill_tree "$zp" "$tp" "$rp" "$pid"; rm -f "$log" "$log".*; exit 143' INT TERM
@@ -624,7 +636,9 @@ explorer_probes() {
   if [ "$up" -ne 1 ]; then echo "explorer server did not start on :$port"; tail -5 "$log"; kill "$pid" 2>/dev/null; return 1; fi
   local zoom_out="$log.zoom" zoom_rc="$log.zoom.rc" touch_out="$log.touch" touch_rc="$log.touch.rc" rec_out="$log.rec" rec_rc="$log.rec.rc"
   start_probe "$REPO_ROOT/scripts/probes/atlas_zoom_drift_check.mjs" "http://127.0.0.1:$port/" "$zoom_out" "$zoom_rc"; zp=$!
+  [ "${GATE_PARALLEL:-1}" = "0" ] && wait "$zp"
   start_probe "$REPO_ROOT/scripts/probes/atlas_phone_touch_audit.mjs" "http://127.0.0.1:$port/" "$touch_out" "$touch_rc"; tp=$!
+  [ "${GATE_PARALLEL:-1}" = "0" ] && wait "$tp"
   start_probe "$REPO_ROOT/scripts/probes/atlas_records_probe.mjs" "http://127.0.0.1:$port/" "$rec_out" "$rec_rc"; rp=$!
   wait "$zp" "$tp" "$rp"
   echo "--- atlas_zoom_drift_check.mjs"; grep -E "^FAIL" "$zoom_out" || true; tail -9 "$zoom_out"
@@ -685,6 +699,7 @@ GROUP_node=(
   "art-forge: node --test suite|art_forge_tests"
   "map-builder: node --test suite|map_builder_tests"
   "env camera parity (F-232)|env_cam_parity_tests"
+  "M6 kit gates (F-234)|m6_kit_tests"
   "combat-lab: model gates|combat_lab"
   "content: spine gates (--only=spine)|content_spine"
   "world digest (G-WORLD-DIGEST)|world_digest"
@@ -697,6 +712,7 @@ GROUP_explorer=(
 GROUP_py=(
   "world-first map compiler (L0-L4 44 maps)|world_map_compiler"
   "studio hierarchy & scale clamps (INV-01..07)|studio_hierarchy"
+  "godot 3D imports: --strict-3d audit + unit tests|godot_import_audit"
 )
 GROUP_godot=(
   "pipeline char: manifest clips + asset-forge + Godot probes (F-174)|pipeline_char_section"
@@ -711,6 +727,7 @@ SERIAL_PLAN=(
   "atlas-world-panels: node --test suite|storybook_tests"
   "map-builder: node --test suite|map_builder_tests"
   "env camera parity (F-232)|env_cam_parity_tests"
+  "M6 kit gates (F-234)|m6_kit_tests"
   "atlas web: node --test suite|atlas_web_tests"
   "atlas explorer: UX + touch probes (F-156)|explorer_probes"
   "combat-lab: model gates|combat_lab"
@@ -718,6 +735,7 @@ SERIAL_PLAN=(
   "world digest (G-WORLD-DIGEST)|world_digest"
   "world-first map compiler (L0-L4 44 maps)|world_map_compiler"
   "studio hierarchy & scale clamps (INV-01..07)|studio_hierarchy"
+  "godot 3D imports: --strict-3d audit + unit tests|godot_import_audit"
   "pipeline char: manifest clips + asset-forge + Godot probes (F-174)|pipeline_char_section"
 )
 # Test seam (scripts/tests/precheck-parallel.test.mjs): with ATLAS_PRECHECK_TEST_MODE=1 the

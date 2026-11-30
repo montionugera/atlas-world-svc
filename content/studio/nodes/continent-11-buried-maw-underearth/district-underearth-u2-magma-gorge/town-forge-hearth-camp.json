@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "town-forge-hearth-camp",
+  "name": "Forge-Hearth Save Camp",
+  "map_id": null,
+  "parent_district_id": "district-underearth-u2-magma-gorge",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "node_type": "town",
+  "status": "mystery",
+  "core_rationale": "East canyon terrace camp offering smith repair and restocking above the magma bridges.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    33,
+    38
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Forge-Hearth Save Camp within Floor U2 · E–W Magma Gorge, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor U2 · E–W Magma Gorge by landmarks characteristic of Buried Maw — Under-Earth Realm at Lv 33-38.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Forge-Hearth Save Camp once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor U2 · E–W Magma Gorge (district-underearth-u2-magma-gorge) under continent-11-buried-maw-underearth at grid [2, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Buried Maw — Under-Earth Realm visual identity within Floor U2 · E–W Magma Gorge at Lv 33-38."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-underearth-u2-magma-gorge.grid_nodes at [2, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

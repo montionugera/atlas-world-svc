@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "id": "continent-05-frostbound",
+  "name": "Frostbound",
+  "status": "mystery",
+  "core_rationale": "Northern glacier spine and sapphire fjords tempered by volcanic hot-springs where the World-Prowler's ancient fang-ridges froze during the God Wars.",
+  "parent_world_history_causes": {
+    "world_history_id": "world-history-cradle-of-embers",
+    "god_patron_ids": [
+      "god-legendary-beast"
+    ],
+    "war_scar_ids": [
+      "scar-architect-seal-lattice",
+      "scar-divine-citadel-pillars"
+    ],
+    "causal_summary": "Geothermal fissures beneath The Architect's seal keep hot-spring waystations thaw-lit amid sheer sapphire ice cliffs."
+  },
+  "level_band": {
+    "min_level": 30,
+    "max_level": 55
+  },
+  "climate_profile": {
+    "macro_biome": "Sapphire glacial fjords, snow-laden frost-pine taiga, and steaming mineral hot-spring basins",
+    "weather_phenomena": [
+      "Aurora-lit polar twilight over frozen mirror lakes painting sheer glacier walls in rippling emerald and violet",
+      "Brisk fjord squalls sweeping off sapphire ice arches and whipping dry spindrift across high-pass causeways",
+      "Geothermal hot-spring vapor rising from coastal mineral pools and crystallizing as delicate rime on frost-pines",
+      "Sudden high-pass whiteouts along the Glacier Spine broken only by steaming mineral geyser vents"
+    ],
+    "skybox_palette": "Crisp sapphire twilight streaked with emerald aurora ribbons above jagged glacier peaks"
+  },
+  "civilization_style": {
+    "culture_archetype": "Fjord ice-pilots, hot-spring bathhouse keepers, and glacier ridge-trackers",
+    "architecture_motif": "Timber-and-granite fjord lodges, geothermal stone cisterns, and carved ice-arch beacons",
+    "character_scale_adaptation": "Fjord timber docks run 4.5m wide (>= 3.5m law) with 0.15m granite steps and 0.60m hearth counters for 1.05m adventurers."
+  },
+  "travel_links": [
+    {
+      "target_continent_id": "continent-01-hearthbloom-basin",
+      "travel_mode": "sea_ship",
+      "hub_name": "Fjord Harbor Town",
+      "status": "locked_by_mystery",
+      "unlock_rationale": "Iron-prowed icebreaker galleys sail from Fjord Harbor Town's geothermal breakwater through shifting pack-ice floes and sudden fjord squalls, remaining sealed until harbor beacons pierce the northern Fog of Lore."
+    }
+  ],
+  "district_ids": [
+    "district-frostbound-sapphire-fjords",
+    "district-frostbound-glacier-spine"
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Sailors in Fjord Harbor say the Mirror-Lake Wyvern's roar cracks ice sheets three leagues away.",
+    "visual_silhouette": "Towering sapphire glacier spires rising behind steaming stone hot-springs and fjord timber piers.",
+    "unanswered_question": "Why does the Aurora Glacier Citadel stay completely free of snowdrift even in the fiercest blizzard?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Directly inherits god-legendary-beast and scar-architect-seal-lattice from world-history-cradle-of-embers."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Towering sapphire glacier spires rising behind steaming stone hot-springs and fjord timber piers."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: full 1.05m character scale metrics and prop kits will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: organizes 2 Mystery district(s) for Lv 30-55 progression without district_links."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains all districts and nodes in Mystery status behind Fog of Lore with complete mystery_hook."
+    }
+  }
+}

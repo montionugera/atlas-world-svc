@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-moon-reed-basin",
+  "name": "Moon-Reed Basin",
+  "map_id": null,
+  "parent_district_id": "district-umbral-willow-marsh",
+  "parent_continent_id": "continent-08-umbral",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Luminous reed beds below Watchtower Mesa prowled by shadow-stags and bog-wisps.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    42,
+    48
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Moon-Reed Basin across Silver-Willow Marsh & West Mesa, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Umbral at Lv 42-48, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Moon-Reed Basin when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Silver-Willow Marsh & West Mesa (district-umbral-willow-marsh) under continent-08-umbral at grid [1, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Umbral visual identity within Silver-Willow Marsh & West Mesa at Lv 42-48."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-umbral-willow-marsh.grid_nodes at [1, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-moon-reed-stag",
+      "monster_id": "mob-moon-reed-stag",
+      "monster_name": "Moon-Reed Shadow-Stag",
+      "spawn_count": 7,
+      "respawn_seconds": 17.5,
+      "level": 43,
+      "element": "Shadow",
+      "size": "Large",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-crescent-velvet-antler",
+          "item_name": "Crescent Velvet Antler",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-silver-marsh-hoof",
+          "item_name": "Silver Marsh Hoof",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-moon-reed-stag",
+        "card_name": "Moon-Reed Shadow-Stag Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "DEX +2, HIT +8."
+      }
+    },
+    {
+      "spawn_id": "spawn-luminous-bog-lotus",
+      "monster_id": "mob-luminous-bog-lotus",
+      "monster_name": "Luminous Bog-Lotus",
+      "spawn_count": 9,
+      "respawn_seconds": 14.5,
+      "level": 45,
+      "element": "Poison",
+      "size": "Medium",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-moonlit-reed-fiber",
+          "item_name": "Moonlit Reed Fiber",
+          "drop_chance_percent": 43.0
+        },
+        {
+          "item_id": "item-umbral-nectar-drop",
+          "item_name": "Umbral Nectar Drop",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-luminous-bog-lotus",
+        "card_name": "Luminous Bog-Lotus Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Garment",
+        "modifier_summary": "MDEF +5, Poison resistance +12%."
+      }
+    },
+    {
+      "spawn_id": "spawn-basin-fog-banshee",
+      "monster_id": "mob-basin-fog-banshee",
+      "monster_name": "Basin Fog-Lament",
+      "spawn_count": 8,
+      "respawn_seconds": 16.5,
+      "level": 47,
+      "element": "Ghost",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-reed-woven-veil",
+          "item_name": "Reed-Woven Veil",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-cold-lantern-ember",
+          "item_name": "Cold Lantern Ember",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-basin-fog-banshee",
+        "card_name": "Basin Fog-Lament Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "MATK +18, Ghost property magic +8%."
+      }
+    }
+  ]
+}

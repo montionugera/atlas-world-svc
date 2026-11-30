@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-emerald-meadow-isles",
+  "name": "Emerald Meadow Isles",
+  "map_id": null,
+  "parent_district_id": "district-sky-s1-crescent-arc",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Breezy grass sky-isles suited for open hunting along the southern crescent curve.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    30,
+    33
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Emerald Meadow Isles within Floor S1 \u00b7 Crescent Arc, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor S1 \u00b7 Crescent Arc by landmarks characteristic of Astral Sky Tower at Lv 30-33.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Emerald Meadow Isles once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor S1 \u00b7 Crescent Arc (district-sky-s1-crescent-arc) under continent-12-astral-sky-tower at grid [2, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral Sky Tower visual identity within Floor S1 \u00b7 Crescent Arc at Lv 30-33."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-sky-s1-crescent-arc.grid_nodes at [2, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-sky-clover-fawn",
+      "monster_id": "mob-sky-clover-fawn",
+      "monster_name": "Sky-Clover Fawn",
+      "spawn_count": 14,
+      "respawn_seconds": 8.5,
+      "level": 30,
+      "element": "Earth",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-sky-clover-tuft",
+          "item_name": "Sky-Clover Tuft",
+          "drop_chance_percent": 58.0
+        },
+        {
+          "item_id": "item-sweet-breeze-pellet",
+          "item_name": "Sweet Breeze Pellet",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-sky-clover-fawn",
+        "card_name": "Sky-Clover Fawn Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "LUK +2, Natural HP Recovery +10%"
+      }
+    },
+    {
+      "spawn_id": "spawn-cumulus-wool-ram",
+      "monster_id": "mob-cumulus-wool-ram",
+      "monster_name": "Cumulus Wool-Ram",
+      "spawn_count": 10,
+      "respawn_seconds": 11.0,
+      "level": 32,
+      "element": "Wind",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-cumulus-fleece",
+          "item_name": "Cumulus Fleece",
+          "drop_chance_percent": 50.0
+        },
+        {
+          "item_id": "item-curved-cloud-horn",
+          "item_name": "Curved Cloud Horn",
+          "drop_chance_percent": 26.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-cumulus-wool-ram",
+        "card_name": "Cumulus Wool-Ram Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Armor",
+        "modifier_summary": "VIT +2, Max HP +180"
+      }
+    },
+    {
+      "spawn_id": "spawn-meadow-bell-cherub",
+      "monster_id": "mob-meadow-bell-cherub",
+      "monster_name": "Meadow Bell-Cherub",
+      "spawn_count": 9,
+      "respawn_seconds": 12.5,
+      "level": 33,
+      "element": "Holy",
+      "size": "Small",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-silver-bell-clapper",
+          "item_name": "Silver Bell Clapper",
+          "drop_chance_percent": 44.0
+        },
+        {
+          "item_id": "item-dawn-dew-phylactery",
+          "item_name": "Dawn-Dew Phylactery",
+          "drop_chance_percent": 16.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-meadow-bell-cherub",
+        "card_name": "Meadow Bell-Cherub Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "INT +1, SP Recovery +12%"
+      }
+    }
+  ]
+}

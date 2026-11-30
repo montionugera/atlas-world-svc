@@ -89,7 +89,65 @@ def district_map(nodes: dict, all_nodes: dict, district_names: dict) -> dict | N
     return {"nodes": out_nodes, "edges": out_edges}
 
 
-def continent_map(districts: list, links: list, town_names: dict) -> dict | None:
+# F-240: where a district's dungeons sit around its town (above it, because the town's name label sits below), in percent of the image width (y is converted to height); at least 5 % so a dungeon never covers the town
+DUNGEON_OFFSETS = ((6, -3.5), (-6, -3.5), (0, -8), (0, 8))  
+
+
+def _painted(cfg: dict, districts: list, dungeons: list, town_names: dict, hunting: list = (),
+             links: list = (), transports: list = ()) -> dict:
+    ratio = cfg["width"] / cfg["height"]
+    anchors = cfg.get("anchors") or {}
+    sites = []
+    for d in sorted(districts, key=lambda d: d["id"]):
+        a = anchors.get(d["id"])
+        if a is None:
+            continue
+        gp = (d.get("geography") or {}).get("gameplay") or {}
+        town = town_names.get(d["id"])
+        sites.append({"record": f"district:{d['id']}", "label": f"{d['name']} \u00b7 {town}" if town else d["name"],
+                      "symbol": "hub" if gp.get("party_hub_role") == "find_party" else "town",
+                      "x": a["x"], "y": a["y"], "level": _level(d), "hub": gp.get("party_hub_role"), "status": gp.get("status")})
+    taken: dict[str, int] = {}
+    for n in sorted(dungeons, key=lambda n: n["id"]):
+        role, a = n.get("gameplay_role"), anchors.get(n.get("parent_district_id"))
+        if not role or a is None:
+            continue
+        k = taken.get(n["parent_district_id"], 0)
+        taken[n["parent_district_id"]] = k + 1
+        dx, dy = DUNGEON_OFFSETS[k % len(DUNGEON_OFFSETS)]
+        # dungeon_anchors: a hand-placed spot for a dungeon whose default offset lands on a neighbour's label
+        o = (cfg.get("dungeon_anchors") or {}).get(n["id"]) or {"x": a["x"] + dx, "y": a["y"] + dy * ratio}
+        sites.append({"record": f"node:{n['id']}", "label": n.get("name") or n["id"], "symbol": role.get("verdict"),
+                      "x": round(o["x"], 2), "y": round(o["y"], 2), "level": _level(n), "hub": None,
+                      "status": role.get("status")})
+    h_anchors = cfg.get("hunting_anchors") or {}
+    for n in sorted(hunting, key=lambda n: n["id"]):
+        o = h_anchors.get(n["id"])
+        if o is None:
+            continue
+        sites.append({"record": f"node:{n['id']}", "label": n.get("name") or n["id"], "symbol": "hunting_area",
+                      "x": round(o["x"], 2), "y": round(o["y"], 2), "level": _level(n), "hub": None,
+                      "status": "applied"})
+    routes = []
+    for l in links:
+        aa, ab = anchors.get(l.get("a")), anchors.get(l.get("b"))
+        if aa and ab and "x" in aa and "y" in aa and "x" in ab and "y" in ab:
+            gw = l.get("gateway") if isinstance(l.get("gateway"), dict) else {}
+            routes.append({"kind": "district", "priority": l.get("priority") or "P1",
+                           "ax": aa["x"], "ay": aa["y"], "bx": ab["x"], "by": ab["y"],
+                           "label": gw.get("name") or l.get("label") or l.get("name") or ""})
+    for t in transports:
+        aa, ab = anchors.get(t.get("a")), anchors.get(t.get("b"))
+        if aa and ab and "x" in aa and "y" in aa and "x" in ab and "y" in ab:
+            routes.append({"kind": "transport", "mode": t.get("mode") or "caravan",
+                           "ax": aa["x"], "ay": aa["y"], "bx": ab["x"], "by": ab["y"],
+                           "label": t.get("mode") or "transport"})
+    return {"image": cfg["image"], "width": cfg["width"], "height": cfg["height"],
+            "symbols": cfg.get("symbols") or {}, "markers": sites, "routes": routes}
+
+
+def continent_map(districts: list, links: list, town_names: dict, painted: dict | None = None,
+                  dungeons: list = (), hunting: list = (), transports: list = ()) -> dict | None:
     nodes = []
     for d in sorted(districts, key=lambda d: d["id"]):
         p = (d.get("geography") or {}).get("map_position")
@@ -105,4 +163,82 @@ def continent_map(districts: list, links: list, town_names: dict) -> dict | None
     edges = [{"a": l["a"], "b": l["b"], "state": "open" if l.get("priority") == "built" else "closed",
               "danger": False, "label": l.get("priority") or ""}
              for l in links if l.get("a") in have and l.get("b") in have]
-    return {"nodes": nodes, "edges": edges}
+    out = {"nodes": nodes, "edges": edges}
+    if painted:  # F-240: painted base map + markers; continents without a painted file return what they always did
+        out["painted"] = _painted(painted, districts, list(dungeons), town_names, list(hunting), links, transports)
+    return out
+
+
+def world_map(cfg: dict) -> dict | None:
+    """F-260: Living Godscar Atlas — continuous pan/zoom 7-continent + 4 vertical multi-floor realm payload."""
+    if not isinstance(cfg, dict) or not cfg.get("realms"):
+        return None
+    realms = []
+    for r in cfg.get("realms") or []:
+        if not isinstance(r, dict) or not r.get("id"):
+            continue
+        views = []
+        for v in r.get("views") or []:
+            if not isinstance(v, dict) or not v.get("id") or not v.get("image"):
+                continue
+            views.append({
+                "id": v["id"],
+                "label": v.get("label") or v["id"],
+                "subtitle": v.get("subtitle") or "",
+                "image": v["image"],
+                "width": int(v.get("width") or 1672),
+                "height": int(v.get("height") or 941),
+                "is_overview": bool(v.get("is_overview")),
+                "parent_view": v.get("parent_view") or None,
+                "continent_record": v.get("continent_record") or None,
+                "routes": v.get("routes") or [],
+                "zones": v.get("zones") or [],
+                "markers": v.get("markers") or [],
+                "vector_map": v.get("vector_map") or None,
+            })
+        if views:
+            realms.append({
+                "id": r["id"],
+                "label": r.get("label") or r["id"],
+                "default_view": r.get("default_view") or views[0]["id"],
+                "views": views,
+            })
+    if not realms:
+        return None
+    return {
+        "kind": "world_atlas",
+        "title": cfg.get("title") or "Living Godscar Atlas",
+        "default_realm": cfg.get("default_realm") or realms[0]["id"],
+        "realms": realms,
+    }
+
+
+_VERTICAL_REALM_BY_CONTINENT = {
+    "continent-10-abyssal-underwater": "underwater",
+    "continent-11-buried-maw-underearth": "underearth",
+    "continent-12-astral-sky-tower": "sky_tower",
+    "continent-13-pale-crossing-death-realm": "death_realm",
+}
+
+
+def focused_world_map(cfg: dict, kind: str, id_: str) -> dict | None:
+    """F-273: Return the Living Godscar Open Map pre-focused on a specific continent or vertical-realm floor."""
+    base = world_map(cfg)
+    if not base:
+        return None
+    target_key = f"{kind}:{id_}"
+    # 1. Exact view match via continent_record (surface continents + vertical realm floor districts)
+    for r in base["realms"]:
+        for v in r["views"]:
+            if v.get("continent_record") == target_key:
+                base["default_realm"] = r["id"]
+                r["default_view"] = v["id"]
+                return base
+    # 2. Vertical realm continent match -> open on that realm's Floor 1
+    if kind == "continent" and id_ in _VERTICAL_REALM_BY_CONTINENT:
+        want_realm = _VERTICAL_REALM_BY_CONTINENT[id_]
+        for r in base["realms"]:
+            if r["id"] == want_realm:
+                base["default_realm"] = r["id"]
+                return base
+    return None

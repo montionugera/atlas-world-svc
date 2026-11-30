@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-east-mesa-twilight-moor",
+  "name": "East Mesa Twilight Moor",
+  "map_id": null,
+  "parent_district_id": "district-umbral-twilight-mesa",
+  "parent_continent_id": "continent-08-umbral",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "High moorland shrouded in dusk-fog where elite squads repel shadow-stalkers.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    52,
+    58
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about East Mesa Twilight Moor within Mirror-Bog & East Twilight Mesa, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Mirror-Bog & East Twilight Mesa by landmarks characteristic of Umbral at Lv 52-58.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at East Mesa Twilight Moor once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Mirror-Bog & East Twilight Mesa (district-umbral-twilight-mesa) under continent-08-umbral at grid [1, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Umbral visual identity within Mirror-Bog & East Twilight Mesa at Lv 52-58."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-umbral-twilight-mesa.grid_nodes at [1, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-twilight-moor-stalker",
+      "monster_id": "mob-twilight-moor-stalker",
+      "monster_name": "Twilight Moor-Stalker",
+      "spawn_count": 9,
+      "respawn_seconds": 16.0,
+      "level": 53,
+      "element": "Shadow",
+      "size": "Medium",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-violet-dusk-claw",
+          "item_name": "Violet-Dusk Claw",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-moor-fog-crystal",
+          "item_name": "Moor-Fog Crystal",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-twilight-moor-stalker",
+        "card_name": "Twilight Moor-Stalker Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Garment",
+        "modifier_summary": "FLEE +12, Shadow resistance +10%."
+      }
+    },
+    {
+      "spawn_id": "spawn-mesa-dusk-knight",
+      "monster_id": "mob-mesa-dusk-knight",
+      "monster_name": "Mesa Dusk-Dullahan",
+      "spawn_count": 7,
+      "respawn_seconds": 19.0,
+      "level": 55,
+      "element": "Undead",
+      "size": "Large",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-basalt-mesa-crest",
+          "item_name": "Basalt Mesa Crest",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-dim-lantern-pike-tip",
+          "item_name": "Dim Lantern Pike-Tip",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-mesa-dusk-knight",
+        "card_name": "Mesa Dusk-Dullahan Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Armor",
+        "modifier_summary": "DEF +7, STR +2."
+      }
+    },
+    {
+      "spawn_id": "spawn-moorland-night-lynx",
+      "monster_id": "mob-moorland-night-lynx",
+      "monster_name": "Moorland Night-Caracal",
+      "spawn_count": 8,
+      "respawn_seconds": 17.0,
+      "level": 57,
+      "element": "Shadow",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-dusk-tufted-pelt",
+          "item_name": "Dusk-Tufted Pelt",
+          "drop_chance_percent": 37.0
+        },
+        {
+          "item_id": "item-crescent-moon-fang",
+          "item_name": "Crescent-Moon Fang",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-moorland-night-lynx",
+        "card_name": "Moorland Night-Caracal Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "AGI +3, ASPD +4%."
+      }
+    }
+  ]
+}

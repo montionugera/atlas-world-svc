@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-slag-bridge-west-terraces",
+  "name": "Slag-Bridge West Terraces",
+  "map_id": null,
+  "parent_district_id": "district-underearth-u2-magma-gorge",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Cooled lava ledges guarding the western approach to the Dragon-Gate Tunnel.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    36,
+    41
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Slag-Bridge West Terraces across Floor U2 · E–W Magma Gorge, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of The Buried Maw at Lv 36-41, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Slag-Bridge West Terraces when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor U2 · E–W Magma Gorge (district-underearth-u2-magma-gorge) under continent-11-buried-maw-underearth at grid [0, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes The Buried Maw visual identity within Floor U2 · E–W Magma Gorge at Lv 36-41."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-underearth-u2-magma-gorge.grid_nodes at [0, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-basalt-hide-armadillo",
+      "monster_id": "mob-basalt-hide-armadillo",
+      "monster_name": "Basalt-Hide Armadillo",
+      "spawn_count": 9,
+      "respawn_seconds": 14.5,
+      "level": 36,
+      "element": "Earth",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-segmented-basalt-scute",
+          "item_name": "Segmented Basalt Scute",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-cooled-lava-claw",
+          "item_name": "Cooled Lava Claw",
+          "drop_chance_percent": 25.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-basalt-hide-armadillo",
+        "card_name": "Basalt-Hide Armadillo Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Physical Defense +10, Earth Resistance +12%"
+      }
+    },
+    {
+      "spawn_id": "spawn-bridge-gate-brass-hound",
+      "monster_id": "mob-bridge-gate-brass-hound",
+      "monster_name": "Bridge-Gate Brass-Hound",
+      "spawn_count": 8,
+      "respawn_seconds": 16.0,
+      "level": 39,
+      "element": "Neutral",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-engraved-bridge-plate",
+          "item_name": "Engraved Bridge Plate",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-clockwork-jaw-spring",
+          "item_name": "Clockwork Jaw Spring",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-bridge-gate-brass-hound",
+        "card_name": "Bridge-Gate Brass-Hound Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "Movement Speed +5%, Physical Defense +5"
+      }
+    },
+    {
+      "spawn_id": "spawn-molten-brand-hellion",
+      "monster_id": "mob-molten-brand-hellion",
+      "monster_name": "Molten-Brand Hellion",
+      "spawn_count": 6,
+      "respawn_seconds": 19.0,
+      "level": 41,
+      "element": "Fire",
+      "size": "Large",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-glowing-brand-ember",
+          "item_name": "Glowing Brand Ember",
+          "drop_chance_percent": 32.0
+        },
+        {
+          "item_id": "item-fiend-obsidian-talon",
+          "item_name": "Obsidian Fiend Talon",
+          "drop_chance_percent": 17.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-molten-brand-hellion",
+        "card_name": "Molten-Brand Hellion Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Physical Attack +20, Fire Attack Damage +6%"
+      }
+    }
+  ]
+}

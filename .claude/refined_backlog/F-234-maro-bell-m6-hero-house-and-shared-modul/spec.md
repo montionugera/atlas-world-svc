@@ -63,7 +63,7 @@ Done means all of these:
   place. The six M1 houses on this stretch (`M1_Z2_Blvd_W/E_03..05`, at y = -110, -94, -78) are removed.
   **Measured frontage:** 48 m clear per side (no ring-street junction on this stretch). Plan: **10 new
   houses, 5 per side**, D1 among them (layout in "The street" below). Build line at x = +/-12.5 so the M1
-  market stalls (reaching x = +/-11.9) stay clear; the 0.45 m jetty and 0.8 m eaves overhang above stall
+  market stalls (reaching x = +/-11.9) stay clear; the 0.45 m jetty and 0.45 m eaves overhang (0.8 before the 2026-11-18 amendment) above stall
   height. This stretch is the boulevard the F224 Shot 2 ("Main Market Boulevard") and M1 View 4b look along.
 - Render anti-aliasing turned on and checked for all M6 plates (M5 repeat defect "jagged edges").
 - Irregular masonry coursing in the kit's stone (M5 repeat defect "grid-regular joints"), kit only.
@@ -97,7 +97,7 @@ and the street, checked in the manifest/geometry where possible and on the plate
   only door modules in the manifest carry an arched head.
 - **A4 No flat white walls.** Plaster is warm cream (all 4 tints with R >= G >= B and no channel above
   240/255); every timber design shows a visibly stone ground floor (D6 is all stone).
-- **A5 The roof is not a plain triangular cap.** Deep eaves (0.8 overhang, verge 0.5), stepped tile
+- **A5 The roof is not a plain triangular cap.** Deep eaves (0.45 overhang since the 2026-11-18 amendment, was 0.8; verge 0.5), stepped tile
   courses with visible thickness and tile texture, ridge caps; every 2-storey design has at least one of
   dormers, a front cross-gable or a gable to the street; each street side shows at least 2 projecting or
   street-facing gables.
@@ -124,7 +124,7 @@ Roof colour: **blue tile #365B87**.
 | Upper floor (timber + warm cream plaster) | 3.5 tall, walls 0.3 thick, overhangs the front by 0.45 (jetty) | |
 | Floor band between storeys | 0.25 | |
 | Eaves height | 7.75 (4.0 + 0.25 + 3.5) | |
-| Roof | 50 degree pitch, ridge parallel to the street, span 10.0, ridge at 7.75 + 5.0 x tan 50 = 7.75 + 5.96 = 13.71, cap 0.15 -> 13.86; eaves overhang 0.8, gable overhang 0.5 | inside the 11-14 m band; ridge / width 1.39 |
+| Roof | 50 degree pitch, ridge parallel to the street, span 10.0, ridge at 7.75 + 5.0 x tan 50 = 7.75 + 5.96 = 13.71, cap 0.15 -> 13.86; eaves overhang 0.45 (eaves edge 7.75 - 0.45 x 1.192 = 7.21), gable overhang 0.5 | inside the 11-14 m band; ridge / width 1.39 |
 | Front door | arched, 1.8 wide x 3.2 tall (semicircular head, springs at 2.3), recessed 0.35 in a stone reveal, in bay 2 under the balcony | 2.46x mannequin height |
 | Ground windows | rectangular 1.2 x 1.8, sill at 1.0, glass set 0.25 back | sill below mannequin shoulder |
 | Upper windows | rectangular or mullioned 1.1 x 1.6, sill 0.8 above upper floor, glass 0.12 back | |
@@ -134,6 +134,17 @@ Roof colour: **blue tile #365B87**.
 | Dormers | 2 on the front slope, rectangular window 1.0 x 1.2, own small blue roofs | |
 | Chimney | stone, 0.9 x 0.9, 1.2 above the ridge | |
 | Flower boxes | 0.9 x 0.25 x 0.25 under each upper window and on the balcony rail | |
+| Side and back windows (amended 2026-11-18) | rectangular; right side: 2 ground 1.0 x 1.4 + 2 upper 0.9 x 1.4; left side: 1 ground 1.0 x 1.4 + 2 upper 0.9 x 1.4; back: 2 ground 1.0 x 1.4 + 3 upper 0.9 x 1.4; positions do not mirror the front | |
+
+**Amendment 2026-11-18 (GPT look review of the P1 blockout).** Sources:
+`atlas-3d-plan/art-refs-gpt-env/gpt-m6-p1-blockout-feedback-2026-11-18.md` and
+`gpt-m6-p1-proportion-followup-2026-11-18.md`. GPT chose option A: D1 stays 10.0 m wide, 50 degree pitch,
+ridge 13.86 (ratio 1.39, the A1 rule >= 1.3 is unchanged). The eaves overhang changes 0.8 -> **0.45**
+(eaves edge about 7.21), and this is the **kit snap convention** for every design, not a hero exception, so
+roofs line up across designs; the verge stays 0.5. D1 gains the side and back windows in the table row
+above. GPT's ranked finishing list (plaster, timber, tiles, streaks, foundation, off-true lines, cracks,
+slipped tiles, moss, soot) is the P2 finishing brief; its percentages are visual targets and the plan turns
+them into gated bands.
 
 **Timber frame logic (must be structurally coherent, A2):** a sill beam (0.25 x 0.25) sits on the stone
 wall; corner posts 0.28 and main posts 0.22 stand on it at bay lines, window studs 0.15 only where a
@@ -148,7 +159,7 @@ roof; tile roof built as stepped tile courses (real thickness visible at eaves a
 chimney; flower boxes with flower clusters.
 
 **Hero acceptance:** A1-A5 all pass on D1 (ratio 1.39; braces selective; only the door arched; cream
-plaster over stone; 0.8 eaves, dormers and a cross-gable).
+plaster over stone; 0.45 eaves, dormers and a cross-gable).
 
 **Owner art rule from the first build (confirmed 2026-11-17):** smooth shading on curved parts (door
 arch at least 16 segments); bevelled edges that catch light on stone, timber and tiles; per-block,
@@ -168,7 +179,7 @@ assets original, no KayKit or other kit reuse.
   walls are 3.5 tall (the 3.2 m door leaves a 0.3 m head).
 - One roof pitch (50 degrees) for every roof, so ridges and valleys always meet; spans 5.0, 7.5 and
   10.0 m. Ridge = eaves + (span / 2) x tan 50 (tan 50 = 1.192): span 5.0 adds 2.98, 7.5 adds 4.47,
-  10.0 adds 5.96. Ridge cap fixed at 0.15. Eaves overhang 0.8, verge 0.5.
+  10.0 adds 5.96. Ridge cap fixed at 0.15. Eaves overhang 0.45 (amended 2026-11-18, was 0.8), verge 0.5.
 - Hanging signs and awnings fix to the ground-floor top level (4.0, or 3.5 on 1-storey) on bay lines;
   sign boards hang at least 2.6 m clear above the street.
 - Seams must close within 1 mm (same tolerance M2 used).
@@ -445,3 +456,13 @@ GPT answer file: `/Users/pasitnusso/asset-studio-private/atlas-3d-plan/art-refs-
     facade unit width) narrowed D1 and D5 to 10.0 m, made D3 a 5.0 m gable-front shop and D7 two 7.5 m
     gable-front units; ridge cap fixed at 0.15; eaves 0.8 / verge 0.5. Market-street modules added
     (kit about 40 -> 54). Alternative Zone 4 radial street dropped from the spec.
+
+## Amendment 2026-11-19: kit scale 0.7 and a 1.60 m scale figure (owner decision)
+
+The owner looked at the finished hero house beside the scale figure and said "รู้สึกว่าบ้านใหญ่เกินไป" (the house feels too big). Shown the house at 100% / 80% / 70% beside a 1.60 m figure (`atlas-3d-plan/env/m6/renders/p2b/m6_house_scale_trial_close.png`, `..._street.png`), the owner chose **70%** and a **1.60 m** scale figure.
+
+- Every length in this spec (levels 0 / 3.5 / 4.0 / 4.25 / 7.75, the 2.5 m grid, footprints, door 3.2 m, ridge heights, overhang 0.45, verge 0.5, module sizes) is now a **design unit**. World size = design x **0.7**, applied once, uniformly, by the builder (`kit_scale` in the manifest), for D1 and for every kit design D2-D7. In the world: grid 1.75 m, D1 7.0 x 7.0 m, ground floor 2.8 m, hero door 2.24 m, D1 ridge 9.70 m.
+- Ratios do not change: A1 (ridge / width >= 1.3), roof pitch 50 deg, coverage bands, triangle and draw-call budgets, texture sizes.
+- Builder gates keep measuring in design units before the scale; one gate checks the exported world size equals design x `kit_scale`. Godot checks, plot placement, camera targets and the P4 street layout use world metres.
+- Scale figures in M6 plates (superseding the 1.60 m figure chosen during the trial): TWO, the smallest and largest playable sizes, 1.00 m (dwarf woman) and 1.58 m (ogre man), shown in the view-1 street plate and the view-6 close plate. Owner 2026-11-19: "คนแคระ 100, Ogre 140 - 160", then "หญิง 100", then "เอา 2 size มาเทียบ Env". The other race heights measured from the owner's lineup image (human man 1.33 m, etc.) are working numbers, not canon. Plates only; in-game character sizes are not changed by this feature.
+- Supersedes the approved "3.2 m arched hero door" as a world size: it stays 3.2 design units.

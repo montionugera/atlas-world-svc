@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dungeon-mvp-ashen-ferryman",
+  "name": "North-East Plaza — Ashen Ferryman",
+  "map_id": null,
+  "parent_district_id": "district-death-d1-mist-river",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "dungeon",
+  "status": "mystery",
+  "core_rationale": "Stone ferry-plaza overlooking the mist-river where the Ashen Ferryman awaits challengers.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    0
+  ],
+  "floor_index": -1,
+  "level_range": [
+    40,
+    42
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about North-East Plaza — Ashen Ferryman within Floor D1 · Mist-River, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor D1 · Mist-River by landmarks characteristic of Pale Crossing — Death Realm at Lv 40-42.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at North-East Plaza — Ashen Ferryman once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D1 · Mist-River (district-death-d1-mist-river) under continent-13-pale-crossing-death-realm at grid [2, 0] (floor -1)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing — Death Realm visual identity within Floor D1 · Mist-River at Lv 40-42."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d1-mist-river.grid_nodes at [2, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

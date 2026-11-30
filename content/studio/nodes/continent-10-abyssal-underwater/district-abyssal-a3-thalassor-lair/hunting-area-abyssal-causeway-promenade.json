@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-abyssal-causeway-promenade",
+  "name": "Abyssal Causeway Promenade",
+  "map_id": null,
+  "parent_district_id": "district-abyssal-a3-thalassor-lair",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Grand lantern-lit porcelain highway linking the staging dome to the vent terraces and maelstrom approach.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    45,
+    48
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Abyssal Causeway Promenade across Floor A3 · Thalassor Lair, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Abyssal Underwater at Lv 45-48, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Abyssal Causeway Promenade when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor A3 · Thalassor Lair (district-abyssal-a3-thalassor-lair) under continent-10-abyssal-underwater at grid [1, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Abyssal Underwater visual identity within Floor A3 · Thalassor Lair at Lv 45-48."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-abyssal-a3-thalassor-lair.grid_nodes at [1, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-promenade-brass-sentinel",
+      "monster_id": "mob-promenade-brass-sentinel",
+      "monster_name": "Promenade Brass-Sentinel",
+      "spawn_count": 8,
+      "respawn_seconds": 16.5,
+      "level": 45,
+      "element": "Neutral",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-salt-sealed-brass-plate",
+          "item_name": "Salt-Sealed Brass Plate",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-lantern-armature-rod",
+          "item_name": "Lantern Armature Rod",
+          "drop_chance_percent": 25.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-promenade-brass-sentinel",
+        "card_name": "Promenade Brass-Sentinel Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Physical Defense +12, Max HP +180"
+      }
+    },
+    {
+      "spawn_id": "spawn-current-vortex-naiad",
+      "monster_id": "mob-current-vortex-naiad",
+      "monster_name": "Current-Vortex Naiad",
+      "spawn_count": 9,
+      "respawn_seconds": 15.0,
+      "level": 46,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-spinning-current-essence",
+          "item_name": "Spinning Current Essence",
+          "drop_chance_percent": 37.0
+        },
+        {
+          "item_id": "item-translucent-foam-veil",
+          "item_name": "Translucent Foam Veil",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-current-vortex-naiad",
+        "card_name": "Current-Vortex Naiad Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "Movement Speed +6%, Water Resistance +12%"
+      }
+    },
+    {
+      "spawn_id": "spawn-pelagic-spear-marlin",
+      "monster_id": "mob-pelagic-spear-marlin",
+      "monster_name": "Pelagic Spear-Marlin",
+      "spawn_count": 7,
+      "respawn_seconds": 18.0,
+      "level": 48,
+      "element": "Wind",
+      "size": "Large",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-cobalt-marlin-bill",
+          "item_name": "Cobalt Marlin Bill",
+          "drop_chance_percent": 33.0
+        },
+        {
+          "item_id": "item-indigo-sailfin-membrane",
+          "item_name": "Indigo Sailfin Membrane",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-pelagic-spear-marlin",
+        "card_name": "Pelagic Spear-Marlin Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Attack Speed +6%, AGI +3"
+      }
+    }
+  ]
+}

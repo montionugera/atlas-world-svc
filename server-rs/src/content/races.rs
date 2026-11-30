@@ -68,7 +68,7 @@ impl AtlasRace {
             Self::HumanDemiHuman => RaceProfile {
                 race: *self,
                 home_town_id: "town-lantern-hollow",
-                home_town_name: "Lantern Hollow",
+                home_town_name: "Maro Bell",
                 continent_id: "continent-01-hearthbloom-basin",
                 district_id: "district-teacup-meadows",
                 starter_level_band: (1, 10),
@@ -92,7 +92,7 @@ impl AtlasRace {
             Self::Dwarf => RaceProfile {
                 race: *self,
                 home_town_id: "town-root-train-roundhouse",
-                home_town_name: "Root-Train Roundhouse",
+                home_town_name: "Ondo Kiln",
                 continent_id: "continent-01-hearthbloom-basin",
                 district_id: "district-amber-root-hollows",
                 starter_level_band: (1, 10),
@@ -116,7 +116,7 @@ impl AtlasRace {
             Self::OgreOrc => RaceProfile {
                 race: *self,
                 home_town_id: "town-draft-kiln-post",
-                home_town_name: "Draft-Kiln Post",
+                home_town_name: "Daro Post",
                 continent_id: "continent-01-hearthbloom-basin",
                 district_id: "district-ash-bellows-trench",
                 starter_level_band: (1, 10),
@@ -140,7 +140,7 @@ impl AtlasRace {
             Self::Furral => RaceProfile {
                 race: *self,
                 home_town_id: "town-cinnamon-mill-haven",
-                home_town_name: "Cinnamon-Mill Haven",
+                home_town_name: "Tava Fair",
                 continent_id: "continent-01-hearthbloom-basin",
                 district_id: "district-cinnamon-bellows-bluff",
                 starter_level_band: (1, 10),
@@ -164,7 +164,7 @@ impl AtlasRace {
             Self::Lunar => RaceProfile {
                 race: *self,
                 home_town_id: "town-porcelain-loom-sanctuary",
-                home_town_name: "Porcelain Loom Sanctuary",
+                home_town_name: "Linde Glaze",
                 continent_id: "continent-01-hearthbloom-basin",
                 district_id: "district-porcelain-cradle",
                 starter_level_band: (1, 10),
@@ -188,7 +188,7 @@ impl AtlasRace {
             Self::DarkLunar => RaceProfile {
                 race: *self,
                 home_town_id: "town-carillon-hearth-belfry",
-                home_town_name: "Carillon Hearth Belfry",
+                home_town_name: "Silme Echo",
                 continent_id: "continent-01-hearthbloom-basin",
                 district_id: "district-terracotta-wind-chimes",
                 starter_level_band: (1, 10),

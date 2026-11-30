@@ -1,0 +1,237 @@
+{
+  "schema_version": "1.0.0",
+  "id": "district-sky-s2-ring-atoll",
+  "name": "Floor S2 \u00b7 Mid-Spire Ring",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "status": "mystery",
+  "core_rationale": "Floor S2 of Astral Sky Tower (Lv 38-45) forming a colossal concentric mid-spire ring above the cloud sea, linked by physical sky-bridges to the central Astrolabe Seraph arena and the north stair-bridge to S3.",
+  "local_conflict": "Inverted-stream serpents and cloister seraphs guard the concentric halo around the sky-hole.",
+  "level_band_label": "Levels 38 to 45",
+  "level_range": [
+    38,
+    45
+  ],
+  "ecological_monster_families": [
+    "celestial",
+    "construct",
+    "fish"
+  ],
+  "grid_dimensions": {
+    "columns": 3,
+    "rows": 3
+  },
+  "grid_nodes": [
+    {
+      "node_id": "town-cloud-spire-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        38,
+        42
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-inverted-waterfall-gardens",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        38,
+        42
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-astrolabe-cloister-isles",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        41,
+        45
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-mvp-astrolabe-seraph",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": -2,
+      "level_range": [
+        43,
+        45
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-sw-wind-parapet",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        38,
+        41
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-se-sun-dial-terrace",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        40,
+        44
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-shattered-gale-cloisters",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        41,
+        44
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-celestial-sentinel-galleries",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        42,
+        45
+      ],
+      "is_starter_town": false
+    }
+  ],
+  "portal_edges": [],
+  "mystery_hook": {
+    "in_world_rumor": "Cloister scribes say water lifted upward along the west aqueduct arches feeds clouds three continents away, visible far below the ring parapets.",
+    "visual_silhouette": "A monumental concentric alabaster tower ring above the cloud sea, spanning a central wind-well with physical bridges to the Astrolabe Seraph arena.",
+    "unanswered_question": "What keeps the central atrium updraft roaring upward from Floor S1 without tearing apart the sky-bridges?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Belongs to continent-12-astral-sky-tower and extends the sealed regional frontier for Lv 38-45."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "A monumental concentric alabaster tower ring above the cloud sea, spanning a central wind-well with physical bridges to the Astrolabe Seraph arena."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: district scale metrics for 1.05m characters will be bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 8 unique nodes registered inside 3x3 grid."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Preserves district and all child nodes in Mystery status with complete mystery_hook."
+    }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "map_position": {
+      "x": 50,
+      "y": 48
+    },
+    "elevation_band": 3,
+    "biome": "A colossal concentric mid-spire ring of gilded marble sundial plazas, brass astrolabe cloisters, and inverted-waterfall hanging gardens suspended around an open central wind-well above the cloud sea.",
+    "climate": {
+      "temperature": "cool",
+      "moisture": "moderate"
+    },
+    "weather": [
+      {
+        "name": "Inverted silver spray",
+        "when": "hourly, when the west-ring aqueduct surges",
+        "feel": "Cool droplets lift upward off the hanging gardens and refract crisp rainbows around the parapets."
+      },
+      {
+        "name": "Cloister cross-gale",
+        "when": "afternoon, funneling through the central wind-well",
+        "feel": "Brisk dry gusts sweep across the sky-bridges and spin the brass armillary rings overhead."
+      },
+      {
+        "name": "Sundial noon-glare",
+        "when": "zenith sun, between cloud passes",
+        "feel": "Blinding gold light bounces off the polished marble plazas and casts razor-sharp shadows from every sentinel statue."
+      }
+    ],
+    "water": "Upward-flowing silver cascades climb the Inverted Waterfall Gardens along pressurized alabaster aqueducts before spilling into high-altitude cloud streams.",
+    "far_landmark": "The central Astrolabe Seraph sanctum suspended across four converging sky-bridges over the roaring wind-well.",
+    "discovery_hooks": [
+      "A cracked brass astrolabe dial on the east cloister whose gears still click backward every time a party crosses the north stair-bridge.",
+      "Water droplets hovering motionless inside the arched spray of the Inverted Waterfall Gardens.",
+      "Winged sentinel statues along the Celestial Galleries whose stone eyes turn toward anyone carrying quarry prisms from Floor S1."
+    ],
+    "encounter_bands": {
+      "starter": null,
+      "main": [
+        38,
+        45
+      ],
+      "identity": "Sky Tower S2 concentric mid-spire ring and sky-bridges (Lv 38-45)",
+      "chapter": null,
+      "status": "proposed"
+    },
+    "gameplay": {
+      "new_player": "Mid-spire physical ascent from S1 spiral stairs to Cloud-Spire Save Camp; Lv 38-42 outer ring farming",
+      "veteran_return": "Astrolabe cloister farming, sky-fish drop routes, and Astrolabe Seraph MVP runs",
+      "party_content": "3-4: Shattered Gale-Cloisters and Sentinel Galleries; 4-6: Central Sky-Spire Astrolabe Seraph",
+      "cross_race_reason": "Concentric mid-tower ring hub where climbing parties regroup at Cloud-Spire Save Camp before tackling the central sky-bridges",
+      "party_hub_role": "find_party",
+      "status": "proposed"
+    },
+    "status": "proposed"
+  }
+}

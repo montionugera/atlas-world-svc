@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-autumn-gold-crater-terraces",
+  "name": "Autumn-Gold Crater Terraces",
+  "map_id": null,
+  "parent_district_id": "district-astral-crystal-valleys",
+  "parent_continent_id": "continent-09-astral",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Gilded highland shelves contested by elite star-beasts and alabaster sentinels.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    52,
+    58
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Autumn-Gold Crater Terraces within Crystal-Spire Valleys & Crater Rim, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Crystal-Spire Valleys & Crater Rim by landmarks characteristic of Astral at Lv 52-58.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Autumn-Gold Crater Terraces once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Crystal-Spire Valleys & Crater Rim (district-astral-crystal-valleys) under continent-09-astral at grid [1, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral visual identity within Crystal-Spire Valleys & Crater Rim at Lv 52-58."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-astral-crystal-valleys.grid_nodes at [1, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-autumn-star-lion",
+      "monster_id": "mob-autumn-star-lion",
+      "monster_name": "Autumn Star-Mane Lion",
+      "spawn_count": 7,
+      "respawn_seconds": 18.5,
+      "level": 53,
+      "element": "Fire",
+      "size": "Large",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-solar-gold-mane-tuft",
+          "item_name": "Solar-Gold Mane Tuft",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-gilded-crater-claw",
+          "item_name": "Gilded Crater Claw",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-autumn-star-lion",
+        "card_name": "Autumn Star-Mane Lion Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "ATK +22, STR +2."
+      }
+    },
+    {
+      "spawn_id": "spawn-alabaster-terrace-sentinel",
+      "monster_id": "mob-alabaster-terrace-sentinel",
+      "monster_name": "Alabaster Terrace-Sentinel",
+      "spawn_count": 6,
+      "respawn_seconds": 20.0,
+      "level": 55,
+      "element": "Holy",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-polished-alabaster-slab",
+          "item_name": "Polished Alabaster Slab",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-golden-lattice-seal",
+          "item_name": "Golden Lattice Seal",
+          "drop_chance_percent": 17.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-alabaster-terrace-sentinel",
+        "card_name": "Alabaster Terrace-Sentinel Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Shield",
+        "modifier_summary": "DEF +7, MDEF +5."
+      }
+    },
+    {
+      "spawn_id": "spawn-terrace-aureole-seraph",
+      "monster_id": "mob-terrace-aureole-seraph",
+      "monster_name": "Terrace Aureole-Seraph",
+      "spawn_count": 8,
+      "respawn_seconds": 17.5,
+      "level": 57,
+      "element": "Holy",
+      "size": "Medium",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-autumn-halo-filigree",
+          "item_name": "Autumn Halo Filigree",
+          "drop_chance_percent": 34.0
+        },
+        {
+          "item_id": "item-sun-gilded-pinion",
+          "item_name": "Sun-Gilded Pinion",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-terrace-aureole-seraph",
+        "card_name": "Terrace Aureole-Seraph Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Garment",
+        "modifier_summary": "INT +2, Max SP +100."
+      }
+    }
+  ]
+}

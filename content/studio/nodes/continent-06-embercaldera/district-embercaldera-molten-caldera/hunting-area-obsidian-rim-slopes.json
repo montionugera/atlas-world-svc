@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-obsidian-rim-slopes",
+  "name": "Obsidian Rim Slopes",
+  "map_id": null,
+  "parent_district_id": "district-embercaldera-molten-caldera",
+  "parent_continent_id": "continent-06-embercaldera",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Glass-sharp volcanic slopes beneath Caldera Molten Heart patrolled by magma golems and ash-wyrms.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    55,
+    60
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Obsidian Rim Slopes across Basalt Canyons & Molten Caldera, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Embercaldera at Lv 55-60, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Obsidian Rim Slopes when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Basalt Canyons & Molten Caldera (district-embercaldera-molten-caldera) under continent-06-embercaldera at grid [0, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Embercaldera visual identity within Basalt Canyons & Molten Caldera at Lv 55-60."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-embercaldera-molten-caldera.grid_nodes at [0, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-obsidian-rim-titanlet",
+      "monster_id": "mob-obsidian-rim-titanlet",
+      "monster_name": "Obsidian Rim-Golem",
+      "spawn_count": 6,
+      "respawn_seconds": 21.0,
+      "level": 56,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-razor-obsidian-shard",
+          "item_name": "Razor Obsidian Shard",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-caldera-magma-core",
+          "item_name": "Caldera Magma Core",
+          "drop_chance_percent": 16.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-obsidian-rim-titanlet",
+        "card_name": "Obsidian Rim-Golem Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Armor",
+        "modifier_summary": "DEF +8, VIT +3."
+      }
+    },
+    {
+      "spawn_id": "spawn-caldera-ash-wyrmling",
+      "monster_id": "mob-caldera-ash-wyrmling",
+      "monster_name": "Caldera Ash-Fiend",
+      "spawn_count": 7,
+      "respawn_seconds": 19.5,
+      "level": 58,
+      "element": "Fire",
+      "size": "Large",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-volcanic-wing-membrane",
+          "item_name": "Volcanic Wing Membrane",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-abyssal-ember-heart",
+          "item_name": "Abyssal Ember Heart",
+          "drop_chance_percent": 15.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-caldera-ash-wyrmling",
+        "card_name": "Caldera Ash-Fiend Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "ATK +24, CRIT +5 against Large monsters."
+      }
+    },
+    {
+      "spawn_id": "spawn-rim-cinder-lich",
+      "monster_id": "mob-rim-cinder-lich",
+      "monster_name": "Rim Cinder-Revenant",
+      "spawn_count": 7,
+      "respawn_seconds": 20.0,
+      "level": 60,
+      "element": "Undead",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-scorched-crown-fragment",
+          "item_name": "Scorched Crown Fragment",
+          "drop_chance_percent": 32.0
+        },
+        {
+          "item_id": "item-obsidian-phylactery-dust",
+          "item_name": "Obsidian Phylactery Dust",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-rim-cinder-lich",
+        "card_name": "Rim Cinder-Revenant Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "MATK +22, INT +2."
+      }
+    }
+  ]
+}

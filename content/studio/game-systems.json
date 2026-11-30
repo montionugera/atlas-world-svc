@@ -14,12 +14,12 @@
       ],
       "limits": [
         "The server does not send attack or block yet, so those show only in the preview and the render. The hit flinch only plays on fighters that use this body, and the watch sergeant is not standing in the live game yet, so for now you see the flinch in the preview and the render.",
-        "Only the Lantern Hollow watch sergeant uses this body today."
+        "Only the Maro Bell watch sergeant uses this body today."
       ],
       "strip": {
         "src": "/game-client/studio-cache/renders/bec60a2994f76864c029a127334bfba61f47711f2038d563218d8d51a4a7eb96.strip.png",
         "fallback": "This picture is a private render and is not part of this build. See it on the edit host: http://atlas-edit.joymify.local.com/?tab=lore&chapter=systems&ref=system-combat-stances",
-        "alt": "The Lantern Hollow watch sergeant in nine poses: idle, walk, run, guard, attack, block, hit, fallen, and attack holding a swapped-in axe.",
+        "alt": "The Maro Bell watch sergeant in nine poses: idle, walk, run, guard, attack, block, hit, fallen, and attack holding a swapped-in axe.",
         "frames": ["Idle", "Walk", "Run", "Guard", "Attack", "Block", "Hit", "Fallen", "Attack (axe)"]
       }
     },
@@ -53,6 +53,30 @@
       "limits": [
         "Not in the live game yet: this page records the design (F-180); board quests, storage bonus, cosmetics, discount and teleport are not wired into the server.",
         "Rank names and unlocks are working decisions the owner may still amend."
+      ]
+    },
+    {
+      "id": "system-maro-bell-houses",
+      "featureId": "F-234",
+      "title": "Maro Bell Houses and Market Street",
+      "summary": "Maro Bell's central market boulevard is lined with hand-built stone-and-timber townhouses, a two-storey corner landmark home, and bustling shopfronts shaped for everyday town life.",
+      "sections": [
+        {
+          "heading": "The hero house",
+          "body": "At the heart of the west frontage stands Maro Bell's signature corner townhouse: a broad stone base supporting an overhanging cream-plaster upper storey, dark timber framing, a carved wooden balcony, window flower boxes, and a steep slate-blue gabled roof. Subtle weathering—rain streaks beneath eaves and sills, ground-level damp along the stone plinth, and patched plaster—gives the building the look of a lived-in home cared for over decades."
+        },
+        {
+          "heading": "The kit and its variations",
+          "body": "Surrounding homes and workshops are assembled from a shared architectural kit of seven distinct building silhouettes—ranging from single-storey corner shops and stone-fronted workshops to narrow gable-fronted dwellings and wider paired townhouses—each dressed across five variations. Neighbours differ in roof colour (slate blue, warm terracotta, or cool grey slate), plaster tone, shutters, awnings, dormers, balconies, and signs so no two doors down the block read as copies."
+        },
+        {
+          "heading": "The market street",
+          "body": "Ten houses frame a compact market core along the central boulevard leading toward the upper plaza, with five buildings facing each other across the cobbled road and narrow walkable passages between plots. Canvas shop awnings, hanging trade signs, low stone yard walls, market stalls, and paved curb bands anchor the street into the hillside while keeping sightlines open down the boulevard."
+        }
+      ],
+      "limits": [
+        "Only the central market boulevard stretch uses these houses today; outer town plots remain simple placeholders.",
+        "House doors and upper floors are exterior architecture for now and cannot be entered."
       ]
     }
   ]

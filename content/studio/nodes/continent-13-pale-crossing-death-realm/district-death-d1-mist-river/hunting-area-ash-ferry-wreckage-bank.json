@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-ash-ferry-wreckage-bank",
+  "name": "Ash-Ferry Wreckage Bank",
+  "map_id": null,
+  "parent_district_id": "district-death-d1-mist-river",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Broken rotting skeletal ferryboats half-sunk in dark ash-mud along the southeast riverbank.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    36,
+    39
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Veterans warn that Ash-Ferry Wreckage Bank inside Floor D1 \u00b7 Mist-River swarms with hostile dungeon packs and rare drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of Pale Crossing at Lv 36-39.",
+    "unanswered_question": "What rare elite or ancient relic waits in the deepest recess of Ash-Ferry Wreckage Bank?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D1 \u00b7 Mist-River (district-death-d1-mist-river) under continent-13-pale-crossing-death-realm at grid [1, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing hostile dungeon identity at Lv 36-39."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d1-mist-river.grid_nodes at [1, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-drowned-oarsman-husk",
+      "monster_id": "mob-drowned-oarsman-husk",
+      "monster_name": "Drowned Oarsman Husk",
+      "spawn_count": 9,
+      "respawn_seconds": 13.0,
+      "level": 37,
+      "element": "Undead",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-splintered-ferry-oar",
+          "item_name": "Splintered Ferry Oar",
+          "drop_chance_percent": 46.0
+        },
+        {
+          "item_id": "item-river-coin-obolus",
+          "item_name": "River-Coin Obolus",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-drowned-oarsman-husk",
+        "card_name": "Drowned Oarsman Husk Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "+12% Physical Damage vs Undead monsters"
+      }
+    },
+    {
+      "spawn_id": "spawn-ash-mud-gharial",
+      "monster_id": "mob-ash-mud-gharial",
+      "monster_name": "Ash-Mud Gharial",
+      "spawn_count": 7,
+      "respawn_seconds": 16.5,
+      "level": 38,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-silt-plated-scute",
+          "item_name": "Silt-Plated Scute",
+          "drop_chance_percent": 44.0
+        },
+        {
+          "item_id": "item-wreckage-jawbone",
+          "item_name": "Wreckage Jawbone",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ash-mud-gharial",
+        "card_name": "Ash-Mud Gharial Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Armor",
+        "modifier_summary": "DEF +5, Max HP +260"
+      }
+    },
+    {
+      "spawn_id": "spawn-bilge-rot-kelp-tangle",
+      "monster_id": "mob-bilge-rot-kelp-tangle",
+      "monster_name": "Bilge-Rot Kelp-Tangle",
+      "spawn_count": 10,
+      "respawn_seconds": 12.0,
+      "level": 39,
+      "element": "Poison",
+      "size": "Medium",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-ash-soaked-frond",
+          "item_name": "Ash-Soaked Frond",
+          "drop_chance_percent": 51.0
+        },
+        {
+          "item_id": "item-ferry-tar-resin",
+          "item_name": "Ferry-Tar Resin",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-bilge-rot-kelp-tangle",
+        "card_name": "Bilge-Rot Kelp-Tangle Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Water & Poison Resistance +8%"
+      }
+    }
+  ]
+}

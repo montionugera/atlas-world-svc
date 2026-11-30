@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-petrified-procession-square",
+  "name": "Petrified Procession Square",
+  "map_id": null,
+  "parent_district_id": "district-death-d2-sunken-ossuary",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Heavy elite plaza lined with stone funerary statues guarding the east Soul-Gate.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    48,
+    50
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Petrified Procession Square within Floor D2 \u00b7 Sunken Ossuary, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor D2 \u00b7 Sunken Ossuary by landmarks characteristic of Pale Crossing \u2014 Death Realm at Lv 48-50.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Petrified Procession Square once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D2 \u00b7 Sunken Ossuary (district-death-d2-sunken-ossuary) under continent-13-pale-crossing-death-realm at grid [2, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing \u2014 Death Realm visual identity within Floor D2 \u00b7 Sunken Ossuary at Lv 48-50."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d2-sunken-ossuary.grid_nodes at [2, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-animated-cenotaph-knight",
+      "monster_id": "mob-animated-cenotaph-knight",
+      "monster_name": "Animated Cenotaph-Knight",
+      "spawn_count": 7,
+      "respawn_seconds": 18.0,
+      "level": 49,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-hollow-procession-helm",
+          "item_name": "Hollow Procession Helm",
+          "drop_chance_percent": 43.0
+        },
+        {
+          "item_id": "item-obsidian-plinth-fragment",
+          "item_name": "Obsidian Plinth Fragment",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-animated-cenotaph-knight",
+        "card_name": "Animated Cenotaph-Knight Card",
+        "drop_chance_percent": 0.008,
+        "equipment_slot": "Armor",
+        "modifier_summary": "DEF +7, Physical Damage Taken -4%"
+      }
+    },
+    {
+      "spawn_id": "spawn-procession-banner-wight",
+      "monster_id": "mob-procession-banner-wight",
+      "monster_name": "Procession Banner-Wight",
+      "spawn_count": 9,
+      "respawn_seconds": 14.5,
+      "level": 48,
+      "element": "Undead",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-tattered-mourning-pennant",
+          "item_name": "Tattered Mourning Pennant",
+          "drop_chance_percent": 46.0
+        },
+        {
+          "item_id": "item-petrified-bone-finial",
+          "item_name": "Petrified Bone Finial",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-procession-banner-wight",
+        "card_name": "Procession Banner-Wight Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Shadow Resistance +12%, VIT +2"
+      }
+    },
+    {
+      "spawn_id": "spawn-plaza-censer-incubus",
+      "monster_id": "mob-plaza-censer-incubus",
+      "monster_name": "Plaza Censer-Incubus",
+      "spawn_count": 8,
+      "respawn_seconds": 16.5,
+      "level": 50,
+      "element": "Shadow",
+      "size": "Medium",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-pale-flame-censer-chain",
+          "item_name": "Pale-Flame Censer Chain",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-abyssal-myrrh-clump",
+          "item_name": "Abyssal Myrrh Clump",
+          "drop_chance_percent": 16.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-plaza-censer-incubus",
+        "card_name": "Plaza Censer-Incubus Card",
+        "drop_chance_percent": 0.008,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "MATK +18, Variable Cast Time -5%"
+      }
+    }
+  ]
+}

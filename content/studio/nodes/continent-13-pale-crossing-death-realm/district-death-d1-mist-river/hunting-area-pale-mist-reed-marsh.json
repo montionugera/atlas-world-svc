@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-pale-mist-reed-marsh",
+  "name": "Pale Mist-Reed Marsh",
+  "map_id": null,
+  "parent_district_id": "district-death-d1-mist-river",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Eastern bank reeds concealing spectral ambushers near the Ossuary Stairs.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    39,
+    42
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Pale Mist-Reed Marsh within Floor D1 \u00b7 Mist-River, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor D1 \u00b7 Mist-River by landmarks characteristic of Pale Crossing \u2014 Death Realm at Lv 39-42.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Pale Mist-Reed Marsh once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D1 \u00b7 Mist-River (district-death-d1-mist-river) under continent-13-pale-crossing-death-realm at grid [2, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing \u2014 Death Realm visual identity within Floor D1 \u00b7 Mist-River at Lv 39-42."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d1-mist-river.grid_nodes at [2, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-mist-reed-stalker",
+      "monster_id": "mob-mist-reed-stalker",
+      "monster_name": "Mist-Reed Stalker",
+      "spawn_count": 9,
+      "respawn_seconds": 14.0,
+      "level": 41,
+      "element": "Undead",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-hollow-reed-flute",
+          "item_name": "Hollow Reed Flute",
+          "drop_chance_percent": 44.0
+        },
+        {
+          "item_id": "item-grave-mist-shackle",
+          "item_name": "Grave-Mist Shackle",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-mist-reed-stalker",
+        "card_name": "Mist-Reed Stalker Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "HIT +12, +10% Damage vs Undead"
+      }
+    },
+    {
+      "spawn_id": "spawn-marsh-lantern-toad",
+      "monster_id": "mob-marsh-lantern-toad",
+      "monster_name": "Marsh Lantern-Toad",
+      "spawn_count": 10,
+      "respawn_seconds": 12.0,
+      "level": 40,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-luminescent-throat-sac",
+          "item_name": "Luminescent Throat Sac",
+          "drop_chance_percent": 47.0
+        },
+        {
+          "item_id": "item-pale-marsh-hide",
+          "item_name": "Pale Marsh Hide",
+          "drop_chance_percent": 23.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-marsh-lantern-toad",
+        "card_name": "Marsh Lantern-Toad Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "Max HP +220, Blind Resistance +20%"
+      }
+    },
+    {
+      "spawn_id": "spawn-whispering-spore-reed",
+      "monster_id": "mob-whispering-spore-reed",
+      "monster_name": "Whispering Spore-Reed",
+      "spawn_count": 12,
+      "respawn_seconds": 10.5,
+      "level": 42,
+      "element": "Poison",
+      "size": "Small",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-hush-pollen-tassel",
+          "item_name": "Hush-Pollen Tassel",
+          "drop_chance_percent": 52.0
+        },
+        {
+          "item_id": "item-ossuary-silt-root",
+          "item_name": "Ossuary Silt Root",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-whispering-spore-reed",
+        "card_name": "Whispering Spore-Reed Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "Poison Property Resistance +15%, INT +1"
+      }
+    }
+  ]
+}

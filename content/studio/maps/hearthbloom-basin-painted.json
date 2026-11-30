@@ -1,0 +1,168 @@
+{
+  "continent_id": "continent-01-hearthbloom-basin",
+  "image": "content/studio/maps/painted/hearthbloom-basin/base.webp",
+  "width": 1672,
+  "height": 941,
+  "anchors": {
+    "district-cardamom-kiln-caldera": {
+      "x": 41.5,
+      "y": 10.5
+    },
+    "district-terracotta-wind-chimes": {
+      "x": 17.3,
+      "y": 16.8
+    },
+    "district-kilnfire-terraces": {
+      "x": 59.5,
+      "y": 22.8
+    },
+    "district-porcelain-cradle": {
+      "x": 33,
+      "y": 29
+    },
+    "district-amber-root-hollows": {
+      "x": 85,
+      "y": 34
+    },
+    "district-cinnamon-bellows-bluff": {
+      "x": 17,
+      "y": 41
+    },
+    "district-teacup-meadows": {
+      "x": 49.5,
+      "y": 48
+    },
+    "district-ash-bellows-trench": {
+      "x": 76,
+      "y": 52.5
+    },
+    "district-ginger-steam-terraces": {
+      "x": 27,
+      "y": 56.5
+    },
+    "district-saffron-kiln-orchards": {
+      "x": 73.2,
+      "y": 68.5
+    },
+    "district-glaze-river-delta": {
+      "x": 39.5,
+      "y": 81.5
+    }
+  },
+  "symbols": {
+    "town": "content/studio/maps/painted/hearthbloom-basin/town.svg",
+    "hub": "content/studio/maps/painted/hearthbloom-basin/hub.svg",
+    "story_dungeon": "content/studio/maps/painted/hearthbloom-basin/story_dungeon.svg",
+    "optional_instance": "content/studio/maps/painted/hearthbloom-basin/optional_instance.svg",
+    "open_activity": "content/studio/maps/painted/hearthbloom-basin/open_activity.svg",
+    "boss_site": "content/studio/maps/painted/hearthbloom-basin/boss_site.svg",
+    "hunting_area": "content/studio/maps/painted/hearthbloom-basin/hunting_area.svg"
+  },
+  "provenance": {
+    "generator": "ChatGPT image generation",
+    "generated": "2026-11-20",
+    "approved_by_owner": "2026-11-20",
+    "prompt_summary": "Hand-painted fantasy region map of Hearthbloom Basin, oblique bird's-eye view: west forest, north-west red ridge with glazed arches, north crater pool, east stone terraces with kilns, central celadon meadow between twin cliffs with a bell, south-east orchards, one river braiding into a delta. Draft 5 (\"1. Pass\"). No text or labels; settlements, dungeons and names are drawn by the web page from studio data. Anchors and dungeon_anchors are hand-placed on Draft 5 settlements and natural terrain landmarks.",
+    "style_references": "Style taken from the owner's town concept images (Ondo Kiln, Linde Glaze, Maro Bell and the starter-town boards), attached as references; the district grid layout was the position guide. Pin badges: 5 distinct vector silhouettes (sunburst hub, teardrop town, crimson diamond story dungeon, sapphire hexagon optional instance, emerald pennant open activity)."
+  },
+  "dungeon_anchors": {
+    "dungeon-ceramic-resonator-crypt": {
+      "x": 10.0,
+      "y": 14.0
+    },
+    "dungeon-medallion-heart-vault": {
+      "x": 41.5,
+      "y": 27.5
+    },
+    "dungeon-spice-kiln-cellar": {
+      "x": 8.5,
+      "y": 36.5
+    },
+    "dungeon-teapot-steam-cistern": {
+      "x": 17.5,
+      "y": 55.5
+    },
+    "dungeon-kiln-cellar": {
+      "x": 58.5,
+      "y": 44.5
+    },
+    "dungeon-sap-heart-cistern": {
+      "x": 92.0,
+      "y": 26.0
+    },
+    "dungeon-ember-bellows-chamber": {
+      "x": 86.5,
+      "y": 55.5
+    },
+    "dungeon-nectar-glaze-vat": {
+      "x": 85.5,
+      "y": 68.5
+    },
+    "dungeon-sunken-potter-hold": {
+      "x": 30.5,
+      "y": 82.5
+    },
+    "dungeon-boss-great-bell": {
+      "x": 54.0,
+      "y": 37.5
+    },
+    "dungeon-boss-still-kiln": {
+      "x": 91.5,
+      "y": 46.5
+    },
+    "dungeon-boss-remembrance-kiln": {
+      "x": 14.0,
+      "y": 29.5
+    }
+  },
+  "hunting_anchors": {
+    "hunting-area-chime-pipe-colonnade": {
+      "x": 24.5,
+      "y": 11.5
+    },
+    "hunting-area-celadon-causeway": {
+      "x": 36.5,
+      "y": 45.5
+    },
+    "hunting-area-cinder-apron": {
+      "x": 69.0,
+      "y": 16.5
+    },
+    "hunting-area-resin-arch-tunnel": {
+      "x": 74.5,
+      "y": 32.0
+    },
+    "hunting-area-cinnamon-bark-viaduct": {
+      "x": 27.5,
+      "y": 41.0
+    },
+    "hunting-area-clover-south-gate": {
+      "x": 49.5,
+      "y": 63.5
+    },
+    "hunting-area-kiln-east-orchard": {
+      "x": 63.5,
+      "y": 54.5
+    },
+    "hunting-area-firebrick-duct": {
+      "x": 70.0,
+      "y": 43.5
+    },
+    "hunting-area-ginger-aqueduct-bridge": {
+      "x": 38.0,
+      "y": 64.5
+    },
+    "hunting-area-apricot-aqueduct-terrace": {
+      "x": 62.0,
+      "y": 73.0
+    },
+    "hunting-area-cobalt-sandbar-ford": {
+      "x": 51.0,
+      "y": 82.0
+    },
+    "hunting-area-lotus-kiln-rim": {
+      "x": 48.0,
+      "y": 22.0
+    }
+  }
+}

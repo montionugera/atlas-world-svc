@@ -126,6 +126,7 @@ namespace AtlasWorld.Client.World
             ("Arrival Gate (Scale Row)", 0.0f, 68.0f, Mathf.Pi),
             ("Market Bend (Amber Shop)", -6.0f, 32.0f, Mathf.Pi),
             ("Lantern Row (Bram House)", 6.0f, -8.0f, Mathf.Pi),
+            ("Mob Arena (40 Mobs)", Batch1SandboxArena.MaroArenaOriginX, Batch1SandboxArena.MaroArenaFrontRowZ + 2.6f, Mathf.Pi),
         };
 
         // Movement, gait, stance & camera state
@@ -160,6 +161,7 @@ namespace AtlasWorld.Client.World
         }
 
         private readonly List<SandboxDummy> _dummies = new();
+        private readonly Batch1SandboxArena _batch1Arena = new();
         private Node3D? _dummiesRoot;
         private int _selectedDummyIndex = 0;
         private MeshInstance3D? _targetRing;
@@ -187,6 +189,8 @@ namespace AtlasWorld.Client.World
         private Button? _timeButton;
         private Button? _mapButton;
         private Button? _netButton;
+        private Button? _batch1FamilyButton;
+        private Button? _batch1AttackButton;
 
         // Public accessors for PlaytestSandboxVerify & external inspection
         public IReadOnlyList<SurfacePadOverride> SurfacePads => _surfacePads;
@@ -219,6 +223,9 @@ namespace AtlasWorld.Client.World
         public AnimationController? AvatarAnimation => _animController;
         public WeaponSocket? AvatarWeaponSocket => _weaponSocket;
         public IReadOnlyList<SandboxDummy> Dummies => _dummies;
+        public IReadOnlyList<Batch1SandboxArena.MobTarget> Batch1Mobs => _batch1Arena.Mobs;
+        public int ActiveBatch1FamilyIndex => _batch1Arena.ActiveFamilyIndex;
+        public string ActiveBatch1FamilyName => _batch1Arena.ActiveFamilyName;
         public float LastFootMinDeltaMeters { get; private set; }
 
         public override void _Ready()
@@ -334,6 +341,7 @@ namespace AtlasWorld.Client.World
 
             SpawnTargetDummies();
             SpawnSurfaceTestPads();
+            _batch1Arena.Spawn(this, _mapDoc);
 
             Vector3 focus = _avatarContainer?.Position ?? new Vector3(0f, 0f, -15.5f);
             _chunkStreamer.UpdateStreaming(focus, forceReload: true);
@@ -1037,6 +1045,33 @@ namespace AtlasWorld.Client.World
 
         public void CycleLandmark() => TeleportToLandmark(_landmarkIndex + 1);
 
+        public void TeleportToBatch1Arena(int familyIndex = 0)
+        {
+            var pose = _batch1Arena.SetActiveFamily(familyIndex);
+            _landmarkIndex = MaroBellLandmarks.Length - 1;
+            if (_avatarContainer != null)
+            {
+                float y = TerrainElevation.SampleHeight(pose.X, pose.Z, _mapDoc, 0f);
+                _avatarContainer.Position = new Vector3(pose.X, y, pose.Z);
+                _avatarContainer.Rotation = new Vector3(0f, pose.Yaw, 0f);
+                _cameraYaw = 0f;
+                _smoothedFocusY = y + 0.45f;
+                _chunkStreamer?.UpdateStreaming(_avatarContainer.Position, forceReload: true);
+                SampleFootGrounding();
+            }
+            RefreshUiLabels($"Mob Arena -> {pose.Label} (5 tiers, true 1m scale; [Space] fight, [V] mob attack)");
+        }
+
+        public void CycleBatch1Family() => TeleportToBatch1Arena(_batch1Arena.ActiveFamilyIndex + 1);
+
+        public void TriggerBatch1MobAttack()
+        {
+            int count = _batch1Arena.TriggerFamilyRowAttack(_batch1Arena.ActiveFamilyIndex);
+            RefreshUiLabels($"Triggered {_batch1Arena.ActiveFamilyName} 5-tier signature attacks ({count} mobs)");
+        }
+
+        public void StepBatch1Arena(float dt) => _batch1Arena.Step(dt);
+
         public void CycleTimeOfDay()
         {
             if (_dayNightCycle == null)
@@ -1223,14 +1258,26 @@ namespace AtlasWorld.Client.World
             _combatWeaponRevealTimer = 1.85f;
             SyncStanceAndWeaponVisibility();
 
-            // Face nearest dummy within melee range if standing still
+            // Face nearest plaza dummy or Batch-1 arena mob within melee range if standing still
             SandboxDummy? hitDummy = FindNearestDummyInRange(MeleeRangeMeters);
-            if (hitDummy != null && _currentSpeedMetersPerSec < 0.05f)
+            Batch1SandboxArena.MobTarget? hitBatch1Mob = _batch1Arena.FindNearestInRange(_avatarContainer.Position, MeleeRangeMeters + 0.50f);
+            if (hitDummy != null && hitBatch1Mob != null)
             {
-                Vector3 toDummy = hitDummy.Root.Position - _avatarContainer.Position;
-                toDummy.Y = 0f;
-                if (toDummy.LengthSquared() > 0.001f)
-                    _avatarContainer.Rotation = new Vector3(0f, Mathf.Atan2(toDummy.X, toDummy.Z), 0f);
+                float dDummy = hitDummy.Root.Position.DistanceSquaredTo(_avatarContainer.Position);
+                float dMob = hitBatch1Mob.Root.Position.DistanceSquaredTo(_avatarContainer.Position);
+                if (dMob < dDummy)
+                    hitDummy = null;
+                else
+                    hitBatch1Mob = null;
+            }
+
+            Vector3? targetPos = hitDummy?.Root.Position ?? hitBatch1Mob?.Root.Position;
+            if (targetPos.HasValue && _currentSpeedMetersPerSec < 0.05f)
+            {
+                Vector3 toTarget = targetPos.Value - _avatarContainer.Position;
+                toTarget.Y = 0f;
+                if (toTarget.LengthSquared() > 0.001f)
+                    _avatarContainer.Rotation = new Vector3(0f, Mathf.Atan2(toTarget.X, toTarget.Z), 0f);
             }
 
             if (_animController.IsCombatMapped)
@@ -1249,6 +1296,22 @@ namespace AtlasWorld.Client.World
             if (hitDummy != null)
             {
                 ApplyHitToDummy(hitDummy);
+            }
+            else if (hitBatch1Mob != null)
+            {
+                long baseDmg = 340 + (_comboCounter * 115);
+                bool isCrit = _comboCounter == 3;
+                long dmg = isCrit ? (long)(baseDmg * 1.6f) : baseDmg;
+                string banner = _batch1Arena.ApplyHit(hitBatch1Mob, dmg, this);
+                AudioRegistry.Instance?.Play("sfx:hit", hitBatch1Mob.Root.GlobalPosition);
+                if (CombatText != null && MainCamera != null && !MainCamera.IsPositionBehind(hitBatch1Mob.Root.GlobalPosition))
+                {
+                    Vector2 screenPos = MainCamera.UnprojectPosition(hitBatch1Mob.Root.GlobalPosition + new Vector3(0f, hitBatch1Mob.MeshTopY + 0.15f, 0f));
+                    CombatText.SpawnDamage(screenPos, dmg, isCrit);
+                }
+                if (_targetRing != null && GodotObject.IsInstanceValid(hitBatch1Mob.Root))
+                    _targetRing.Position = hitBatch1Mob.Root.Position + new Vector3(0f, 0.03f, 0f);
+                RefreshUiLabels(banner);
             }
             else
             {
@@ -1383,6 +1446,7 @@ namespace AtlasWorld.Client.World
             float dt = (float)delta;
             _pulseTime += dt;
             _dayNightCycle.Update(dt, _mapDoc);
+            _batch1Arena.Step(dt);
 
             if (_attackHoldTimer > 0f)
                 _attackHoldTimer -= dt;
@@ -1577,6 +1641,14 @@ namespace AtlasWorld.Client.World
                         CycleLandmark();
                         GetViewport()?.SetInputAsHandled();
                         break;
+                    case Key.B:
+                        CycleBatch1Family();
+                        GetViewport()?.SetInputAsHandled();
+                        break;
+                    case Key.V:
+                        TriggerBatch1MobAttack();
+                        GetViewport()?.SetInputAsHandled();
+                        break;
                     case Key.L:
                         CycleTimeOfDay();
                         GetViewport()?.SetInputAsHandled();
@@ -1671,7 +1743,7 @@ namespace AtlasWorld.Client.World
             _actionBannerLabel.AddThemeFontSizeOverride("font_size", 11);
             topVBox.AddChild(_actionBannerLabel);
 
-            // Bottom Interactive Control Dock (clickable buttons + hotkey hints)
+            // Bottom Interactive Control Dock (2 balanced rows so all 16 buttons fit cleanly at 1440x900)
             var bottomDock = new PanelContainer
             {
                 Name = "PlaytestBottomDock",
@@ -1679,10 +1751,10 @@ namespace AtlasWorld.Client.World
                 AnchorRight = 0.5f,
                 AnchorTop = 1.0f,
                 AnchorBottom = 1.0f,
-                OffsetLeft = -660f,
-                OffsetRight = 660f,
-                OffsetTop = -84f,
-                OffsetBottom = -14f,
+                OffsetLeft = -560f,
+                OffsetRight = 560f,
+                OffsetTop = -126f,
+                OffsetBottom = -16f,
                 GrowHorizontal = Control.GrowDirection.Both,
                 Theme = theme,
             };
@@ -1693,59 +1765,72 @@ namespace AtlasWorld.Client.World
             dockVBox.AddThemeConstantOverride("separation", 4);
             bottomDock.AddChild(dockVBox);
 
-            var btnRow = new HBoxContainer
+            var btnRow1 = new HBoxContainer
             {
                 Alignment = BoxContainer.AlignmentMode.Center,
             };
-            btnRow.AddThemeConstantOverride("separation", 6);
-            dockVBox.AddChild(btnRow);
+            btnRow1.AddThemeConstantOverride("separation", 6);
+            dockVBox.AddChild(btnRow1);
+
+            var btnRow2 = new HBoxContainer
+            {
+                Alignment = BoxContainer.AlignmentMode.Center,
+            };
+            btnRow2.AddThemeConstantOverride("separation", 6);
+            dockVBox.AddChild(btnRow2);
 
             var attackBtn = MakeButton("⚔ Attack [Space]", TriggerSandboxAttack);
-            btnRow.AddChild(attackBtn);
+            btnRow1.AddChild(attackBtn);
 
             _stanceButton = MakeButton("🌿 Stance: Relax [C]", ToggleRelaxedStance);
-            btnRow.AddChild(_stanceButton);
+            btnRow1.AddChild(_stanceButton);
 
             _gaitButton = MakeButton("🏃 Gait: Run 5.8m/s [G]", ToggleGait);
-            btnRow.AddChild(_gaitButton);
+            btnRow1.AddChild(_gaitButton);
 
             _idlePresetButton = MakeButton("🧍 Idle [I]", CycleIdlePreset);
-            btnRow.AddChild(_idlePresetButton);
+            btnRow1.AddChild(_idlePresetButton);
 
             _movePresetButton = MakeButton("🏃 Move [K]", CycleMovePreset);
-            btnRow.AddChild(_movePresetButton);
+            btnRow1.AddChild(_movePresetButton);
 
             _zoomButton = MakeButton("📷 Face Zoom [Z]", ToggleFaceZoom);
-            btnRow.AddChild(_zoomButton);
+            btnRow1.AddChild(_zoomButton);
 
             _hairButton = MakeButton("🎨 Hair [H / 1-6]", CycleHairColor);
-            btnRow.AddChild(_hairButton);
+            btnRow1.AddChild(_hairButton);
 
             _eyeButton = MakeButton("👁 Eyes [X]", CycleEyeExpression);
-            btnRow.AddChild(_eyeButton);
+            btnRow1.AddChild(_eyeButton);
 
             _weaponButton = MakeButton("🗡 Sword [Q/E]", CycleWeapon);
-            btnRow.AddChild(_weaponButton);
+            btnRow2.AddChild(_weaponButton);
 
             _rigButton = MakeButton("🧑 Rig [R]", CycleAvatarRig);
-            btnRow.AddChild(_rigButton);
+            btnRow2.AddChild(_rigButton);
 
             _landmarkButton = MakeButton("📍 Teleport [T]", CycleLandmark);
-            btnRow.AddChild(_landmarkButton);
+            btnRow2.AddChild(_landmarkButton);
+
+            _batch1FamilyButton = MakeButton("👹 Mobs [B]", CycleBatch1Family);
+            btnRow2.AddChild(_batch1FamilyButton);
+
+            _batch1AttackButton = MakeButton("💥 Mob Atk [V]", TriggerBatch1MobAttack);
+            btnRow2.AddChild(_batch1AttackButton);
 
             _timeButton = MakeButton("☀ Time [L]", CycleTimeOfDay);
-            btnRow.AddChild(_timeButton);
+            btnRow2.AddChild(_timeButton);
 
             _mapButton = MakeButton("🗺 Map [M]", ToggleMap);
-            btnRow.AddChild(_mapButton);
+            btnRow2.AddChild(_mapButton);
 
             _netButton = MakeButton("🌐 Offline [N]", ToggleLiveServerConnection);
-            btnRow.AddChild(_netButton);
+            btnRow2.AddChild(_netButton);
 
             var helpRow = new Label
             {
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Text = "Controls: [WASD] Camera-Relative Move  |  [Shift] Sprint 8.8m/s  |  [I/K] Mixamo Idle/Move  |  [L] Time of Day  |  [X] Eye Expr  |  [Z] Face Zoom  |  [R] Rig  |  [Space] Attack",
+                Text = "Controls: [WASD] Move  |  [Shift] Sprint  |  [Space/F] Attack  |  [B] Mobs (40)  |  [V] Mob Attack  |  [T] Teleport  |  [R] Rig  |  [L] Time",
                 Modulate = new Color(0.76f, 0.84f, 0.94f, 0.90f),
             };
             helpRow.AddThemeFontSizeOverride("font_size", 11);
@@ -1758,7 +1843,7 @@ namespace AtlasWorld.Client.World
             {
                 Text = text,
                 FocusMode = Control.FocusModeEnum.None,
-                CustomMinimumSize = new Vector2(84f, 30f),
+                CustomMinimumSize = new Vector2(74f, 30f),
             };
             btn.AddThemeFontSizeOverride("font_size", 11);
             btn.Pressed += onClick;
@@ -1792,6 +1877,10 @@ namespace AtlasWorld.Client.World
                 _rigButton.Text = $"🧑 {ShortKey(ActiveAvatarKey)} [R]";
             if (_landmarkButton != null)
                 _landmarkButton.Text = $"📍 {MaroBellLandmarks[_landmarkIndex].Label.Split(' ')[0]} [T]";
+            if (_batch1FamilyButton != null)
+                _batch1FamilyButton.Text = $"👹 {_batch1Arena.ActiveFamilyShortLabel} [B]";
+            if (_batch1AttackButton != null)
+                _batch1AttackButton.Text = "💥 Mob Atk [V]";
             if (_timeButton != null && _dayNightCycle != null)
                 _timeButton.Text = $"☀ {_dayNightCycle.FormattedClockString} [L]";
             if (_mapButton != null)

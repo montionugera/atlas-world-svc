@@ -1,0 +1,189 @@
+{
+  "schema_version": "1.0.0",
+  "id": "district-umbral-twilight-mesa",
+  "name": "Mirror-Bog & East Twilight Mesa",
+  "parent_continent_id": "continent-08-umbral",
+  "status": "mystery",
+  "core_rationale": "Northern sunken bog and eastern twilight mesa of Umbral (Lv 52-60) bordering Death Realm D1.",
+  "local_conflict": "Mirror-Bog Stalkers and twilight sentinels guard the eastern mist-chasm bridge.",
+  "level_band_label": "Levels 52 to 60",
+  "level_range": [
+    52,
+    60
+  ],
+  "ecological_monster_families": [
+    "undead",
+    "demon",
+    "beast"
+  ],
+  "grid_dimensions": {
+    "columns": 2,
+    "rows": 3
+  },
+  "grid_nodes": [
+    {
+      "node_id": "town-mist-edge-staging-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        52,
+        58
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-east-mesa-twilight-moor",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        52,
+        58
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-mvp-mirror-bog-stalker",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        0
+      ],
+      "floor_index": -1,
+      "level_range": [
+        54,
+        57
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-lantern-mist-ravine",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        54,
+        59
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-dusk-mirror-causeway-flats",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        52,
+        56
+      ],
+      "is_starter_town": false
+    }
+  ],
+  "portal_edges": [],
+  "mystery_hook": {
+    "in_world_rumor": "Wardens at Mist-Edge Staging Camp count stone cairns twice each watch to ensure none walked away.",
+    "visual_silhouette": "A sheer eastern mesa cliff projecting a stone mist-bridge into pale chasm fog.",
+    "unanswered_question": "What draws the Mirror-Bog Stalker back to the sunken bog ring every midnight?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Belongs to continent-08-umbral and extends the sealed regional frontier for Lv 52-60."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "A sheer eastern mesa cliff projecting a stone mist-bridge into pale chasm fog."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: district scale metrics for 1.05m characters will be bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 5 unique nodes registered inside 2x3 grid."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Preserves district and all child nodes in Mystery status with complete mystery_hook."
+    }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "map_position": {
+      "x": 72,
+      "y": 38
+    },
+    "elevation_band": 3,
+    "biome": "Dusk-shrouded high basalt moorlands, glassy Mirror-Bog shallows, and deep twilight ravines bordering the Pale Crossing Bridge to Death Realm D1.",
+    "climate": {
+      "temperature": "cool",
+      "moisture": "moderate"
+    },
+    "weather": [
+      {
+        "name": "Still Mirror-Bog Twilight",
+        "when": "perpetual dusk",
+        "feel": "Air turns uncanny and windless over the glassy bog flats while inverted starlight glimmers underfoot."
+      },
+      {
+        "name": "Ravine Mist Surge",
+        "when": "every few hours",
+        "feel": "Chill grey mist spills over the eastern chasm rim, carrying faint echoes from the Pale Crossing Bridge."
+      },
+      {
+        "name": "Crescent Moonbreak",
+        "when": "clear intervals",
+        "feel": "Pale silver moonlight slices through violet cloud banks, throwing sharp double shadows across the moor."
+      }
+    ],
+    "water": "Shallow obsidian-dark Mirror-Bog sheets lie motionless beside the raised stone lantern causeway, reflecting the sky like mercury.",
+    "far_landmark": "The grand stone span of the Pale Crossing Bridge stretches east across the mist-chasm toward the silhouette of Death Realm D1.",
+    "discovery_hooks": [
+      "A mirror-bog stone marker where travelers' reflections appear one half-second delayed against the eastern horizon.",
+      "An abandoned lantern-post junction whose amber flame burns blue whenever the Mirror-Bog Stalker prowls nearby.",
+      "Chasm-rim watch-stones etched with ward-sigils facing the mist-shrouded Pale Crossing Bridge."
+    ],
+    "encounter_bands": {
+      "starter": null,
+      "main": [
+        52,
+        60
+      ],
+      "identity": "East Twilight Mesa, Mirror-Bog Stalker MVP & Death Realm gate",
+      "chapter": null,
+      "status": "proposed"
+    },
+    "gameplay": {
+      "new_player": "Junction Camp staging and dusk-causeway patrols for Lv 52-58 parties.",
+      "veteran_return": "Shadow-warding rune etching, mirror-glass alchemy, and Mirror-Bog Stalker MVP hunts.",
+      "party_content": "3-5: Lantern-Mist Ravine sweeps; 4-6: Mirror-Bog Stalker MVP & Death Realm crossing staging.",
+      "cross_race_reason": "Allied vanguard marshaling at Mist-Edge Staging Camp before crossing into Death Realm D1.",
+      "party_hub_role": "coordinated_combat",
+      "status": "proposed"
+    },
+    "status": "proposed"
+  }
+}

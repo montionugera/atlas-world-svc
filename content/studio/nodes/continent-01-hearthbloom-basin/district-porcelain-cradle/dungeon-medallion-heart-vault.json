@@ -8,7 +8,7 @@
   "parent_continent_id": "continent-01-hearthbloom-basin",
   "node_type": "dungeon",
   "status": "canon",
-  "core_rationale": "Radiant white-porcelain boss-medallion chamber beneath Porcelain Loom Sanctuary at [1, 1] floor -1 where Sola the Hearth-Weaver's central shield-crest warms the underground springs.",
+  "core_rationale": "Radiant white-porcelain boss-medallion chamber beneath Linde Glaze at [1, 1] floor -1 where Sola the Hearth-Weaver's central shield-crest warms the underground springs.",
   "is_starter_town": false,
   "grid_coordinates": [
     1,
@@ -133,7 +133,7 @@
   "quality_checklist": {
     "causal_continuity": {
       "verified": true,
-      "evidence": "Houses Sola's unbroken ceramic boss-medallion beneath Porcelain Loom Sanctuary at [1, 1] floor -1."
+      "evidence": "Houses Sola's unbroken ceramic boss-medallion beneath Linde Glaze at [1, 1] floor -1."
     },
     "fantasy_and_wonder": {
       "verified": true,
@@ -170,7 +170,7 @@
     "rewards": "Decoration, Spellglaze recipes",
     "balance_reason": "Alternative to Maro farming; no superior equipment rewards",
     "boss_site_note": null,
-    "status": "proposed",
+    "status": "applied",
     "source": "GPT balance verdict v2, 2026-11-19, delegated by owner"
   }
 }

@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_clean_meadow_ground.gdshader" id="1_shd"]
+
+[resource]
+resource_name = "mat_meadow_ground"
+shader = ExtResource("1_shd")

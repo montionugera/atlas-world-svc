@@ -8,7 +8,7 @@
   "parent_continent_id": "continent-01-hearthbloom-basin",
   "node_type": "hunting_area",
   "status": "canon",
-  "core_rationale": "Western ceramic aqueduct approach of Saffron Kiln Orchards at [0, 1] linking Carillon Hearth Belfry to Saffron Press Village.",
+  "core_rationale": "Western ceramic aqueduct approach of Saffron Kiln Orchards at [0, 1] linking Silme Echo to Saffron Press Village.",
   "is_starter_town": false,
   "grid_coordinates": [
     0,
@@ -146,7 +146,7 @@
   "quality_checklist": {
     "causal_continuity": {
       "verified": true,
-      "evidence": "Connects Carillon Hearth Belfry on the west to Saffron Press Village on the east along scar-kiln-basin."
+      "evidence": "Connects Silme Echo on the west to Saffron Press Village on the east along scar-kiln-basin."
     },
     "fantasy_and_wonder": {
       "verified": true,

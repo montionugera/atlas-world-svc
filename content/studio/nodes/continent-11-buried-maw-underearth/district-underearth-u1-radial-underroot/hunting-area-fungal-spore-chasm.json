@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-fungal-spore-chasm",
+  "name": "Fungal Spore-Chasm",
+  "map_id": null,
+  "parent_district_id": "district-underearth-u1-radial-underroot",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Rough terraced eastern cavern ledges spanning a glowing fungal chasm via rickety bridges.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    29,
+    32
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Delvers warn that Fungal Spore-Chasm in Floor U1 · Radial Underroot swarms with subterranean ambushes and rare ore drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of The Buried Maw at Lv 29-32.",
+    "unanswered_question": "What buried relic or elite brood guards the deepest alcove of Fungal Spore-Chasm?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor U1 · Radial Underroot (district-underearth-u1-radial-underroot) under continent-11-buried-maw-underearth at grid [1, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Buried Maw hostile cavern identity at Lv 29-32."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-underearth-u1-radial-underroot.grid_nodes at [1, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-chasm-puff-toadstool",
+      "monster_id": "mob-chasm-puff-toadstool",
+      "monster_name": "Chasm-Puff Toadstool",
+      "spawn_count": 10,
+      "respawn_seconds": 13.0,
+      "level": 29,
+      "element": "Poison",
+      "size": "Medium",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-pressurized-spore-sac",
+          "item_name": "Pressurized Spore Sac",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-purple-gill-cap",
+          "item_name": "Spotted Chasm Cap",
+          "drop_chance_percent": 25.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-chasm-puff-toadstool",
+        "card_name": "Chasm-Puff Toadstool Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "Poison Attack Chance +4%, INT +2"
+      }
+    },
+    {
+      "spawn_id": "spawn-mire-mantid-stalker",
+      "monster_id": "mob-mire-mantid-stalker",
+      "monster_name": "Mire-Mantid Stalker",
+      "spawn_count": 9,
+      "respawn_seconds": 14.5,
+      "level": 31,
+      "element": "Poison",
+      "size": "Medium",
+      "race": "Insect",
+      "family": "insect",
+      "item_drops": [
+        {
+          "item_id": "item-hooked-mantid-scythe",
+          "item_name": "Hooked Mantid Scythe",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-toxic-gland-bead",
+          "item_name": "Toxic Gland Bead",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-mire-mantid-stalker",
+        "card_name": "Mire-Mantid Stalker Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Physical Attack +15, Attack Speed +4%"
+      }
+    },
+    {
+      "spawn_id": "spawn-rope-bridge-iron-pylon",
+      "monster_id": "mob-rope-bridge-iron-pylon",
+      "monster_name": "Rope-Bridge Iron-Pylon",
+      "spawn_count": 6,
+      "respawn_seconds": 18.0,
+      "level": 32,
+      "element": "Neutral",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-forged-bridge-anchor",
+          "item_name": "Forged Bridge Anchor",
+          "drop_chance_percent": 33.0
+        },
+        {
+          "item_id": "item-twisted-hemp-cable",
+          "item_name": "Resin-Sealed Cable",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-rope-bridge-iron-pylon",
+        "card_name": "Rope-Bridge Iron-Pylon Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Physical Defense +9, Knockback Resistance +8%"
+      }
+    }
+  ]
+}

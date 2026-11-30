@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "town-mist-edge-staging-camp",
+  "name": "Mist-Edge Staging Camp",
+  "map_id": null,
+  "parent_district_id": "district-umbral-twilight-mesa",
+  "parent_continent_id": "continent-08-umbral",
+  "node_type": "town",
+  "status": "mystery",
+  "core_rationale": "Eastern mesa frontier camp staging crossings onto the Pale Crossing Bridge into Death Realm D1.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    52,
+    58
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Mist-Edge Staging Camp within Mirror-Bog & East Twilight Mesa, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Mirror-Bog & East Twilight Mesa by landmarks characteristic of Umbral at Lv 52-58.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Mist-Edge Staging Camp once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Mirror-Bog & East Twilight Mesa (district-umbral-twilight-mesa) under continent-08-umbral at grid [1, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Umbral visual identity within Mirror-Bog & East Twilight Mesa at Lv 52-58."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-umbral-twilight-mesa.grid_nodes at [1, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

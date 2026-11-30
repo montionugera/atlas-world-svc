@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-astrolabe-cloister-isles",
+  "name": "Astrolabe Cloister Isles",
+  "map_id": null,
+  "parent_district_id": "district-sky-s2-ring-atoll",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "East-ring brass-and-marble cloisters patrolled by celestial wardens.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    41,
+    45
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Astrolabe Cloister Isles within Floor S2 \u00b7 Ring-Atoll, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor S2 \u00b7 Ring-Atoll by landmarks characteristic of Astral Sky Tower at Lv 41-45.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Astrolabe Cloister Isles once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor S2 \u00b7 Ring-Atoll (district-sky-s2-ring-atoll) under continent-12-astral-sky-tower at grid [2, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral Sky Tower visual identity within Floor S2 \u00b7 Ring-Atoll at Lv 41-45."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-sky-s2-ring-atoll.grid_nodes at [2, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-brass-armillary-drone",
+      "monster_id": "mob-brass-armillary-drone",
+      "monster_name": "Brass Armillary Drone",
+      "spawn_count": 12,
+      "respawn_seconds": 10.5,
+      "level": 42,
+      "element": "Neutral",
+      "size": "Small",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-armillary-azimuth-ring",
+          "item_name": "Armillary Azimuth Ring",
+          "drop_chance_percent": 51.0
+        },
+        {
+          "item_id": "item-celestial-gimbal-pin",
+          "item_name": "Celestial Gimbal Pin",
+          "drop_chance_percent": 23.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-brass-armillary-drone",
+        "card_name": "Brass Armillary Drone Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "DEX +2, HIT +8"
+      }
+    },
+    {
+      "spawn_id": "spawn-astrolabe-star-seraph",
+      "monster_id": "mob-astrolabe-star-seraph",
+      "monster_name": "Astrolabe Star-Seraph",
+      "spawn_count": 7,
+      "respawn_seconds": 18.0,
+      "level": 44,
+      "element": "Holy",
+      "size": "Large",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-star-chart-parchment",
+          "item_name": "Star-Chart Parchment",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-seraphic-astrolabe-lens",
+          "item_name": "Seraphic Astrolabe Lens",
+          "drop_chance_percent": 14.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-astrolabe-star-seraph",
+        "card_name": "Astrolabe Star-Seraph Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "MATK +15, Holy Resistance +15%"
+      }
+    },
+    {
+      "spawn_id": "spawn-celestial-ribbon-ray",
+      "monster_id": "mob-celestial-ribbon-ray",
+      "monster_name": "Celestial Ribbon-Ray",
+      "spawn_count": 10,
+      "respawn_seconds": 12.5,
+      "level": 43,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-starlit-gill-fringe",
+          "item_name": "Starlit Gill Fringe",
+          "drop_chance_percent": 44.0
+        },
+        {
+          "item_id": "item-aether-buoyancy-gel",
+          "item_name": "Aether Buoyancy Gel",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-celestial-ribbon-ray",
+        "card_name": "Celestial Ribbon-Ray Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "Max SP +120, AGI +1"
+      }
+    }
+  ]
+}

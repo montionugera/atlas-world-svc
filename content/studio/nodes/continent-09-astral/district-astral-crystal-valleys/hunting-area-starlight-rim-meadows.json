@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-starlight-rim-meadows",
+  "name": "Starlight Rim Meadows",
+  "map_id": null,
+  "parent_district_id": "district-astral-crystal-valleys",
+  "parent_continent_id": "continent-09-astral",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "High-altitude golden grass slopes curving between Observatory Citadel and the autumn terraces.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    48,
+    54
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Starlight Rim Meadows across Crystal-Spire Valleys & Crater Rim, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Astral at Lv 48-54, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Starlight Rim Meadows when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Crystal-Spire Valleys & Crater Rim (district-astral-crystal-valleys) under continent-09-astral at grid [0, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral visual identity within Crystal-Spire Valleys & Crater Rim at Lv 48-54."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-astral-crystal-valleys.grid_nodes at [0, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-starlight-golden-ram",
+      "monster_id": "mob-starlight-golden-ram",
+      "monster_name": "Starlight Golden-Ram",
+      "spawn_count": 9,
+      "respawn_seconds": 15.0,
+      "level": 49,
+      "element": "Neutral",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-gilded-alpine-fleece",
+          "item_name": "Gilded Alpine Fleece",
+          "drop_chance_percent": 42.0
+        },
+        {
+          "item_id": "item-nebula-horn-ring",
+          "item_name": "Nebula Horn Ring",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-starlight-golden-ram",
+        "card_name": "Starlight Golden-Ram Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Max HP +240, VIT +2."
+      }
+    },
+    {
+      "spawn_id": "spawn-astrolabe-rim-automaton",
+      "monster_id": "mob-astrolabe-rim-automaton",
+      "monster_name": "Astrolabe Rim-Surveyor",
+      "spawn_count": 8,
+      "respawn_seconds": 16.5,
+      "level": 51,
+      "element": "Neutral",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-brass-azimuth-lens",
+          "item_name": "Brass Azimuth Lens",
+          "drop_chance_percent": 37.0
+        },
+        {
+          "item_id": "item-observatory-gear-spring",
+          "item_name": "Observatory Gear Spring",
+          "drop_chance_percent": 23.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-astrolabe-rim-automaton",
+        "card_name": "Astrolabe Rim-Surveyor Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "DEX +2, HIT +10."
+      }
+    },
+    {
+      "spawn_id": "spawn-meadow-dawn-valkyrieling",
+      "monster_id": "mob-meadow-dawn-valkyrieling",
+      "monster_name": "Rim Star-Lancer",
+      "spawn_count": 8,
+      "respawn_seconds": 17.0,
+      "level": 53,
+      "element": "Holy",
+      "size": "Medium",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-radiant-pennant-silk",
+          "item_name": "Radiant Pennant Silk",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-starlight-spear-tip",
+          "item_name": "Starlight Spear-Tip",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-meadow-dawn-valkyrieling",
+        "card_name": "Rim Star-Lancer Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "ATK +21, Holy property +8%."
+      }
+    }
+  ]
+}

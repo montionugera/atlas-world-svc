@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-emerald-fern-flats",
+  "name": "Emerald Fern Flats",
+  "map_id": null,
+  "parent_district_id": "district-verdant-canopy-delta",
+  "parent_continent_id": "continent-04-verdant",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Broad lush fern floodplains west of Delta Canopy Port prowled by river-fangs and spore-sprites.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    22,
+    28
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Emerald Fern Flats across Canopy River-Delta, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Verdant at Lv 22-28, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Emerald Fern Flats when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Canopy River-Delta (district-verdant-canopy-delta) under continent-04-verdant at grid [0, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Verdant visual identity within Canopy River-Delta at Lv 22-28."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-verdant-canopy-delta.grid_nodes at [0, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-river-fang-lynx",
+      "monster_id": "mob-river-fang-lynx",
+      "monster_name": "River-Fang Lynx",
+      "spawn_count": 10,
+      "respawn_seconds": 13.0,
+      "level": 23,
+      "element": "Water",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-fern-dappled-fur",
+          "item_name": "Fern-Dappled Fur",
+          "drop_chance_percent": 42.0
+        },
+        {
+          "item_id": "item-wet-fang-trophy",
+          "item_name": "Wet-Fang Trophy",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-river-fang-lynx",
+        "card_name": "River-Fang Lynx Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "ATK +12, CRIT +3 against Fish monsters."
+      }
+    },
+    {
+      "spawn_id": "spawn-emerald-frond-spitter",
+      "monster_id": "mob-emerald-frond-spitter",
+      "monster_name": "Emerald Frond-Spitter",
+      "spawn_count": 13,
+      "respawn_seconds": 11.0,
+      "level": 25,
+      "element": "Poison",
+      "size": "Small",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-fiddlehead-resin",
+          "item_name": "Fiddlehead Resin",
+          "drop_chance_percent": 46.0
+        },
+        {
+          "item_id": "item-emerald-spore-pod",
+          "item_name": "Emerald Spore Pod",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-emerald-frond-spitter",
+        "card_name": "Emerald Frond-Spitter Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "Poison resistance +15%, INT +1."
+      }
+    },
+    {
+      "spawn_id": "spawn-delta-silt-hopper",
+      "monster_id": "mob-delta-silt-hopper",
+      "monster_name": "Delta Silt-Hopper",
+      "spawn_count": 11,
+      "respawn_seconds": 12.5,
+      "level": 27,
+      "element": "Earth",
+      "size": "Small",
+      "race": "Insect",
+      "family": "insect",
+      "item_drops": [
+        {
+          "item_id": "item-floodplain-chitin",
+          "item_name": "Floodplain Chitin",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-moss-velvet-antenna",
+          "item_name": "Moss-Velvet Antenna",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-delta-silt-hopper",
+        "card_name": "Delta Silt-Hopper Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Garment",
+        "modifier_summary": "FLEE +8, Earth resistance +5%."
+      }
+    }
+  ]
+}

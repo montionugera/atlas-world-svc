@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-maelstrom-causeway-shoals",
+  "name": "Maelstrom Causeway Shoals",
+  "map_id": null,
+  "parent_district_id": "district-stormtide-tidal-arch",
+  "parent_continent_id": "continent-07-stormtide",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Deep swirling shoals guarding the approach to Trench Rim Camp and Thalassor's Trench Stairs.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    49,
+    55
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Maelstrom Causeway Shoals across Tidal Atoll & Trench Rim, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Stormtide at Lv 49-55, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Maelstrom Causeway Shoals when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Tidal Atoll & Trench Rim (district-stormtide-tidal-arch) under continent-07-stormtide at grid [2, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Stormtide visual identity within Tidal Atoll & Trench Rim at Lv 49-55."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-stormtide-tidal-arch.grid_nodes at [2, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-maelstrom-whirlpool-djinn",
+      "monster_id": "mob-maelstrom-whirlpool-djinn",
+      "monster_name": "Maelstrom Whirlpool-Djinn",
+      "spawn_count": 7,
+      "respawn_seconds": 19.0,
+      "level": 50,
+      "element": "Water",
+      "size": "Large",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-vortex-brine-core",
+          "item_name": "Vortex Brine Core",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-swirling-trench-salt",
+          "item_name": "Swirling Trench Salt",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-maelstrom-whirlpool-djinn",
+        "card_name": "Maelstrom Whirlpool-Djinn Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "Max SP +80, Cast Time -6%."
+      }
+    },
+    {
+      "spawn_id": "spawn-trench-gate-automaton",
+      "monster_id": "mob-trench-gate-automaton",
+      "monster_name": "Trench-Gate Brasswarden",
+      "spawn_count": 6,
+      "respawn_seconds": 21.0,
+      "level": 53,
+      "element": "Water",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-pressure-sealed-gear",
+          "item_name": "Pressure-Sealed Gear",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-thalassor-beacon-lens",
+          "item_name": "Trench Beacon Lens",
+          "drop_chance_percent": 15.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-trench-gate-automaton",
+        "card_name": "Trench-Gate Brasswarden Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Shield",
+        "modifier_summary": "DEF +7, VIT +2."
+      }
+    },
+    {
+      "spawn_id": "spawn-trench-rim-abyssal-eel",
+      "monster_id": "mob-trench-rim-abyssal-eel",
+      "monster_name": "Trench-Rim Crown-Eel",
+      "spawn_count": 6,
+      "respawn_seconds": 20.5,
+      "level": 55,
+      "element": "Water",
+      "size": "Large",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-trench-electric-spine",
+          "item_name": "Trench Electric Spine",
+          "drop_chance_percent": 34.0
+        },
+        {
+          "item_id": "item-luminous-shoal-scale",
+          "item_name": "Luminous Shoal Scale",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-trench-rim-abyssal-eel",
+        "card_name": "Trench-Rim Crown-Eel Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "ATK +22, MATK +15."
+      }
+    }
+  ]
+}

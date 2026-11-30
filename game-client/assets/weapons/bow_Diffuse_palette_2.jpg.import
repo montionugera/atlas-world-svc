@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cc6q0wsp473y0"
-path="res://.godot/imported/bow_Diffuse_palette_2.jpg-3bedd8bc1d2ff11993e74a9c98016078.ctex"
+path.s3tc="res://.godot/imported/bow_Diffuse_palette_2.jpg-3bedd8bc1d2ff11993e74a9c98016078.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d3c5453fdd496fbbcc5afaf739b91fdf"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/weapons/bow_Diffuse_palette_2.jpg"
-dest_files=["res://.godot/imported/bow_Diffuse_palette_2.jpg-3bedd8bc1d2ff11993e74a9c98016078.ctex"]
+dest_files=["res://.godot/imported/bow_Diffuse_palette_2.jpg-3bedd8bc1d2ff11993e74a9c98016078.s3tc.ctex"]
 
 [params]
 

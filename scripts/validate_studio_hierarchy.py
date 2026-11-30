@@ -865,11 +865,11 @@ def _validate_geography(
                 why.append(f"proposed_level_band {band!r} is not [min, max]")
             if r.get("status") not in GAMEPLAY_STATUS:
                 why.append(f"status {r.get('status')!r} is not one of {GAMEPLAY_STATUS}")
-            if r.get("verdict") == "story_dungeon":
+            if r.get("verdict") in ("story_dungeon", "boss_site"):
                 if not r.get("chapter") or not r.get("boss_site_note"):
-                    why.append("a story_dungeon needs a chapter and a boss_site_note")
+                    why.append("a story_dungeon or boss_site needs a chapter and a boss_site_note")
             elif r.get("chapter") is not None:
-                why.append("only a story_dungeon has a chapter")
+                why.append("only a story_dungeon or boss_site has a chapter")
             if not r:
                 why = ["has no gameplay_role"]
             errors.extend(f"{label}: GEO-12 violation: node '{nid}' {w}" for w in why)
@@ -886,6 +886,34 @@ def _validate_geography(
             finds += gp.get("party_hub_role") == "find_party"
         if finds != 1:
             errors.append(f"{label}: GEO-12 violation: exactly one district must have party_hub_role 'find_party', found {finds}")
+        for mp in sorted((studio_dir / "maps").glob("*.json")):  # GEO-13 (F-240): a painted base map needs an anchor per district and real icon files
+            try:
+                painted = json.loads(mp.read_text(encoding="utf-8"))
+            except ValueError as exc:
+                errors.append(f"{label}: GEO-13 violation: {mp.name} is not valid JSON ({exc})")
+                continue
+            if not isinstance(painted, dict) or painted.get("continent_id") != cid:
+                continue
+            if not all(isinstance(painted.get(k), (int, float)) and painted[k] > 0 for k in ("width", "height")):
+                errors.append(f"{label}: GEO-13 violation: {mp.name} needs numeric width and height above 0")
+            anchors = painted.get("anchors") or {}
+            for nid in painted.get("dungeon_anchors") or {}:
+                if nid not in nodes_by_id:
+                    errors.append(f"{label}: GEO-13 violation: {mp.name} dungeon_anchors names unknown node '{nid}'")
+            for nid in painted.get("hunting_anchors") or {}:
+                if nid not in nodes_by_id:
+                    errors.append(f"{label}: GEO-13 violation: {mp.name} hunting_anchors names unknown node '{nid}'")
+            for did in dids:
+                if did not in anchors:
+                    errors.append(f"{label}: GEO-13 violation: {mp.name} has no anchor for district '{did}'")
+            for did, a in {**anchors, **(painted.get("dungeon_anchors") or {}), **(painted.get("hunting_anchors") or {})}.items():
+                if not (isinstance(a, dict) and all(isinstance(a.get(k), (int, float)) and 0 <= a[k] <= 100 for k in ("x", "y"))):
+                    errors.append(f"{label}: GEO-13 violation: {mp.name} anchor '{did}' {a!r} is not x/y inside 0-100")
+            for key, rel in (painted.get("symbols") or {}).items():
+                if not (REPO_ROOT / rel).is_file():
+                    errors.append(f"{label}: GEO-13 violation: {mp.name} symbol '{key}' points at missing file {rel}")
+            if not (REPO_ROOT / str(painted.get("image"))).is_file():
+                errors.append(f"{label}: GEO-13 violation: {mp.name} image {painted.get('image')!r} is missing")
         home = {(nodes_by_id.get(t.get("studio_node_id")) or {}).get("parent_district_id") for t in towns if t.get("race")}
         for did, g in geo.items():
             if not g:  # GEO-01 already reports it
@@ -898,7 +926,7 @@ def _validate_geography(
                 errors.append(f"{label}: GEO-10 violation: race home district '{did}' needs encounter_bands.starter [1, 10], got {bands.get('starter')!r}")
 
 
-GAMEPLAY_VERDICTS = ("story_dungeon", "optional_instance", "open_activity")
+GAMEPLAY_VERDICTS = ("story_dungeon", "optional_instance", "open_activity", "boss_site")
 GAMEPLAY_STATUS = ("proposed", "decided", "applied")
 PARTY_HUB_ROLES = ("find_party", "learn_party", "crossroads", "coordinated_combat", None)
 

@@ -11,7 +11,7 @@ import json
 import sqlite3
 from urllib.parse import parse_qs, urlsplit
 
-from . import map_builder_proxy, records, review_queue, runtime, static_mounts, work_and_assets
+from . import map_builder_proxy, records, review_queue, runtime, static_mounts, town_maps, work_and_assets
 
 MAX_BODY_BYTES = 2 * 1024 * 1024
 
@@ -196,6 +196,27 @@ def _asset_provenance(handler, path: str, *, head: bool = False) -> None:
     _send_json(handler, {"ok": True, **data}, head=head)
 
 
+def _town_maps_list(handler, path: str, *, head: bool = False) -> None:
+    _send_json(handler, {"ok": True, "towns": town_maps.list_town_maps()}, head=head)
+
+
+def _town_map_detail(handler, path: str, *, head: bool = False) -> None:
+    raw = path[len("/api/town-maps/"):]
+    if raw.endswith("/ref"):
+        raw_id = raw[:-4]
+        ref_path = town_maps.resolve_town_ref_image(raw_id)
+        if ref_path is None:
+            _send_json(handler, {"ok": False, "error": f"Town map ref image not found: {raw_id}"}, 404, head=head)
+            return
+        static_mounts.serve(handler, ref_path, head=head)
+        return
+    found = town_maps.load_town_map(raw)
+    if found is None:
+        _send_json(handler, {"ok": False, "error": f"Town map not found: {raw}"}, 404, head=head)
+        return
+    _send_json(handler, found, head=head)
+
+
 # (exact path | prefix ending in "/") -> handler. Checked in order.
 ROUTES = {
     "GET": [
@@ -206,6 +227,8 @@ ROUTES = {
         ("/api/record-counts", _record_counts),
         ("/api/work-index", _work_index),
         ("/api/assets/provenance", _asset_provenance),
+        ("/api/town-maps", _town_maps_list),
+        ("/api/town-maps/", _town_map_detail),
         ("/api/map-builder/", _map_builder("GET")),
         ("/api/map-builder-files/", _map_builder("GET")),
     ],

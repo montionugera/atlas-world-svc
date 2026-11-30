@@ -166,7 +166,7 @@
     "rewards": "Food and consumable recipes",
     "balance_reason": "Farming alternative without duplicating dungeon progression",
     "boss_site_note": null,
-    "status": "proposed",
+    "status": "applied",
     "source": "GPT balance verdict v2, 2026-11-19, delegated by owner"
   }
 }

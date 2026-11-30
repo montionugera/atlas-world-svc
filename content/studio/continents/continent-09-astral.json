@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "id": "continent-09-astral",
+  "name": "Astral",
+  "status": "mystery",
+  "core_rationale": "Star-crater highlands of concentric crystal rings and autumn-gold terraces sculpted by Seraphiel's celestial judgment, leading up the Sky-Spire Ascent to Sky Tower S1.",
+  "parent_world_history_causes": {
+    "world_history_id": "world-history-cradle-of-embers",
+    "god_patron_ids": [
+      "god-angel"
+    ],
+    "war_scar_ids": [
+      "scar-architect-seal-lattice",
+      "scar-divine-citadel-pillars"
+    ],
+    "causal_summary": "Angel starlight shards crystallized into concentric crater rings around the physical spiral stairs ascending to Sky Tower S1."
+  },
+  "level_band": {
+    "min_level": 45,
+    "max_level": 65
+  },
+  "climate_profile": {
+    "macro_biome": "Concentric star-crater highlands, crystal-spire valleys, and autumn-gold alpine terraces",
+    "weather_phenomena": [
+      "Shimmering star-dust updrafts floating off concentric crater rims and chiming softly against crystal spires",
+      "Crisp high-altitude aurora clearings stretching gold nebula bands across an indigo alpine sky",
+      "Prismatic sunrise refractions splitting mountain light into rainbow arcs across autumn-gold crater terraces",
+      "Low glass-harp resonance winds humming across violet nebula-quartz escarpments above the Star-Lake"
+    ],
+    "skybox_palette": "Deep indigo starfield canopy blazing with gold nebula bands above crystal peaks"
+  },
+  "civilization_style": {
+    "culture_archetype": "Crater astronomers, crystal lens-cutters, and sky-stair guardians",
+    "architecture_motif": "Alabaster observatory domes, faceted star-crystal monoliths, and sweeping sky-stair plazas",
+    "character_scale_adaptation": "Observatory ring-roads span 5.0m wide (>= 3.5m law) with 0.15m marble steps and 0.60m chart-tables for 1.05m adventurers."
+  },
+  "travel_links": [
+    {
+      "target_continent_id": "continent-12-astral-sky-tower",
+      "travel_mode": "spiral_sky_stairs",
+      "hub_name": "Sky-Spire Base Camp",
+      "status": "locked_by_mystery",
+      "unlock_rationale": "The monumental unrailed marble spiral of the Sky-Spire Ascent climbs from Sky-Spire Base Camp through thinning altitude winds, blinding crystal glare, and Seraph-warden patrols straight into Sky Tower S1 once unsealed."
+    }
+  ],
+  "district_ids": [
+    "district-astral-crystal-valleys",
+    "district-astral-star-crater"
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Astronomers say every crystal spire in the valley hums in harmony with the Star-Lake Sovereign.",
+    "visual_silhouette": "Concentric crater terraces ringed by translucent crystal spires and an ascending spiral sky-stair.",
+    "unanswered_question": "Why does the central Star-Lake remain liquid mercury-blue at four thousand meters elevation?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Directly inherits god-angel and scar-architect-seal-lattice from world-history-cradle-of-embers."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Concentric crater terraces ringed by translucent crystal spires and an ascending spiral sky-stair."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: full 1.05m character scale metrics and prop kits will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: organizes 2 Mystery district(s) for Lv 45-65 progression without district_links."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains all districts and nodes in Mystery status behind Fog of Lore with complete mystery_hook."
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dungeon-mvp-root-golem",
+  "name": "Petrified Root-Vault — Root-Golem",
+  "map_id": null,
+  "parent_district_id": "district-underearth-u1-radial-underroot",
+  "parent_continent_id": "continent-11-buried-maw-underearth",
+  "node_type": "dungeon",
+  "status": "mystery",
+  "core_rationale": "Fossilized root-vault cavern guarded by the colossal Field MVP Root-Golem.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    2
+  ],
+  "floor_index": -1,
+  "level_range": [
+    30,
+    32
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Petrified Root-Vault — Root-Golem within Floor U1 · Radial Underroot, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor U1 · Radial Underroot by landmarks characteristic of Buried Maw — Under-Earth Realm at Lv 30-32.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Petrified Root-Vault — Root-Golem once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor U1 · Radial Underroot (district-underearth-u1-radial-underroot) under continent-11-buried-maw-underearth at grid [0, 2] (floor -1)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Buried Maw — Under-Earth Realm visual identity within Floor U1 · Radial Underroot at Lv 30-32."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-underearth-u1-radial-underroot.grid_nodes at [0, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

@@ -1,0 +1,1517 @@
+{
+ "version": 1,
+ "kit_scale": 0.7,
+ "unbuilt_variations": {
+  "ids": [
+   "D1-v2",
+   "D1-v3",
+   "D1-v4",
+   "D1-v5"
+  ],
+  "until": "M7",
+  "note": "A-P4-7 fallback in Task 4.2: D1-v2..v5 recorded with 17 keys + 3/2/0 roofs; D1-v2..v5 recolour attempts failed f1_plaster (94.6%), f2_timber (13.25-13.86%), ageing_visible (repair step 1.7-4.4 < 6), and kit_sill_stains (12.3-38.2 outside 18-31) against D1 single-map D1_detail_gains.json. Built: 31 of 35 (D1-v1 + 30 D2-D7 rows)."
+ },
+ "snap": {
+  "grid_m": 2.5,
+  "levels_m": [
+   0,
+   3.5,
+   4.0,
+   4.25,
+   7.75
+  ],
+  "pitch_deg": 50,
+  "ridge_cap_m": 0.15,
+  "eaves_overhang_m": 0.45,
+  "verge_m": 0.5,
+  "seam_tol_m": 0.001
+ },
+ "plaster_tints": [
+  "E8D8B7",
+  "D5C3A1",
+  "F0E3C8",
+  "DCC9A6"
+ ],
+ "designs": [
+  {
+   "id": "D1",
+   "name": "hero house",
+   "storeys": 2,
+   "footprint_m": [
+    10.0,
+    10.0
+   ],
+   "unit_widths_m": [
+    10.0
+   ],
+   "eaves_m": 7.75,
+   "roof_span_m": 10.0,
+   "ridge_m": 13.86,
+   "secondary_roofs": [
+    {
+     "name": "front cross-gable",
+     "roof_span_m": 5.0,
+     "ridge_m": 10.88
+    }
+   ]
+  },
+  {
+   "id": "D2",
+   "name": "narrow gable-front",
+   "storeys": 2,
+   "footprint_m": [
+    7.5,
+    10.0
+   ],
+   "unit_widths_m": [
+    7.5
+   ],
+   "eaves_m": 7.75,
+   "roof_span_m": 7.5,
+   "ridge_m": 12.37,
+   "secondary_roofs": []
+  },
+  {
+   "id": "D3",
+   "name": "1-storey gable-front shop",
+   "storeys": 1,
+   "footprint_m": [
+    5.0,
+    7.5
+   ],
+   "unit_widths_m": [
+    5.0
+   ],
+   "eaves_m": 3.5,
+   "roof_span_m": 5.0,
+   "ridge_m": 6.63,
+   "secondary_roofs": []
+  },
+  {
+   "id": "D4",
+   "name": "shop house",
+   "storeys": 2,
+   "footprint_m": [
+    10.0,
+    10.0
+   ],
+   "unit_widths_m": [
+    10.0
+   ],
+   "eaves_m": 7.75,
+   "roof_span_m": 10.0,
+   "ridge_m": 13.86,
+   "secondary_roofs": []
+  },
+  {
+   "id": "D5",
+   "name": "L-shaped corner house",
+   "storeys": 2,
+   "footprint_m": [
+    10.0,
+    10.0
+   ],
+   "unit_widths_m": [
+    10.0
+   ],
+   "eaves_m": 7.75,
+   "roof_span_m": 10.0,
+   "ridge_m": 13.86,
+   "secondary_roofs": [
+    {
+     "name": "wing",
+     "roof_span_m": 5.0,
+     "ridge_m": 10.88
+    }
+   ]
+  },
+  {
+   "id": "D6",
+   "name": "stone-only workshop",
+   "storeys": 2,
+   "footprint_m": [
+    7.5,
+    7.5
+   ],
+   "unit_widths_m": [
+    7.5
+   ],
+   "eaves_m": 7.75,
+   "roof_span_m": 7.5,
+   "ridge_m": 12.37,
+   "secondary_roofs": []
+  },
+  {
+   "id": "D7",
+   "name": "terrace pair",
+   "storeys": 2,
+   "footprint_m": [
+    15.0,
+    10.0
+   ],
+   "unit_widths_m": [
+    7.5,
+    7.5
+   ],
+   "eaves_m": 7.75,
+   "roof_span_m": 7.5,
+   "ridge_m": 12.37,
+   "secondary_roofs": []
+  }
+ ],
+ "modules": [
+  {
+   "id": "stone_bay_plain_h4p0",
+   "kind": "wall",
+   "head": null,
+   "origin_m": [
+    0.0,
+    0.0
+   ],
+   "level_m": 0.0,
+   "tris": 36
+  },
+  {
+   "id": "stone_bay_door_h4p0",
+   "kind": "door",
+   "head": "arched",
+   "origin_m": [
+    0.0,
+    -15.0
+   ],
+   "level_m": 0.0,
+   "tris": 174
+  },
+  {
+   "id": "stone_bay_shop_window_h4p0",
+   "kind": "window",
+   "head": "rect",
+   "origin_m": [
+    0.0,
+    -30.0
+   ],
+   "level_m": 0.0,
+   "tris": 196
+  },
+  {
+   "id": "stone_bay_window_h4p0",
+   "kind": "window",
+   "head": "rect",
+   "origin_m": [
+    5.0,
+    -30.0
+   ],
+   "level_m": 0.0,
+   "tris": 104
+  },
+  {
+   "id": "stone_bay_plain_h3p5",
+   "kind": "wall",
+   "head": null,
+   "origin_m": [
+    5.0,
+    0.0
+   ],
+   "level_m": 0.0,
+   "tris": 36
+  },
+  {
+   "id": "stone_bay_door_h3p5",
+   "kind": "door",
+   "head": "arched",
+   "origin_m": [
+    5.0,
+    -15.0
+   ],
+   "level_m": 0.0,
+   "tris": 160
+  },
+  {
+   "id": "stone_bay_shop_window_h3p5",
+   "kind": "window",
+   "head": "rect",
+   "origin_m": [
+    10.0,
+    -30.0
+   ],
+   "level_m": 0.0,
+   "tris": 196
+  },
+  {
+   "id": "stone_bay_window_h3p5",
+   "kind": "window",
+   "head": "rect",
+   "origin_m": [
+    15.0,
+    -30.0
+   ],
+   "level_m": 0.0,
+   "tris": 104
+  },
+  {
+   "id": "upper_bay_plain",
+   "kind": "wall",
+   "head": null,
+   "origin_m": [
+    10.0,
+    0.0
+   ],
+   "level_m": 4.25,
+   "tris": 56
+  },
+  {
+   "id": "upper_bay_window",
+   "kind": "window",
+   "head": "rect",
+   "origin_m": [
+    20.0,
+    -30.0
+   ],
+   "level_m": 4.25,
+   "tris": 148
+  },
+  {
+   "id": "upper_bay_balcony_door",
+   "kind": "door",
+   "head": "rect",
+   "origin_m": [
+    10.0,
+    -15.0
+   ],
+   "level_m": 4.25,
+   "tris": 150
+  },
+  {
+   "id": "upper_bay_brace_a",
+   "kind": "wall",
+   "head": null,
+   "origin_m": [
+    15.0,
+    0.0
+   ],
+   "level_m": 4.25,
+   "tris": 62
+  },
+  {
+   "id": "upper_bay_brace_b",
+   "kind": "wall",
+   "head": null,
+   "origin_m": [
+    20.0,
+    0.0
+   ],
+   "level_m": 4.25,
+   "tris": 68
+  },
+  {
+   "id": "corner_ground",
+   "kind": "corner",
+   "head": null,
+   "origin_m": [
+    2.5,
+    -45.0
+   ],
+   "level_m": 0.0,
+   "tris": 174
+  },
+  {
+   "id": "corner_upper",
+   "kind": "corner",
+   "head": null,
+   "origin_m": [
+    5.0,
+    -45.0
+   ],
+   "level_m": 4.25,
+   "tris": 64
+  },
+  {
+   "id": "jetty_band",
+   "kind": "band",
+   "head": null,
+   "origin_m": [
+    0.0,
+    -60.0
+   ],
+   "level_m": 4.0,
+   "tris": 28
+  },
+  {
+   "id": "gable_end",
+   "kind": "gable",
+   "head": null,
+   "origin_m": [
+    0.0,
+    -75.0
+   ],
+   "level_m": 7.75,
+   "tris": 46
+  },
+  {
+   "id": "roof_eaves_s5p0",
+   "kind": "roof",
+   "head": null,
+   "origin_m": [
+    0.0,
+    -90.0
+   ],
+   "level_m": 7.75,
+   "tris": 68
+  },
+  {
+   "id": "roof_mid_s5p0",
+   "kind": "roof",
+   "head": null,
+   "origin_m": [
+    5.0,
+    -90.0
+   ],
+   "level_m": 7.75,
+   "tris": 38
+  },
+  {
+   "id": "roof_ridge_s5p0",
+   "kind": "roof",
+   "head": null,
+   "origin_m": [
+    10.0,
+    -90.0
+   ],
+   "level_m": 7.75,
+   "tris": 92
+  },
+  {
+   "id": "roof_verge_s5p0",
+   "kind": "roof",
+   "head": null,
+   "origin_m": [
+    15.0,
+    -90.0
+   ],
+   "level_m": 7.75,
+   "tris": 76
+  },
+  {
+   "id": "roof_valley_s5p0",
+   "kind": "roof",
+   "head": null,
+   "origin_m": [
+    17.5,
+    -90.0
+   ],
+   "level_m": 7.75,
+   "tris": 40
+  },
+  {
+   "id": "roof_eaves_s7p5",
+   "kind": "roof",
+   "head": null,
+   "origin_m": [
+    22.5,
+    -90.0
+   ],
+   "level_m": 7.75,
+   "tris": 68
+  },
+  {
+   "id": "roof_mid_s7p5",
+   "kind": "roof",
+   "head": null,
+   "origin_m": [
+    27.5,
+    -90.0
+   ],
+   "level_m": 7.75,
+   "tris": 98
+  },
+  {
+   "id": "roof_ridge_s7p5",
+   "kind": "roof",
+   "head": null,
+   "origin_m": [
+    32.5,
+    -90.0
+   ],
+   "level_m": 7.75,
+   "tris": 92
+  },
+  {
+   "id": "roof_verge_s7p5",
+   "kind": "roof",
+   "head": null,
+   "origin_m": [
+    37.5,
+    -90.0
+   ],
+   "level_m": 7.75,
+   "tris": 101
+  },
+  {
+   "id": "roof_valley_s7p5",
+   "kind": "roof",
+   "head": null,
+   "origin_m": [
+    40.0,
+    -90.0
+   ],
+   "level_m": 7.75,
+   "tris": 100
+  },
+  {
+   "id": "roof_eaves_s10p0",
+   "kind": "roof",
+   "head": null,
+   "origin_m": [
+    45.0,
+    -90.0
+   ],
+   "level_m": 7.75,
+   "tris": 68
+  },
+  {
+   "id": "roof_mid_s10p0",
+   "kind": "roof",
+   "head": null,
+   "origin_m": [
+    50.0,
+    -90.0
+   ],
+   "level_m": 7.75,
+   "tris": 146
+  },
+  {
+   "id": "roof_ridge_s10p0",
+   "kind": "roof",
+   "head": null,
+   "origin_m": [
+    55.0,
+    -90.0
+   ],
+   "level_m": 7.75,
+   "tris": 92
+  },
+  {
+   "id": "roof_verge_s10p0",
+   "kind": "roof",
+   "head": null,
+   "origin_m": [
+    60.0,
+    -90.0
+   ],
+   "level_m": 7.75,
+   "tris": 121
+  },
+  {
+   "id": "roof_valley_s10p0",
+   "kind": "roof",
+   "head": null,
+   "origin_m": [
+    62.5,
+    -90.0
+   ],
+   "level_m": 7.75,
+   "tris": 148
+  },
+  {
+   "id": "dormer",
+   "kind": "dormer",
+   "head": "rect",
+   "origin_m": [
+    0.0,
+    -105.0
+   ],
+   "level_m": 7.75,
+   "tris": 182
+  },
+  {
+   "id": "chimney",
+   "kind": "chimney",
+   "head": null,
+   "origin_m": [
+    0.0,
+    -120.0
+   ],
+   "level_m": 7.75,
+   "tris": 80
+  },
+  {
+   "id": "balcony",
+   "kind": "balcony",
+   "head": null,
+   "origin_m": [
+    0.0,
+    -135.0
+   ],
+   "level_m": 4.25,
+   "tris": 284
+  },
+  {
+   "id": "door_leaf_arched_plank",
+   "kind": "door",
+   "head": "arched",
+   "origin_m": [
+    15.0,
+    -15.0
+   ],
+   "level_m": 0.0,
+   "tris": 92
+  },
+  {
+   "id": "door_leaf_arched_ledged",
+   "kind": "door",
+   "head": "arched",
+   "origin_m": [
+    20.0,
+    -15.0
+   ],
+   "level_m": 0.0,
+   "tris": 114
+  },
+  {
+   "id": "door_leaf_rect_glazed",
+   "kind": "door",
+   "head": "rect",
+   "origin_m": [
+    22.5,
+    -15.0
+   ],
+   "level_m": 4.25,
+   "tris": 56
+  },
+  {
+   "id": "frame_ground_rect",
+   "kind": "window",
+   "head": "rect",
+   "origin_m": [
+    25.0,
+    -30.0
+   ],
+   "level_m": 0.0,
+   "tris": 76
+  },
+  {
+   "id": "frame_upper_rect",
+   "kind": "window",
+   "head": "rect",
+   "origin_m": [
+    27.5,
+    -30.0
+   ],
+   "level_m": 4.25,
+   "tris": 66
+  },
+  {
+   "id": "frame_upper_mullioned",
+   "kind": "window",
+   "head": "rect",
+   "origin_m": [
+    30.0,
+    -30.0
+   ],
+   "level_m": 4.25,
+   "tris": 66
+  },
+  {
+   "id": "shutters_plank",
+   "kind": "shutter",
+   "head": null,
+   "origin_m": [
+    0.0,
+    -150.0
+   ],
+   "level_m": 4.25,
+   "tris": 60
+  },
+  {
+   "id": "shutters_ledged",
+   "kind": "shutter",
+   "head": null,
+   "origin_m": [
+    5.0,
+    -150.0
+   ],
+   "level_m": 4.25,
+   "tris": 72
+  },
+  {
+   "id": "shutters_batten",
+   "kind": "shutter",
+   "head": null,
+   "origin_m": [
+    10.0,
+    -150.0
+   ],
+   "level_m": 4.25,
+   "tris": 44
+  },
+  {
+   "id": "flower_box",
+   "kind": "flowerbox",
+   "head": null,
+   "origin_m": [
+    0.0,
+    -165.0
+   ],
+   "level_m": 4.25,
+   "tris": 58
+  },
+  {
+   "id": "foundation_plinth",
+   "kind": "plinth",
+   "head": null,
+   "origin_m": [
+    0.0,
+    -180.0
+   ],
+   "level_m": 0.0,
+   "tris": 34
+  },
+  {
+   "id": "shopfront_open_h4p0",
+   "kind": "window",
+   "head": "rect",
+   "origin_m": [
+    35.0,
+    -30.0
+   ],
+   "level_m": 0.0,
+   "tris": 188
+  },
+  {
+   "id": "shopfront_open_h3p5",
+   "kind": "window",
+   "head": "rect",
+   "origin_m": [
+    40.0,
+    -30.0
+   ],
+   "level_m": 0.0,
+   "tris": 188
+  },
+  {
+   "id": "awning_striped_1bay",
+   "kind": "awning",
+   "head": null,
+   "origin_m": [
+    0.0,
+    -195.0
+   ],
+   "level_m": 4.0,
+   "tris": 94
+  },
+  {
+   "id": "awning_striped_2bay",
+   "kind": "awning",
+   "head": null,
+   "origin_m": [
+    5.0,
+    -195.0
+   ],
+   "level_m": 4.0,
+   "tris": 154
+  },
+  {
+   "id": "sign_bracket",
+   "kind": "sign",
+   "head": null,
+   "origin_m": [
+    2.5,
+    -210.0
+   ],
+   "level_m": 4.0,
+   "tris": 40
+  },
+  {
+   "id": "sign_board_rect",
+   "kind": "sign_board",
+   "head": null,
+   "origin_m": [
+    2.5,
+    -225.0
+   ],
+   "level_m": 4.0,
+   "tris": 32
+  },
+  {
+   "id": "sign_board_round",
+   "kind": "sign_board",
+   "head": null,
+   "origin_m": [
+    5.0,
+    -225.0
+   ],
+   "level_m": 4.0,
+   "tris": 104
+  },
+  {
+   "id": "workshop_door_bay_h4p0",
+   "kind": "door",
+   "head": "arched",
+   "origin_m": [
+    27.5,
+    -15.0
+   ],
+   "level_m": 0.0,
+   "tris": 386
+  }
+ ],
+ "variations": [
+  {
+   "unit_tint": null,
+   "window_pattern": 0,
+   "chimney": 1,
+   "upper_dressing": 0,
+   "id": "D1-v1",
+   "design": "D1",
+   "seed": 2345,
+   "roof": "blue",
+   "plaster_tint": 0,
+   "timber_stain": 0,
+   "shutter_colour": 0,
+   "dormers": 2,
+   "balcony": true,
+   "flower_boxes": true,
+   "awning_stripe": null,
+   "sign_shape": null,
+   "mirrored": false
+  },
+  {
+   "unit_tint": null,
+   "window_pattern": 0,
+   "chimney": 1,
+   "upper_dressing": 0,
+   "id": "D1-v2",
+   "design": "D1",
+   "seed": 2346,
+   "roof": "terracotta",
+   "plaster_tint": 2,
+   "timber_stain": 1,
+   "shutter_colour": 2,
+   "dormers": 2,
+   "balcony": true,
+   "flower_boxes": false,
+   "awning_stripe": null,
+   "sign_shape": null,
+   "mirrored": true
+  },
+  {
+   "unit_tint": null,
+   "window_pattern": 0,
+   "chimney": 1,
+   "upper_dressing": 0,
+   "id": "D1-v3",
+   "design": "D1",
+   "seed": 2347,
+   "roof": "blue",
+   "plaster_tint": 1,
+   "timber_stain": 0,
+   "shutter_colour": 1,
+   "dormers": 2,
+   "balcony": true,
+   "flower_boxes": true,
+   "awning_stripe": null,
+   "sign_shape": null,
+   "mirrored": false
+  },
+  {
+   "unit_tint": null,
+   "window_pattern": 0,
+   "chimney": 1,
+   "upper_dressing": 0,
+   "id": "D1-v4",
+   "design": "D1",
+   "seed": 2348,
+   "roof": "terracotta",
+   "plaster_tint": 3,
+   "timber_stain": 1,
+   "shutter_colour": 3,
+   "dormers": 2,
+   "balcony": true,
+   "flower_boxes": true,
+   "awning_stripe": null,
+   "sign_shape": null,
+   "mirrored": true
+  },
+  {
+   "unit_tint": null,
+   "window_pattern": 0,
+   "chimney": 1,
+   "upper_dressing": 0,
+   "id": "D1-v5",
+   "design": "D1",
+   "seed": 2349,
+   "roof": "blue",
+   "plaster_tint": 2,
+   "timber_stain": 0,
+   "shutter_colour": 0,
+   "dormers": 2,
+   "balcony": true,
+   "flower_boxes": false,
+   "awning_stripe": null,
+   "sign_shape": null,
+   "mirrored": false
+  },
+  {
+   "design": "D2",
+   "awning_stripe": null,
+   "sign_shape": null,
+   "unit_tint": null,
+   "id": "D2-v1",
+   "seed": 201,
+   "roof": "terracotta",
+   "plaster_tint": 0,
+   "timber_stain": 0,
+   "shutter_colour": 0,
+   "dormers": 1,
+   "balcony": false,
+   "flower_boxes": true,
+   "mirrored": false,
+   "window_pattern": 0,
+   "chimney": 0,
+   "upper_dressing": 0
+  },
+  {
+   "design": "D2",
+   "awning_stripe": null,
+   "sign_shape": null,
+   "unit_tint": null,
+   "id": "D2-v2",
+   "seed": 212,
+   "roof": "blue",
+   "plaster_tint": 2,
+   "timber_stain": 1,
+   "shutter_colour": 1,
+   "dormers": 2,
+   "balcony": true,
+   "flower_boxes": false,
+   "mirrored": true,
+   "window_pattern": 1,
+   "chimney": 1,
+   "upper_dressing": 1
+  },
+  {
+   "design": "D2",
+   "awning_stripe": null,
+   "sign_shape": null,
+   "unit_tint": null,
+   "id": "D2-v3",
+   "seed": 203,
+   "roof": "slate",
+   "plaster_tint": 3,
+   "timber_stain": 0,
+   "shutter_colour": 2,
+   "dormers": 0,
+   "balcony": false,
+   "flower_boxes": true,
+   "mirrored": false,
+   "window_pattern": 2,
+   "chimney": 2,
+   "upper_dressing": 2
+  },
+  {
+   "design": "D2",
+   "awning_stripe": null,
+   "sign_shape": null,
+   "unit_tint": null,
+   "id": "D2-v4",
+   "seed": 204,
+   "roof": "blue",
+   "plaster_tint": 1,
+   "timber_stain": 1,
+   "shutter_colour": 3,
+   "dormers": 1,
+   "balcony": false,
+   "flower_boxes": true,
+   "mirrored": true,
+   "window_pattern": 2,
+   "chimney": 2,
+   "upper_dressing": 3
+  },
+  {
+   "design": "D2",
+   "awning_stripe": null,
+   "sign_shape": null,
+   "unit_tint": null,
+   "id": "D2-v5",
+   "seed": 225,
+   "roof": "terracotta",
+   "plaster_tint": 1,
+   "timber_stain": 0,
+   "shutter_colour": 1,
+   "dormers": 0,
+   "balcony": true,
+   "flower_boxes": false,
+   "mirrored": false,
+   "window_pattern": 0,
+   "chimney": 2,
+   "upper_dressing": 3
+  },
+  {
+   "design": "D3",
+   "dormers": 0,
+   "balcony": false,
+   "flower_boxes": false,
+   "unit_tint": null,
+   "id": "D3-v1",
+   "seed": 301,
+   "roof": "blue",
+   "plaster_tint": 0,
+   "timber_stain": 0,
+   "shutter_colour": 1,
+   "awning_stripe": "painted",
+   "sign_shape": "round",
+   "mirrored": false,
+   "window_pattern": 0,
+   "chimney": 0,
+   "upper_dressing": 0
+  },
+  {
+   "design": "D3",
+   "dormers": 0,
+   "balcony": false,
+   "flower_boxes": false,
+   "unit_tint": null,
+   "id": "D3-v2",
+   "seed": 312,
+   "roof": "terracotta",
+   "plaster_tint": 2,
+   "timber_stain": 1,
+   "shutter_colour": 2,
+   "awning_stripe": "stained",
+   "sign_shape": "rect",
+   "mirrored": true,
+   "window_pattern": 1,
+   "chimney": 1,
+   "upper_dressing": 1
+  },
+  {
+   "design": "D3",
+   "dormers": 0,
+   "balcony": false,
+   "flower_boxes": false,
+   "unit_tint": null,
+   "id": "D3-v3",
+   "seed": 303,
+   "roof": "terracotta",
+   "plaster_tint": 0,
+   "timber_stain": 0,
+   "shutter_colour": 0,
+   "awning_stripe": "painted",
+   "sign_shape": "rect",
+   "mirrored": false,
+   "window_pattern": 2,
+   "chimney": 1,
+   "upper_dressing": 2
+  },
+  {
+   "design": "D3",
+   "dormers": 0,
+   "balcony": false,
+   "flower_boxes": false,
+   "unit_tint": null,
+   "id": "D3-v4",
+   "seed": 304,
+   "roof": "blue",
+   "plaster_tint": 3,
+   "timber_stain": 1,
+   "shutter_colour": 3,
+   "awning_stripe": "stained",
+   "sign_shape": "round",
+   "mirrored": true,
+   "window_pattern": 2,
+   "chimney": 0,
+   "upper_dressing": 3
+  },
+  {
+   "design": "D3",
+   "dormers": 0,
+   "balcony": false,
+   "flower_boxes": false,
+   "unit_tint": null,
+   "id": "D3-v5",
+   "seed": 315,
+   "roof": "terracotta",
+   "plaster_tint": 1,
+   "timber_stain": 0,
+   "shutter_colour": 2,
+   "awning_stripe": "painted",
+   "sign_shape": "round",
+   "mirrored": false,
+   "window_pattern": 1,
+   "chimney": 2,
+   "upper_dressing": 3
+  },
+  {
+   "design": "D4",
+   "balcony": false,
+   "unit_tint": null,
+   "id": "D4-v1",
+   "seed": 401,
+   "roof": "blue",
+   "plaster_tint": 0,
+   "timber_stain": 0,
+   "shutter_colour": 1,
+   "dormers": 1,
+   "flower_boxes": true,
+   "awning_stripe": "painted",
+   "sign_shape": "round",
+   "mirrored": false,
+   "window_pattern": 0,
+   "chimney": 0,
+   "upper_dressing": 0
+  },
+  {
+   "design": "D4",
+   "balcony": false,
+   "unit_tint": null,
+   "id": "D4-v2",
+   "seed": 402,
+   "roof": "terracotta",
+   "plaster_tint": 2,
+   "timber_stain": 1,
+   "shutter_colour": 2,
+   "dormers": 2,
+   "flower_boxes": false,
+   "awning_stripe": "stained",
+   "sign_shape": "rect",
+   "mirrored": true,
+   "window_pattern": 1,
+   "chimney": 1,
+   "upper_dressing": 1
+  },
+  {
+   "design": "D4",
+   "balcony": false,
+   "unit_tint": null,
+   "id": "D4-v3",
+   "seed": 403,
+   "roof": "blue",
+   "plaster_tint": 1,
+   "timber_stain": 0,
+   "shutter_colour": 0,
+   "dormers": 2,
+   "flower_boxes": true,
+   "awning_stripe": "painted",
+   "sign_shape": "rect",
+   "mirrored": false,
+   "window_pattern": 2,
+   "chimney": 2,
+   "upper_dressing": 2
+  },
+  {
+   "design": "D4",
+   "balcony": false,
+   "unit_tint": null,
+   "id": "D4-v4",
+   "seed": 404,
+   "roof": "terracotta",
+   "plaster_tint": 3,
+   "timber_stain": 1,
+   "shutter_colour": 3,
+   "dormers": 1,
+   "flower_boxes": true,
+   "awning_stripe": "stained",
+   "sign_shape": "round",
+   "mirrored": true,
+   "window_pattern": 2,
+   "chimney": 2,
+   "upper_dressing": 3
+  },
+  {
+   "design": "D4",
+   "balcony": false,
+   "unit_tint": null,
+   "id": "D4-v5",
+   "seed": 405,
+   "roof": "blue",
+   "plaster_tint": 2,
+   "timber_stain": 0,
+   "shutter_colour": 2,
+   "dormers": 1,
+   "flower_boxes": false,
+   "awning_stripe": "painted",
+   "sign_shape": "round",
+   "mirrored": false,
+   "window_pattern": 1,
+   "chimney": 1,
+   "upper_dressing": 2
+  },
+  {
+   "design": "D5",
+   "awning_stripe": null,
+   "sign_shape": null,
+   "unit_tint": null,
+   "id": "D5-v1",
+   "seed": 511,
+   "roof": "blue",
+   "plaster_tint": 2,
+   "timber_stain": 0,
+   "shutter_colour": 0,
+   "dormers": 1,
+   "balcony": true,
+   "flower_boxes": false,
+   "mirrored": false,
+   "window_pattern": 0,
+   "chimney": 1,
+   "upper_dressing": 0
+  },
+  {
+   "design": "D5",
+   "awning_stripe": null,
+   "sign_shape": null,
+   "unit_tint": null,
+   "id": "D5-v2",
+   "seed": 502,
+   "roof": "terracotta",
+   "plaster_tint": 3,
+   "timber_stain": 1,
+   "shutter_colour": 1,
+   "dormers": 0,
+   "balcony": false,
+   "flower_boxes": false,
+   "mirrored": true,
+   "window_pattern": 1,
+   "chimney": 0,
+   "upper_dressing": 1
+  },
+  {
+   "design": "D5",
+   "awning_stripe": null,
+   "sign_shape": null,
+   "unit_tint": null,
+   "id": "D5-v3",
+   "seed": 503,
+   "roof": "terracotta",
+   "plaster_tint": 0,
+   "timber_stain": 0,
+   "shutter_colour": 2,
+   "dormers": 0,
+   "balcony": false,
+   "flower_boxes": true,
+   "mirrored": false,
+   "window_pattern": 2,
+   "chimney": 2,
+   "upper_dressing": 2
+  },
+  {
+   "design": "D5",
+   "awning_stripe": null,
+   "sign_shape": null,
+   "unit_tint": null,
+   "id": "D5-v4",
+   "seed": 504,
+   "roof": "blue",
+   "plaster_tint": 3,
+   "timber_stain": 1,
+   "shutter_colour": 3,
+   "dormers": 1,
+   "balcony": true,
+   "flower_boxes": false,
+   "mirrored": true,
+   "window_pattern": 2,
+   "chimney": 2,
+   "upper_dressing": 3
+  },
+  {
+   "design": "D5",
+   "awning_stripe": null,
+   "sign_shape": null,
+   "unit_tint": null,
+   "id": "D5-v5",
+   "seed": 515,
+   "roof": "terracotta",
+   "plaster_tint": 1,
+   "timber_stain": 0,
+   "shutter_colour": 0,
+   "dormers": 0,
+   "balcony": false,
+   "flower_boxes": true,
+   "mirrored": false,
+   "window_pattern": 1,
+   "chimney": 1,
+   "upper_dressing": 3
+  },
+  {
+   "design": "D6",
+   "awning_stripe": null,
+   "sign_shape": null,
+   "dormers": 0,
+   "balcony": false,
+   "flower_boxes": false,
+   "unit_tint": null,
+   "id": "D6-v1",
+   "seed": 601,
+   "roof": "slate",
+   "plaster_tint": 0,
+   "timber_stain": 0,
+   "shutter_colour": 0,
+   "mirrored": false,
+   "window_pattern": 0,
+   "chimney": 1,
+   "upper_dressing": 0
+  },
+  {
+   "design": "D6",
+   "awning_stripe": null,
+   "sign_shape": null,
+   "dormers": 0,
+   "balcony": false,
+   "flower_boxes": false,
+   "unit_tint": null,
+   "id": "D6-v2",
+   "seed": 602,
+   "roof": "terracotta",
+   "plaster_tint": 1,
+   "timber_stain": 1,
+   "shutter_colour": 1,
+   "mirrored": true,
+   "window_pattern": 1,
+   "chimney": 2,
+   "upper_dressing": 1
+  },
+  {
+   "design": "D6",
+   "awning_stripe": null,
+   "sign_shape": null,
+   "dormers": 0,
+   "balcony": false,
+   "flower_boxes": false,
+   "unit_tint": null,
+   "id": "D6-v3",
+   "seed": 603,
+   "roof": "blue",
+   "plaster_tint": 2,
+   "timber_stain": 0,
+   "shutter_colour": 2,
+   "mirrored": false,
+   "window_pattern": 2,
+   "chimney": 0,
+   "upper_dressing": 3
+  },
+  {
+   "design": "D6",
+   "awning_stripe": null,
+   "sign_shape": null,
+   "dormers": 0,
+   "balcony": false,
+   "flower_boxes": false,
+   "unit_tint": null,
+   "id": "D6-v4",
+   "seed": 604,
+   "roof": "slate",
+   "plaster_tint": 3,
+   "timber_stain": 1,
+   "shutter_colour": 3,
+   "mirrored": true,
+   "window_pattern": 2,
+   "chimney": 1,
+   "upper_dressing": 2
+  },
+  {
+   "design": "D6",
+   "awning_stripe": null,
+   "sign_shape": null,
+   "dormers": 0,
+   "balcony": false,
+   "flower_boxes": false,
+   "unit_tint": null,
+   "id": "D6-v5",
+   "seed": 615,
+   "roof": "terracotta",
+   "plaster_tint": 1,
+   "timber_stain": 0,
+   "shutter_colour": 0,
+   "mirrored": false,
+   "window_pattern": 1,
+   "chimney": 0,
+   "upper_dressing": 2
+  },
+  {
+   "design": "D7",
+   "awning_stripe": null,
+   "sign_shape": null,
+   "id": "D7-v1",
+   "seed": 701,
+   "roof": "blue",
+   "plaster_tint": 0,
+   "unit_tint": 2,
+   "timber_stain": 0,
+   "shutter_colour": 0,
+   "dormers": 1,
+   "balcony": true,
+   "flower_boxes": true,
+   "mirrored": false,
+   "window_pattern": 0,
+   "chimney": 0,
+   "upper_dressing": 0
+  },
+  {
+   "design": "D7",
+   "awning_stripe": null,
+   "sign_shape": null,
+   "id": "D7-v2",
+   "seed": 702,
+   "roof": "terracotta",
+   "plaster_tint": 1,
+   "unit_tint": 3,
+   "timber_stain": 1,
+   "shutter_colour": 1,
+   "dormers": 1,
+   "balcony": false,
+   "flower_boxes": false,
+   "mirrored": true,
+   "window_pattern": 1,
+   "chimney": 1,
+   "upper_dressing": 1
+  },
+  {
+   "design": "D7",
+   "awning_stripe": null,
+   "sign_shape": null,
+   "id": "D7-v3",
+   "seed": 703,
+   "roof": "blue",
+   "plaster_tint": 2,
+   "unit_tint": 0,
+   "timber_stain": 0,
+   "shutter_colour": 2,
+   "dormers": 0,
+   "balcony": false,
+   "flower_boxes": true,
+   "mirrored": false,
+   "window_pattern": 2,
+   "chimney": 2,
+   "upper_dressing": 2
+  },
+  {
+   "design": "D7",
+   "awning_stripe": null,
+   "sign_shape": null,
+   "id": "D7-v4",
+   "seed": 704,
+   "roof": "blue",
+   "plaster_tint": 3,
+   "unit_tint": 1,
+   "timber_stain": 1,
+   "shutter_colour": 3,
+   "dormers": 0,
+   "balcony": true,
+   "flower_boxes": true,
+   "mirrored": true,
+   "window_pattern": 2,
+   "chimney": 1,
+   "upper_dressing": 3
+  },
+  {
+   "design": "D7",
+   "awning_stripe": null,
+   "sign_shape": null,
+   "id": "D7-v5",
+   "seed": 705,
+   "roof": "terracotta",
+   "plaster_tint": 1,
+   "unit_tint": 3,
+   "timber_stain": 0,
+   "shutter_colour": 0,
+   "dormers": 0,
+   "balcony": true,
+   "flower_boxes": false,
+   "mirrored": false,
+   "window_pattern": 1,
+   "chimney": 2,
+   "upper_dressing": 3
+  }
+ ],
+ "street": [
+  {
+   "slot": "W1",
+   "side": "W",
+   "design": "D4",
+   "variation_id": "D4-v5",
+   "roof": "blue",
+   "recess_m": 0.2,
+   "y0": -111.7
+  },
+  {
+   "slot": "W2",
+   "side": "W",
+   "design": "D2",
+   "variation_id": "D2-v5",
+   "roof": "terracotta",
+   "recess_m": 0.4,
+   "y0": -103.7
+  },
+  {
+   "slot": "W3",
+   "side": "W",
+   "design": "D1",
+   "variation_id": "D1-v1",
+   "roof": "blue",
+   "recess_m": 0.0,
+   "y0": -97.45
+  },
+  {
+   "slot": "W4",
+   "side": "W",
+   "design": "D6",
+   "variation_id": "D6-v4",
+   "roof": "slate",
+   "recess_m": 0.3,
+   "y0": -89.45
+  },
+  {
+   "slot": "W5",
+   "side": "W",
+   "design": "D3",
+   "variation_id": "D3-v1",
+   "roof": "blue",
+   "recess_m": 0.1,
+   "y0": -83.2
+  },
+  {
+   "slot": "E1",
+   "side": "E",
+   "design": "D7",
+   "variation_id": "D7-v4",
+   "roof": "blue",
+   "recess_m": 0.0,
+   "y0": -114.0
+  },
+  {
+   "slot": "E2",
+   "side": "E",
+   "design": "D4",
+   "variation_id": "D4-v1",
+   "roof": "blue",
+   "recess_m": 0.3,
+   "y0": -102.5
+  },
+  {
+   "slot": "E3",
+   "side": "E",
+   "design": "D2",
+   "variation_id": "D2-v2",
+   "roof": "blue",
+   "recess_m": 0.1,
+   "y0": -94.5
+  },
+  {
+   "slot": "E4",
+   "side": "E",
+   "design": "D3",
+   "variation_id": "D3-v5",
+   "roof": "terracotta",
+   "recess_m": 0.4,
+   "y0": -88.25
+  },
+  {
+   "slot": "E5",
+   "side": "E",
+   "design": "D2",
+   "variation_id": "D2-v4",
+   "roof": "blue",
+   "recess_m": 0.2,
+   "y0": -83.75
+  }
+ ]
+}

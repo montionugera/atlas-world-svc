@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-drowned-cairn-crossing",
+  "name": "Drowned Cairn Crossing",
+  "map_id": null,
+  "parent_district_id": "district-death-d1-mist-river",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Half-submerged broken stone bridge ruins and pale standing cairns jutting from the mist-river.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    37,
+    40
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Veterans warn that Drowned Cairn Crossing inside Floor D1 \u00b7 Mist-River swarms with hostile dungeon packs and rare drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of Pale Crossing at Lv 37-40.",
+    "unanswered_question": "What rare elite or ancient relic waits in the deepest recess of Drowned Cairn Crossing?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D1 \u00b7 Mist-River (district-death-d1-mist-river) under continent-13-pale-crossing-death-realm at grid [0, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing hostile dungeon identity at Lv 37-40."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d1-mist-river.grid_nodes at [0, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-cairn-bound-skeleton",
+      "monster_id": "mob-cairn-bound-skeleton",
+      "monster_name": "Cairn-Bound Skeleton",
+      "spawn_count": 10,
+      "respawn_seconds": 12.5,
+      "level": 38,
+      "element": "Undead",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-stacked-cairn-pebble",
+          "item_name": "Stacked Cairn Pebble",
+          "drop_chance_percent": 52.0
+        },
+        {
+          "item_id": "item-tarnished-ferry-buckle",
+          "item_name": "Tarnished Ferry Buckle",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-cairn-bound-skeleton",
+        "card_name": "Cairn-Bound Skeleton Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Undead Resistance +12%, DEF +4"
+      }
+    },
+    {
+      "spawn_id": "spawn-bridge-prowling-pale-lynx",
+      "monster_id": "mob-bridge-prowling-pale-lynx",
+      "monster_name": "Bridge-Prowling Pale Lynx",
+      "spawn_count": 9,
+      "respawn_seconds": 13.5,
+      "level": 39,
+      "element": "Shadow",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-pale-lynx-whisker",
+          "item_name": "Pale-Lynx Whisker",
+          "drop_chance_percent": 45.0
+        },
+        {
+          "item_id": "item-chalk-claw-sheath",
+          "item_name": "Chalk Claw Sheath",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-bridge-prowling-pale-lynx",
+        "card_name": "Bridge-Prowling Pale Lynx Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Critical Rate +6, AGI +1"
+      }
+    },
+    {
+      "spawn_id": "spawn-river-stone-lichen-bloom",
+      "monster_id": "mob-river-stone-lichen-bloom",
+      "monster_name": "River-Stone Lichen-Bloom",
+      "spawn_count": 12,
+      "respawn_seconds": 10.0,
+      "level": 40,
+      "element": "Water",
+      "size": "Small",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-pale-river-moss",
+          "item_name": "Pale River Moss",
+          "drop_chance_percent": 54.0
+        },
+        {
+          "item_id": "item-mist-dew-pod",
+          "item_name": "Mist-Dew Pod",
+          "drop_chance_percent": 23.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-river-stone-lichen-bloom",
+        "card_name": "River-Stone Lichen-Bloom Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "SP Recovery +12%, MDEF +3"
+      }
+    }
+  ]
+}

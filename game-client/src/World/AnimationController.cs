@@ -508,7 +508,7 @@ namespace AtlasWorld.Client.World
                 return; // Model has an empty AnimationPlayer node with no embedded clips
             if (!_clipMap.TryGetValue(state, out string? clip) || string.IsNullOrEmpty(clip))
                 return;
-            if (IsCombatMapped && state == StateAttack)
+            if (state == StateAttack && (IsCombatMapped || _attackClips.Count > 1))
                 clip = _attackClips[_attackIndex++ % _attackClips.Count];
 
             if (!_player.HasAnimation(clip))

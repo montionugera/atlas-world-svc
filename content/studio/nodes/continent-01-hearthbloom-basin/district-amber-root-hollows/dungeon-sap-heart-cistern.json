@@ -8,7 +8,7 @@
   "parent_continent_id": "continent-01-hearthbloom-basin",
   "node_type": "dungeon",
   "status": "canon",
-  "core_rationale": "Geothermal amber-sap reservoir beneath Root-Train Roundhouse at [1, 1] floor -1 where Sola's ceramic shield warms the banyan taproots that fuel the root-train boilers.",
+  "core_rationale": "Geothermal amber-sap reservoir beneath Ondo Kiln at [1, 1] floor -1 where Sola's ceramic shield warms the banyan taproots that fuel the root-train boilers.",
   "is_starter_town": false,
   "grid_coordinates": [
     1,
@@ -16,8 +16,8 @@
   ],
   "floor_index": -1,
   "level_range": [
-    16,
-    18
+    20,
+    25
   ],
   "terrain_tile": {
     "preview_thumbnail": "/thumbs/buildings/wall_arched.webp",
@@ -62,7 +62,7 @@
       "monster_name": "Ember-Taproot Mole",
       "spawn_count": 10,
       "respawn_seconds": 25,
-      "level": 16,
+      "level": 21,
       "element": "Earth",
       "size": "Small",
       "race": "Brute",
@@ -88,7 +88,7 @@
       "monster_name": "Cistern Resin-Warden",
       "spawn_count": 8,
       "respawn_seconds": 30,
-      "level": 18,
+      "level": 24,
       "element": "Earth",
       "size": "Medium",
       "race": "Formless",
@@ -133,7 +133,7 @@
   "quality_checklist": {
     "causal_continuity": {
       "verified": true,
-      "evidence": "Houses the geothermal amber-sap reservoir beneath Root-Train Roundhouse at [1, 1] floor -1."
+      "evidence": "Houses the geothermal amber-sap reservoir beneath Ondo Kiln at [1, 1] floor -1."
     },
     "fantasy_and_wonder": {
       "verified": true,
@@ -170,7 +170,7 @@
     "rewards": "Crafting recipes, story title",
     "balance_reason": "Appropriate Chapter I climax",
     "boss_site_note": "Access route or preliminary encounter. The Brass Castellan arena belongs at the Still Kiln.",
-    "status": "proposed",
+    "status": "applied",
     "source": "GPT balance verdict v2, 2026-11-19, delegated by owner"
   }
 }

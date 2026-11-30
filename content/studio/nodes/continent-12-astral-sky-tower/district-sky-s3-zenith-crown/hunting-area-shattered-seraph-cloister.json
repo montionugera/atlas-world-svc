@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-shattered-seraph-cloister",
+  "name": "Shattered Seraph Cloister",
+  "map_id": null,
+  "parent_district_id": "district-sky-s3-zenith-crown",
+  "parent_continent_id": "continent-12-astral-sky-tower",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Ruined high-altitude marble pillar gallery guarding the northwest approach to the crown.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    50,
+    54
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Veterans warn that Shattered Seraph Cloister inside Floor S3 \u00b7 Zenith Crown swarms with hostile dungeon packs and rare drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of Astral Sky Tower at Lv 50-54.",
+    "unanswered_question": "What rare elite or ancient relic waits in the deepest recess of Shattered Seraph Cloister?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor S3 \u00b7 Zenith Crown (district-sky-s3-zenith-crown) under continent-12-astral-sky-tower at grid [1, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Astral Sky Tower hostile dungeon identity at Lv 50-54."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-sky-s3-zenith-crown.grid_nodes at [1, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-broken-halo-cherubim",
+      "monster_id": "mob-broken-halo-cherubim",
+      "monster_name": "Broken-Halo Cherubim",
+      "spawn_count": 9,
+      "respawn_seconds": 15.0,
+      "level": 51,
+      "element": "Ghost",
+      "size": "Medium",
+      "race": "Angel",
+      "family": "celestial",
+      "item_drops": [
+        {
+          "item_id": "item-fractured-gold-halo",
+          "item_name": "Fractured Gold Halo",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-cherubic-incense-ash",
+          "item_name": "Cherubic Incense Ash",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-broken-halo-cherubim",
+        "card_name": "Broken-Halo Cherubim Card",
+        "drop_chance_percent": 0.008,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "MATK +22, Ghost Resistance +10%"
+      }
+    },
+    {
+      "spawn_id": "spawn-cloister-censer-golem",
+      "monster_id": "mob-cloister-censer-golem",
+      "monster_name": "Cloister Censer-Golem",
+      "spawn_count": 6,
+      "respawn_seconds": 20.0,
+      "level": 53,
+      "element": "Fire",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-gilded-censer-bowl",
+          "item_name": "Gilded Censer Bowl",
+          "drop_chance_percent": 42.0
+        },
+        {
+          "item_id": "item-ember-frankincense-chunk",
+          "item_name": "Ember Frankincense Chunk",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-cloister-censer-golem",
+        "card_name": "Cloister Censer-Golem Card",
+        "drop_chance_percent": 0.008,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Fire & Holy Resistance +10%, Max HP +250"
+      }
+    },
+    {
+      "spawn_id": "spawn-star-moss-mandrake",
+      "monster_id": "mob-star-moss-mandrake",
+      "monster_name": "Star-Moss Mandrake",
+      "spawn_count": 10,
+      "respawn_seconds": 13.0,
+      "level": 52,
+      "element": "Earth",
+      "size": "Small",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-luminous-mandrake-root",
+          "item_name": "Luminous Mandrake Root",
+          "drop_chance_percent": 47.0
+        },
+        {
+          "item_id": "item-stratosphere-pollen-dust",
+          "item_name": "Stratosphere Pollen Dust",
+          "drop_chance_percent": 26.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-star-moss-mandrake",
+        "card_name": "Star-Moss Mandrake Card",
+        "drop_chance_percent": 0.008,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "Variable Cast Time -6%, INT +2"
+      }
+    }
+  ]
+}

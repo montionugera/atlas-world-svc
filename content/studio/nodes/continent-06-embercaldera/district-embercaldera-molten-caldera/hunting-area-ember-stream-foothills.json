@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-ember-stream-foothills",
+  "name": "Ember-Stream Foothills",
+  "map_id": null,
+  "parent_district_id": "district-embercaldera-molten-caldera",
+  "parent_continent_id": "continent-06-embercaldera",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Magma-threaded lower slopes testing elite parties prior to the caldera ascent.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    3,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    52,
+    58
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Ember-Stream Foothills within Basalt Canyons & Molten Caldera, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Basalt Canyons & Molten Caldera by landmarks characteristic of Embercaldera at Lv 52-58.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Ember-Stream Foothills once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Basalt Canyons & Molten Caldera (district-embercaldera-molten-caldera) under continent-06-embercaldera at grid [3, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Embercaldera visual identity within Basalt Canyons & Molten Caldera at Lv 52-58."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-embercaldera-molten-caldera.grid_nodes at [3, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-magma-ford-construct",
+      "monster_id": "mob-magma-ford-construct",
+      "monster_name": "Magma-Ford Automaton",
+      "spawn_count": 7,
+      "respawn_seconds": 19.5,
+      "level": 53,
+      "element": "Fire",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-glowing-slag-conduit",
+          "item_name": "Glowing Slag Conduit",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-hearth-iron-rib",
+          "item_name": "Hearth-Iron Rib",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-magma-ford-construct",
+        "card_name": "Magma-Ford Automaton Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Armor",
+        "modifier_summary": "DEF +7, Fire resistance +15%."
+      }
+    },
+    {
+      "spawn_id": "spawn-pyre-hound-hellion",
+      "monster_id": "mob-pyre-hound-hellion",
+      "monster_name": "Pyre-Hound Hellion",
+      "spawn_count": 9,
+      "respawn_seconds": 16.0,
+      "level": 55,
+      "element": "Fire",
+      "size": "Medium",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-cinder-mane-mane",
+          "item_name": "Glowing Pyre Mane",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-magma-fang-splinter",
+          "item_name": "Magma-Fang Splinter",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-pyre-hound-hellion",
+        "card_name": "Pyre-Hound Hellion Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "STR +2, ATK +10."
+      }
+    },
+    {
+      "spawn_id": "spawn-charred-legion-husks",
+      "monster_id": "mob-charred-legion-husks",
+      "monster_name": "Charred Legionnaire",
+      "spawn_count": 8,
+      "respawn_seconds": 18.0,
+      "level": 57,
+      "element": "Shadow",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-vitreous-shield-boss",
+          "item_name": "Vitreous Shield Boss",
+          "drop_chance_percent": 33.0
+        },
+        {
+          "item_id": "item-ember-scarred-bone",
+          "item_name": "Ember-Scarred Bone",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-charred-legion-husks",
+        "card_name": "Charred Legionnaire Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Shadow resistance +12%, Max HP +180."
+      }
+    }
+  ]
+}

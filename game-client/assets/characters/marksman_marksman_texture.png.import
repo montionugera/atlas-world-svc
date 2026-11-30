@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://sqbwilnrt7lw"
-path="res://.godot/imported/marksman_marksman_texture.png-73b23ad4a40f3c3444aea29db842d92d.ctex"
+path.s3tc="res://.godot/imported/marksman_marksman_texture.png-73b23ad4a40f3c3444aea29db842d92d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7300af51049cc791202c931fcafb284c"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/marksman_marksman_texture.png"
-dest_files=["res://.godot/imported/marksman_marksman_texture.png-73b23ad4a40f3c3444aea29db842d92d.ctex"]
+dest_files=["res://.godot/imported/marksman_marksman_texture.png-73b23ad4a40f3c3444aea29db842d92d.s3tc.ctex"]
 
 [params]
 

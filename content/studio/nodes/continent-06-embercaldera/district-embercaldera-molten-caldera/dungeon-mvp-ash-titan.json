@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dungeon-mvp-ash-titan",
+  "name": "Sunken Crater Ring — Ash-Titan",
+  "map_id": null,
+  "parent_district_id": "district-embercaldera-molten-caldera",
+  "parent_continent_id": "continent-06-embercaldera",
+  "node_type": "dungeon",
+  "status": "mystery",
+  "core_rationale": "Collapsed volcanic bowl where the colossal Ash-Titan patrols molten slag vents.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    2
+  ],
+  "floor_index": -1,
+  "level_range": [
+    52,
+    55
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Sunken Crater Ring — Ash-Titan within Basalt Canyons & Molten Caldera, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Basalt Canyons & Molten Caldera by landmarks characteristic of Embercaldera at Lv 52-55.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Sunken Crater Ring — Ash-Titan once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Basalt Canyons & Molten Caldera (district-embercaldera-molten-caldera) under continent-06-embercaldera at grid [1, 2] (floor -1)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Embercaldera visual identity within Basalt Canyons & Molten Caldera at Lv 52-55."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-embercaldera-molten-caldera.grid_nodes at [1, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

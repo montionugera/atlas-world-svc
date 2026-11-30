@@ -213,14 +213,17 @@ namespace AtlasWorld.Client.World
                         // When the player climbs onto the 2nd floor (playerFootY >= CeilingDeckY - 0.75f), keep the 2F deck 100% solid opaque!
                         if (playerFootY < entry.CeilingDeckY - 0.75f)
                         {
-                            Rect2 expandedFootprint = entry.FootprintWorldRect.Grow(1.35f);
-                            if (expandedFootprint.HasPoint(playerXZ) ||
-                                expandedFootprint.HasPoint(camXZ) ||
-                                SegmentIntersectsRect2D(camXZ, playerXZ, expandedFootprint) ||
-                                DoesPropOccludeRay(entry, cameraPos, rayDir, rayLen, playerFocusPos, out cameraInsideProp))
+                            bool playerInside = entry.FootprintWorldRect.Grow(0.35f).HasPoint(playerXZ);
+                            bool camInside = entry.FootprintWorldRect.Grow(0.65f).HasPoint(camXZ);
+                            bool rayBlocked = DoesPropOccludeRay(entry, cameraPos, rayDir, rayLen, playerFocusPos, out cameraInsideProp);
+                            if (playerInside || camInside ||
+                                SegmentIntersectsRect2D(camXZ, playerXZ, entry.FootprintWorldRect.Grow(1.35f)) ||
+                                rayBlocked)
                             {
                                 blocksView = true;
-                                targetAlpha = cameraInsideProp ? 0.96f : Mathf.Max(OccludedTransparency, 0.86f);
+                                bool fullCutaway = playerInside || camInside || cameraInsideProp;
+                                cameraInsideProp |= fullCutaway;
+                                targetAlpha = fullCutaway ? 0.96f : Mathf.Max(OccludedTransparency, 0.86f);
                             }
                         }
                     }

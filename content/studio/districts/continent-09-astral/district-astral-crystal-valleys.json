@@ -1,0 +1,189 @@
+{
+  "schema_version": "1.0.0",
+  "id": "district-astral-crystal-valleys",
+  "name": "Crystal-Spire Valleys & Crater Rim",
+  "parent_continent_id": "continent-09-astral",
+  "status": "mystery",
+  "core_rationale": "Southwestern observatory rim and outer crystal terraces of Astral (Lv 45-58).",
+  "local_conflict": "Prism-constructs and star-maned beasts patrol the crystal valleys and autumn-gold terraces.",
+  "level_band_label": "Levels 45 to 58",
+  "level_range": [
+    45,
+    58
+  ],
+  "ecological_monster_families": [
+    "celestial",
+    "construct",
+    "beast"
+  ],
+  "grid_dimensions": {
+    "columns": 2,
+    "rows": 3
+  },
+  "grid_nodes": [
+    {
+      "node_id": "town-observatory-rim-citadel",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        45,
+        50
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "town-inner-ring-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        50,
+        56
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-crystal-spire-valleys",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        45,
+        52
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-autumn-gold-crater-terraces",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        2
+      ],
+      "floor_index": 0,
+      "level_range": [
+        52,
+        58
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-starlight-rim-meadows",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        0
+      ],
+      "floor_index": 0,
+      "level_range": [
+        48,
+        54
+      ],
+      "is_starter_town": false
+    }
+  ],
+  "portal_edges": [],
+  "mystery_hook": {
+    "in_world_rumor": "Lens-cutters claim the autumn-gold leaves never fall inside the crater's inner ring.",
+    "visual_silhouette": "Golden alpine grass terraces bordered by towering translucent violet-blue crystal spires.",
+    "unanswered_question": "What celestial impact carved the triple concentric rings of Astral?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Belongs to continent-09-astral and extends the sealed regional frontier for Lv 45-58."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Golden alpine grass terraces bordered by towering translucent violet-blue crystal spires."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: district scale metrics for 1.05m characters will be bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 5 unique nodes registered inside 2x3 grid."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Preserves district and all child nodes in Mystery status with complete mystery_hook."
+    }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "map_position": {
+      "x": 34,
+      "y": 60
+    },
+    "elevation_band": 3,
+    "biome": "Faceted crystal canyons, high-altitude golden-grass meadows, and gilded autumn crater terraces ringing the Observatory Rim Citadel.",
+    "climate": {
+      "temperature": "cool",
+      "moisture": "dry"
+    },
+    "weather": [
+      {
+        "name": "Prismatic Morning Clear",
+        "when": "sunrise",
+        "feel": "Crisp mountain light refracts through towering crystal spires, scattering rainbow bands across autumn-gold grass."
+      },
+      {
+        "name": "Stardust Rim Updraft",
+        "when": "afternoon",
+        "feel": "Weightless shimmering motes drift upward along canyon walls, whistling softly past faceted crystal edges."
+      },
+      {
+        "name": "Indigo Nebula Night",
+        "when": "night",
+        "feel": "Dry alpine chill settles under an enormous gold-streaked starfield while crystal monoliths hum in resonance."
+      }
+    ],
+    "water": "Clear meltwater streams trickle through fluted alabaster channels between the observatory rim and golden meadows.",
+    "far_landmark": "The domed white Observatory Rim Citadel gleams on the southwestern bluff, with the concentric Star-Crater rising behind it.",
+    "discovery_hooks": [
+      "A canyon choir of seven translucent crystal spires that chime a pure chord when wind blows from the central crater.",
+      "An alabaster astrolabe plinth embedded in golden meadow turf, still tracking the shifting orbits of Shattered Halo.",
+      "Gilded autumn trees rooted in shattered angel-shard veins whose leaves never drop."
+    ],
+    "encounter_bands": {
+      "starter": null,
+      "main": [
+        45,
+        58
+      ],
+      "identity": "Astral outer crystal valleys, observatory rim & autumn terraces",
+      "chapter": null,
+      "status": "proposed"
+    },
+    "gameplay": {
+      "new_player": "Observatory Rim Citadel arrival, crystal-refraction combat trials, and valley hunts at Lv 45-58.",
+      "veteran_return": "Prism lens-cutting, starlight enchantment dust harvesting, and golden-terrace resource runs.",
+      "party_content": "2-4: Autumn-Gold Crater Terraces sentinel patrols and crystal canyon clears.",
+      "cross_race_reason": "Scholars, astronomers, and master jewelers converging at Observatory Rim Citadel.",
+      "party_hub_role": "find_party",
+      "status": "proposed"
+    },
+    "status": "proposed"
+  }
+}

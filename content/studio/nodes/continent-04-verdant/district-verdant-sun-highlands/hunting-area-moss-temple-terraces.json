@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-moss-temple-terraces",
+  "name": "Moss Temple Terraces",
+  "map_id": null,
+  "parent_district_id": "district-verdant-sun-highlands",
+  "parent_continent_id": "continent-04-verdant",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Overgrown eastern temple steps patrolled by moss-golems and canopy prowlers.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    2,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    32,
+    38
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Moss Temple Terraces within Sun-Pyramid Highlands, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Sun-Pyramid Highlands by landmarks characteristic of Verdant at Lv 32-38.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Moss Temple Terraces once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Sun-Pyramid Highlands (district-verdant-sun-highlands) under continent-04-verdant at grid [2, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Verdant visual identity within Sun-Pyramid Highlands at Lv 32-38."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-verdant-sun-highlands.grid_nodes at [2, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-temple-moss-golem",
+      "monster_id": "mob-temple-moss-golem",
+      "monster_name": "Temple Moss-Golem",
+      "spawn_count": 7,
+      "respawn_seconds": 18.5,
+      "level": 33,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-carved-limestone-core",
+          "item_name": "Carved Limestone Core",
+          "drop_chance_percent": 42.0
+        },
+        {
+          "item_id": "item-ancient-terrace-moss",
+          "item_name": "Ancient Terrace Moss",
+          "drop_chance_percent": 30.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-temple-moss-golem",
+        "card_name": "Temple Moss-Golem Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Armor",
+        "modifier_summary": "DEF +5, Max HP +200."
+      }
+    },
+    {
+      "spawn_id": "spawn-steppe-banyan-stalker",
+      "monster_id": "mob-steppe-banyan-stalker",
+      "monster_name": "Steppe Banyan-Stalker",
+      "spawn_count": 9,
+      "respawn_seconds": 14.5,
+      "level": 35,
+      "element": "Neutral",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-terrace-jaguar-claw",
+          "item_name": "Terrace Jaguar Claw",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-sun-dappled-mane",
+          "item_name": "Sun-Dappled Mane",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-steppe-banyan-stalker",
+        "card_name": "Steppe Banyan-Stalker Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "ATK +16, CRIT +5."
+      }
+    },
+    {
+      "spawn_id": "spawn-sunlit-fern-treant",
+      "monster_id": "mob-sunlit-fern-treant",
+      "monster_name": "Sunlit Fern-Treant",
+      "spawn_count": 7,
+      "respawn_seconds": 19.5,
+      "level": 37,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-petrified-banyan-bark",
+          "item_name": "Petrified Banyan Bark",
+          "drop_chance_percent": 44.0
+        },
+        {
+          "item_id": "item-golden-crown-frond",
+          "item_name": "Golden Crown Frond",
+          "drop_chance_percent": 17.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-sunlit-fern-treant",
+        "card_name": "Sunlit Fern-Treant Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Shield",
+        "modifier_summary": "VIT +2, reduces Plant and Beast damage by 10%."
+      }
+    }
+  ]
+}

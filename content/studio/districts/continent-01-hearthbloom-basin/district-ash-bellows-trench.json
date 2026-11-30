@@ -112,7 +112,7 @@
       "bidirectional": true,
       "gate_state": "fog_of_lore",
       "road_width_meters": 12.5,
-      "lock_reason": "Molten celadon glaze-vapor vents through the northern Glaze Flue; the Draft-Kiln Masons require the Bellows Counterweight Key before unbolting the northern louver."
+      "lock_reason": "Molten celadon glaze-vapor vents through the northern Glaze Flue; the Daro Post Masons require the Bellows Counterweight Key before unbolting the northern louver."
     }
   ],
   "mystery_hook": {
@@ -171,7 +171,7 @@
       "party_content": "2-5: optional instance, trench defence or elite patrol",
       "cross_race_reason": "Party staging for highland challenges",
       "party_hub_role": "coordinated_combat",
-      "status": "proposed"
+      "status": "applied"
     }
   },
   "quality_checklist": {
@@ -189,7 +189,7 @@
     },
     "spatial_and_ecological_consistency": {
       "verified": true,
-      "evidence": "2x2 connected matrix ([0, 1] Firebrick Intake Duct, [1, 1] Draft-Kiln Post, [1, 1] floor -1 Ember-Bellows Chamber, [1, 0] Glaze Flue Vent) with construct and spirit families."
+      "evidence": "2x2 connected matrix ([0, 1] Firebrick Intake Duct, [1, 1] Daro Post, [1, 1] floor -1 Ember-Bellows Chamber, [1, 0] Glaze Flue Vent) with construct and spirit families."
     },
     "intentional_mystery_discipline": {
       "verified": true,

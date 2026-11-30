@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-shattered-kiln-tombs",
+  "name": "Shattered Kiln-Tombs",
+  "map_id": null,
+  "parent_district_id": "district-death-d1-mist-river",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "North-center memorial cairns and broken funerary vaults patrolled by tomb-husks.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    37,
+    40
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Shattered Kiln-Tombs within Floor D1 \u00b7 Mist-River, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor D1 \u00b7 Mist-River by landmarks characteristic of Pale Crossing \u2014 Death Realm at Lv 37-40.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Shattered Kiln-Tombs once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D1 \u00b7 Mist-River (district-death-d1-mist-river) under continent-13-pale-crossing-death-realm at grid [1, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing \u2014 Death Realm visual identity within Floor D1 \u00b7 Mist-River at Lv 37-40."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d1-mist-river.grid_nodes at [1, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-funerary-tomb-husk",
+      "monster_id": "mob-funerary-tomb-husk",
+      "monster_name": "Funerary Tomb-Husk",
+      "spawn_count": 10,
+      "respawn_seconds": 12.5,
+      "level": 38,
+      "element": "Undead",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-cracked-urn-sherd",
+          "item_name": "Cracked Urn Sherd",
+          "drop_chance_percent": 50.0
+        },
+        {
+          "item_id": "item-dried-burial-wrap",
+          "item_name": "Dried Burial Wrap",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-funerary-tomb-husk",
+        "card_name": "Funerary Tomb-Husk Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Armor",
+        "modifier_summary": "Shadow Resistance +10%, DEF +4"
+      }
+    },
+    {
+      "spawn_id": "spawn-ash-urn-jackal",
+      "monster_id": "mob-ash-urn-jackal",
+      "monster_name": "Ash-Urn Jackal",
+      "spawn_count": 9,
+      "respawn_seconds": 13.5,
+      "level": 39,
+      "element": "Shadow",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-ash-dusted-jackal-ear",
+          "item_name": "Ash-Dusted Jackal Ear",
+          "drop_chance_percent": 46.0
+        },
+        {
+          "item_id": "item-obsidian-tomb-claw",
+          "item_name": "Obsidian Tomb Claw",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-ash-urn-jackal",
+        "card_name": "Ash-Urn Jackal Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "ATK +12, ASPD +4%"
+      }
+    },
+    {
+      "spawn_id": "spawn-tomb-root-thorn-briar",
+      "monster_id": "mob-tomb-root-thorn-briar",
+      "monster_name": "Tomb-Root Thorn-Briar",
+      "spawn_count": 10,
+      "respawn_seconds": 12.0,
+      "level": 40,
+      "element": "Poison",
+      "size": "Medium",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-barbed-ash-thorn",
+          "item_name": "Barbed Ash Thorn",
+          "drop_chance_percent": 48.0
+        },
+        {
+          "item_id": "item-grave-root-latex",
+          "item_name": "Grave-Root Latex",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-tomb-root-thorn-briar",
+        "card_name": "Tomb-Root Thorn-Briar Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Reflects 5% Melee Physical Damage"
+      }
+    }
+  ]
+}

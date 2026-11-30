@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-ash-river-aqueduct-plazas",
+  "name": "Ash-River Aqueduct Plazas",
+  "map_id": null,
+  "parent_district_id": "district-death-d2-sunken-ossuary",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Flooded ash-channel courtyards where elite parties clear spectral sentinel patrols.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    2
+  ],
+  "floor_index": 0,
+  "level_range": [
+    46,
+    48
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Ash-River Aqueduct Plazas within Floor D2 \u00b7 Sunken Ossuary, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Floor D2 \u00b7 Sunken Ossuary by landmarks characteristic of Pale Crossing \u2014 Death Realm at Lv 46-48.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Ash-River Aqueduct Plazas once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D2 \u00b7 Sunken Ossuary (district-death-d2-sunken-ossuary) under continent-13-pale-crossing-death-realm at grid [1, 2] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing \u2014 Death Realm visual identity within Floor D2 \u00b7 Sunken Ossuary at Lv 46-48."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d2-sunken-ossuary.grid_nodes at [1, 2] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-aqueduct-ash-specter",
+      "monster_id": "mob-aqueduct-ash-specter",
+      "monster_name": "Aqueduct Ash-Specter",
+      "spawn_count": 9,
+      "respawn_seconds": 14.5,
+      "level": 47,
+      "element": "Ghost",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-drifting-channel-ash",
+          "item_name": "Drifting Channel Ash",
+          "drop_chance_percent": 49.0
+        },
+        {
+          "item_id": "item-specter-cloak-hem",
+          "item_name": "Specter Cloak Hem",
+          "drop_chance_percent": 21.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-aqueduct-ash-specter",
+        "card_name": "Aqueduct Ash-Specter Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "FLEE +12, Ghost Resistance +10%"
+      }
+    },
+    {
+      "spawn_id": "spawn-sluice-stone-sentinel",
+      "monster_id": "mob-sluice-stone-sentinel",
+      "monster_name": "Sluice-Stone Sentinel",
+      "spawn_count": 7,
+      "respawn_seconds": 17.5,
+      "level": 48,
+      "element": "Water",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-aqueduct-basalt-keystone",
+          "item_name": "Aqueduct Basalt Keystone",
+          "drop_chance_percent": 44.0
+        },
+        {
+          "item_id": "item-ash-silt-filter-plate",
+          "item_name": "Ash-Silt Filter Plate",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-sluice-stone-sentinel",
+        "card_name": "Sluice-Stone Sentinel Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Shield",
+        "modifier_summary": "MDEF +7, DEF +5"
+      }
+    },
+    {
+      "spawn_id": "spawn-cinder-drain-cambion",
+      "monster_id": "mob-cinder-drain-cambion",
+      "monster_name": "Cinder-Drain Cambion",
+      "spawn_count": 8,
+      "respawn_seconds": 15.5,
+      "level": 46,
+      "element": "Fire",
+      "size": "Medium",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-ash-crusted-brand",
+          "item_name": "Ash-Crusted Brand",
+          "drop_chance_percent": 42.0
+        },
+        {
+          "item_id": "item-blackened-sin-token",
+          "item_name": "Blackened Sin Token",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-cinder-drain-cambion",
+        "card_name": "Cinder-Drain Cambion Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "STR +2, ATK +14"
+      }
+    }
+  ]
+}

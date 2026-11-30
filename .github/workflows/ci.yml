@@ -307,3 +307,11 @@ jobs:
           npm ci --prefix atelier/asset-forge
           npm test --prefix atelier/asset-forge
           node atelier/asset-forge/validate.mjs --manifest game-client/assets/manifest.json
+
+      # Godot 4.7 3D import invariants: lock in the 5 zero-baseline 3D import
+      # checks (3D VRAM compress/mode=2, 3D mipmaps, 3D/.glb .import sidecars,
+      # GLB import params, 3D PNG <= maxTextureSize) and the audit unit tests.
+      - name: Godot 3D import audit (--strict-3d) and unit tests
+        run: |
+          python3 .agents/skills/godot-asset-integration/scripts/test_audit_godot_imports.py
+          python3 .agents/skills/godot-asset-integration/scripts/audit_godot_imports.py --strict-3d

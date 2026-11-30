@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-deep-trench-predator-lair",
+  "name": "Deep-Trench Predator Lair",
+  "map_id": null,
+  "parent_district_id": "district-abyssal-a3-thalassor-lair",
+  "parent_continent_id": "continent-10-abyssal-underwater",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Murky abyssal canyon strewn with giant bleached bones and glowing angler-lure ambush predators.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    3,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    47,
+    50
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Veterans warn that Deep-Trench Predator Lair inside Floor A3 · Thalassor Lair swarms with hostile dungeon packs and rare drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of Abyssal Underwater at Lv 47-50.",
+    "unanswered_question": "What rare elite or ancient relic waits in the deepest recess of Deep-Trench Predator Lair?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor A3 · Thalassor Lair (district-abyssal-a3-thalassor-lair) under continent-10-abyssal-underwater at grid [3, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Abyssal Underwater hostile dungeon identity at Lv 47-50."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-abyssal-a3-thalassor-lair.grid_nodes at [3, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-abyssal-lure-angler",
+      "monster_id": "mob-abyssal-lure-angler",
+      "monster_name": "Abyssal Lure-Angler",
+      "spawn_count": 7,
+      "respawn_seconds": 18.5,
+      "level": 47,
+      "element": "Shadow",
+      "size": "Large",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-bioluminescent-lure-bulb",
+          "item_name": "Abyssal Lure Bulb",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-translucent-angler-fang",
+          "item_name": "Needle Angler Fang",
+          "drop_chance_percent": 25.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-abyssal-lure-angler",
+        "card_name": "Abyssal Lure-Angler Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "Critical Damage +8%, DEX +2"
+      }
+    },
+    {
+      "spawn_id": "spawn-midnight-brine-elemental",
+      "monster_id": "mob-midnight-brine-elemental",
+      "monster_name": "Midnight Brine-Elemental",
+      "spawn_count": 8,
+      "respawn_seconds": 17.0,
+      "level": 49,
+      "element": "Shadow",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-heavy-midnight-brine",
+          "item_name": "Heavy Midnight Brine",
+          "drop_chance_percent": 36.0
+        },
+        {
+          "item_id": "item-dark-trench-salt-prism",
+          "item_name": "Dark-Trench Salt Prism",
+          "drop_chance_percent": 19.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-midnight-brine-elemental",
+        "card_name": "Midnight Brine-Elemental Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Shadow Resistance +15%, Magic Defense +8"
+      }
+    },
+    {
+      "spawn_id": "spawn-bathyal-iron-crab",
+      "monster_id": "mob-bathyal-iron-crab",
+      "monster_name": "Bathyal Iron-Crab",
+      "spawn_count": 6,
+      "respawn_seconds": 21.0,
+      "level": 50,
+      "element": "Water",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-mineral-forged-carapace",
+          "item_name": "Mineral-Forged Carapace",
+          "drop_chance_percent": 32.0
+        },
+        {
+          "item_id": "item-crushing-iron-claw",
+          "item_name": "Crushing Iron Claw",
+          "drop_chance_percent": 17.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-bathyal-iron-crab",
+        "card_name": "Bathyal Iron-Crab Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Shield",
+        "modifier_summary": "Physical Defense +12, Max HP +180"
+      }
+    }
+  ]
+}

@@ -8,7 +8,7 @@
   "parent_continent_id": "continent-01-hearthbloom-basin",
   "node_type": "hunting_area",
   "status": "canon",
-  "core_rationale": "Gentle sunlit clover terrace immediately south of Lantern Hollow where new Level 1 to 10 Sprouts learn basic combat against passive Soot-Puffs and Dew-Beetles along a wide 14-meter cobble road.",
+  "core_rationale": "Gentle sunlit clover terrace immediately south of Maro Bell where new Level 1 to 10 Sprouts learn basic combat against passive Soot-Puffs and Dew-Beetles along a wide 14-meter cobble road.",
   "is_starter_town": false,
   "grid_coordinates": [
     1,
@@ -165,7 +165,7 @@
   "quality_checklist": {
     "causal_continuity": {
       "verified": true,
-      "evidence": "Connects directly to Lantern Hollow South Gate at grid [1, 2] within district-teacup-meadows."
+      "evidence": "Connects directly to Maro Bell South Gate at grid [1, 2] within district-teacup-meadows."
     },
     "fantasy_and_wonder": {
       "verified": true,

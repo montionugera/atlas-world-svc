@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_clean_terrain_splat.gdshader" id="1_shd"]
+[ext_resource type="Texture2D" path="res://assets/textures/env/maro-clean/alpine_cliff_limestone_albedo.png" id="2_cliff"]
+
+[resource]
+resource_name = "mat_cliff_rock"
+shader = ExtResource("1_shd")
+shader_parameter/grass_hollow_emerald = Color(0.18, 0.42, 0.18, 1)
+shader_parameter/grass_mid_olive = Color(0.36, 0.54, 0.22, 1)
+shader_parameter/grass_sunlit_olive = Color(0.52, 0.62, 0.26, 1)
+shader_parameter/shadow_teal = Color(0.34, 0.48, 0.80, 1)
+shader_parameter/rock_warm = Color(0.76, 0.68, 0.56, 1)
+shader_parameter/rock_grey = Color(0.56, 0.55, 0.52, 1)
+shader_parameter/rock_crevice = Color(0.30, 0.36, 0.48, 1)
+shader_parameter/plaza_tint_radius = 0.0
+shader_parameter/waterfall_gorge_wetness = 0.28
+shader_parameter/sun_direction = Vector3(0.65, 0.56, 0.51)
+shader_parameter/time_offset = 0.0
+shader_parameter/normal_strength = 0.92
+shader_parameter/splat_height_contrast = 0.38
+shader_parameter/cliff_albedo_tex = ExtResource("2_cliff")
+shader_parameter/use_cliff_tex = true
+shader_parameter/cliff_tex_scale = 0.115
+shader_parameter/cliff_tex_strength = 0.82

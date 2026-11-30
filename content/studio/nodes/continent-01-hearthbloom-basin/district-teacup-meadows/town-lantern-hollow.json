@@ -2,7 +2,7 @@
   "unitContract": "metres-v1",
   "schema_version": "1.0.0",
   "id": "town-lantern-hollow",
-  "name": "Lantern Hollow",
+  "name": "Maro Bell",
   "map_id": "lantern-hollow",
   "parent_district_id": "district-teacup-meadows",
   "parent_continent_id": "continent-01-hearthbloom-basin",
@@ -20,7 +20,7 @@
   ],
   "starter_arrival_binding": {
     "world_history_id": "world-history-cradle-of-embers",
-    "arrival_rationale": "Falling Hearth-Sparks condense gently inside the warm ceramic plaza of Lantern Hollow, where Lantern-Keepers outfit new Sprouts before they venture through the South or East gates.",
+    "arrival_rationale": "Falling Hearth-Sparks condense gently inside the warm ceramic plaza of Maro Bell, where Lantern-Keepers outfit new Sprouts before they venture through the South or East gates.",
     "spawn_point_meters": {
       "x": 200.0,
       "y": 200.0,

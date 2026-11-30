@@ -1,0 +1,189 @@
+{
+  "schema_version": "1.0.0",
+  "id": "district-verdant-sun-highlands",
+  "name": "Sun-Pyramid Highlands",
+  "parent_continent_id": "continent-04-verdant",
+  "status": "mystery",
+  "core_rationale": "Elevated waterfall plateaus of Verdant (Lv 32-45) housing the Banyan Elder glade and Sun-Pyramid Sanctum.",
+  "local_conflict": "Overgrown stone guardians and elder banyan spirits block the highland terraces to the Sun-Pyramid.",
+  "level_band_label": "Levels 32 to 45",
+  "level_range": [
+    32,
+    45
+  ],
+  "ecological_monster_families": [
+    "beast",
+    "plant",
+    "construct"
+  ],
+  "grid_dimensions": {
+    "columns": 3,
+    "rows": 2
+  },
+  "grid_nodes": [
+    {
+      "node_id": "town-verdant-highland-camp",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        36,
+        42
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-moss-temple-terraces",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        32,
+        38
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-waterfall-highlands",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        36,
+        42
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-mvp-banyan-elder",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        0
+      ],
+      "floor_index": -1,
+      "level_range": [
+        36,
+        39
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-raid-sun-pyramid-sanctum",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        0
+      ],
+      "floor_index": -2,
+      "level_range": [
+        42,
+        45
+      ],
+      "is_starter_town": false
+    }
+  ],
+  "portal_edges": [],
+  "mystery_hook": {
+    "in_world_rumor": "Highland scouts report golden pollen drifting upward from the Sun-Pyramid steps before dusk.",
+    "visual_silhouette": "Stepped moss-covered temple terraces rising beside roaring highland waterfalls.",
+    "unanswered_question": "Who aligned the Sun-Pyramid's stone mirrors toward the sky-spire across the northern ocean?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Belongs to continent-04-verdant and extends the sealed regional frontier for Lv 32-45."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Stepped moss-covered temple terraces rising beside roaring highland waterfalls."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: district scale metrics for 1.05m characters will be bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 5 unique nodes registered inside 3x2 grid."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Preserves district and all child nodes in Mystery status with complete mystery_hook."
+    }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "map_position": {
+      "x": 62,
+      "y": 32
+    },
+    "elevation_band": 3,
+    "biome": "Moss-draped limestone step-terraces and mist-drenched waterfall cliffs rising toward the colossal Banyan Elder glade and stepped Sun-Pyramid.",
+    "climate": {
+      "temperature": "mild",
+      "moisture": "wet"
+    },
+    "weather": [
+      {
+        "name": "Waterfall Rainbow Spray",
+        "when": "morning to afternoon",
+        "feel": "Fine river spray drifts off the upper weirs, wetting mossy steps and painting double rainbows over the terraces."
+      },
+      {
+        "name": "Sun-Pyramid Heat Shimmer",
+        "when": "clear noon",
+        "feel": "Sun-warmed limestone stairs radiate dry gold heat above the damp fern ravines below."
+      },
+      {
+        "name": "Banyan Canopy Squall",
+        "when": "evening",
+        "feel": "Brief heavy tropical rain drums across broad banyan leaves before draining swiftly down stone runnels."
+      }
+    ],
+    "water": "Plunging highland waterfalls feed terraced limestone basins and narrow irrigation runnels carved beside ancient temple stairs.",
+    "far_landmark": "The stepped golden sandstone Sun-Pyramid Sanctum crowns the northern ridge, visible from every terrace trail below.",
+    "discovery_hooks": [
+      "A moss-choked stone sun-dial court where noon light aligns with an inscription pointing toward the Banyan Elder's hollow heart.",
+      "Spray-polished weir sluices built for 1.05m wardens that still divert waterfall torrents away from the temple road.",
+      "Overgrown sentinel alcoves housing dormant limestone guardians braided with flowering lianas."
+    ],
+    "encounter_bands": {
+      "starter": null,
+      "main": [
+        32,
+        45
+      ],
+      "identity": "Verdant upper terraces, Banyan Elder MVP, Sun-Pyramid Raid",
+      "chapter": null,
+      "status": "proposed"
+    },
+    "gameplay": {
+      "new_player": "Highland camp staging and stepped terrace hunts bridging Lv 32-42 before dungeon delves.",
+      "veteran_return": "Highland limestone rune-carving, ancient moss-resin refining, and weekly Banyan Elder / Sun-Pyramid runs.",
+      "party_content": "3-5: Moss Temple Terraces guardian clears; 4-8: Banyan Elder MVP and Sun-Pyramid Sanctum Raid.",
+      "cross_race_reason": "Multi-party raid staging for the Sun-Pyramid Sanctum and cross-guild expedition bounties.",
+      "party_hub_role": "coordinated_combat",
+      "status": "proposed"
+    },
+    "status": "proposed"
+  }
+}

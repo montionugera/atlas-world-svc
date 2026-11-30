@@ -141,7 +141,7 @@ function checkSkeleton(rigReferencePaths, joints, warnings) {
 // --- F-153 skeleton extension contract (allowExtras references) ----------
 // Bone-name grammar for characters on a core skeleton plus extras.
 const SEC_BONE_RE =
-  /^sec_(hair|hem|cloth|cape|sleeve|bag|beard|tail|ear|acc)_(l|r|c)(f|b)?([0-9])_([1-3])$/;
+  /^sec_(hair|hem|cloth|cape|sleeve|bag|beard|tail|ear|acc)_(l|r|c)(f|b)?([0-9])_([1-4])$/;
 const PROP_BONE_RE = /^prop_(weapon|shield|hat|back|fx)_(l|r|c)$/;
 const EXTRA_BONE_CAP = 30;
 // Weight-sum tolerance by WEIGHTS accessor: float 1e-3; normalized
@@ -238,7 +238,7 @@ function checkSkeletonExtras(ref, joints, parents) {
           ]);
         }
       } else {
-        const expected = name.replace(/_[1-3]$/, `_${k - 1}`);
+        const expected = name.replace(/_[1-4]$/, `_${k - 1}`);
         if (parent !== expected) {
           violations.push([
             "skeleton-topology",
@@ -256,7 +256,7 @@ function checkSkeletonExtras(ref, joints, parents) {
     } else {
       violations.push([
         "skeleton-grammar",
-        `${name} matches neither sec_<kind>_<side><chain>_<1-3> nor prop_<kind>_<side>`,
+        `${name} matches neither sec_<kind>_<side><chain>_<1-4> nor prop_<kind>_<side>`,
       ]);
     }
   }

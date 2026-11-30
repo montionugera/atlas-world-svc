@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cnkk88ij13bbb"
-path="res://.godot/imported/grass_1_a_color1_forest_texture.png-36fb7f290a100c7a2f8b2d15fbe9886a.ctex"
+path.s3tc="res://.godot/imported/grass_1_a_color1_forest_texture.png-36fb7f290a100c7a2f8b2d15fbe9886a.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "63ce3991c114f110ae42a679611ddbcc"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/nature/grass_1_a_color1_forest_texture.png"
-dest_files=["res://.godot/imported/grass_1_a_color1_forest_texture.png-36fb7f290a100c7a2f8b2d15fbe9886a.ctex"]
+dest_files=["res://.godot/imported/grass_1_a_color1_forest_texture.png-36fb7f290a100c7a2f8b2d15fbe9886a.s3tc.ctex"]
 
 [params]
 

@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-storm-sea-arch-terraces",
+  "name": "Storm Sea-Arch Terraces",
+  "map_id": null,
+  "parent_district_id": "district-stormtide-tidal-arch",
+  "parent_continent_id": "continent-07-stormtide",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Wave-carved limestone terraces tested by thunder-squalls and elite sea-predators.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    0,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    46,
+    52
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Storm Sea-Arch Terraces within Tidal Atoll & Trench Rim, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Tidal Atoll & Trench Rim by landmarks characteristic of Stormtide at Lv 46-52.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Storm Sea-Arch Terraces once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Tidal Atoll & Trench Rim (district-stormtide-tidal-arch) under continent-07-stormtide at grid [0, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Stormtide visual identity within Tidal Atoll & Trench Rim at Lv 46-52."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-stormtide-tidal-arch.grid_nodes at [0, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-arch-thunder-elemental",
+      "monster_id": "mob-arch-thunder-elemental",
+      "monster_name": "Arch Thunder-Squall",
+      "spawn_count": 7,
+      "respawn_seconds": 18.5,
+      "level": 48,
+      "element": "Wind",
+      "size": "Large",
+      "race": "Formless",
+      "family": "elemental",
+      "item_drops": [
+        {
+          "item_id": "item-thunderhead-condensate",
+          "item_name": "Thunderhead Condensate",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-fulgurated-limestone",
+          "item_name": "Fulgurated Limestone",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-arch-thunder-elemental",
+        "card_name": "Arch Thunder-Squall Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "INT +2, Wind skill damage +10%."
+      }
+    },
+    {
+      "spawn_id": "spawn-limestone-tide-golem",
+      "monster_id": "mob-limestone-tide-golem",
+      "monster_name": "Limestone Tide-Golem",
+      "spawn_count": 6,
+      "respawn_seconds": 20.0,
+      "level": 50,
+      "element": "Earth",
+      "size": "Large",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-wave-carved-archstone",
+          "item_name": "Wave-Carved Archstone",
+          "drop_chance_percent": 39.0
+        },
+        {
+          "item_id": "item-sea-glass-keystone",
+          "item_name": "Sea-Glass Keystone",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-limestone-tide-golem",
+        "card_name": "Limestone Tide-Golem Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Armor",
+        "modifier_summary": "DEF +7, Max HP +250."
+      }
+    },
+    {
+      "spawn_id": "spawn-terrace-pelagic-leviathan-spawn",
+      "monster_id": "mob-terrace-pelagic-leviathan-spawn",
+      "monster_name": "Terrace Sea-Serpent",
+      "spawn_count": 7,
+      "respawn_seconds": 19.0,
+      "level": 52,
+      "element": "Water",
+      "size": "Large",
+      "race": "Fish",
+      "family": "fish",
+      "item_drops": [
+        {
+          "item_id": "item-abyssal-arch-fin",
+          "item_name": "Abyssal Arch-Fin",
+          "drop_chance_percent": 35.0
+        },
+        {
+          "item_id": "item-storm-pearl-eye",
+          "item_name": "Storm-Pearl Eye",
+          "drop_chance_percent": 15.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-terrace-pelagic-leviathan-spawn",
+        "card_name": "Terrace Sea-Serpent Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Garment",
+        "modifier_summary": "MDEF +6, Water damage taken -12%."
+      }
+    }
+  ]
+}

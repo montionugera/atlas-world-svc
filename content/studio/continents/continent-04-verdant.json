@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "id": "continent-04-verdant",
+  "name": "Verdant",
+  "status": "mystery",
+  "core_rationale": "Ancient emerald canopy river-delta shaped by the World-Prowler's wild root-surge during the God Wars, spanning Lv 20-45 jungle isles, mangrove lagoons, and the Sun-Pyramid Sanctum.",
+  "parent_world_history_causes": {
+    "world_history_id": "world-history-cradle-of-embers",
+    "god_patron_ids": [
+      "god-legendary-beast"
+    ],
+    "war_scar_ids": [
+      "scar-architect-seal-lattice",
+      "scar-divine-citadel-pillars"
+    ],
+    "causal_summary": "World-Prowler's primal root-veins nourish giant banyans and stepped river sanctuaries sealed under The Architect's outer lattice."
+  },
+  "level_band": {
+    "min_level": 20,
+    "max_level": 45
+  },
+  "climate_profile": {
+    "macro_biome": "Emerald canopy river-delta of towering banyans, golden bamboo valleys, and mossy limestone terraces",
+    "weather_phenomena": [
+      "Warm monsoon mist that thickens emerald canopy shadows at dusk and carries orchid scent along bamboo ferry routes",
+      "Sunlit river-breeze clearing delta fog at noon, turning wet mangrove sandbars and limestone steps mirror-bright",
+      "Brief heavy canopy squalls drumming off colossal banyan crowns while waterfall rainbows arch over upper terraces",
+      "Tidal delta updrafts cooling the river crossings at dawn and setting hollow bamboo bridge-chimes ringing"
+    ],
+    "skybox_palette": "Warm emerald-gold sky pierced by colossal banyan crowns and distant waterfall mist"
+  },
+  "civilization_style": {
+    "culture_archetype": "Canopy ferry-folk, bamboo bridge-wrights, and banyan shrine wardens",
+    "architecture_motif": "Suspended bamboo walkways, carved river-stone piers, and mossy pyramid terraces",
+    "character_scale_adaptation": "Canopy bridges span 4.5m wide (>= 3.5m law) with 0.15m stepped stone stairs and 0.60m market counters for 1.05m adventurers."
+  },
+  "travel_links": [
+    {
+      "target_continent_id": "continent-01-hearthbloom-basin",
+      "travel_mode": "ferry_river",
+      "hub_name": "Delta Canopy Port",
+      "status": "locked_by_mystery",
+      "unlock_rationale": "Flat-bottomed bamboo pole-ferries depart Delta Canopy Port across shifting silt shoals and tidal mangrove rips, where territorial river-crocs and dense canopy fog bar passage until the World-Prowler lattice weakens."
+    }
+  ],
+  "district_ids": [
+    "district-verdant-canopy-delta",
+    "district-verdant-sun-highlands"
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Delta ferrymen say the giant banyan at the center of Verdant remembers every footstep taken beneath its roots.",
+    "visual_silhouette": "An endless emerald river-delta crowned by a colossal banyan canopy and a stepped sandstone sun-pyramid.",
+    "unanswered_question": "What primal seal-altar sleeps beneath the Sun-Pyramid Sanctum at the northern edge of Verdant?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Directly inherits god-legendary-beast and scar-architect-seal-lattice from world-history-cradle-of-embers."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "An endless emerald river-delta crowned by a colossal banyan canopy and a stepped sandstone sun-pyramid."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: full 1.05m character scale metrics and prop kits will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: organizes 2 Mystery district(s) for Lv 20-45 progression without district_links."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains all districts and nodes in Mystery status behind Fog of Lore with complete mystery_hook."
+    }
+  }
+}

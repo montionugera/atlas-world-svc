@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-weeping-crypt-cells",
+  "name": "Weeping Crypt-Cells",
+  "map_id": null,
+  "parent_district_id": "district-death-d2-sunken-ossuary",
+  "parent_continent_id": "continent-13-pale-crossing-death-realm",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Tight subterranean labyrinth of dark burial cells and broken sarcophagi.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    44,
+    47
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Veterans warn that Weeping Crypt-Cells inside Floor D2 \u00b7 Sunken Ossuary swarms with hostile dungeon packs and rare drops.",
+    "visual_silhouette": "Hostile multi-chamber dungeon wing of Pale Crossing at Lv 44-47.",
+    "unanswered_question": "What rare elite or ancient relic waits in the deepest recess of Weeping Crypt-Cells?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Floor D2 \u00b7 Sunken Ossuary (district-death-d2-sunken-ossuary) under continent-13-pale-crossing-death-realm at grid [1, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Pale Crossing hostile dungeon identity at Lv 44-47."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-death-d2-sunken-ossuary.grid_nodes at [1, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-sarcophagus-chain-wraith",
+      "monster_id": "mob-sarcophagus-chain-wraith",
+      "monster_name": "Sarcophagus Chain-Wraith",
+      "spawn_count": 9,
+      "respawn_seconds": 14.0,
+      "level": 45,
+      "element": "Ghost",
+      "size": "Medium",
+      "race": "Undead",
+      "family": "undead",
+      "item_drops": [
+        {
+          "item_id": "item-cold-iron-crypt-link",
+          "item_name": "Cold-Iron Crypt Link",
+          "drop_chance_percent": 45.0
+        },
+        {
+          "item_id": "item-grave-linen-scrap",
+          "item_name": "Grave Linen Scrap",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-sarcophagus-chain-wraith",
+        "card_name": "Sarcophagus Chain-Wraith Card",
+        "drop_chance_percent": 0.012,
+        "equipment_slot": "Weapon",
+        "modifier_summary": "Ghost Property Physical Attack +8%, ATK +10"
+      }
+    },
+    {
+      "spawn_id": "spawn-cell-gate-iron-gargoyle",
+      "monster_id": "mob-cell-gate-iron-gargoyle",
+      "monster_name": "Cell-Gate Iron Gargoyle",
+      "spawn_count": 8,
+      "respawn_seconds": 15.5,
+      "level": 46,
+      "element": "Neutral",
+      "size": "Medium",
+      "race": "Formless",
+      "family": "construct",
+      "item_drops": [
+        {
+          "item_id": "item-rusted-portcullis-tooth",
+          "item_name": "Rusted Portcullis Tooth",
+          "drop_chance_percent": 47.0
+        },
+        {
+          "item_id": "item-crypt-stone-mortar",
+          "item_name": "Crypt Stone Mortar",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-cell-gate-iron-gargoyle",
+        "card_name": "Cell-Gate Iron Gargoyle Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Footgear",
+        "modifier_summary": "DEF +4, Curse Resistance +20%"
+      }
+    },
+    {
+      "spawn_id": "spawn-crypt-miasma-fiend",
+      "monster_id": "mob-crypt-miasma-fiend",
+      "monster_name": "Crypt Miasma-Fiend",
+      "spawn_count": 8,
+      "respawn_seconds": 15.0,
+      "level": 47,
+      "element": "Poison",
+      "size": "Medium",
+      "race": "Demon",
+      "family": "demon",
+      "item_drops": [
+        {
+          "item_id": "item-miasma-gland-vial",
+          "item_name": "Miasma Gland Vial",
+          "drop_chance_percent": 42.0
+        },
+        {
+          "item_id": "item-charred-horn-tip",
+          "item_name": "Charred Horn Tip",
+          "drop_chance_percent": 18.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-crypt-miasma-fiend",
+        "card_name": "Crypt Miasma-Fiend Card",
+        "drop_chance_percent": 0.01,
+        "equipment_slot": "Garment",
+        "modifier_summary": "Poison Resistance +15%, MATK +12"
+      }
+    }
+  ]
+}

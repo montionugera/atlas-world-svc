@@ -48,7 +48,24 @@
         "y": 20.0
       }
     },
-    "South": null,
+    "South": {
+      "portal_id": "portal-cinder-apron-south-lotus",
+      "direction": "South",
+      "target_node_id": "hunting-area-lotus-kiln-rim",
+      "target_map_id": "lotus-kiln-rim",
+      "target_direction": "North",
+      "gate_state": "open",
+      "trigger_box_meters": {
+        "x": 200.0,
+        "y": 384.0,
+        "width": 2.4,
+        "height": 1.2
+      },
+      "arrival_point_meters": {
+        "x": 200.0,
+        "y": 380.0
+      }
+    },
     "East": {
       "portal_id": "portal-cinder-apron-east-pinion",
       "direction": "East",
@@ -171,7 +188,7 @@
     },
     "spatial_and_ecological_consistency": {
       "verified": true,
-      "evidence": "Symmetric West portal to town-kilnwatch-bastion, East viaduct portal to town-pinion-terminus, North fog_of_lore portal to hunting-area-slag-chasm, and Level 15 to 18 construct/spirit fauna."
+      "evidence": "Symmetric West portal to town-kilnwatch-bastion, South portal to hunting-area-lotus-kiln-rim, East viaduct portal to town-pinion-terminus, North fog_of_lore portal to hunting-area-slag-chasm, and Level 15 to 18 construct/spirit fauna."
     },
     "intentional_mystery_discipline": {
       "verified": true,

@@ -47,6 +47,7 @@ namespace AtlasWorld.Client.World
             await CheckWeaponSwap(reg!);
             CheckEntityViewWiring();
             await CheckMaroFolkGirl(reg!);
+            await Batch1MobVerify.Run(this, reg!, Report);
             await NextFrames(1);
         }
 

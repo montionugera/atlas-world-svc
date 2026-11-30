@@ -21,7 +21,7 @@ test("every serial section appears in exactly one parallel group, and vice versa
 test("section names are unique and each maps to a function", () => {
   const names = serial.map((e) => e.split("|")[0]);
   assert.equal(new Set(names).size, names.length);
-  for (const e of serial) assert.match(e, /^[^|]+\|[a-z_]+$/, e);
+  for (const e of serial) assert.match(e, /^[^|]+\|[a-z][a-z0-9_]*$/, e);
 });
 
 test("shared-state constraints: contracts jest follows server-rs; explorer-sharing suites stay together", () => {

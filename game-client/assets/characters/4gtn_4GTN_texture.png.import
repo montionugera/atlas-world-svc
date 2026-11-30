@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1i887u5a7pit"
-path="res://.godot/imported/4gtn_4GTN_texture.png-8566d4ccd8ab7522c6f0517bfcc52525.ctex"
+path.s3tc="res://.godot/imported/4gtn_4GTN_texture.png-8566d4ccd8ab7522c6f0517bfcc52525.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2f374631ba5804b00597981340e61b7c"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/4gtn_4GTN_texture.png"
-dest_files=["res://.godot/imported/4gtn_4GTN_texture.png-8566d4ccd8ab7522c6f0517bfcc52525.ctex"]
+dest_files=["res://.godot/imported/4gtn_4GTN_texture.png-8566d4ccd8ab7522c6f0517bfcc52525.s3tc.ctex"]
 
 [params]
 

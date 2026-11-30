@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "town-trench-rim-camp",
+  "name": "Trench Rim Camp",
+  "map_id": null,
+  "parent_district_id": "district-stormtide-tidal-arch",
+  "parent_continent_id": "continent-07-stormtide",
+  "node_type": "town",
+  "status": "mystery",
+  "core_rationale": "Eastern dive-staging camp overlooking Thalassor's Trench Stairs into Underwater A1.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    46,
+    52
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak in hushed tones about Trench Rim Camp within Tidal Atoll & Trench Rim, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Tidal Atoll & Trench Rim by landmarks characteristic of Stormtide at Lv 46-52.",
+    "unanswered_question": "What hidden trial or Architect seal fragment waits at Trench Rim Camp once the frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Tidal Atoll & Trench Rim (district-stormtide-tidal-arch) under continent-07-stormtide at grid [1, 1] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Stormtide visual identity within Tidal Atoll & Trench Rim at Lv 46-52."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-stormtide-tidal-arch.grid_nodes at [1, 1] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  }
+}

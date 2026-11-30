@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hunting-area-canopy-vine-basin",
+  "name": "Canopy Vine Basin",
+  "map_id": null,
+  "parent_district_id": "district-verdant-canopy-delta",
+  "parent_continent_id": "continent-04-verdant",
+  "node_type": "hunting_area",
+  "status": "mystery",
+  "core_rationale": "Layered jungle heartlands between River-Span and Lagoon Crossing camps where canopy stalkers ambush caravans.",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    0
+  ],
+  "floor_index": 0,
+  "level_range": [
+    28,
+    34
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Experienced hunters share campfire charts of Canopy Vine Basin across Canopy River-Delta, marking rich monster trails and regional drops.",
+    "visual_silhouette": "Expansive open-world hunting grounds of Verdant at Lv 28-34, clearly bounded by roads and terrain landmarks.",
+    "unanswered_question": "What rare elite spawns or regional crafting materials emerge in Canopy Vine Basin when weather shifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Canopy River-Delta (district-verdant-canopy-delta) under continent-04-verdant at grid [1, 0] (floor 0)."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Verdant visual identity within Canopy River-Delta at Lv 28-34."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: terrain tile and 1.05m scale metrics will be bound when promoted to Canon."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-verdant-canopy-delta.grid_nodes at [1, 0] with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook with zero filler map geometry."
+    }
+  },
+  "resident_spawns": [
+    {
+      "spawn_id": "spawn-canopy-panther-prowler",
+      "monster_id": "mob-canopy-panther-prowler",
+      "monster_name": "Canopy Panther-Prowler",
+      "spawn_count": 9,
+      "respawn_seconds": 14.0,
+      "level": 29,
+      "element": "Shadow",
+      "size": "Medium",
+      "race": "Beast",
+      "family": "beast",
+      "item_drops": [
+        {
+          "item_id": "item-obsidian-spot-pelt",
+          "item_name": "Obsidian-Spot Pelt",
+          "drop_chance_percent": 40.0
+        },
+        {
+          "item_id": "item-vine-runner-sinew",
+          "item_name": "Vine-Runner Sinew",
+          "drop_chance_percent": 24.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-canopy-panther-prowler",
+        "card_name": "Canopy Panther-Prowler Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Garment",
+        "modifier_summary": "FLEE +10, Perfect Dodge +2."
+      }
+    },
+    {
+      "spawn_id": "spawn-strangler-liana-hydra",
+      "monster_id": "mob-strangler-liana-hydra",
+      "monster_name": "Strangler Liana-Bud",
+      "spawn_count": 7,
+      "respawn_seconds": 18.0,
+      "level": 31,
+      "element": "Poison",
+      "size": "Large",
+      "race": "Plant",
+      "family": "plant",
+      "item_drops": [
+        {
+          "item_id": "item-coiled-liana-tendril",
+          "item_name": "Coiled Liana Tendril",
+          "drop_chance_percent": 43.0
+        },
+        {
+          "item_id": "item-venom-orchidsap",
+          "item_name": "Venom Orchid-Sap",
+          "drop_chance_percent": 20.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-strangler-liana-hydra",
+        "card_name": "Strangler Liana-Bud Card",
+        "drop_chance_percent": 0.015,
+        "equipment_slot": "Accessory",
+        "modifier_summary": "Adds 4% chance to inflict Poison on physical hit."
+      }
+    },
+    {
+      "spawn_id": "spawn-lantern-hornet-drummer",
+      "monster_id": "mob-lantern-hornet-drummer",
+      "monster_name": "Lantern Hornet-Drummer",
+      "spawn_count": 12,
+      "respawn_seconds": 11.5,
+      "level": 33,
+      "element": "Wind",
+      "size": "Small",
+      "race": "Insect",
+      "family": "insect",
+      "item_drops": [
+        {
+          "item_id": "item-amber-thorax-wing",
+          "item_name": "Amber Thorax-Wing",
+          "drop_chance_percent": 38.0
+        },
+        {
+          "item_id": "item-canopy-sting-needle",
+          "item_name": "Canopy Sting-Needle",
+          "drop_chance_percent": 22.0
+        }
+      ],
+      "monster_card_drop": {
+        "card_id": "card-lantern-hornet-drummer",
+        "card_name": "Lantern Hornet-Drummer Card",
+        "drop_chance_percent": 0.02,
+        "equipment_slot": "Headgear",
+        "modifier_summary": "DEX +2, ASPD +3%."
+      }
+    }
+  ]
+}
