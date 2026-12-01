@@ -141,5 +141,38 @@
       "verified": true,
       "evidence": "Seals the northern Sun-Coil Spire frontier with a fog_of_lore portal and Master Clockmakers barometer rumor."
     }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "biome_id": "clockwork_canyon",
+    "map_position": {
+      "x": 62.9,
+      "y": 32.3
+    },
+    "elevation_band": 1,
+    "biome": "Central volcanic-brass crater of Continent 02 where Krono the Brass Titan's primary mainspring coil still beats, venting rhythmic steam plumes that drive the surrounding foundry towns.",
+    "climate": {
+      "temperature": "warm",
+      "moisture": "dry"
+    },
+    "weather": [
+      {
+        "name": "Dry Brass Wind",
+        "when": "daytime",
+        "feel": "crisp dry gusts over weathered stone"
+      },
+      {
+        "name": "Amber Dust Veil",
+        "when": "dusk",
+        "feel": "soft atmospheric haze along the horizon"
+      }
+    ],
+    "water": "Deep incised gorge streams and turquoise canyon pools",
+    "far_landmark": "Grand Escapement Ring",
+    "discovery_hooks": [
+      "Ancient mechanism ruins overlooking Mainspring Caldera.",
+      "Overlook sightline across the neighboring districts from Mainspring Caldera."
+    ],
+    "status": "canon"
   }
 }

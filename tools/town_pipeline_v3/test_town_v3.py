@@ -7,13 +7,24 @@ import re
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
+import geom_oracle
 import town_v3
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAN_NAME = os.environ.get("TOWN_V3_PLAN", "maro_bell_v3_slice")
 PLAN_PATH = ROOT / f"game-client/assets/data/towns/{PLAN_NAME}.json"
 BAKED_PATH = ROOT / f"game-client/assets/data/towns/{PLAN_NAME}.baked.json"
+_UNMODIFIED_BAKE = []
+
+
+def unmodified_bake():
+    if not _UNMODIFIED_BAKE:
+        _UNMODIFIED_BAKE.append(town_v3.bake(json.loads(PLAN_PATH.read_text())))
+    return copy.deepcopy(_UNMODIFIED_BAKE[0])
+
+
 FIXTURES = {
     "maro_bell_v3_slice": {
         "only_stair": "stair_craft_nw_entry", "walk_line_lot": "Lot_Guild_Guard_W", "into_walk_line": (-4.0, -1.8),
@@ -428,8 +439,16 @@ class SlicePlanContract(unittest.TestCase):
         self.assertEqual(violations, [])
         self.assertLess(time.perf_counter() - started, FIX["check_s"])
 
+    def test_a_changed_copy_of_the_shared_bake_leaves_the_next_call_unchanged(self):
+        first = unmodified_bake()
+        first["solids"].clear()
+        first["ground"]["id"] = "changed"
+        again = unmodified_bake()
+        self.assertTrue(again["solids"])
+        self.assertNotEqual(again["ground"]["id"], "changed")
+
     def test_every_boundary_edge_resolves_to_one_of_the_four_types(self):
-        baked = town_v3.bake(self.plan)
+        baked = unmodified_bake()
         self.assertTrue(baked["boundary"])
         self.assertEqual({b["type"] for b in baked["boundary"]}, {"wall", "stair", "shore_with_exit", "drop_with_recovery", "ground"})
 
@@ -438,18 +457,18 @@ class SlicePlanContract(unittest.TestCase):
             with self.subTest(mutation=mutate.__name__, rule=code):
                 plan = copy.deepcopy(self.plan)
                 mutate(plan)
-                violations, _ = town_v3.check(plan)
-                self.assertIn(code, {c for c, _ in violations})
-                with self.assertRaises(ValueError):
+                with self.assertRaises(ValueError) as refused:
                     town_v3.bake(plan)
+                self.assertTrue(str(refused.exception).startswith("plan refused:"))
+                self.assertIn(f"\n  {code}: ", str(refused.exception))
 
     def test_committed_bake_matches_the_plan(self):
-        self.assertEqual(BAKED_PATH.read_text(), town_v3.dumps(town_v3.bake(self.plan)))
+        self.assertEqual(BAKED_PATH.read_text(), town_v3.dumps(unmodified_bake()))
 
     def test_no_wall_or_mass_top_is_within_jump_reach_of_a_walk_surface(self):
         reach_up = town_v3.JUMP_APEX_M + self.plan["scale_contract"]["max_step_up_m"]
         pieces = town_v3.pieces_of(self.plan)
-        blockers = [s for s in town_v3.bake(self.plan)["solids"] if s["kind"] in ("barrier", "mass")]
+        blockers = [s for s in unmodified_bake()["solids"] if s["kind"] in ("barrier", "mass")]
         self.assertTrue(blockers)
         for solid in blockers:
             footprint = [(x, z) for x, _, z in solid["top"]]
@@ -460,7 +479,7 @@ class SlicePlanContract(unittest.TestCase):
                         self.assertGreater(lowest_top, max(piece["axis"][2], piece["axis"][3]) + reach_up)
 
     def test_corridor_walls_are_human_scale_and_an_invisible_barrier_occupies_every_wall_top(self):
-        baked = town_v3.bake(self.plan)
+        baked = unmodified_bake()
         walls = [s for s in baked["solids"] if s["kind"] in ("wall", "post")]
         barriers = {s["of"]: s for s in baked["solids"] if s["kind"] == "barrier" and s["of"] != "ground"}
         gates = {g["id"] for g in self.plan["gates"]}
@@ -476,7 +495,7 @@ class SlicePlanContract(unittest.TestCase):
                 self.assertLessEqual(barrier["bottom_y"], min(y for _, y, _ in wall["top"]))
 
     def test_a_wall_is_drawn_from_its_deck_up_and_a_retaining_face_carries_it(self):
-        baked = town_v3.bake(self.plan)
+        baked = unmodified_bake()
         walls = [s for s in baked["solids"] if s["kind"] == "wall"]
         faces = {s["of"]: s for s in baked["solids"] if s["kind"] == "retaining"}
         self.assertEqual(set(faces), {s["id"] for s in baked["solids"] if s["kind"] in ("wall", "post")})
@@ -491,7 +510,7 @@ class SlicePlanContract(unittest.TestCase):
                     self.assertEqual(face, [top[0], low, top[2]])
 
     def test_a_sightline_ray_crosses_every_wall_lower_than_the_eye(self):
-        baked = town_v3.bake(self.plan)
+        baked = unmodified_bake()
         sight = baked["tests"]["sightlines"]
         reference = self.plan["scale_contract"]["player_reference_height_m"]
         self.assertAlmostEqual(sight["eye_m"], town_v3.EYE_RATIO * reference, delta=0.002)
@@ -577,19 +596,19 @@ class SlicePlanContract(unittest.TestCase):
     def test_only_barriers_are_invisible_and_every_other_baked_kind_is_drawn(self):
         geometry = (ROOT / "game-client/src/World/TownV3Geometry.gd").read_text()
         drawn = set(re.findall(r'"(\w+)": Color', geometry.split("const SOLID_COLORS")[1].split("}")[0]))
-        kinds = {s["kind"] for s in town_v3.bake(self.plan)["solids"]}
+        kinds = {s["kind"] for s in unmodified_bake()["solids"]}
         self.assertEqual(town_v3.INVISIBLE_KINDS, ("barrier",))
         self.assertEqual(kinds - drawn, {"barrier"})
         self.assertIn("ground", drawn)
 
     def test_only_a_floating_mass_has_an_underside(self):
-        baked = town_v3.bake(self.plan)
+        baked = unmodified_bake()
         floating = {f"mass__{m['id']}" for m in town_v3.all_masses(self.plan, town_v3.gate_modules(self.plan)) if m.get("floating")}
         self.assertTrue(floating)
         self.assertEqual({s["id"] for s in baked["solids"] if s.get("underside")}, floating)
 
     def test_no_ground_lies_under_paving_or_inside_a_mass(self):
-        baked = town_v3.bake(self.plan)
+        baked = unmodified_bake()
         ground = baked["ground"]
         for court in (FIX["sit_rim"], "terrace_landing_nw", "south_bridge_forecourt"):
             poly = [tuple(q) for q in by_id(self.plan["courts"], court)["polygon"]]
@@ -604,23 +623,24 @@ class SlicePlanContract(unittest.TestCase):
                 self.assertIsNotNone(town_v3.surface_at(town_v3.pieces_of(self.plan), ground, tuple(q)))
 
     def test_seen_equals_walkable_inputs(self):
-        baked = town_v3.bake(self.plan)
+        baked = unmodified_bake()
         self.assertTrue(all(len(s["top"]) >= 3 and s["plan_id"] for s in baked["solids"]))
         self.assertLessEqual({m["id"] for m in self.plan["masses"]}, {s["plan_id"] for s in baked["solids"] if s["kind"] == "mass"})
 
     def test_baked_slice_passes_the_plan_to_bake_contract(self):
-        self.assertEqual(town_v3.check_bake(self.plan, town_v3.bake(self.plan)), [])
+        self.assertEqual(town_v3.check_bake(self.plan, unmodified_bake()), [])
 
     def test_each_bake_mutation_turns_its_plan_to_bake_rule_red(self):
-        baked = json.loads(town_v3.dumps(town_v3.bake(self.plan)))
+        baked = json.loads(town_v3.dumps(unmodified_bake()))
+        pieces = town_v3.pieces_of(self.plan)
         for mutate, code in BAKE_MUTATIONS:
             with self.subTest(mutation=mutate.__name__, rule=code):
                 broken = copy.deepcopy(baked)
                 mutate(broken)
-                self.assertIn(code, {c for c, _ in town_v3.check_bake(self.plan, broken)})
+                self.assertIn(code, {c for c, _ in town_v3.check_bake(self.plan, broken, pieces)})
 
     def test_each_gate_is_one_module_and_walls_and_bridge_sit_on_its_anchors(self):
-        baked = town_v3.bake(self.plan)
+        baked = unmodified_bake()
         for gate in self.plan["gates"]:
             parts = {s["id"] for s in baked["solids"] if s["plan_id"] == gate["id"] and s["kind"] not in ("wall", "post", "barrier", "retaining")}
             self.assertEqual(parts, {f"walk__{gate['id']}__passage"} | {f"mass__{gate['id']}__{p}" for p in ("tower_r", "tower_l", "lintel")})
@@ -631,7 +651,7 @@ class SlicePlanContract(unittest.TestCase):
         self.assertEqual({s["plan_id"] for s in walls}, {w["id"] for w in self.plan["city_walls"]})
 
     def test_ground_meets_every_ground_rim_inside_the_band_and_covers_every_mass(self):
-        baked = town_v3.bake(self.plan)
+        baked = unmodified_bake()
         ground = baked["ground"]
         rims = [b for b in baked["boundary"] if b["type"] == "ground"]
         self.assertGreaterEqual(len(rims), 8)
@@ -644,7 +664,7 @@ class SlicePlanContract(unittest.TestCase):
 
     def test_no_tree_wall_or_mass_top_is_within_jump_reach_of_the_ground(self):
         reach_up = town_v3.JUMP_APEX_M + self.plan["scale_contract"]["max_step_up_m"]
-        baked = town_v3.bake(self.plan)
+        baked = unmodified_bake()
         for s in baked["solids"]:
             if s["kind"] in ("barrier", "mass", "tree"):
                 near = town_v3.ground_max_near(baked["ground"], [(x, z) for x, _, z in s["top"]], 4.0)
@@ -790,7 +810,7 @@ class FreeformRoad(unittest.TestCase):
         self.pieces = {p["id"]: p for p in town_v3.pieces_of(self.plan)}
 
     def test_each_freeform_road_bakes_one_walk_solid_with_no_overlap_and_no_joint_pad(self):
-        baked = town_v3.bake(self.plan)
+        baked = unmodified_bake()
         nodes = {n["id"]: n for n in self.plan["nodes"]}
         courts = [p for p in self.pieces.values() if p["kind"] == "court"]
         for rid in FREEFORM:
@@ -834,12 +854,12 @@ class FreeformRoad(unittest.TestCase):
                     setattr(town_v3, name, kept)
 
     def test_collision_moved_past_the_drawn_edge_is_refused(self):
-        baked = json.loads(town_v3.dumps(town_v3.bake(self.plan)))
+        baked = json.loads(town_v3.dumps(unmodified_bake()))
         collision_moved_past_the_drawn_edge(baked)
         self.assertIn("collision_past_drawn_edge", {c for c, _ in town_v3.check_bake(self.plan, baked)})
 
     def test_the_bake_contract_measures_the_baked_drawn_faces(self):
-        baked = json.loads(town_v3.dumps(town_v3.bake(self.plan)))
+        baked = json.loads(town_v3.dumps(unmodified_bake()))
         y = solid(baked, f"walk__{FREEFORM[0]}")["top"][0][1]
         for name, codes in (("every face deleted", {"chord_error_exceeded", "collision_past_drawn_edge"}),
                             ("two top faces deleted mid-road", {"chord_error_exceeded"})):
@@ -865,7 +885,7 @@ class FreeformRoad(unittest.TestCase):
                     self.assertEqual(codes, set())
 
     def test_generated_lanes_stay_on_the_paving_for_their_whole_length(self):
-        lanes = town_v3.bake(self.plan)["tests"]["lanes"]
+        lanes = unmodified_bake()["tests"]["lanes"]
         for rid in FREEFORM:
             poly = self.pieces[rid]["poly"]
             for lane in [l for l in lanes if l["id"].startswith(rid + "@")]:
@@ -1074,9 +1094,12 @@ class WallBuilder(unittest.TestCase):
         _, _, posts, _ = self.build(_path((-10.0, 0.0), (0.0, 0.0), (0.0, 10.0)))
         self.assertEqual(posts, [])
 
-    def test_a_keyhole_court_is_refused_until_split_events_are_built(self):
+    def test_a_keyhole_court_bakes_sound_walls_with_split_events(self):
         keyhole = _court((10.0, 2.0), (0.2, 2.0), (0.3, 0.0), (-0.3, 0.0), (-0.2, 2.0), (-10.0, 2.0), (-10.0, -6.0), (10.0, -6.0))
-        self.assertIn("wall_joint_unmitred", self.build(keyhole)[3])
+        raw, out, posts, violations = self.build(keyhole)
+        self.assertEqual(violations, [])
+        self.assertEqual(len(out), len(keyhole))
+        self.assert_sound(raw, out, posts)
 
     def test_a_near_parallel_cap_does_not_thin_the_long_wall(self):
         raw, out, _, _ = self.build(PROBES["r2_near_parallel_cap_after_a_stub"])
@@ -1175,12 +1198,637 @@ class CornerWeld(unittest.TestCase):
     def test_the_live_town_needs_the_weld(self):
         plan = json.loads((Path(__file__).resolve().parents[2] / "game-client/assets/data/towns/maro_bell_v3_town.json").read_text())
         weld = town_v3.weld_corners
-        town_v3.weld_corners = lambda pieces: pieces
+        town_v3.weld_corners = lambda pieces, errors=None: pieces
         try:
             violations, _ = town_v3.check(plan)
         finally:
             town_v3.weld_corners = weld
         self.assertIn("wall_run_uncovered", [code for code, _ in violations])
+
+
+def _synth_plan(courts, spawn_pt, parapets=None):
+    return {
+        "scene": "synthetic",
+        "base_y": -3.0,
+        "scale_contract": {
+            "min_walkway_clear_m": 3.5,
+            "max_step_up_m": 0.32,
+            "door_apron_max_m": 1.5,
+            "player_reference_height_m": 0.94,
+            "height_ratios": {
+                "railing": 0.62,
+                "sit_rim": 0.36,
+                "bed_kerb": 0.1,
+                "above_head_wall": 2.55,
+                "door": 1.6,
+                "door_width": 0.95,
+            },
+        },
+        "parapets": parapets or {"default": "railing", "by_kind": {}, "by_piece": {}, "by_edge": {}},
+        "levels": {"town": 5.2},
+        "nodes": [{"id": "n_spawn", "x": spawn_pt[0], "z": spawn_pt[1], "level": "town", "kind": "junction"}],
+        "spawn": {"node": "n_spawn", "yaw_deg": 0.0},
+        "route": ["n_spawn"],
+        "roads": [],
+        "courts": list(courts),
+        "masses": [],
+        "gates": [],
+        "city_walls": [],
+        "water": [],
+        "planting": {"beds": [], "pits": [], "trees": []},
+        "probes": [],
+        "ground_walks": [],
+    }
+
+
+def _synth_court(cid, corners, edges=None):
+    runs = _court(*corners)
+    poly = [list(a) for a, _ in runs]
+    return {
+        "id": cid,
+        "level": "town",
+        "polygon": poly,
+        "edges": list(edges) if edges is not None else ["wall"] * len(poly),
+    }
+
+
+class WallEdgeCases(unittest.TestCase):
+    def _assert_bakes_with_oracle(self, plan):
+        violations, derived = town_v3.check(plan)
+        self.assertEqual(violations, [], f"check violations: {violations}")
+        baked = town_v3.bake(plan)
+        cb = town_v3.check_bake(plan, baked)
+        self.assertEqual(cb, [], f"check_bake violations: {cb}")
+        oracle_failures = geom_oracle.check_baked_invariants(derived)
+        self.assertEqual(oracle_failures, [], f"oracle invariants failed: {oracle_failures}")
+        return derived, baked
+
+    def _assert_refused_with(self, plan, code):
+        violations, _ = town_v3.check(plan)
+        codes = [c for c, _ in violations]
+        self.assertIn(code, codes, f"expected {code!r} in {codes}")
+
+    def test_case_1_diagonal_wall_clipped_flush_to_deck(self):
+        plan = _synth_plan([
+            _synth_court("cA", [(0, 0), (10, 0), (10, 10), (0, 10)], ["drop_with_recovery", "wall", "wall", "drop_with_recovery"]),
+            _synth_court("cB", [(-6, -6), (1, -6), (1, -1.12), (-1.12, 1), (-6, 1)]),
+            _synth_court("cBridge", [(-6, 1), (-2, 1), (-2, 10), (2, 10), (2, 14), (-6, 14)]),
+        ], (5, 5))
+        derived, _ = self._assert_bakes_with_oracle(plan)
+        self.assertLessEqual(geom_oracle.max_deck_intrusion_depth(derived), geom_oracle.WALL_JOINT_TOL_M)
+
+    def test_case_2a_notched_wall_covers_full_run(self):
+        plan = _synth_plan([
+            _synth_court("cA", [(0, 0), (10, 0), (10, 10), (0, 10)]),
+            _synth_court("cB", [(0, -10), (10, -10), (10, -4), (5, -0.15), (0, -4)]),
+            _synth_court("cBridge", [(10, -8), (14, -8), (14, 6), (10, 6)]),
+        ], (5, 5))
+        derived, _ = self._assert_bakes_with_oracle(plan)
+        cA0 = [w for w in derived["walls"] if w["edge"] == "cA:0"]
+        self.assertEqual(len(cA0), 1)
+
+    def test_case_2b_same_elevation_narrow_slot_refused(self):
+        plan = _synth_plan([
+            _synth_court("cA", [(0, 0), (10, 0), (10, 10), (0, 10)]),
+            _synth_court(
+                "cB",
+                [(10.08, 11.0), (10.08, -0.05), (9.8, -0.05), (9.8, -4.0), (20.0, -4.0), (20.0, 11.0), (10.2, 11.1)],
+                ["drop_with_recovery"] * 7,
+            ),
+            _synth_court("cBridge", [(0, 10), (4, 10), (4, 13), (14, 13), (14, 11), (20, 11), (20, 15), (0, 15)]),
+        ], (5, 5))
+        self._assert_refused_with(plan, "narrow_gap")
+
+    def test_case_2c_severed_wall_run_gives_two_sub_walls(self):
+        a, b = (0.0, 0.0), (10.0, 0.0)
+        wall = {
+            "id": "wall__cA__0__0",
+            "plan_id": "cA",
+            "edge": "cA:0",
+            "height_kind": "railing",
+            "normal": (0.0, -1.0),
+            "seen_m": 0.5828,
+            "unreachable": 8.2,
+            "footprint": [a, b, (10.0, -0.4), (0.0, -0.4)],
+            "ys": [5.2] * 4,
+            "seen": [5.7828] * 4,
+            "tops": [8.2] * 4,
+        }
+        cA = {"id": "cA", "poly": [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)], "axis": ((0.0, 0.0), (0.0, 0.0), 5.2, 5.2)}
+        cB = {"id": "cB", "poly": [(4.0, -4.0), (6.0, -4.0), (6.0, 0.0), (4.0, 0.0)], "axis": ((4.0, -4.0), (4.0, -4.0), 5.2, 5.2)}
+        out, posts, violations = town_v3.build_walls([wall], {"cA": cA, "cB": cB}, [cA, cB])
+        self.assertEqual(violations, [])
+        self.assertEqual(len(out), 2)
+        for w in out:
+            self.assertLessEqual(geom_oracle.intrusion_depth(w["footprint"], cB["poly"]), geom_oracle.WALL_JOINT_TOL_M)
+        self.assertLess(geom_oracle.overlap_area(out[0]["footprint"], out[1]["footprint"]), geom_oracle.SELF_OVERLAP_MAX_M2)
+        covers = [(w["footprint"], lambda _p: (5.2, 5.7828)) for w in out + posts] + [(cB["poly"], lambda _p: (5.2, 5.2))]
+        self.assertAlmostEqual(geom_oracle.run_coverage_gap(a, b, 5.2, 5.2, covers), 0.0, places=6)
+
+    def test_case_3_sharp_convex_relink_bevel_within_mitre_limit(self):
+        pts = [(10, 10), (0, 10), (0, 0), (-0.3, 0), (-0.2, 1.0), (-10, 1.0), (-10, -8), (10, -8)]
+        chords = []
+        for a, b in _court(*pts):
+            d = town_v3.unit(town_v3.sub(b, a))
+            chords.append({"a": a, "b": b, "d": d, "n": (d[1], -d[0])})
+        raw = town_v3._offset_strip(chords, True)
+        self.assertLessEqual(
+            geom_oracle.max_strip_deviation(chords, raw),
+            geom_oracle.WALL_MITRE_LIMIT * geom_oracle.WALL_THICK_M + geom_oracle.MITRE_SLACK_M,
+        )
+        plan = _synth_plan([_synth_court("c3", pts)], (5, -4))
+        self._assert_bakes_with_oracle(plan)
+
+    def test_case_4a_concave_pocket_bakes_without_run_gap(self):
+        pts = [(10, 10), (0, 10), (0, 0), (-0.2, 0), (-0.35, 0.08), (8.36, -5), (10, -5)]
+        plan = _synth_plan([_synth_court("c4a", pts)], (5, 5))
+        self._assert_bakes_with_oracle(plan)
+
+    def test_case_4b_chained_collapse_keeps_bevel_wedge(self):
+        pts = [(10, 10), (0, 10), (0, 0), (-0.28, 0), (-0.31, 0.05), (2.0, -8.0), (10.0, -8.0)]
+        chords = []
+        for a, b in _court(*pts):
+            d = town_v3.unit(town_v3.sub(b, a))
+            chords.append({"a": a, "b": b, "d": d, "n": (d[1], -d[0])})
+        raw = town_v3._offset_strip(chords, True)
+        cap_tip = raw[1][-2]
+        self.assertTrue(any(math.dist(q, cap_tip) <= 1e-4 for q in raw[3]))
+        plan = _synth_plan([_synth_court("c4b", pts)], (5, 0))
+        self._assert_bakes_with_oracle(plan)
+
+    def test_case_5_diverging_same_end_touch_166_deg_bakes(self):
+        plan = _synth_plan([
+            _synth_court("cA", [(0, 0), (10, 0), (10, 10), (0, 10)], ["drop_with_recovery", "wall", "wall", "wall"]),
+            _synth_court("cB", [(-10, -8), (-2, -8), (0, 0), (-10, 0)], ["wall", "wall", "drop_with_recovery", "wall"]),
+            _synth_court("cBridge", [(-10, 0), (-4, 0), (-4, 10), (4, 10), (4, 14), (-10, 14)]),
+        ], (5, 5))
+        self._assert_bakes_with_oracle(plan)
+
+    def test_case_5_acute_diverging_touch_gets_corner_post(self):
+        plan = _synth_plan([
+            _synth_court("cA", [(0, 0), (10, 0), (10, 10), (0, 10)], ["drop_with_recovery", "wall", "wall", "wall"]),
+            _synth_court("cB", [(-12, -8), (-10, -3), (0, 0), (-12, 0)], ["wall", "wall", "drop_with_recovery", "wall"]),
+            _synth_court("cBridge", [(-12, 0), (-6, 0), (-6, 10), (4, 10), (4, 14), (-12, 14)]),
+        ], (5, 5))
+        derived, _ = self._assert_bakes_with_oracle(plan)
+        self.assertTrue(
+            any(
+                geom_oracle.point_in_polygon((0.0, 0.0), p["footprint"], tol=0.02)
+                or geom_oracle.boundary_dist((0.0, 0.0), p["footprint"]) <= 0.02
+                for p in derived["posts"]
+            )
+        )
+
+    def test_case_6_keyhole_exterior_bay_bakes_with_split_events(self):
+        pts = [(10.0, 2.0), (0.2, 2.0), (0.3, 0.0), (-0.3, 0.0), (-0.2, 2.0), (-10.0, 2.0), (-10.0, -6.0), (10.0, -6.0)]
+        plan = _synth_plan([_synth_court("c6", pts)], (0, -3))
+        derived, _ = self._assert_bakes_with_oracle(plan)
+        self.assertLess(geom_oracle.max_same_court_wall_overlap(derived), geom_oracle.SELF_OVERLAP_MAX_M2)
+
+    def test_case_6b_interior_pinch_refused_court_too_narrow(self):
+        pts = [(-8, -6), (8, -6), (8, 0), (0.2, 0), (0.2, 2), (8, 2), (8, 8), (-8, 8), (-8, 2), (-0.2, 2), (-0.2, 0), (-8, 0)]
+        plan = _synth_plan([_synth_court("c6b", pts)], (0, -3))
+        self._assert_refused_with(plan, "court_too_narrow")
+
+    def test_case_7_weld_converges_and_is_idempotent(self):
+        plan = _synth_plan([
+            _synth_court("cA", [(-9.0, 0.0), (1.0, 0.009), (1.0, 10.0), (-9.0, 10.0)]),
+            _synth_court("cB", [(0.0, -10.0), (10.0, -10.0), (10.0, 0.0), (0.0, 0.0)]),
+        ], (-4, 5))
+        pcs1 = town_v3.pieces_of(plan)
+        pcs2 = town_v3.weld_corners(copy.deepcopy(pcs1))
+        self.assertEqual(geom_oracle.near_misses(pcs1), [])
+        self.assertLessEqual(geom_oracle.max_weld_drift(pcs1, pcs2), geom_oracle.WELD_IDEMPOTENCE_TOL_M)
+        self.assertGreaterEqual(geom_oracle.min_edge_length(pcs1), geom_oracle.MIN_EDGE_LEN_M)
+        self._assert_bakes_with_oracle(plan)
+
+    def test_case_7_weld_pass_cap_reports_weld_nonconvergent(self):
+        plan = _synth_plan([
+            _synth_court("cA", [(-9.0, 0.0), (1.0, 0.009), (1.0, 10.0), (-9.0, 10.0)]),
+            _synth_court("cB", [(0.0, -10.0), (10.0, -10.0), (10.0, 0.0), (0.0, 0.0)]),
+        ], (-4, 5))
+        raw_pieces = [
+            _flat([(-9.0, 0.0), (1.0, 0.009), (1.0, 10.0), (-9.0, 10.0)]),
+            _flat([(0.0, -10.0), (10.0, -10.0), (10.0, 0.0), (0.0, 0.0)]),
+        ]
+        errors = []
+        town_v3.weld_corners(raw_pieces, max_passes=2, errors=errors)
+        self.assertIn("weld_nonconvergent", [c for c, _ in errors])
+        orig = town_v3.weld_corners
+        town_v3.weld_corners = lambda pieces, errors=None: orig(pieces, max_passes=2, errors=errors)
+        try:
+            violations, _ = town_v3.check(plan)
+        finally:
+            town_v3.weld_corners = orig
+        self.assertIn("weld_nonconvergent", [c for c, _ in violations])
+
+    def test_case_7_weld_idempotent_on_both_live_plans(self):
+        for name in ("maro_bell_v3_slice", "maro_bell_v3_town"):
+            with self.subTest(plan=name):
+                plan = json.loads((ROOT / f"game-client/assets/data/towns/{name}.json").read_text())
+                pcs1 = town_v3.pieces_of(plan)
+                pcs2 = town_v3.weld_corners(copy.deepcopy(pcs1))
+                self.assertEqual(geom_oracle.near_misses(pcs1), [])
+                self.assertLessEqual(geom_oracle.max_weld_drift(pcs1, pcs2), geom_oracle.WELD_IDEMPOTENCE_TOL_M)
+                self.assertGreaterEqual(geom_oracle.min_edge_length(pcs1), geom_oracle.MIN_EDGE_LEN_M)
+
+    def test_case_8_clipped_post_refuses_wall_step_unposted_without_raising(self):
+        plan = _synth_plan(
+            [
+                _synth_court("cA", [(0, 0), (10, 0), (10, 10), (0, 10)]),
+                _synth_court("cB", [(-6, -0.15), (2, -0.15), (2, -0.06), (-0.35, -0.06), (-0.35, 2), (-6, 2)], ["drop_with_recovery"] * 6),
+                _synth_court("cBridge", [(-6, 2), (-2, 2), (-2, 10), (4, 10), (4, 14), (-6, 14)]),
+            ],
+            (5, 5),
+            {"default": "railing", "by_kind": {}, "by_piece": {}, "by_edge": {"cA:0": "sit_rim"}},
+        )
+        self._assert_refused_with(plan, "wall_step_unposted")
+
+    def test_case_9_deck_strip_stays_inside_its_court(self):
+        pts = [(10, 10), (0, 10), (0, 0), (-0.2, 0), (-0.35, 0.08), (8.36, -5), (10, -5)]
+        runs = _court(*pts)
+        poly = [a for a, _ in runs]
+        piece = {"id": "c9", "poly": poly, "axis": ((0.0, 0.0), (0.0, 0.0), 5.2, 5.2)}
+        chords = []
+        for a, b in runs:
+            d = town_v3.unit(town_v3.sub(b, a))
+            chords.append({"a": a, "b": b, "d": d, "n": (d[1], -d[0]), "piece": piece})
+        chain = list(range(len(chords)))
+        for i in range(len(chords)):
+            strip = town_v3._deck_strip(chords, chain, i, True)
+            if strip:
+                outside = geom_oracle.area(strip) - geom_oracle.overlap_area(strip, poly)
+                self.assertLessEqual(outside, 1e-6, f"edge {i} deck_strip overshoots court by {outside:.4f} m2")
+        plan = _synth_plan([_synth_court("c9", pts)], (5, 5))
+        self._assert_bakes_with_oracle(plan)
+
+    def test_case_i1_vnotch_tilted_bay_bakes_clean(self):
+        pts = [(-6, 4), (-6, -5), (6, -5), (6, 4), (0.25, 3.963), (0.99, 3.027), (-0.247, 4.2)]
+        plan = _synth_plan([_synth_court("cV", pts)], (0, -3))
+        derived, _ = self._assert_bakes_with_oracle(plan)
+        self.assertLess(geom_oracle.max_same_court_wall_overlap(derived), geom_oracle.SELF_OVERLAP_MAX_M2)
+
+    def test_case_i1_wall_self_overlap_refused_in_check_and_check_bake(self):
+        w0 = {
+            "id": "wall__cO__0__0",
+            "edge": "cO:0",
+            "footprint": [(0.0, 0.0), (4.0, 0.0), (4.0, 0.4), (0.0, 0.4)],
+            "ys": [5.2] * 4,
+            "seen": [5.78] * 4,
+        }
+        w1 = {
+            "id": "wall__cO__2__1",
+            "edge": "cO:2",
+            "footprint": [(1.0, 0.2), (3.0, 0.2), (3.0, 0.6), (1.0, 0.6)],
+            "ys": [5.2] * 4,
+            "seen": [5.78] * 4,
+        }
+        codes = [c for c, _ in town_v3.wall_rule_violations([w0, w1])]
+        self.assertIn("wall_self_overlap", codes)
+        plan = _synth_plan([_synth_court("cO", [(0, 0), (6, 0), (6, 6), (0, 6)])], (3, 3))
+        baked = town_v3.bake(plan)
+        self.assertEqual(town_v3.check_bake(plan, baked), [])
+        w_solids = [s for s in baked["solids"] if s["kind"] == "wall"]
+        target = next(s for s in w_solids if s["edge"] == "cO:2")
+        src = next(s for s in w_solids if s["edge"] == "cO:0")
+        target["top"] = [list(p) for p in src["top"]]
+        target["bottom"] = list(src["bottom"])
+        target.pop("faces", None)
+        bake_codes = [c for c, _ in town_v3.check_bake(plan, baked)]
+        self.assertIn("wall_self_overlap", bake_codes)
+
+    def test_case_i2_offset_strip_cap_reports_wall_offset_nonconvergent(self):
+        pts = [(10, 10), (0, 10), (0, 0), (-0.28, 0), (-0.31, 0.05), (2.0, -8.0), (10.0, -8.0)]
+        chords = [{"a": a, "b": b, "d": (d := town_v3.unit(town_v3.sub(b, a))), "n": (d[1], -d[0])} for a, b in _court(*pts)]
+        errors = []
+        town_v3._offset_strip(chords, True, max_steps=1, errors=errors)
+        self.assertIn("wall_offset_nonconvergent", [c for c, _ in errors])
+        plan = _synth_plan([_synth_court("c4b", pts)], (5, 0))
+        orig = town_v3._offset_strip
+        with mock.patch.object(town_v3, "_offset_strip", lambda ch, cl, max_steps=None, errors=None: orig(ch, cl, max_steps=1, errors=errors)):
+            self._assert_refused_with(plan, "wall_offset_nonconvergent")
+
+    def test_case_m3_check_bake_reports_weld_nonconvergent(self):
+        plan = _synth_plan([
+            _synth_court("cA", [(-9.0, 0.0), (1.0, 0.009), (1.0, 10.0), (-9.0, 10.0)]),
+            _synth_court("cB", [(0.0, -10.0), (10.0, -10.0), (10.0, 0.0), (0.0, 0.0)]),
+        ], (-4, 5))
+        baked = town_v3.bake(plan)
+        orig = town_v3.weld_corners
+        with mock.patch.object(town_v3, "weld_corners", lambda pieces, max_passes=16, errors=None: orig(pieces, max_passes=2, errors=errors)):
+            codes = [c for c, _ in town_v3.check_bake(plan, baked)]
+        self.assertIn("weld_nonconvergent", codes)
+
+    def test_case_m4_clipped_away_wall_reports_wall_clipped_away(self):
+        a, b = (0.0, 0.0), (4.0, 0.0)
+        wall = {
+            "id": "wall__cA__0__0",
+            "plan_id": "cA",
+            "edge": "cA:0",
+            "height_kind": "railing",
+            "normal": (0.0, -1.0),
+            "seen_m": 0.5828,
+            "unreachable": 8.2,
+            "footprint": [a, b, (4.0, -0.4), (0.0, -0.4)],
+            "ys": [5.2] * 4,
+            "seen": [5.7828] * 4,
+            "tops": [8.2] * 4,
+        }
+        cA = {"id": "cA", "poly": [(0.0, 0.0), (4.0, 0.0), (4.0, 4.0), (0.0, 4.0)], "axis": ((0.0, 0.0), (0.0, 0.0), 5.2, 5.2)}
+        cB = {"id": "cB", "poly": [(-1.0, -2.0), (5.0, -2.0), (5.0, 0.0), (-1.0, 0.0)], "axis": ((0.0, -2.0), (0.0, -2.0), 5.2, 5.2)}
+        _, _, violations = town_v3.build_walls([wall], {"cA": cA, "cB": cB}, [cA, cB])
+        self.assertIn("wall_clipped_away", [c for c, _ in violations])
+
+    def test_case_m5_ring_tracer_reports_open_loop(self):
+        sq = [(0.0, 0.0), (2.0, 0.0), (2.0, 2.0), (0.0, 2.0)]
+        with self.assertRaises(ValueError):
+            town_v3._union_convex([sq], max_steps=1)
+        errors = []
+        town_v3._union_convex([sq], errors=errors, max_steps=1)
+        self.assertIn("wall_clip_ring_open", [c for c, _ in errors])
+
+    def test_case_r2_concave_bay_collapsed_bevel_no_outer_notch(self):
+        pts = [(-6, 6), (-6, -6), (6, -6), (6, 0), (0.9158, 0.2399), (-0.7986, -1.037), (0.4228, 0.2303), (0, 0), (0, 6)]
+        plan = _synth_plan([_synth_court("cV", pts)], (-3, -3))
+        derived, _ = self._assert_bakes_with_oracle(plan)
+        self.assertLessEqual(geom_oracle.max_wall_band_void_depth(derived), geom_oracle.WALL_BAND_VOID_TOL_M)
+
+    def test_case_r2_star_court_seed101_78_no_outer_notch(self):
+        pts = [
+            (4.647525, 4.128285),
+            (1.211397, 4.057042),
+            (1.607849, 3.68272),
+            (-5.075592, 1.973947),
+            (-2.935871, -0.862504),
+            (-1.567991, -3.225675),
+            (3.368539, -3.000691),
+            (2.95641, -2.948598),
+        ]
+        plan = _synth_plan([_synth_court("cA", pts)], (0, 0))
+        derived, _ = self._assert_bakes_with_oracle(plan)
+        self.assertLessEqual(geom_oracle.max_wall_band_void_depth(derived), geom_oracle.WALL_BAND_VOID_TOL_M)
+
+    def test_case_r4_diverging_joints_close_outer_notch(self):
+        for ang in (166, 150, 140, 130, 125, 121, 118):
+            with self.subTest(angle=ang):
+                t = math.radians(180 - ang)
+                y = -6.0
+                x = y * math.tan(t)
+                plan = _synth_plan([
+                    _synth_court("cA", [(0, 0), (10, 0), (10, 10), (0, 10)], ["drop_with_recovery", "wall", "wall", "wall"]),
+                    _synth_court("cB", [(-16, y), (x, y), (0, 0), (-16, 0)], ["wall", "wall", "drop_with_recovery", "wall"]),
+                    _synth_court("cBridge", [(-16, 0), (-8, 0), (-8, 10), (4, 10), (4, 14), (-16, 14)]),
+                ], (5, 5))
+                derived, _ = self._assert_bakes_with_oracle(plan)
+                self.assertLessEqual(geom_oracle.max_diverging_joint_notch_depth(derived), geom_oracle.WALL_JOINT_NOTCH_TOL_M)
+
+    def test_case_r3_relink_bevel_live_with_split_events(self):
+        cA = _synth_court("cA", [
+            (3.515351, 0.557442), (0.334818, 3.622927), (-1.511934, 2.981215), (-1.579631, 2.860041),
+            (-2.528152, 3.708927), (-3.530725, -3.0714), (2.065437, -4.347073), (3.902593, -0.232959),
+        ])
+        cB = _synth_court("cB", [
+            (-10.050126, -1.410303), (-8.388185, -4.385412), (-5.668244, -4.295207), (-2.500223, -2.508046),
+        ])
+        plan = _synth_plan([cA, cB], (0.0, 0.0))
+        raw_strips = []
+        bevel_hits = [0]
+        orig_os = town_v3._offset_strip
+        orig_rb = town_v3._relink_needs_bevel
+
+        def _spy_os(ch, cl, *a, **kw):
+            snap = [{"a": c["a"], "b": c["b"]} for c in ch]
+            res = orig_os(ch, cl, *a, **kw)
+            raw_strips.append((snap, res))
+            return res
+
+        def _spy_rb(*a, **kw):
+            res = orig_rb(*a, **kw)
+            if res:
+                bevel_hits[0] += 1
+            return res
+
+        with mock.patch.object(town_v3, "_offset_strip", _spy_os), mock.patch.object(town_v3, "_relink_needs_bevel", _spy_rb):
+            self._assert_bakes_with_oracle(plan)
+        self.assertGreater(bevel_hits[0], 0)
+        cap = geom_oracle.WALL_MITRE_LIMIT * geom_oracle.WALL_THICK_M + geom_oracle.MITRE_SLACK_M
+        self.assertTrue(raw_strips)
+        self.assertLessEqual(max(geom_oracle.max_strip_deviation(ch, fps) for ch, fps in raw_strips), cap)
+
+
+def _vertex_only_deck_intrusions(footprint, ys, seen, pieces):
+    if len(footprint) < 3 or not ys or not seen:
+        return
+    lo, hi, box = min(ys), max(seen), town_v3.bbox(footprint)
+    ft_tris = None
+    for q in pieces:
+        if town_v3.boxes_gap(box, town_v3.bbox(q["poly"])) > 0:
+            continue
+        if ft_tris is None:
+            ft_tris = [(ft, town_v3.bbox(ft)) for ft in town_v3._triangles(footprint)]
+        for t in town_v3._ear_clip(q["poly"]):
+            tri = [q["poly"][i] for i in t]
+            tbox = town_v3.bbox(tri)
+            for ft, fbox in ft_tris:
+                if town_v3.boxes_gap(fbox, tbox) > 0:
+                    continue
+                common = town_v3._common(ft, tri)
+                if town_v3._area(common) <= 1e-9:
+                    continue
+                if (max(town_v3.boundary_dist(p, q["poly"]) for p in common) > town_v3.WALL_JOINT_TOL_M
+                        and lo - town_v3.HEIGHT_MATCH_M <= town_v3.height(q, town_v3.centroid(common)) < hi):
+                    yield q, tri
+
+
+def _prefix_deck_strip(chords, chain, i, closed):
+    reach = 2 * town_v3.WALL_MITRE_LIMIT * town_v3.WALL_THICK_M
+    c = chords[chain[i]]
+    a = c["a"] if closed or i else town_v3.add(c["a"], c["d"], -reach)
+    b = c["b"] if closed or i < len(chain) - 1 else town_v3.add(c["b"], c["d"], reach)
+    deck = [a, b, town_v3.add(b, c["n"], -reach), town_v3.add(a, c["n"], -reach)]
+    for m, convex in ((i - 1, lambda o: town_v3.cross(o["d"], c["d"]) > 0), (i + 1, lambda o: town_v3.cross(c["d"], o["d"]) > 0)):
+        if (closed or 0 <= m < len(chain)) and m % len(chain) != i and len(deck) > 2 and convex(chords[chain[m % len(chain)]]):
+            deck = town_v3._halfplane(deck, chords[chain[m % len(chain)]]["a"], chords[chain[m % len(chain)]]["b"], True)
+    return deck if len(deck) > 2 and town_v3._area(deck) > 1e-9 else []
+
+
+def _single_fragment_clip_wall(poly, deck, a, b, errors=None):
+    cut = town_v3._clip_off(poly, deck, (a, b))
+    cur = cut if cut is not None else poly
+    for part in town_v3._triangles(deck):
+        if len(cur) < 3:
+            return []
+        if town_v3._overlap(cur, part) > 1e-9:
+            cur = max(town_v3._minus(cur, part), key=town_v3._area, default=[])
+    if len(cur) < 3 or town_v3._area(cur) <= 1e-9:
+        return []
+    first = min(range(len(cur)), key=lambda i: math.dist(cur[i], a))
+    return [town_v3._distinct(cur[first:] + cur[:first])]
+
+
+class WallEdgeCaseMutations(unittest.TestCase):
+    def _assert_target_red(self, method_name):
+        target = WallEdgeCases(method_name)
+        with self.assertRaises(AssertionError):
+            getattr(target, method_name)()
+
+    def test_mutation_case_1_check_vertex_only_intrusion_turns_red(self):
+        with mock.patch.object(town_v3, "deck_intrusions", _vertex_only_deck_intrusions):
+            self._assert_target_red("test_case_1_diagonal_wall_clipped_flush_to_deck")
+
+    def test_mutation_case_1_check_bake_unclipped_wall_flagged_wall_on_deck(self):
+        plan = _synth_plan([
+            _synth_court("cA", [(0, 0), (10, 0), (10, 10), (0, 10)], ["drop_with_recovery", "wall", "wall", "drop_with_recovery"]),
+            _synth_court("cB", [(-6, -6), (1, -6), (1, -1.12), (-1.12, 1), (-6, 1)]),
+            _synth_court("cBridge", [(-6, 1), (-2, 1), (-2, 10), (2, 10), (2, 14), (-6, 14)]),
+        ], (5, 5))
+        baked = town_v3.bake(plan)
+        self.assertEqual(town_v3.check_bake(plan, baked), [])
+        unclipped = [(1.0, -1.12), (-1.12, 1.0), (-0.8372, 1.2828), (1.2828, -0.8372)]
+        wall = next(s for s in baked["solids"] if s["kind"] == "wall" and s["edge"] == "cB:2")
+        top_y = wall["top"][0][1]
+        bot_y = wall["bottom"][0]
+        wall["top"] = [[x, top_y, z] for x, z in unclipped]
+        wall["bottom"] = [bot_y] * len(unclipped)
+        wall.pop("faces", None)
+        for s in baked["solids"]:
+            if s.get("of") == wall["id"]:
+                sy = s["top"][0][1]
+                s["top"] = [[x, sy, z] for x, z in unclipped]
+                s.pop("faces", None)
+        codes = [c for c, _ in town_v3.check_bake(plan, baked)]
+        self.assertIn("wall_on_deck", codes)
+        with mock.patch.object(town_v3, "deck_intrusions", _vertex_only_deck_intrusions):
+            muted_codes = [c for c, _ in town_v3.check_bake(plan, baked)]
+        self.assertNotIn("wall_on_deck", muted_codes)
+
+    def test_mutation_case_2a_single_fragment_clip_turns_red(self):
+        with mock.patch.object(town_v3, "_find_split_event", lambda *a, **kw: None):
+            WallEdgeCases("test_case_2a_notched_wall_covers_full_run").test_case_2a_notched_wall_covers_full_run()
+            with mock.patch.object(town_v3, "_clip_wall", _single_fragment_clip_wall):
+                self._assert_target_red("test_case_2a_notched_wall_covers_full_run")
+        plan = _synth_plan([
+            _synth_court("cA", [(0, 0), (10, 0), (10, 10), (0, 10)]),
+            _synth_court("cB", [(0, -10), (10, -10), (10, -4), (5, -0.15), (0, -4)], ["drop_with_recovery"] * 5),
+            _synth_court("cBridge", [(10, -8), (14, -8), (14, 6), (10, 6)]),
+        ], (5, 5))
+        WallEdgeCases("_assert_bakes_with_oracle")._assert_bakes_with_oracle(plan)
+        with mock.patch.object(town_v3, "_clip_wall", _single_fragment_clip_wall):
+            with self.assertRaises(AssertionError):
+                WallEdgeCases("_assert_bakes_with_oracle")._assert_bakes_with_oracle(plan)
+
+    def test_mutation_case_2b_drop_same_level_slots_turns_red(self):
+        with mock.patch.object(town_v3, "_same_level_court_slots", lambda *a, **kw: []):
+            self._assert_target_red("test_case_2b_same_elevation_narrow_slot_refused")
+
+    def test_mutation_case_2c_largest_fragment_only_turns_red(self):
+        orig = town_v3._clip_wall
+        with mock.patch.object(
+            town_v3,
+            "_clip_wall",
+            lambda poly, deck, a, b, errors=None: [max(frags, key=town_v3._area)] if (frags := orig(poly, deck, a, b, errors=errors)) else [],
+        ):
+            self._assert_target_red("test_case_2c_severed_wall_run_gives_two_sub_walls")
+
+    def test_mutation_case_3_unbeveled_relink_turns_red(self):
+        pts = [(10, 10), (0, 10), (0, 0), (-0.3, 0), (-0.2, 1.0), (-10, 1.0), (-10, -8), (10, -8)]
+        chords = [{"a": a, "b": b, "d": (d := town_v3.unit(town_v3.sub(b, a))), "n": (d[1], -d[0])} for a, b in _court(*pts)]
+        cap = geom_oracle.WALL_MITRE_LIMIT * geom_oracle.WALL_THICK_M + geom_oracle.MITRE_SLACK_M
+        with mock.patch.object(town_v3, "_find_split_event", lambda *a, **kw: None):
+            self.assertLessEqual(geom_oracle.max_strip_deviation(chords, town_v3._offset_strip(chords, True)), cap)
+            with mock.patch.object(town_v3, "_relink_needs_bevel", lambda *a, **kw: False):
+                self.assertGreater(geom_oracle.max_strip_deviation(chords, town_v3._offset_strip(chords, True)), 4.0)
+                self._assert_target_red("test_case_3_sharp_convex_relink_bevel_within_mitre_limit")
+
+    def test_mutation_case_r3_unbeveled_relink_turns_red_with_splits_active(self):
+        cA = _synth_court("cA", [
+            (3.515351, 0.557442), (0.334818, 3.622927), (-1.511934, 2.981215), (-1.579631, 2.860041),
+            (-2.528152, 3.708927), (-3.530725, -3.0714), (2.065437, -4.347073), (3.902593, -0.232959),
+        ])
+        cB = _synth_court("cB", [
+            (-10.050126, -1.410303), (-8.388185, -4.385412), (-5.668244, -4.295207), (-2.500223, -2.508046),
+        ])
+        plan = _synth_plan([cA, cB], (0.0, 0.0))
+        raw_strips = []
+        orig_os = town_v3._offset_strip
+
+        def _spy_os(ch, cl, *a, **kw):
+            snap = [{"a": c["a"], "b": c["b"]} for c in ch]
+            res = orig_os(ch, cl, *a, **kw)
+            raw_strips.append((snap, res))
+            return res
+
+        cap = geom_oracle.WALL_MITRE_LIMIT * geom_oracle.WALL_THICK_M + geom_oracle.MITRE_SLACK_M
+        with mock.patch.object(town_v3, "_offset_strip", _spy_os), mock.patch.object(town_v3, "_relink_needs_bevel", lambda *a, **kw: False):
+            town_v3.bake(plan)
+        self.assertGreater(max(geom_oracle.max_strip_deviation(ch, fps) for ch, fps in raw_strips), cap)
+        with mock.patch.object(town_v3, "_relink_needs_bevel", lambda *a, **kw: False):
+            self._assert_target_red("test_case_r3_relink_bevel_live_with_split_events")
+
+    def test_mutation_case_4a_unclipped_deck_strip_turns_red(self):
+        with mock.patch.object(town_v3, "_deck_strip", _prefix_deck_strip):
+            self._assert_target_red("test_case_4a_concave_pocket_bakes_without_run_gap")
+
+    def test_mutation_case_4b_drop_wedge_handoff_turns_red(self):
+        pts = [(10, 10), (0, 10), (0, 0), (-0.28, 0), (-0.31, 0.05), (2.0, -8.0), (10.0, -8.0)]
+        plan = _synth_plan([_synth_court("c4b", pts)], (5, 0))
+        with mock.patch.object(town_v3, "_handoff_wedge", lambda *a, **kw: None):
+            _, derived = town_v3.check(plan)
+            self.assertGreater(geom_oracle.max_wall_band_void_depth(derived), geom_oracle.WALL_BAND_VOID_TOL_M)
+            self._assert_target_red("test_case_4b_chained_collapse_keeps_bevel_wedge")
+
+    def test_mutation_case_5_disallow_diverging_touch_turns_red(self):
+        with mock.patch.object(town_v3, "_diverging_same_end_gap", lambda *a, **kw: None):
+            self._assert_target_red("test_case_5_diverging_same_end_touch_166_deg_bakes")
+
+    def test_mutation_case_5_acute_drop_corner_post_turns_red(self):
+        with mock.patch.object(town_v3, "_add_diverging_stands", lambda *a, **kw: None):
+            self._assert_target_red("test_case_5_acute_diverging_touch_gets_corner_post")
+
+    def test_mutation_case_6_disable_split_events_turns_red(self):
+        with mock.patch.object(town_v3, "_find_split_event", lambda *a, **kw: None):
+            self._assert_target_red("test_case_6_keyhole_exterior_bay_bakes_with_split_events")
+
+    def test_mutation_case_6b_disable_court_pinch_turns_red(self):
+        with mock.patch.object(town_v3, "_court_pinch", lambda *a, **kw: None):
+            self._assert_target_red("test_case_6b_interior_pinch_refused_court_too_narrow")
+
+    def test_mutation_case_7_two_pass_weld_turns_red(self):
+        orig = town_v3.weld_corners
+        with mock.patch.object(town_v3, "weld_corners", lambda pieces, max_passes=16, errors=None: orig(pieces, max_passes=2, errors=errors)):
+            self._assert_target_red("test_case_7_weld_converges_and_is_idempotent")
+        with mock.patch.object(town_v3, "weld_corners", lambda pieces, max_passes=16, errors=None: orig(pieces, max_passes=max_passes, errors=None)):
+            self._assert_target_red("test_case_7_weld_pass_cap_reports_weld_nonconvergent")
+
+    def test_mutation_case_8_unguarded_clipped_post_raises(self):
+        plan_full = _synth_plan(
+            [
+                _synth_court("cA", [(0, 0), (10, 0), (10, 10), (0, 10)]),
+                _synth_court("cB", [(-6, -0.15), (11, -0.15), (11, -0.06), (-0.35, -0.06), (-0.35, 2), (-6, 2)], ["drop_with_recovery"] * 6),
+                _synth_court("cBridge", [(-6, 2), (-2, 2), (-2, 10), (4, 10), (4, 14), (-6, 14)]),
+            ],
+            (5, 5),
+            {"default": "railing", "by_kind": {}, "by_piece": {}, "by_edge": {"cA:0": "sit_rim"}},
+        )
+        WallEdgeCases("_assert_refused_with")._assert_refused_with(plan_full, "wall_step_unposted")
+
+        def _unguarded_post(foot, joined, out, post_idx):
+            foot = [(round(x, 4), round(z, 4)) for x, z in foot]
+            inner = [(w, i) for w in (out[j] for j in joined) for i, q in enumerate(w["footprint"]) if town_v3._posted(q, foot)]
+            tall = max(joined, key=lambda j: (max(out[j]["seen"]), -j))
+            top = max(w["seen"][i] for w, i in inner)
+            deck = min(w["ys"][i] for w, i in inner)
+            barrier = max(w["tops"][i] for w, i in inner)
+            return {"id": "post__" + out[tall]["id"].split("__", 1)[1] + f"__{post_idx}", "plan_id": out[tall]["plan_id"], "edge": out[tall]["edge"],
+                    "height_kind": out[tall]["height_kind"], "footprint": foot, "ys": [deck] * len(foot), "seen": [top] * len(foot), "tops": [barrier] * len(foot),
+                    "joins": [out[j]["id"] for j in joined]}
+        with mock.patch.object(town_v3, "_build_post", _unguarded_post):
+            with self.assertRaises(ValueError):
+                town_v3.check(plan_full)
+
+    def test_mutation_case_9_unclipped_deck_strip_turns_red(self):
+        with mock.patch.object(town_v3, "_deck_strip", _prefix_deck_strip):
+            self._assert_target_red("test_case_9_deck_strip_stays_inside_its_court")
 
 
 if __name__ == "__main__":

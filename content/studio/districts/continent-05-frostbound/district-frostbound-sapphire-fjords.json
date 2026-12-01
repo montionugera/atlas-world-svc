@@ -216,6 +216,7 @@
       "party_hub_role": "find_party",
       "status": "proposed"
     },
-    "status": "proposed"
+    "status": "proposed",
+    "biome_id": "frost_tundra"
   }
 }

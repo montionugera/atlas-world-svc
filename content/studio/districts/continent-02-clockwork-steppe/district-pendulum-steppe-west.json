@@ -138,5 +138,38 @@
       "verified": true,
       "evidence": "Promotes West Pendulum Steppe to Canon while preserving leaf Mystery frontier Deadbeat Escapement Bluff behind a Fog of Lore portal."
     }
+  },
+  "geography": {
+    "terrain_group": "Old Wilds",
+    "biome_id": "clockwork_steppe",
+    "map_position": {
+      "x": 28.6,
+      "y": 64.1
+    },
+    "elevation_band": 2,
+    "biome": "Western wind-swept pendulum gorge of Continent 02 where Krono the Brass Titan's metronome counterweight swings across a chasm of singing copper reeds.",
+    "climate": {
+      "temperature": "mild",
+      "moisture": "dry"
+    },
+    "weather": [
+      {
+        "name": "Dry Brass Wind",
+        "when": "daytime",
+        "feel": "crisp dry gusts over weathered stone"
+      },
+      {
+        "name": "Amber Dust Veil",
+        "when": "dusk",
+        "feel": "soft atmospheric haze along the horizon"
+      }
+    ],
+    "water": "Deep incised gorge streams and turquoise canyon pools",
+    "far_landmark": "Grand Escapement Ring",
+    "discovery_hooks": [
+      "Ancient mechanism ruins overlooking West Pendulum Steppe.",
+      "Overlook sightline across the neighboring districts from West Pendulum Steppe."
+    ],
+    "status": "canon"
   }
 }

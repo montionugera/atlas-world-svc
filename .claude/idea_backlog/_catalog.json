@@ -2412,5 +2412,17 @@
     "title": "precheck-groups test accepts digits in section function names (m6_kit_tests)",
     "created_at": "2026-11-30T19:28:42.565425+00:00",
     "promoted_to": "F-303"
+  },
+  {
+    "id": "I-388",
+    "title": "Speed up the town v3 whole-town check (993s against a 1000s cap)",
+    "created_at": "2026-11-30T23:50:47.462893+00:00",
+    "promoted_to": "F-304"
+  },
+  {
+    "id": "I-389",
+    "title": "Close the 7 town v3 wall-builder edge cases on synthetic plans (F-300 follow-up)",
+    "created_at": "2026-12-01T07:27:30.527446+00:00",
+    "promoted_to": "F-305"
   }
 ]

@@ -169,7 +169,8 @@
       "cross_race_reason": "Shared farming economy and seasonal gatherings",
       "party_hub_role": null,
       "status": "applied"
-    }
+    },
+    "biome_id": "hearth_farmland"
   },
   "quality_checklist": {
     "causal_continuity": {

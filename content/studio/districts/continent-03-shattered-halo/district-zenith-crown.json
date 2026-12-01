@@ -141,5 +141,38 @@
       "verified": true,
       "evidence": "Preserves hunting-area-solstice-anchor at [1, 0] as an intentional Mystery frontier gated by a fog_of_lore anchor lock."
     }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "biome_id": "astral_crystal",
+    "map_position": {
+      "x": 26.2,
+      "y": 51.3
+    },
+    "elevation_band": 3,
+    "biome": "Highest apogee ring of Continent 03 where crystallized star-anchors and inverted aurora bridges crown the Shattered Halo above Nebula Undertide.",
+    "climate": {
+      "temperature": "cool",
+      "moisture": "moderate"
+    },
+    "weather": [
+      {
+        "name": "Prism Drift",
+        "when": "daytime",
+        "feel": "crisp dry gusts over weathered stone"
+      },
+      {
+        "name": "Starlight Mist",
+        "when": "dusk",
+        "feel": "soft atmospheric haze along the horizon"
+      }
+    ],
+    "water": "Tidal prism channels and inner sound currents",
+    "far_landmark": "Zenith Crown Beacon",
+    "discovery_hooks": [
+      "Ancient mechanism ruins overlooking The Zenith Crown.",
+      "Overlook sightline across the neighboring districts from The Zenith Crown."
+    ],
+    "status": "canon"
   }
 }

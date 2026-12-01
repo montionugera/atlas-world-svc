@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dungeon-verdant-sunken-reed-shrine",
+  "name": "Sunken Reed Shrine",
+  "map_id": null,
+  "parent_district_id": "district-verdant-bamboo-reaches",
+  "parent_continent_id": "continent-04-verdant",
+  "node_type": "dungeon",
+  "status": "mystery",
+  "core_rationale": "Sunken Reed Shrine within Bamboo Reaches (Western golden bamboo river-valleys crisscrossed by wind-chime ferry poles and silt crossings.).",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    0
+  ],
+  "floor_index": -1,
+  "level_range": [
+    26,
+    28
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak of Sunken Reed Shrine within Bamboo Reaches, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Bamboo Reaches by landmarks characteristic of Verdant at Lv 26-28.",
+    "unanswered_question": "What hidden trial waits at Sunken Reed Shrine once the Verdant frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Bamboo Reaches (district-verdant-bamboo-reaches) under continent-04-verdant at grid [1, 0]."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Verdant visual identity within Bamboo Reaches at Lv 26-28."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 1.05m scale metrics bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-verdant-bamboo-reaches.grid_nodes with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook."
+    }
+  }
+}

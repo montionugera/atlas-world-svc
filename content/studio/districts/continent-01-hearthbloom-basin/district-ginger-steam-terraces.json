@@ -169,7 +169,8 @@
       "cross_race_reason": "Neutral crossroads between Maro, Linde and Tava",
       "party_hub_role": "crossroads",
       "status": "applied"
-    }
+    },
+    "biome_id": "emerald_rainforest"
   },
   "quality_checklist": {
     "causal_continuity": {

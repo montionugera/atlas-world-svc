@@ -135,5 +135,38 @@
       "verified": true,
       "evidence": "Preserves hunting-area-maelstrom-eye-lip at [1, 0] as a Mystery frontier behind a fog_of_lore portal on Perigee Diving-Station."
     }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "biome_id": "astral_crystal",
+    "map_position": {
+      "x": 65.5,
+      "y": 27.5
+    },
+    "elevation_band": 2,
+    "biome": "Lowest inverted gravity trench of Continent 03 where Vesper's sunken basalt anchors hang directly above the northern ocean maelstrom.",
+    "climate": {
+      "temperature": "cool",
+      "moisture": "moderate"
+    },
+    "weather": [
+      {
+        "name": "Prism Drift",
+        "when": "daytime",
+        "feel": "crisp dry gusts over weathered stone"
+      },
+      {
+        "name": "Starlight Mist",
+        "when": "dusk",
+        "feel": "soft atmospheric haze along the horizon"
+      }
+    ],
+    "water": "Tidal prism channels and inner sound currents",
+    "far_landmark": "Zenith Crown Beacon",
+    "discovery_hooks": [
+      "Ancient mechanism ruins overlooking Perigee Abyss.",
+      "Overlook sightline across the neighboring districts from Perigee Abyss."
+    ],
+    "status": "canon"
   }
 }

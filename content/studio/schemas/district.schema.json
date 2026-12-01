@@ -251,7 +251,26 @@
           "enum": [
             "Green Lowlands",
             "Stone Highlands",
-            "Old Wilds"
+            "Old Wilds",
+            "Emerald Canopy Delta"
+          ]
+        },
+        "biome_id": {
+          "type": "string",
+          "description": "Canonical biome ID backed by content/biomes.json for continuous 2D terrain fields and Godot splatting.",
+          "enum": [
+            "emerald_rainforest",
+            "golden_bamboo_valley",
+            "mangrove_estuary",
+            "clover_meadow",
+            "hearth_farmland",
+            "stone_highlands",
+            "clockwork_steppe",
+            "clockwork_canyon",
+            "frost_tundra",
+            "ember_caldera",
+            "umbral_mire",
+            "astral_crystal"
           ]
         },
         "map_position": {

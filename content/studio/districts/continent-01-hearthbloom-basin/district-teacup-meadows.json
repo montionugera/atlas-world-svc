@@ -215,7 +215,8 @@
       "cross_race_reason": "First shared chapter; the accessible gathering point",
       "party_hub_role": "learn_party",
       "status": "applied"
-    }
+    },
+    "biome_id": "clover_meadow"
   },
   "quality_checklist": {
     "causal_continuity": {

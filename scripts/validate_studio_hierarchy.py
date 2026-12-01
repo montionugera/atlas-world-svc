@@ -789,15 +789,20 @@ def _validate_geography(
             if names_a == {w["name"] for w in gb.get("weather", [])}:
                 errors.append(f"{label}: GEO-07 violation: link '{lid}' joins districts with the same weather names {sorted(names_a)}")
 
-        texts = [  # GEO-08 free text: geography prose (not enum values) and link transitions
-            (did, str(v)) for did, g in geo.items() for k, val in (g or {}).items()
-            if k in ("biome", "water", "far_landmark", "weather", "discovery_hooks")
-            for v in (val if isinstance(val, list) else [val])
-        ] + [(l.get("id"), str(l.get("transition", ""))) for l in links]
-        for owner, text in texts:
-            hit = _SPRING_BANNED.search(text)
-            if hit:
-                errors.append(f"{label}: GEO-08 violation: '{owner}' text mentions {hit.group(0)!r} but the continent is at perpetual spring")
+        is_perpetual_spring = (
+            cont.get("id") == "continent-01-hearthbloom-basin"
+            or "perpetual spring" in str((cont.get("parent_world_history_causes") or {}).get("causal_summary", "")).lower()
+        )
+        if is_perpetual_spring:
+            texts = [  # GEO-08 free text: geography prose (not enum values) and link transitions
+                (did, str(v)) for did, g in geo.items() for k, val in (g or {}).items()
+                if k in ("biome", "water", "far_landmark", "weather", "discovery_hooks")
+                for v in (val if isinstance(val, list) else [val])
+            ] + [(l.get("id"), str(l.get("transition", ""))) for l in links]
+            for owner, text in texts:
+                hit = _SPRING_BANNED.search(text)
+                if hit:
+                    errors.append(f"{label}: GEO-08 violation: '{owner}' text mentions {hit.group(0)!r} but the continent is at perpetual spring")
 
         if adj:  # GEO-02 connectivity
             start = next(iter(adj))

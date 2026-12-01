@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # F-296 whole Maro Bell town: the slice check's contract, bake, controller groups and mutants on maro_bell_v3_town.
-# About 8.5 minutes on the owner Mac (508 s measured; the last line prints the runtime). Every generated case runs; none is sampled or skipped.
+# About 9 minutes on the owner Mac (541 s measured on 2026-12-01; the last line prints the runtime). Every generated case runs; none is sampled or skipped.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SECONDS=0

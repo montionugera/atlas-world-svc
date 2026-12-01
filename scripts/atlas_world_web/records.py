@@ -74,16 +74,34 @@ def _world_atlas_cfg(studio: Path) -> dict | None:
         cfg = json.loads(p.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
+    step03_map = {
+        "clockwork": "continent-02-clockwork-steppe-step0-3.json",
+        "verdant": "continent-04-verdant-step0-3.json",
+        "frostbound": "continent-05-frostbound-step0-3.json",
+        "embercaldera": "continent-06-embercaldera-step0-3.json",
+        "stormtide": "continent-07-stormtide-step0-3.json",
+        "umbral": "continent-08-umbral-step0-3.json",
+        "astral": "continent-09-astral-step0-3.json",
+    }
     vec_path = studio / "maps" / "hearthbloom-vector.json"
+    hb_vec = None
     if vec_path.exists():
         try:
-            vec = json.loads(vec_path.read_text(encoding="utf-8"))
-            for r in cfg.get("realms") or []:
-                for v in r.get("views") or []:
-                    if v.get("id") == "hearthbloom":
-                        v["vector_map"] = vec
+            hb_vec = json.loads(vec_path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
-            pass
+            hb_vec = None
+    for r in cfg.get("realms") or []:
+        for v in r.get("views") or []:
+            vid = v.get("id")
+            if vid == "hearthbloom" and hb_vec is not None:
+                v["vector_map"] = hb_vec
+            elif vid in step03_map:
+                sp = studio / "maps" / "step0-3" / step03_map[vid]
+                if sp.exists():
+                    try:
+                        v["vector_map"] = json.loads(sp.read_text(encoding="utf-8"))
+                    except (OSError, ValueError):
+                        pass
     return cfg
 
 

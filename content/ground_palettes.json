@@ -414,5 +414,148 @@
         "colliderHalfExtent": 0.72
       }
     }
+  },
+  "terracotta_hearth_clay": {
+    "surfaceType": "terracotta_loam",
+    "albedoTint": "#B8B062",
+    "friction": 0.84,
+    "maxSlopeDeg": 32.0,
+    "clearColliders": false,
+    "playerScaleBandM": [0.90, 1.20],
+    "scatter": {
+      "grass": {
+        "weight": 0.24,
+        "tagPool": { "biome": "hearth_farmland", "role": "ground_cover", "maxHeightM": 0.30 },
+        "assets": [
+          "res://assets/nature/grass_1_a_color1.glb",
+          "res://assets/nature/grass_2_a_color1.glb"
+        ],
+        "disabledAssets": [],
+        "placement": "fill",
+        "scaleRange": [0.50, 0.78],
+        "blocksMovement": false,
+        "colliderHalfExtent": 0.30
+      }
+    }
+  },
+  "copper_steppe_grass": {
+    "surfaceType": "arid_steppe",
+    "albedoTint": "#CAAE6E",
+    "friction": 0.86,
+    "maxSlopeDeg": 34.0,
+    "clearColliders": false,
+    "playerScaleBandM": [0.90, 1.20],
+    "scatter": {
+      "grass": {
+        "weight": 0.18,
+        "tagPool": { "biome": "clockwork_steppe", "role": "ground_cover", "maxHeightM": 0.30 },
+        "assets": [
+          "res://assets/nature/grass_1_b_color1.glb",
+          "res://assets/nature/grass_2_a_color1.glb"
+        ],
+        "disabledAssets": [],
+        "placement": "fill",
+        "scaleRange": [0.48, 0.75],
+        "blocksMovement": false,
+        "colliderHalfExtent": 0.30
+      },
+      "boulder": {
+        "weight": 0.02,
+        "minSpacingMeters": 4.8,
+        "tagPool": { "biome": "clockwork_steppe", "role": "boulder", "maxTrunkRadiusM": 1.00 },
+        "assets": [
+          "res://assets/nature/rock_1_a_color1.glb",
+          "res://assets/nature/rock_2_a_color1.glb"
+        ],
+        "disabledAssets": [],
+        "placement": "fill",
+        "scaleRange": [0.70, 1.15],
+        "blocksMovement": true,
+        "colliderHalfExtent": 0.78
+      }
+    }
+  },
+  "golden_bamboo_loam": {
+    "surfaceType": "bamboo_forest_floor",
+    "albedoTint": "#9AB052",
+    "friction": 0.85,
+    "maxSlopeDeg": 30.0,
+    "clearColliders": false,
+    "playerScaleBandM": [0.90, 1.20],
+    "scatter": {
+      "grass": {
+        "weight": 0.32,
+        "tagPool": { "biome": "bamboo_valley", "role": "ground_cover", "maxHeightM": 0.35 },
+        "assets": [
+          "res://assets/nature/grass_1_a_color1.glb",
+          "res://assets/nature/grass_1_b_color1.glb"
+        ],
+        "disabledAssets": [],
+        "placement": "fill",
+        "scaleRange": [0.55, 0.85],
+        "blocksMovement": false,
+        "colliderHalfExtent": 0.30
+      },
+      "canopy_tree": {
+        "weight": 0.04,
+        "minSpacingMeters": 4.0,
+        "tagPool": { "biome": "bamboo_valley", "role": "canopy", "maxTrunkRadiusM": 0.80 },
+        "assets": [
+          "res://assets/nature/tree_1_a_color1.glb",
+          "res://assets/nature/tree_2_a_color1.glb"
+        ],
+        "disabledAssets": [],
+        "placement": "fill",
+        "scaleRange": [1.00, 1.40],
+        "blocksMovement": true,
+        "colliderHalfExtent": 0.75
+      }
+    }
+  },
+  "umbral_willow_mire": {
+    "surfaceType": "twilight_mire",
+    "albedoTint": "#567074",
+    "friction": 0.76,
+    "maxSlopeDeg": 28.0,
+    "clearColliders": false,
+    "playerScaleBandM": [0.90, 1.20],
+    "scatter": {
+      "bush": {
+        "weight": 0.10,
+        "tagPool": { "biome": "umbral_mire", "role": "understory", "maxHeightM": 0.65 },
+        "assets": [
+          "res://assets/nature/bush_1_a_color1.glb",
+          "res://assets/nature/bush_2_b_color1.glb"
+        ],
+        "disabledAssets": [],
+        "placement": "fill",
+        "scaleRange": [0.60, 0.90],
+        "blocksMovement": false,
+        "colliderHalfExtent": 0.48
+      }
+    }
+  },
+  "astral_crystal_steppe": {
+    "surfaceType": "crystal_shale",
+    "albedoTint": "#849EAE",
+    "friction": 0.88,
+    "maxSlopeDeg": 34.0,
+    "clearColliders": false,
+    "playerScaleBandM": [0.90, 1.20],
+    "scatter": {
+      "pebble": {
+        "weight": 0.04,
+        "tagPool": { "biome": "astral_crystal", "role": "pebble", "maxHeightM": 0.32 },
+        "assets": [
+          "res://assets/nature/rock_1_a_color1.glb",
+          "res://assets/nature/rock_3_a_color1.glb"
+        ],
+        "disabledAssets": [],
+        "placement": "fill",
+        "scaleRange": [0.40, 0.72],
+        "blocksMovement": false,
+        "colliderHalfExtent": 0.45
+      }
+    }
   }
 }

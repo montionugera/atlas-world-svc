@@ -172,7 +172,8 @@
       "cross_race_reason": "Party staging for highland challenges",
       "party_hub_role": "coordinated_combat",
       "status": "applied"
-    }
+    },
+    "biome_id": "stone_highlands"
   },
   "quality_checklist": {
     "causal_continuity": {

@@ -45,7 +45,12 @@
   ],
   "district_ids": [
     "district-verdant-canopy-delta",
-    "district-verdant-sun-highlands"
+    "district-verdant-sun-highlands",
+    "district-verdant-orchid-hollows",
+    "district-verdant-banyan-heartwood",
+    "district-verdant-emerald-falls",
+    "district-verdant-bamboo-reaches",
+    "district-verdant-mangrove-shoals"
   ],
   "mystery_hook": {
     "in_world_rumor": "Delta ferrymen say the giant banyan at the center of Verdant remembers every footstep taken beneath its roots.",
@@ -67,7 +72,7 @@
     },
     "spatial_and_ecological_consistency": {
       "verified": false,
-      "evidence": "Mystery status: organizes 2 Mystery district(s) for Lv 20-45 progression without district_links."
+      "evidence": "Mystery status: organizes 7 Mystery districts for Lv 20-45 progression."
     },
     "intentional_mystery_discipline": {
       "verified": true,

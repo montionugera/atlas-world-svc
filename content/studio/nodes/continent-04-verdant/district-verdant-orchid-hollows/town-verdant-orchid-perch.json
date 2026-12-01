@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "town-verdant-orchid-perch",
+  "name": "Orchid Perch",
+  "map_id": null,
+  "parent_district_id": "district-verdant-orchid-hollows",
+  "parent_continent_id": "continent-04-verdant",
+  "node_type": "town",
+  "status": "mystery",
+  "core_rationale": "Orchid Perch within Orchid Hollows (Misty northwestern jungle ridges draped in hanging orchids and banyan root bridges.).",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    24,
+    28
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak of Orchid Perch within Orchid Hollows, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Orchid Hollows by landmarks characteristic of Verdant at Lv 24-28.",
+    "unanswered_question": "What hidden trial waits at Orchid Perch once the Verdant frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Orchid Hollows (district-verdant-orchid-hollows) under continent-04-verdant at grid [1, 1]."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Verdant visual identity within Orchid Hollows at Lv 24-28."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 1.05m scale metrics bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-verdant-orchid-hollows.grid_nodes with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook."
+    }
+  }
+}

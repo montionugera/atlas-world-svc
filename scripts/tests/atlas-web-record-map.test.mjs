@@ -441,4 +441,8 @@ print(json.dumps({"map": m, "portraits": sorted((cfg or {}).get("hero_portraits"
   assert.equal(focused.a3.realms.find((r) => r.id === "underwater").default_view, "a3");
   const hbView = focused.verdant.realms[0].views.find((v) => v.id === "hearthbloom");
   assert.ok(hbView && hbView.vector_map && hbView.vector_map.districts.length === 11, "F-295: hearthbloom forwards vector_map");
+  for (const vid of ["clockwork", "verdant", "frostbound", "embercaldera", "stormtide", "umbral", "astral"]) {
+    const sv = focused.verdant.realms[0].views.find((v) => v.id === vid);
+    assert.ok(sv && sv.vector_map && sv.vector_map.schema_version === "3.0.0-step0-3", `F-297: ${vid} forwards step0-3 vector_map`);
+  }
 });

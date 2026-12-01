@@ -1,0 +1,54 @@
+{
+  "schema_version": "5.0.0-step5-map-art",
+  "underlay_mode": "gpt-painted-underlay",
+  "continents": [
+    "continent-04-verdant",
+    "continent-01-hearthbloom-basin",
+    "continent-02-clockwork-steppe"
+  ],
+  "px_per_km": 100,
+  "continent_plate_px": [
+    1200,
+    1000
+  ],
+  "supercontinent_canvas_px": [
+    3600,
+    1000
+  ],
+  "framed_sheet_px": [
+    3648,
+    1128
+  ],
+  "plates": {
+    "continent-04-verdant": "content/studio/maps/step5/continent-04-verdant-step5.png",
+    "continent-01-hearthbloom-basin": "content/studio/maps/step5/continent-01-hearthbloom-basin-step5.png",
+    "continent-02-clockwork-steppe": "content/studio/maps/step5/continent-02-clockwork-steppe-step5.png"
+  },
+  "plate_sha256": {
+    "continent-04-verdant": "39fe519406f8d81d6ddd64c330bf0e2f9cce9975195f2e843b70d9600bb9725a",
+    "continent-01-hearthbloom-basin": "c7a0ba4685bfe7bcaffffd9dc6cf3415726c49a7bf94450f9cfe783f1b197264",
+    "continent-02-clockwork-steppe": "bfd1c70628eba2b7163a9947c2aaf0c42755853108bd2ca7dcecfd4213fd295f"
+  },
+  "stitched_canvas": "content/studio/maps/step5/three-continents-step5-canvas.png",
+  "canvas_sha256": "7b227bf7df33caec8debf2f9231539e2faa08bbfbe2b68b972cb8d0b011bfd46",
+  "stitched_sheet": "content/studio/maps/step5/three-continents-step5.png",
+  "stitched_sha256": "6920d70149eebd8143cdba799bce58a39ed519c89ca6d657f3d183002b7464c4",
+  "preview_png": "content/studio/maps/step5/three-continents-step5-preview.png",
+  "preview_sha256": "dd0443cc987a93fdd4adb2f22ba18e7a5495fa4d54751c82476f097686909e42",
+  "verification": {
+    "expected_routes": 222,
+    "total_routes_rendered": 222,
+    "expected_bridges": 65,
+    "total_bridges_rendered": 65,
+    "unique_bridges_drawn": 19,
+    "expected_towns": 31,
+    "total_towns_verified": 31,
+    "town_labels_placed": 31,
+    "town_labels_dropped": 0,
+    "expected_landmarks": 10,
+    "landmark_labels_placed": 10,
+    "landmark_labels_dropped": 0,
+    "town_registration_failures": [],
+    "max_registration_drift_m": 7.07
+  }
+}

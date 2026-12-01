@@ -135,5 +135,38 @@
       "verified": true,
       "evidence": "Preserves hunting-area-magnetosphere-ribbon-arch as a Mystery frontier behind a Fog of Lore portal with explicit lock_reason."
     }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "biome_id": "astral_crystal",
+    "map_position": {
+      "x": 27.3,
+      "y": 67.1
+    },
+    "elevation_band": 2,
+    "biome": "Eastern resonant starlight-bell archipelago of Continent 03 where Vesper's suspended crystal stalactites ring in harmony with the solar-wind aurora.",
+    "climate": {
+      "temperature": "cool",
+      "moisture": "moderate"
+    },
+    "weather": [
+      {
+        "name": "Prism Drift",
+        "when": "daytime",
+        "feel": "crisp dry gusts over weathered stone"
+      },
+      {
+        "name": "Starlight Mist",
+        "when": "dusk",
+        "feel": "soft atmospheric haze along the horizon"
+      }
+    ],
+    "water": "Tidal prism channels and inner sound currents",
+    "far_landmark": "Zenith Crown Beacon",
+    "discovery_hooks": [
+      "Ancient mechanism ruins overlooking Aurora Chime Atoll.",
+      "Overlook sightline across the neighboring districts from Aurora Chime Atoll."
+    ],
+    "status": "canon"
   }
 }

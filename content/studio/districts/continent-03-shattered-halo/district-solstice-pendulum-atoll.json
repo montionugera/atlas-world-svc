@@ -64,5 +64,38 @@
       "verified": true,
       "evidence": "Preserves hunting-area-solstice-chain-causeway in Mystery status with complete mystery_hook."
     }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "biome_id": "astral_crystal",
+    "map_position": {
+      "x": 15.9,
+      "y": 41.9
+    },
+    "elevation_band": 2,
+    "biome": "Twelfth floating basalt-and-starlight pendulum island of Continent 03 where Vesper's longest inverted gravity chain swings between the summer and winter solstice beacons.",
+    "climate": {
+      "temperature": "cool",
+      "moisture": "moderate"
+    },
+    "weather": [
+      {
+        "name": "Prism Drift",
+        "when": "daytime",
+        "feel": "crisp dry gusts over weathered stone"
+      },
+      {
+        "name": "Starlight Mist",
+        "when": "dusk",
+        "feel": "soft atmospheric haze along the horizon"
+      }
+    ],
+    "water": "Tidal prism channels and inner sound currents",
+    "far_landmark": "Zenith Crown Beacon",
+    "discovery_hooks": [
+      "Ancient mechanism ruins overlooking Solstice Pendulum Atoll.",
+      "Overlook sightline across the neighboring districts from Solstice Pendulum Atoll."
+    ],
+    "status": "draft"
   }
 }

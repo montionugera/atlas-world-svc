@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "town-verdant-mangrove-quay",
+  "name": "Mangrove Quay",
+  "map_id": null,
+  "parent_district_id": "district-verdant-mangrove-shoals",
+  "parent_continent_id": "continent-04-verdant",
+  "node_type": "town",
+  "status": "mystery",
+  "core_rationale": "Mangrove Quay within Mangrove Shoals (Southeastern tidal mangrove channels and causeway piers leading east into Hearthbloom Basin.).",
+  "is_starter_town": false,
+  "grid_coordinates": [
+    1,
+    1
+  ],
+  "floor_index": 0,
+  "level_range": [
+    25,
+    29
+  ],
+  "mystery_hook": {
+    "in_world_rumor": "Travelers speak of Mangrove Quay within Mangrove Shoals, though few charts mark its true bounds.",
+    "visual_silhouette": "Distinguished across Mangrove Shoals by landmarks characteristic of Verdant at Lv 25-29.",
+    "unanswered_question": "What hidden trial waits at Mangrove Quay once the Verdant frontier opens?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Anchored in Mangrove Shoals (district-verdant-mangrove-shoals) under continent-04-verdant at grid [1, 1]."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Evokes Verdant visual identity within Mangrove Shoals at Lv 25-29."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 1.05m scale metrics bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: registered cleanly in district-verdant-mangrove-shoals.grid_nodes with map_id: null."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Maintains map_id: null and complete mystery_hook."
+    }
+  }
+}

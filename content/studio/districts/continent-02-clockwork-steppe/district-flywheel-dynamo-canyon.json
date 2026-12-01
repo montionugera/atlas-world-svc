@@ -135,5 +135,38 @@
       "verified": true,
       "evidence": "Preserves hunting-area-gyroscope-rim-overlook in Mystery status behind a Fog of Lore portal with explicit lock_reason."
     }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "biome_id": "clockwork_canyon",
+    "map_position": {
+      "x": 17.6,
+      "y": 37.2
+    },
+    "elevation_band": 1,
+    "biome": "Eastern kinetic-storage gorge of Continent 02 where Krono's hundred-meter brass flywheels store surplus wind-torque from the steppe windmills.",
+    "climate": {
+      "temperature": "warm",
+      "moisture": "dry"
+    },
+    "weather": [
+      {
+        "name": "Dry Brass Wind",
+        "when": "daytime",
+        "feel": "crisp dry gusts over weathered stone"
+      },
+      {
+        "name": "Amber Dust Veil",
+        "when": "dusk",
+        "feel": "soft atmospheric haze along the horizon"
+      }
+    ],
+    "water": "Deep incised gorge streams and turquoise canyon pools",
+    "far_landmark": "Grand Escapement Ring",
+    "discovery_hooks": [
+      "Ancient mechanism ruins overlooking Flywheel Dynamo Canyon.",
+      "Overlook sightline across the neighboring districts from Flywheel Dynamo Canyon."
+    ],
+    "status": "canon"
   }
 }

@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0.0",
+  "id": "district-verdant-orchid-hollows",
+  "name": "Orchid Hollows",
+  "parent_continent_id": "continent-04-verdant",
+  "status": "mystery",
+  "core_rationale": "Misty northwestern jungle ridges draped in hanging orchids and banyan root bridges.",
+  "local_conflict": "Venomous orchid-stalkers and territorial canopy beasts guard the ridge-passes.",
+  "level_band_label": "Levels 24 to 30",
+  "level_range": [
+    24,
+    30
+  ],
+  "ecological_monster_families": [
+    "beast",
+    "plant",
+    "construct"
+  ],
+  "grid_dimensions": {
+    "columns": 3,
+    "rows": 2
+  },
+  "grid_nodes": [
+    {
+      "node_id": "town-verdant-orchid-perch",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        24,
+        28
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-mist-vine-ravine",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        24,
+        27
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-jade-fern-bench",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        26,
+        30
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-verdant-root-catacomb",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        0
+      ],
+      "floor_index": -1,
+      "level_range": [
+        27,
+        30
+      ],
+      "is_starter_town": false
+    }
+  ],
+  "portal_edges": [],
+  "mystery_hook": {
+    "in_world_rumor": "Canopy scouts report ancient Architect root-seals humming beneath Orchid Hollows.",
+    "visual_silhouette": "Misty northwestern jungle ridges draped in hanging orchids and banyan root bridges.",
+    "unanswered_question": "What primal relic sleeps beneath Orchid Hollows once the Fog of Lore lifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Belongs to continent-04-verdant for Lv 24-30."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Misty northwestern jungle ridges draped in hanging orchids and banyan root bridges."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 1.05m scale metrics bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 4 unique nodes registered inside 3x2 grid."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Preserves district and child nodes in Mystery status with complete mystery_hook."
+    }
+  },
+  "geography": {
+    "terrain_group": "Emerald Canopy Delta",
+    "map_position": {
+      "x": 18,
+      "y": 22
+    },
+    "elevation_band": 2,
+    "biome": "Misty northwestern jungle ridges draped in hanging orchids and banyan root bridges.",
+    "climate": {
+      "temperature": "warm",
+      "moisture": "wet"
+    },
+    "status": "proposed",
+    "biome_id": "emerald_rainforest"
+  }
+}

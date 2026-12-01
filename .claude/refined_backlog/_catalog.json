@@ -3862,9 +3862,12 @@
     "title": "generic-step0-3-continent-vector-pipeline",
     "from_idea": "I-381",
     "created_at": "2026-11-28T10:56:10.690410+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.36",
+    "claimed_at": "2026-12-01T10:16:40.126909+00:00",
+    "shipped_at": "2026-12-01T10:56:26.581060+00:00",
+    "shipped_sha": "fe734cad947634475184bd82daa430032de3f62c"
   },
   {
     "id": "F-298",
@@ -3939,5 +3942,29 @@
     "shipped_at": "2026-11-30T19:38:45.378040+00:00",
     "shipped_sha": "a78a27f466bf7225c2a5e4c7772e41bda3e9b7b0",
     "promoted_at": "2026-11-30T20:35:28.952381+00:00"
+  },
+  {
+    "id": "F-304",
+    "title": "Speed up the town v3 whole-town check (993s against a 1000s cap)",
+    "from_idea": "I-388",
+    "created_at": "2026-12-01T00:27:16.834669+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.36",
+    "claimed_at": "2026-12-01T00:27:41.488209+00:00",
+    "shipped_at": "2026-12-01T01:31:36.719890+00:00",
+    "shipped_sha": "6687bc455e9788fbde2a8ab2b10a84b9c1eedf16"
+  },
+  {
+    "id": "F-305",
+    "title": "Close the 7 town v3 wall-builder edge cases on synthetic plans (F-300 follow-up)",
+    "from_idea": "I-389",
+    "created_at": "2026-12-01T07:54:49.199073+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.36",
+    "claimed_at": "2026-12-01T07:55:10.068766+00:00",
+    "shipped_at": "2026-12-01T14:49:07.949820+00:00",
+    "shipped_sha": "42dc97bd0995e0e61276d24f7be1fba27f04e334"
   }
 ]

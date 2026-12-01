@@ -144,7 +144,8 @@
       "cross_race_reason": "The six-race convergence hub",
       "party_hub_role": "find_party",
       "status": "applied"
-    }
+    },
+    "biome_id": "stone_highlands"
   },
   "quality_checklist": {
     "causal_continuity": {

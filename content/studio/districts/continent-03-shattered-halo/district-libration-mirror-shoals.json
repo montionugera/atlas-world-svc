@@ -138,5 +138,38 @@
       "verified": true,
       "evidence": "Promotes Libration Mirror Shoals to Canon while preserving leaf Mystery frontier Crescent Reflector Reef behind a Fog of Lore portal."
     }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "biome_id": "astral_crystal",
+    "map_position": {
+      "x": 28.4,
+      "y": 29.1
+    },
+    "elevation_band": 2,
+    "biome": "Western oscillating tide-mirror shoals of Continent 03 where Vesper's lunar libration rocks shallow silver-water atolls in a slow twelve-hour tilt.",
+    "climate": {
+      "temperature": "cool",
+      "moisture": "moderate"
+    },
+    "weather": [
+      {
+        "name": "Prism Drift",
+        "when": "daytime",
+        "feel": "crisp dry gusts over weathered stone"
+      },
+      {
+        "name": "Starlight Mist",
+        "when": "dusk",
+        "feel": "soft atmospheric haze along the horizon"
+      }
+    ],
+    "water": "Tidal prism channels and inner sound currents",
+    "far_landmark": "Zenith Crown Beacon",
+    "discovery_hooks": [
+      "Ancient mechanism ruins overlooking Libration Mirror Shoals.",
+      "Overlook sightline across the neighboring districts from Libration Mirror Shoals."
+    ],
+    "status": "canon"
   }
 }

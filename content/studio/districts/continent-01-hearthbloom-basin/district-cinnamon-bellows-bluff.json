@@ -187,7 +187,8 @@
       "cross_race_reason": "Market festivals and the Tava Grove story",
       "party_hub_role": null,
       "status": "applied"
-    }
+    },
+    "biome_id": "emerald_rainforest"
   },
   "quality_checklist": {
     "causal_continuity": {

@@ -171,7 +171,8 @@
       "cross_race_reason": "Cartography, secrets and expedition preparation",
       "party_hub_role": null,
       "status": "applied"
-    }
+    },
+    "biome_id": "emerald_rainforest"
   },
   "quality_checklist": {
     "causal_continuity": {

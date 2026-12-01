@@ -142,5 +142,38 @@
       "verified": true,
       "evidence": "Seals the northern Mirror Cascade Basin frontier with a fog_of_lore portal and Cartographer Guild lock rationale."
     }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "biome_id": "astral_crystal",
+    "map_position": {
+      "x": 42.7,
+      "y": 60.8
+    },
+    "elevation_band": 2,
+    "biome": "Southernmost tethered basalt sky-island of Continent 03 where bronze anchor-chains and upward waterfalls greet dimensional rift travelers arriving from The Astrolabe Rift Promontory on Continent 02.",
+    "climate": {
+      "temperature": "cool",
+      "moisture": "moderate"
+    },
+    "weather": [
+      {
+        "name": "Prism Drift",
+        "when": "daytime",
+        "feel": "crisp dry gusts over weathered stone"
+      },
+      {
+        "name": "Starlight Mist",
+        "when": "dusk",
+        "feel": "soft atmospheric haze along the horizon"
+      }
+    ],
+    "water": "Tidal prism channels and inner sound currents",
+    "far_landmark": "Zenith Crown Beacon",
+    "discovery_hooks": [
+      "Ancient mechanism ruins overlooking Starfall Anchorage.",
+      "Overlook sightline across the neighboring districts from Starfall Anchorage."
+    ],
+    "status": "canon"
   }
 }

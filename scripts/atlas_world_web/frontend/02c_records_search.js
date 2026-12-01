@@ -299,18 +299,36 @@ function renderHearthbloomVectorSvg(vm, bgImage) {
     </g>`;
   }).join("");
 
-  const hydro = (vm.hydrology || []).map((h) => {
-    if (h.kind === "lake" && h.center_km) {
-      return `<g><ellipse cx="${sx(h.center_km[0])}" cy="${sy(h.center_km[1])}" rx="${sx(h.rx_km || 0.4)}" ry="${sy(h.ry_km || 0.25)}" fill="#4ba0b7" fill-opacity="0.58" stroke="#28687a" stroke-opacity="0.65" stroke-width="1.4" vector-effect="non-scaling-stroke"><title>${E(h.name)}</title></ellipse></g>`;
+  const validPt = (p) => Array.isArray(p) && p.length >= 2 && Number.isFinite(Number(p[0])) && Number.isFinite(Number(p[1]));
+  const validPoly = (pts) => Array.isArray(pts) && pts.length >= 3 && pts.every(validPt);
+  const polyPts = (pts) => pts.map(([x, y]) => `${sx(x)},${sy(y)}`).join(" ");
+  const hydroPolyFor = (h) => (h && h.kind === "lake" ? (validPoly(h.polygon_km) ? h.polygon_km : null) : (h && validPoly(h.banks_polygon_km) ? h.banks_polygon_km : null));
+  const cleanHydro = (vm.hydrology || []).filter((h) => h && typeof h === "object");
+  const polyHydro = cleanHydro.filter((h) => hydroPolyFor(h) !== null);
+  const legacyHydro = cleanHydro.filter((h) => hydroPolyFor(h) === null);
+  const hydroClip = landPath ? "url(#hbLandClip)" : "url(#hbFrameClip)";
+  const polyHydroSvg = polyHydro.length
+    ? [
+        `<g clip-path="${hydroClip}">`,
+        ...polyHydro.map((h) => `<polygon points="${polyPts(hydroPolyFor(h))}" fill="none" stroke="#164e63" stroke-width="2.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`),
+        ...polyHydro.map((h) => `<polygon points="${polyPts(hydroPolyFor(h))}" fill="#2e839e" stroke="none"><title>${E(h.name || "")}</title></polygon>`),
+        `</g>`,
+      ].join("")
+    : "";
+  const legacyHydroSvg = legacyHydro.map((h) => {
+    if (h.kind === "lake" && validPt(h.center_km)) {
+      return `<g><ellipse cx="${sx(h.center_km[0])}" cy="${sy(h.center_km[1])}" rx="${sx(h.rx_km || 0.4)}" ry="${sy(h.ry_km || 0.25)}" fill="#4ba0b7" fill-opacity="0.58" stroke="#28687a" stroke-opacity="0.65" stroke-width="1.4" vector-effect="non-scaling-stroke"><title>${E(h.name || "")}</title></ellipse></g>`;
     }
+    if (!Array.isArray(h.waypoints_km) || h.waypoints_km.length < 2 || !h.waypoints_km.every(validPt)) return "";
     const dPath = smoothCurve(h.waypoints_km, false);
     const sw = Math.max(3.0, (Number(h.width_m) || 20) / 7.5);
-    return `<g><title>${E(h.name)} (${Number(h.width_m || 0)}m wide)</title>
+    return `<g><title>${E(h.name || "")} (${Number(h.width_m || 0)}m wide)</title>
       <path d="${dPath}" fill="none" stroke="#dce8d2" stroke-opacity="0.34" stroke-width="${(sw + 4.0).toFixed(1)}" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="${dPath}" fill="none" stroke="#2e839e" stroke-opacity="0.72" stroke-width="${sw.toFixed(1)}" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="${dPath}" fill="none" stroke="#a6e0ef" stroke-opacity="0.45" stroke-width="${Math.max(1.1, sw * 0.28).toFixed(1)}" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
     </g>`;
   }).join("");
+  const hydro = polyHydroSvg + legacyHydroSvg;
 
   const huntZonesSvg = (vm.hunting_zones || []).map((hz, idx) => {
     const cx = sx(hz.x_km), cy = sy(hz.y_km), rx = sx(hz.rx_km || 0.6), ry = sy(hz.ry_km || 0.4);
@@ -441,10 +459,14 @@ function renderHearthbloomVectorSvg(vm, bgImage) {
       <filter id="hbLandShadow" x="-5%" y="-5%" width="110%" height="110%">
         <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#193b49" flood-opacity="0.45"/>
       </filter>
+      <clipPath id="hbFrameClip"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath>
+      ${landPath ? `<clipPath id="hbLandClip"><path d="${landPath}"/></clipPath>` : ""}
     </defs>
     <rect width="${W}" height="${H}" fill="url(#hbSeaGrad)"/>
+    <g clip-path="url(#hbFrameClip)">
     ${landPath ? `<path d="${landPath}" fill="none" stroke="#9ad4e3" stroke-width="18" stroke-opacity="0.28"/><path d="${landPath}" fill="none" stroke="#c3e7ef" stroke-width="8" stroke-opacity="0.45"/><path d="${landPath}" fill="#d8dfb3" stroke="#6f5b3e" stroke-width="2.2" filter="url(#hbLandShadow)"/>` : ""}
     ${islandPaths.map((ip) => `<path d="${ip}" fill="none" stroke="#b9e2ec" stroke-width="7" stroke-opacity="0.4"/><path d="${ip}" fill="#d2d8aa" stroke="#6f5b3e" stroke-width="1.6"/>`).join("")}
+    </g>
     ${underlay}
     <g data-vlayer="elevation">${elevContours}${grid}</g>
     <g data-vlayer="hydrology">${hydro}</g>
@@ -454,7 +476,7 @@ function renderHearthbloomVectorSvg(vm, bgImage) {
     <g data-vlayer="nodes">${distLabels}${nodes}</g>
     <g data-vlayer="cartouche" transform="translate(20,18)">
       <rect x="0" y="0" width="352" height="58" rx="8" fill="rgba(250,242,222,0.95)" stroke="#8b6b3e" stroke-width="1.6"/>
-      <text x="16" y="25" fill="#2c1708" font-family="Georgia,serif" font-size="16.5" font-weight="700" letter-spacing="0.6">HEARTHBLOOM BASIN</text>
+      <text x="16" y="25" fill="#2c1708" font-family="Georgia,serif" font-size="16.5" font-weight="700" letter-spacing="0.6">${E((vm.title || "HEARTHBLOOM BASIN").split("—")[0].trim().toUpperCase())}</text>
       <text x="16" y="45" fill="#5e4224" font-size="12" font-weight="600">True-Metric Vector Atlas · ${f.width_km}×${f.height_km} km · 1u = 1m</text>
     </g>
     <g data-vlayer="compass" transform="translate(${W - 62},62)">

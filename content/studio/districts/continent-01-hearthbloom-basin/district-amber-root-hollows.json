@@ -182,7 +182,8 @@
       "cross_race_reason": "Weapon upgrades and the Chapter I story",
       "party_hub_role": "coordinated_combat",
       "status": "applied"
-    }
+    },
+    "biome_id": "stone_highlands"
   },
   "quality_checklist": {
     "causal_continuity": {

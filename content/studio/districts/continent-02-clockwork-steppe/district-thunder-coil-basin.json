@@ -135,5 +135,38 @@
       "verified": true,
       "evidence": "Preserves hunting-area-corona-arc-cliff at [1, 0] as a Mystery frontier behind a fog_of_lore portal on Inductor Switchyard."
     }
+  },
+  "geography": {
+    "terrain_group": "Old Wilds",
+    "biome_id": "clockwork_steppe",
+    "map_position": {
+      "x": 76.6,
+      "y": 47.8
+    },
+    "elevation_band": 2,
+    "biome": "Eastern lightning-inductor basin of Continent 02 where Krono the Brass Titan's copper fingers grounded atmospheric storms into a ring of humming Leyden-jar towers.",
+    "climate": {
+      "temperature": "mild",
+      "moisture": "dry"
+    },
+    "weather": [
+      {
+        "name": "Dry Brass Wind",
+        "when": "daytime",
+        "feel": "crisp dry gusts over weathered stone"
+      },
+      {
+        "name": "Amber Dust Veil",
+        "when": "dusk",
+        "feel": "soft atmospheric haze along the horizon"
+      }
+    ],
+    "water": "Deep incised gorge streams and turquoise canyon pools",
+    "far_landmark": "Grand Escapement Ring",
+    "discovery_hooks": [
+      "Ancient mechanism ruins overlooking Thunder-Coil Basin.",
+      "Overlook sightline across the neighboring districts from Thunder-Coil Basin."
+    ],
+    "status": "canon"
   }
 }

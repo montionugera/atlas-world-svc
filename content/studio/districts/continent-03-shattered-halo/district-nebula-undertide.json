@@ -142,5 +142,38 @@
       "verified": true,
       "evidence": "Preserves hunting-area-abyssal-barometer at [1, 0] as an intentional Mystery frontier gated by a fog_of_lore coral lock."
     }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "biome_id": "astral_crystal",
+    "map_position": {
+      "x": 69.0,
+      "y": 57.9
+    },
+    "elevation_band": 2,
+    "biome": "Innermost inverted-gravity whirlpool of Continent 03 where Vesper's tear suspended a spiraling sea of luminescent star-kelp and sunken astral galleons.",
+    "climate": {
+      "temperature": "cool",
+      "moisture": "moderate"
+    },
+    "weather": [
+      {
+        "name": "Prism Drift",
+        "when": "daytime",
+        "feel": "crisp dry gusts over weathered stone"
+      },
+      {
+        "name": "Starlight Mist",
+        "when": "dusk",
+        "feel": "soft atmospheric haze along the horizon"
+      }
+    ],
+    "water": "Tidal prism channels and inner sound currents",
+    "far_landmark": "Zenith Crown Beacon",
+    "discovery_hooks": [
+      "Ancient mechanism ruins overlooking Nebula Undertide.",
+      "Overlook sightline across the neighboring districts from Nebula Undertide."
+    ],
+    "status": "canon"
   }
 }

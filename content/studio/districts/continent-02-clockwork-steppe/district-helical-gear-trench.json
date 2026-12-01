@@ -138,5 +138,38 @@
       "verified": true,
       "evidence": "Promotes Helical-Gear Trench to Canon while preserving leaf Mystery frontier Bevel-Pinion Overlook behind a Fog of Lore portal."
     }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "biome_id": "clockwork_canyon",
+    "map_position": {
+      "x": 53.6,
+      "y": 19.5
+    },
+    "elevation_band": 1,
+    "biome": "Southeastern spiral worm-gear canyon of Continent 02 where Krono the Brass Titan's threaded drive-shafts carve stepped helical ramps into the copper bedrock.",
+    "climate": {
+      "temperature": "warm",
+      "moisture": "dry"
+    },
+    "weather": [
+      {
+        "name": "Dry Brass Wind",
+        "when": "daytime",
+        "feel": "crisp dry gusts over weathered stone"
+      },
+      {
+        "name": "Amber Dust Veil",
+        "when": "dusk",
+        "feel": "soft atmospheric haze along the horizon"
+      }
+    ],
+    "water": "Deep incised gorge streams and turquoise canyon pools",
+    "far_landmark": "Grand Escapement Ring",
+    "discovery_hooks": [
+      "Ancient mechanism ruins overlooking Helical-Gear Trench.",
+      "Overlook sightline across the neighboring districts from Helical-Gear Trench."
+    ],
+    "status": "canon"
   }
 }

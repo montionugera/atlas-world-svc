@@ -135,5 +135,38 @@
       "verified": true,
       "evidence": "Preserves hunting-area-outer-orbit-drift at [1, 0] as a Mystery frontier behind a fog_of_lore portal on Aphelion Buoy Haven."
     }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "biome_id": "astral_crystal",
+    "map_position": {
+      "x": 52.8,
+      "y": 72.6
+    },
+    "elevation_band": 3,
+    "biome": "Outermost high-altitude comet-drift ring of Continent 03 where Vesper's farthest gravity-anchors capture frost-coated star-shards at the edge of the twilight sky.",
+    "climate": {
+      "temperature": "cool",
+      "moisture": "moderate"
+    },
+    "weather": [
+      {
+        "name": "Prism Drift",
+        "when": "daytime",
+        "feel": "crisp dry gusts over weathered stone"
+      },
+      {
+        "name": "Starlight Mist",
+        "when": "dusk",
+        "feel": "soft atmospheric haze along the horizon"
+      }
+    ],
+    "water": "Tidal prism channels and inner sound currents",
+    "far_landmark": "Zenith Crown Beacon",
+    "discovery_hooks": [
+      "Ancient mechanism ruins overlooking Aphelion Halo Rim.",
+      "Overlook sightline across the neighboring districts from Aphelion Halo Rim."
+    ],
+    "status": "canon"
   }
 }

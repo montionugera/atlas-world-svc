@@ -135,5 +135,38 @@
       "verified": true,
       "evidence": "Preserves hunting-area-sun-gear-escarpment as a Mystery frontier behind a Fog of Lore portal with explicit lock_reason."
     }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "biome_id": "clockwork_canyon",
+    "map_position": {
+      "x": 71.2,
+      "y": 66.5
+    },
+    "elevation_band": 1,
+    "biome": "Southern interlocking bevel-gear canyon of Continent 02 where Krono's twin planetary axles split torque between the western pendulum plains and the eastern helical trenches.",
+    "climate": {
+      "temperature": "warm",
+      "moisture": "dry"
+    },
+    "weather": [
+      {
+        "name": "Dry Brass Wind",
+        "when": "daytime",
+        "feel": "crisp dry gusts over weathered stone"
+      },
+      {
+        "name": "Amber Dust Veil",
+        "when": "dusk",
+        "feel": "soft atmospheric haze along the horizon"
+      }
+    ],
+    "water": "Deep incised gorge streams and turquoise canyon pools",
+    "far_landmark": "Grand Escapement Ring",
+    "discovery_hooks": [
+      "Ancient mechanism ruins overlooking Differential Spur Gorge.",
+      "Overlook sightline across the neighboring districts from Differential Spur Gorge."
+    ],
+    "status": "canon"
   }
 }

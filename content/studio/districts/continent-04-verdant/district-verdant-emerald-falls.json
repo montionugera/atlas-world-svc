@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0.0",
+  "id": "district-verdant-emerald-falls",
+  "name": "Emerald Falls",
+  "parent_continent_id": "continent-04-verdant",
+  "status": "mystery",
+  "core_rationale": "Northeastern limestone waterfall ledges linking Verdant's highland pass toward Hearthbloom Basin.",
+  "local_conflict": "Stone weir guardians and river-drakes contest the upper ferry-bridges.",
+  "level_band_label": "Levels 30 to 38",
+  "level_range": [
+    30,
+    38
+  ],
+  "ecological_monster_families": [
+    "beast",
+    "plant",
+    "construct"
+  ],
+  "grid_dimensions": {
+    "columns": 3,
+    "rows": 2
+  },
+  "grid_nodes": [
+    {
+      "node_id": "town-verdant-cascade-outpost",
+      "map_id": null,
+      "node_type": "town",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        30,
+        34
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-rainbow-weir-steps",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        0,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        30,
+        35
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "hunting-area-moss-arch-gorge",
+      "map_id": null,
+      "node_type": "hunting_area",
+      "status": "mystery",
+      "grid_coordinates": [
+        2,
+        1
+      ],
+      "floor_index": 0,
+      "level_range": [
+        33,
+        38
+      ],
+      "is_starter_town": false
+    },
+    {
+      "node_id": "dungeon-verdant-weir-sanctuary",
+      "map_id": null,
+      "node_type": "dungeon",
+      "status": "mystery",
+      "grid_coordinates": [
+        1,
+        0
+      ],
+      "floor_index": -1,
+      "level_range": [
+        35,
+        38
+      ],
+      "is_starter_town": false
+    }
+  ],
+  "portal_edges": [],
+  "mystery_hook": {
+    "in_world_rumor": "Canopy scouts report ancient Architect root-seals humming beneath Emerald Falls.",
+    "visual_silhouette": "Northeastern limestone waterfall ledges linking Verdant's highland pass toward Hearthbloom Basin.",
+    "unanswered_question": "What primal relic sleeps beneath Emerald Falls once the Fog of Lore lifts?"
+  },
+  "quality_checklist": {
+    "causal_continuity": {
+      "verified": true,
+      "evidence": "Belongs to continent-04-verdant for Lv 30-38."
+    },
+    "fantasy_and_wonder": {
+      "verified": true,
+      "evidence": "Northeastern limestone waterfall ledges linking Verdant's highland pass toward Hearthbloom Basin."
+    },
+    "character_scale_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 1.05m scale metrics bound on Canon promotion."
+    },
+    "spatial_and_ecological_consistency": {
+      "verified": false,
+      "evidence": "Mystery status: 4 unique nodes registered inside 3x2 grid."
+    },
+    "intentional_mystery_discipline": {
+      "verified": true,
+      "evidence": "Preserves district and child nodes in Mystery status with complete mystery_hook."
+    }
+  },
+  "geography": {
+    "terrain_group": "Emerald Canopy Delta",
+    "map_position": {
+      "x": 82,
+      "y": 24
+    },
+    "elevation_band": 2,
+    "biome": "Northeastern limestone waterfall ledges linking Verdant's highland pass toward Hearthbloom Basin.",
+    "climate": {
+      "temperature": "warm",
+      "moisture": "wet"
+    },
+    "status": "proposed",
+    "biome_id": "emerald_rainforest"
+  }
+}

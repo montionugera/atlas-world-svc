@@ -184,6 +184,7 @@
       "party_hub_role": "coordinated_combat",
       "status": "proposed"
     },
-    "status": "proposed"
+    "status": "proposed",
+    "biome_id": "umbral_mire"
   }
 }

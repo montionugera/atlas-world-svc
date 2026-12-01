@@ -142,5 +142,38 @@
       "verified": true,
       "evidence": "Seals the northern Teal Spillway frontier behind a fog_of_lore portal and Lock-Keepers Guild weir rumor."
     }
+  },
+  "geography": {
+    "terrain_group": "Old Wilds",
+    "biome_id": "clockwork_steppe",
+    "map_position": {
+      "x": 49.2,
+      "y": 64.5
+    },
+    "elevation_band": 2,
+    "biome": "Eastern patinated-copper aqueduct terrace of Continent 02 where Krono's alchemical coolant pipes drain into turquoise mineral basins and water-driven gear-looms.",
+    "climate": {
+      "temperature": "mild",
+      "moisture": "dry"
+    },
+    "weather": [
+      {
+        "name": "Dry Brass Wind",
+        "when": "daytime",
+        "feel": "crisp dry gusts over weathered stone"
+      },
+      {
+        "name": "Amber Dust Veil",
+        "when": "dusk",
+        "feel": "soft atmospheric haze along the horizon"
+      }
+    ],
+    "water": "Deep incised gorge streams and turquoise canyon pools",
+    "far_landmark": "Grand Escapement Ring",
+    "discovery_hooks": [
+      "Ancient mechanism ruins overlooking Verdigris Siphon.",
+      "Overlook sightline across the neighboring districts from Verdigris Siphon."
+    ],
+    "status": "canon"
   }
 }

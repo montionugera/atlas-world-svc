@@ -141,5 +141,38 @@
       "verified": true,
       "evidence": "Preserves hunting-area-cinder-chimney at [1, 0] as an intentional Mystery frontier gated by a fog_of_lore damper lock."
     }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "biome_id": "clockwork_canyon",
+    "map_position": {
+      "x": 32.5,
+      "y": 30.0
+    },
+    "elevation_band": 1,
+    "biome": "Southern brass chimney canyon of Continent 02 where Krono's deep furnace flues vent golden soot-clouds and warm thermal currents across the border cliffs.",
+    "climate": {
+      "temperature": "warm",
+      "moisture": "dry"
+    },
+    "weather": [
+      {
+        "name": "Dry Brass Wind",
+        "when": "daytime",
+        "feel": "crisp dry gusts over weathered stone"
+      },
+      {
+        "name": "Amber Dust Veil",
+        "when": "dusk",
+        "feel": "soft atmospheric haze along the horizon"
+      }
+    ],
+    "water": "Deep incised gorge streams and turquoise canyon pools",
+    "far_landmark": "Grand Escapement Ring",
+    "discovery_hooks": [
+      "Ancient mechanism ruins overlooking The Gilded Exhaust Flues.",
+      "Overlook sightline across the neighboring districts from The Gilded Exhaust Flues."
+    ],
+    "status": "canon"
   }
 }

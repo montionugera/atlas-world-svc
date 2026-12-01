@@ -25,6 +25,8 @@ var longest_recovery := 0.0
 var edge_recoveries := 0
 var step_camera := false
 var comfort_rec := Callable()
+var first_red := false
+var halted := false
 
 func _arg(name: String, fallback: String = "") -> String:
 	for a in OS.get_cmdline_user_args():
@@ -55,6 +57,9 @@ func _physics_process(_d: float) -> bool:
 	return true
 
 func fail(group: String, id: String, why: String) -> void:
+	if halted:
+		return
+	halted = first_red
 	failures.append("%s %s: %s" % [group, id, why])
 	counts[group] = counts.get(group, [0, 0])
 	counts[group][1] += 1
@@ -136,6 +141,8 @@ func walk_to(target: Array, speed: float) -> String:
 
 func run_lane(lane: Dictionary) -> void:
 	for pass_name in ["out", "back"]:
+		if halted:
+			return
 		ran("lanes")
 		var pts: Array = lane.pts.duplicate()
 		if pass_name == "back":
@@ -165,6 +172,8 @@ func aim(e: Dictionary) -> Vector3:
 	return exit_dir
 
 func run_grounded(e: Dictionary) -> void:
+	if halted:
+		return
 	ran("exits")
 	place(e.from)
 	push(aim(e), WALK, 0.6, false)
@@ -180,6 +189,8 @@ func run_grounded(e: Dictionary) -> void:
 
 func run_block(b: Dictionary) -> void:
 	for mode in [[WALK, false], [SPRINT, true]]:
+		if halted:
+			return
 		ran("blocks")
 		place(b.from)
 		push(aim(b), mode[0], 1.5, mode[1])
@@ -195,6 +206,8 @@ func run_exit(e: Dictionary) -> void:
 	if e.expect == "grounded":
 		run_grounded(e)
 	for mode in [[WALK, false], [SPRINT, true]]:
+		if halted:
+			return
 		ran("exits")
 		place(e.from)
 		var dir := aim(e)
@@ -216,6 +229,8 @@ func run_edge(e: Dictionary) -> void:
 	exit_dir = n
 	exit_mid = Vector3(e.edge_mid[0], 0, e.edge_mid[1])
 	for turn in [0.0, 0.7, -0.7]:
+		if halted:
+			return
 		ran("exits")
 		place(e.from)
 		recoveries = 0
@@ -232,6 +247,8 @@ func run_edge(e: Dictionary) -> void:
 			fail("exits", id, "crossed the ground edge by %.2f m, ended at %s" % [max_beyond, player.global_position])
 
 func run_probe(pr: Dictionary) -> void:
+	if halted:
+		return
 	ran(pr.group)
 	var dir := Vector3(pr.dir[0], 0, pr.dir[1]).normalized()
 	for secs in pr.seconds:
@@ -255,6 +272,8 @@ func run_landing(l: Dictionary) -> void:
 	for k in DIRS:
 		var dir := Vector3(cos(TAU * k / DIRS), 0, sin(TAU * k / DIRS))
 		for mode in [[WALK, false], [SPRINT, true]]:
+			if halted:
+				return
 			ran("roof_reach")
 			place(l.pos)
 			push(dir, mode[0], 3.0, mode[1])
@@ -263,6 +282,8 @@ func run_landing(l: Dictionary) -> void:
 				fail("roof_reach", "%s dir%d %s" % [l.id, k, "jump" if mode[1] else "walk"], tick_fault)
 
 func run_under_tier(u: Dictionary) -> void:
+	if halted:
+		return
 	ran("under_tier")
 	place(u.from)
 	push(Vector3(u.dir[0], 0, u.dir[1]).normalized(), WALK, u.get("seconds", 4.0), false)
@@ -270,6 +291,8 @@ func run_under_tier(u: Dictionary) -> void:
 		fail("under_tier", u.id, tick_fault)
 
 func run_sealed(s: Dictionary) -> void:
+	if halted:
+		return
 	ran("under_tier")
 	var from := Vector3(s.at[0], s.at[1], s.at[2])
 	var hit := root.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, Vector3(from.x, -39.0, from.z), 1))
@@ -277,6 +300,8 @@ func run_sealed(s: Dictionary) -> void:
 		fail("under_tier", s.id, "hidden floor %s at y %.2f under %s" % [hit.collider.name, hit.position.y, from])
 
 func run_sightline(sight: Dictionary, ray: Dictionary) -> void:
+	if halted:
+		return
 	ran("sightlines")
 	var eye := Vector3(ray.from[0], ray.from[1] + sight.eye_m, ray.from[2])
 	var query := PhysicsRayQueryParameters3D.create(eye, Vector3(ray.to[0], eye.y, ray.to[1]), 1)
@@ -424,6 +449,8 @@ func lane_samples(pts: Array, step: float) -> Array:
 	return out
 
 func run_camera(cam: Dictionary) -> void:
+	if halted:
+		return
 	build_solid_index()
 	build_fade_boxes()
 	town.set("CameraPullIn", cam.pull_in)
@@ -442,6 +469,8 @@ func run_camera(cam: Dictionary) -> void:
 		var reported := false
 		for feet in lane_samples(lane.pts, cam.step_m):
 			for k in int(cam.yaws):
+				if halted:
+					return
 				ran("camera")
 				samples += 1
 				var yaw := TAU * k / int(cam.yaws)
@@ -534,6 +563,8 @@ func angular_extremes(track: Array, axis: int) -> Vector2:
 	return Vector2(top_speed, top_accel)
 
 func comfort_orbit(lim: Dictionary, start: Array, out: Dictionary) -> void:
+	if halted:
+		return
 	ran("comfort")
 	settle_at(start, 0.0)
 	var track := [town.call("CameraAngles")]
@@ -578,6 +609,8 @@ func check_reach(id: String, ext: Vector2, lim: Dictionary) -> void:
 		fail("comfort", id, "camera distance jumps %.3f m in one frame, limit %.3f" % [ext.y, rate * dt])
 
 func comfort_zoom(lim: Dictionary, start: Array, out: Dictionary) -> void:
+	if halted:
+		return
 	ran("comfort")
 	settle_at(start, 0.0)
 	var reaches := [town.call("CameraReach")]
@@ -594,6 +627,8 @@ func comfort_zoom(lim: Dictionary, start: Array, out: Dictionary) -> void:
 	check_reach("zoom", ext, lim)
 
 func comfort_walk(lim: Dictionary, out: Dictionary) -> void:
+	if halted:
+		return
 	build_fade_boxes()
 	var n: int = cases.lanes.size()
 	var picks := []
@@ -637,6 +672,8 @@ func comfort_walk(lim: Dictionary, out: Dictionary) -> void:
 		fail("comfort", "fade_rate", "opacity changes at %.2f per second, limit %.1f" % [stats.alpha, lim.FadeRatePerS])
 
 func comfort_proximity(lim: Dictionary, out: Dictionary) -> void:
+	if halted:
+		return
 	ran("comfort")
 	build_fade_boxes()
 	var chosen := ""
@@ -653,6 +690,8 @@ func comfort_proximity(lim: Dictionary, out: Dictionary) -> void:
 	var centre := box.get_center()
 	var samples := []
 	for gap in [-1.0, 0.0, 0.2, 0.8, 1.3, 1.8, 2.3, 2.7, 3.5]:
+		if halted:
+			return
 		var feet := Vector3(box.position.x - gap, centre.y - 1.15, centre.z - 4.0)
 		player.global_position = feet
 		player.velocity = Vector3.ZERO
@@ -674,6 +713,8 @@ func comfort_proximity(lim: Dictionary, out: Dictionary) -> void:
 	out.proximity = samples
 
 func comfort_follow(lim: Dictionary, start: Array, out: Dictionary) -> void:
+	if halted:
+		return
 	ran("comfort")
 	var origin := settle_at(start, 0.0)
 	var from: Vector3 = town.call("CameraFocus")
@@ -702,6 +743,8 @@ func comfort_follow(lim: Dictionary, start: Array, out: Dictionary) -> void:
 		fail("comfort", "follow", "a 2 m step started a screen cut")
 
 func comfort_teleport(lim: Dictionary, start: Array, out: Dictionary) -> void:
+	if halted:
+		return
 	ran("comfort")
 	var origin := settle_at(start, 0.0)
 	var far := start
@@ -718,6 +761,8 @@ func comfort_teleport(lim: Dictionary, start: Array, out: Dictionary) -> void:
 	var dark := 0
 	var travel := 0.0
 	for f in 90:
+		if halted:
+			return
 		town.call("StepCamera", dt)
 		var now: Vector3 = town.call("CameraPosition")
 		var alpha: float = town.call("CutAlpha")
@@ -753,9 +798,13 @@ func run_comfort(c: Dictionary) -> void:
 	comfort_follow(lim, start, out)
 	comfort_teleport(lim, start, out)
 	step_camera = false
+	if halted:
+		return
 	print("COMFORT orbit_cap=%s distance_smooth=%s | yaw max %.1f deg/s (cap %.0f) accel %.0f | pitch max %.1f deg/s (cap %.0f) accel %.0f | zoom %.2f m/s %.3f m/frame | walk distance %.2f m/s %.3f m/frame (pull-in frames %d, release frames %d) | opacity %.2f /s | follow overshoot %.4f m | cut %.2f s over %.0f m | proximity (distance m, alpha) %s" % [c.orbit_cap, c.distance_smooth, out.orbit[0].x, lim.MaxYawDegPerS, out.orbit[0].y, out.orbit[1].x, lim.MaxPitchDegPerS, out.orbit[1].y, out.zoom.x, out.zoom.y, out.walk.x, out.walk.y, out.pull.x, out.pull.y, out.alpha, out.follow, out.teleport[0], out.teleport[1], str(out.proximity.map(func(s): return [snappedf(s[0], 0.01), snappedf(s[1], 0.01)]))])
 
 func run_scale(sc: Dictionary) -> void:
+	if halted:
+		return
 	place(cases.lanes[0].pts[0])
 	var want: float = sc.player_reference_height_m
 	var measured := {"model": model_top(player) - player.global_position.y}
@@ -763,6 +812,8 @@ func run_scale(sc: Dictionary) -> void:
 		if c is CollisionShape3D:
 			measured["capsule"] = c.shape.height
 	for part in ["model", "capsule"]:
+		if halted:
+			return
 		ran("scale")
 		var got: float = measured.get(part, -1.0)
 		print("SCALE %s height %.3f m, plan reference %.3f m" % [part, got, want])
@@ -778,7 +829,14 @@ func run() -> void:
 		quit(2)
 		return
 	print("DRIVER scene=%s physics_hz=%d dt=%.6f" % [cases.scene, hz, dt])
+	first_red = "--first-red" in OS.get_cmdline_user_args()
 	var only := _arg("only")
+	if first_red:
+		print("FIRST_RED on")
+		if not only in ["lanes", "exits", "roof_reach", "under_tier", "blocks", "sightlines", "camera", "comfort", "scale"]:
+			print("DRIVER_ERROR --first-red needs --only=<one group>")
+			quit(2)
+			return
 	for lane in cases.lanes:
 		if only in ["", "lanes"]:
 			run_lane(lane)
@@ -788,7 +846,7 @@ func run() -> void:
 	for e in cases.get("edge_probes", []):
 		if only in ["", "exits", "edge"]:
 			run_edge(e)
-	if cases.has("edge_probes") and only in ["", "exits", "edge"]:
+	if cases.has("edge_probes") and only in ["", "exits", "edge"] and not halted:
 		print("EDGE probes=%d runs=%d recoveries=%d" % [cases.edge_probes.size(), cases.edge_probes.size() * 3, edge_recoveries])
 	for l in cases.landings:
 		if only in ["", "roof_reach"]:

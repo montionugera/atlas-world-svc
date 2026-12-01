@@ -1,0 +1,150 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Canonical Atlas World biome vocabulary shared by Step 0-4 vector maps, Step 5 blueprints, Legend UI, and Godot 4.7 ground_palettes.",
+  "connectivity_groups": {
+    "mainland": [
+      "continent-04-verdant",
+      "continent-01-hearthbloom-basin",
+      "continent-02-clockwork-steppe",
+      "continent-05-frostbound",
+      "continent-06-embercaldera",
+      "continent-08-umbral"
+    ],
+    "island_shattered_halo": ["continent-03-shattered-halo"],
+    "island_stormtide": ["continent-07-stormtide"],
+    "island_astral": ["continent-09-astral"]
+  },
+  "continent_defaults": {
+    "continent-01-hearthbloom-basin": { "biome_id": "clover_meadow", "sea_hex": "#1d556a", "connectivity_group": "mainland" },
+    "continent-02-clockwork-steppe": { "biome_id": "clockwork_steppe", "sea_hex": "#234a5e", "connectivity_group": "mainland" },
+    "continent-03-shattered-halo": { "biome_id": "astral_crystal", "sea_hex": "#1e4f6b", "connectivity_group": "island_shattered_halo" },
+    "continent-04-verdant": { "biome_id": "emerald_rainforest", "sea_hex": "#174b58", "connectivity_group": "mainland" },
+    "continent-05-frostbound": { "biome_id": "frost_tundra", "sea_hex": "#1c425c", "connectivity_group": "mainland" },
+    "continent-06-embercaldera": { "biome_id": "ember_caldera", "sea_hex": "#244354", "connectivity_group": "mainland" },
+    "continent-07-stormtide": { "biome_id": "mangrove_estuary", "sea_hex": "#19485c", "connectivity_group": "island_stormtide" },
+    "continent-08-umbral": { "biome_id": "umbral_mire", "sea_hex": "#1b3a4b", "connectivity_group": "mainland" },
+    "continent-09-astral": { "biome_id": "astral_crystal", "sea_hex": "#213f60", "connectivity_group": "island_astral" }
+  },
+  "biomes": {
+    "emerald_rainforest": {
+      "label_en": "Emerald Rainforest",
+      "label_th": "ป่าดิบชื้นเรือนยอดทึบ",
+      "ground_palette_id": "pine_forest_border",
+      "map_rgb": [62, 134, 68],
+      "high_rgb": [86, 148, 80],
+      "tree_density": 1.55,
+      "tree_rgb_a": [30, 102, 42],
+      "tree_rgb_b": [54, 138, 58]
+    },
+    "golden_bamboo_valley": {
+      "label_en": "Golden Bamboo Valley",
+      "label_th": "หุบเขาป่าไผ่ทอง",
+      "ground_palette_id": "golden_bamboo_loam",
+      "map_rgb": [154, 174, 82],
+      "high_rgb": [176, 186, 98],
+      "tree_density": 1.15,
+      "tree_rgb_a": [126, 156, 52],
+      "tree_rgb_b": [178, 188, 76]
+    },
+    "mangrove_estuary": {
+      "label_en": "Mangrove Estuary",
+      "label_th": "ป่าชายเลนและดินดอนปากแม่น้ำ",
+      "ground_palette_id": "coastal_tidal_flat",
+      "map_rgb": [54, 140, 118],
+      "high_rgb": [74, 152, 124],
+      "tree_density": 0.72,
+      "tree_rgb_a": [34, 112, 76],
+      "tree_rgb_b": [62, 144, 98]
+    },
+    "clover_meadow": {
+      "label_en": "Clover Meadow Basin",
+      "label_th": "ทุ่งหญ้าคลอเวอร์ลุ่มน้ำอบอุ่น",
+      "ground_palette_id": "meadow_grass",
+      "map_rgb": [134, 178, 104],
+      "high_rgb": [166, 186, 118],
+      "tree_density": 0.16,
+      "tree_rgb_a": [72, 134, 64],
+      "tree_rgb_b": [104, 158, 80]
+    },
+    "hearth_farmland": {
+      "label_en": "Hearth Farmland & Orchards",
+      "label_th": "แปลงเกษตรและสวนเตาเผา",
+      "ground_palette_id": "terracotta_hearth_clay",
+      "map_rgb": [184, 176, 98],
+      "high_rgb": [198, 184, 112],
+      "tree_density": 0.06,
+      "tree_rgb_a": [112, 146, 72],
+      "tree_rgb_b": [154, 162, 82]
+    },
+    "stone_highlands": {
+      "label_en": "Stone Highlands",
+      "label_th": "ที่ราบสูงหินและเนินเขา",
+      "ground_palette_id": "barren_cliff",
+      "map_rgb": [156, 148, 130],
+      "high_rgb": [178, 168, 148],
+      "tree_density": 0.12,
+      "tree_rgb_a": [96, 126, 78],
+      "tree_rgb_b": [124, 138, 88]
+    },
+    "clockwork_steppe": {
+      "label_en": "Clockwork Arid Steppe",
+      "label_th": "ทุ่งสเตปป์ทองแดงและที่ราบแห้ง",
+      "ground_palette_id": "copper_steppe_grass",
+      "map_rgb": [202, 176, 112],
+      "high_rgb": [216, 188, 128],
+      "tree_density": 0.12,
+      "tree_rgb_a": [104, 146, 74],
+      "tree_rgb_b": [144, 166, 82]
+    },
+    "clockwork_canyon": {
+      "label_en": "Deep Canyon Gorge",
+      "label_th": "หุบเหวลึกและโตรกผา",
+      "ground_palette_id": "barren_cliff",
+      "map_rgb": [132, 98, 96],
+      "high_rgb": [156, 118, 104],
+      "tree_density": 0.06,
+      "tree_rgb_a": [98, 122, 74],
+      "tree_rgb_b": [126, 132, 84]
+    },
+    "frost_tundra": {
+      "label_en": "Frostbound Glacier & Tundra",
+      "label_th": "ทุ่งหิมะและธารน้ำแข็ง",
+      "ground_palette_id": "glacier_snow_crust",
+      "map_rgb": [184, 206, 218],
+      "high_rgb": [230, 238, 246],
+      "tree_density": 0.18,
+      "tree_rgb_a": [64, 102, 104],
+      "tree_rgb_b": [92, 128, 126]
+    },
+    "ember_caldera": {
+      "label_en": "Volcanic Caldera & Ash",
+      "label_th": "ปล่องภูเขาไฟและที่ราบเถ้าถ่าน",
+      "ground_palette_id": "cinder_ash_waste",
+      "map_rgb": [156, 116, 92],
+      "high_rgb": [202, 114, 74],
+      "tree_density": 0.05,
+      "tree_rgb_a": [98, 92, 78],
+      "tree_rgb_b": [124, 104, 82]
+    },
+    "umbral_mire": {
+      "label_en": "Umbral Twilight Mire",
+      "label_th": "ป่าพรุสนธยาและหุบเขาหมอก",
+      "ground_palette_id": "umbral_willow_mire",
+      "map_rgb": [86, 112, 116],
+      "high_rgb": [114, 128, 140],
+      "tree_density": 0.55,
+      "tree_rgb_a": [54, 82, 88],
+      "tree_rgb_b": [76, 104, 106]
+    },
+    "astral_crystal": {
+      "label_en": "Astral & Prism Highlands",
+      "label_th": "ที่ราบผลึกดาราและเกาะวงแหวน",
+      "ground_palette_id": "astral_crystal_steppe",
+      "map_rgb": [132, 158, 174],
+      "high_rgb": [174, 162, 198],
+      "tree_density": 0.22,
+      "tree_rgb_a": [88, 124, 146],
+      "tree_rgb_b": [126, 148, 176]
+    }
+  }
+}

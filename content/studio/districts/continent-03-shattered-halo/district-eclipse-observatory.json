@@ -142,5 +142,38 @@
       "verified": true,
       "evidence": "Seals the northern Apogee Lens Spire frontier with a fog_of_lore portal and Zenith Astronomers lock rationale."
     }
+  },
+  "geography": {
+    "terrain_group": "Stone Highlands",
+    "biome_id": "astral_crystal",
+    "map_position": {
+      "x": 44.5,
+      "y": 29.1
+    },
+    "elevation_band": 2,
+    "biome": "Central floating prism-island of Continent 03 where Vesper's shattered astrolabe lenses focus starlight beams across the sky-archipelago.",
+    "climate": {
+      "temperature": "cool",
+      "moisture": "moderate"
+    },
+    "weather": [
+      {
+        "name": "Prism Drift",
+        "when": "daytime",
+        "feel": "crisp dry gusts over weathered stone"
+      },
+      {
+        "name": "Starlight Mist",
+        "when": "dusk",
+        "feel": "soft atmospheric haze along the horizon"
+      }
+    ],
+    "water": "Tidal prism channels and inner sound currents",
+    "far_landmark": "Zenith Crown Beacon",
+    "discovery_hooks": [
+      "Ancient mechanism ruins overlooking The Eclipse Observatory.",
+      "Overlook sightline across the neighboring districts from The Eclipse Observatory."
+    ],
+    "status": "canon"
   }
 }
