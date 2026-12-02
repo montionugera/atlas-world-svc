@@ -570,7 +570,7 @@ function renderHearthbloomVectorSvg(vm, bgImage) {
 
   return `<svg class="wa-vector-svg" data-wa-vector-svg="1" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${E(vm.title || "True-Metric Vector Map")}">
     <defs>
-      <filter id="hbLandShadow" x="-5%" y="-5%" width="110%" height="110%">
+      <filter id="hbLandShadow" x="-5%" y="-5%" width="110%" height="105%">
         <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#04111a" flood-opacity="0.55"/>
       </filter>
       <clipPath id="hbFrameClip"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath>
@@ -590,6 +590,78 @@ function renderHearthbloomVectorSvg(vm, bgImage) {
     <g data-vlayer="nodes">${dungeonNodesSvg}${townMarkersSvg}</g>
     <g data-vlayer="labels">${distLabels}${townLabelsSvg}</g>
   </svg>`;
+}
+
+// F-314: one hard-evidence pill + <details> body, shared by the map HUD, inspectors, town visualizer, record page and map directory.
+const EV_META = { verified: ["✓", "Verified"], authored_unverified: ["⚠", "Unverified"], missing: ["✕", "Missing"] };
+const evStatus = (ev) => (ev && EV_META[ev.status] ? ev.status : "missing");
+const evShort = (sha) => (/^[0-9a-f]{64}$/.test(String(sha || "")) ? String(sha).slice(0, 8) : "no hash");
+function evMiddle(path, max = 44) {
+  const s = String(path || "");
+  if (s.length <= max) return s;
+  const head = Math.ceil((max - 1) * 0.4);
+  return `${s.slice(0, head)}…${s.slice(s.length - (max - 1 - head))}`;
+}
+
+function renderEvidencePill(ev, { tag = "span", attrs = "", jump = false } = {}) {
+  const st = evStatus(ev);
+  const [icon, label] = EV_META[st];
+  const E = (x) => escapeHtml(x).replace(/"/g, "&quot;");
+  return `<${tag} class="ev-pill ev-pill--${st}" ${attrs} title="${E((ev && ev.canonical_path) || "")}" data-ev-sha="${E((ev && ev.sha256) || "")}"><span aria-hidden="true">${icon}</span> ${label} · <span class="ev-sha">${E(evShort(ev && ev.sha256))}</span>${jump ? ' <span aria-hidden="true">↓</span>' : ""}</${tag}>`;
+}
+
+function renderEvidenceBody(ev, ref) {
+  const E = (x) => escapeHtml(String(x ?? "")).replace(/"/g, "&quot;");
+  const e = ev || {};
+  const path = e.canonical_path || "";
+  const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
+  const arts = (e.artifacts || []).map((a) =>
+    `<li><span class="ev-chip">${E(a.role)}</span> <code class="ev-path" title="${E(a.path)}">${E(evMiddle(a.path, 40))}</code> <code class="ev-sha" title="${E(a.sha256 || "")}">${E(evShort(a.sha256))}</code></li>`).join("");
+  const refs = (e.verification_refs || []).map((r) =>
+    `<li><span>${E(r.kind)} · <code class="ev-path" title="${E(r.ref)}">${E(evMiddle(r.ref, 40))}</code></span> <span class="ev-verdict ev-verdict--${r.verdict === "PASS" ? "pass" : "pending"}">${E(r.verdict)}</span></li>`).join("");
+  return `<dl class="ev-dl">
+    ${row("Status", renderEvidencePill(e))}
+    ${row("Canonical", `<span class="ev-path-row"><code class="ev-path" data-ev-path title="${E(path)}">${E(evMiddle(path))}</code><button type="button" class="ev-copy" data-ev-copy="${E(path)}" aria-label="Copy canonical path ${E(path)}">Copy</button><span class="ev-copied" aria-live="polite"></span></span>`)}
+    ${row("SHA-256", `<code class="ev-sha ev-sha--full" title="${E(e.sha256 || "")}">${E(evShort(e.sha256))}</code>`)}
+    ${ref ? row("Layer", `${E(ref.layer)}${ref.recordId ? ` · <code>${E(ref.recordId)}</code>` : ""}`) : ""}
+    ${row("Generator", `<code class="ev-path" title="${E(e.generator)}">${E(evMiddle(e.generator, 40))}</code>`)}
+    ${e.commit_sha ? row("Commit", `<code>${E(e.commit_sha)}</code>`) : ""}
+    ${arts ? row("Artifacts", `<ul class="ev-list">${arts}</ul>`) : ""}
+    ${row("Verification", refs ? `<ul class="ev-list">${refs}</ul>` : '<span class="ev-none">No check covers this file yet</span>')}
+  </dl>`;
+}
+
+function renderEvidenceBlock(ev, { cls = "", attrs = "", ref = null } = {}) {
+  return `<details class="ev-block ${cls}" data-ev-block ${attrs}><summary class="ev-summary">${renderEvidencePill(ev)}<span class="ev-summary__hint">Evidence</span></summary>${renderEvidenceBody(ev, ref)}</details>`;
+}
+
+// An item that carries only {path, recordId, layer}: its file hash comes from the payload's registry, its check from its view.
+function evidenceForRef(ref, registry, parent) {
+  const hit = ref && registry && registry[ref.path];
+  const p = parent || {};
+  return {
+    status: hit && hit.sha256 ? p.status : "missing",
+    canonical_path: (ref && ref.path) || "",
+    sha256: hit ? hit.sha256 : null,
+    artifacts: [],
+    generator: p.generator || "",
+    verification_refs: p.verification_refs || [],
+    commit_sha: p.commit_sha || null,
+  };
+}
+
+if (typeof document !== "undefined" && !window.__evCopyBound) {
+  window.__evCopyBound = true;
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest && e.target.closest("[data-ev-copy]");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const live = btn.parentElement && btn.parentElement.querySelector(".ev-copied");
+    const done = (msg) => { if (live) { live.textContent = msg; setTimeout(() => { live.textContent = ""; }, 1600); } };
+    (navigator.clipboard ? navigator.clipboard.writeText(btn.dataset.evCopy) : Promise.reject(new Error("no clipboard")))
+      .then(() => done("Copied"), () => done("Copy failed"));
+  }, true);
 }
 
 function renderWaLayersPopover(v, baseMap) {
@@ -669,8 +741,8 @@ function renderWaLayersPopover(v, baseMap) {
   const subTiersHtml = routesCount > 0
     ? `<div class="wa-layer-subtiers" role="group" aria-label="Road tiers">
         <button type="button" class="wa-tier-chip${tierCounts.primary ? " is-active" : ""}" data-wa-route-tier="primary" aria-pressed="${tierCounts.primary ? "true" : "false"}"${tierCounts.primary ? "" : ' aria-disabled="true"'}>Primary (${tierCounts.primary})</button>
-        <button type="button" class="wa-tier-chip${tierCounts.secondary ? " is-active" : ""}" data-wa-route-tier="secondary" aria-pressed="${tierCounts.secondary ? "true" : "false"}"${tierCounts.secondary ? "" : ' aria-disabled="true"'}>Secondary (${tierCounts.secondary})</button>
-        <button type="button" class="wa-tier-chip${tierCounts.footpath ? " is-active" : ""}" data-wa-route-tier="footpath" aria-pressed="${tierCounts.footpath ? "true" : "false"}"${tierCounts.footpath ? "" : ' aria-disabled="true"'}>Footpaths (${tierCounts.footpath})</button>
+        <button type="button" class="wa-tier-chip${tierCounts.secondary ? " is-active" : ""}" data-wa-route-tier="secondary" data-wa-lod-min="2" aria-pressed="${tierCounts.secondary ? "true" : "false"}"${tierCounts.secondary ? "" : ' aria-disabled="true"'}>Secondary (${tierCounts.secondary}) <span class="wa-tier-chip__lod">(≥1.4×)</span></button>
+        <button type="button" class="wa-tier-chip${tierCounts.footpath ? " is-active" : ""}" data-wa-route-tier="footpath" data-wa-lod-min="3" aria-pressed="${tierCounts.footpath ? "true" : "false"}"${tierCounts.footpath ? "" : ' aria-disabled="true"'}>Footpaths (${tierCounts.footpath}) <span class="wa-tier-chip__lod">(≥2.4×)</span></button>
       </div>`
     : "";
 
@@ -859,6 +931,9 @@ function renderGodscarOpenMapView(v, realmId, canGoBack, modeArg, realmsList) {
       ${baseSwitchHtml}
 
       <div class="wa-hud wa-hud--tr" data-wa-hud-tr>
+        <button type="button" class="wa-hud-btn wa-glass-pill wa-ev-btn wa-ev-btn--${evStatus(v.evidence)}" data-wa-ev-btn aria-haspopup="dialog" aria-expanded="false" aria-controls="waEvidencePopover" aria-label="Hard evidence for ${E(v.label)}: ${EV_META[evStatus(v.evidence)][1]}, sha ${E(evShort(v.evidence && v.evidence.sha256))}" data-ev-sha="${E((v.evidence && v.evidence.sha256) || "")}">
+          <span aria-hidden="true">${EV_META[evStatus(v.evidence)][0]}</span><span class="wa-ev-btn__sha ev-sha">${E(evShort(v.evidence && v.evidence.sha256))}</span><span class="wa-ev-btn__ref">Ref</span>
+        </button>
         <button type="button" class="wa-hud-btn wa-glass-pill" data-wa-layers-btn aria-haspopup="true" aria-expanded="false" aria-controls="waLayersPopover" aria-label="Toggle map layers">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
           <span class="wa-layers-btn__text">Layers</span>
@@ -867,6 +942,11 @@ function renderGodscarOpenMapView(v, realmId, canGoBack, modeArg, realmsList) {
 
       <div class="wa-layers-popover" id="waLayersPopover" data-wa-layers-popover role="region" aria-label="Map layers" hidden>
         ${renderWaLayersPopover(v, baseMap)}
+      </div>
+
+      <div class="wa-layers-popover wa-ev-popover" id="waEvidencePopover" data-wa-evidence-popover role="dialog" aria-label="Hard evidence for ${E(v.label)}" hidden>
+        <div class="wa-layers-head"><strong>Hard Evidence</strong><span class="wa-layers-lod">${E(v.label)}</span></div>
+        ${renderEvidenceBody(v.evidence, null)}
       </div>
 
       <div class="wa-hud wa-hud--bl" data-wa-hud-bl>
@@ -941,6 +1021,7 @@ function initGodscarOpenMap(root) {
   function syncZoomTierAndScalebar() {
     const tier = scale < 1.4 ? "1" : scale <= 2.4 ? "2" : "3";
     el.dataset.zoomTier = tier;
+    el.querySelectorAll("[data-wa-lod-min]").forEach((chip) => chip.classList.toggle("is-lod-hidden", Number(tier) < Number(chip.dataset.waLodMin)));
     const lodEl = el.querySelector("[data-wa-lod-badge]");
     if (lodEl) {
       lodEl.textContent = tier === "1" ? "LOD: Overview (<1.4×)" : tier === "2" ? "LOD: Regional (1.4–2.4×)" : "LOD: Detail (>2.4×)";
@@ -1023,6 +1104,13 @@ function initGodscarOpenMap(root) {
     if (btn) { btn.setAttribute("aria-expanded", "false"); btn.classList.remove("is-active"); }
   }
 
+  function closeEvidencePopover() {
+    const pop = el.querySelector("[data-wa-evidence-popover]");
+    const btn = el.querySelector("[data-wa-ev-btn]");
+    if (pop) pop.hidden = true;
+    if (btn) { btn.setAttribute("aria-expanded", "false"); btn.classList.remove("is-active"); }
+  }
+
   function closeLegendPopover() {
     const pop = el.querySelector("[data-wa-legend-popover]");
     const btn = el.querySelector("[data-wa-legend-btn]");
@@ -1067,10 +1155,15 @@ function initGodscarOpenMap(root) {
     });
   }
 
-  function showInspectorCard({ badge, color, title, sub, actionsHtml }) {
+  function viewEvidenceBlock(v, layer, recordId) {
+    return renderEvidenceBlock(v && v.evidence, { cls: "wa-inspector__evidence", ref: { layer, recordId } });
+  }
+
+  function showInspectorCard({ badge, color, title, sub, actionsHtml, evidenceHtml }) {
     const box = el.querySelector("[data-wa-inspector]");
     if (!box) return;
     closeLayersPopover();
+    closeEvidencePopover();
     closeMenus();
     closeLegendPopover();
     box.innerHTML = `
@@ -1082,7 +1175,8 @@ function initGodscarOpenMap(root) {
         <button type="button" class="wa-inspector__close" data-wa-close-inspector aria-label="Close details">×</button>
       </div>
       ${sub ? `<p class="wa-inspector__sub">${E(sub)}</p>` : ""}
-      ${actionsHtml ? `<div class="wa-inspector__actions">${actionsHtml}</div>` : ""}`;
+      ${actionsHtml ? `<div class="wa-inspector__actions">${actionsHtml}</div>` : ""}
+      ${evidenceHtml || ""}`;
     box.hidden = false;
   }
 
@@ -1099,7 +1193,7 @@ function initGodscarOpenMap(root) {
     const recBtn = z.record
       ? `<button type="button" class="wa-pill-btn wa-pill-btn--accent" data-record="${E(z.record)}">Open Game DB Record →</button>`
       : "";
-    showInspectorCard({ badge: meta.label, color: meta.color, title: z.label, sub: z.sub || "", actionsHtml: recBtn });
+    showInspectorCard({ badge: meta.label, color: meta.color, title: z.label, sub: z.sub || "", actionsHtml: recBtn, evidenceHtml: viewEvidenceBlock(v, "zones", z.record || z.label) });
   }
 
   function openInspector(markerIdx) {
@@ -1126,7 +1220,7 @@ function initGodscarOpenMap(root) {
     const recBtn = m.record
       ? `<button type="button" class="wa-pill-btn" data-record="${E(m.record)}">Open Game DB Record →</button>`
       : "";
-    showInspectorCard({ badge: meta.label, color: meta.color, title: m.label, sub: m.sub || "", actionsHtml: `${townBtn}${enterBtn}${recBtn}` });
+    showInspectorCard({ badge: meta.label, color: meta.color, title: m.label, sub: m.sub || "", actionsHtml: `${townBtn}${enterBtn}${recBtn}`, evidenceHtml: viewEvidenceBlock(v, "markers", m.record || m.label) });
   }
 
   function openVectorSelection(vselectVal) {
@@ -1137,6 +1231,9 @@ function initGodscarOpenMap(root) {
     const vm = v && v.vector_map;
     if (!vm) return;
     let badge = "Vector", color = "#f5c451", title = "", sub = "", rec = "", townBtn = "";
+    const layerKey = { district: "districts", route: "routes", transport: "transports", node: "nodes", hzone: "hunting_zones" }[vtype];
+    const item = layerKey && (vm[layerKey] || [])[vidx];
+    const evRef = (item && item.evidenceRef) || { path: (v.evidence && v.evidence.canonical_path) || "", recordId: item && (item.id || item.label), layer: layerKey };
     if (vtype === "district" && vm.districts[vidx]) {
       const d = vm.districts[vidx];
       badge = `District${d.elevation_band != null ? ` · E${d.elevation_band}` : ""}`; color = "#f5c451";
@@ -1172,7 +1269,8 @@ function initGodscarOpenMap(root) {
     }
     if (title) {
       const recBtn = rec ? `<button type="button" class="wa-pill-btn" data-record="${E(rec)}">Open Game DB Record →</button>` : "";
-      showInspectorCard({ badge, color, title, sub, actionsHtml: `${townBtn}${recBtn}` });
+      const evidenceHtml = renderEvidenceBlock(evidenceForRef(evRef, atlas.evidenceRegistry, v.evidence), { cls: "wa-inspector__evidence", ref: evRef });
+      showInspectorCard({ badge, color, title, sub, actionsHtml: `${townBtn}${recBtn}`, evidenceHtml });
     }
   }
 
@@ -1249,7 +1347,7 @@ function initGodscarOpenMap(root) {
       resizeObs.observe(vp);
     }
     vp.addEventListener("wheel", (e) => {
-      if (e.target.closest("[data-wa-layers-popover]") || e.target.closest("[data-wa-inspector]") || e.target.closest("[data-wa-menu]")) return;
+      if (e.target.closest("[data-wa-layers-popover]") || e.target.closest("[data-wa-evidence-popover]") || e.target.closest("[data-wa-inspector]") || e.target.closest("[data-wa-menu]")) return;
       e.preventDefault();
       const factor = e.deltaY < 0 ? 1.15 : 0.87;
       zoomAt(scale * factor, e.clientX, e.clientY);
@@ -1273,7 +1371,7 @@ function initGodscarOpenMap(root) {
     }, { passive: false });
     vp.addEventListener("touchend", () => { pinchDist = 0; }, { passive: true });
     vp.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 || e.target.closest("button") || e.target.closest(".wa-hud") || e.target.closest("[data-wa-inspector]") || e.target.closest("[data-wa-layers-popover]")) return;
+      if (e.button !== 0 || e.target.closest("button") || e.target.closest(".wa-hud") || e.target.closest("[data-wa-inspector]") || e.target.closest("[data-wa-layers-popover]") || e.target.closest("[data-wa-evidence-popover]")) return;
       dragging = true; moved = false; downX = e.clientX; downY = e.clientY; sx = e.clientX - tx; sy = e.clientY - ty;
     });
     vp.addEventListener("pointermove", (e) => {
@@ -1290,7 +1388,7 @@ function initGodscarOpenMap(root) {
     vp.addEventListener("pointerup", () => { dragging = false; vp.classList.remove("is-dragging"); if (moved) setTimeout(() => { moved = false; }, 0); });
     vp.addEventListener("pointercancel", () => { dragging = false; moved = false; vp.classList.remove("is-dragging"); });
     vp.addEventListener("dblclick", (e) => {
-      if (e.target.closest(".wa-hud") || e.target.closest("[data-wa-inspector]") || e.target.closest("[data-wa-layers-popover]")) return;
+      if (e.target.closest(".wa-hud") || e.target.closest("[data-wa-inspector]") || e.target.closest("[data-wa-layers-popover]") || e.target.closest("[data-wa-evidence-popover]")) return;
       const zpin = e.target.closest("[data-wa-zone]");
       if (zpin) {
         const r = getRealm(realmId);
@@ -1322,6 +1420,13 @@ function initGodscarOpenMap(root) {
       const key = openMenu.dataset.waMenu;
       closeMenus();
       const trigger = el.querySelector(`[data-wa-menu-btn="${key}"]`);
+      if (trigger) trigger.focus();
+      return true;
+    }
+    const evPop = el.querySelector("[data-wa-evidence-popover]:not([hidden])");
+    if (evPop) {
+      closeEvidencePopover();
+      const trigger = el.querySelector("[data-wa-ev-btn]");
       if (trigger) trigger.focus();
       return true;
     }
@@ -1385,6 +1490,7 @@ function initGodscarOpenMap(root) {
     }
     if (!isAtlasVisible()) return;
     if (!e.target.closest("[data-wa-layers-btn]") && !e.target.closest("[data-wa-layers-popover]")) closeLayersPopover();
+    if (!e.target.closest("[data-wa-ev-btn]") && !e.target.closest("[data-wa-evidence-popover]")) closeEvidencePopover();
     if (!e.target.closest("[data-wa-hud-tl]")) closeMenus();
     if (!e.target.closest(".wa-legend-wrap")) closeLegendPopover();
   };
@@ -1413,10 +1519,27 @@ function initGodscarOpenMap(root) {
       const wasOpen = menu && !menu.hidden;
       closeMenus();
       closeLayersPopover();
+      closeEvidencePopover();
       closeLegendPopover();
       if (menu && !wasOpen) {
         menu.hidden = false;
         menuBtn.setAttribute("aria-expanded", "true");
+      }
+      return;
+    }
+
+    const evBtn = e.target.closest("[data-wa-ev-btn]");
+    if (evBtn) {
+      const pop = el.querySelector("[data-wa-evidence-popover]");
+      if (pop) {
+        const nextOpen = pop.hidden;
+        closeMenus();
+        closeLegendPopover();
+        closeLayersPopover();
+        if (nextOpen) closeInspector();
+        pop.hidden = !nextOpen;
+        evBtn.setAttribute("aria-expanded", String(nextOpen));
+        evBtn.classList.toggle("is-active", nextOpen);
       }
       return;
     }
@@ -1428,6 +1551,7 @@ function initGodscarOpenMap(root) {
         const nextOpen = pop.hidden;
         closeMenus();
         closeLegendPopover();
+        closeEvidencePopover();
         if (nextOpen) closeInspector();
         pop.hidden = !nextOpen;
         layersBtn.setAttribute("aria-expanded", String(nextOpen));
@@ -1443,6 +1567,7 @@ function initGodscarOpenMap(root) {
         const nextOpen = pop.hidden;
         closeMenus();
         closeLayersPopover();
+        closeEvidencePopover();
         pop.hidden = !nextOpen;
         legBtn.setAttribute("aria-expanded", String(nextOpen));
       }
@@ -1548,7 +1673,7 @@ function initGodscarOpenMap(root) {
       return;
     }
 
-    if (e.target.closest("[data-wa-viewport]") && !e.target.closest("[data-wa-inspector]") && !e.target.closest("[data-wa-layers-popover]") && !e.target.closest(".wa-hud")) {
+    if (e.target.closest("[data-wa-viewport]") && !e.target.closest("[data-wa-inspector]") && !e.target.closest("[data-wa-layers-popover]") && !e.target.closest("[data-wa-evidence-popover]") && !e.target.closest(".wa-hud")) {
       closeInspector();
       closeLayersPopover();
       closeMenus();
@@ -1823,7 +1948,7 @@ async function renderRecordPage(main) {
     </section>`).join('');
   main.innerHTML = `
     <article id="recordPage" class="record-page">
-      <div class="page-hero__eyebrow">${escapeHtml(r.kind.replace(/_/g, ' '))}${r.concept === 'legacy' ? ' · <span class="joy-badge joy-badge--neutral joy-badge--sm">Old concept</span>' : ''}${['continent', 'district', 'node'].includes(r.kind) ? ' · <button type="button" class="wa-pill-btn" onclick="switchTab(\'world\')">← Back to World Map</button>' : ''}</div>
+      <div class="page-hero__eyebrow">${escapeHtml(r.kind.replace(/_/g, ' '))}${r.concept === 'legacy' ? ' · <span class="joy-badge joy-badge--neutral joy-badge--sm">Old concept</span>' : ''}${['continent', 'district', 'node'].includes(r.kind) ? ' · <button type="button" class="wa-pill-btn" onclick="switchTab(\'world\')">← Back to World Map</button>' : ''} · ${renderEvidencePill(body.evidence, { tag: 'a', attrs: 'href="#recordEvidence" data-ev-jump aria-label="Jump to hard evidence" onclick="event.preventDefault();document.getElementById(\'recordEvidence\').scrollIntoView({behavior:\'smooth\',block:\'start\'})"', jump: true })}</div>
       <h1>${escapeHtml(r.title)}</h1>
       ${r.summary ? `<p class="record-page__summary">${escapeHtml(r.summary)}</p>` : ''}
       ${body.heroPortrait ? renderHeroPortrait(body.heroPortrait) : ''}
@@ -1837,7 +1962,7 @@ async function renderRecordPage(main) {
       <p class="record-page__tags">${body.tags.map(t => `<span class="joy-badge joy-badge--neutral joy-badge--sm">${escapeHtml(t)}</span>`).join(' ')}</p>
       ${r.viewUrl ? `<p><a id="recordOpenLink" class="joy-button joy-button--outline joy-button--sm" href="${escapeHtml(r.viewUrl)}">Open in ${escapeHtml(recordEntryLabel(r.viewUrl))}</a></p>` : ''}
       ${groups || '<p class="record-page__empty">Nothing is linked to this yet</p>'}
-      ${r.sourceFile ? `<p class="mono record-page__source">${escapeHtml(r.sourceFile)}</p>` : ''}
+      <section id="recordEvidence" class="record-gameplay ev-section" aria-labelledby="recordEvidenceTitle"><h2 id="recordEvidenceTitle">Hard Evidence</h2>${renderEvidenceBody(body.evidence, null)}</section>
     </article>`;
   document.getElementById('topbarTitle').textContent = r.title;
   initGodscarOpenMap(main);

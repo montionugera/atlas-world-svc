@@ -21,7 +21,7 @@ const write = (maps) => py('from compile_world_maps import write_studio_maps_ind
 function scratchMaps() {
   const tmp = mkdtempSync(join(tmpdir(), 'f312-index-'));
   const maps = join(tmp, 'content/studio/maps');
-  for (const sub of ['step0-3', 'step4', 'step5']) cpSync(join(MAPS, sub), join(maps, sub), { recursive: true });
+  for (const sub of ['step0-3', 'step4', 'step5', 'painted']) cpSync(join(MAPS, sub), join(maps, sub), { recursive: true });
   for (const f of ['world-godscar-atlas.json', 'index.json']) copyFileSync(join(MAPS, f), join(maps, f));
   return { tmp, maps };
 }

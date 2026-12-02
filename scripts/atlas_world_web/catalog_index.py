@@ -8,7 +8,7 @@ import os
 import sqlite3
 from pathlib import Path
 
-from . import work_and_assets
+from . import evidence, work_and_assets
 
 
 class CatalogIndexError(Exception):
@@ -38,6 +38,7 @@ CREATE TABLE asset_3d_provenance (
   provenance_status TEXT NOT NULL, kind TEXT, source TEXT, license TEXT, tier TEXT,
   has_import INTEGER NOT NULL DEFAULT 0, bytes_ok INTEGER,
   manifest_entries_json TEXT NOT NULL, budget_json TEXT, raw_json TEXT NOT NULL);
+CREATE TABLE evidence_files (path TEXT PRIMARY KEY, sha256 TEXT NOT NULL, size_bytes INTEGER NOT NULL, mtime_ns INTEGER NOT NULL);
 CREATE VIRTUAL TABLE records_fts USING fts5(kind UNINDEXED, id UNINDEXED, concept UNINDEXED, title, summary, tags);
 """
 
@@ -102,9 +103,12 @@ def _levels(pair) -> list[str]:
     return [f"levels-{pair[0]}-{pair[1]}"] if isinstance(pair, list) and len(pair) == 2 else []
 
 
-def build_index(conn: sqlite3.Connection, root: Path, studio_dir: Path, manifest_path: Path, tags_path: Path) -> None:
+def build_index(conn: sqlite3.Connection, root: Path, studio_dir: Path, manifest_path: Path, tags_path: Path,
+                sources: dict | None = None) -> None:
+    """sources: catalog kind -> one repo-relative file for every row, or {id: file} (F-314)."""
     conn.executescript(SCHEMA)
-    rel = lambda p: os.path.relpath(p, root)
+    rel = lambda p: Path(os.path.relpath(p, root)).as_posix()
+    sources = sources or {}
     recs: list[tuple] = []   # (kind, id, title, summary, concept, source_file, view_url)
     tags: list[tuple] = []   # (kind, id, tag)
     refs: list[tuple] = []   # (from_kind, from_id, relation, to_kind, to_id)
@@ -249,8 +253,10 @@ def build_index(conn: sqlite3.Connection, root: Path, studio_dir: Path, manifest
         )
 
     for kind, concept, select, url in TABLE_KINDS:
+        src = sources.get(kind)
         for id_, title, summary in conn.execute(select):
-            recs.append((kind, str(id_), title or str(id_), summary or "", concept, "", url.format(id=id_)))
+            file = src.get(str(id_), "") if isinstance(src, dict) else (src or "")
+            recs.append((kind, str(id_), title or str(id_), summary or "", concept, file, url.format(id=id_)))
     for kind, id_ in conn.execute("SELECT 'map', id FROM maps"):
         tag(kind, id_, "unbound-to-studio-world")
     refs.extend(("mob", m, "Drops", "item", i) for m, i in conn.execute("SELECT mob_id, item_id FROM mob_drops"))
@@ -263,6 +269,13 @@ def build_index(conn: sqlite3.Connection, root: Path, studio_dir: Path, manifest
     refs.extend(("canon", f"town:{t}", "Studio node", "node", n) for t, n in conn.execute(
         "SELECT id, json_extract(raw_json, '$.studio_node_id') FROM canon_entries WHERE kind = 'town' AND json_extract(raw_json, '$.studio_node_id') IS NOT NULL"))
 
+    # F-314: every record names the file it came from, and that file is hashed once here.
+    bad_src = sorted({f"{r[0]}:{r[1]} -> {r[5]!r}" for r in recs
+                      if not r[5] or r[5].startswith(("/", "build/")) or not (root / r[5]).is_file()})
+    if bad_src:
+        raise CatalogIndexError(f"{len(bad_src)} record(s) without a real source_file:\n" + "\n".join(bad_src[:20]))
+    conn.executemany("INSERT INTO evidence_files VALUES (?, ?, ?, ?)",
+                     [evidence.file_row(f, root) for f in sorted({r[5] for r in recs})])
     conn.executemany("INSERT INTO records VALUES (?, ?, ?, ?, ?, ?, ?)", recs)
     have = {(r[0], r[1]) for r in recs}
     for kind, id_, *_rest, concept, _src, _url in recs:

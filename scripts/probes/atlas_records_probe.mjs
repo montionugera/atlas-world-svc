@@ -527,6 +527,135 @@ for (const mob of [false, true]) {
   }
   await c.kill();
 }
+// F-314: every Evidence drawer shows the server payload's hash and a real canonical path, on desktop and phone.
+// ATLAS_EVIDENCE_SHOTS=<dir> also saves the review screenshots.
+{
+  const SHOTS = process.env.ATLAS_EVIDENCE_SHOTS || '';
+  const BAD_PATH = ['', 'N/A', 'unknown', '—'];
+  const key = async (c, k, code, vk) => { for (const type of ['keyDown', 'keyUp']) await c.send('Input.dispatchKeyEvent', { type, key: k, code, windowsVirtualKeyCode: vk }); };
+  const shot = async (c, name) => {
+    if (!SHOTS) return;
+    const { mkdirSync, writeFileSync } = await import('node:fs');
+    mkdirSync(SHOTS, { recursive: true });
+    const { data } = await c.send('Page.captureScreenshot', { format: 'png' });
+    writeFileSync(`${SHOTS}/${name}.png`, Buffer.from(data, 'base64'));
+  };
+  // a drawer shows the payload hash prefix and the payload path, and wide paths do not widen the page
+  const drawer = (sel) => `(()=>{const b=document.querySelector(${JSON.stringify(sel)}); if(!b) return {err:'missing ${sel}'};
+    const sha=(b.querySelector('.ev-sha--full')||{}).textContent||''; const path=(b.querySelector('[data-ev-path]')||{title:''}).title;
+    return {sha, path, overflowX: document.documentElement.scrollWidth > innerWidth + 1};})()`;
+  const focusRing = (sel) => `(()=>{const e=document.querySelector(${JSON.stringify(sel)}); if(!e) return {err:'missing ${sel}'}; e.focus();
+    const cs=getComputedStyle(e); return {fv:e.matches(':focus-visible'), style:cs.outlineStyle, width:parseFloat(cs.outlineWidth)};})()`;
+  const ringOk = (f) => !f.err && f.fv && f.style !== 'none' && f.width >= 2;
+  const hudOverlap = `(()=>{const hit=(a,b)=>a.left<b.right-0.5&&b.left<a.right-0.5&&a.top<b.bottom-0.5&&b.top<a.bottom-0.5;
+    const boxes=[...document.querySelectorAll('#worldAtlas .wa-hud')].filter(e=>e.offsetParent!==null).map(e=>[e.className,e.getBoundingClientRect()]);
+    const out=[]; for(let i=0;i<boxes.length;i++) for(let j=i+1;j<boxes.length;j++) if(hit(boxes[i][1],boxes[j][1])) out.push(boxes[i][0]+'<->'+boxes[j][0]); return out;})()`;
+  const idx = await (await fetch(`${BASE}api/evidence-index`)).json();
+  const firstOf = (kind) => Object.keys(idx.records).find((k) => k.startsWith(`${kind}:`));
+  let step = '';
+  for (const v of [{ name: 'desktop 1440x900', tag: 'desktop', w: 1440, h: 900, dpr: 1 }, { name: 'phone 375x812', tag: 'phone', w: 375, h: 812, dpr: 2, mobile: true, touch: true }]) {
+    let c;
+    try {
+      c = await launch({ ...v, url: 'about:blank' });
+      await goto(c, `${BASE}?r=continent:continent-02-clockwork-steppe`);
+      await waitFor(c, `!!document.querySelector('#worldAtlas [data-wa-ev-btn]')`, 20000);
+      await settle(c);
+      step = 'payload';
+      const pay = await c.eval(`(()=>{const d=JSON.parse(document.querySelector('#worldAtlas [data-wa-data]').textContent);
+        const r=d.realms.find(r=>r.id===d.default_realm); const vw=r.views.find(x=>x.id===r.default_view); return {id:vw.id, ev:vw.evidence, reg:d.evidenceRegistry};})()`);
+      const btn = await c.eval(`(()=>{const b=document.querySelector('#worldAtlas [data-wa-ev-btn]'); const r=b.getBoundingClientRect(); return {sha:b.dataset.evSha, text:b.textContent.replace(/\\s+/g,' ').trim(), w:r.width, h:r.height};})()`);
+      ck(`F-314 ${v.name} ${pay.id}: HUD evidence pill carries the payload sha${v.mobile ? ' and is >=44x44' : ' and shows its 8-char prefix'}`,
+        pay.ev && pay.ev.status === 'verified' && /^[0-9a-f]{64}$/.test(pay.ev.sha256) && btn.sha === pay.ev.sha256
+          && (v.mobile ? btn.w >= 43.5 && btn.h >= 43.5 && btn.text.includes('Ref') : btn.text.includes(pay.ev.sha256.slice(0, 8))), JSON.stringify(btn));
+      await key(c, 'Shift', 'ShiftLeft', 16);
+      const ring = await c.eval(focusRing('#worldAtlas [data-wa-ev-btn]'));
+      await clickSel(c, '#worldAtlas [data-wa-ev-btn]', v.touch, 8000);
+      await waitFor(c, `!document.querySelector('#waEvidencePopover').hidden`, 5000);
+      const pop = await c.eval(drawer('#waEvidencePopover'));
+      const excl = await c.eval(`document.querySelector('#waLayersPopover').hidden && document.querySelector('[data-wa-inspector]').hidden`);
+      const ov = await c.eval(hudOverlap);
+      const copy = await c.eval(`(()=>{const r=document.querySelector('#waEvidencePopover [data-ev-copy]').getBoundingClientRect(); return {w:r.width,h:r.height};})()`);
+      ck(`F-314 ${v.name}: #waEvidencePopover shows the payload sha + canonical path, closes Layers/inspector, 0px HUD overlap, no overflow`,
+        pop.sha === pay.ev.sha256.slice(0, 8) && pop.path === pay.ev.canonical_path && !BAD_PATH.includes(pop.path) && excl && ov.length === 0 && !pop.overflowX
+          && (!v.mobile || (copy.w >= 43.5 && copy.h >= 43.5)), JSON.stringify({ pop, excl, ov, copy }));
+      await key(c, 'Shift', 'ShiftLeft', 16);
+      const copyRing = await c.eval(focusRing('#waEvidencePopover [data-ev-copy]'));
+      ck(`F-314 ${v.name}: :focus-visible outline on the evidence pill and Copy button`, ringOk(ring) && ringOk(copyRing), JSON.stringify({ ring, copyRing }));
+      await shot(c, `world-map-evidence-${v.tag}`);
+      await key(c, 'Escape', 'Escape', 27);
+      await waitFor(c, `document.querySelector('#waEvidencePopover').hidden`, 5000);
+      ck(`F-314 ${v.name}: Esc closes #waEvidencePopover and returns focus to its trigger`,
+        await c.eval(`document.activeElement === document.querySelector('#worldAtlas [data-wa-ev-btn]')`));
+
+      step = 'route';
+      // route inspector: keyboard-open the first road, then expand its evidence
+      await c.eval(`(()=>{const g=document.querySelector('[data-wa-vector-svg] [data-vselect^="route:"]'); g.focus(); 0})()`);
+      await key(c, 'Enter', 'Enter', 13);
+      await waitFor(c, `!document.querySelector('[data-wa-inspector]').hidden && !!document.querySelector('[data-wa-inspector] details[data-ev-block]')`, 5000);
+      const closed = await c.eval(`!document.querySelector('[data-wa-inspector] details[data-ev-block]').open`);
+      await key(c, 'Shift', 'ShiftLeft', 16);
+      const sumRing = await c.eval(focusRing('[data-wa-inspector] details[data-ev-block] > summary'));
+      await c.eval(`document.querySelector('[data-wa-inspector] details[data-ev-block] > summary').scrollIntoView({block:'center'})`);
+      await settle(c);
+      await clickSel(c, '[data-wa-inspector] details[data-ev-block] > summary', v.touch, 5000);
+      const opened = await c.eval(`document.querySelector('[data-wa-inspector] details[data-ev-block]').open`);
+      const route = await c.eval(`(()=>{const d=JSON.parse(document.querySelector('#worldAtlas [data-wa-data]').textContent);
+        const r=d.realms.find(r=>r.id===d.default_realm); const vw=r.views.find(x=>x.id===r.default_view);
+        return (vw.vector_map.routes||[])[0].evidenceRef;})()`);
+      const insp = await c.eval(drawer('[data-wa-inspector] details[data-ev-block]'));
+      const want = (pay.reg[route.path] || {}).sha256 || '';
+      ck(`F-314 ${v.name}: route inspector evidence is collapsed by default, focus-visible, and shows evidenceRegistry[evidenceRef.path]`,
+        closed && opened && ringOk(sumRing) && /^[0-9a-f]{64}$/.test(want) && insp.sha === want.slice(0, 8) && insp.path === route.path && !insp.overflowX,
+        JSON.stringify({ closed, opened, sumRing, insp, route }));
+      await c.eval(`(()=>{const b=document.querySelector('[data-wa-inspector]'); b.scrollTop=b.querySelector('details[data-ev-block]').offsetTop-8; b.scrollIntoView({block:'nearest'}); 0})()`);
+      await shot(c, `route-inspector-evidence-${v.tag}`);
+
+      step = 'town';
+      // town map visualizer
+      await goto(c, `${BASE}?tab=town-visualizer`);
+      await waitFor(c, `!!document.querySelector('details[data-ev-town] .ev-sha--full')`, 20000);
+      const town = await c.eval(`(async()=>{const id=TOWN_VIZ_STATE.selectedTownId; const b=await (await fetch('/api/town-maps/'+encodeURIComponent(id))).json();
+        return {id, ev:b.evidence, dom:${drawer('details[data-ev-town]')}};})()`);
+      ck(`F-314 ${v.name}: Town Map Visualizer evidence panel shows the /api/town-maps payload sha + path`,
+        town.ev && /^[0-9a-f]{64}$/.test(town.ev.sha256) && town.dom.sha === town.ev.sha256.slice(0, 8) && town.dom.path === town.ev.canonical_path && !town.dom.overflowX,
+        JSON.stringify({ id: town.id, dom: town.dom }));
+
+      step = 'records';
+      // record pages: three kinds, two of them empty before F-314
+      for (const rk of ['bestiary', 'dungeon', 'district']) {
+        const rec = firstOf(rk);
+        await goto(c, `${BASE}?r=${encodeURIComponent(rec)}`);
+        await waitFor(c, `!!document.querySelector('#recordEvidence .ev-sha--full')`, 15000);
+        const got = await c.eval(`(async()=>{const [k,...i]=${JSON.stringify(rec)}.split(':'); const b=await (await fetch('/api/record?kind='+k+'&id='+encodeURIComponent(i.join(':')))).json();
+          const jump=document.querySelector('.page-hero__eyebrow [data-ev-jump]');
+          return {ev:b.evidence, dom:${drawer('#recordEvidence')}, jump: jump ? jump.dataset.evSha : null};})()`);
+        ck(`F-314 ${v.name} record ${rec}: #recordEvidence + jump chip show the /api/record sha and canonical path`,
+          got.ev && got.ev.status === 'verified' && got.dom.sha === got.ev.sha256.slice(0, 8) && got.jump === got.ev.sha256
+            && got.dom.path === got.ev.canonical_path && !BAD_PATH.includes(got.dom.path) && !got.dom.overflowX, JSON.stringify({ dom: got.dom, jump: got.jump }));
+        if (rk === 'bestiary') {
+          await c.eval(`document.getElementById('recordEvidence').scrollIntoView({block:'start'})`);
+          await settle(c);
+          await shot(c, `record-page-evidence-${v.tag}`);
+        }
+      }
+
+      step = 'directory';
+      // map directory: one badge per card, studio badges carry the indexed sha
+      await goto(c, `${BASE}?tab=maps`);
+      await waitFor(c, `document.querySelectorAll('.lineage-map-card').length > 0 && !document.querySelector('.ev-badge--loading')`, 15000);
+      const dir = await c.eval(`(()=>{const cards=[...document.querySelectorAll('.lineage-map-card')]; const badges=cards.map(cd=>cd.querySelector('.ev-badge[data-ev-dir]'));
+        return {cards:cards.length, badges:badges.filter(Boolean).length, sample:badges.filter(Boolean).slice(0,40).map(b=>[b.dataset.evDir,b.dataset.evSha,b.title])};})()`);
+      const dirOk = dir.sample.every(([id, sha, title]) => {
+        const r = idx.records[`node:${id}`];
+        return r ? title === r.path && sha === idx.registry[r.path].sha256 : title === idx.mapDirectoryBenchmark.canonical_path && sha === idx.mapDirectoryBenchmark.sha256;
+      });
+      ck(`F-314 ${v.name}: every Map Directory card has an evidence badge matching /api/evidence-index`, dir.cards > 0 && dir.badges === dir.cards && dirOk, JSON.stringify({ cards: dir.cards, badges: dir.badges }));
+    } catch (e) {
+      console.error('SETUP ERROR (F-314):', e.message, '| at', step); await c?.kill(); process.exit(e.message === 'CHROME_MISSING' ? 3 : 2);
+    }
+    await c.kill();
+  }
+}
 const failed = rows.filter((x) => !x).length;
 console.log(`\n${rows.length - failed}/${rows.length} assertions passed`);
 process.exit(failed ? 1 : 0);
