@@ -4087,8 +4087,9 @@
     "title": "Game DB hard evidence refs on every path",
     "from_idea": "I-399",
     "created_at": "2026-12-02T20:08:23.327283+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-02T20:08:40.982748+00:00"
   }
 ]
