@@ -2373,6 +2373,38 @@ function renderUnified63ZoneAtlasDirectoryHtml() {
   `;
 }
 
+let MAP_DIR_EVIDENCE = null;
+let MAP_DIR_EVIDENCE_LOADING = false;
+function mapDirEvidence(tile) {
+  if (!MAP_DIR_EVIDENCE) {
+    if (!MAP_DIR_EVIDENCE_LOADING) {
+      MAP_DIR_EVIDENCE_LOADING = true;
+      fetch('/api/evidence-index?kind=node').then(r => r.json()).then(body => {
+        if (!body || !body.ok) throw new Error((body && body.error) || 'evidence index unavailable');
+        MAP_DIR_EVIDENCE = body;
+      }).catch(() => { MAP_DIR_EVIDENCE = 'unavailable'; }).finally(() => {
+        MAP_DIR_EVIDENCE_LOADING = false;
+        if (CURRENT_TAB === 'maps') render();
+      });
+    }
+    return null;
+  }
+  if (MAP_DIR_EVIDENCE === 'unavailable') return 'unavailable';
+  if (!tile.isStudioCanon) return MAP_DIR_EVIDENCE.mapDirectoryBenchmark;
+  const rec = MAP_DIR_EVIDENCE.records[`node:${tile.id}`];
+  if (!rec) return { status: 'missing', canonical_path: '', sha256: null };
+  return { status: rec.status, canonical_path: rec.path, sha256: (MAP_DIR_EVIDENCE.registry[rec.path] || {}).sha256 };
+}
+
+function renderMapDirBadge(tile) {
+  const ev = mapDirEvidence(tile);
+  if (!ev) return '<span class="ev-badge ev-badge--loading" aria-label="Loading evidence">…</span>';
+  if (ev === 'unavailable') return '<span class="ev-badge ev-badge--loading" title="The evidence index did not load; reload to retry" aria-label="Evidence unavailable; reload to retry">Evidence unavailable</span>';
+  const st = evStatus(ev);
+  const E = (s) => escapeHtml(String(s)).replace(/"/g, '&quot;');
+  return `<span class="ev-badge ev-badge--${st}" data-ev-dir="${E(tile.id)}" data-ev-sha="${E(ev.sha256 || '')}" title="${E(ev.canonical_path || '')}" aria-label="${EV_META[st][1]} evidence ${E(ev.canonical_path || '')}"><span aria-hidden="true">${EV_META[st][0]}</span> ${E(evShort(ev.sha256))}</span>`;
+}
+
 function renderMapDirectory() {
   const studioTiles = getStudioCanonTiles();
   const allTiles = getAllWorldTiles();
@@ -2433,6 +2465,7 @@ function renderMapDirectory() {
                   <span class="pill pill--cyan" style="font-family:var(--mono);">${escapeHtml(tile.code)}</span>
                   <div style="display:flex;gap:4px;align-items:center;">
                     ${tile.isStudioCanon ? '<span class="joy-badge joy-badge--success joy-badge--sm">🟢 Studio Canon</span>' : '<span class="pill">Classic Benchmark</span>'}
+                    ${renderMapDirBadge(tile)}
                     <span class="pill pill--gold">Lv. ${escapeHtml(tile.lv)}</span>
                   </div>
                 </div>

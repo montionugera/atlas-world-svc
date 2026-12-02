@@ -2033,6 +2033,11 @@ def build_studio_maps_index(maps_dir: Path = STUDIO_MAPS_DIR) -> tuple[dict[str,
         if bool(continents[cid]["step5_art"]) != bool(continents[cid]["step5_underlay"]):
             errors.append(f"{cid} needs both step5 art and step5 underlay, or neither")
 
+    ref(maps_dir / "world-godscar-atlas.json")  # F-314: the atlas and its painted views are hashed for the evidence gate
+    for realm in atlas.get("realms") or []:
+        for v in realm.get("views") or []:
+            if v.get("image") and not ref(root / v["image"]):
+                errors.append(f"view {v.get('id')!r} names missing image {v['image']}")
     shared: dict[str, str] = {}
     for step in STUDIO_STEP_DIRS:
         for path in sorted((maps_dir / step).rglob("*")):

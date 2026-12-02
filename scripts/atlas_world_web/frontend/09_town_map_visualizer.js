@@ -529,6 +529,7 @@ async function townVizEnsureLoaded(requestedId = '') {
       if (!detailBody.ok || !detailBody.spec) throw new Error(detailBody.error || 'Invalid town map payload');
       TOWN_VIZ_STATE.specs[targetId] = {
         source_path: detailBody.source_path,
+        evidence: detailBody.evidence,
         spec: detailBody.spec,
         plan: detailBody.plan,
       };
@@ -1330,6 +1331,10 @@ function renderTownVizInspectorBody() {
   if (d.name_th) rows.push(['Thai Name', d.name_th]);
   if (d.summary) rows.push(['Summary', d.summary]);
 
+  const townEv = (TOWN_VIZ_STATE.specs[TOWN_VIZ_STATE.selectedTownId] || {}).evidence;
+  const layerPath = townEv && townEv.layers && townEv.layers[`${sel.kind}s`];
+  const evRef = { path: layerPath || (townEv && townEv.canonical_path) || '', recordId: d.id || sel.id, layer: layerPath ? `${sel.kind}s` : sel.kind };
+  const artifactSha = Object.fromEntries(((townEv && townEv.artifacts) || []).map(a => [a.path, { sha256: a.sha256 }]));
   return `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
       <strong style="font-size:13px;color:var(--joy-text-primary)">${escapeHtml(sel.title)}</strong>
@@ -1338,6 +1343,7 @@ function renderTownVizInspectorBody() {
     <dl class="tv-inspector-kv">
       ${rows.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(String(v))}</dd>`).join('')}
     </dl>
+    ${renderEvidenceBlock(evidenceForRef(evRef, artifactSha, townEv), { cls: 'tv-inspector-evidence', ref: evRef })}
   `;
 }
 
@@ -1538,6 +1544,8 @@ async function renderTownMapVisualizer(main) {
               <div class="tv-stat-chip"><strong style="font-size:11.5px">${escapeHtml(elevRange)}</strong><span>Elevation</span></div>
             </div>
           </section>
+
+          ${renderEvidenceBlock((TOWN_VIZ_STATE.specs[TOWN_VIZ_STATE.selectedTownId] || {}).evidence, { cls: 'tv-panel ev-panel', attrs: 'data-ev-town' })}
 
           <section class="tv-panel" id="townVizInspectorCard">
             <h2 class="tv-panel__title"><span>Feature Inspector</span><span>Click map item</span></h2>

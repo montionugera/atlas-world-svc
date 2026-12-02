@@ -195,6 +195,7 @@ def world_map(cfg: dict) -> dict | None:
                 "zones": v.get("zones") or [],
                 "markers": v.get("markers") or [],
                 "vector_map": v.get("vector_map") or None,
+                "evidence": v.get("evidence"),
             })
         if views:
             realms.append({
@@ -210,6 +211,7 @@ def world_map(cfg: dict) -> dict | None:
         "title": cfg.get("title") or "Living Godscar Atlas",
         "default_realm": cfg.get("default_realm") or realms[0]["id"],
         "realms": realms,
+        "evidenceRegistry": cfg.get("evidenceRegistry") or {},
     }
 
 

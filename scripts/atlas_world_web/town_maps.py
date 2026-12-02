@@ -10,6 +10,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
 
+from . import evidence
+
 ROOT = Path(__file__).resolve().parents[2]
 TOWN_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
 
@@ -369,7 +371,7 @@ def _baked_view(
     if spawn:
         view["player_spawn"] = spawn
     view["bounds_m"] = _extent_box(extent + [[p[0], p[2]] for s in solids for p in s["top"]])
-    view["stale_baked"] = baked.get("plan_sha") != hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()[:16]
+    view["stale_baked"] = baked.get("plan_sha") != _plan_sha(plan)
     return view
 
 
@@ -427,6 +429,37 @@ def _infer_bounds(spec: dict[str, Any]) -> dict[str, float]:
     }
 
 
+TOWN_GENERATORS = {
+    "maro_bell_v2": "tools/town_pipeline_v2/generate_maro_bell_v2_masterplan.py",
+    "maro_block1_spec": "tools/town_pipeline_v2/build_maro_block1_spike.py",
+}
+BAKED_LAYERS = ("paving_zones", "terrace_walls", "garden_beds", "garden_trees", "city_walls")
+EVIDENCE_LAYERS = (*COUNT_KEYS, "terrace_walls", "city_walls")
+
+
+def _plan_sha(plan: Any) -> str:
+    return hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def town_evidence(town_id: str, path: Path, plan: Any, spec: dict[str, Any], root: Path) -> dict[str, Any]:
+    """F-314: a v3 town is verified when its baked file was baked from this exact plan (plan_sha)."""
+    rel = path.relative_to(root).as_posix()
+    arts, checks, generator = [("town_plan", rel)], [], TOWN_GENERATORS.get(town_id, rel)
+    baked_rel = None
+    if isinstance(plan, dict) and "masses" in plan:  # a v3 plan must have a readable bake of this exact plan
+        baked = _read_baked(path) or {}
+        baked_rel = path.with_suffix(".baked.json").relative_to(root).as_posix()
+        arts.append(("baked_scene", baked_rel))
+        checks.append(("gate", baked_rel, baked.get("plan_sha") == _plan_sha(plan)))
+        generator = str(baked.get("generated_by") or "tools/town_pipeline_v3/town_v3.py").split(" ")[0]
+    ref = str(spec.get("ref_image") or "")
+    if REF_IMG_RE.match(ref) and (path.parent / ref).is_file():
+        arts.append(("screenshot", (path.parent / ref).relative_to(root).as_posix()))
+    out = evidence.block(rel, arts, generator, checks, root)
+    out["layers"] = {k: baked_rel if baked_rel and k in BAKED_LAYERS else rel for k in EVIDENCE_LAYERS if spec.get(k)}
+    return out
+
+
 def _counts_for(spec: dict[str, Any]) -> dict[str, int]:
     return {key: len(spec.get(key) or []) for key in COUNT_KEYS}
 
@@ -440,9 +473,8 @@ def list_town_maps(repo_root: Path = ROOT) -> list[dict[str, Any]]:
             resolved = path.resolve()
             if not resolved.is_relative_to(root):
                 continue
-            spec = json.loads(resolved.read_text(encoding="utf-8"))
-            if isinstance(spec, dict):
-                spec = _v3_view(spec, resolved)
+            plan = json.loads(resolved.read_text(encoding="utf-8"))
+            spec = _v3_view(plan, resolved) if isinstance(plan, dict) else plan
         except (OSError, KeyError, IndexError, TypeError, ValueError, ZeroDivisionError):
             continue
         if not isinstance(spec, dict) or not (spec.get("paving_zones") or spec.get("building_lots")):
@@ -456,6 +488,7 @@ def list_town_maps(repo_root: Path = ROOT) -> list[dict[str, Any]]:
                 "source_path": resolved.relative_to(root).as_posix(),
                 "bounds_m": _infer_bounds(spec),
                 "counts": _counts_for(spec),
+                "evidence": town_evidence(town_id, resolved, plan, spec, root),
             }
         )
     return towns
@@ -484,6 +517,7 @@ def load_town_map(raw_id: str, repo_root: Path = ROOT) -> dict[str, Any] | None:
             "ok": True,
             "id": town_id,
             "source_path": resolved.relative_to(root).as_posix(),
+            "evidence": town_evidence(town_id, resolved, plan, spec, root),
             "spec": spec,
             **({"plan": plan} if spec is not plan else {}),
         }

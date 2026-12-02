@@ -7,7 +7,7 @@ import re
 import sqlite3
 from pathlib import Path
 
-from . import record_map, runtime
+from . import evidence, record_map, runtime
 
 MAX_RESULTS = 20
 # Shown on the page of the record a link points AT. "Map" has no inverse: the map already
@@ -76,6 +76,27 @@ def _studio_file(studio: Path, repo_rel: str) -> Path:
     return studio / Path(repo_rel).relative_to("content/studio")
 
 
+ATLAS_REL = "content/studio/maps/world-godscar-atlas.json"
+INDEX_REL = "content/studio/maps/index.json"
+MAPS_GATE = "scripts/compile_world_maps.py"
+VECTOR_LAYERS = ("routes", "districts", "nodes", "transports")
+
+
+def _view_evidence(studio: Path, view: dict, entry: dict | None, declared: dict) -> dict:
+    """F-314: a view is verified when every file it draws from still has the hash maps/index.json declares."""
+    arts = [("studio_record", ATLAS_REL)]
+    if view.get("image"):
+        arts.append(("painted_art", view["image"]))
+    if entry:
+        arts += [(role, entry[role]) for role in ("step0_3", "step4_roads", "step5_underlay") if entry.get(role)]
+        if entry.get("step5_art"):
+            arts.append(("step5_art", entry["step5_art"]))
+    root = studio.parents[1]
+    ok = all(declared.get(p) and declared[p] == evidence.sha256_file(_studio_file(studio, p)) for _r, p in arts)
+    return evidence.block(entry["step0_3"] if entry else ATLAS_REL, [("studio_record", INDEX_REL), *arts], MAPS_GATE,
+                          [("gate", MAPS_GATE, ok)], root)
+
+
 def _world_atlas_cfg(studio: Path) -> dict | None:
     """F-312: the atlas plus whatever content/studio/maps/index.json declares; a missing or corrupt declared file raises."""
     cfg = _atlas_json(studio)
@@ -83,6 +104,13 @@ def _world_atlas_cfg(studio: Path) -> dict | None:
         return None
     index = json.loads((studio / "maps" / "index.json").read_text(encoding="utf-8"))
     views = {v.get("id"): v for r in cfg.get("realms") or [] for v in r.get("views") or []}
+    entries = {e["view_id"]: e for e in index["continents"].values()}
+    registry: dict[str, dict] = {}
+    for v in views.values():
+        v["evidence"] = _view_evidence(studio, v, entries.get(v.get("id")), index.get("files") or {})
+        for a in v["evidence"]["artifacts"]:
+            registry[a["path"]] = {"sha256": a["sha256"], "role": a["role"]}
+    cfg["evidenceRegistry"] = registry
     for cid, entry in index["continents"].items():
         view = views.get(entry["view_id"])
         if view is None:
@@ -90,6 +118,11 @@ def _world_atlas_cfg(studio: Path) -> dict | None:
         vector_map = json.loads(_studio_file(studio, entry["step0_3"]).read_text(encoding="utf-8"))
         if entry["step4_roads"]:
             vector_map["routes"] = json.loads(_studio_file(studio, entry["step4_roads"]).read_text(encoding="utf-8"))["routes"]
+        for layer in VECTOR_LAYERS:
+            path = entry["step4_roads"] if layer == "routes" and entry["step4_roads"] else entry["step0_3"]
+            for item in vector_map.get(layer) or []:
+                if isinstance(item, dict):
+                    item["evidenceRef"] = {"path": path, "recordId": item.get("id"), "layer": layer}
         for key, field in (("underlay_image", "step5_underlay"), ("step5_image", "step5_art")):
             if entry[field]:
                 if not _studio_file(studio, entry[field]).is_file():
@@ -143,6 +176,24 @@ def build_map(kind: str, id_: str) -> dict | None:
     return None
 
 
+# The Map Directory's "Classic Benchmark" tiles are authored inline in this frontend file (no studio record).
+BENCHMARK_TILES = "scripts/atlas_world_web/frontend/08_catalog_and_3d_modal_views.js"
+
+
+def evidence_index(kind: str = "") -> dict:
+    """F-314: every record's source file and the hash it was indexed with (Map Directory badges, coverage gate)."""
+    where, args = ("WHERE r.kind = ?", (kind,)) if kind else ("", ())
+    with _connect() as conn:
+        rows = conn.execute("SELECT r.kind, r.id, r.source_file, e.sha256 FROM records r "
+                            f"LEFT JOIN evidence_files e ON e.path = r.source_file {where}", args).fetchall()
+    out = {"commit_sha": evidence.commit_sha(), "records": {}, "registry": {},
+           "mapDirectoryBenchmark": evidence.block(BENCHMARK_TILES, [("studio_record", BENCHMARK_TILES)], BENCHMARK_TILES, [])}
+    for k, i, src, sha in rows:
+        out["records"][f"{k}:{i}"] = {"path": src, "status": evidence.record_block(src, sha, k)["status"]}
+        out["registry"][src] = {"sha256": sha}
+    return out
+
+
 def record(kind: str, id_: str) -> dict | None:
     with _connect() as conn:
         row = conn.execute(
@@ -150,6 +201,7 @@ def record(kind: str, id_: str) -> dict | None:
             (kind, id_)).fetchone()
         if row is None:
             return None
+        indexed = conn.execute("SELECT sha256 FROM evidence_files WHERE path = ?", (row[5],)).fetchone()
         tags = [t for (t,) in conn.execute("SELECT tag FROM record_tags WHERE kind = ? AND id = ? ORDER BY tag", (kind, id_))]
         forward = conn.execute(
             "SELECT l.relation, r.kind, r.id, r.title FROM links l JOIN records r ON r.kind = l.to_kind AND r.id = l.to_id "
@@ -180,6 +232,7 @@ def record(kind: str, id_: str) -> dict | None:
         "record": dict(zip(("kind", "id", "title", "summary", "concept", "sourceFile", "viewUrl"), row)),
         "tags": tags,
         "relations": [{"label": name, "items": groups[name]} for name in LABEL_ORDER if name in groups],
+        "evidence": evidence.record_block(row[5], indexed[0] if indexed else None, kind),
     }
     if feature_row and feature_row[0]:
         out["feature"] = json.loads(feature_row[0])

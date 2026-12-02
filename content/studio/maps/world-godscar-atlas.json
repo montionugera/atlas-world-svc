@@ -270,6 +270,16 @@
             },
             {
               "kind": "continent",
+              "x": 54,
+              "y": 28,
+              "label": "The Shattered Halo",
+              "sub": "Lv 30-50 · Inverted-Gravity Sky-Archipelago",
+              "record": "continent:continent-03-shattered-halo",
+              "target_realm": "surface",
+              "target_view": "shattered-halo"
+            },
+            {
+              "kind": "continent",
               "x": 17,
               "y": 74,
               "label": "Verdant",

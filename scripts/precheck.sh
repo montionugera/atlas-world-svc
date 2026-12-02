@@ -576,7 +576,9 @@ studio_maps_contract() {
 
 atlas_web_tests() {
   # I-246: read-only guard, hidden controls, image contents, routing, the verify script.
-  ( cd "$REPO_ROOT/scripts" && node --test --test-concurrency="$ATLAS_MAX_WORKERS" tests/atlas-web-*.test.mjs tests/catalog-records.test.mjs )
+  ( cd "$REPO_ROOT/scripts" && node --test --test-concurrency="$ATLAS_MAX_WORKERS" tests/atlas-web-*.test.mjs tests/catalog-records.test.mjs ) || return 1
+  # F-314: every Game DB path (views, vector items, towns, all catalog rows, map directory) re-hashed; fails closed.
+  ( cd "$REPO_ROOT" && env -u NODE_TEST_CONTEXT node --test scripts/tests/atlas-gamedb-evidence-coverage.test.mjs )
 }
 
 # F-174 pull-only assets: fill game-client/studio-cache/ from Asset Studio (sha256-verified).
