@@ -543,7 +543,7 @@ for (const mob of [false, true]) {
   // a drawer shows the payload hash prefix and the payload path, and wide paths do not widen the page
   const drawer = (sel) => `(()=>{const b=document.querySelector(${JSON.stringify(sel)}); if(!b) return {err:'missing ${sel}'};
     const sha=(b.querySelector('.ev-sha--full')||{}).textContent||''; const path=(b.querySelector('[data-ev-path]')||{title:''}).title;
-    return {sha, path, overflowX: document.documentElement.scrollWidth > innerWidth + 1};})()`;
+    const r=b.getBoundingClientRect(); return {sha, path, overflowX: document.documentElement.scrollWidth > innerWidth + 1 || r.right > innerWidth + 1 || r.left < -1};})()`;
   const focusRing = (sel) => `(()=>{const e=document.querySelector(${JSON.stringify(sel)}); if(!e) return {err:'missing ${sel}'}; e.focus();
     const cs=getComputedStyle(e); return {fv:e.matches(':focus-visible'), style:cs.outlineStyle, width:parseFloat(cs.outlineWidth)};})()`;
   const ringOk = (f) => !f.err && f.fv && f.style !== 'none' && f.width >= 2;
@@ -566,7 +566,7 @@ for (const mob of [false, true]) {
       const btn = await c.eval(`(()=>{const b=document.querySelector('#worldAtlas [data-wa-ev-btn]'); const r=b.getBoundingClientRect(); return {sha:b.dataset.evSha, text:b.textContent.replace(/\\s+/g,' ').trim(), w:r.width, h:r.height};})()`);
       ck(`F-314 ${v.name} ${pay.id}: HUD evidence pill carries the payload sha${v.mobile ? ' and is >=44x44' : ' and shows its 8-char prefix'}`,
         pay.ev && pay.ev.status === 'verified' && /^[0-9a-f]{64}$/.test(pay.ev.sha256) && btn.sha === pay.ev.sha256
-          && (v.mobile ? btn.w >= 43.5 && btn.h >= 43.5 && btn.text.includes('Ref') : btn.text.includes(pay.ev.sha256.slice(0, 8))), JSON.stringify(btn));
+          && (v.mobile ? btn.w >= 43.5 && btn.h >= 43.5 && btn.text.includes('Map') : btn.text.includes(pay.ev.sha256.slice(0, 8))), JSON.stringify(btn));
       await key(c, 'Shift', 'ShiftLeft', 16);
       const ring = await c.eval(focusRing('#worldAtlas [data-wa-ev-btn]'));
       await clickSel(c, '#worldAtlas [data-wa-ev-btn]', v.touch, 8000);
@@ -576,7 +576,7 @@ for (const mob of [false, true]) {
       const ov = await c.eval(hudOverlap);
       const copy = await c.eval(`(()=>{const r=document.querySelector('#waEvidencePopover [data-ev-copy]').getBoundingClientRect(); return {w:r.width,h:r.height};})()`);
       ck(`F-314 ${v.name}: #waEvidencePopover shows the payload sha + canonical path, closes Layers/inspector, 0px HUD overlap, no overflow`,
-        pop.sha === pay.ev.sha256.slice(0, 8) && pop.path === pay.ev.canonical_path && !BAD_PATH.includes(pop.path) && excl && ov.length === 0 && !pop.overflowX
+        pop.sha === pay.ev.sha256 && pop.path === pay.ev.canonical_path && !BAD_PATH.includes(pop.path) && excl && ov.length === 0 && !pop.overflowX
           && (!v.mobile || (copy.w >= 43.5 && copy.h >= 43.5)), JSON.stringify({ pop, excl, ov, copy }));
       await key(c, 'Shift', 'ShiftLeft', 16);
       const copyRing = await c.eval(focusRing('#waEvidencePopover [data-ev-copy]'));
@@ -605,7 +605,7 @@ for (const mob of [false, true]) {
       const insp = await c.eval(drawer('[data-wa-inspector] details[data-ev-block]'));
       const want = (pay.reg[route.path] || {}).sha256 || '';
       ck(`F-314 ${v.name}: route inspector evidence is collapsed by default, focus-visible, and shows evidenceRegistry[evidenceRef.path]`,
-        closed && opened && ringOk(sumRing) && /^[0-9a-f]{64}$/.test(want) && insp.sha === want.slice(0, 8) && insp.path === route.path && !insp.overflowX,
+        closed && opened && ringOk(sumRing) && /^[0-9a-f]{64}$/.test(want) && insp.sha === want && insp.path === route.path && !insp.overflowX,
         JSON.stringify({ closed, opened, sumRing, insp, route }));
       await c.eval(`(()=>{const b=document.querySelector('[data-wa-inspector]'); b.scrollTop=b.querySelector('details[data-ev-block]').offsetTop-8; b.scrollIntoView({block:'nearest'}); 0})()`);
       await shot(c, `route-inspector-evidence-${v.tag}`);
@@ -617,7 +617,7 @@ for (const mob of [false, true]) {
       const town = await c.eval(`(async()=>{const id=TOWN_VIZ_STATE.selectedTownId; const b=await (await fetch('/api/town-maps/'+encodeURIComponent(id))).json();
         return {id, ev:b.evidence, dom:${drawer('details[data-ev-town]')}};})()`);
       ck(`F-314 ${v.name}: Town Map Visualizer evidence panel shows the /api/town-maps payload sha + path`,
-        town.ev && /^[0-9a-f]{64}$/.test(town.ev.sha256) && town.dom.sha === town.ev.sha256.slice(0, 8) && town.dom.path === town.ev.canonical_path && !town.dom.overflowX,
+        town.ev && /^[0-9a-f]{64}$/.test(town.ev.sha256) && town.dom.sha === town.ev.sha256 && town.dom.path === town.ev.canonical_path && !town.dom.overflowX,
         JSON.stringify({ id: town.id, dom: town.dom }));
 
       step = 'records';
@@ -630,7 +630,7 @@ for (const mob of [false, true]) {
           const jump=document.querySelector('.page-hero__eyebrow [data-ev-jump]');
           return {ev:b.evidence, dom:${drawer('#recordEvidence')}, jump: jump ? jump.dataset.evSha : null};})()`);
         ck(`F-314 ${v.name} record ${rec}: #recordEvidence + jump chip show the /api/record sha and canonical path`,
-          got.ev && got.ev.status === 'verified' && got.dom.sha === got.ev.sha256.slice(0, 8) && got.jump === got.ev.sha256
+          got.ev && got.ev.status === 'verified' && got.dom.sha === got.ev.sha256 && got.jump === got.ev.sha256
             && got.dom.path === got.ev.canonical_path && !BAD_PATH.includes(got.dom.path) && !got.dom.overflowX, JSON.stringify({ dom: got.dom, jump: got.jump }));
         if (rk === 'bestiary') {
           await c.eval(`document.getElementById('recordEvidence').scrollIntoView({block:'start'})`);

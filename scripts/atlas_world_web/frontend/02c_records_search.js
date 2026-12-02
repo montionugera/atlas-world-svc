@@ -595,6 +595,7 @@ function renderHearthbloomVectorSvg(vm, bgImage) {
 // F-314: one hard-evidence pill + <details> body, shared by the map HUD, inspectors, town visualizer, record page and map directory.
 const EV_META = { verified: ["✓", "Verified"], authored_unverified: ["⚠", "Unverified"], missing: ["✕", "Missing"] };
 const evStatus = (ev) => (ev && EV_META[ev.status] ? ev.status : "missing");
+const EV_ROLE = { studio_record: "Record", painted_art: "Painted map", step0_3: "Base map", step4_roads: "Roads", step5_underlay: "Underlay", step5_art: "Map art", town_plan: "Town plan", baked_scene: "Baked scene", screenshot: "Reference shot", asset_3d: "3D asset" };
 const evShort = (sha) => (/^[0-9a-f]{64}$/.test(String(sha || "")) ? String(sha).slice(0, 8) : "no hash");
 function evMiddle(path, max = 44) {
   const s = String(path || "");
@@ -616,13 +617,13 @@ function renderEvidenceBody(ev, ref) {
   const path = e.canonical_path || "";
   const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
   const arts = (e.artifacts || []).map((a) =>
-    `<li><span class="ev-chip">${E(a.role)}</span> <code class="ev-path" title="${E(a.path)}">${E(evMiddle(a.path, 40))}</code> <code class="ev-sha" title="${E(a.sha256 || "")}">${E(evShort(a.sha256))}</code></li>`).join("");
+    `<li><span class="ev-chip" title="${E(a.role)}">${E(EV_ROLE[a.role] || a.role)}</span> <code class="ev-path" title="${E(a.path)}">${E(evMiddle(a.path, 40))}</code> <code class="ev-sha" title="${E(a.sha256 || "")}">${E(evShort(a.sha256))}</code></li>`).join("");
   const refs = (e.verification_refs || []).map((r) =>
     `<li><span>${E(r.kind)} · <code class="ev-path" title="${E(r.ref)}">${E(evMiddle(r.ref, 40))}</code></span> <span class="ev-verdict ev-verdict--${r.verdict === "PASS" ? "pass" : "pending"}">${E(r.verdict)}</span></li>`).join("");
   return `<dl class="ev-dl">
     ${row("Status", renderEvidencePill(e))}
-    ${row("Canonical", `<span class="ev-path-row"><code class="ev-path" data-ev-path title="${E(path)}">${E(evMiddle(path))}</code><button type="button" class="ev-copy" data-ev-copy="${E(path)}" aria-label="Copy canonical path ${E(path)}">Copy</button><span class="ev-copied" aria-live="polite"></span></span>`)}
-    ${row("SHA-256", `<code class="ev-sha ev-sha--full" title="${E(e.sha256 || "")}">${E(evShort(e.sha256))}</code>`)}
+    ${row("Canonical", `<span class="ev-path-row"><code class="ev-path ev-path--full" data-ev-path title="${E(path)}">${E(path).replace(/\//g, "/<wbr>")}</code><button type="button" class="ev-copy" data-ev-copy="${E(path)}" aria-label="Copy canonical path ${E(path)}">Copy</button><span class="ev-copied" aria-live="polite"></span></span>`)}
+    ${row("SHA-256", `<code class="ev-sha ev-sha--full">${E(/^[0-9a-f]{64}$/.test(String(e.sha256 || "")) ? e.sha256 : "no hash")}</code>`)}
     ${ref ? row("Layer", `${E(ref.layer)}${ref.recordId ? ` · <code>${E(ref.recordId)}</code>` : ""}`) : ""}
     ${row("Generator", `<code class="ev-path" title="${E(e.generator)}">${E(evMiddle(e.generator, 40))}</code>`)}
     ${e.commit_sha ? row("Commit", `<code>${E(e.commit_sha)}</code>`) : ""}
@@ -932,7 +933,7 @@ function renderGodscarOpenMapView(v, realmId, canGoBack, modeArg, realmsList) {
 
       <div class="wa-hud wa-hud--tr" data-wa-hud-tr>
         <button type="button" class="wa-hud-btn wa-glass-pill wa-ev-btn wa-ev-btn--${evStatus(v.evidence)}" data-wa-ev-btn aria-haspopup="dialog" aria-expanded="false" aria-controls="waEvidencePopover" aria-label="Hard evidence for ${E(v.label)}: ${EV_META[evStatus(v.evidence)][1]}, sha ${E(evShort(v.evidence && v.evidence.sha256))}" data-ev-sha="${E((v.evidence && v.evidence.sha256) || "")}">
-          <span aria-hidden="true">${EV_META[evStatus(v.evidence)][0]}</span><span class="wa-ev-btn__sha ev-sha">${E(evShort(v.evidence && v.evidence.sha256))}</span><span class="wa-ev-btn__ref">Ref</span>
+          <span aria-hidden="true">${EV_META[evStatus(v.evidence)][0]}</span><span class="wa-ev-btn__sha ev-sha">${E(evShort(v.evidence && v.evidence.sha256))}</span><span class="wa-ev-btn__ref">Map</span>
         </button>
         <button type="button" class="wa-hud-btn wa-glass-pill" data-wa-layers-btn aria-haspopup="true" aria-expanded="false" aria-controls="waLayersPopover" aria-label="Toggle map layers">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
@@ -944,7 +945,7 @@ function renderGodscarOpenMapView(v, realmId, canGoBack, modeArg, realmsList) {
         ${renderWaLayersPopover(v, baseMap)}
       </div>
 
-      <div class="wa-layers-popover wa-ev-popover" id="waEvidencePopover" data-wa-evidence-popover role="dialog" aria-label="Hard evidence for ${E(v.label)}" hidden>
+      <div class="wa-layers-popover wa-ev-popover" id="waEvidencePopover" data-wa-evidence-popover role="dialog" tabindex="-1" aria-label="Hard evidence for ${E(v.label)}" hidden>
         <div class="wa-layers-head"><strong>Hard Evidence</strong><span class="wa-layers-lod">${E(v.label)}</span></div>
         ${renderEvidenceBody(v.evidence, null)}
       </div>
@@ -1538,6 +1539,7 @@ function initGodscarOpenMap(root) {
         closeLayersPopover();
         if (nextOpen) closeInspector();
         pop.hidden = !nextOpen;
+        if (nextOpen) pop.focus({ preventScroll: true });
         evBtn.setAttribute("aria-expanded", String(nextOpen));
         evBtn.classList.toggle("is-active", nextOpen);
       }
@@ -1948,7 +1950,7 @@ async function renderRecordPage(main) {
     </section>`).join('');
   main.innerHTML = `
     <article id="recordPage" class="record-page">
-      <div class="page-hero__eyebrow">${escapeHtml(r.kind.replace(/_/g, ' '))}${r.concept === 'legacy' ? ' · <span class="joy-badge joy-badge--neutral joy-badge--sm">Old concept</span>' : ''}${['continent', 'district', 'node'].includes(r.kind) ? ' · <button type="button" class="wa-pill-btn" onclick="switchTab(\'world\')">← Back to World Map</button>' : ''} · ${renderEvidencePill(body.evidence, { tag: 'a', attrs: 'href="#recordEvidence" data-ev-jump aria-label="Jump to hard evidence" onclick="event.preventDefault();document.getElementById(\'recordEvidence\').scrollIntoView({behavior:\'smooth\',block:\'start\'})"', jump: true })}</div>
+      <div class="page-hero__eyebrow">${escapeHtml(r.kind.replace(/_/g, ' '))}${r.concept === 'legacy' ? ' · <span class="joy-badge joy-badge--neutral joy-badge--sm">Old concept</span>' : ''}${['continent', 'district', 'node'].includes(r.kind) ? ' · <button type="button" class="wa-pill-btn" onclick="switchTab(\'world\')">← Back to World Map</button>' : ''} · ${renderEvidencePill(body.evidence, { tag: 'a', attrs: `href="#recordEvidence" data-ev-jump aria-label="Jump to hard evidence: ${EV_META[evStatus(body.evidence)][1]}, sha ${escapeHtml(evShort(body.evidence && body.evidence.sha256))}" ` + 'onclick="event.preventDefault();document.getElementById(\'recordEvidence\').scrollIntoView({behavior:matchMedia(\'(prefers-reduced-motion: reduce)\').matches?\'auto\':\'smooth\',block:\'start\'});document.getElementById(\'recordEvidence\').focus({preventScroll:true})"', jump: true })}</div>
       <h1>${escapeHtml(r.title)}</h1>
       ${r.summary ? `<p class="record-page__summary">${escapeHtml(r.summary)}</p>` : ''}
       ${body.heroPortrait ? renderHeroPortrait(body.heroPortrait) : ''}
@@ -1962,7 +1964,7 @@ async function renderRecordPage(main) {
       <p class="record-page__tags">${body.tags.map(t => `<span class="joy-badge joy-badge--neutral joy-badge--sm">${escapeHtml(t)}</span>`).join(' ')}</p>
       ${r.viewUrl ? `<p><a id="recordOpenLink" class="joy-button joy-button--outline joy-button--sm" href="${escapeHtml(r.viewUrl)}">Open in ${escapeHtml(recordEntryLabel(r.viewUrl))}</a></p>` : ''}
       ${groups || '<p class="record-page__empty">Nothing is linked to this yet</p>'}
-      <section id="recordEvidence" class="record-gameplay ev-section" aria-labelledby="recordEvidenceTitle"><h2 id="recordEvidenceTitle">Hard Evidence</h2>${renderEvidenceBody(body.evidence, null)}</section>
+      <section id="recordEvidence" class="record-gameplay ev-section" tabindex="-1" aria-labelledby="recordEvidenceTitle"><h2 id="recordEvidenceTitle">Hard Evidence</h2>${renderEvidenceBody(body.evidence, null)}</section>
     </article>`;
   document.getElementById('topbarTitle').textContent = r.title;
   initGodscarOpenMap(main);
