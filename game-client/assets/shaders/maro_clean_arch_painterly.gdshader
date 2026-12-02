@@ -49,11 +49,17 @@ uniform float tile_variation_strength : hint_range(0.0, 0.35) = 0.0;
 uniform vec2 tile_grid_size = vec2(6.0, 5.0);
 uniform float tile_uv_offset_x = 0.47;
 uniform bool allow_instance_stripe_recolor = false;
-instance uniform vec4 instance_stripe_tint : source_color = vec4(0.17, 0.35, 0.66, 0.0);
+instance uniform float fade_amount : instance_index(0), hint_range(0.0, 1.0) = 0.0;
+instance uniform vec3 fade_player_pos : instance_index(1) = vec3(0.0, 0.0, 0.0);
+instance uniform vec4 instance_stripe_tint : instance_index(2), source_color = vec4(0.17, 0.35, 0.66, 0.0);
 
 varying vec3 v_world_pos;
 varying float v_local_y;
 varying float v_cam_dist;
+
+float ign(vec2 frag_xy) {
+    return fract(52.9829189 * fract(dot(frag_xy, vec2(0.06711056, 0.00583715))));
+}
 
 float hash21(vec2 p) {
     p = fract(p * vec2(127.1, 311.7));
@@ -91,6 +97,12 @@ void vertex() {
 }
 
 void fragment() {
+    if (fade_amount > 0.005) {
+        float t_dissolve = smoothstep(0.0, 1.0, clamp(fade_amount, 0.0, 1.0)) * 0.75;
+        if (ign(FRAGCOORD.xy) < t_dissolve) {
+            discard;
+        }
+    }
     vec2 tiled_uv = UV * uv_scale;
     vec3 tex = texture(albedo_texture, tiled_uv).rgb;
     if (allow_instance_stripe_recolor && instance_stripe_tint.a > 0.01) {

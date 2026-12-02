@@ -1,18 +1,10 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back;
 
-// Maro Bell Clean Town — Parameterized 4-Channel Splat Terrain Shader
-// Synced 1:1 with maro_clean_meadow_ground.gdshader & maro_v3_genshin_grass.gdshader palette.
-// Vertex COLOR_0 RGBA splat channels:
-//   R = Warm Sunlit Cobblestone Road / Approach Flagstones
-//   G = Lush Genshin Olive-Gold Meadow Grass
-//   B = Triplanar Stratified Sandstone / Mossy Hillside Rock
-//   A = Wet Riverbank Pebbles / Golden Sand Shore
-
-uniform vec4 grass_hollow_emerald : source_color = vec4(0.18, 0.35, 0.17, 1.0);
-uniform vec4 grass_mid_olive : source_color = vec4(0.34, 0.49, 0.22, 1.0);
-uniform vec4 grass_sunlit_olive : source_color = vec4(0.49, 0.59, 0.25, 1.0);
-uniform vec4 shadow_teal : source_color = vec4(0.44, 0.58, 0.80, 1.0);
+uniform vec4 grass_hollow_emerald : source_color = vec4(0.26, 0.39, 0.19, 1.0);
+uniform vec4 grass_mid_olive : source_color = vec4(0.43, 0.52, 0.23, 1.0);
+uniform vec4 grass_sunlit_olive : source_color = vec4(0.58, 0.63, 0.27, 1.0);
+uniform vec4 shadow_teal : source_color = vec4(0.52, 0.64, 0.80, 1.0);
 
 uniform vec4 cobble_cream : source_color = vec4(0.86, 0.80, 0.68, 1.0);
 uniform vec4 cobble_ochre : source_color = vec4(0.75, 0.66, 0.52, 1.0);
@@ -111,13 +103,40 @@ vec3 voronoi_stones(vec2 p) {
     return vec3(edge, hash21(best_cell), dome);
 }
 
-float eval_rock_strata(vec3 wp, vec3 tri_w) {
-    float fx = fbm3(vec2(wp.z * 0.14, wp.y * 0.26 + sin(wp.z * 0.09) * 0.45));
-    float fy = fbm3(wp.xz * 0.16);
-    float fz = fbm3(vec2(wp.x * 0.14, wp.y * 0.26 + sin(wp.x * 0.09) * 0.45));
-    float f = fx * tri_w.x + fy * tri_w.y + fz * tri_w.z;
-    float strata = 0.5 + 0.5 * sin(wp.y * 0.72 + f * 5.6);
-    return clamp(f * 0.80 + smoothstep(0.24, 0.78, strata) * 0.20, 0.0, 1.0);
+vec2 eval_rock_facets(vec3 wp, vec3 tri_w) {
+    vec3 vx = voronoi_stones(vec2(wp.z * 0.11, wp.y * 0.20));
+    vec3 vy = voronoi_stones(wp.xz * 0.12);
+    vec3 vz = voronoi_stones(vec2(wp.x * 0.11, wp.y * 0.20));
+    float facet_id = vx.y * tri_w.x + vy.y * tri_w.y + vz.y * tri_w.z;
+    float facet_edge = vx.x * tri_w.x + vy.x * tri_w.y + vz.x * tri_w.z;
+
+    float fx = fbm3(vec2(wp.z * 0.11, wp.y * 0.13));
+    float fy = fbm3(wp.xz * 0.12);
+    float fz = fbm3(vec2(wp.x * 0.11, wp.y * 0.13));
+    float broad = fx * tri_w.x + fy * tri_w.y + fz * tri_w.z;
+
+    float strata_wave = sin(wp.y * 0.82 + (wp.x * 0.11 - wp.z * 0.09) + broad * 2.1);
+    float strata_band = smoothstep(-0.35, 0.45, strata_wave);
+    float plane_val = clamp(broad * 0.56 + strata_band * 0.30 + facet_id * 0.14, 0.0, 1.0);
+    float edge_seam = (1.0 - smoothstep(0.015, 0.11, facet_edge)) * 0.34;
+    float strata_seam = smoothstep(0.80, 0.98, abs(strata_wave)) * 0.34;
+    float crevice = clamp(edge_seam * 0.50 + strata_seam * 0.50, 0.0, 0.55);
+    return vec2(plane_val, crevice);
+}
+
+float eval_rock_bump(vec3 wp, vec3 tri_w) {
+    float fx = fbm3(vec2(wp.z * 0.14, wp.y * 0.16));
+    float fy = fbm3(wp.xz * 0.15);
+    float fz = fbm3(vec2(wp.x * 0.14, wp.y * 0.16));
+    float broad = fx * tri_w.x + fy * tri_w.y + fz * tri_w.z;
+    float strata = sin(wp.y * 0.82 + (wp.x * 0.11 - wp.z * 0.09) + broad * 2.1) * 0.5 + 0.5;
+    return broad * 0.62 + strata * 0.38;
+}
+
+vec3 warm_olive(vec3 c) {
+    float l = dot(c, vec3(0.299, 0.587, 0.114));
+    vec3 desat = mix(vec3(l), c, 0.82);
+    return vec3(desat.r * 1.07 + desat.g * 0.04, desat.g * 0.97, desat.b * 0.98 + 0.015);
 }
 
 void vertex() {
@@ -134,37 +153,41 @@ void fragment() {
     tri_w /= max(dot(tri_w, vec3(1.0)), 0.0001);
 
     float up_factor = clamp(wn.y, 0.0, 1.0);
-    float sun_face = smoothstep(-0.15, 0.80, dot(wn, normalize(sun_direction)));
+    vec3 sun_n = normalize(sun_direction);
+    float raw_sun = dot(wn, sun_n);
+    float sun_face = smoothstep(-0.15, 0.80, raw_sun);
 
     float macro = fbm3(wp * 0.045);
     float clump_patch = fbm3(wp * 0.22 + vec2(7.3, -4.1));
     float detail = fbm3(wp * 0.78 + vec2(-2.1, 4.4));
     float fine_n = value_noise(wp * 3.4);
 
-    float cloud_n = fbm3(wp * 0.018 + vec2(0.4, 0.2));
-    float cloud_shd = mix(0.78, 1.06, smoothstep(0.30, 0.70, cloud_n));
+    vec2 wdir = normalize(vec2(0.86, 0.51));
+    float cloud_n = fbm3(wp * 0.018 + vec2(0.4, 0.2) + wdir * (TIME + time_offset) * 0.012);
+    float cloud_shd = mix(0.82, 1.06, smoothstep(0.30, 0.70, cloud_n));
 
-    // Channel G: Organic Painterly Genshin Olive-Emerald Meadow + Soft Sunlit Glades (NO synthetic stripes!)
+    vec3 g_hollow = warm_olive(grass_hollow_emerald.rgb);
+    vec3 g_mid = warm_olive(grass_mid_olive.rgb);
+    vec3 g_sunlit = warm_olive(grass_sunlit_olive.rgb);
+
     float mid_cool = smoothstep(95.0, 265.0, v_cam_dist);
     float crest_fac = smoothstep(1.2, 12.0, v_world_pos.y);
-    vec3 low_mid = mix(grass_hollow_emerald.rgb, grass_mid_olive.rgb, crest_fac * (1.0 - mid_cool * 0.14));
-    vec3 sunlit_grass = mix(grass_sunlit_olive.rgb, vec3(0.30, 0.50, 0.28), mid_cool * 0.22);
+    vec3 low_mid = mix(g_hollow, g_mid, crest_fac * (1.0 - mid_cool * 0.14));
+    vec3 sunlit_grass = mix(g_sunlit, vec3(0.42, 0.52, 0.27), mid_cool * 0.22);
     float broad_patch = fbm3(wp * 0.018 + vec2(3.4, -6.1));
     vec3 meadow = mix(low_mid, sunlit_grass, smoothstep(0.20, 0.76, macro * 0.54 + clump_patch * 0.30 + broad_patch * 0.16));
-    // Soft organic warm golden-clover clearings & shady woodland-moss hollows across distant hillsides
-    float clearing = smoothstep(0.56, 0.84, broad_patch * 0.65 + macro * 0.35) * smoothstep(0.76, 0.92, up_factor);
-    meadow = mix(meadow, vec3(0.60, 0.64, 0.28), clearing * 0.34 * (1.0 - mid_cool * 0.35));
+    float clearing = smoothstep(0.56, 0.84, broad_patch * 0.65 + macro * 0.35) * smoothstep(0.70, 0.90, up_factor);
+    meadow = mix(meadow, vec3(0.64, 0.65, 0.31), clearing * 0.34 * (1.0 - mid_cool * 0.35));
     float moss_hollow = smoothstep(0.58, 0.86, 1.0 - broad_patch) * smoothstep(45.0, 140.0, length(wp));
-    meadow = mix(meadow, vec3(0.14, 0.32, 0.18), moss_hollow * 0.38);
+    meadow = mix(meadow, vec3(0.21, 0.35, 0.20), moss_hollow * 0.36);
 
     float turf_luma = dot(meadow, vec3(0.299, 0.587, 0.114));
-    meadow = mix(meadow, vec3(turf_luma) * vec3(0.88, 0.97, 0.88), mid_cool * 0.14);
+    meadow = mix(meadow, vec3(turf_luma) * vec3(0.92, 0.96, 0.88), mid_cool * 0.14);
     float fine_tuft = value_noise(wp * 8.6 + vec2(detail * 1.3, -fine_n * 1.1));
     float micro_brush = value_noise(wp * 2.1 + vec2(-3.2, 1.9));
-    meadow *= mix(0.87, 1.11, detail * 0.42 + fine_n * 0.30 + fine_tuft * 0.16 + micro_brush * 0.12);
-    float h_grass = 0.36 + 0.42 * clump_patch + 0.14 * fine_n + 0.08 * fine_tuft;
+    meadow *= mix(0.88, 1.11, detail * 0.42 + fine_n * 0.30 + fine_tuft * 0.16 + micro_brush * 0.12);
+    float h_grass = 0.38 + 0.40 * clump_patch + 0.14 * fine_n + 0.08 * fine_tuft;
 
-    // Channel R: Warm Hand-Painted Cobblestones & Plaza Flagstones
     vec2 warp = vec2(value_noise(wp * 1.9), value_noise(wp * 1.9 + vec2(7.1, 3.9))) - 0.5;
     vec3 cob = voronoi_stones(wp * 3.1 + warp * 0.24);
     float stone_mask = smoothstep(0.018, 0.064, cob.x);
@@ -179,68 +202,84 @@ void fragment() {
         cob_col = mix(cob_col, mix(cobble_ochre.rgb, cobble_cream.rgb, 0.64 + 0.26 * cob.y), plaza_zone * 0.48);
     }
 
-    vec3 cob_mortar = mix(mortar_moss.rgb, grass_hollow_emerald.rgb * 0.85, clamp(1.0 - v_splat.r, 0.0, 1.0) * 0.55);
+    vec3 cob_mortar = mix(mortar_moss.rgb, g_hollow * 0.85, clamp(1.0 - v_splat.r, 0.0, 1.0) * 0.55);
     vec3 cobble_final = mix(cob_mortar, cob_col, stone_mask);
     float h_cob = mix(0.24, 0.74 + cob.z * 0.22, stone_mask);
 
-    // Channel B: Triplanar Stratified Sandstone / Mossy Hillside Rock (RTX 3090 painterly limestone strata strictly on NEAR coastal cliffs!)
-    float strata_v = eval_rock_strata(v_world_pos, tri_w);
-    float fine_grain = value_noise(wp * 2.6 + vec2(v_world_pos.y * 1.9, -v_world_pos.y * 1.4));
-    vec3 rock_base = mix(rock_grey.rgb * 0.92, rock_warm.rgb, smoothstep(0.18, 0.78, clump_patch));
-    vec3 rock_col = mix(rock_crevice.rgb, rock_base * 1.10, strata_v * 0.65 + sun_face * 0.25 + fine_grain * 0.10);
-    float near_cliff_fade = 1.0 - smoothstep(82.0, 128.0, length(v_world_pos.xz));
+    vec2 rock_f = eval_rock_facets(v_world_pos, tri_w);
+    float facet_v = rock_f.x;
+    float crevice_v = rock_f.y;
+    float fine_grain = value_noise(wp * 2.4 + vec2(v_world_pos.y * 1.5, -v_world_pos.y * 1.2));
+
+    float facet_mod = smoothstep(0.16, 0.84, facet_v * 0.72 + clamp(raw_sun * 0.5 + 0.5, 0.0, 1.0) * 0.28);
+    vec3 rock_shadow_plane = mix(rock_grey.rgb * vec3(0.95, 0.96, 0.98), rock_warm.rgb * vec3(0.92, 0.88, 0.82), 0.34) * 0.88;
+    vec3 rock_lit_plane = mix(rock_grey.rgb * vec3(0.98, 0.97, 0.94), rock_warm.rgb * vec3(1.04, 1.01, 0.95), 0.62 + facet_mod * 0.30);
+    vec3 rock_col = mix(rock_shadow_plane, rock_lit_plane, facet_mod);
+    float crev_l = dot(rock_crevice.rgb, vec3(0.299, 0.587, 0.114));
+    vec3 crev_neutral = mix(vec3(crev_l), rock_crevice.rgb * vec3(0.98, 0.97, 0.95), 0.35) * 0.74;
+    rock_col = mix(rock_col, crev_neutral, crevice_v * 0.36);
+
+    float near_cliff_fade = 1.0 - smoothstep(145.0, 260.0, length(v_world_pos.xz));
     if (use_cliff_tex && near_cliff_fade > 0.01) {
         vec3 rx_t = texture(cliff_albedo_tex, vec2(v_world_pos.z, v_world_pos.y) * cliff_tex_scale).rgb;
         vec3 ry_t = texture(cliff_albedo_tex, v_world_pos.xz * cliff_tex_scale).rgb;
         vec3 rz_t = texture(cliff_albedo_tex, vec2(v_world_pos.x, v_world_pos.y) * cliff_tex_scale).rgb;
         vec3 tri_cliff = rx_t * tri_w.x + ry_t * tri_w.y + rz_t * tri_w.z;
-        vec3 rock_tinted = tri_cliff * mix(vec3(0.84, 0.86, 0.92), vec3(1.06, 1.00, 0.90), sun_face * 0.65 + clump_patch * 0.35);
-        rock_col = mix(rock_col, rock_tinted, cliff_tex_strength * near_cliff_fade);
+        float tex_luma = dot(tri_cliff, vec3(0.299, 0.587, 0.114));
+        vec3 planar_tex = mix(vec3(tex_luma), tri_cliff, 0.55);
+        vec3 rock_tinted = rock_col * mix(vec3(0.86), vec3(1.12), planar_tex);
+        rock_col = mix(rock_col, rock_tinted, cliff_tex_strength * 0.58 * near_cliff_fade);
     }
-    // Calm distant alpine cliff faces into soft painterly slate-blue ridges (ZERO stark white stippled noise!)
-    vec3 far_ridge_col = mix(vec3(0.28, 0.44, 0.64), vec3(0.46, 0.64, 0.78), sun_face * 0.72 + strata_v * 0.28);
-    rock_col = mix(far_ridge_col, rock_col, near_cliff_fade);
-    rock_col *= mix(0.86, 1.10, detail * 0.5 + fine_grain * 0.5);
 
-    // Rich serene pastoral emerald & deep alpine pine-forest hills behind the town (ref_10 lush green valley!)
+    vec3 far_ridge_col = mix(vec3(0.46, 0.54, 0.66), vec3(0.62, 0.70, 0.80), facet_mod * 0.72 + facet_v * 0.28);
+    rock_col = mix(far_ridge_col, rock_col, near_cliff_fade);
+    rock_col *= mix(0.93, 1.05, fine_grain * 0.6 + detail * 0.4);
+
     float dist_r = length(wp);
     float mid_hill_band = smoothstep(75.0, 165.0, dist_r) * (1.0 - smoothstep(100.0, 165.0, v_world_pos.y));
     float pine_n = fbm3(wp * 0.042 + vec2(2.3, -4.1));
-    vec3 lush_hill = mix(vec3(0.14, 0.36, 0.22), vec3(0.32, 0.54, 0.24), smoothstep(0.26, 0.76, pine_n * 0.65 + sun_face * 0.35));
+    vec3 lush_hill = mix(vec3(0.22, 0.39, 0.22), vec3(0.42, 0.52, 0.25), smoothstep(0.26, 0.76, pine_n * 0.65 + sun_face * 0.35));
     meadow = mix(meadow, lush_hill, mid_hill_band * 0.62);
 
     float gorge_wet = 0.0;
     if (waterfall_gorge_wetness > 0.001) {
         float d_wf = min(length(wp - waterfall_west_xz), length(wp - waterfall_east_xz));
         gorge_wet = (1.0 - smoothstep(4.5, 14.0, d_wf)) * waterfall_gorge_wetness;
-        rock_col = mix(rock_col, rock_col * vec3(0.48, 0.58, 0.74), gorge_wet * 0.72);
+        rock_col = mix(rock_col, rock_col * vec3(0.58, 0.60, 0.62), gorge_wet * 0.72);
     }
 
-    float ledge_moss = smoothstep(0.72, 0.90, up_factor + (clump_patch - 0.5) * 0.14) * smoothstep(0.32, 0.74, clump_patch);
-    rock_col = mix(rock_col, mix(grass_hollow_emerald.rgb, grass_mid_olive.rgb, sun_face), ledge_moss * 0.56 * (1.0 - gorge_wet * 0.5));
-    float h_rock = 0.22 + 0.52 * strata_v + 0.18 * fine_grain;
+    float ledge_moss = smoothstep(0.68, 0.86, up_factor + (clump_patch - 0.5) * 0.14) * smoothstep(0.28, 0.70, clump_patch);
+    rock_col = mix(rock_col, mix(g_hollow, g_mid, sun_face), ledge_moss * 0.38 * (1.0 - gorge_wet * 0.5));
+    float h_rock = 0.24 + 0.50 * facet_v - 0.07 * crevice_v + 0.14 * fine_grain;
 
-    // Channel A: Wet Riverbank Pebbles & Golden Sand Shore
-    vec3 peb = voronoi_stones(wp * 3.4 + warp * 0.35);
-    float peb_mask = smoothstep(0.02, 0.08, peb.x);
-    vec3 peb_col = mix(shore_pebble_dark.rgb, shore_sand.rgb * 0.92, peb.y * 0.68 + fine_n * 0.32);
-    float pebble_vs_sand = smoothstep(0.85, -0.35, v_world_pos.y + (clump_patch - 0.5) * 0.35);
-    vec3 shore_col = mix(shore_sand.rgb * mix(0.90, 1.10, fine_n), mix(shore_sand.rgb * 0.72, peb_col, peb_mask), pebble_vs_sand * 0.78);
-    float wet_line = 1.0 - smoothstep(-0.20, 0.65, v_world_pos.y + (clump_patch - 0.5) * 0.20);
-    shore_col = mix(shore_col, shore_col * vec3(0.52, 0.56, 0.58), wet_line * 0.72);
-    float h_shore = 0.22 + 0.58 * mix(fine_n, peb.z, pebble_vs_sand);
+    float shore_noise = (clump_patch - 0.5) * 0.22 + (detail - 0.5) * 0.10;
+    vec3 peb = voronoi_stones(wp * 4.2 + warp * 0.22);
+    vec3 peb_fine = voronoi_stones(wp * 9.6 + warp * 0.16);
+    float peb_mask = smoothstep(0.025, 0.095, peb.x);
+    float peb_fine_mask = smoothstep(0.030, 0.105, peb_fine.x);
+    vec3 stone_warm_grey = mix(rock_grey.rgb * vec3(0.92, 0.90, 0.86), shore_sand.rgb * vec3(0.76, 0.74, 0.70), 0.26);
+    vec3 stone_slate = shore_pebble_dark.rgb * vec3(0.88, 0.90, 0.93);
+    vec3 peb_col = mix(stone_slate, stone_warm_grey, smoothstep(0.18, 0.86, peb.y * 0.68 + fine_n * 0.32));
+    peb_col *= mix(0.86, 1.08, peb.z * 0.65 + peb_fine.z * 0.35);
+    vec3 peb_grout = mix(stone_slate * 0.62, stone_warm_grey * 0.56, peb_fine_mask * 0.55);
+    vec3 shore_col = mix(peb_grout, peb_col, peb_mask);
+    float wet_line = 1.0 - smoothstep(-0.12, 0.74, v_world_pos.y + shore_noise * 0.45);
+    shore_col = mix(shore_col, shore_col * vec3(0.56, 0.59, 0.62), wet_line * 0.78);
+    float h_shore = 0.18 + 0.68 * mix(peb_fine.z * 0.55 + fine_n * 0.45, peb.z, peb_mask);
 
-    // Height-Based Splat Blending — keep lush green foothills around town & calm receding alpine peaks!
-    float splat_warp = (fbm3(wp * 0.95 + vec2(3.1, -2.7)) - 0.5) * 0.32 + (detail - 0.5) * 0.18;
+    float splat_warp = (fbm3(wp * 0.95 + vec2(3.1, -2.7)) - 0.5) * 0.22 + (detail - 0.5) * 0.12;
     float alpine_high = smoothstep(88.0, 148.0, v_world_pos.y);
-    float slope_rock_boost = smoothstep(0.80, 0.50, up_factor) * (0.45 + 0.55 * near_cliff_fade) + alpine_high * smoothstep(0.92, 0.66, up_factor) * 0.72;
+    float slope_rock_boost = smoothstep(0.68, 0.44, up_factor + (clump_patch - 0.5) * 0.08) * (0.55 + 0.45 * near_cliff_fade)
+        + alpine_high * smoothstep(0.86, 0.62, up_factor) * 0.72;
+    float shore_tight = smoothstep(0.42, 0.76, v_splat.a + shore_noise * 0.26) * (1.0 - smoothstep(0.24, 0.78, v_world_pos.y + shore_noise));
+    float grass_fill = v_splat.g + max(0.0, v_splat.a - shore_tight) * 0.92;
     float w_cob = max(0.0, v_splat.r + (h_cob - 0.45) * splat_height_contrast * smoothstep(0.0, 0.16, v_splat.r));
-    float w_rock = max(0.0, max(max(v_splat.b * 0.92, gorge_wet * 0.85), slope_rock_boost * 0.95) + (h_rock - 0.45) * splat_height_contrast * 0.75 + splat_warp * smoothstep(0.0, 0.15, v_splat.b + slope_rock_boost));
-    float w_shore = max(0.0, v_splat.a + (h_shore - 0.45) * splat_height_contrast * smoothstep(0.0, 0.16, v_splat.a));
-    float w_grass = max(0.08, v_splat.g + (h_grass - 0.45) * splat_height_contrast - splat_warp * 0.30 - alpine_high * 0.40);
+    float w_rock = max(0.0, max(max(v_splat.b * 0.90, gorge_wet * 0.85), slope_rock_boost * 1.02) + (h_rock - 0.45) * splat_height_contrast * 0.65 + splat_warp * smoothstep(0.0, 0.15, v_splat.b + slope_rock_boost));
+    float w_shore = max(0.0, shore_tight * 1.18 + (h_shore - 0.45) * splat_height_contrast * 1.25 * smoothstep(0.0, 0.14, shore_tight));
+    float w_grass = max(0.12, grass_fill * 1.08 + (h_grass - 0.45) * splat_height_contrast - splat_warp * 0.24 - alpine_high * 0.40);
 
     float max_w = max(max(w_cob, w_grass), max(w_rock, w_shore));
-    float sharpness = 0.30;
+    float sharpness = 0.14;
     float wc = max(w_cob - (max_w - sharpness), 0.0);
     float wg = max(w_grass - (max_w - sharpness), 0.0);
     float wb = max(w_rock - (max_w - sharpness), 0.0);
@@ -251,7 +290,6 @@ void fragment() {
     vec3 col = cobble_final * wc + meadow * wg + rock_col * wb + shore_col * wa;
     col *= cloud_shd;
 
-    // Keep surrounding alpine foothills lush sunlit emerald green; reserve soft sky-blue haze strictly for far horizon peaks!
     float horiz_dist = length(v_world_pos.xz - CAMERA_POSITION_WORLD.xz);
     float mid_haze = smoothstep(235.0, 420.0, horiz_dist) * 0.22;
     float alpine_haze = smoothstep(320.0, 560.0, horiz_dist) * 0.30;
@@ -272,11 +310,18 @@ void fragment() {
         float cz0 = voronoi_stones((wp - vec2(0.0, eps)) * 3.1 + warp * 0.24).z;
         vec3 n_cob = vec3(cx0 - cx1, 0.0, cz0 - cz1) * 1.45;
 
-        float re = 0.18;
-        float rs0 = eval_rock_strata(v_world_pos, tri_w);
-        float rsx = eval_rock_strata(v_world_pos + vec3(re, 0.0, 0.0), tri_w);
-        float rsz = eval_rock_strata(v_world_pos + vec3(0.0, 0.0, re), tri_w);
-        vec3 n_rock = vec3(rs0 - rsx, 0.0, rs0 - rsz) * 1.9;
+        float pe = 0.025;
+        float px1 = voronoi_stones((wp + vec2(pe, 0.0)) * 4.2 + warp * 0.22).z;
+        float px0 = voronoi_stones((wp - vec2(pe, 0.0)) * 4.2 + warp * 0.22).z;
+        float pz1 = voronoi_stones((wp + vec2(0.0, pe)) * 4.2 + warp * 0.22).z;
+        float pz0 = voronoi_stones((wp - vec2(0.0, pe)) * 4.2 + warp * 0.22).z;
+        vec3 n_shore = vec3(px0 - px1, 0.0, pz0 - pz1) * 1.15;
+
+        float re = 0.24;
+        float rs0 = eval_rock_bump(v_world_pos, tri_w);
+        float rsx = eval_rock_bump(v_world_pos + vec3(re, 0.0, 0.0), tri_w);
+        float rsz = eval_rock_bump(v_world_pos + vec3(0.0, 0.0, re), tri_w);
+        vec3 n_rock = vec3(rs0 - rsx, 0.0, rs0 - rsz) * 0.62;
 
         float ge = 0.14;
         float gx1 = fbm3((wp + vec2(ge, 0.0)) * 0.78 + vec2(-2.1, 4.4));
@@ -285,25 +330,29 @@ void fragment() {
         float gz0 = fbm3((wp - vec2(0.0, ge)) * 0.78 + vec2(-2.1, 4.4));
         vec3 n_grass = vec3(gx0 - gx1, 0.0, gz0 - gz1) * 0.22;
 
-        vec3 n_world = normalize(wn + (n_cob * wc + n_rock * wb + n_grass * wg) * normal_strength);
+        vec3 n_world = normalize(wn + (n_cob * wc + n_rock * wb + n_grass * wg + n_shore * wa) * normal_strength);
         NORMAL = normalize((VIEW_MATRIX * vec4(n_world, 0.0)).xyz);
     }
 
     ALBEDO = col;
-    ROUGHNESS = clamp(0.89 * wg + mix(0.84, 0.64, stone_mask) * wc + 0.84 * wb + mix(0.82, 0.24, wet_line) * wa, 0.18, 0.94);
-    SPECULAR = clamp(0.04 * wg + 0.24 * wc + 0.12 * wb + mix(0.18, 0.45, wet_line) * wa, 0.03, 0.50);
+    ROUGHNESS = clamp(0.89 * wg + mix(0.84, 0.64, stone_mask) * wc + 0.84 * wb + mix(0.64, 0.22, wet_line) * wa, 0.18, 0.94);
+    SPECULAR = clamp(0.04 * wg + 0.24 * wc + 0.12 * wb + mix(0.22, 0.46, wet_line) * wa, 0.03, 0.50);
     EMISSION = aerial_haze_color.rgb * clamp(total_haze * 0.03, 0.0, 0.02) + valley_mist_color.rgb * valley_mist * 0.02;
 }
 
 void light() {
-    float ndotl = clamp((dot(NORMAL, LIGHT) + 0.24) / 1.24, 0.0, 1.0);
-    float diffuse_band = smoothstep(0.08, 0.62, ndotl);
+    float ndotl = clamp((dot(NORMAL, LIGHT) + 0.20) / 1.20, 0.0, 1.0);
+    float diffuse_band = smoothstep(0.12, 0.48, ndotl);
     float cast_shd = clamp(ATTENUATION, 0.0, 1.0);
-    float lit = diffuse_band * (0.12 + 0.88 * cast_shd);
+    float lit = diffuse_band * (0.14 + 0.86 * cast_shd);
 
     float far_soft = smoothstep(85.0, 260.0, v_cam_dist);
-    vec3 shd_tint = mix(shadow_teal.rgb, vec3(0.36, 0.54, 0.86), 0.45 + far_soft * 0.30);
-    vec3 shd = ALBEDO * shd_tint * LIGHT_COLOR * 0.48;
+    float up_n = clamp(normalize(v_world_normal).y, 0.0, 1.0);
+    float rock_mask = clamp(max(v_splat.b, smoothstep(0.68, 0.44, up_n)), 0.0, 1.0);
+    vec3 base_shd_tint = mix(shadow_teal.rgb, vec3(0.56, 0.66, 0.82), 0.55 + far_soft * 0.25);
+    vec3 rock_shd_tint = mix(vec3(0.60, 0.64, 0.71), vec3(0.66, 0.70, 0.77), far_soft * 0.45);
+    vec3 shd_tint = mix(base_shd_tint, rock_shd_tint, rock_mask);
+    vec3 shd = ALBEDO * shd_tint * LIGHT_COLOR * mix(0.52, 0.56, rock_mask);
     vec3 sun = ALBEDO * vec3(1.04, 1.00, 0.92) * LIGHT_COLOR * 1.10;
     DIFFUSE_LIGHT += mix(shd, sun, lit);
 }

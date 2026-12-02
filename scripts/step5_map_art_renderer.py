@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import continent_step0_3_pipeline as s03
 import map_landform_renderer as mlr
+from compile_world_maps import refresh_studio_maps_index
 
 ORDERED_THREE = [
     "continent-04-verdant",
@@ -1130,7 +1131,7 @@ def main(argv: list[str] | None = None) -> int:
         f"labels=towns:{v['town_labels_placed']}/{v['expected_towns']},landmarks:{v['landmark_labels_placed']}/{v['expected_landmarks']} "
         f"max_drift={v['max_registration_drift_m']}m reg_fail={v['town_registration_failures']} canvas_sha256={manifest['canvas_sha256'][:12]}"
     )
-    return 0 if ok else 1
+    return refresh_studio_maps_index(args.out_dir) if ok else 1
 
 
 if __name__ == "__main__":

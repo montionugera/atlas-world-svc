@@ -227,13 +227,55 @@ const WA_KIND_META = {
   passage: { tag: "PATH", label: "Open-World Passage", color: "#fde047" },
 };
 
+function classifyVectorRouteTier(r) {
+  if (!r) return "footpath";
+  if (r.is_pilot || r.route_type === "main_road" || r.priority === "built" || r.priority === "P0") return "primary";
+  if (r.priority === "P1" || (r.route_type === "wilderness_trail" && !r.is_loop_trail)) return "secondary";
+  return "footpath";
+}
+
+function defaultBaseMapForView(v) {
+  if (!v || !v.vector_map) return "aerial";
+  if (!v.image && !v.vector_map.step5_image) return "vector";
+  return v.vector_map.step5_image ? "hybrid" : "aerial";
+}
+
+function resolveTownVisualizerId(townId, townName) {
+  const id = String(townId || "").toLowerCase();
+  const name = String(townName || "").toLowerCase();
+  if (id === "town-lantern-hollow" || id === "maro-bell" || id === "maro_bell" || name.includes("maro bell")) {
+    return "maro_bell_v3_town";
+  }
+  return String(townId || "").replace(/^town-/, "").replace(/-/g, "_");
+}
+
+function openTownInVisualizer(townId, townName) {
+  const targetId = resolveTownVisualizerId(townId, townName);
+  if (typeof TOWN_VIZ_STATE !== "undefined" && TOWN_VIZ_STATE && targetId) {
+    TOWN_VIZ_STATE.selectedTownId = targetId;
+    TOWN_VIZ_STATE.selectedFeature = null;
+    TOWN_VIZ_STATE.selectedDistrictId = "";
+    TOWN_VIZ_STATE.zoom = 1.04;
+    TOWN_VIZ_STATE.panX = 0;
+    TOWN_VIZ_STATE.panY = 2;
+  }
+  if (typeof CURRENT_TAB !== "undefined" && CURRENT_TAB === "town-visualizer") {
+    if (typeof townVizSelectTown === "function" && targetId) {
+      Promise.resolve(townVizSelectTown(targetId)).catch(() => {});
+    }
+    return;
+  }
+  if (typeof switchTab === "function") {
+    switchTab("town-visualizer");
+  }
+}
+
 function renderHearthbloomVectorSvg(vm, bgImage) {
   const E = (s) => escapeHtml(s).replace(/"/g, "&quot;");
   const f = vm.frame_km || { width_km: 12, height_km: 10, walk_speed_mps: 3 };
   const W = 1200, H = Math.round((f.height_km / f.width_km) * W);
   const sx = (km) => +((Number(km) / f.width_km) * W).toFixed(1);
   const sy = (km) => +((Number(km) / f.height_km) * H).toFixed(1);
-  const ptsStr = (pts) => (pts || []).map((p) => `${sx(p[0])},${sy(p[1])}`).join(" ");
   const smoothCurve = (pts, closed) => {
     if (!pts || pts.length < 2) return "";
     const p = pts.map((pt) => [sx(pt[0]), sy(pt[1])]);
@@ -257,7 +299,7 @@ function renderHearthbloomVectorSvg(vm, bgImage) {
 
   const underlayHref = vm.underlay_image || bgImage;
   const underlay = underlayHref
-    ? `<image data-vlayer="underlay" href="/${E(underlayHref)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet" opacity="0.74" style="pointer-events:none"/>`
+    ? `<image data-vlayer="underlay" href="/${E(underlayHref)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet" opacity="0.86" style="pointer-events:none"/>`
     : `<g data-vlayer="underlay"></g>`;
 
   const landPath = vm.landmass_km ? smoothCurve(vm.landmass_km, true) : "";
@@ -265,15 +307,27 @@ function renderHearthbloomVectorSvg(vm, bgImage) {
 
   let grid = "";
   for (let x = 1; x < f.width_km; x++) {
-    grid += `<line x1="${sx(x)}" y1="0" x2="${sx(x)}" y2="${H}" stroke="rgba(68,52,32,0.08)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+    grid += `<line x1="${sx(x)}" y1="0" x2="${sx(x)}" y2="${H}" stroke="rgba(248,250,252,0.08)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
   }
   for (let y = 1; y < f.height_km; y++) {
-    grid += `<line x1="0" y1="${sy(y)}" x2="${W}" y2="${sy(y)}" stroke="rgba(68,52,32,0.08)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+    grid += `<line x1="0" y1="${sy(y)}" x2="${W}" y2="${sy(y)}" stroke="rgba(248,250,252,0.08)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
   }
 
   const elevContours = (vm.elevation_contours || []).filter((c) => c.band >= 1).map((c) =>
     `<path d="${smoothCurve(c.polygon_km, true)}" fill="${E(c.color || "#c9d49d")}" fill-opacity="0.22" stroke="#6f5838" stroke-opacity="0.30" stroke-width="1.2" vector-effect="non-scaling-stroke"><title>${E(c.label || "")}</title></path>`
   ).join("");
+
+  const macroZonesSvg = (vm.macro_zones || []).map((mz) => {
+    if (!Array.isArray(mz.poly_km) || mz.poly_km.length < 3) return "";
+    const rgb = Array.isArray(mz.ground_rgb) && mz.ground_rgb.length >= 3 ? mz.ground_rgb : [116, 152, 92];
+    const fill = `rgb(${Number(rgb[0]) || 0},${Number(rgb[1]) || 0},${Number(rgb[2]) || 0})`;
+    return `<path d="${smoothCurve(mz.poly_km, true)}" fill="${fill}" fill-opacity="0.22" stroke="${fill}" stroke-opacity="0.35" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  }).join("");
+
+  const ridgesSvg = (vm.ridges || []).map((rg) => {
+    const cx = sx(rg.x_km), cy = sy(rg.y_km), rx = sx(rg.rx_km || 0.9), ry = sy(rg.ry_km || 0.7);
+    return `<g opacity="0.45"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#7c6345" fill-opacity="0.24" stroke="#5c472f" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/><ellipse cx="${cx}" cy="${cy}" rx="${(rx * 0.56).toFixed(1)}" ry="${(ry * 0.56).toFixed(1)}" fill="#9c8260" fill-opacity="0.24" stroke="#4a3824" stroke-opacity="0.42" stroke-width="1" vector-effect="non-scaling-stroke"/></g>`;
+  }).join("");
 
   const tf = vm.terrain_features || {};
   const mountainsSvg = (tf.mountains || []).map(([mxKm, myKm, sc]) => {
@@ -333,8 +387,8 @@ function renderHearthbloomVectorSvg(vm, bgImage) {
   const huntZonesSvg = (vm.hunting_zones || []).map((hz, idx) => {
     const cx = sx(hz.x_km), cy = sy(hz.y_km), rx = sx(hz.rx_km || 0.6), ry = sy(hz.ry_km || 0.4);
     const code = `H${idx + 1}`;
-    return `<g data-vhzone="${idx}" data-vselect="hzone:${idx}" style="cursor:pointer"><title>${code}: ${E(hz.label)} · Lv ${(hz.level_range || [1, 15]).join("–")}</title>
-      <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="rgba(217,119,6,0.13)" stroke="#b45309" stroke-opacity="0.5" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+    return `<g data-vhzone="${idx}" data-vselect="hzone:${idx}" data-lod-min="2" role="button" tabindex="0" aria-label="${code}: ${E(hz.label)}" style="cursor:pointer"><title>${code}: ${E(hz.label)} · Lv ${(hz.level_range || [1, 15]).join("–")}</title>
+      <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="rgba(217,119,6,0.16)" stroke="#f59e0b" stroke-opacity="0.72" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
       <circle cx="${cx + rx * 0.55}" cy="${cy - ry * 0.4}" r="9.5" fill="#d97706" stroke="#fffbeb" stroke-width="1.5"/>
       <text x="${cx + rx * 0.55}" y="${cy - ry * 0.4 + 3.5}" text-anchor="middle" fill="#fffbeb" font-size="9.5" font-weight="700">${code}</text>
     </g>`;
@@ -355,50 +409,61 @@ function renderHearthbloomVectorSvg(vm, bgImage) {
   };
 
   const distPolys = (vm.districts || []).map((d, idx) =>
-    `<g data-vdistrict="${E(d.id)}" data-vselect="district:${idx}" style="cursor:pointer"><path d="${smoothCurve(d.polygon_km, true)}" fill="none" stroke="#6d5235" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></g>`
+    `<g data-vdistrict="${E(d.id)}" data-vselect="district:${idx}" role="button" tabindex="0" aria-label="District ${E(d.name)}" style="cursor:pointer"><path d="${smoothCurve(d.polygon_km, true)}" fill="none" stroke="#f8fafc" stroke-opacity="0.28" stroke-width="1.2" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/></g>`
   ).join("");
 
-  const distLabels = (vm.districts || []).map((d, idx) => {
-    const cx = sx(d.center_km[0]), cy = sy(d.center_km[1]);
-    const [ox, oy] = distOffsets[d.id] || [0, -44];
-    const lx = Math.max(108, Math.min(W - 108, cx + ox));
-    const ly = Math.max(92, Math.min(H - 110, cy + oy));
-    const shortName = d.name.replace(/\s+Sanctuary$/i, "").toUpperCase();
-    return `<g data-vselect="district:${idx}" style="cursor:pointer"><text x="${lx}" y="${ly}" text-anchor="middle" fill="#3f2812" font-family="Georgia,serif" font-size="11.5" font-weight="700" letter-spacing="1.2" paint-order="stroke" stroke="#fbf3df" stroke-width="5.2">${E(shortName)}</text></g>`;
-  }).join("");
+  const placedBoxes = [];
+  const boxAreaOverlap = (a, b) => {
+    const ox = Math.max(0, Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1));
+    const oy = Math.max(0, Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1));
+    return ox * oy;
+  };
+  const totalOverlap = (cand) => {
+    let sum = 0;
+    for (const b of placedBoxes) sum += boxAreaOverlap(cand, b);
+    return sum;
+  };
+
+  for (const n of (vm.nodes || [])) {
+    if (n.kind !== "town") continue;
+    const nx = sx(n.x_km), ny = sy(n.y_km);
+    placedBoxes.push({ x1: nx - 14, y1: ny - 14, x2: nx + 14, y2: ny + 14 });
+  }
 
   const transports = (vm.transports || []).map((t, idx) => {
     const dPath = smoothCurve(t.waypoints_km, false);
-    return `<g data-vtransport="${E(t.id)}" data-vselect="transport:${idx}" style="cursor:pointer"><title>${E(t.mode)}: ${Number(t.length_km)} km — ${E(t.note)}</title>
-      <path d="${dPath}" fill="none" stroke="#fdf6e3" stroke-width="4.6" vector-effect="non-scaling-stroke" stroke-opacity="0.72" stroke-linecap="round"/>
-      <path d="${dPath}" fill="none" stroke="#9f1239" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-dasharray="10 7" stroke-opacity="0.92" stroke-linecap="round"/>
+    return `<g data-vtransport="${E(t.id)}" data-vselect="transport:${idx}" role="button" tabindex="0" aria-label="${E(t.mode)} transport line" style="cursor:pointer"><title>${E(t.mode)}: ${Number(t.length_km)} km — ${E(t.note)}</title>
+      <path d="${dPath}" fill="none" stroke="#08111e" stroke-width="4.8" vector-effect="non-scaling-stroke" stroke-opacity="0.72" stroke-linecap="round"/>
+      <path d="${dPath}" fill="none" stroke="#38bdf8" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-dasharray="10 7" stroke-opacity="0.94" stroke-linecap="round"/>
     </g>`;
   }).join("");
 
   const bridgesSvg = (vm.routes || []).flatMap((r) => (r.bridge_crossings || []).map((br) => {
     const bx = sx(br.x_km), by = sy(br.y_km);
-    return `<g data-vbridge="${E(br.id)}"><title>${E(br.label)} (${br.x_km}km, ${br.y_km}km)</title>
-      <rect x="${bx - 7}" y="${by - 5}" width="14" height="10" rx="2" fill="#e7dcc3" stroke="#5b3d1e" stroke-width="1.8" vector-effect="non-scaling-stroke"/>
+    return `<g data-vbridge="${E(br.id)}" data-lod-min="3"><title>${E(br.label)} (${br.x_km}km, ${br.y_km}km)</title>
+      <rect x="${bx - 7}" y="${by - 5}" width="14" height="10" rx="2" fill="#e7dcc3" stroke="#3f230b" stroke-width="1.8" vector-effect="non-scaling-stroke"/>
       <line x1="${bx - 5}" y1="${by}" x2="${bx + 5}" y2="${by}" stroke="#8b5e2b" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
     </g>`;
   })).join("");
 
   const entrancesSvg = (vm.nodes || []).flatMap((n) => (n.entrances || []).map((ent) => {
     const ex = sx(ent.x_km), ey = sy(ent.y_km);
-    return `<g data-ventrance="${E(ent.id)}"><title>${E(ent.label)} (${ent.x_km}km, ${ent.y_km}km)</title>
+    return `<g data-ventrance="${E(ent.id)}" data-lod-min="3"><title>${E(ent.label)} (${ent.x_km}km, ${ent.y_km}km)</title>
       <circle cx="${ex}" cy="${ey}" r="4.2" fill="#fffbeb" stroke="#9a3412" stroke-width="2" vector-effect="non-scaling-stroke"/>
     </g>`;
   })).join("");
 
-  const prioColor = { built: "#c2620a", P0: "#b45309", P1: "#6b563c", P2: "#7d6b52" };
   const routes = (vm.routes || []).map((r, idx) => {
     const dPath = smoothCurve(r.waypoints_km, false);
-    const col = r.is_pilot ? "#d97706" : (prioColor[r.priority] || "#6b563c");
-    const isMain = r.is_pilot || r.priority === "built" || r.priority === "P0";
-    return `<g data-vroute="${E(r.id)}" data-vselect="route:${idx}" style="cursor:pointer"><title>${E(r.gateway || r.id)} · ${Number(r.length_km)} km · ${Number(r.walk_minutes)} min walk (${E(r.priority)})</title>
+    const tier = classifyVectorRouteTier(r);
+    const lodMin = tier === "primary" ? "1" : tier === "secondary" ? "2" : "3";
+    const col = tier === "primary" ? (r.is_pilot ? "#f5c451" : "#e59028") : tier === "secondary" ? "#d6b892" : "#b89f7d";
+    const width = tier === "primary" ? (r.is_pilot ? 3.8 : 3.0) : tier === "secondary" ? 2.0 : 1.4;
+    const dash = tier === "primary" ? "" : tier === "secondary" ? "7 5" : "3 4";
+    return `<g data-vroute="${E(r.id)}" data-vselect="route:${idx}" data-route-tier="${tier}" data-lod-min="${lodMin}" role="button" tabindex="0" aria-label="${E(r.gateway || r.id)}" style="cursor:pointer"><title>${E(r.gateway || r.id)} · ${Number(r.length_km)} km · ${Number(r.walk_minutes ?? r.computed_walk_minutes)} min walk (${E(r.priority)})</title>
       <path d="${dPath}" fill="none" stroke="transparent" stroke-width="14" vector-effect="non-scaling-stroke"/>
-      ${isMain ? `<path d="${dPath}" fill="none" stroke="#fcf5e3" stroke-width="${r.is_pilot ? 7.2 : 6.2}" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-opacity="0.95"/>` : ""}
-      <path d="${dPath}" fill="none" stroke="${col}" stroke-width="${r.is_pilot ? 3.8 : isMain ? 3.2 : 1.7}" vector-effect="non-scaling-stroke" stroke-dasharray="${isMain ? "" : "5 4"}" stroke-linecap="round"/>
+      ${tier === "primary" ? `<path d="${dPath}" fill="none" stroke="#08111e" stroke-width="${r.is_pilot ? 6.8 : 5.8}" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-opacity="0.82"/>` : `<path d="${dPath}" fill="none" stroke="#08111e" stroke-width="3.6" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-opacity="0.58"/>`}
+      <path d="${dPath}" fill="none" stroke="${col}" stroke-width="${width}" vector-effect="non-scaling-stroke" stroke-dasharray="${dash}" stroke-linecap="round"/>
     </g>`;
   }).join("") + bridgesSvg + entrancesSvg;
 
@@ -417,205 +482,435 @@ function renderHearthbloomVectorSvg(vm, bgImage) {
   };
 
   let dngSeq = 0;
-  const minorNodes = (vm.nodes || []).map((n, idx) => {
-    if (n.kind === "town") return "";
+  let huntSeq = 0;
+  const huntingNodesSvg = (vm.nodes || []).map((n, idx) => {
+    if (n.kind === "town" || n.kind === "dungeon") return "";
+    huntSeq += 1;
     const nx = sx(n.x_km), ny = sy(n.y_km);
-    if (n.kind === "dungeon") {
-      dngSeq += 1;
-      const dCode = `D${dngSeq}`;
-      return `<g data-vnode="${E(n.id)}" data-vselect="node:${idx}" style="cursor:pointer"><title>${dCode}: ${E(n.name)} (Dungeon · Lv ${(n.level_range || [1, 15]).join("–")})</title>
-        <polygon points="${nx},${ny - 10} ${nx + 10},${ny} ${nx},${ny + 10} ${nx - 10},${ny}" fill="#7e22ce" stroke="#faf5ff" stroke-width="2"/>
-        <text x="${nx}" y="${ny + 3.2}" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="700">${dCode}</text>
-      </g>`;
-    }
-    return `<g data-vnode="${E(n.id)}" data-vselect="node:${idx}" style="cursor:pointer"><title>${E(n.name)} (Hunting · Lv ${(n.level_range || [1, 15]).join("–")} · ${n.spawns_count || 0} spawns)</title>
-      <circle cx="${nx}" cy="${ny}" r="4.2" fill="#d97706" stroke="#fffbeb" stroke-width="1.5"/>
+    const hCode = `H${huntSeq}`;
+    return `<g data-vnode="${E(n.id)}" data-vkind="hunting_area" data-vselect="node:${idx}" data-lod-min="3" role="button" tabindex="0" aria-label="${E(n.name)}" style="cursor:pointer"><title>${hCode}: ${E(n.name)} (Hunting · Lv ${(n.level_range || [1, 15]).join("–")} · ${n.spawns_count || 0} spawns)</title>
+      <circle cx="${nx}" cy="${ny}" r="5.5" fill="#d97706" stroke="#08111e" stroke-width="1.8"/>
     </g>`;
   }).join("");
 
-  const townNodes = (vm.nodes || []).map((n, idx) => {
+  const dungeonNodesSvg = (vm.nodes || []).map((n, idx) => {
+    if (n.kind !== "dungeon") return "";
+    dngSeq += 1;
+    const nx = sx(n.x_km), ny = sy(n.y_km);
+    const dCode = `D${dngSeq}`;
+    return `<g data-vnode="${E(n.id)}" data-vkind="dungeon" data-vselect="node:${idx}" data-lod-min="2" role="button" tabindex="0" aria-label="${dCode}: ${E(n.name)}" style="cursor:pointer"><title>${dCode}: ${E(n.name)} (Dungeon · Lv ${(n.level_range || [1, 15]).join("–")})</title>
+      <polygon points="${nx},${ny - 10} ${nx + 10},${ny} ${nx},${ny + 10} ${nx - 10},${ny}" fill="#7e22ce" stroke="#faf5ff" stroke-width="2"/>
+      <text x="${nx}" y="${ny + 3.2}" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="700">${dCode}</text>
+    </g>`;
+  }).join("");
+
+  const townMarkersSvg = (vm.nodes || []).map((n, idx) => {
     if (n.kind !== "town") return "";
     const nx = sx(n.x_km), ny = sy(n.y_km);
-    const [tox, toy] = townOffsets[n.id] || [0, -24];
-    const lx = nx + tox, ly = ny + toy;
-    const pillW = Math.max(76, n.name.length * 7.8 + 18);
-    return `<g data-vnode="${E(n.id)}" data-vselect="node:${idx}" style="cursor:pointer"><title>${E(n.name)} (Town · Lv ${(n.level_range || [1, 15]).join("–")} · ${n.x_km}km, ${n.y_km}km)</title>
-      <circle cx="${nx}" cy="${ny}" r="${n.is_starter_town ? 14 : 11.5}" fill="rgba(253,246,227,0.85)"/>
-      <circle cx="${nx}" cy="${ny}" r="${n.is_starter_town ? 10 : 8.2}" fill="#f5c451" stroke="#3f230b" stroke-width="2.4"/>
-      <polygon points="${nx},${ny - 5} ${nx + 4.6},${ny + 3.5} ${nx - 4.6},${ny + 3.5}" fill="#7c2d12"/>
-      <rect x="${lx - pillW / 2}" y="${ly - 13.5}" width="${pillW}" height="20" rx="5" fill="rgba(253,246,227,0.96)" stroke="#8b6b3e" stroke-width="1.2"/>
-      <text x="${lx}" y="${ly}" text-anchor="middle" fill="#1f1004" font-family="Georgia,serif" font-size="12.5" font-weight="700">${E(n.name)}</text>
+    return `<g data-vnode="${E(n.id)}" data-vkind="town" data-vselect="node:${idx}" data-lod-min="1" role="button" tabindex="0" aria-label="Town ${E(n.name)}" style="cursor:pointer"><title>${E(n.name)} (Town · Lv ${(n.level_range || [1, 15]).join("–")} · ${n.x_km}km, ${n.y_km}km)</title>
+      <circle cx="${nx}" cy="${ny}" r="${n.is_starter_town ? 14 : 11.5}" fill="rgba(8,15,28,0.68)"/>
+      <circle cx="${nx}" cy="${ny}" r="${n.is_starter_town ? 10 : 8.2}" fill="#f5c451" stroke="#08111e" stroke-width="2.4"/>
+      <polygon points="${nx},${ny - 5} ${nx + 4.6},${ny + 3.5} ${nx - 4.6},${ny + 3.5}" fill="#08111e"/>
     </g>`;
   }).join("");
-  const nodes = minorNodes + townNodes;
 
-  const bar2km = sx(2.0);
-  return `<svg class="wa-vector-svg" data-wa-vector-svg="1" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%;height:100%;display:block;background:#4c8ca0;border-radius:10px;" aria-label="${E(vm.title || "True-Metric Vector Map")}">
+  const townLabelsSvg = (vm.nodes || []).map((n, idx) => {
+    if (n.kind !== "town") return "";
+    const nx = sx(n.x_km), ny = sy(n.y_km);
+    const pillW = Math.max(80, n.name.length * 8.1 + 20);
+    const pillH = 23;
+    const hint = townOffsets[n.id];
+    const cands = [
+      ...(hint ? [hint] : []),
+      [0, -26], [0, 30], [-56, -24], [56, -24], [0, -44], [0, 46], [-70, 4], [70, 4], [-56, 26], [56, 26],
+    ];
+    let best = null;
+    for (const [ox, oy] of cands) {
+      const lx = Math.max(pillW / 2 + 10, Math.min(W - pillW / 2 - 10, nx + ox));
+      const ly = Math.max(24, Math.min(H - 18, ny + oy));
+      const box = { x1: lx - pillW / 2 - 6, y1: ly - 16, x2: lx + pillW / 2 + 6, y2: ly + pillH - 10 };
+      const ov = totalOverlap(box);
+      if (!best || ov < best.ov) best = { lx, ly, box, ov };
+      if (ov === 0) break;
+    }
+    placedBoxes.push(best.box);
+    return `<g data-vselect="node:${idx}" data-vlabel="town" data-lod-min="1" style="cursor:pointer">
+      <rect x="${(best.lx - pillW / 2).toFixed(1)}" y="${(best.ly - 14.5).toFixed(1)}" width="${pillW.toFixed(1)}" height="${pillH}" rx="6" fill="rgba(8,15,28,0.92)" stroke="#f5c451" stroke-opacity="0.72" stroke-width="1.2"/>
+      <text x="${best.lx.toFixed(1)}" y="${(best.ly + 1.5).toFixed(1)}" text-anchor="middle" fill="#f8fafc" font-family="Inter,-apple-system,sans-serif" font-size="12.5" font-weight="700">${E(n.name)}</text>
+    </g>`;
+  }).join("");
+
+  const distLabels = (vm.districts || []).map((d, idx) => {
+    const cx = sx(d.center_km[0]), cy = sy(d.center_km[1]);
+    const shortName = d.name.replace(/\s+Sanctuary$/i, "").toUpperCase();
+    const estW = Math.max(96, shortName.length * 8.6);
+    const hint = distOffsets[d.id];
+    const cands = [
+      ...(hint ? [hint] : []),
+      [0, -52], [0, 54], [-92, -40], [92, -40], [-92, 44], [92, 44],
+      [0, -82], [0, 82], [-126, 0], [126, 0], [-116, -68], [116, -68], [-116, 68], [116, 68],
+    ];
+    let best = null;
+    for (const [ox, oy] of cands) {
+      const lx = Math.max(estW / 2 + 12, Math.min(W - estW / 2 - 12, cx + ox));
+      const ly = Math.max(66, Math.min(H - 64, cy + oy));
+      const box = { x1: lx - estW / 2 - 6, y1: ly - 15, x2: lx + estW / 2 + 6, y2: ly + 8 };
+      const ov = totalOverlap(box);
+      if (!best || ov < best.ov) best = { lx, ly, box, ov };
+      if (ov === 0) break;
+    }
+    const distLod = best.ov > 0 ? "2" : "1";
+    if (distLod === "1") placedBoxes.push(best.box);
+    const lvLabel = d.level_range ? `LV ${d.level_range.join("–")}` : "";
+    return `<g data-vselect="district:${idx}" data-vlabel="district" data-lod-min="${distLod}" style="cursor:pointer">
+      <text x="${best.lx.toFixed(1)}" y="${best.ly.toFixed(1)}" text-anchor="middle" fill="#f8fafc" font-family="Georgia,serif" font-size="11.8" font-weight="700" letter-spacing="1.1" paint-order="stroke" stroke="#08111e" stroke-width="4.8" stroke-linejoin="round">${E(shortName)}</text>
+      ${lvLabel ? `<text data-lod-min="2" x="${best.lx.toFixed(1)}" y="${(best.ly + 14).toFixed(1)}" text-anchor="middle" fill="#f5c451" font-family="Inter,sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.6" paint-order="stroke" stroke="#08111e" stroke-width="3.6">${E(lvLabel)}</text>` : ""}
+    </g>`;
+  }).join("");
+
+  return `<svg class="wa-vector-svg" data-wa-vector-svg="1" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${E(vm.title || "True-Metric Vector Map")}">
     <defs>
-      <radialGradient id="hbSeaGrad" cx="50%" cy="85%" r="70%">
-        <stop offset="0%" stop-color="#69acc0"/>
-        <stop offset="100%" stop-color="#3a748a"/>
-      </radialGradient>
       <filter id="hbLandShadow" x="-5%" y="-5%" width="110%" height="110%">
-        <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#193b49" flood-opacity="0.45"/>
+        <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#04111a" flood-opacity="0.55"/>
       </filter>
       <clipPath id="hbFrameClip"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath>
       ${landPath ? `<clipPath id="hbLandClip"><path d="${landPath}"/></clipPath>` : ""}
     </defs>
-    <rect width="${W}" height="${H}" fill="url(#hbSeaGrad)"/>
     <g clip-path="url(#hbFrameClip)">
-    ${landPath ? `<path d="${landPath}" fill="none" stroke="#9ad4e3" stroke-width="18" stroke-opacity="0.28"/><path d="${landPath}" fill="none" stroke="#c3e7ef" stroke-width="8" stroke-opacity="0.45"/><path d="${landPath}" fill="#d8dfb3" stroke="#6f5b3e" stroke-width="2.2" filter="url(#hbLandShadow)"/>` : ""}
-    ${islandPaths.map((ip) => `<path d="${ip}" fill="none" stroke="#b9e2ec" stroke-width="7" stroke-opacity="0.4"/><path d="${ip}" fill="#d2d8aa" stroke="#6f5b3e" stroke-width="1.6"/>`).join("")}
+    ${landPath ? `<path d="${landPath}" fill="none" stroke="#6cc2d8" stroke-width="18" stroke-opacity="0.16"/><path d="${landPath}" fill="none" stroke="#9ad9e8" stroke-width="7" stroke-opacity="0.30"/><path d="${landPath}" fill="#b7c294" stroke="#4f432e" stroke-width="2.2" filter="url(#hbLandShadow)"/>` : ""}
+    ${islandPaths.map((ip) => `<path d="${ip}" fill="none" stroke="#8fd0e0" stroke-width="6" stroke-opacity="0.28"/><path d="${ip}" fill="#b1bc8e" stroke="#4f432e" stroke-width="1.6"/>`).join("")}
     </g>
     ${underlay}
-    <g data-vlayer="elevation">${elevContours}${grid}</g>
+    <g data-vlayer="elevation" clip-path="${hydroClip}">${macroZonesSvg}${elevContours}${ridgesSvg}${mountainsSvg}${forestsSvg}${grid}</g>
     <g data-vlayer="hydrology">${hydro}</g>
-    <g data-vlayer="districts">${huntZonesSvg}${distPolys}</g>
+    <g data-vlayer="districts">${distPolys}</g>
     <g data-vlayer="transports">${transports}</g>
     <g data-vlayer="routes">${routes}</g>
-    <g data-vlayer="nodes">${distLabels}${nodes}</g>
-    <g data-vlayer="cartouche" transform="translate(20,18)">
-      <rect x="0" y="0" width="352" height="58" rx="8" fill="rgba(250,242,222,0.95)" stroke="#8b6b3e" stroke-width="1.6"/>
-      <text x="16" y="25" fill="#2c1708" font-family="Georgia,serif" font-size="16.5" font-weight="700" letter-spacing="0.6">${E((vm.title || "HEARTHBLOOM BASIN").split("—")[0].trim().toUpperCase())}</text>
-      <text x="16" y="45" fill="#5e4224" font-size="12" font-weight="600">True-Metric Vector Atlas · ${f.width_km}×${f.height_km} km · 1u = 1m</text>
-    </g>
-    <g data-vlayer="compass" transform="translate(${W - 62},62)">
-      <circle cx="0" cy="0" r="34" fill="rgba(250,242,222,0.94)" stroke="#8b6b3e" stroke-width="1.6"/>
-      <polygon points="0,-24 6,-4 0,-9 -6,-4" fill="#8c2d19"/>
-      <polygon points="0,24 6,4 0,9 -6,4" fill="#6b4e2e"/>
-      <polygon points="24,0 4,6 9,0 4,-6" fill="#6b4e2e"/>
-      <polygon points="-24,0 -4,6 -9,0 -4,-6" fill="#6b4e2e"/>
-      <text x="0" y="-38" text-anchor="middle" fill="#2c1708" font-family="Georgia,serif" font-size="13" font-weight="700" paint-order="stroke" stroke="#faf2de" stroke-width="3.5">N</text>
-      <text x="41" y="4" text-anchor="middle" fill="#5e4224" font-family="Georgia,serif" font-size="11" font-weight="700" paint-order="stroke" stroke="#faf2de" stroke-width="3">E</text>
-      <text x="-41" y="4" text-anchor="middle" fill="#5e4224" font-family="Georgia,serif" font-size="11" font-weight="700" paint-order="stroke" stroke="#faf2de" stroke-width="3">W</text>
-      <text x="0" y="46" text-anchor="middle" fill="#5e4224" font-family="Georgia,serif" font-size="11" font-weight="700" paint-order="stroke" stroke="#faf2de" stroke-width="3">S</text>
-    </g>
-    <g data-vlayer="scalebar" transform="translate(24,${H - 60})">
-      <rect x="-10" y="-18" width="${bar2km + 38}" height="46" rx="7" fill="rgba(250,242,222,0.95)" stroke="#8b6b3e" stroke-width="1.5"/>
-      <line x1="8" y1="12" x2="${8 + bar2km}" y2="12" stroke="#2c1708" stroke-width="3.5"/>
-      <line x1="8" y1="4" x2="8" y2="18" stroke="#2c1708" stroke-width="2.2"/>
-      <line x1="${8 + bar2km / 2}" y1="6" x2="${8 + bar2km / 2}" y2="16" stroke="#2c1708" stroke-width="1.8"/>
-      <line x1="${8 + bar2km}" y1="4" x2="${8 + bar2km}" y2="18" stroke="#2c1708" stroke-width="2.2"/>
-      <text x="8" y="-1" fill="#2c1708" font-size="12.5" font-weight="700">0</text>
-      <text x="${8 + bar2km / 2}" y="-1" text-anchor="middle" fill="#2c1708" font-size="12.5" font-weight="600">1 km</text>
-      <text x="${8 + bar2km}" y="-1" text-anchor="end" fill="#8c2d19" font-size="12.5" font-weight="700">2 km</text>
-    </g>
-    <g data-vlayer="legend" transform="translate(${W - 434},${H - 94})">
-      <rect x="0" y="0" width="414" height="76" rx="8" fill="rgba(250,242,222,0.95)" stroke="#8b6b3e" stroke-width="1.5"/>
-      <circle cx="22" cy="24" r="7" fill="#f5c451" stroke="#3f230b" stroke-width="1.8"/>
-      <text x="36" y="28" fill="#2c1708" font-size="12.5" font-weight="700">Town</text>
-      <polygon points="102,16 110,24 102,32 94,24" fill="#7e22ce" stroke="#faf5ff" stroke-width="1.5"/>
-      <text x="118" y="28" fill="#2c1708" font-size="12.5" font-weight="700">Dungeon (D#)</text>
-      <circle cx="224" cy="24" r="7.5" fill="#d97706" stroke="#fffbeb" stroke-width="1.4"/>
-      <text x="239" y="28" fill="#2c1708" font-size="12.5" font-weight="700">Hunt (H#)</text>
-      <line x1="322" y1="24" x2="348" y2="24" stroke="#2e839e" stroke-width="3.6" stroke-linecap="round"/>
-      <text x="356" y="28" fill="#2c1708" font-size="12.5" font-weight="700">River</text>
-      <line x1="16" y1="54" x2="46" y2="54" stroke="#c2620a" stroke-width="3.2" stroke-linecap="round"/>
-      <text x="54" y="58" fill="#2c1708" font-size="12.5" font-weight="600">Main Road</text>
-      <line x1="142" y1="54" x2="172" y2="54" stroke="#6b563c" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>
-      <text x="180" y="58" fill="#2c1708" font-size="12.5" font-weight="600">Frontier Trail</text>
-      <line x1="282" y1="54" x2="314" y2="54" stroke="#9f1239" stroke-width="2.5" stroke-dasharray="8 5" stroke-linecap="round"/>
-      <text x="322" y="58" fill="#2c1708" font-size="12.5" font-weight="600">Transport</text>
-    </g>
+    <g data-vlayer="hunts">${huntZonesSvg}${huntingNodesSvg}</g>
+    <g data-vlayer="nodes">${dungeonNodesSvg}${townMarkersSvg}</g>
+    <g data-vlayer="labels">${distLabels}${townLabelsSvg}</g>
   </svg>`;
 }
 
-function renderGodscarOpenMapView(v, realmId, canGoBack, vectorMode) {
+function renderWaLayersPopover(v, baseMap) {
   const E = (s) => escapeHtml(s).replace(/"/g, "&quot;");
-  const rw = Number(v.width) || 1672, rh = Number(v.height) || 941;
-  const routes = (v.routes || []).map((poly) => {
+  const vm = v && v.vector_map;
+  const isVectorCanvas = !!(vm && baseMap !== "aerial");
+  if (!isVectorCanvas) {
+    if (vm && vm.step5_image) {
+      const townCount = (vm.nodes || []).filter((n) => n.kind === "town").length;
+      return `
+      <div class="wa-layers-head">
+        <strong>Layers</strong>
+        <span class="wa-layers-lod">Step 5 Aerial Art</span>
+      </div>
+      <div class="wa-layer-group">
+        <div class="wa-layer-group__title">Gameplay</div>
+        <button type="button" class="wa-layer-row${townCount > 0 ? " is-active" : ""}" data-wa-vlayer="nodes" aria-pressed="${townCount > 0 ? "true" : "false"}"${townCount === 0 ? ' aria-disabled="true"' : ""}>
+          <span class="wa-layer-row__main"><span class="wa-layer-row__dot" style="background:#f5c451"></span>Towns (${townCount})</span>
+          <span class="wa-layer-row__state">${townCount > 0 ? "On" : "None"}</span>
+        </button>
+        <button type="button" class="wa-layer-row is-active" data-wa-toggle="labels" aria-pressed="true">
+          <span class="wa-layer-row__main"><span class="wa-layer-row__dot" style="background:#f8fafc"></span>Labels</span>
+          <span class="wa-layer-row__state">On</span>
+        </button>
+      </div>`;
+    }
+    const routesN = (v.routes || []).length;
+    const zonesN = (v.zones || []).length;
+    const routeDisabled = routesN === 0 ? ' aria-disabled="true"' : "";
+    const zoneDisabled = zonesN === 0 ? ' aria-disabled="true"' : "";
+    return `
+      <div class="wa-layers-head">
+        <strong>Layers</strong>
+        <span class="wa-layers-lod">Aerial Overlays</span>
+      </div>
+      <div class="wa-layer-group">
+        <div class="wa-layer-group__title">Network</div>
+        <button type="button" class="wa-layer-row${routesN > 0 ? " is-active" : ""}" data-wa-toggle="routes" aria-pressed="${routesN > 0 ? "true" : "false"}"${routeDisabled}>
+          <span class="wa-layer-row__main"><span class="wa-layer-row__dot" style="background:#f5c451"></span>Routes (${routesN})</span>
+          <span class="wa-layer-row__state">${routesN > 0 ? "On" : "None"}</span>
+        </button>
+      </div>
+      <div class="wa-layer-group">
+        <div class="wa-layer-group__title">Gameplay</div>
+        <button type="button" class="wa-layer-row${zonesN > 0 ? " is-active" : ""}" data-wa-toggle="zones" aria-pressed="${zonesN > 0 ? "true" : "false"}"${zoneDisabled}>
+          <span class="wa-layer-row__main"><span class="wa-layer-row__dot" style="background:#38bdf8"></span>Hunt Zones (${zonesN})</span>
+          <span class="wa-layer-row__state">${zonesN > 0 ? "On" : "None"}</span>
+        </button>
+        <button type="button" class="wa-layer-row is-active" data-wa-toggle="labels" aria-pressed="true">
+          <span class="wa-layer-row__main"><span class="wa-layer-row__dot" style="background:#f8fafc"></span>Labels</span>
+          <span class="wa-layer-row__state">On</span>
+        </button>
+      </div>`;
+  }
+  const counts = vm.layer_counts || {};
+  const routesArr = vm.routes || [];
+  const routesCount = Number.isFinite(counts.routes) ? counts.routes : routesArr.length;
+  const districtsCount = Number.isFinite(counts.districts) ? counts.districts : (vm.districts || []).length;
+  const transportsCount = Number.isFinite(counts.transports) ? counts.transports : (vm.transports || []).length;
+  const nodesCount = Number.isFinite(counts.nodes) ? counts.nodes : (vm.nodes || []).length;
+  const riversCount = (vm.hydrology || []).length;
+  const elevCount = (vm.elevation_contours || []).length + (vm.ridges || []).length + (vm.macro_zones || []).length;
+  const huntsCount = (vm.hunting_zones || []).length + (vm.nodes || []).filter((n) => n.kind !== "town" && n.kind !== "dungeon").length;
+  const tierCounts = { primary: 0, secondary: 0, footpath: 0 };
+  for (const rt of routesArr) tierCounts[classifyVectorRouteTier(rt)] += 1;
+
+  const row = (attr, label, color, count, opts = {}) => {
+    const zero = typeof count === "number" && count === 0;
+    const text = typeof count === "number" ? `${label} (${count})` : label;
+    const state = zero ? "None" : (opts.state || "On");
+    return `<button type="button" class="wa-layer-row${zero ? "" : " is-active"}" ${attr} aria-pressed="${zero ? "false" : "true"}"${zero ? ' aria-disabled="true"' : ""}>
+      <span class="wa-layer-row__main"><span class="wa-layer-row__dot" style="background:${color}"></span>${E(text)}</span>
+      <span class="wa-layer-row__state">${E(state)}</span>
+    </button>`;
+  };
+
+  const subTiersHtml = routesCount > 0
+    ? `<div class="wa-layer-subtiers" role="group" aria-label="Road tiers">
+        <button type="button" class="wa-tier-chip${tierCounts.primary ? " is-active" : ""}" data-wa-route-tier="primary" aria-pressed="${tierCounts.primary ? "true" : "false"}"${tierCounts.primary ? "" : ' aria-disabled="true"'}>Primary (${tierCounts.primary})</button>
+        <button type="button" class="wa-tier-chip${tierCounts.secondary ? " is-active" : ""}" data-wa-route-tier="secondary" aria-pressed="${tierCounts.secondary ? "true" : "false"}"${tierCounts.secondary ? "" : ' aria-disabled="true"'}>Secondary (${tierCounts.secondary})</button>
+        <button type="button" class="wa-tier-chip${tierCounts.footpath ? " is-active" : ""}" data-wa-route-tier="footpath" aria-pressed="${tierCounts.footpath ? "true" : "false"}"${tierCounts.footpath ? "" : ' aria-disabled="true"'}>Footpaths (${tierCounts.footpath})</button>
+      </div>`
+    : "";
+
+  return `
+    <div class="wa-layers-head">
+      <strong>Layers</strong>
+      <span class="wa-layers-lod" data-wa-lod-badge>LOD: Overview (&lt;1.4×)</span>
+    </div>
+    <div class="wa-layer-group">
+      <div class="wa-layer-group__title">Terrain</div>
+      ${row('data-wa-vlayer="elevation"', "Elevation", "#a3b87a", elevCount || undefined)}
+      ${row('data-wa-vlayer="hydrology"', "Rivers", "#38bdf8", riversCount)}
+    </div>
+    <div class="wa-layer-group">
+      <div class="wa-layer-group__title">Network</div>
+      ${row('data-wa-vlayer="routes"', "Roads", "#e59028", routesCount)}
+      ${subTiersHtml}
+      ${row('data-wa-vlayer="transports"', "Transports", "#38bdf8", transportsCount)}
+    </div>
+    <div class="wa-layer-group">
+      <div class="wa-layer-group__title">Gameplay</div>
+      ${row('data-wa-vlayer="districts"', "Districts", "#cbd5e1", districtsCount)}
+      ${row('data-wa-vlayer="hunts"', "Hunt Zones", "#fb923c", huntsCount)}
+      ${row('data-wa-vlayer="nodes"', "Towns & Nodes", "#f5c451", nodesCount)}
+      ${row('data-wa-toggle="labels"', "Labels", "#f8fafc", undefined)}
+    </div>`;
+}
+
+function renderGodscarOpenMapView(v, realmId, canGoBack, modeArg, realmsList) {
+  const E = (s) => escapeHtml(s).replace(/"/g, "&quot;");
+  const hasVector = !!v.vector_map;
+  const hasArt = Boolean((v.vector_map && v.vector_map.step5_image) || v.image);
+  let baseMap;
+  if (typeof modeArg === "string" && (modeArg === "aerial" || modeArg === "hybrid" || modeArg === "vector")) {
+    baseMap = modeArg;
+  } else if (typeof modeArg === "boolean") {
+    baseMap = modeArg ? "vector" : defaultBaseMapForView(v);
+  } else {
+    baseMap = defaultBaseMapForView(v);
+  }
+  if (!hasVector) baseMap = "aerial";
+  if (!hasArt && hasVector) baseMap = "vector";
+
+  const isVectorCanvas = hasVector && baseMap !== "aerial";
+  const usesStep5Aerial = !isVectorCanvas && Boolean(v.vector_map && v.vector_map.step5_image);
+  const vmFrame = (v.vector_map && v.vector_map.frame_km) || { width_km: 12, height_km: 10 };
+  const rw = usesStep5Aerial ? 1200 : (Number(v.width) || 1672);
+  const rh = usesStep5Aerial ? Math.round((vmFrame.height_km / vmFrame.width_km) * 1200) : (Number(v.height) || 941);
+  const artSrc = usesStep5Aerial ? v.vector_map.step5_image : (v.image || "");
+
+  const routes = usesStep5Aerial ? "" : (v.routes || []).map((poly) => {
     const pts = (poly || []).filter((p) => Array.isArray(p) && p.length >= 2).map(([x, y]) => `${((x / 100) * rw).toFixed(1)},${((y / 100) * rh).toFixed(1)}`).join(" ");
     return pts ? `<polyline class="wa-route wa-route--halo" vector-effect="non-scaling-stroke" points="${pts}"/><polyline class="wa-route wa-route--line" vector-effect="non-scaling-stroke" points="${pts}"/>` : "";
   }).join("");
-  const zonesSvg = (v.zones || []).map((z) => {
+  const zonesSvg = usesStep5Aerial ? "" : (v.zones || []).map((z) => {
     const cx = ((z.x / 100) * rw).toFixed(1), cy = ((z.y / 100) * rh).toFixed(1);
     const rx = ((z.rx / 100) * rw).toFixed(1), ry = ((z.ry / 100) * rh).toFixed(1);
     const kind = z.kind === "elite" ? "elite" : "hunter";
     return `<ellipse class="wa-zone wa-zone--${kind}" vector-effect="non-scaling-stroke" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"><title>${E(z.label)} · ${E(z.sub || "")}</title></ellipse>`;
   }).join("");
-  const zonePins = (v.zones || []).map((z, idx) => {
+  const zonePins = usesStep5Aerial ? "" : (v.zones || []).map((z, idx) => {
     const kind = z.kind === "elite" ? "elite" : "hunter";
     const meta = WA_KIND_META[kind];
     return `<button type="button" class="wa-pin wa-pin--${kind} wa-pin--zone" style="left:${Number(z.x)}%;top:${Number(z.y)}%" data-wa-zone="${idx}" aria-label="${E(z.label)} — ${E(z.sub || meta.label)}"><span class="wa-dot"></span><span class="wa-pill"><b>${meta.tag}</b> ${E(z.label)}</span></button>`;
   }).join("");
-  const markerPins = (v.markers || []).map((m, idx) => {
-    const kind = WA_KIND_META[m.kind] ? m.kind : "town";
-    const meta = WA_KIND_META[kind];
-    const shortName = String(m.label || "").replace(/^(Regional MVP:|Field MVP:|MVP:|RAID BOSS:|RAID:)\s*/i, "").split(" -> ")[0].split(" <- ")[0];
-    return `<button type="button" class="wa-pin wa-pin--${kind}" style="left:${Number(m.x)}%;top:${Number(m.y)}%" data-wa-pin="${idx}" aria-label="${E(m.label)} — ${E(m.sub || meta.label)}"><span class="wa-dot"></span><span class="wa-pill"><b>${meta.tag}</b> ${E(shortName)}</span></button>`;
-  }).join("");
-  const histBackBtn = canGoBack ? `<button type="button" class="wa-pill-btn" data-wa-back>← Back</button>` : "";
-  const isRootOverview = realmId === "surface" && !!v.is_overview;
-  const overviewBtn = !isRootOverview
-    ? `<button type="button" class="wa-pill-btn wa-pill-btn--accent" data-wa-realm="surface" data-wa-view="${E(v.parent_view || "world")}">World Overview</button>`
-    : "";
-  const vecToggleBtn = v.vector_map
-    ? `<button type="button" class="wa-pill-btn${vectorMode ? " wa-pill-btn--accent" : ""}" data-wa-vector-toggle aria-pressed="${Boolean(vectorMode)}">${vectorMode ? "🎨 Painted Art" : "📐 Vector Map (km)"}</button>`
-    : "";
-  const recBtn = v.continent_record ? `<button type="button" class="wa-pill-btn" data-record="${E(v.continent_record)}">Open Game DB Record →</button>` : "";
-  const stageContent = (vectorMode && v.vector_map)
+  const markerPins = usesStep5Aerial
+    ? (v.vector_map.nodes || []).map((n, idx) => {
+        if (n.kind !== "town") return "";
+        const xp = +((Number(n.x_km) / vmFrame.width_km) * 100).toFixed(2);
+        const yp = +((Number(n.y_km) / vmFrame.height_km) * 100).toFixed(2);
+        const edgeCls = xp <= 14 ? " wa-pin--edge-left" : (xp >= 84 ? " wa-pin--edge-right" : "");
+        return `<button type="button" class="wa-pin wa-pin--town${edgeCls}" style="left:${xp}%;top:${yp}%" data-vselect="node:${idx}" aria-label="Town ${E(n.name)}"><span class="wa-dot"></span><span class="wa-pill"><b>TOWN</b> ${E(n.name)}</span></button>`;
+      }).join("")
+    : (v.markers || []).map((m, idx) => {
+        const kind = WA_KIND_META[m.kind] ? m.kind : "town";
+        const meta = WA_KIND_META[kind];
+        const shortName = String(m.label || "").replace(/^(Regional MVP:|Field MVP:|MVP:|RAID BOSS:|RAID:)\s*/i, "").replace(/\s*\(Godscar[^)]*\)\s*/i, "").split(" -> ")[0].split(" <- ")[0].trim();
+        const mobileShort = shortName.replace(/^The\s+/i, "").replace(/\s+(Basin|Steppe)$/i, "");
+        const edgeCls = [
+          Number(m.x) <= 14 ? "wa-pin--edge-left" : (Number(m.x) >= 82 ? "wa-pin--edge-right" : ""),
+          Number(m.y) >= 84 ? "wa-pin--edge-bottom" : "",
+          (kind === "passage" && Number(m.y) <= 30 && Number(m.x) >= 82) ? "wa-pin--passage-offset" : "",
+        ].filter(Boolean).join(" ");
+        return `<button type="button" class="wa-pin wa-pin--${kind}${edgeCls ? ` ${edgeCls}` : ""}" style="left:${Number(m.x)}%;top:${Number(m.y)}%" data-wa-pin="${idx}" aria-label="${E(m.label)} — ${E(m.sub || meta.label)}"><span class="wa-dot"></span><span class="wa-pill"><b>${meta.tag}</b> <span class="wa-pill__full">${E(shortName)}</span><span class="wa-pill__short">${E(mobileShort)}</span></span></button>`;
+      }).join("");
+
+  const stageContent = isVectorCanvas
     ? renderHearthbloomVectorSvg(v.vector_map, v.image)
-    : `<img class="wa-stage__img" src="/${E(v.image)}" alt="${E(v.label)}" width="${rw}" height="${rh}" draggable="false">
+    : `<img class="wa-stage__img" src="/${E(artSrc)}" alt="${E(v.label)}" width="${rw}" height="${rh}" draggable="false">
         <svg class="wa-overlay-svg" viewBox="0 0 ${rw} ${rh}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${routes}${zonesSvg}</svg>
         <div class="wa-pins">${zonePins}${markerPins}</div>`;
-  const vLayerBar = (vectorMode && v.vector_map)
-    ? `<div class="wa-filters" data-wa-vlayer-bar role="group" aria-label="Vector map layers" style="padding:6px 0 8px;display:flex;flex-wrap:wrap;gap:6px;">
-        <button type="button" class="wa-filter-btn is-active" data-wa-vlayer="elevation" aria-pressed="true">Elevation</button>
-        <button type="button" class="wa-filter-btn is-active" data-wa-vlayer="hydrology" aria-pressed="true">Rivers</button>
-        <button type="button" class="wa-filter-btn is-active" data-wa-vlayer="districts" aria-pressed="true">Districts (11)</button>
-        <button type="button" class="wa-filter-btn is-active" data-wa-vlayer="routes" aria-pressed="true">Roads (18)</button>
-        <button type="button" class="wa-filter-btn is-active" data-wa-vlayer="transports" aria-pressed="true">Transports (3)</button>
-        <button type="button" class="wa-filter-btn is-active" data-wa-vlayer="nodes" aria-pressed="true">Nodes (43)</button>
-        <button type="button" class="wa-filter-btn is-active" data-wa-vlayer="underlay" aria-pressed="true">Painted Underlay</button>
+
+  const realms = Array.isArray(realmsList) ? realmsList : [];
+  const activeRealmObj = realms.find((r) => r.id === realmId) || realms[0];
+  const activeRealmLabel = activeRealmObj ? activeRealmObj.label : realmId;
+  const activeViews = activeRealmObj && Array.isArray(activeRealmObj.views) ? activeRealmObj.views : [v];
+  const isRootOverview = realmId === "surface" && !!v.is_overview;
+
+  const realmMenuHtml = realms.map((r) =>
+    `<button type="button" class="wa-menu-item${r.id === realmId ? " is-active" : ""}" data-wa-realm="${E(r.id)}" role="menuitemradio" aria-checked="${r.id === realmId}"><span>${E(r.label)}</span><span class="wa-menu-item__meta">${(r.views || []).length}</span></button>`
+  ).join("");
+
+  const viewMenuHtml = [
+    ...activeViews.map((vw) =>
+      `<button type="button" class="wa-menu-item${vw.id === v.id ? " is-active" : ""}" data-wa-realm="${E(realmId)}" data-wa-view="${E(vw.id)}" role="menuitemradio" aria-checked="${vw.id === v.id}"><span>${E(vw.label)}</span>${vw.vector_map ? `<span class="wa-menu-item__meta">${vw.vector_map.step5_image ? "Step 5" : "Vector"}</span>` : ""}</button>`
+    ),
+    ...(realms.length > 1
+      ? [`<div class="wa-menu-group-label">Realms</div>`, ...realms.map((r) =>
+          `<button type="button" class="wa-menu-item${r.id === realmId ? " is-active" : ""}" data-wa-realm="${E(r.id)}" role="menuitemradio" aria-checked="${r.id === realmId}"><span>${E(r.label)}</span><span class="wa-menu-item__meta">${(r.views || []).length}</span></button>`
+        )]
+      : []),
+  ].join("");
+
+  const histBackBtn = canGoBack ? `<button type="button" class="wa-hud-btn" data-wa-back aria-label="Previous map view">←</button>` : "";
+  const recBtn = v.continent_record
+    ? `<button type="button" class="wa-hud-btn" data-record="${E(v.continent_record)}" aria-label="Open Game DB Record">↗<span class="wa-crumb__db-text"> DB</span></button>`
+    : "";
+
+  const baseSwitchHtml = (hasVector && hasArt)
+    ? `<div class="wa-hud wa-hud--tc" data-wa-hud-tc>
+        <div class="wa-seg" role="group" aria-label="Base map style" data-wa-basemap-switch>
+          <button type="button" class="wa-seg__btn${baseMap === "aerial" ? " is-active" : ""}" data-wa-basemap="aerial" aria-pressed="${baseMap === "aerial"}">Aerial Art</button>
+          <button type="button" class="wa-seg__btn${baseMap === "hybrid" ? " is-active" : ""}" data-wa-basemap="hybrid" aria-pressed="${baseMap === "hybrid"}">Hybrid</button>
+          <button type="button" class="wa-seg__btn${baseMap === "vector" ? " is-active" : ""}" data-wa-basemap="vector" aria-pressed="${baseMap === "vector"}">Vector</button>
+        </div>
+      </div>`
+    : (hasVector && !hasArt)
+      ? `<div class="wa-hud wa-hud--tc" data-wa-hud-tc>
+          <div class="wa-seg" role="status" aria-label="Vector-only base map" data-wa-basemap-switch>
+            <span class="wa-seg__badge" data-wa-basemap="vector">Vector (Step 0–3)</span>
+          </div>
+        </div>`
+      : "";
+
+  const presentArtKinds = [];
+  if (!isVectorCanvas) {
+    const seenKinds = new Set();
+    for (const m of (v.markers || [])) seenKinds.add(WA_KIND_META[m.kind] ? m.kind : "town");
+    for (const z of (v.zones || [])) seenKinds.add(z.kind === "elite" ? "elite" : "hunter");
+    for (const k of ["continent", "town", "save_camp", "hunter", "elite", "mvp", "raid", "passage"]) {
+      if (seenKinds.has(k)) presentArtKinds.push(k);
+    }
+  }
+  const legendItemsHtml = isVectorCanvas
+    ? `<span class="wa-legend__item"><span class="wa-legend__dot" style="background:#f5c451"></span>Town</span>
+       <span class="wa-legend__item"><span class="wa-legend__dot" style="background:#7e22ce"></span>Dungeon</span>
+       <span class="wa-legend__item"><span class="wa-legend__dot" style="background:#d97706"></span>Hunt</span>
+       <span class="wa-legend__item"><span class="wa-legend__line"></span>Main Road</span>
+       <span class="wa-legend__item"><span class="wa-legend__line wa-legend__line--dash"></span>Trail</span>
+       <span class="wa-legend__item"><span class="wa-legend__line wa-legend__line--river"></span>River</span>`
+    : (presentArtKinds.length ? presentArtKinds : ["continent", "passage"]).map((k) => {
+        const col = k === "passage" ? "#38bdf8" : WA_KIND_META[k].color;
+        const cls = k === "passage" ? "wa-legend__dot wa-legend__dot--dashed" : "wa-legend__dot";
+        return `<span class="wa-legend__item"><span class="${cls}" style="background:${col}"></span>${E(WA_KIND_META[k].label.replace("Open-World ", ""))}</span>`;
+      }).join("");
+
+  const scalebarHtml = isVectorCanvas
+    ? `<div class="wa-scalebar" data-wa-scalebar aria-label="Map scale">
+        <div class="wa-scalebar__labels"><span>0</span><span data-wa-scale-mid>1 km</span><span data-wa-scale-max>2 km</span></div>
+        <div class="wa-scalebar__bar"></div>
       </div>`
     : "";
+
   return `
-    <div class="wa-meta-bar">
-      <div class="wa-meta-text"><strong>${E(v.label)}${vectorMode && v.vector_map ? " · True-Metric Vector (km)" : ""}</strong>${v.subtitle ? `<span>${E(v.subtitle)}</span>` : ""}</div>
-      <div class="wa-meta-actions">${histBackBtn}${overviewBtn}${vecToggleBtn}${recBtn}</div>
-    </div>
-    ${vLayerBar}
     <div class="wa-viewport" data-wa-viewport tabindex="0" aria-label="Interactive pan and zoom map of ${E(v.label)}">
-      <div class="wa-stage" data-wa-stage style="aspect-ratio:${vectorMode && v.vector_map ? "12/10" : `${rw}/${rh}`}">
+      <div class="wa-stage ${isVectorCanvas ? "wa-stage--vector" : "wa-stage--art"}" data-wa-stage data-wa-stage-kind="${isVectorCanvas ? "vector" : "art"}" data-wa-ar="${isVectorCanvas ? "1.2" : (rw / rh).toFixed(4)}">
         ${stageContent}
       </div>
-      <div class="wa-zoom-controls" aria-label="Zoom controls">
-        <button type="button" class="wa-zoom-btn" data-wa-zoom="in" aria-label="Zoom in">+</button>
-        <span class="wa-zoom-readout" data-wa-zoom-label>100%</span>
-        <button type="button" class="wa-zoom-btn" data-wa-zoom="out" aria-label="Zoom out">−</button>
-        <button type="button" class="wa-zoom-btn wa-zoom-btn--reset" data-wa-zoom="reset" aria-label="Reset zoom">Reset</button>
-        <button type="button" class="wa-zoom-btn wa-zoom-btn--reset" data-wa-fullscreen aria-label="Toggle fullscreen">⛶</button>
+
+      <div class="wa-hud wa-hud--tl" data-wa-hud-tl>
+        <div class="wa-glass-pill wa-crumb" role="navigation" aria-label="Atlas navigation">
+          ${histBackBtn}
+          ${realms.length ? `<div class="wa-dropdown-anchor wa-crumb__realm-wrap">
+            <button type="button" class="wa-hud-btn" data-wa-menu-btn="realm" aria-haspopup="menu" aria-expanded="false"><span class="wa-crumb__label">${E(activeRealmLabel.split(" (")[0])}</span><span class="wa-crumb__caret" aria-hidden="true">▾</span></button>
+            <div class="wa-menu-popover" data-wa-menu="realm" role="menu" aria-label="Vertical Realms" hidden>${realmMenuHtml}</div>
+          </div><span class="wa-crumb__sep" aria-hidden="true">/</span>` : ""}
+          ${!isRootOverview ? `<span class="wa-crumb__overview-wrap"><button type="button" class="wa-hud-btn" data-wa-realm="surface" data-wa-view="${E(v.parent_view || "world-overview")}" aria-label="World Overview">Overview</button><span class="wa-crumb__sep" aria-hidden="true">›</span></span>` : ""}
+          <div class="wa-dropdown-anchor">
+            <button type="button" class="wa-hud-btn is-active" data-wa-menu-btn="view" aria-haspopup="menu" aria-expanded="false"><span class="wa-crumb__label">${E(v.label)}</span><span class="wa-crumb__caret" aria-hidden="true">▾</span></button>
+            <div class="wa-menu-popover" data-wa-menu="view" role="menu" aria-label="Continents or Floors" hidden>${viewMenuHtml}</div>
+          </div>
+          ${recBtn}
+        </div>
       </div>
-    </div>
-    <aside class="wa-inspector" data-wa-inspector hidden aria-live="polite"></aside>`;
+
+      ${baseSwitchHtml}
+
+      <div class="wa-hud wa-hud--tr" data-wa-hud-tr>
+        <button type="button" class="wa-hud-btn wa-glass-pill" data-wa-layers-btn aria-haspopup="true" aria-expanded="false" aria-controls="waLayersPopover" aria-label="Toggle map layers">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+          <span class="wa-layers-btn__text">Layers</span>
+        </button>
+      </div>
+
+      <div class="wa-layers-popover" id="waLayersPopover" data-wa-layers-popover role="region" aria-label="Map layers" hidden>
+        ${renderWaLayersPopover(v, baseMap)}
+      </div>
+
+      <div class="wa-hud wa-hud--bl" data-wa-hud-bl>
+        ${scalebarHtml}
+        <div class="wa-legend-wrap">
+          <div class="wa-legend-pill" data-wa-legend-pill aria-label="Map legend">${legendItemsHtml}</div>
+          <button type="button" class="wa-hud-btn wa-glass-pill wa-legend-mobile-btn" data-wa-legend-btn aria-expanded="false" aria-controls="waLegendPopover" aria-label="Toggle map legend">Key</button>
+          <div class="wa-legend-popover" id="waLegendPopover" data-wa-legend-popover role="region" aria-label="Map legend" hidden>${legendItemsHtml}</div>
+        </div>
+      </div>
+
+      <div class="wa-hud wa-hud--br" data-wa-hud-br>
+        <div class="wa-compass" data-wa-compass role="img" aria-label="North arrow pointing up">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="12,3 15.5,12 12,10 8.5,12" fill="#f5c451"/>
+            <polygon points="12,21 15.5,12 12,14 8.5,12" fill="#94a3b8"/>
+            <text x="12" y="9" text-anchor="middle" fill="#08111e" font-size="0"></text>
+          </svg>
+        </div>
+        <div class="wa-zoom-controls" data-wa-zoom-bar aria-label="Zoom controls">
+          <button type="button" class="wa-zoom-btn" data-wa-zoom="in" aria-label="Zoom in">+</button>
+          <span class="wa-zoom-readout" data-wa-zoom-label>100%</span>
+          <button type="button" class="wa-zoom-btn" data-wa-zoom="out" aria-label="Zoom out">−</button>
+          <button type="button" class="wa-zoom-btn wa-zoom-btn--reset" data-wa-zoom="reset" aria-label="Fit map to view">Fit</button>
+          <button type="button" class="wa-zoom-btn wa-zoom-btn--reset" data-wa-fullscreen aria-label="Toggle fullscreen">⛶</button>
+        </div>
+      </div>
+
+      <aside class="wa-inspector" data-wa-inspector role="dialog" aria-label="Selected map feature details" hidden aria-live="polite"></aside>
+    </div>`;
 }
 
-function renderGodscarOpenMap(map) {
+function renderGodscarOpenMap(map, opts) {
   const E = (s) => escapeHtml(s).replace(/"/g, "&quot;");
   const realms = Array.isArray(map.realms) ? map.realms : [];
   if (!realms.length) return "";
   const activeRealm = realms.find((r) => r.id === map.default_realm) || realms[0];
   const activeView = activeRealm.views.find((v) => v.id === activeRealm.default_view) || activeRealm.views[0];
-  const realmTabs = realms.map((r) => `<button type="button" class="wa-tab${r.id === activeRealm.id ? " is-active" : ""}" data-wa-realm="${E(r.id)}" aria-pressed="${r.id === activeRealm.id}">${E(r.label)}</button>`).join("");
-  const viewTabs = activeRealm.views.map((v) => `<button type="button" class="wa-subtab${v.id === activeView.id ? " is-active" : ""}" data-wa-realm="${E(activeRealm.id)}" data-wa-view="${E(v.id)}" aria-pressed="${v.id === activeView.id}">${E(v.label)}</button>`).join("");
-  const legendItems = ["continent", "town", "save_camp", "hunter", "elite", "mvp", "raid", "passage"]
-    .map((k) => `<span class="wa-legend__item"><span class="wa-legend__dot" style="background:${WA_KIND_META[k].color}"></span>${WA_KIND_META[k].label}</span>`)
-    .join("");
+  const initialBaseMap = defaultBaseMapForView(activeView);
   const payload = JSON.stringify(map).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
   return `
-    <section class="world-atlas" id="worldAtlas" data-show-zones="true" data-show-routes="true" data-show-labels="true" aria-label="${E(map.title || "Living Godscar Atlas")}">
+    <section class="world-atlas${opts && opts.immersive ? " world-atlas--immersive" : ""}" id="worldAtlas" data-basemap="${E(initialBaseMap)}" data-zoom-tier="1" data-show-zones="true" data-show-routes="true" data-show-labels="true" data-vlayer-elevation="true" data-vlayer-hydrology="true" data-vlayer-districts="true" data-vlayer-routes="true" data-vlayer-transports="true" data-vlayer-hunts="true" data-vlayer-nodes="true" data-rtier-primary="true" data-rtier-secondary="true" data-rtier-footpath="true" aria-label="${E(map.title || "Living Godscar Atlas")}">
       <script type="application/json" data-wa-data>${payload}${"</" + "script>"}
-      <div class="wa-toolbar">
-        <div class="wa-realms" role="group" aria-label="Vertical Realms">${realmTabs}</div>
-        <div class="wa-filters" role="group" aria-label="Map overlays">
-          <button type="button" class="wa-filter-btn is-active" data-wa-toggle="zones" aria-pressed="true">Hunt Zones</button>
-          <button type="button" class="wa-filter-btn is-active" data-wa-toggle="routes" aria-pressed="true">Routes</button>
-          <button type="button" class="wa-filter-btn is-active" data-wa-toggle="labels" aria-pressed="true">Labels</button>
-        </div>
-      </div>
-      <div class="wa-subtabs" data-wa-subtabs role="group" aria-label="Continents or Floors">${viewTabs}</div>
-      <div class="wa-canvas-wrap" data-wa-canvas>${renderGodscarOpenMapView(activeView, activeRealm.id)}</div>
-      <div class="wa-legend" aria-label="Map legend">${legendItems}</div>
+      <div class="wa-canvas-wrap" data-wa-canvas>${renderGodscarOpenMapView(activeView, activeRealm.id, false, initialBaseMap, realms)}</div>
     </section>`;
 }
 
@@ -630,19 +925,80 @@ function initGodscarOpenMap(root) {
   const E = (s) => escapeHtml(s).replace(/"/g, "&quot;");
   let realmId = atlas.default_realm || atlas.realms[0].id;
   let viewId = (atlas.realms.find((r) => r.id === realmId) || atlas.realms[0]).default_view;
-  let vectorMode = false;
+  const getRealm = (id) => atlas.realms.find((r) => r.id === id) || atlas.realms[0];
+  const getView = (r, vid) => r.views.find((v) => v.id === vid) || r.views[0];
+  let baseMap = defaultBaseMapForView(getView(getRealm(realmId), viewId));
   const viewHistory = [];
   let scale = 1, tx = 0, ty = 0, dragging = false, sx = 0, sy = 0, downX = 0, downY = 0, moved = false;
   let pinchDist = 0, pinchScale = 1;
+  let resizeObs = null;
 
-  const getRealm = (id) => atlas.realms.find((r) => r.id === id) || atlas.realms[0];
-  const getView = (r, vid) => r.views.find((v) => v.id === vid) || r.views[0];
+  function formatKmDist(km) {
+    if (km >= 1) return `${Number(km.toFixed(km >= 2 ? 0 : 1))} km`;
+    return `${Math.round(km * 1000)} m`;
+  }
+
+  function syncZoomTierAndScalebar() {
+    const tier = scale < 1.4 ? "1" : scale <= 2.4 ? "2" : "3";
+    el.dataset.zoomTier = tier;
+    const lodEl = el.querySelector("[data-wa-lod-badge]");
+    if (lodEl) {
+      lodEl.textContent = tier === "1" ? "LOD: Overview (<1.4×)" : tier === "2" ? "LOD: Regional (1.4–2.4×)" : "LOD: Detail (>2.4×)";
+    }
+    const maxEl = el.querySelector("[data-wa-scale-max]");
+    const midEl = el.querySelector("[data-wa-scale-mid]");
+    const barEl = el.querySelector(".wa-scalebar__bar");
+    if (maxEl && midEl) {
+      const r = getRealm(realmId);
+      const v = getView(r, viewId);
+      const vm = v && v.vector_map;
+      const svg = el.querySelector("[data-wa-vector-svg]");
+      let spanKm = 2 / Math.max(1, scale);
+      let barPx = 88;
+      if (vm && svg) {
+        const f = vm.frame_km || { width_km: 12, height_km: 10 };
+        const rect = svg.getBoundingClientRect();
+        const svgAr = f.width_km / f.height_km;
+        const drawnW = Math.min(rect.width, rect.height * svgAr);
+        const pxPerKm = drawnW / f.width_km;
+        if (pxPerKm > 1) {
+          const targetPx = window.innerWidth <= 760 ? 64 : 88;
+          const nice = [0.2, 0.5, 1, 2, 4, 5];
+          spanKm = nice.reduce((best, n) => (Math.abs(n * pxPerKm - targetPx) < Math.abs(best * pxPerKm - targetPx) ? n : best), nice[0]);
+          barPx = Math.max(48, Math.min(132, Math.round(spanKm * pxPerKm)));
+        }
+      }
+      if (barEl) barEl.style.width = `${barPx}px`;
+      maxEl.textContent = formatKmDist(spanKm);
+      midEl.textContent = formatKmDist(spanKm / 2);
+    }
+  }
+
+  function fitStage() {
+    const vp = el.querySelector("[data-wa-viewport]");
+    const stage = el.querySelector("[data-wa-stage]");
+    if (!vp || !stage) return;
+    const vw = vp.clientWidth;
+    const vh = vp.clientHeight;
+    if (!vw || !vh) return;
+    if (stage.dataset.waStageKind === "vector") {
+      stage.style.width = `${vw}px`;
+      stage.style.height = `${vh}px`;
+    } else {
+      const ar = Number(stage.dataset.waAr) || (1672 / 941);
+      const fitW = Math.min(vw, vh * ar);
+      const fitH = fitW / ar;
+      stage.style.width = `${fitW.toFixed(1)}px`;
+      stage.style.height = `${fitH.toFixed(1)}px`;
+    }
+  }
 
   function applyTransform() {
     const vp = el.querySelector("[data-wa-viewport]");
     const stage = el.querySelector("[data-wa-stage]");
     const lbl = el.querySelector("[data-wa-zoom-label]");
     if (!stage) return;
+    fitStage();
     scale = Math.max(1, Math.min(4, scale));
     const vw = vp ? vp.clientWidth : stage.offsetWidth;
     const vh = vp ? vp.clientHeight : stage.offsetHeight;
@@ -652,6 +1008,26 @@ function initGodscarOpenMap(root) {
     ty = maxPanY <= 0 ? 0 : Math.max(-maxPanY, Math.min(maxPanY, ty));
     stage.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${scale.toFixed(3)})`;
     if (lbl) lbl.textContent = `${Math.round(scale * 100)}%`;
+    syncZoomTierAndScalebar();
+  }
+
+  function closeMenus() {
+    el.querySelectorAll("[data-wa-menu]").forEach((m) => { m.hidden = true; });
+    el.querySelectorAll("[data-wa-menu-btn]").forEach((b) => { b.setAttribute("aria-expanded", "false"); });
+  }
+
+  function closeLayersPopover() {
+    const pop = el.querySelector("[data-wa-layers-popover]");
+    const btn = el.querySelector("[data-wa-layers-btn]");
+    if (pop) pop.hidden = true;
+    if (btn) { btn.setAttribute("aria-expanded", "false"); btn.classList.remove("is-active"); }
+  }
+
+  function closeLegendPopover() {
+    const pop = el.querySelector("[data-wa-legend-popover]");
+    const btn = el.querySelector("[data-wa-legend-btn]");
+    if (pop) pop.hidden = true;
+    if (btn) btn.setAttribute("aria-expanded", "false");
   }
 
   function closeInspector() {
@@ -660,12 +1036,61 @@ function initGodscarOpenMap(root) {
     el.querySelectorAll(".wa-pin.is-selected").forEach((p) => p.classList.remove("is-selected"));
   }
 
+  function syncLayerButtonStates() {
+    el.querySelectorAll("[data-wa-vlayer]").forEach((btn) => {
+      if (btn.getAttribute("aria-disabled") === "true") return;
+      const key = btn.dataset.waVlayer;
+      const dataKey = `vlayer${key.charAt(0).toUpperCase()}${key.slice(1)}`;
+      const on = el.dataset[dataKey] !== "false";
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-pressed", String(on));
+      const st = btn.querySelector(".wa-layer-row__state");
+      if (st) st.textContent = on ? "On" : "Off";
+    });
+    el.querySelectorAll("[data-wa-route-tier]").forEach((btn) => {
+      if (btn.getAttribute("aria-disabled") === "true") return;
+      const tier = btn.dataset.waRouteTier;
+      const dataKey = `rtier${tier.charAt(0).toUpperCase()}${tier.slice(1)}`;
+      const on = el.dataset[dataKey] !== "false";
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-pressed", String(on));
+    });
+    el.querySelectorAll("[data-wa-toggle]").forEach((btn) => {
+      if (btn.getAttribute("aria-disabled") === "true") return;
+      const key = btn.dataset.waToggle;
+      const attr = key === "zones" ? "showZones" : key === "routes" ? "showRoutes" : "showLabels";
+      const on = el.dataset[attr] !== "false";
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-pressed", String(on));
+      const st = btn.querySelector(".wa-layer-row__state");
+      if (st) st.textContent = on ? "On" : "Off";
+    });
+  }
+
+  function showInspectorCard({ badge, color, title, sub, actionsHtml }) {
+    const box = el.querySelector("[data-wa-inspector]");
+    if (!box) return;
+    closeLayersPopover();
+    closeMenus();
+    closeLegendPopover();
+    box.innerHTML = `
+      <div class="wa-inspector__head">
+        <div>
+          <span class="wa-inspector__badge" style="border-color:${color};color:${color}">${E(badge)}</span>
+          <h3 class="wa-inspector__title">${E(title)}</h3>
+        </div>
+        <button type="button" class="wa-inspector__close" data-wa-close-inspector aria-label="Close details">×</button>
+      </div>
+      ${sub ? `<p class="wa-inspector__sub">${E(sub)}</p>` : ""}
+      ${actionsHtml ? `<div class="wa-inspector__actions">${actionsHtml}</div>` : ""}`;
+    box.hidden = false;
+  }
+
   function openZoneInspector(zoneIdx) {
     const r = getRealm(realmId);
     const v = getView(r, viewId);
     const z = (v.zones || [])[zoneIdx];
-    const box = el.querySelector("[data-wa-inspector]");
-    if (!z || !box) return;
+    if (!z) return;
     el.querySelectorAll(".wa-pin.is-selected").forEach((p) => p.classList.remove("is-selected"));
     const pinEl = el.querySelector(`[data-wa-zone="${zoneIdx}"]`);
     if (pinEl) pinEl.classList.add("is-selected");
@@ -674,47 +1099,81 @@ function initGodscarOpenMap(root) {
     const recBtn = z.record
       ? `<button type="button" class="wa-pill-btn wa-pill-btn--accent" data-record="${E(z.record)}">Open Game DB Record →</button>`
       : "";
-    box.innerHTML = `
-      <div class="wa-inspector__head">
-        <div>
-          <span class="wa-inspector__badge" style="border-color:${meta.color};color:${meta.color}">${E(meta.label)}</span>
-          <h3 class="wa-inspector__title">${E(z.label)}</h3>
-        </div>
-        <button type="button" class="wa-inspector__close" data-wa-close-inspector aria-label="Close details">×</button>
-      </div>
-      ${z.sub ? `<p class="wa-inspector__sub">${E(z.sub)}</p>` : ""}
-      ${recBtn ? `<div class="wa-inspector__actions">${recBtn}</div>` : ""}`;
-    box.hidden = false;
+    showInspectorCard({ badge: meta.label, color: meta.color, title: z.label, sub: z.sub || "", actionsHtml: recBtn });
   }
 
   function openInspector(markerIdx) {
     const r = getRealm(realmId);
     const v = getView(r, viewId);
     const m = (v.markers || [])[markerIdx];
-    const box = el.querySelector("[data-wa-inspector]");
-    if (!m || !box) return;
+    if (!m) return;
+    if (m.kind === "continent" && m.target_view) {
+      switchTo(m.target_realm || r.id, m.target_view);
+      return;
+    }
     el.querySelectorAll(".wa-pin.is-selected").forEach((p) => p.classList.remove("is-selected"));
     const pinEl = el.querySelector(`[data-wa-pin="${markerIdx}"]`);
     if (pinEl) pinEl.classList.add("is-selected");
     const kind = WA_KIND_META[m.kind] ? m.kind : "town";
     const meta = WA_KIND_META[kind];
+    const townRecId = m.record && m.record.startsWith("node:") ? m.record.slice(5) : "";
+    const townBtn = kind === "town"
+      ? `<button type="button" class="wa-hud-btn wa-hud-btn--primary" data-wa-open-town="${E(townRecId)}" data-wa-town-name="${E(m.label)}">Open Town Map →</button>`
+      : "";
     const enterBtn = m.target_view
       ? `<button type="button" class="wa-pill-btn wa-pill-btn--accent" data-wa-realm="${E(m.target_realm || r.id)}" data-wa-view="${E(m.target_view)}">${m.kind === "passage" ? "Walk Passage →" : "Enter Map →"}</button>`
       : "";
     const recBtn = m.record
       ? `<button type="button" class="wa-pill-btn" data-record="${E(m.record)}">Open Game DB Record →</button>`
       : "";
-    box.innerHTML = `
-      <div class="wa-inspector__head">
-        <div>
-          <span class="wa-inspector__badge" style="border-color:${meta.color};color:${meta.color}">${E(meta.label)}</span>
-          <h3 class="wa-inspector__title">${E(m.label)}</h3>
-        </div>
-        <button type="button" class="wa-inspector__close" data-wa-close-inspector aria-label="Close details">×</button>
-      </div>
-      ${m.sub ? `<p class="wa-inspector__sub">${E(m.sub)}</p>` : ""}
-      ${(enterBtn || recBtn) ? `<div class="wa-inspector__actions">${enterBtn}${recBtn}</div>` : ""}`;
-    box.hidden = false;
+    showInspectorCard({ badge: meta.label, color: meta.color, title: m.label, sub: m.sub || "", actionsHtml: `${townBtn}${enterBtn}${recBtn}` });
+  }
+
+  function openVectorSelection(vselectVal) {
+    const [vtype, vidxStr] = String(vselectVal || "").split(":");
+    const vidx = Number(vidxStr);
+    const r = getRealm(realmId);
+    const v = getView(r, viewId);
+    const vm = v && v.vector_map;
+    if (!vm) return;
+    let badge = "Vector", color = "#f5c451", title = "", sub = "", rec = "", townBtn = "";
+    if (vtype === "district" && vm.districts[vidx]) {
+      const d = vm.districts[vidx];
+      badge = `District${d.elevation_band != null ? ` · E${d.elevation_band}` : ""}`; color = "#f5c451";
+      title = d.name;
+      sub = `Lv ${(d.level_range || [1, 15]).join("–")} · ${d.terrain_group || "basin"} · Center (${d.center_km[0]}km, ${d.center_km[1]}km)${d.weather_summary ? ` · Weather: ${d.weather_summary}` : ""}`;
+      rec = d.record || (d.id ? `district:${d.id}` : "");
+    } else if (vtype === "route" && vm.routes[vidx]) {
+      const rt = vm.routes[vidx];
+      badge = `Road · ${rt.priority || classifyVectorRouteTier(rt)}`; color = "#f5c451";
+      title = rt.gateway || rt.id;
+      sub = `${rt.length_km} km · ${rt.walk_minutes ?? rt.computed_walk_minutes} min walk${rt.computed_walk_minutes ? ` (computed ${rt.computed_walk_minutes}m @ 3m/s)` : ""}${rt.transition ? ` · ${rt.transition}` : ""}`;
+    } else if (vtype === "transport" && vm.transports[vidx]) {
+      const tr = vm.transports[vidx];
+      badge = `Transport · ${tr.mode}`; color = "#38bdf8";
+      title = `${String(tr.mode || "").toUpperCase()} Line (${tr.length_km} km)`;
+      sub = tr.note || "";
+    } else if (vtype === "hzone" && (vm.hunting_zones || [])[vidx]) {
+      const hz = vm.hunting_zones[vidx];
+      badge = "Hunting Zone"; color = "#fb923c";
+      title = hz.label;
+      sub = `Lv ${(hz.level_range || [1, 15]).join("–")} · Area (${hz.x_km}km, ${hz.y_km}km)`;
+      rec = hz.record || "";
+    } else if (vtype === "node" && vm.nodes[vidx]) {
+      const nd = vm.nodes[vidx];
+      badge = nd.kind === "town" ? "Town" : nd.kind === "dungeon" ? "Dungeon" : "Hunting Area";
+      color = nd.kind === "town" ? "#f5c451" : nd.kind === "dungeon" ? "#c084fc" : "#fb923c";
+      title = nd.name;
+      sub = `Lv ${(nd.level_range || [1, 15]).join("–")} · Coords (${nd.x_km}km, ${nd.y_km}km)${nd.spawns_count ? ` · ${nd.spawns_count} monster packs` : ""}`;
+      rec = nd.record || (nd.id ? `node:${nd.id}` : "");
+      if (nd.kind === "town") {
+        townBtn = `<button type="button" class="wa-hud-btn wa-hud-btn--primary" data-wa-open-town="${E(nd.id || "")}" data-wa-town-name="${E(nd.name || "")}">Open Town Map →</button>`;
+      }
+    }
+    if (title) {
+      const recBtn = rec ? `<button type="button" class="wa-pill-btn" data-record="${E(rec)}">Open Game DB Record →</button>` : "";
+      showInspectorCard({ badge, color, title, sub, actionsHtml: `${townBtn}${recBtn}` });
+    }
   }
 
   function syncFullscreenBtn() {
@@ -723,6 +1182,24 @@ function initGodscarOpenMap(root) {
     const on = el.classList.contains("is-fullscreen");
     fsBtn.setAttribute("aria-pressed", String(on));
     fsBtn.textContent = on ? "✕" : "⛶";
+  }
+
+  function renderActiveView() {
+    const r = getRealm(realmId);
+    const v = getView(r, viewId);
+    const hasVector = !!v.vector_map;
+    const hasArt = Boolean((v.vector_map && v.vector_map.step5_image) || v.image);
+    if (!hasVector) baseMap = "aerial";
+    else if (!hasArt) baseMap = "vector";
+    el.dataset.basemap = baseMap;
+    const wrap = el.querySelector("[data-wa-canvas]");
+    if (wrap) {
+      scale = 1; tx = 0; ty = 0; dragging = false; moved = false; pinchDist = 0;
+      wrap.innerHTML = renderGodscarOpenMapView(v, r.id, viewHistory.length > 0, baseMap, atlas.realms);
+      syncLayerButtonStates();
+      syncFullscreenBtn();
+      bindViewport();
+    }
   }
 
   function switchTo(nextRealm, nextView, opts) {
@@ -734,7 +1211,7 @@ function initGodscarOpenMap(root) {
     }
     realmId = r.id;
     viewId = v.id;
-    scale = 1; tx = 0; ty = 0; dragging = false; moved = false; pinchDist = 0;
+    baseMap = defaultBaseMapForView(v);
     try {
       const url = new URL(window.location.href);
       url.searchParams.set("wa_realm", realmId);
@@ -745,21 +1222,7 @@ function initGodscarOpenMap(root) {
         window.history.pushState(window.history.state, "", url.toString());
       }
     } catch {}
-    el.querySelectorAll(".wa-tab").forEach((b) => {
-      const on = b.dataset.waRealm === realmId;
-      b.classList.toggle("is-active", on);
-      b.setAttribute("aria-pressed", String(on));
-    });
-    const sub = el.querySelector("[data-wa-subtabs]");
-    if (sub) {
-      sub.innerHTML = r.views.map((vw) => `<button type="button" class="wa-subtab${vw.id === viewId ? " is-active" : ""}" data-wa-realm="${E(r.id)}" data-wa-view="${E(vw.id)}" aria-pressed="${vw.id === viewId}">${E(vw.label)}</button>`).join("");
-    }
-    const wrap = el.querySelector("[data-wa-canvas]");
-    if (wrap) {
-      wrap.innerHTML = renderGodscarOpenMapView(v, r.id, viewHistory.length > 0, vectorMode && !!v.vector_map);
-      syncFullscreenBtn();
-      bindViewport();
-    }
+    renderActiveView();
   }
 
   function zoomAt(nextScale, clientX, clientY) {
@@ -778,9 +1241,15 @@ function initGodscarOpenMap(root) {
   }
 
   function bindViewport() {
+    if (resizeObs) { resizeObs.disconnect(); resizeObs = null; }
     const vp = el.querySelector("[data-wa-viewport]");
     if (!vp) return;
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObs = new ResizeObserver(() => applyTransform());
+      resizeObs.observe(vp);
+    }
     vp.addEventListener("wheel", (e) => {
+      if (e.target.closest("[data-wa-layers-popover]") || e.target.closest("[data-wa-inspector]") || e.target.closest("[data-wa-menu]")) return;
       e.preventDefault();
       const factor = e.deltaY < 0 ? 1.15 : 0.87;
       zoomAt(scale * factor, e.clientX, e.clientY);
@@ -804,27 +1273,24 @@ function initGodscarOpenMap(root) {
     }, { passive: false });
     vp.addEventListener("touchend", () => { pinchDist = 0; }, { passive: true });
     vp.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 || e.target.closest("button") || e.target.closest("[data-wa-inspector]")) return;
+      if (e.button !== 0 || e.target.closest("button") || e.target.closest(".wa-hud") || e.target.closest("[data-wa-inspector]") || e.target.closest("[data-wa-layers-popover]")) return;
       dragging = true; moved = false; downX = e.clientX; downY = e.clientY; sx = e.clientX - tx; sy = e.clientY - ty;
-      vp.classList.add("is-dragging");
-      vp.setPointerCapture(e.pointerId);
     });
     vp.addEventListener("pointermove", (e) => {
       if (!dragging) return;
-      if (!moved && Math.hypot(e.clientX - downX, e.clientY - downY) <= 4) return;
-      moved = true;
+      if (!moved) {
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) <= 4) return;
+        moved = true;
+        vp.classList.add("is-dragging");
+        try { vp.setPointerCapture(e.pointerId); } catch {}
+      }
       tx = e.clientX - sx; ty = e.clientY - sy;
       applyTransform();
     });
     vp.addEventListener("pointerup", () => { dragging = false; vp.classList.remove("is-dragging"); if (moved) setTimeout(() => { moved = false; }, 0); });
     vp.addEventListener("pointercancel", () => { dragging = false; moved = false; vp.classList.remove("is-dragging"); });
-    vp.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && el.classList.contains("is-fullscreen")) {
-        el.classList.remove("is-fullscreen");
-        syncFullscreenBtn();
-      }
-    });
     vp.addEventListener("dblclick", (e) => {
+      if (e.target.closest(".wa-hud") || e.target.closest("[data-wa-inspector]") || e.target.closest("[data-wa-layers-popover]")) return;
       const zpin = e.target.closest("[data-wa-zone]");
       if (zpin) {
         const r = getRealm(realmId);
@@ -850,103 +1316,203 @@ function initGodscarOpenMap(root) {
     applyTransform();
   }
 
+  function handleEscape() {
+    const openMenu = el.querySelector("[data-wa-menu]:not([hidden])");
+    if (openMenu) {
+      const key = openMenu.dataset.waMenu;
+      closeMenus();
+      const trigger = el.querySelector(`[data-wa-menu-btn="${key}"]`);
+      if (trigger) trigger.focus();
+      return true;
+    }
+    const layersPop = el.querySelector("[data-wa-layers-popover]:not([hidden])");
+    if (layersPop) {
+      closeLayersPopover();
+      const trigger = el.querySelector("[data-wa-layers-btn]");
+      if (trigger) trigger.focus();
+      return true;
+    }
+    const legPop = el.querySelector("[data-wa-legend-popover]:not([hidden])");
+    if (legPop) {
+      closeLegendPopover();
+      const trigger = el.querySelector("[data-wa-legend-btn]");
+      if (trigger) trigger.focus();
+      return true;
+    }
+    const insp = el.querySelector("[data-wa-inspector]:not([hidden])");
+    if (insp) {
+      closeInspector();
+      const vp = el.querySelector("[data-wa-viewport]");
+      if (vp) vp.focus();
+      return true;
+    }
+    if (el.classList.contains("is-fullscreen")) {
+      el.classList.remove("is-fullscreen");
+      syncFullscreenBtn();
+      applyTransform();
+      return true;
+    }
+    return false;
+  }
+
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (handleEscape()) e.stopPropagation();
+      return;
+    }
+    if (e.key === "Enter" || e.key === " ") {
+      const vsel = e.target.closest("[data-vselect]");
+      if (vsel) {
+        e.preventDefault();
+        openVectorSelection(vsel.dataset.vselect);
+      }
+    }
+  });
+
+  const isAtlasVisible = () => el.isConnected && !el.hidden && !el.closest("[hidden]");
+  const onDocKeydown = (e) => {
+    if (!el.isConnected) {
+      document.removeEventListener("keydown", onDocKeydown);
+      return;
+    }
+    if (!isAtlasVisible()) return;
+    if (e.key === "Escape") handleEscape();
+  };
+  const onDocPointerDown = (e) => {
+    if (!el.isConnected) {
+      document.removeEventListener("pointerdown", onDocPointerDown);
+      return;
+    }
+    if (!isAtlasVisible()) return;
+    if (!e.target.closest("[data-wa-layers-btn]") && !e.target.closest("[data-wa-layers-popover]")) closeLayersPopover();
+    if (!e.target.closest("[data-wa-hud-tl]")) closeMenus();
+    if (!e.target.closest(".wa-legend-wrap")) closeLegendPopover();
+  };
+  document.addEventListener("keydown", onDocKeydown);
+  document.addEventListener("pointerdown", onDocPointerDown);
+
   el.addEventListener("click", (e) => {
-    if (moved && e.target.closest("[data-wa-viewport]")) { moved = false; return; }
+    if (moved && e.target.closest("[data-wa-viewport]") && !e.target.closest(".wa-hud") && !e.target.closest("[data-wa-inspector]")) {
+      moved = false;
+      return;
+    }
     moved = false;
+
     if (e.target.closest("[data-wa-close-inspector]")) { closeInspector(); return; }
+
+    const openTownBtn = e.target.closest("[data-wa-open-town]");
+    if (openTownBtn) {
+      openTownInVisualizer(openTownBtn.dataset.waOpenTown, openTownBtn.dataset.waTownName);
+      return;
+    }
+
+    const menuBtn = e.target.closest("[data-wa-menu-btn]");
+    if (menuBtn) {
+      const key = menuBtn.dataset.waMenuBtn;
+      const menu = el.querySelector(`[data-wa-menu="${key}"]`);
+      const wasOpen = menu && !menu.hidden;
+      closeMenus();
+      closeLayersPopover();
+      closeLegendPopover();
+      if (menu && !wasOpen) {
+        menu.hidden = false;
+        menuBtn.setAttribute("aria-expanded", "true");
+      }
+      return;
+    }
+
+    const layersBtn = e.target.closest("[data-wa-layers-btn]");
+    if (layersBtn) {
+      const pop = el.querySelector("[data-wa-layers-popover]");
+      if (pop) {
+        const nextOpen = pop.hidden;
+        closeMenus();
+        closeLegendPopover();
+        if (nextOpen) closeInspector();
+        pop.hidden = !nextOpen;
+        layersBtn.setAttribute("aria-expanded", String(nextOpen));
+        layersBtn.classList.toggle("is-active", nextOpen);
+      }
+      return;
+    }
+
+    const legBtn = e.target.closest("[data-wa-legend-btn]");
+    if (legBtn) {
+      const pop = el.querySelector("[data-wa-legend-popover]");
+      if (pop) {
+        const nextOpen = pop.hidden;
+        closeMenus();
+        closeLayersPopover();
+        pop.hidden = !nextOpen;
+        legBtn.setAttribute("aria-expanded", String(nextOpen));
+      }
+      return;
+    }
+
+    const bmBtn = e.target.closest("button[data-wa-basemap]");
+    if (bmBtn) {
+      const next = bmBtn.dataset.waBasemap;
+      if (next && next !== baseMap) {
+        baseMap = next;
+        renderActiveView();
+      }
+      return;
+    }
+
     const fsBtn = e.target.closest("[data-wa-fullscreen]");
     if (fsBtn) {
       const on = el.classList.toggle("is-fullscreen");
       fsBtn.setAttribute("aria-pressed", String(on));
       fsBtn.textContent = on ? "✕" : "⛶";
+      applyTransform();
       return;
     }
+
     const toggle = e.target.closest("[data-wa-toggle]");
     if (toggle) {
+      if (toggle.getAttribute("aria-disabled") === "true") return;
       const key = toggle.dataset.waToggle;
       const attr = key === "zones" ? "showZones" : key === "routes" ? "showRoutes" : "showLabels";
-      const on = el.dataset[attr] !== "true";
+      const on = el.dataset[attr] === "false";
       el.dataset[attr] = String(on);
-      toggle.classList.toggle("is-active", on);
-      toggle.setAttribute("aria-pressed", String(on));
+      syncLayerButtonStates();
       return;
     }
-    const vsel = e.target.closest("[data-vselect]");
-    if (vsel) {
-      const [vtype, vidxStr] = String(vsel.dataset.vselect || "").split(":");
-      const vidx = Number(vidxStr);
-      const r = getRealm(realmId);
-      const v = getView(r, viewId);
-      const vm = v && v.vector_map;
-      const box = el.querySelector("[data-wa-inspector]");
-      if (vm && box) {
-        let badge = "Vector", color = "#f5c451", title = "", sub = "", rec = "";
-        if (vtype === "district" && vm.districts[vidx]) {
-          const d = vm.districts[vidx];
-          badge = `District · E${d.elevation_band}`; color = "#f5c451";
-          title = d.name;
-          sub = `Lv ${(d.level_range || [1, 15]).join("–")} · ${d.terrain_group} · Center (${d.center_km[0]}km, ${d.center_km[1]}km) · Weather: ${d.weather_summary || "mild"}`;
-          rec = d.record || "";
-        } else if (vtype === "route" && vm.routes[vidx]) {
-          const rt = vm.routes[vidx];
-          badge = `Road · ${rt.priority}`; color = "#d97706";
-          title = rt.gateway || rt.id;
-          sub = `${rt.length_km} km · ${rt.walk_minutes} min walk (computed ${rt.computed_walk_minutes}m @ 3m/s) · ${rt.transition || ""}`;
-        } else if (vtype === "transport" && vm.transports[vidx]) {
-          const tr = vm.transports[vidx];
-          badge = `Transport · ${tr.mode}`; color = "#38bdf8";
-          title = `${tr.mode.toUpperCase()} Line (${tr.length_km} km)`;
-          sub = tr.note || "";
-        } else if (vtype === "hzone" && (vm.hunting_zones || [])[vidx]) {
-          const hz = vm.hunting_zones[vidx];
-          badge = "Hunting Zone"; color = "#fb923c";
-          title = hz.label;
-          sub = `Lv ${(hz.level_range || [1, 15]).join("–")} · Area (${hz.x_km}km, ${hz.y_km}km)`;
-          rec = hz.record || "";
-        } else if (vtype === "node" && vm.nodes[vidx]) {
-          const nd = vm.nodes[vidx];
-          badge = nd.kind === "town" ? "Town" : nd.kind === "dungeon" ? "Dungeon" : "Hunting Area";
-          color = nd.kind === "town" ? "#f5c451" : nd.kind === "dungeon" ? "#c084fc" : "#fb923c";
-          title = nd.name;
-          sub = `Lv ${(nd.level_range || [1, 15]).join("–")} · Coords (${nd.x_km}km, ${nd.y_km}km)${nd.spawns_count ? ` · ${nd.spawns_count} monster packs` : ""}`;
-          rec = nd.record || "";
-        }
-        if (title) {
-          const recBtn = rec ? `<button type="button" class="wa-pill-btn wa-pill-btn--accent" data-record="${E(rec)}">Open Game DB Record →</button>` : "";
-          box.innerHTML = `<div class="wa-inspector__head"><div><span class="wa-inspector__badge" style="border-color:${color};color:${color}">${E(badge)}</span><h3 class="wa-inspector__title">${E(title)}</h3></div><button type="button" class="wa-inspector__close" data-wa-close-inspector aria-label="Close details">×</button></div>${sub ? `<p class="wa-inspector__sub">${E(sub)}</p>` : ""}${recBtn ? `<div class="wa-inspector__actions">${recBtn}</div>` : ""}`;
-          box.hidden = false;
-        }
-      }
-      return;
-    }
+
     const vlayerBtn = e.target.closest("[data-wa-vlayer]");
     if (vlayerBtn) {
+      if (vlayerBtn.getAttribute("aria-disabled") === "true") return;
       const key = vlayerBtn.dataset.waVlayer;
-      const on = vlayerBtn.getAttribute("aria-pressed") !== "true";
-      vlayerBtn.classList.toggle("is-active", on);
-      vlayerBtn.setAttribute("aria-pressed", String(on));
-      const layerEl = el.querySelector(`[data-vlayer="${key}"]`);
-      if (layerEl) layerEl.style.display = on ? "" : "none";
+      const dataKey = `vlayer${key.charAt(0).toUpperCase()}${key.slice(1)}`;
+      const on = el.dataset[dataKey] === "false";
+      el.dataset[dataKey] = String(on);
+      syncLayerButtonStates();
       return;
     }
-    if (e.target.closest("[data-wa-vector-toggle]")) {
-      vectorMode = !vectorMode;
-      const r = getRealm(realmId);
-      const v = getView(r, viewId);
-      const wrap = el.querySelector("[data-wa-canvas]");
-      if (wrap) {
-        scale = 1; tx = 0; ty = 0;
-        wrap.innerHTML = renderGodscarOpenMapView(v, r.id, viewHistory.length > 0, vectorMode && !!v.vector_map);
-        syncFullscreenBtn();
-        bindViewport();
-      }
+
+    const tierBtn = e.target.closest("[data-wa-route-tier]");
+    if (tierBtn) {
+      if (tierBtn.getAttribute("aria-disabled") === "true") return;
+      const tier = tierBtn.dataset.waRouteTier;
+      const dataKey = `rtier${tier.charAt(0).toUpperCase()}${tier.slice(1)}`;
+      const on = el.dataset[dataKey] === "false";
+      el.dataset[dataKey] = String(on);
+      syncLayerButtonStates();
       return;
     }
+
+    const vsel = e.target.closest("[data-vselect]");
+    if (vsel) {
+      openVectorSelection(vsel.dataset.vselect);
+      return;
+    }
+
     if (e.target.closest("[data-wa-back]")) {
       const prev = viewHistory.pop();
       if (prev) switchTo(prev.realmId, prev.viewId, { fromBack: true });
       return;
     }
+
     const zbtn = e.target.closest("[data-wa-zoom]");
     if (zbtn) {
       const act = zbtn.dataset.waZoom;
@@ -956,28 +1522,42 @@ function initGodscarOpenMap(root) {
       applyTransform();
       return;
     }
+
     const zpin = e.target.closest("[data-wa-zone]");
     if (zpin) {
       openZoneInspector(Number(zpin.dataset.waZone));
       return;
     }
+
     const pin = e.target.closest("[data-wa-pin]");
     if (pin) {
       openInspector(Number(pin.dataset.waPin));
       return;
     }
+
     const nav = e.target.closest("[data-wa-realm], [data-wa-view]");
     if (nav) {
+      closeMenus();
       switchTo(nav.dataset.waRealm, nav.dataset.waView);
       return;
     }
-    if (e.target.closest("[data-wa-viewport]") && !e.target.closest("[data-wa-inspector]")) {
-      closeInspector();
-    }
+
     const rec = e.target.closest("[data-record]");
-    if (rec && typeof openRecordFromEl === "function") openRecordFromEl(rec);
+    if (rec && typeof openRecordFromEl === "function") {
+      openRecordFromEl(rec);
+      return;
+    }
+
+    if (e.target.closest("[data-wa-viewport]") && !e.target.closest("[data-wa-inspector]") && !e.target.closest("[data-wa-layers-popover]") && !e.target.closest(".wa-hud")) {
+      closeInspector();
+      closeLayersPopover();
+      closeMenus();
+      closeLegendPopover();
+    }
   });
+
   window.syncGodscarOpenMapFromUrl = function () {
+    if (!el.isConnected) return;
     try {
       const params = new URLSearchParams(window.location.search);
       const qr = params.get("wa_realm") || (atlas.default_realm || atlas.realms[0].id);
@@ -1001,6 +1581,7 @@ function initGodscarOpenMap(root) {
       }
     }
   } catch {}
+  syncLayerButtonStates();
   bindViewport();
 }
 
@@ -1008,24 +1589,28 @@ let _GODSCAR_WORLD_MAP_CACHE = null;
 async function mountGodscarWorldTab(main) {
   if (!main) return;
   if (_GODSCAR_WORLD_MAP_CACHE) {
-    main.innerHTML = `<article class="record-page">${renderGodscarOpenMap(_GODSCAR_WORLD_MAP_CACHE)}</article>`;
+    main.innerHTML = `<article class="record-page record-page--world-atlas">${renderGodscarOpenMap(_GODSCAR_WORLD_MAP_CACHE, { immersive: true })}</article>`;
     initGodscarOpenMap(main);
     return;
   }
-  main.innerHTML = `<article class="record-page" aria-busy="true"><div class="record-page__skeleton">&nbsp;</div></article>`;
+  main.innerHTML = `<article class="record-page record-page--world-atlas" aria-busy="true"><div class="record-page__skeleton">&nbsp;</div></article>`;
+  let problem;
   try {
     const res = await fetch('/api/record?kind=world&id=world-history-cradle-of-embers');
-    const body = await res.json();
+    const body = await res.json().catch(() => ({ error: `HTTP ${res.status}: the server sent no JSON` }));
     if (CURRENT_TAB !== 'world' || CURRENT_RECORD) return;
     if (body && body.ok && body.map) {
       _GODSCAR_WORLD_MAP_CACHE = body.map;
-      main.innerHTML = `<article class="record-page">${renderGodscarOpenMap(body.map)}</article>`;
+      main.innerHTML = `<article class="record-page record-page--world-atlas">${renderGodscarOpenMap(body.map, { immersive: true })}</article>`;
       initGodscarOpenMap(main);
       return;
     }
-  } catch {}
+    problem = (body && body.error) || `HTTP ${res.status}: no world map in the reply`;
+  } catch (err) {
+    problem = `World map request failed: ${err && err.message ? err.message : err}`;
+  }
   if (CURRENT_TAB === 'world' && !CURRENT_RECORD) {
-    main.innerHTML = renderWorldAtlas();
+    main.innerHTML = `<article class="record-page"><p role="alert">${escapeHtml(problem)}</p></article>`;
   }
 }
 

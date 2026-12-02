@@ -49,7 +49,8 @@ namespace AtlasWorld.Client.World
                 _recovery = new Aabb(area.GlobalPosition - box.Size * 0.5f, box.Size);
             _teleports = geometry.GetChildren().OfType<Marker3D>().Where(m => m.Name.ToString().StartsWith("teleport_")).ToList();
 
-            _rig.AddCameraAndHud(this, $"{Title} GREY BOX | WASD Move | Shift Sprint | Space Jump | Drag Orbit | Wheel Zoom | 1-{_teleports.Count} Teleport | Esc Quit");
+            string modeTag = GetNodeOrNull("Finish") != null ? "" : " GREY BOX";
+            _rig.AddCameraAndHud(this, $"{Title}{modeTag} | WASD Move | Shift Sprint | Space Jump | Drag Orbit | Wheel Zoom | 1-{_teleports.Count} Teleport | Esc Quit");
             GD.Print($"{Tag} {Title} grey box ready: plan {geometry.GetMeta("plan_sha", "?")}, recovery={(_recovery.HasValue ? "on" : "MISSING")}, teleports={_teleports.Count}. WASD walk, Shift sprint, Space jump, Drag orbit, Esc quit.");
         }
 

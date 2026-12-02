@@ -137,7 +137,7 @@
   "realms": [
     {
       "id": "surface",
-      "label": "Surface (8 Regions)",
+      "label": "Surface (9 Regions)",
       "default_view": "world-overview",
       "views": [
         {
@@ -713,6 +713,13 @@
               "record": "district:district-mainspring-caldera"
             }
           ]
+        },
+        {
+          "id": "shattered-halo",
+          "label": "The Shattered Halo",
+          "subtitle": "Inverted-Gravity Sky-Archipelago (Lv 30-50) — Step 0-3 vector map; painted art not yet authored",
+          "parent_view": "world-overview",
+          "continent_record": "continent:continent-03-shattered-halo"
         },
         {
           "id": "verdant",

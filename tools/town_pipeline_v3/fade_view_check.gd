@@ -25,7 +25,7 @@ func _arg(name: String, fallback: String = "") -> String:
 func _initialize() -> void:
 	var path := _arg("cases")
 	cases = JSON.parse_string(FileAccess.get_file_as_string(path))
-	var scene_path: String = cases.scene
+	var scene_path: String = _arg("scene", cases.scene)
 	cases = cases.tests
 	town = load(scene_path).instantiate()
 	town.get_node("Geometry").set("baked_path", path)

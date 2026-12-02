@@ -263,11 +263,12 @@ namespace AtlasWorld.Client.World
                     {
                         var toonMat = (StandardMaterial3D)stdMat.Duplicate();
                         string matName = (toonMat.ResourceName ?? "").ToLowerInvariant();
+                        bool isHair = matName.Contains("hair");
                         bool isEyeCatchlight =
                             matName.Contains("highlight") ||
                             matName.Contains("extra");
                         bool isEyeOrFacialDecal =
-                            toonMat.Transparency != BaseMaterial3D.TransparencyEnum.Disabled ||
+                            (!isHair && toonMat.Transparency != BaseMaterial3D.TransparencyEnum.Disabled) ||
                             matName.Contains("eye") ||
                             matName.Contains("iris") ||
                             matName.Contains("eyelash") ||
@@ -335,8 +336,8 @@ namespace AtlasWorld.Client.World
                             if (outlineShader != null)
                             {
                                 var outlineMat = new ShaderMaterial { Shader = outlineShader };
-                                outlineMat.SetShaderParameter("outline_color", new Color(0.18f, 0.12f, 0.14f, 1.0f));
-                                outlineMat.SetShaderParameter("outline_thickness", 0.0022f);
+                                outlineMat.SetShaderParameter("outline_color", new Color(0.22f, 0.15f, 0.17f, 1.0f));
+                                outlineMat.SetShaderParameter("outline_thickness", 0.0018f);
                                 toonMat.NextPass = outlineMat;
                             }
                         }
@@ -370,12 +371,19 @@ namespace AtlasWorld.Client.World
                                 : new Color(0.10f, 0.09f, 0.12f, 1f);
                             toonMat.EmissionEnergyMultiplier = 0.08f;
 
-                            if (outlineShader != null)
+                            bool skipDoubleSidedHairHull = isHair && toonMat.CullMode == BaseMaterial3D.CullModeEnum.Disabled;
+                            if (outlineShader != null && !skipDoubleSidedHairHull)
                             {
                                 var outlineMat = new ShaderMaterial { Shader = outlineShader };
-                                outlineMat.SetShaderParameter("outline_color", new Color(0.14f, 0.10f, 0.16f, 1.0f));
-                                outlineMat.SetShaderParameter("outline_thickness", 0.0050f);
+                                outlineMat.SetShaderParameter(
+                                    "outline_color",
+                                    isHair ? new Color(0.28f, 0.20f, 0.18f, 1.0f) : new Color(0.20f, 0.15f, 0.21f, 1.0f));
+                                outlineMat.SetShaderParameter("outline_thickness", isHair ? 0.0014f : 0.0020f);
                                 toonMat.NextPass = outlineMat;
+                            }
+                            else
+                            {
+                                toonMat.NextPass = null;
                             }
                         }
 

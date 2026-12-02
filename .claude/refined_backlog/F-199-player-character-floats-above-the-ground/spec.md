@@ -17,5 +17,10 @@ Measure the lowest vertex of the loaded player model against PlayerAvatar.Positi
 
 ## Acceptance criteria
 
-- [ ] A probe measures the player model's lowest point within 0.02 m of the ground height in the main scene.
-- [ ] A main-scene render shows the feet touching the ground (owner looks).
+- [x] A probe measures the player model's lowest point within 0.02 m of the ground height in the main scene.
+- [x] A main-scene render shows the feet touching the ground (owner looks).
+
+## Root Cause & Fix
+- `VerticalSliceRoot.cs` previously replaced the `PlayerAvatar` container node directly with the instanced `maro_folk_girl` scene (`PlayerAvatar.QueueFree()`), which deleted the grounding `DropShadow` disc, bypassed model foot-offset alignment, and never stepped `SecondarySpringPhysics` on the main-scene avatar.
+- Additionally, `VerticalSlice.tscn`'s `DirectionalLight3D` left Godot's default `shadow_normal_bias = 2.0`, detaching cast foot shadows from the 0.94 m character's boots.
+- Fixed by preserving `PlayerAvatar` as the grounded container with `EnsurePlayerDropShadow`, measuring actual mesh vertices via `MeasurePlayerLowestVertexWorldY` and aligning `AvatarModel.Position.Y` via `AlignAvatarModelToGround`, calibrating `DirectionalLight3D` (`shadow_bias = 0.02`, `shadow_normal_bias = 0.08`), and stepping `SecondarySpringPhysics` (with non-hardcoded `DetectRestFacingSignZ` + `Head`/`Hips` sphere colliders) each physics tick.

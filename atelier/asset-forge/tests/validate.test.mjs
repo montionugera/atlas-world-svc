@@ -703,3 +703,12 @@ test("manifest mode: pull-only entry checks LICENSES.md by manifest key, not 64-
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("h1Vrm and --rig-mode humanoid enforce sec_hair_*, weapon socket, and core humanoid bones", async () => {
+  const h1Fail = await validateGlb(fx("good.glb"), { kind: "character", rigMode: "h1-vrm" });
+  assert.match(h1Fail.failures.join("\n"), /skeleton-sec-hair/);
+  assert.match(h1Fail.failures.join("\n"), /skeleton-socket/);
+
+  const humFail = await validateGlb(fx("good.glb"), { kind: "humanoidMob", rigMode: "humanoid" });
+  assert.match(humFail.failures.join("\n"), /humanoid rig mode missing required core bones/);
+});

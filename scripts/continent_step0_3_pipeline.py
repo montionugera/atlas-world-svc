@@ -16,6 +16,7 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
 import biome_field as bf
+from compile_world_maps import refresh_studio_maps_index
 
 W_KM, H_KM = 12.0, 10.0
 STEP_M = 50.0
@@ -1500,7 +1501,7 @@ def main(argv: list[str] | None = None) -> int:
         args.sheet_png.parent.mkdir(parents=True, exist_ok=True)
         render_multi_sheet(rendered, args.sheet_png.with_suffix(".svg"), args.sheet_png)
         print(f"Rendered multi-continent sheet: {args.sheet_png}")
-    return 0 if failed == 0 else 1
+    return refresh_studio_maps_index(args.out_dir) if failed == 0 else 1
 
 
 if __name__ == "__main__":

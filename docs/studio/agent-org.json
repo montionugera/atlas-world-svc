@@ -1,0 +1,534 @@
+{
+  "schema_version": 2,
+  "organization": "Atlas World Studio (6-Core-Role MECE Org)",
+  "role_count": 6,
+  "max_roles": 8,
+  "reserved_expansion_slots": 2,
+  "canonical_refs_dir": "/Users/pasitnusso/workspace/agentic-vault/02_Projects/PROJ-atlas-world/Refs",
+  "canonical_video_frames_dir": "/Users/pasitnusso/workspace/agentic-vault/02_Projects/PROJ-atlas-world/Refs/assets/video-frames",
+  "dispatch_policy": {
+    "main_session_model": "gemini-4-neon-medium",
+    "architecture_escalation_model": "gemini-4-neon-high",
+    "standard_lead_model": "gemini-4-neon-medium",
+    "craft_3d_and_falsifier_model": "gemini-4-neon-high",
+    "agy_invoke_subagent": "Main thread (chief-of-staff) and deterministic leads (game-engine-platform-lead, world-map-biome-lead, game-designer-lead) run on gemini-4-neon-medium (escalate to high for initial architecture/spec design). Keep 3d-art-visual-director, 3D craft workers, and independent-falsifier strictly on gemini-4-neon-high. Never use Hydrogen/Flash for 3D visual craft, architecture design, or QA judgment.",
+    "external_dispatch_and_swarm": "Pin dispatch-worker --agent agy to gemini-4-neon-medium for engine/map/design execution lanes, and strictly gemini-4-neon-high for 3D art craft and independent falsifiers.",
+    "harness_profiles": {
+      "agy": {
+        "entrypoint_doc": "AGENTS.md",
+        "subagent_tool": "invoke_subagent",
+        "chief_of_staff_model": "gemini-4-neon-medium",
+        "standard_lead_model": "gemini-4-neon-medium",
+        "craft_3d_model": "gemini-4-neon-high",
+        "falsifier_model": "gemini-4-neon-high",
+        "banned_models": ["hydrogen", "flash-for-3d-or-qa", "fable"]
+      },
+      "claude_code": {
+        "entrypoint_doc": "CLAUDE.md",
+        "subagent_tool": "Agent",
+        "native_agents_dir": ".claude/agents",
+        "chief_of_staff_model": "opus (effort medium)",
+        "standard_lead_model": "sonnet",
+        "craft_3d_and_falsifier_model": "opus (effort high)",
+        "craft_3d_hybrid_route": "dispatch-worker --agent agy (gemini-4-neon-high) for Blender/3D visual look-dev, or Agent(model='opus') when running purely in-session",
+        "banned_models": ["fable"]
+      },
+      "codex": {
+        "entrypoint_doc": "AGENTS.md",
+        "skills_dir": ".agents/skills",
+        "chief_of_staff_model": "gpt-6.1-terra (medium, thinking off)",
+        "coding_lead_model": "gpt-6.1-terra (medium, thinking off)",
+        "craft_3d_hybrid_route": "dispatch-worker --agent agy (gemini-4-neon-high) for Blender/3D visual craft + independent-falsifier + atlas-3d MCP vision_qa/codex_qa",
+        "banned_models": ["thinking-mode-on-codex", "fable"]
+      }
+    },
+    "zero_overlap_rule": "Validate every parallel lane against mece_ownership_matrix before fan-out; parallel writers must touch strictly disjoint files, and coupled edits run sequentially after Contract Freeze."
+  },
+  "roles": [
+    {
+      "id": "chief-of-staff",
+      "layer": "executive",
+      "model": "gemini-4-neon-medium",
+      "escalation_model": "gemini-4-neon-high",
+      "agent_file": ".claude/agents/chief-of-staff.md",
+      "skill_file": ".agents/skills/atlas-studio-cos/SKILL.md",
+      "reports_to": "user",
+      "veto_power": true,
+      "owns": [
+        "Contract Freeze and MECE zero-overlap validation before parallel fan-out",
+        "Cross-pillar scheduling across World/Map, Engine/Platform, Game Design, and 3D Art",
+        "Tradeoff arbitration across visual ambition, runtime budgets, lore canon, and gameplay ergonomics",
+        "Anti-overshoot delta discipline and fast inner-loop enforcement",
+        "Final Pre-Delivery Gate enforcement across 2D Maps, 3D Towns, and Core Engine"
+      ]
+    },
+    {
+      "id": "game-engine-platform-lead",
+      "layer": "department-lead",
+      "model": "gemini-4-neon-medium",
+      "agent_file": ".claude/agents/game-engine-platform-lead.md",
+      "reports_to": "chief-of-staff",
+      "veto_power": true,
+      "skills": [
+        ".agents/skills/godot-asset-integration/SKILL.md",
+        ".agents/skills/vfx-shader-godot/SKILL.md"
+      ],
+      "owns": [
+        "Godot 4.7 Mono C# and GDScript runtime architecture",
+        "120 Hz physics determinism and 5,099/5,099 walk-case parity",
+        "Authoritative simulation and backend services (server-rs, nakama, contracts, k8s)",
+        "Forward+ rendering and shader performance (draw_calls <= 350, gpu_med_ms <= 10.0, IGN fade)",
+        "VRAM compress/mode=2 strict 3D import hygiene (audit_godot_imports.py --strict-3d) and CI pipeline",
+        "Zero greybox mutation invariant"
+      ]
+    },
+    {
+      "id": "world-map-biome-lead",
+      "layer": "department-lead",
+      "model": "gemini-4-neon-medium",
+      "agent_file": ".claude/agents/world-map-biome-lead.md",
+      "reports_to": "chief-of-staff",
+      "veto_power": true,
+      "skills": [
+        ".agents/skills/world-studio-director/SKILL.md"
+      ],
+      "owns": [
+        "Four-Level Top-Down Studio Hierarchy (content/studio/: World -> Continent -> District -> Town/Hunting Area)",
+        "2D World, Continent, District, and Town Maps (Step 0-5 pipeline)",
+        "Procedural landmass, hydrology, road hierarchy, and anti-clone biome variance",
+        "World lore, regional history, and narrative continuity (content/story/)",
+        "Step 0-3 Concept Art faithfulness and Step 5 map render readiness for step5_qa_gate.py"
+      ]
+    },
+    {
+      "id": "game-designer-lead",
+      "layer": "department-lead",
+      "model": "gemini-4-neon-medium",
+      "agent_file": ".claude/agents/game-designer-lead.md",
+      "reports_to": "chief-of-staff",
+      "veto_power": true,
+      "owns": [
+        "Core gameplay loops, progression pacing, and overland travel ergonomics",
+        "Town street blueprints, walled gates, central plaza, and canonical service marks",
+        "90-120cm Cute Toddler and Kid Character Scale Law and camera sightline readability",
+        "Multi-floor dungeon and vertical tower sub-map warp mechanics",
+        "Bestiary combat archetype design and playable character gameplay specs"
+      ]
+    },
+    {
+      "id": "3d-art-visual-director",
+      "layer": "department-lead",
+      "model": "gemini-4-neon-high",
+      "agent_file": ".claude/agents/3d-art-visual-director.md",
+      "reports_to": "chief-of-staff",
+      "veto_power": true,
+      "parallel_worker_dispatch": {
+        "enabled": true,
+        "worker_model": "gemini-4-neon-high",
+        "worker_skills": [
+          ".agents/skills/env-architecture-3d/SKILL.md",
+          ".agents/skills/prop-weapon-3d/SKILL.md",
+          ".agents/skills/creature-monster-3d/SKILL.md",
+          ".agents/skills/vfx-shader-godot/SKILL.md",
+          "game-character-3d",
+          "mob-tier-ladder-3d"
+        ],
+        "supports_ref_finder": true
+      },
+      "owns": [
+        "Studio-wide 3D art direction aligned side-by-side against canonical Refs/",
+        "3D Characters, Mobs, Props, Weapons, Modular Environments, Foliage, and Cliffs",
+        "Color, value, cel-shadow, silhouette, and PBR material cohesion",
+        "Lighting and look-dev direction (co-signed with game-engine-platform-lead on shader perf)",
+        "Dispatch of task-scoped parallel craft workers and Ref Finder under zero-overlap contracts"
+      ]
+    },
+    {
+      "id": "independent-falsifier",
+      "layer": "independent-veto",
+      "model": "gemini-4-neon-high",
+      "agent_file": ".claude/agents/independent-falsifier.md",
+      "reports_to": "chief-of-staff",
+      "veto_power": true,
+      "parallel_domain_modes": [
+        {
+          "mode": "3d_town_visual",
+          "instances": [
+            {
+              "domain": "trees",
+              "label": "Foliage / Organic Falsifier",
+              "stamp_filename": "falsifier_stamp_trees.json"
+            },
+            {
+              "domain": "scene",
+              "label": "Architecture / Scene / Lighting Falsifier",
+              "stamp_filename": "falsifier_stamp_scene.json"
+            }
+          ]
+        },
+        {
+          "mode": "2d_map_visual",
+          "instances": [
+            {
+              "domain": "map",
+              "label": "Continent Overview & Concept Art Faithfulness Falsifier",
+              "gate_executable": "scripts/step5_qa_gate.py"
+            },
+            {
+              "domain": "crop",
+              "label": "1:1 Zoomed-Crop Detail & Anti-Clone Falsifier",
+              "gate_executable": "scripts/step5_qa_gate.py"
+            }
+          ]
+        },
+        {
+          "mode": "code_engine_combined",
+          "instances": [
+            {
+              "domain": "engine",
+              "label": "Code, Determinism & Silent-Failures Falsifier"
+            },
+            {
+              "domain": "visual",
+              "label": "Visual / Reference Craft Falsifier"
+            }
+          ]
+        }
+      ],
+      "owns": [
+        "Universal unprimed hard-VETO QA across Code/Engine/Silent-Failures and Visual/3D/2D-Map",
+        "Parallel fresh domain falsifier dispatch (Trees + Scene, Map + Crop, or Engine + Visual)",
+        "Executable gate ownership: scripts/step5_qa_gate.py and tools/town_pipeline_v3/town_falsifier_gate.py",
+        "SHA256-bound falsifier PASS/FAIL stamp issuance and regression test suites (tests/)"
+      ]
+    }
+  ],
+  "mece_ownership_matrix": [
+    {
+      "path": "docs/studio/",
+      "pillar": "Studio Organization & Executive Contracts",
+      "primary_owner": "chief-of-staff",
+      "consulted": ["game-engine-platform-lead", "world-map-biome-lead", "game-designer-lead", "3d-art-visual-director", "independent-falsifier"]
+    },
+    {
+      "path": ".agents/skills/atlas-studio-cos/",
+      "pillar": "Chief of Staff Operating Playbook",
+      "primary_owner": "chief-of-staff",
+      "consulted": []
+    },
+    {
+      "path": "content/studio/",
+      "pillar": "4-Level World Studio Hierarchy & Canonical Concept Art",
+      "primary_owner": "world-map-biome-lead",
+      "consulted": ["game-designer-lead", "3d-art-visual-director"]
+    },
+    {
+      "path": "content/world/",
+      "pillar": "World Geography & Continent Topology",
+      "primary_owner": "world-map-biome-lead",
+      "consulted": ["game-designer-lead"]
+    },
+    {
+      "path": "content/maps/",
+      "pillar": "2D World/Continent/District/Town Maps (Step 0-5)",
+      "primary_owner": "world-map-biome-lead",
+      "consulted": ["game-designer-lead"]
+    },
+    {
+      "path": "content/zones/",
+      "pillar": "Biome & Ecological Zone Specifications",
+      "primary_owner": "world-map-biome-lead",
+      "consulted": ["3d-art-visual-director"]
+    },
+    {
+      "path": "content/story/",
+      "pillar": "World Lore, Regional History & Narrative Canon",
+      "primary_owner": "world-map-biome-lead",
+      "consulted": ["game-designer-lead"]
+    },
+    {
+      "path": "scripts/step5_map_art_renderer.py",
+      "pillar": "2D Map Painterly Art Renderer",
+      "primary_owner": "world-map-biome-lead",
+      "consulted": ["game-engine-platform-lead"]
+    },
+    {
+      "path": "scripts/step5_gpt_painterly_pipeline.py",
+      "pillar": "2D Map Concept-to-Painterly Pipeline",
+      "primary_owner": "world-map-biome-lead",
+      "consulted": ["3d-art-visual-director"]
+    },
+    {
+      "path": "content/towns/",
+      "pillar": "Town Street Blueprints & Canonical Service Marks",
+      "primary_owner": "game-designer-lead",
+      "consulted": ["world-map-biome-lead", "3d-art-visual-director"]
+    },
+    {
+      "path": "content/dungeons/",
+      "pillar": "Multi-Floor Dungeon & Tower Warp Sub-Maps",
+      "primary_owner": "game-designer-lead",
+      "consulted": ["world-map-biome-lead", "game-engine-platform-lead"]
+    },
+    {
+      "path": "content/bestiary/",
+      "pillar": "Monster Archetypes, Combat Roles & Tier Ecology",
+      "primary_owner": "game-designer-lead",
+      "consulted": ["3d-art-visual-director"]
+    },
+    {
+      "path": "content/characters/",
+      "pillar": "Playable Character Specs & 90-120cm Scale Law Ergonomics",
+      "primary_owner": "game-designer-lead",
+      "consulted": ["3d-art-visual-director", "game-engine-platform-lead"]
+    },
+    {
+      "path": "game-client/src/",
+      "pillar": "Godot 4.7 Mono C# & GDScript Runtime Architecture",
+      "primary_owner": "game-engine-platform-lead",
+      "consulted": ["game-designer-lead"]
+    },
+    {
+      "path": "game-client/scenes/",
+      "pillar": "Godot Runtime Scenes, Camera Rigs & Wiring",
+      "primary_owner": "game-engine-platform-lead",
+      "consulted": ["game-designer-lead", "3d-art-visual-director"]
+    },
+    {
+      "path": "game-client/scripts/",
+      "pillar": "Godot Verification & Headless Capture Drivers",
+      "primary_owner": "game-engine-platform-lead",
+      "consulted": ["independent-falsifier"]
+    },
+    {
+      "path": "tools/town_pipeline_v3/",
+      "pillar": "3D Town Runtime Pipeline, 120 Hz Walk Parity & Finish Assembly (excl. town_falsifier_gate.py)",
+      "primary_owner": "game-engine-platform-lead",
+      "consulted": ["3d-art-visual-director", "game-designer-lead"]
+    },
+    {
+      "path": "game-client/assets/shaders/",
+      "pillar": "Godot Forward+ Shaders & GPU Performance Compliance",
+      "primary_owner": "game-engine-platform-lead",
+      "consulted": ["3d-art-visual-director"]
+    },
+    {
+      "path": "server-rs/",
+      "pillar": "Authoritative Rust Simulation Backend",
+      "primary_owner": "game-engine-platform-lead",
+      "consulted": ["game-designer-lead"]
+    },
+    {
+      "path": "nakama/",
+      "pillar": "Multiplayer Social & Session Backend",
+      "primary_owner": "game-engine-platform-lead",
+      "consulted": []
+    },
+    {
+      "path": "contracts/",
+      "pillar": "Cross-Service Runtime & Wire Contracts",
+      "primary_owner": "game-engine-platform-lead",
+      "consulted": ["game-designer-lead"]
+    },
+    {
+      "path": "k8s/",
+      "pillar": "Cluster Deployment & Platform Infra",
+      "primary_owner": "game-engine-platform-lead",
+      "consulted": []
+    },
+    {
+      "path": "tools/blender/",
+      "pillar": "Procedural & Sculpt Blender 3D Asset Generators",
+      "primary_owner": "3d-art-visual-director",
+      "consulted": ["game-engine-platform-lead", "game-designer-lead"]
+    },
+    {
+      "path": "tools/textures/",
+      "pillar": "Hand-Painted/PBR Texture & Leaf Sprig Atlas Generators",
+      "primary_owner": "3d-art-visual-director",
+      "consulted": ["game-engine-platform-lead"]
+    },
+    {
+      "path": "art-source/",
+      "pillar": "Source 3D Sculpts, Turnarounds & Seed Art",
+      "primary_owner": "3d-art-visual-director",
+      "consulted": ["world-map-biome-lead"]
+    },
+    {
+      "path": "game-client/assets/env/",
+      "pillar": "3D Environment & Modular Town Architecture Assets",
+      "primary_owner": "3d-art-visual-director",
+      "consulted": ["game-engine-platform-lead", "game-designer-lead"]
+    },
+    {
+      "path": "game-client/assets/nature/",
+      "pillar": "3D Biome Foliage, Trees, Bushes, Grass & Cliffs",
+      "primary_owner": "3d-art-visual-director",
+      "consulted": ["game-engine-platform-lead", "world-map-biome-lead"]
+    },
+    {
+      "path": "game-client/assets/models/",
+      "pillar": "Shared 3D Models & Modular Props",
+      "primary_owner": "3d-art-visual-director",
+      "consulted": ["game-engine-platform-lead"]
+    },
+    {
+      "path": "game-client/assets/characters/",
+      "pillar": "3D Playable & NPC Character Assets",
+      "primary_owner": "3d-art-visual-director",
+      "consulted": ["game-designer-lead", "game-engine-platform-lead"]
+    },
+    {
+      "path": "game-client/assets/creatures/",
+      "pillar": "3D Creature & Monster Tier-Ladder Assets",
+      "primary_owner": "3d-art-visual-director",
+      "consulted": ["game-designer-lead", "game-engine-platform-lead"]
+    },
+    {
+      "path": "game-client/assets/weapons/",
+      "pillar": "3D Weapons, Shields & Equipment Assets",
+      "primary_owner": "3d-art-visual-director",
+      "consulted": ["game-designer-lead", "game-engine-platform-lead"]
+    },
+    {
+      "path": "game-client/assets/materials/",
+      "pillar": "3D PBR Material Library & Look-Dev Presets",
+      "primary_owner": "3d-art-visual-director",
+      "consulted": ["game-engine-platform-lead"]
+    },
+    {
+      "path": "game-client/assets/textures/",
+      "pillar": "3D Albedo/Normal/ORM Texture Library (VRAM compress/mode=2)",
+      "primary_owner": "3d-art-visual-director",
+      "consulted": ["game-engine-platform-lead"]
+    },
+    {
+      "path": "game-client/assets/vfx/",
+      "pillar": "Atmospheric VFX Meshes, Atlases & Particle Presets",
+      "primary_owner": "3d-art-visual-director",
+      "consulted": ["game-engine-platform-lead"]
+    },
+    {
+      "path": "Refs/",
+      "pillar": "Canonical Vault Photo/Video-Frame Reference Library & HSV Ground-Truth",
+      "primary_owner": "3d-art-visual-director",
+      "consulted": ["world-map-biome-lead", "independent-falsifier"]
+    },
+    {
+      "path": "scripts/step5_qa_gate.py",
+      "pillar": "2D World/Continent Map Pre-Delivery QA Gate",
+      "primary_owner": "independent-falsifier",
+      "consulted": ["world-map-biome-lead"]
+    },
+    {
+      "path": "tools/town_pipeline_v3/town_falsifier_gate.py",
+      "pillar": "3D Town Pre-Delivery Color & Dual-Stamp Falsifier Gate",
+      "primary_owner": "independent-falsifier",
+      "consulted": ["game-engine-platform-lead", "3d-art-visual-director"]
+    },
+    {
+      "path": "tests/",
+      "pillar": "Independent Adversarial Verification & Regression Suites",
+      "primary_owner": "independent-falsifier",
+      "consulted": ["game-engine-platform-lead", "world-map-biome-lead"]
+    }
+  ],
+  "scenario_replay_guide": {
+    "2d_map": {
+      "goal": "Author and ship a Step 0-5 Continent / District / Town 2D Map faithfully matching canonical Concept Art.",
+      "lead_owner": "world-map-biome-lead",
+      "supporting_leads": ["game-designer-lead"],
+      "sequence": [
+        "1. chief-of-staff freezes Step 0-5 continent bounds, Concept Art anchor (content/studio/maps/painted/), and anti-clone coverage invariants (>= 65% POI grid coverage).",
+        "2. world-map-biome-lead generates Step 0-3 landforms, continuous borders, monotonic downhill hydrology, and full road hierarchy; game-designer-lead validates town/dungeon travel ergonomics and service marks.",
+        "3. independent-falsifier runs Step 0-3 Concept Art faithfulness check (>= 7/10, 0 P1 structural omissions) before advancing to Step 4-5.",
+        "4. world-map-biome-lead renders Step 5 painterly canvas; parallel independent-falsifier instances (map + crop) audit overview + 1:1 zoomed crop and stamp canvas_sha256.",
+        "5. chief-of-staff blocks delivery until python3 scripts/step5_qa_gate.py exits 0."
+      ]
+    },
+    "3d_town": {
+      "goal": "Deliver a Layer 4 3D Town finish slice (e.g., Maro Bell) matching canonical Refs/ with full 120 Hz physics parity.",
+      "lead_owner": "3d-art-visual-director",
+      "supporting_leads": ["game-engine-platform-lead", "game-designer-lead"],
+      "sequence": [
+        "1. chief-of-staff freezes scene paths, scale-law bounds (90-120cm; grass <= 0.35m, bush <= 0.65m, riser <= 0.18m), shader uniform names, and perf ceilings (draw_calls <= 350, gpu_med_ms <= 10.0).",
+        "2. Parallel disjoint fan-out: 3d-art-visual-director dispatches Ref Finder + task-scoped craft workers (foliage/trees lane + modular architecture/props lane wearing env-architecture-3d); game-engine-platform-lead tunes .gdshader perf, camera IGN fade, and VRAM compress/mode=2.",
+        "3. Fast inner loop (<2s): run verify_finish_slice.gd -> F01..F09 and python3 tools/town_pipeline_v3/town_falsifier_gate.py --color-check <render_dir> + audit_godot_imports.py --strict-3d.",
+        "4. Parallel fresh unprimed independent-falsifier instances (trees + scene) audit F01..F09 vs Refs/assets/video-frames/, run atlas-3d:vision_qa, and emit SHA256-bound stamps.",
+        "5. chief-of-staff blocks delivery until python3 tools/town_pipeline_v3/town_falsifier_gate.py --full-gate <render_dir> exits 0."
+      ]
+    },
+    "core_engine": {
+      "goal": "Ship a core Godot 4.7 C#/GDScript runtime, 120 Hz physics, shader-perf, or Rust/Nakama simulation feature with zero regressions.",
+      "lead_owner": "game-engine-platform-lead",
+      "supporting_leads": ["game-designer-lead"],
+      "sequence": [
+        "1. chief-of-staff freezes wire/runtime contracts (contracts/), performance budgets, and acceptance tests before parallel edits.",
+        "2. game-engine-platform-lead implements runtime/backend/shader changes in strictly disjoint files; game-designer-lead verifies gameplay loop and camera/scale ergonomics.",
+        "3. game-engine-platform-lead executes deterministic verification (walk_cases_driver.gd 5,099/5,099, scripts/godot-verify.sh, cargo/unit tests, audit_godot_imports.py --strict-3d).",
+        "4. independent-falsifier runs unprimed Code/Engine + Silent-Failures review (plus Visual instance if rendering changed) against full parent acceptance criteria.",
+        "5. chief-of-staff merges/ships only after all automated gates and falsifier verdicts return PASS with 0 P1 defects."
+      ]
+    }
+  },
+  "gates": {
+    "map_2d": {
+      "executable": "scripts/step5_qa_gate.py",
+      "min_vision_qa_score": 7.0,
+      "max_p1_count": 0,
+      "require_zoomed_crop_check": true,
+      "require_aios_falsifier_pass": true,
+      "require_canvas_sha256_match": true
+    },
+    "town_3d": {
+      "executable": "tools/town_pipeline_v3/town_falsifier_gate.py",
+      "required_frames": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F06",
+        "F07",
+        "F08",
+        "F09"
+      ],
+      "color_check": {
+        "neon_foliage": {
+          "hue_deg": [68.0, 118.0],
+          "s_min": 0.72,
+          "v_min": 0.78,
+          "max_pct": 1.0
+        },
+        "cobalt_rock_shadow": {
+          "hue_deg": [214.0, 242.0],
+          "s_min": 0.62,
+          "v_range": [0.42, 0.75],
+          "y_min_frac": 0.38,
+          "max_pct": 1.25
+        },
+        "crushed_black": {
+          "v_max": 0.04,
+          "y_range_frac": [0.05, 0.92],
+          "max_pct": 1.5
+        }
+      },
+      "full_gate": {
+        "required_domains": ["trees", "scene"],
+        "min_falsifier_score": 8.0,
+        "min_vision_qa_score": 7.5,
+        "max_p1_count": 0,
+        "require_color_check_pass": true,
+        "require_sha256_match": true
+      }
+    },
+    "runtime_ceilings": {
+      "physics_hz": 120,
+      "walk_cases_parity": "5099/5099",
+      "max_draw_calls": 350,
+      "max_gpu_med_ms": 10.0,
+      "min_fade_transparency": 0.55,
+      "strict_3d_import_cmd": "python3 .agents/skills/godot-asset-integration/scripts/audit_godot_imports.py --strict-3d"
+    }
+  }
+}

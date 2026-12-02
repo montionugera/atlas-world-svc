@@ -66,42 +66,37 @@ def _load_all(folder: Path) -> list[dict]:
     return out
 
 
-def _world_atlas_cfg(studio: Path) -> dict | None:
+def _atlas_json(studio: Path) -> dict | None:
     p = studio / "maps" / "world-godscar-atlas.json"
-    if not p.exists():
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+def _studio_file(studio: Path, repo_rel: str) -> Path:
+    """Index paths are repo-relative (content/studio/...); resolve them under the studio dir in use."""
+    return studio / Path(repo_rel).relative_to("content/studio")
+
+
+def _world_atlas_cfg(studio: Path) -> dict | None:
+    """F-312: the atlas plus whatever content/studio/maps/index.json declares; a missing or corrupt declared file raises."""
+    cfg = _atlas_json(studio)
+    if cfg is None:
         return None
-    try:
-        cfg = json.loads(p.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    step03_map = {
-        "clockwork": "continent-02-clockwork-steppe-step0-3.json",
-        "verdant": "continent-04-verdant-step0-3.json",
-        "frostbound": "continent-05-frostbound-step0-3.json",
-        "embercaldera": "continent-06-embercaldera-step0-3.json",
-        "stormtide": "continent-07-stormtide-step0-3.json",
-        "umbral": "continent-08-umbral-step0-3.json",
-        "astral": "continent-09-astral-step0-3.json",
-    }
-    vec_path = studio / "maps" / "hearthbloom-vector.json"
-    hb_vec = None
-    if vec_path.exists():
-        try:
-            hb_vec = json.loads(vec_path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            hb_vec = None
-    for r in cfg.get("realms") or []:
-        for v in r.get("views") or []:
-            vid = v.get("id")
-            if vid == "hearthbloom" and hb_vec is not None:
-                v["vector_map"] = hb_vec
-            elif vid in step03_map:
-                sp = studio / "maps" / "step0-3" / step03_map[vid]
-                if sp.exists():
-                    try:
-                        v["vector_map"] = json.loads(sp.read_text(encoding="utf-8"))
-                    except (OSError, ValueError):
-                        pass
+    index = json.loads((studio / "maps" / "index.json").read_text(encoding="utf-8"))
+    views = {v.get("id"): v for r in cfg.get("realms") or [] for v in r.get("views") or []}
+    for cid, entry in index["continents"].items():
+        view = views.get(entry["view_id"])
+        if view is None:
+            raise ValueError(f"maps/index.json: {cid} names view {entry['view_id']!r}, absent from world-godscar-atlas.json")
+        vector_map = json.loads(_studio_file(studio, entry["step0_3"]).read_text(encoding="utf-8"))
+        if entry["step4_roads"]:
+            vector_map["routes"] = json.loads(_studio_file(studio, entry["step4_roads"]).read_text(encoding="utf-8"))["routes"]
+        for key, field in (("underlay_image", "step5_underlay"), ("step5_image", "step5_art")):
+            if entry[field]:
+                if not _studio_file(studio, entry[field]).is_file():
+                    raise FileNotFoundError(f"maps/index.json declares missing {entry[field]}")
+                vector_map[key] = entry[field]
+        vector_map["layer_counts"] = entry["layer_counts"]
+        view["vector_map"] = vector_map
     return cfg
 
 
@@ -193,7 +188,7 @@ def record(kind: str, id_: str) -> dict | None:
     m = build_map(kind, id_)
     if m:
         out["map"] = m
-    cfg = _world_atlas_cfg(_studio_dir())
+    cfg = _atlas_json(_studio_dir())
     hp = ((cfg or {}).get("hero_portraits") or {}).get(f"{kind}:{id_}")
     if isinstance(hp, dict) and hp.get("image"):
         out["heroPortrait"] = hp

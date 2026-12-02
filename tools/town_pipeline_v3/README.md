@@ -197,3 +197,14 @@ Every surface is drawn once. After the solids are built, the bake walks every dr
 - Camera: `fade_view_check.gd` picks its 12 samples from where the settled camera ends up, so `bridge_west_river` (the one failure before the proximity fade) left the sample set; it is not shown fixed.
 - Camera: a faded solid freed while the rig lives would throw each frame (no `IsInstanceValid` check); nothing frees one today.
 - A free-form road refused as `freeform_zero_span` is left out of the pieces, so a neighbour at the shared node also reports `freeform_end_unterminated`, `unreachable_piece` and `corridor_too_narrow` under its own name. The plan is still refused; the extra lines are noise.
+
+
+## Layer 4 Finish — Full Town (`maro_bell_v3_town_finish.tscn`, F-311)
+
+- **Scene:** `game-client/scenes/towns/maro_bell_v3_town_finish.tscn` (sibling to untouched `maro_bell_v3_town_greybox.tscn`)
+- **Kit generator:** `python3 tools/town_pipeline_v3/build_town_finish_kit.py` → `game-client/assets/data/towns/maro_bell_v3_town_finish_kit.json` (`54/54` buildings across 6 districts via 2-surface trim atlas + 6 per-instance district palettes, `47` urban + `7` garden park layer-1 blocking prop colliders with `>= 0.90m` lane/exit clearance and `h <= 0.94m`)
+- **120 Hz physics parity:**
+  `godot-bg --headless --path game-client -s ../tools/town_pipeline_v3/walk_cases_driver.gd -- --cases=res://assets/data/towns/maro_bell_v3_town.baked.json --scene=res://scenes/towns/maro_bell_v3_town_finish.tscn`
+- **GPU runtime & visual probes (`T01..T12`):**
+  `godot-bg --path game-client -s ../tools/town_pipeline_v3/verify_finish_town.gd`
+  `python3 tools/town_pipeline_v3/town_falsifier_gate.py --color-check /tmp/maro-v3-town-renders --suite town`

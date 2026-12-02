@@ -31,6 +31,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -50,6 +51,16 @@ BESTIARY_PATH = CONTENT_DIR / "bestiary" / "bestiary.json"
 GROUND_PALETTES_PATH = CONTENT_DIR / "ground_palettes.json"
 DERIVED_SPINE_PATH = CONTENT_DIR / "spine" / "derived.json"
 STORY_REGIONS_PATH = CONTENT_DIR / "story" / "regions.json"
+STUDIO_MAPS_DIR = CONTENT_DIR / "studio" / "maps"
+STUDIO_MAPS_INDEX_NAME = "index.json"
+STUDIO_STEP_DIRS = ("step0-3", "step4", "step5")
+STUDIO_SHARED_ROLES = (
+    (re.compile(r"step4/hearthbloom-step4-pilot-chain\.json"), "step4_pilot_chain"),
+    (re.compile(r"step5/continent-[a-z0-9-]+--continent-[a-z0-9-]+-seam-underlay\.png"), "step5_seam_underlay"),
+    (re.compile(r"step5/three-continents-step5(-canvas|-preview)?\.png"), "step5_supercontinent_art"),
+    (re.compile(r"step5/three-continents-step5-manifest\.json"), "step5_supercontinent_manifest"),
+)
+LEGACY_VECTOR_RE = re.compile(r"-vector(-underlay)?\.[a-z]+$")
 
 PLAYER_SCALE_BAND = [0.9, 1.2]
 
@@ -1972,6 +1983,124 @@ def build_client_world_maps_manifest(
     }
 
 
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def build_studio_maps_index(maps_dir: Path = STUDIO_MAPS_DIR) -> tuple[dict[str, Any], list[str]]:
+    """content/studio/maps/index.json: the one list of map files the Game DB web may read."""
+    errors: list[str] = []
+    atlas = load_json(maps_dir / "world-godscar-atlas.json")
+    view_by_continent = {
+        v["continent_record"].split(":", 1)[1]: v["id"]
+        for realm in atlas.get("realms") or [] if realm.get("id") == "surface"
+        for v in realm.get("views") or [] if str(v.get("continent_record") or "").startswith("continent:")
+    }
+    root = maps_dir.parents[2]
+    referenced: set[Path] = set()
+
+    def ref(path: Path) -> str | None:
+        if not path.is_file():
+            return None
+        referenced.add(path)
+        return path.relative_to(root).as_posix()
+
+    for cid in sorted(set(view_by_continent) - {p.name[: -len("-step0-3.json")] for p in (maps_dir / "step0-3").glob("continent-*-step0-3.json")}):
+        errors.append(f"surface view {view_by_continent[cid]!r} names {cid}, which has no step0-3 map")
+    continents: dict[str, Any] = {}
+    for s03_path in sorted((maps_dir / "step0-3").glob("continent-*-step0-3.json")):
+        cid = s03_path.name[: -len("-step0-3.json")]
+        if cid not in view_by_continent:
+            errors.append(f"{cid} has a step0-3 map but no surface view in world-godscar-atlas.json")
+        s4_path = maps_dir / "step4" / f"{cid}-step4.json"
+        s03_doc = load_json(s03_path)
+        routes = load_json(s4_path)["routes"] if s4_path.is_file() else s03_doc.get("routes") or []
+        continents[cid] = {
+            "view_id": view_by_continent.get(cid),
+            "step0_3": ref(s03_path),
+            "step4_roads": ref(s4_path),
+            "step4_seed": ref(maps_dir / "step4" / "seeds" / f"{cid}-route-specs.json"),
+            "step5_art": ref(maps_dir / "step5" / f"{cid}-step5.png"),
+            "step5_underlay": ref(maps_dir / "step5" / f"{cid}-underlay.png"),
+            "step5_blueprint": ref(maps_dir / "step5" / f"{cid}-layout-blueprint.png"),
+            "layer_counts": {
+                "districts": len(s03_doc.get("districts") or []),
+                "routes": len(routes),
+                "transports": len(s03_doc.get("transports") or []),
+                "nodes": len(s03_doc.get("nodes") or []),
+            },
+        }
+        if bool(continents[cid]["step5_art"]) != bool(continents[cid]["step5_underlay"]):
+            errors.append(f"{cid} needs both step5 art and step5 underlay, or neither")
+
+    shared: dict[str, str] = {}
+    for step in STUDIO_STEP_DIRS:
+        for path in sorted((maps_dir / step).rglob("*")):
+            if not path.is_file() or path.name == ".DS_Store" or path in referenced:
+                continue
+            rel = path.relative_to(maps_dir).as_posix()
+            role = next((r for rx, r in STUDIO_SHARED_ROLES if rx.fullmatch(rel)), None)
+            if role is None:
+                errors.append(f"orphan map file not referenced by index.json: content/studio/maps/{rel}")
+                continue
+            shared[ref(path)] = role
+    for path in sorted(maps_dir.rglob("*")):
+        if path.is_file() and LEGACY_VECTOR_RE.search(path.name):
+            errors.append(f"legacy shadow map file must not exist: {path.relative_to(root).as_posix()}")
+
+    index = {
+        "schema_version": "1.0.0",
+        "generated_by": "scripts/compile_world_maps.py",
+        "continents": continents,
+        "shared": shared,
+        "files": {p.relative_to(root).as_posix(): _sha256(p) for p in sorted(referenced)},
+    }
+    return index, errors
+
+
+def _index_text(index: dict[str, Any]) -> str:
+    return json.dumps(index, indent=2, sort_keys=True) + "\n"
+
+
+def write_studio_maps_index(maps_dir: Path = STUDIO_MAPS_DIR) -> list[str]:
+    """Writes nothing when the build has errors, so the stale index keeps failing --check."""
+    index, errors = build_studio_maps_index(maps_dir)
+    if not errors:
+        (maps_dir / STUDIO_MAPS_INDEX_NAME).write_text(_index_text(index), encoding="utf-8")
+    return errors
+
+
+def refresh_studio_maps_index(written_dir: Path) -> int:
+    """Map pipelines call this at exit; output written outside content/studio/maps leaves the index alone."""
+    if not written_dir.resolve().is_relative_to(STUDIO_MAPS_DIR.resolve()):
+        return 0
+    errors = write_studio_maps_index()
+    for err in errors:
+        print(f"[studio-index] FAIL: {err}", file=sys.stderr)
+    if not errors:
+        print("[studio-index] refreshed content/studio/maps/index.json")
+    return 1 if errors else 0
+
+
+def check_studio_maps_index(maps_dir: Path = STUDIO_MAPS_DIR) -> list[str]:
+    index, errors = build_studio_maps_index(maps_dir)
+    path = maps_dir / STUDIO_MAPS_INDEX_NAME
+    if not path.is_file():
+        return errors + [f"missing {path.name} (run python3 scripts/compile_world_maps.py --studio-index)"]
+    if path.read_text(encoding="utf-8") == _index_text(index):
+        return errors
+    try:
+        disk_files = json.loads(path.read_text(encoding="utf-8")).get("files") or {}
+    except ValueError as exc:
+        return errors + [f"corrupt {path.name}: {exc}"]
+    fresh = index["files"]
+    detail = [f"missing on disk: {p}" for p in sorted(set(disk_files) - set(fresh))]
+    detail += [f"not in index: {p}" for p in sorted(set(fresh) - set(disk_files))]
+    detail += [f"sha256 mismatch: {p}" for p in sorted(set(fresh) & set(disk_files)) if fresh[p] != disk_files[p]]
+    return errors + [f"stale content/studio/maps/{path.name} (run python3 scripts/compile_world_maps.py --studio-index): "
+                     + ("; ".join(detail) or "fields differ")]
+
+
 def verify_compiled_maps(
     compiled_docs: list[dict[str, Any]],
     bestiary: list[dict[str, Any]],
@@ -2057,7 +2186,14 @@ def verify_compiled_maps(
 def main() -> int:
     parser = argparse.ArgumentParser(description="Compile L1-L3 World Spine into playable v3 Unified Map Documents.")
     parser.add_argument("--check", action="store_true", help="Verify all 44 maps are up-to-date and 100%% bound without writing.")
+    parser.add_argument("--studio-index", action="store_true", help="Only rebuild content/studio/maps/index.json.")
     args = parser.parse_args()
+
+    if args.studio_index:
+        index_errors = write_studio_maps_index()
+        for err in index_errors:
+            print(f"[compile_world_maps] FAIL: {err}", file=sys.stderr)
+        return 1 if index_errors else 0
 
     bestiary: list[dict[str, Any]] = load_json(BESTIARY_PATH)
     palettes_doc: dict[str, Any] = load_json(GROUND_PALETTES_PATH)
@@ -2217,6 +2353,8 @@ def main() -> int:
                 errors.append(
                     f"Missing compiled studio runtime manifest on disk: {runtime_manifest_path.relative_to(ROOT)}"
                 )
+    errors.extend(check_studio_maps_index() if args.check else write_studio_maps_index())
+
     for doc in compiled:
         mid = doc["mapId"]
         spawns = len(doc.get("spawnAreas", []))

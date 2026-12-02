@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "repo": "atlas-world-svc",
+  "archetype": "game-3d",
+  "bypass_threshold": { "max_lines": 250, "max_files": 3 },
+  "orchestrator": { "role": "chief_of_staff", "edits_code": false },
+  "lanes": [
+    {
+      "id": "server-rs",
+      "role": "Rust Simulation & Gateway Specialist",
+      "owns": ["server-rs/**"],
+      "forbidden": ["pnpm-workspace.yaml", "pnpm-lock.yaml", "README.md", "CLAUDE.md", "k8s/**", ".github/**", ".claude/team-org.json", ".gitignore"],
+      "verify_cmd": "cd server-rs && cargo check --all-targets --jobs 2",
+      "model_tier": "standard"
+    },
+    {
+      "id": "contracts-web",
+      "role": "TypeScript Contracts & Web Client Specialist",
+      "owns": ["contracts/**", "client/**"],
+      "forbidden": ["pnpm-workspace.yaml", "pnpm-lock.yaml", "README.md", "CLAUDE.md", "k8s/**", ".github/**", ".claude/team-org.json", ".gitignore"],
+      "verify_cmd": "cd contracts && npx tsc --noEmit",
+      "model_tier": "standard"
+    },
+    {
+      "id": "godot-client",
+      "role": "Godot 4.7 3D Client & Visual Specialist",
+      "owns": ["game-client/**"],
+      "forbidden": ["pnpm-workspace.yaml", "pnpm-lock.yaml", "README.md", "CLAUDE.md", "k8s/**", ".github/**", ".claude/team-org.json", ".gitignore"],
+      "verify_cmd": "python3 .agents/skills/godot-asset-integration/scripts/audit_godot_imports.py --strict-3d",
+      "model_tier": "pro"
+    },
+    {
+      "id": "content-docs",
+      "role": "World Content, Schemas & Docs Specialist",
+      "owns": ["content/**", "schemas/**", "docs/**"],
+      "forbidden": ["pnpm-workspace.yaml", "pnpm-lock.yaml", "README.md", "CLAUDE.md", "k8s/**", ".github/**", ".claude/team-org.json", ".gitignore"],
+      "verify_cmd": "node scripts/check_content.mjs --only=spine && node scripts/check_world_digest.mjs --check",
+      "model_tier": "standard"
+    },
+    {
+      "id": "tooling-tests",
+      "role": "Scripts, Blender Tools, Atelier & Test Suite Specialist",
+      "owns": ["scripts/**", "tools/**", "atelier/**", "tests/**"],
+      "forbidden": ["pnpm-workspace.yaml", "pnpm-lock.yaml", "README.md", "CLAUDE.md", "k8s/**", ".github/**", ".claude/team-org.json", ".gitignore"],
+      "verify_cmd": "python3 -m pytest tests -q",
+      "model_tier": "standard"
+    }
+  ],
+  "integrator": {
+    "role": "Integrator",
+    "owns": ["pnpm-workspace.yaml", "pnpm-lock.yaml", "README.md", "CLAUDE.md", "k8s/**", ".github/**", ".claude/team-org.json", ".gitignore"],
+    "build_cmd": "./scripts/precheck.sh --no-install"
+  },
+  "falsifiers": [
+    {
+      "id": "code-falsifier",
+      "kind": "aios-review-chain",
+      "gate_cmd": "./scripts/precheck.sh --no-install",
+      "model_tier": "pro",
+      "veto": true
+    },
+    {
+      "id": "visual-qa",
+      "kind": "visual-qa",
+      "gate_cmd": "./scripts/godot-verify.sh ATLAS_VERIFY_PIPELINE_CHAR '^\\[PipelineCharVerify\\] VERDICT PASS$'",
+      "model_tier": "pro",
+      "veto": true
+    }
+  ],
+  "known_traps": [
+    "1 game unit = 1m (coord_scale=1); never fix a scale bug by editing coord_scale alone (docs/unit-contract.md).",
+    "Server-authoritative SimClock (server-rs/src/core/clock.rs); never gate simulation ticks on Instant::now() or Date::now().",
+    "Use pnpm at repo root (npm install fails on workspace:*); client/react-client uses separate npm ci.",
+    "Never edit main, .claude/worktrees/_release, or another feature's worktree directly; work in a claimed psrw feature worktree."
+  ]
+}

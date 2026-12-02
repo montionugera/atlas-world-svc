@@ -14,6 +14,21 @@ check_e011() {
   ./scripts/godot-verify.sh ATLAS_VERIFY_POC_MARO_10M '^\[PocMaro10mVerify\] VERDICT PASS$'
 }
 
+check_e014() {
+  echo "[epic-check] Verifying E-014 (Upgrade Modeling V2: Zero-Credit Humanoid & Creature 3D Pipeline + Godot QA Hardening)"
+  ( cd "$ROOT_DIR/atelier/asset-forge" && npm test )
+  node "$ROOT_DIR/atelier/asset-forge/validate.mjs" --manifest "$ROOT_DIR/game-client/assets/manifest.json"
+  python3 "$ROOT_DIR/.agents/skills/godot-asset-integration/scripts/audit_godot_imports.py" --strict-3d
+  "$ROOT_DIR/scripts/godot-verify.sh" ATLAS_VERIFY_PIPELINE_CHAR '^\[PipelineCharVerify\] VERDICT PASS$'
+  echo "[epic-check] FAIL (fail-closed): E-014 Slice 3 pilot asset promotion (5-tier frost_wolf + H1/H3 pair in game-client/assets/) has not shipped yet." >&2
+  return 1
+}
+
+if [[ "${PSRW_EPIC_ID:-}" == "E-014" || "${1:-}" == "E-014" ]]; then
+  check_e014
+  exit $?
+fi
+
 if [[ "${PSRW_EPIC_ID:-}" == "E-011" || "${1:-}" == "E-011" ]]; then
   check_e011
   echo "[epic-check] PASS — E-011 First 10 Minutes POC assertions verified."

@@ -24,6 +24,7 @@ Outputs into game-client/assets/models/env/maro-clean/:
   - maro_curb_corner_90.glb
   - maro_cliff_outcrop_a.glb
   - maro_cliff_outcrop_b.glb
+  - maro_cliff_waterfall.glb
 
 All exported as plain glTF 2.0, <= 3.00 MiB, min_y = 0.000m, VCOL baked AO, outward normals.
 """
@@ -790,7 +791,13 @@ def build_paving_quay_curve(
     kit.export_glb([obj], filename, expected_min_y=0.0, min_y_tol=0.01)
 
 
-def _add_organic_strata_crag(
+def _hash01(idx: int, salt: int) -> float:
+    n = (idx * 374761393 + salt * 668265263) & 0xFFFFFFFF
+    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
+    return ((n ^ (n >> 16)) & 0xFFFFFF) / float(0x1000000)
+
+
+def _add_faceted_limestone_slab(
     bm: bmesh.types.BMesh,
     cx: float,
     cy_b: float,
@@ -798,54 +805,70 @@ def _add_organic_strata_crag(
     ry: float,
     peak_h: float,
     seed: float,
-    n_sides: int = 10,
-    tilt_x: float = 0.0,
-    tilt_y: float = 0.0,
+    n_sides: int = 7,
+    shear_x: float = 0.0,
+    shear_y: float = 0.0,
+    top_tilt_x: float = 0.34,
+    top_tilt_y: float = 0.22,
+    base_z: float = 0.0,
+    mat_idx: int = 0,
+    bevel_width: float = 0.085,
+    tiers: list[tuple[float, float, float]] | None = None,
+    ridge_peak: float = 0.16,
 ) -> None:
-    """Create a stepped-strata displaced limestone crag with a 3.00m root skirt and zero overhangs."""
     tmp = bmesh.new()
+    step = (2.0 * math.pi) / n_sides
     base_angles = [
-        2.0 * math.pi * i / n_sides + 0.10 * math.sin(seed * 3.1 + i * 1.7)
+        i * step + 0.18 * step * math.sin(seed * 2.7 + i * 2.1)
         for i in range(n_sides)
     ]
     base_radii = [
-        1.0 + 0.16 * math.sin(i * 2.3 + seed) + 0.08 * math.cos(i * 3.7 - seed * 0.5)
+        0.90 + 0.18 * math.sin(i * 1.9 + seed * 1.3) + 0.10 * math.cos(i * 3.1 - seed * 0.7)
         for i in range(n_sides)
     ]
 
-    ring_specs = [
-        (0.00, 1.00, 0.00),
-        (1.50, 0.96, 0.00),
-        (3.00, 0.90, 0.04),
-        (min(4.60, peak_h * 0.48), 0.78, 0.08),
-        (min(4.62, peak_h * 0.49), 0.68, 0.09),
-        (min(6.20, peak_h * 0.68), 0.56, 0.12),
-        (min(7.80, peak_h * 0.84), 0.38, 0.15),
-        (peak_h, 0.16, 0.18),
-    ]
+    if tiers is None:
+        tiers = [
+            (0.00, 1.08, 0.00),
+            (0.28, 0.93, 0.15),
+            (0.58, 0.74, 0.32),
+            (0.84, 0.48, 0.46),
+            (1.00, 0.24, 0.56),
+        ]
+
+    ridge_ang = math.atan2(top_tilt_y, top_tilt_x) if (abs(top_tilt_x) + abs(top_tilt_y) > 1e-4) else (seed * 1.7)
+    rc, rs = math.cos(ridge_ang), math.sin(ridge_ang)
 
     rings: list[list[bmesh.types.BMVert]] = []
-    for r_idx, (zh, r_scale, shift_t) in enumerate(ring_specs):
+    for r_idx, (ht, r_scale, sh_t) in enumerate(tiers):
         ring_v: list[bmesh.types.BMVert] = []
-        max_shift = max(0.0, (0.94 - r_scale) * min(rx, ry) * 0.65)
-        sx = max(-max_shift, min(max_shift, tilt_x * shift_t * rx))
-        sy = max(-max_shift, min(max_shift, tilt_y * shift_t * ry))
+        sx = shear_x * sh_t * rx
+        sy = shear_y * sh_t * ry
+        z_tier = base_z + peak_h * ht
+        crest_t = max(0.0, (ht - 0.55) / 0.45)
         for i in range(n_sides):
             ang = base_angles[i]
-            jitter = 1.0 if r_idx == 0 else (1.0 + 0.05 * math.sin(r_idx * 2.1 + i * 1.9 + seed))
-            rad = min(base_radii[i] * r_scale * jitter, base_radii[i] * (1.0 if r_idx == 0 else 0.95))
-            vx = cx + rx * rad * math.cos(ang) + sx
-            vy = cy_b + ry * rad * math.sin(ang) + sy
+            ca, sa = math.cos(ang), math.sin(ang)
+            facet_var = 1.0 if r_idx == 0 else (1.0 + 0.065 * math.sin(r_idx * 2.3 + i * 1.8 + seed))
+            rad = base_radii[i] * r_scale * facet_var
+            lx = rx * rad * ca
+            ly = ry * rad * sa
+            if crest_t > 0.0:
+                along = lx * rc + ly * rs
+                across = -lx * rs + ly * rc
+                across *= 1.0 - 0.46 * crest_t
+                lx = along * rc - across * rs
+                ly = along * rs + across * rc
+            vx = cx + lx + sx
+            vy = cy_b + ly + sy
             if r_idx == 0:
-                vz = 0.0
-            elif r_idx == len(ring_specs) - 1:
-                vz = max(3.40, zh + 0.45 * tilt_x * math.cos(ang) + 0.35 * math.sin(i * 1.9 + seed))
-            elif r_idx in (3, 4):
-                vz = zh + 0.04 * math.sin(i * 2.1 + seed)
-            elif r_idx >= 5:
-                vz = zh + 0.18 * math.sin(i * 2.1 + r_idx + seed)
+                vz = base_z
             else:
-                vz = zh
+                plane_dip = (vx - (cx + sx)) * top_tilt_x + (vy - (cy_b + sy)) * top_tilt_y
+                if r_idx == len(tiers) - 1:
+                    vz = max(base_z + peak_h * 0.62, z_tier + plane_dip * 0.72)
+                else:
+                    vz = max(base_z + 0.16, z_tier + plane_dip * (0.28 + 0.34 * ht))
             ring_v.append(tmp.verts.new((vx, vy, vz)))
         rings.append(ring_v)
 
@@ -856,105 +879,554 @@ def _add_organic_strata_crag(
         for i in range(n_sides):
             j = (i + 1) % n_sides
             tmp.faces.new([ra[i], ra[j], rb[j], rb[i]])
-    tmp.faces.new(rings[-1])
+
+    top_ring = rings[-1]
+    top_cx = sum(v.co.x for v in top_ring) / float(n_sides)
+    top_cy = sum(v.co.y for v in top_ring) / float(n_sides)
+    top_max_z = max(v.co.z for v in top_ring)
+    apex_off_x = 0.22 * rx * tiers[-1][1] * rc
+    apex_off_y = 0.22 * ry * tiers[-1][1] * rs
+    apex_v = tmp.verts.new((top_cx + apex_off_x, top_cy + apex_off_y, top_max_z + peak_h * ridge_peak))
+    for i in range(n_sides):
+        j = (i + 1) % n_sides
+        tmp.faces.new([top_ring[i], top_ring[j], apex_v])
 
     bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
-    bmesh.ops.triangulate(tmp, faces=list(tmp.faces))
+    if bevel_width > 0.005:
+        ridge_thresh = math.radians(26.0)
+        ridge_edges = [
+            e
+            for e in tmp.edges
+            if len(e.link_faces) == 2
+            and e.calc_face_angle(0.0) > ridge_thresh
+            and min(v.co.z for v in e.verts) > base_z + 0.05
+        ]
+        if ridge_edges:
+            bmesh.ops.bevel(
+                tmp,
+                geom=ridge_edges,
+                offset=bevel_width,
+                offset_type="OFFSET",
+                segments=1,
+                profile=0.5,
+                affect="EDGES",
+                clamp_overlap=True,
+            )
+
+    bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
+    ngons = [f for f in tmp.faces if len(f.verts) > 4]
+    if ngons:
+        bmesh.ops.triangulate(tmp, faces=ngons)
     for f in tmp.faces:
         f.smooth = False
-    kit.merge_tmp_bm(bm, tmp, mat_idx=0)
+        f.material_index = mat_idx
+    kit.merge_tmp_bm(bm, tmp, mat_idx=mat_idx)
+
+
+def _linear_to_srgb(val: float) -> float:
+    c = max(0.0, min(1.0, float(val)))
+    if c <= 0.0031308:
+        return 12.92 * c
+    return 1.055 * (c ** (1.0 / 2.4)) - 0.055
+
+
+def _apply_weighted_normals(obj: bpy.types.Object, keep_sharp: bool = False, weight: int = 70) -> None:
+    mod = obj.modifiers.new(name="WeightedNormal", type="WEIGHTED_NORMAL")
+    mod.mode = "FACE_AREA"
+    mod.weight = weight
+    mod.keep_sharp = keep_sharp
+
+
+def _add_monolith_rock_lobe(
+    bm: bmesh.types.BMesh,
+    cx: float,
+    cy_b: float,
+    rx: float,
+    ry: float,
+    peak_h: float,
+    seed: float,
+    n_sides: int = 10,
+    shear_x: float = 0.07,
+    shear_y: float = -0.03,
+    crest_tilt_x: float = 0.13,
+    crest_tilt_y: float = 0.08,
+    base_z: float = -3.2,
+    skirt_flare: float = 1.40,
+    dome_roundness: float = 0.09,
+    mat_idx: int = 0,
+) -> None:
+    tmp = bmesh.new()
+    rot_off = (seed * 1.37) % (2.0 * math.pi)
+    base_angles = [
+        rot_off + (2.0 * math.pi * i) / float(n_sides) + 0.08 * math.sin(i * 2.1 + seed)
+        for i in range(n_sides)
+    ]
+    base_radii = [
+        1.0
+        + 0.11 * math.sin(2.0 * a + seed * 1.43)
+        + 0.06 * math.cos(3.0 * a - seed * 0.87)
+        for a in base_angles
+    ]
+
+    ground_z = max(base_z + 0.55, min(0.15, peak_h * 0.04))
+    above_h = max(0.55, peak_h - ground_z)
+    apron_z = base_z + (ground_z - base_z) * 0.52
+    apron_flare = 1.0 + (skirt_flare - 1.0) * 0.55
+    shoulder_z = ground_z + above_h * (1.0 - dome_roundness)
+    tiers = [
+        (base_z, skirt_flare, -0.10, 0.00),
+        (apron_z, apron_flare, -0.04, 0.03),
+        (ground_z, 1.13, 0.02, 0.08),
+        (ground_z + above_h * 0.36, 1.00, 0.34, 0.30),
+        (ground_z + above_h * 0.72, 0.86, 0.68, 0.66),
+        (shoulder_z, 0.73, 0.92, 0.92),
+        (peak_h - above_h * dome_roundness * 0.25, 0.54, 0.98, 0.98),
+    ]
+    max_dip = 0.16 * above_h
+
+    rings: list[list[bmesh.types.BMVert]] = []
+    for r_idx, (z_tier, r_scale, sh_t, dip_w) in enumerate(tiers):
+        ring_v: list[bmesh.types.BMVert] = []
+        sx = shear_x * sh_t * rx
+        sy = shear_y * sh_t * ry
+        for i, ang in enumerate(base_angles):
+            ca, sa = math.cos(ang), math.sin(ang)
+            undul = 1.0 + 0.028 * math.sin(r_idx * 1.4 + ang * 2.0 + seed)
+            rad = base_radii[i] * r_scale * undul
+            vx = cx + rx * rad * ca + sx
+            vy = cy_b + ry * rad * sa + sy
+            if r_idx == 0:
+                vz = base_z
+            else:
+                dx = vx - (cx + sx)
+                dy = vy - (cy_b + sy)
+                raw_dip = dx * crest_tilt_x + dy * crest_tilt_y
+                clamped_dip = max(-max_dip, min(max_dip, raw_dip))
+                vz = max(base_z + 0.18, z_tier + clamped_dip * dip_w)
+            ring_v.append(tmp.verts.new((vx, vy, vz)))
+        rings.append(ring_v)
+
+    tmp.faces.new(list(reversed(rings[0])))
+    for r_idx in range(len(rings) - 1):
+        ra, rb = rings[r_idx], rings[r_idx + 1]
+        for i in range(n_sides):
+            j = (i + 1) % n_sides
+            tmp.faces.new([ra[i], ra[j], rb[j], rb[i]])
+
+    top_ring = rings[-1]
+    top_cx = sum(v.co.x for v in top_ring) / float(n_sides)
+    top_cy = sum(v.co.y for v in top_ring) / float(n_sides)
+    top_cz = sum(v.co.z for v in top_ring) / float(n_sides)
+    crown_h = max(0.06, min(0.34, above_h * dome_roundness * 0.42))
+    summit_v = tmp.verts.new((top_cx, top_cy, top_cz + crown_h))
+    for i in range(n_sides):
+        j = (i + 1) % n_sides
+        tmp.faces.new([top_ring[i], top_ring[j], summit_v])
+
+    bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
+    ngons = [f for f in tmp.faces if len(f.verts) > 4]
+    if ngons:
+        bmesh.ops.triangulate(tmp, faces=ngons)
+    for f in tmp.faces:
+        f.smooth = True
+        f.material_index = mat_idx
+    kit.merge_tmp_bm(bm, tmp, mat_idx=mat_idx)
+
+
+def _unify_and_sculpt_monolith(
+    bm: bmesh.types.BMesh,
+    base_z: float,
+    voxel_size: float,
+    smooth_iters: int,
+    target_tris: int,
+    strata_seed: float,
+    strata_amp: float = 0.14,
+) -> bmesh.types.BMesh:
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    tmp_mesh = bpy.data.meshes.new("_cliff_remesh_tmp")
+    bm.to_mesh(tmp_mesh)
+    bm.free()
+
+    tmp_obj = bpy.data.objects.new("_cliff_remesh_tmp", tmp_mesh)
+    bpy.context.scene.collection.objects.link(tmp_obj)
+    bpy.ops.object.select_all(action="DESELECT")
+    tmp_obj.select_set(True)
+    bpy.context.view_layer.objects.active = tmp_obj
+
+    remesh = tmp_obj.modifiers.new(name="VoxelRemesh", type="REMESH")
+    remesh.mode = "VOXEL"
+    remesh.voxel_size = voxel_size
+    remesh.use_smooth_shade = True
+    bpy.ops.object.modifier_apply(modifier=remesh.name)
+
+    smooth = tmp_obj.modifiers.new(name="SmoothRock", type="SMOOTH")
+    smooth.factor = 0.45
+    smooth.iterations = smooth_iters
+    bpy.ops.object.modifier_apply(modifier=smooth.name)
+
+    cur_tris = sum(max(1, len(p.vertices) - 2) for p in tmp_obj.data.polygons)
+    if cur_tris > target_tris:
+        dec = tmp_obj.modifiers.new(name="DecimateRock", type="DECIMATE")
+        dec.decimate_type = "COLLAPSE"
+        dec.ratio = max(0.04, min(1.0, float(target_tris) / float(cur_tris)))
+        dec.use_collapse_triangulate = True
+        bpy.ops.object.modifier_apply(modifier=dec.name)
+
+    out_bm = bmesh.new()
+    out_bm.from_mesh(tmp_obj.data)
+    bpy.data.objects.remove(tmp_obj, do_unlink=True)
+    bpy.data.meshes.remove(tmp_mesh, do_unlink=True)
+
+    bmesh.ops.recalc_face_normals(out_bm, faces=out_bm.faces)
+    out_bm.normal_update()
+
+    min_z_cur = min(v.co.z for v in out_bm.verts)
+    z_shift = base_z - min_z_cur
+    if abs(z_shift) > 1e-4:
+        for v in out_bm.verts:
+            v.co.z += z_shift
+
+    for v in out_bm.verts:
+        h_above = max(0.0, v.co.z - base_z)
+        h_mask = min(1.0, h_above / 1.4)
+        if h_mask <= 0.01:
+            continue
+        nx, ny, nz = v.normal.x, v.normal.y, v.normal.z
+        horiz_len = math.hypot(nx, ny)
+        if horiz_len > 0.25:
+            ux, uy = nx / horiz_len, ny / horiz_len
+            az = math.atan2(uy, ux)
+            dip_z = v.co.z + 0.14 * v.co.x - 0.08 * v.co.y
+            broad_strata = math.sin(dip_z * 1.15 + strata_seed)
+            cleavage_plane = math.cos(5.0 * az + strata_seed * 1.3)
+            macro_rib = math.sin(v.co.x * 0.24 - v.co.y * 0.22 + strata_seed * 1.7)
+            wall_w = max(0.0, 1.0 - abs(nz) * 0.78)
+            disp = strata_amp * h_mask * wall_w * (0.48 * broad_strata + 0.32 * cleavage_plane + 0.20 * macro_rib)
+            v.co.x += ux * disp
+            v.co.y += uy * disp
+
+    interior_verts = [v for v in out_bm.verts if v.co.z > base_z + 0.14]
+    if interior_verts:
+        bmesh.ops.smooth_vert(
+            out_bm,
+            verts=interior_verts,
+            factor=0.18,
+            use_axis_x=True,
+            use_axis_y=True,
+            use_axis_z=True,
+        )
+
+    for v in out_bm.verts:
+        if v.co.z < base_z + 0.06:
+            v.co.z = base_z
+
+    ngons = [f for f in out_bm.faces if len(f.verts) > 4]
+    if ngons:
+        bmesh.ops.triangulate(out_bm, faces=ngons)
+    bmesh.ops.recalc_face_normals(out_bm, faces=out_bm.faces)
+    for f in out_bm.faces:
+        f.smooth = True
+        f.material_index = 0
+    return out_bm
+
+
+def _add_carved_feeder_channel(
+    bm: bmesh.types.BMesh,
+    base_z: float = 8.4,
+    mat_idx: int = 0,
+) -> None:
+    tmp = bmesh.new()
+    x_prof = [-6.6, -5.0, -3.4, -1.6, 1.6, 3.4, 5.0, 6.6]
+    y_prof_rel = [2.9, 2.0, 0.70, 0.0, 0.0, 0.75, 2.05, 2.95]
+    z_slices = [
+        (-8.8, 14.8, 1.08),
+        (-5.2, 14.1, 1.02),
+        (-2.0, 13.5, 0.96),
+        (-0.2, 13.1, 0.92),
+        (1.4, 12.75, 0.88),
+    ]
+
+    top_rows: list[list[bmesh.types.BMVert]] = []
+    bot_rows: list[list[bmesh.types.BMVert]] = []
+    for s_idx, (gz, bed_y, w_mul) in enumerate(z_slices):
+        by = -gz
+        t_row = []
+        b_row = []
+        for i, (xp, dy) in enumerate(zip(x_prof, y_prof_rel)):
+            jitter_x = 0.08 * math.sin(s_idx * 2.1 + i * 2.5)
+            jitter_y = 0.08 * math.cos(s_idx * 1.7 - i * 1.9) if abs(xp) > 1.6 else 0.0
+            vx = xp * w_mul + jitter_x
+            vz_top = bed_y + dy + jitter_y
+            t_row.append(tmp.verts.new((vx, by, vz_top)))
+            b_row.append(tmp.verts.new((vx * 1.08, by, base_z)))
+        top_rows.append(t_row)
+        bot_rows.append(b_row)
+
+    n_cols = len(x_prof)
+    n_rows = len(z_slices)
+    for r in range(n_rows - 1):
+        for c in range(n_cols - 1):
+            tmp.faces.new([top_rows[r][c], top_rows[r][c + 1], top_rows[r + 1][c + 1], top_rows[r + 1][c]])
+            tmp.faces.new([bot_rows[r][c], bot_rows[r + 1][c], bot_rows[r + 1][c + 1], bot_rows[r][c + 1]])
+        tmp.faces.new([bot_rows[r][0], top_rows[r][0], top_rows[r + 1][0], bot_rows[r + 1][0]])
+        tmp.faces.new([bot_rows[r][-1], bot_rows[r + 1][-1], top_rows[r + 1][-1], top_rows[r][-1]])
+
+    for c in range(n_cols - 1):
+        tmp.faces.new([bot_rows[0][c], bot_rows[0][c + 1], top_rows[0][c + 1], top_rows[0][c]])
+        tmp.faces.new([bot_rows[-1][c], top_rows[-1][c], top_rows[-1][c + 1], bot_rows[-1][c + 1]])
+
+    bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
+    ngons = [f for f in tmp.faces if len(f.verts) > 4]
+    if ngons:
+        bmesh.ops.triangulate(tmp, faces=ngons)
+    for f in tmp.faces:
+        f.smooth = True
+        f.material_index = mat_idx
+    kit.merge_tmp_bm(bm, tmp, mat_idx=mat_idx)
+
+
+def _paint_cliff_splat_vcol(
+    bm: bmesh.types.BMesh,
+    moss_min_z: float = 3.2,
+    wet_channel_half_x: float = 0.0,
+    wet_base_z: float = 0.0,
+    mat_idx: int = 0,
+    max_moss: float = 0.50,
+    max_wet: float = 0.28,
+) -> None:
+    col_layer = kit.ensure_vcol_layer(bm, name="Col", default=(0.0, 0.0, 1.0, 0.0))
+    bm.normal_update()
+
+    vert_concavity: dict[bmesh.types.BMVert, float] = {}
+    for v in bm.verts:
+        max_c = 0.0
+        for e in v.link_edges:
+            if len(e.link_faces) != 2:
+                continue
+            f0, f1 = e.link_faces[0], e.link_faces[1]
+            c0, c1 = f0.calc_center_median(), f1.calc_center_median()
+            if (c0 - c1).dot(f0.normal - f1.normal) < -1e-6:
+                conc = max(0.0, min(1.0, 1.0 - f0.normal.dot(f1.normal)))
+                if conc > max_c:
+                    max_c = conc
+        vert_concavity[v] = max_c
+
+    for f in bm.faces:
+        if f.material_index != mat_idx:
+            continue
+        for loop in f.loops:
+            v = loop.vert
+            vco = v.co
+            up = max(0.0, v.normal.z)
+            conc = vert_concavity.get(v, 0.0)
+            crevice_suppress = max(0.0, 1.0 - conc * 2.8)
+            in_wet_gorge = wet_channel_half_x > 0.0 and abs(vco.x) < wet_channel_half_x
+            if up >= 0.74 and vco.z >= moss_min_z and not in_wet_gorge:
+                pocket = 0.5 + 0.5 * math.sin(vco.x * 0.42 + vco.y * 0.38 + 0.8) * math.cos(vco.x * 0.24 - vco.y * 0.31)
+                t_up = min(1.0, (up - 0.74) / 0.16)
+                t_z = min(1.0, (vco.z - moss_min_z) / 1.6)
+                moss = min(max_moss, max_moss * t_up * (0.50 + 0.50 * t_z) * (0.55 + 0.45 * pocket) * crevice_suppress)
+            else:
+                moss = 0.0
+            wet = 0.0
+            if wet_base_z > 0.0 and vco.z < wet_base_z:
+                t_w = max(0.0, min(1.0, (wet_base_z - vco.z) / max(wet_base_z, 0.15)))
+                wet = max_wet * (0.30 + 0.70 * t_w)
+            rock = max(0.0, 1.0 - moss - wet)
+            # Encode linear splat weights into sRGB so Blender glTF export outputs exact linear COLOR_0
+            loop[col_layer] = (
+                0.0,
+                _linear_to_srgb(moss),
+                _linear_to_srgb(rock),
+                wet,
+            )
 
 
 def build_cliff_outcrop(filename: str, obj_name: str, variant: int) -> None:
-    """Build sculpted organic stepped-strata limestone crags with 3.00m root skirts."""
     kit.reset_scene()
     bm = bmesh.new()
-    col_layer = kit.ensure_vcol_layer(bm, name="Col", default=(0.0, 0.08, 0.92, 0.0))
 
     if variant == 0:
-        # Outcrop A: 6 overlapping stepped-strata limestone crags (~11x9m, peak ~9.2m)
-        spires = [
-            (-1.2, -0.4, 3.6, 3.0, 8.9, 1.1, 12, -0.35, 0.25),
-            ( 1.9,  0.6, 3.2, 2.7, 7.6, 2.4, 12,  0.40, -0.20),
-            (-2.8,  1.2, 2.7, 2.4, 6.2, 3.7, 10, -0.45, -0.30),
-            ( 0.4, -1.9, 3.0, 2.5, 6.9, 4.9, 10,  0.20, 0.40),
-            ( 2.9, -1.3, 2.4, 2.2, 5.4, 6.2, 10,  0.50, 0.15),
-            (-0.3,  2.1, 2.8, 2.3, 5.8, 7.5, 10, -0.15, -0.45),
+        lobes = [
+            (-0.9,  0.3, 4.9, 4.1, 7.1, 1.3,  0.09, -0.04,  0.14,  0.09, 0.08),
+            ( 3.2,  0.5, 4.2, 3.6, 5.4, 2.7,  0.10, -0.04,  0.15,  0.08, 0.09),
+            (-4.0,  0.8, 3.9, 3.4, 4.7, 3.9,  0.08, -0.03,  0.13,  0.09, 0.09),
+            ( 0.6, -2.4, 4.3, 3.3, 3.5, 5.1,  0.07, -0.04,  0.11,  0.07, 0.11),
+            (-1.2,  3.1, 4.5, 3.5, 3.8, 6.4,  0.06, -0.02,  0.11,  0.09, 0.11),
+            ( 4.6, -1.6, 3.3, 2.9, 2.3, 7.6,  0.06, -0.03,  0.09,  0.06, 0.14),
+            (-4.2, -1.9, 3.4, 2.9, 2.4, 8.8,  0.06, -0.03,  0.09,  0.06, 0.14),
         ]
+        moss_min_z = 3.2
     else:
-        # Outcrop B: 7 overlapping stepped-strata bluff crags (~13x10m, peak ~11.2m)
-        spires = [
-            (-1.4, -0.5, 4.2, 3.5, 11.1, 1.7, 12, -0.30, 0.20),
-            ( 2.2,  0.7, 3.7, 3.1,  9.4, 2.9, 12,  0.45, -0.25),
-            (-3.4,  1.4, 3.1, 2.8,  7.4, 4.1, 10, -0.50, -0.35),
-            ( 0.5, -2.3, 3.5, 2.9,  8.3, 5.3, 10,  0.25, 0.45),
-            ( 3.4, -1.5, 2.8, 2.5,  6.5, 6.7, 10,  0.55, 0.20),
-            (-0.4,  2.5, 3.2, 2.7,  6.8, 7.9, 10, -0.20, -0.50),
-            (-2.6, -2.1, 2.6, 2.3,  5.9, 9.1, 10, -0.40, 0.35),
+        lobes = [
+            (-1.2,  0.2, 5.4, 4.3, 8.0, 1.9, -0.09, -0.04, -0.14,  0.09, 0.08),
+            ( 3.5,  0.6, 4.6, 3.8, 6.2, 3.1, -0.10, -0.04, -0.15,  0.08, 0.09),
+            (-4.6,  0.9, 4.3, 3.6, 5.1, 4.3, -0.08, -0.03, -0.13,  0.09, 0.09),
+            ( 0.8, -2.5, 4.6, 3.5, 4.0, 5.5, -0.07, -0.04, -0.11,  0.07, 0.11),
+            (-0.6,  3.3, 4.9, 3.6, 3.5, 8.1, -0.06, -0.02, -0.11,  0.09, 0.11),
+            ( 5.4, -1.4, 3.6, 3.1, 2.6, 9.3, -0.06, -0.03, -0.09,  0.06, 0.14),
+            (-5.1, -1.8, 3.5, 3.0, 2.5, 10.5, -0.06, -0.03, -0.09,  0.06, 0.14),
         ]
+        moss_min_z = 3.6
 
-    for cx, cy_b, rx, ry, peak_h, seed, ns, tx, ty in spires:
-        _add_organic_strata_crag(bm, cx, cy_b, rx, ry, peak_h, seed, n_sides=ns, tilt_x=tx, tilt_y=ty)
+    for cx, cy_b, rx, ry, peak_h, seed, sx, sy, tx, ty, dr in lobes:
+        _add_monolith_rock_lobe(
+            bm, cx, cy_b, rx, ry, peak_h, seed,
+            n_sides=10, shear_x=sx, shear_y=sy, crest_tilt_x=tx, crest_tilt_y=ty,
+            base_z=-3.2, skirt_flare=1.40, dome_roundness=dr,
+        )
 
-    bm.normal_update()
-    for f in bm.faces:
-        up = max(0.0, f.normal.z)
-        for loop in f.loops:
-            vco = loop.vert.co
-            local_y = vco.z
-            if up >= 0.86 and local_y > 4.2:
-                pocket = math.sin(vco.x * 0.9 + vco.y * 0.7) > 0.25
-                if pocket:
-                    moss = min(0.36, 0.18 + 0.18 * (up - 0.86) / 0.14)
-                else:
-                    moss = 0.04
-            else:
-                moss = 0.01 + 0.04 * max(0.0, min(1.0, (up - 0.45) / 0.40))
-            rock = 1.0 - moss
-            loop[col_layer] = (0.0, moss, rock, 0.0)
+    bm = _unify_and_sculpt_monolith(
+        bm,
+        base_z=-3.2,
+        voxel_size=0.22,
+        smooth_iters=3,
+        target_tris=3800 if variant == 0 else 4100,
+        strata_seed=1.7 + variant * 2.9,
+        strata_amp=0.14,
+    )
+    _paint_cliff_splat_vcol(bm, moss_min_z=moss_min_z, mat_idx=0, max_moss=0.50, wet_base_z=0.0)
 
     obj = kit.finalize_mesh_object(
         obj_name, bm, ["mat_terrain_splat"],
-        smooth_sharp_angle_deg=32.0, box_uv_scale=2.5, ground_ao_height=None,
+        smooth_sharp_angle_deg=None, box_uv_scale=2.6, ground_ao_height=None, recalc_normals=False,
     )
-    kit.export_glb([obj], filename, expected_min_y=0.0, min_y_tol=0.01)
+    _apply_weighted_normals(obj, keep_sharp=False, weight=70)
+    out_path = kit.export_glb([obj], filename, expected_min_y=-3.2, min_y_tol=0.05)
+    if out_path.stat().st_size > 800 * 1024:
+        raise RuntimeError(f"{filename} exceeds 800 KiB ({out_path.stat().st_size} bytes)")
+
+
+def build_cliff_waterfall() -> None:
+    kit.reset_scene()
+    bm = bmesh.new()
+    mat_names = ["mat_cliff_rock"]
+
+    canyon_lobes = [
+        (-11.4, -3.0, 6.2, 5.0, 17.6, 11.0,  0.09,  0.04, -0.12, -0.07, -3.0, 1.36, 0.08),
+        ( 11.0, -2.5, 5.8, 4.8, 16.4, 23.0, -0.09,  0.04,  0.12, -0.07, -3.0, 1.36, 0.08),
+        ( -8.4,  0.8, 4.1, 4.1, 16.5, 31.0,  0.08,  0.04, -0.13, -0.07, -3.0, 1.28, 0.09),
+        (  8.2,  1.2, 3.9, 3.9, 15.4, 37.0, -0.08,  0.04,  0.13, -0.07, -3.0, 1.28, 0.09),
+        ( -8.0, -6.6, 5.2, 4.4, 16.9, 43.0,  0.08, -0.03, -0.11,  0.07, -3.0, 1.34, 0.09),
+        (  7.6, -6.2, 5.0, 4.2, 16.0, 47.0, -0.07, -0.03,  0.11,  0.07, -3.0, 1.34, 0.09),
+        (-15.4, -0.2, 5.8, 4.6, 13.8, 53.0,  0.09,  0.04, -0.13, -0.07, -3.0, 1.38, 0.10),
+        ( 15.0,  0.4, 5.6, 4.4, 12.7, 59.0, -0.08,  0.04,  0.13, -0.07, -3.0, 1.38, 0.10),
+        ( -9.4,  3.8, 4.5, 3.8, 12.6, 61.0,  0.08,  0.05, -0.13, -0.08, -3.0, 1.32, 0.11),
+        (  9.2,  4.2, 4.3, 3.6, 11.4, 67.0, -0.08,  0.05,  0.13, -0.08, -3.0, 1.32, 0.11),
+        (-17.2,  3.4, 5.4, 4.4,  8.6, 71.0,  0.08,  0.04, -0.13, -0.08, -3.0, 1.42, 0.12),
+        ( 16.6,  3.8, 5.4, 4.4,  7.5, 79.0, -0.08,  0.04,  0.13, -0.08, -3.0, 1.42, 0.12),
+        (-12.4,  5.6, 4.6, 3.8,  6.8, 83.0,  0.07,  0.04, -0.12, -0.09, -3.0, 1.40, 0.13),
+        ( 12.0,  5.8, 4.6, 3.8,  5.8, 89.0, -0.07,  0.04,  0.12, -0.09, -3.0, 1.40, 0.13),
+        ( -3.4, -2.4, 3.2, 2.6, 11.8, 97.0,  0.04,  0.03, -0.06, -0.06, -3.0, 1.24, 0.10),
+        (  3.4, -2.2, 3.2, 2.6, 11.6, 101.0, -0.04,  0.03,  0.06, -0.06, -3.0, 1.24, 0.10),
+        (  0.0, -2.8, 3.6, 2.6, 11.4, 107.0,  0.01,  0.03,  0.02, -0.06, -3.0, 1.24, 0.10),
+        ( -2.8, -0.8, 2.6, 2.0,  7.2, 113.0,  0.03,  0.03, -0.06, -0.07, -3.0, 1.22, 0.12),
+        (  2.8, -0.6, 2.6, 2.0,  6.8, 119.0, -0.03,  0.03,  0.06, -0.07, -3.0, 1.22, 0.12),
+        (  0.0, -0.4, 2.8, 1.9,  4.6, 127.0,  0.01,  0.03,  0.01, -0.07, -3.0, 1.22, 0.14),
+    ]
+    for gx, gz, rx, rz, ph, sd, sx, sz, tx, tz, bz, sf, dr in canyon_lobes:
+        _add_monolith_rock_lobe(
+            bm, gx, -gz, rx, rz, ph, sd,
+            n_sides=10, shear_x=sx, shear_y=-sz, crest_tilt_x=tx, crest_tilt_y=-tz,
+            base_z=bz, skirt_flare=sf, dome_roundness=dr, mat_idx=0,
+        )
+
+    _add_carved_feeder_channel(bm, base_z=8.4, mat_idx=0)
+
+    plunge_boulders = [
+        (-12.0,  7.6, 4.8, 3.8, 4.4, 131.0,  0.06,  0.03, -0.09, -0.07, -2.8, 1.40, 0.18),
+        ( 11.4,  7.4, 4.6, 3.6, 4.0, 137.0, -0.06,  0.03,  0.09, -0.07, -2.8, 1.40, 0.18),
+        ( -8.4,  8.6, 3.8, 3.2, 3.2, 149.0,  0.05,  0.03, -0.09, -0.07, -2.6, 1.36, 0.20),
+        (  8.2,  8.8, 3.8, 3.2, 3.0, 157.0, -0.05,  0.03,  0.09, -0.07, -2.6, 1.36, 0.20),
+        ( -6.6, 10.6, 3.3, 2.8, 2.25, 163.0,  0.04,  0.03, -0.08, -0.06, -2.4, 1.34, 0.22),
+        (  6.8, 10.8, 3.4, 2.9, 2.25, 173.0, -0.04,  0.03,  0.08, -0.06, -2.4, 1.34, 0.22),
+        (-10.0, 11.4, 3.7, 3.1, 2.5, 181.0,  0.04,  0.03, -0.08, -0.06, -2.4, 1.36, 0.22),
+        ( 10.2, 11.6, 3.6, 3.0, 2.3, 191.0, -0.04,  0.03,  0.08, -0.06, -2.4, 1.36, 0.22),
+        ( -5.4, 12.8, 2.7, 2.3, 1.55, 197.0,  0.03,  0.02, -0.06, -0.05, -2.2, 1.32, 0.24),
+        (  5.6, 13.0, 2.8, 2.4, 1.55, 211.0, -0.03,  0.02,  0.06, -0.05, -2.2, 1.32, 0.24),
+        ( -4.0, 13.8, 2.2, 1.9, 1.15, 223.0,  0.02,  0.02, -0.05, -0.04, -2.0, 1.30, 0.26),
+        (  4.2, 13.7, 2.3, 2.0, 1.15, 229.0, -0.02,  0.02,  0.05, -0.04, -2.0, 1.30, 0.26),
+    ]
+    for gx, gz, rx, rz, ph, sd, sx, sz, tx, tz, bz, sf, dr in plunge_boulders:
+        _add_monolith_rock_lobe(
+            bm, gx, -gz, rx, rz, ph, sd,
+            n_sides=12, shear_x=sx, shear_y=-sz, crest_tilt_x=tx, crest_tilt_y=-tz,
+            base_z=bz, skirt_flare=sf, dome_roundness=dr, mat_idx=0,
+        )
+
+    bm = _unify_and_sculpt_monolith(
+        bm,
+        base_z=-3.0,
+        voxel_size=0.33,
+        smooth_iters=2,
+        target_tris=9200,
+        strata_seed=4.3,
+        strata_amp=0.17,
+    )
+    _paint_cliff_splat_vcol(bm, moss_min_z=11.4, wet_channel_half_x=5.6, wet_base_z=0.65, mat_idx=0, max_moss=0.52, max_wet=0.30)
+    kit.apply_world_box_uv(bm, scale_m=2.8)
+
+    obj = kit.finalize_mesh_object(
+        "MaroCliffWaterfall",
+        bm,
+        mat_names,
+        smooth_sharp_angle_deg=None,
+        box_uv_scale=None,
+        preserve_existing_uv=True,
+        ground_ao_height=None,
+        recalc_normals=False,
+    )
+    _apply_weighted_normals(obj, keep_sharp=False, weight=70)
+    out_path = kit.export_glb([obj], "maro_cliff_waterfall.glb", expected_min_y=-3.0, min_y_tol=0.05)
+    if out_path.stat().st_size > 800 * 1024:
+        raise RuntimeError(f"maro_cliff_waterfall.glb exceeds 800 KiB ({out_path.stat().st_size} bytes)")
 
 
 def main() -> None:
     try:
-        build_quay_seawall_8m()
-        _build_retaining_wall_common("maro_retaining_wall_straight_8m.glb", "MaroRetainingWallStraight8m", 3.30, arched=False)
-        _build_retaining_wall_common("maro_retaining_wall_arched_8m.glb", "MaroRetainingWallArched8m", 3.30, arched=True)
-        _build_retaining_wall_common("maro_retaining_wall_high_8m.glb", "MaroRetainingWallHigh8m", 5.20, arched=True)
-        _build_retaining_wall_common("maro_retaining_wall_high_straight_8m.glb", "MaroRetainingWallHighStraight8m", 5.20, arched=False)
-        _build_retaining_pier("maro_retaining_pier_corner.glb", "MaroRetainingPierCorner", 1.80, 3.50)
-        _build_retaining_pier("maro_retaining_pier_tall.glb", "MaroRetainingPierTall", 1.90, 5.40)
-        _build_grand_stair("maro_grand_stair_275cm.glb", "MaroGrandStair275cm", 8, 8, 2.75, 6.00, 1.40, cheek_w=0.55)
-        _build_grand_stair("maro_side_stair_275cm.glb", "MaroSideStair275cm", 8, 8, 2.75, 3.80, 1.20, cheek_w=0.50)
-        _build_grand_stair("maro_grand_stair_465cm.glb", "MaroGrandStair465cm", 13, 14, 4.65, 6.00, 1.60, cheek_w=0.60)
-        build_bridge_three_arch()
-        _build_paving_pad("maro_paving_pad_24x16.glb", "MaroPavingPad24x16", 24.0, 16.0, 0.46)
-        _build_paving_pad("maro_paving_pad_24x12.glb", "MaroPavingPad24x12", 24.0, 12.0, 0.46)
-        _build_paving_pad("maro_paving_pad_12x12.glb", "MaroPavingPad12x12", 12.0, 12.0, 0.46)
-        _build_paving_pad("maro_paving_pad_12x5.glb", "MaroPavingPad12x5", 12.0, 5.0, 0.46)
-        _build_paving_pad("maro_paving_pad_12x4.glb", "MaroPavingPad12x4", 12.0, 4.0, 0.46)
-        _build_paving_pad("maro_paving_pad_8x8.glb", "MaroPavingPad8x8", 8.0, 8.0, 0.46)
-        _build_paving_pad("maro_paving_pad_6x12.glb", "MaroPavingPad6x12", 6.0, 12.0, 0.46)
-        _build_paving_pad("maro_paving_pad_6x10.glb", "MaroPavingPad6x10", 6.0, 10.0, 0.46)
-        build_paving_quay_curve(
-            "maro_paving_quay_curve_ce.glb", "MaroPavingQuayCurveCE",
-            [(-6.0, 6.05), (-2.87, 6.35), (6.0, 8.20)],
-        )
-        build_paving_quay_curve(
-            "maro_paving_quay_curve_e.glb", "MaroPavingQuayCurveE",
-            [(-6.0, 6.30), (0.52, 8.10), (6.0, 9.80)],
-        )
-        build_paving_circle_r10()
-        _build_paving_pad("maro_paving_landing_8x4.glb", "MaroPavingLanding8x4", 8.0, 4.0, 0.46)
-        build_curb_curved_r6()
-        build_curb_corner_90()
+        argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+        only_cliffs = "--only-cliffs" in argv
+        only_outcrops = "--only-outcrops" in argv
+        only_waterfall = "--only-waterfall" in argv
+        if only_waterfall:
+            build_cliff_waterfall()
+            return
+        if not only_cliffs and not only_outcrops:
+            build_quay_seawall_8m()
+            _build_retaining_wall_common("maro_retaining_wall_straight_8m.glb", "MaroRetainingWallStraight8m", 3.30, arched=False)
+            _build_retaining_wall_common("maro_retaining_wall_arched_8m.glb", "MaroRetainingWallArched8m", 3.30, arched=True)
+            _build_retaining_wall_common("maro_retaining_wall_high_8m.glb", "MaroRetainingWallHigh8m", 5.20, arched=True)
+            _build_retaining_wall_common("maro_retaining_wall_high_straight_8m.glb", "MaroRetainingWallHighStraight8m", 5.20, arched=False)
+            _build_retaining_pier("maro_retaining_pier_corner.glb", "MaroRetainingPierCorner", 1.80, 3.50)
+            _build_retaining_pier("maro_retaining_pier_tall.glb", "MaroRetainingPierTall", 1.90, 5.40)
+            _build_grand_stair("maro_grand_stair_275cm.glb", "MaroGrandStair275cm", 8, 8, 2.75, 6.00, 1.40, cheek_w=0.55)
+            _build_grand_stair("maro_side_stair_275cm.glb", "MaroSideStair275cm", 8, 8, 2.75, 3.80, 1.20, cheek_w=0.50)
+            _build_grand_stair("maro_grand_stair_465cm.glb", "MaroGrandStair465cm", 13, 14, 4.65, 6.00, 1.60, cheek_w=0.60)
+            build_bridge_three_arch()
+            _build_paving_pad("maro_paving_pad_24x16.glb", "MaroPavingPad24x16", 24.0, 16.0, 0.46)
+            _build_paving_pad("maro_paving_pad_24x12.glb", "MaroPavingPad24x12", 24.0, 12.0, 0.46)
+            _build_paving_pad("maro_paving_pad_12x12.glb", "MaroPavingPad12x12", 12.0, 12.0, 0.46)
+            _build_paving_pad("maro_paving_pad_12x5.glb", "MaroPavingPad12x5", 12.0, 5.0, 0.46)
+            _build_paving_pad("maro_paving_pad_12x4.glb", "MaroPavingPad12x4", 12.0, 4.0, 0.46)
+            _build_paving_pad("maro_paving_pad_8x8.glb", "MaroPavingPad8x8", 8.0, 8.0, 0.46)
+            _build_paving_pad("maro_paving_pad_6x12.glb", "MaroPavingPad6x12", 6.0, 12.0, 0.46)
+            _build_paving_pad("maro_paving_pad_6x10.glb", "MaroPavingPad6x10", 6.0, 10.0, 0.46)
+            build_paving_quay_curve(
+                "maro_paving_quay_curve_ce.glb", "MaroPavingQuayCurveCE",
+                [(-6.0, 6.05), (-2.87, 6.35), (6.0, 8.20)],
+            )
+            build_paving_quay_curve(
+                "maro_paving_quay_curve_e.glb", "MaroPavingQuayCurveE",
+                [(-6.0, 6.30), (0.52, 8.10), (6.0, 9.80)],
+            )
+            build_paving_circle_r10()
+            _build_paving_pad("maro_paving_landing_8x4.glb", "MaroPavingLanding8x4", 8.0, 4.0, 0.46)
+            build_curb_curved_r6()
+            build_curb_corner_90()
         build_cliff_outcrop("maro_cliff_outcrop_a.glb", "MaroCliffOutcropA", 0)
         build_cliff_outcrop("maro_cliff_outcrop_b.glb", "MaroCliffOutcropB", 1)
+        if not only_outcrops:
+            build_cliff_waterfall()
     except Exception:
         traceback.print_exc()
         sys.exit(1)

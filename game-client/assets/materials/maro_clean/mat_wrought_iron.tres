@@ -1,9 +1,22 @@
-[gd_resource type="StandardMaterial3D" load_steps=1 format=3]
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_clean_arch_painterly.gdshader" id="1_shd"]
 
 [resource]
 resource_name = "mat_wrought_iron"
-vertex_color_use_as_albedo = true
-albedo_color = Color(0.145, 0.160, 0.195, 1.0)
-metallic = 0.78
-roughness = 0.40
-metallic_specular = 0.55
+shader = ExtResource("1_shd")
+shader_parameter/use_normal_map = false
+shader_parameter/albedo_tint = Color(0.19, 0.18, 0.185, 1.0)
+shader_parameter/albedo_gamma = 1.0
+shader_parameter/albedo_saturation = 0.85
+shader_parameter/painterly_drift_strength = 0.08
+shader_parameter/vcol_strength = 0.55
+shader_parameter/roughness_base = 0.38
+shader_parameter/roughness_variation = 0.08
+shader_parameter/metallic_val = 0.78
+shader_parameter/specular_val = 0.65
+shader_parameter/shadow_tint = Color(0.32, 0.33, 0.39, 1.0)
+shader_parameter/sun_tint = Color(1.0, 0.96, 0.90, 1.0)
+shader_parameter/wrap_amount = 0.16
+shader_parameter/shadow_floor = 0.12
+shader_parameter/edge_highlight_strength = 0.24

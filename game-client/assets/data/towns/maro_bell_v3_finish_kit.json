@@ -1,0 +1,129 @@
+{
+  "version": "4.3-slice",
+  "materials": {
+    "road_cobble": "res://assets/materials/maro_v2/mat_v2_market_cobble.tres",
+    "plaza_flagstone": "res://assets/materials/maro_clean/mat_plaza_flagstone.tres",
+    "terrace_slate": "res://assets/materials/maro_v2/mat_v2_terrace_slate.tres",
+    "ashlar": "res://assets/materials/maro_clean/mat_ashlar.tres",
+    "stone_coping": "res://assets/materials/maro_clean/mat_stone_coping.tres",
+    "stone_plinth": "res://assets/materials/maro_clean/mat_stone_plinth.tres",
+    "plaster": "res://assets/materials/maro_clean/mat_plaster.tres",
+    "roof_blue": "res://assets/materials/maro_clean/mat_roof_maro_blue.tres",
+    "roof_terracotta": "res://assets/materials/maro_clean/mat_roof_terracotta.tres",
+    "brass": "res://assets/materials/maro_clean/mat_brass.tres",
+    "wrought_iron": "res://assets/materials/maro_clean/mat_wrought_iron.tres",
+    "window_glow": "res://assets/materials/maro_clean/mat_window_glow.tres",
+    "river_water": "res://assets/materials/maro_clean/mat_river_water.tres",
+    "water_basin": "res://assets/materials/maro_clean/mat_water_basin.tres",
+    "water_jet": "res://assets/materials/maro_clean/mat_water_jet.tres",
+    "waterfall": "res://assets/materials/maro_clean/mat_waterfall_cascade.tres",
+    "alpine_terrain": "res://assets/materials/maro_v2/mat_v2_alpine_terrain.tres",
+    "cliff_rock": "res://assets/materials/maro_clean/mat_cliff_rock.tres",
+    "oak_timber": "res://assets/materials/maro_clean/mat_oak_timber.tres",
+    "bark": "res://assets/materials/maro_clean/mat_bark.tres",
+    "lantern_glow": "res://assets/materials/maro_clean/mat_lantern_glass.tres"
+  },
+  "shaders": {
+    "house_fade": "res://assets/shaders/maro_v3_house_fade.gdshader",
+    "foliage_tree": "res://assets/shaders/maro_v3_foliage_tree.gdshader",
+    "genshin_grass": "res://assets/shaders/maro_v3_genshin_grass.gdshader",
+    "plunge_foam": "res://assets/shaders/maro_plunge_foam.gdshader",
+    "fountain_water": "res://assets/shaders/maro_v3_fountain_water.gdshader",
+    "fountain_jet": "res://assets/shaders/maro_v3_water_jet.gdshader"
+  },
+  "textures": {
+    "leaf_emerald": "res://assets/models/env/maro-bell-v3/textures/maro_v3_genshin_leaves_emerald.png",
+    "leaf_blossom": "res://assets/models/env/maro-bell-v3/textures/maro_v3_genshin_leaves_blossom.png",
+    "leaf_pine": "res://assets/models/env/maro-bell-v3/textures/maro_v3_genshin_leaves_pine.png",
+    "loam_mulch": "res://assets/models/env/maro-bell-v3/textures/maro_v3_loam_mulch.png"
+  },
+  "plaza_plan_ids": [
+    "central_compass_plaza",
+    "terrace_landing_nw",
+    "plaza_crossing",
+    "plaza_stair_approach"
+  ],
+  "bridge_plan_ids": [
+    "bridge_south_main"
+  ],
+  "shore_ramp_plan_ids": [
+    "shore_ramp_west"
+  ],
+  "house_catalog": [
+    {
+      "id": "house_1f_a",
+      "scene": "res://assets/models/env/maro-bell-v3/kit/maro_v3_house_1f_a.glb",
+      "size": [6.6, 7.6, 5.4]
+    },
+    {
+      "id": "house_1f_b",
+      "scene": "res://assets/models/env/maro-bell-v3/kit/maro_v3_house_1f_b.glb",
+      "size": [7.0, 7.8, 5.8]
+    },
+    {
+      "id": "house_2f_a",
+      "scene": "res://assets/models/env/maro-bell-v3/kit/maro_v3_house_2f_a.glb",
+      "size": [7.6, 11.2, 6.2]
+    },
+    {
+      "id": "house_2f_b",
+      "scene": "res://assets/models/env/maro-bell-v3/kit/maro_v3_house_2f_b.glb",
+      "size": [8.2, 11.6, 6.6]
+    },
+    {
+      "id": "house_2f_c",
+      "scene": "res://assets/models/env/maro-bell-v3/kit/maro_v3_house_2f_c.glb",
+      "size": [7.2, 10.8, 6.0]
+    }
+  ],
+  "house_overrides": {
+    "Lot_Guild_Guard_W": "house_1f_a",
+    "Lot_Guild_Stable_E": "house_1f_b",
+    "Lot_Guild_Gate_MidE": "house_2f_c",
+    "Lot_Guild_Tavern_In1": "house_2f_b",
+    "Lot_Guild_Armory_In2": "house_2f_a",
+    "Lot_Craft_Alchemy_In3": "house_2f_c",
+    "roof_microcase_lower_house": "house_1f_a"
+  },
+  "gate_kit": {
+    "tower": "res://assets/models/env/maro-bell-v3/kit/maro_v3_gate_tower.glb",
+    "arch_bridge": "res://assets/models/env/maro-bell-v3/kit/maro_v3_gate_arch_bridge.glb",
+    "curtain_wall": "res://assets/models/env/maro-bell-v3/kit/maro_v3_curtain_wall.glb"
+  },
+  "props": {
+    "plaza_fountain": "res://assets/models/env/maro-bell-v3/kit/maro_v3_plaza_fountain.glb",
+    "tree_pack": "res://assets/models/env/maro-bell-v3/kit/maro_v3_tree_pack.glb",
+    "bush_emerald": "res://assets/models/env/maro-clean/bush_emerald_large.glb",
+    "bush_blossom": "res://assets/models/env/maro-clean/bush_blossom_small.glb",
+    "hydrangea_planter": "res://assets/models/env/maro-clean/hydrangea_planter_clean.glb",
+    "bench": "res://assets/models/env/maro-clean/plaza_bench_clean.glb",
+    "market_stall": "res://assets/models/env/maro-clean/market_stall_clean.glb",
+    "market_stall_blue": "res://assets/models/env/maro-clean/market_stall_blue_clean.glb",
+    "fallen_petals": "res://assets/models/env/maro-clean/maro_fallen_petals.glb",
+    "banner": "res://assets/models/env/maro-clean/maro_bell_banner_clean.glb",
+    "lantern": "res://assets/models/env/maro-clean/street_lantern_clean.glb",
+    "cliff_outcrop_a": "res://assets/models/env/maro-clean/maro_cliff_outcrop_a.glb",
+    "cliff_outcrop_b": "res://assets/models/env/maro-clean/maro_cliff_outcrop_b.glb",
+    "cliff_waterfall": "res://assets/models/env/maro-clean/maro_cliff_waterfall.glb",
+    "sailboat": "res://assets/models/env/maro-clean/maro_sailboat_clean.glb",
+    "lilypad": "res://assets/models/env/maro-clean/maro_lilypad_cluster.glb"
+  },
+  "backdrop": {
+    "sanctuary_landmark": "res://assets/models/env/maro-bell-v3/kit/maro_bell_sanctuary_hall.glb",
+    "windmill_tower": "res://assets/models/env/maro-bell-v3/kit/maro_v3_windmill_tower.glb",
+    "outer_houses": [
+      "res://assets/models/env/maro-bell-v3/kit/maro_v3_house_1f_a.glb",
+      "res://assets/models/env/maro-bell-v3/kit/maro_v3_house_2f_a.glb",
+      "res://assets/models/env/maro-bell-v3/kit/maro_v3_house_2f_b.glb",
+      "res://assets/models/env/maro-bell-v3/kit/maro_v3_house_1f_b.glb",
+      "res://assets/models/env/maro-bell-v3/kit/maro_v3_house_2f_c.glb"
+    ]
+  },
+  "tree_scales": {
+    "Emerald": 1.0,
+    "Blossom": 0.96,
+    "BirchSlender": 0.98,
+    "CypressSpire": 1.02,
+    "ApricotGolden": 0.96
+  }
+}

@@ -1,16 +1,12 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_disabled;
 
-// Maro Bell v3 R6 — Fast GPU-Optimized Genshin Grass Shader:
-// Synced 1:1 with maro_v3_terrain_splat.gdshader palette & cloud shadows,
-// lightweight vertex ALU (no 3x3 inverse or 9-octave vertex FBM!) for 40+ FPS playtest.
-
-uniform vec4 grass_deep_olive : source_color = vec4(0.25, 0.41, 0.16, 1.0);
-uniform vec4 grass_mid_olive : source_color = vec4(0.44, 0.57, 0.22, 1.0);
-uniform vec4 grass_sunlit_olive : source_color = vec4(0.59, 0.68, 0.26, 1.0);
-uniform vec4 grass_tip_gold : source_color = vec4(0.62, 0.69, 0.27, 1.0);
-uniform vec4 grass_crest_glow : source_color = vec4(0.66, 0.72, 0.29, 1.0);
-uniform vec4 shadow_teal : source_color = vec4(0.44, 0.58, 0.80, 1.0);
+uniform vec4 grass_deep_olive : source_color = vec4(0.34, 0.55, 0.25, 1.0);
+uniform vec4 grass_mid_olive : source_color = vec4(0.49, 0.67, 0.30, 1.0);
+uniform vec4 grass_sunlit_olive : source_color = vec4(0.60, 0.74, 0.36, 1.0);
+uniform vec4 grass_tip_gold : source_color = vec4(0.67, 0.78, 0.42, 1.0);
+uniform vec4 grass_crest_glow : source_color = vec4(0.71, 0.81, 0.46, 1.0);
+uniform vec4 shadow_teal : source_color = vec4(0.46, 0.64, 0.64, 1.0);
 uniform float crest_glow_strength : hint_range(0.0, 0.4) = 0.24;
 uniform bool is_flower = false;
 
@@ -27,6 +23,7 @@ uniform float actor_radius : hint_range(0.2, 3.0) = 1.85;
 uniform float actor_bend_strength : hint_range(0.0, 2.5) = 1.75;
 
 varying float v_height;
+varying float v_petal_u;
 varying float v_gust;
 varying vec2 v_world_xz;
 varying float v_world_y;
@@ -50,10 +47,19 @@ float value_noise(vec2 p) {
     );
 }
 
+vec3 fresh_meadow(vec3 c, float root_cool) {
+    float l = dot(c, vec3(0.299, 0.587, 0.114));
+    vec3 desat = mix(vec3(l), c, mix(0.74, 0.80, root_cool));
+    vec3 tip_shift = vec3(desat.r * 1.13, desat.g * 1.10, desat.b * 0.94 + 0.015);
+    vec3 root_shift = vec3(desat.r * 1.01, desat.g * 1.08, desat.b * 0.99 + 0.015);
+    return mix(tip_shift, root_shift, root_cool);
+}
+
 void vertex() {
     float t = TIME + time_offset;
     float h = clamp(UV.y, 0.0, 1.0);
     v_height = h;
+    v_petal_u = UV.x;
     v_tint = COLOR.rgb;
 
     vec3 inst_world = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
@@ -65,11 +71,15 @@ void vertex() {
     float dist_fade = 1.0 - smoothstep(fade_start, fade_end, cam_dist);
     VERTEX.y *= dist_fade;
 
-    float wave_coord = dot(inst_world.xz, wdir) * 0.28 - t * wind_speed * 1.30;
-    vec2 gust_uv = inst_world.xz * 0.085 - wdir * t * wind_speed * 0.42;
+    float eff_speed = is_flower ? wind_speed * 0.78 : wind_speed * 0.92;
+    float eff_strength = is_flower ? wind_strength * 1.12 : wind_strength;
+    float wave_coord = dot(inst_world.xz, wdir) * 0.28 - t * eff_speed * 1.30;
+    vec2 gust_uv = inst_world.xz * 0.085 - wdir * t * eff_speed * 0.42;
     float gust_wave = value_noise(gust_uv) * 0.50 + 0.50 * (0.5 + 0.5 * sin(wave_coord));
-    float micro = sin(t * 3.2 + inst_world.x * 1.7 + inst_world.z * 1.5) * 0.05;
-    float bend_amt = (0.08 + 0.34 * gust_wave + micro) * wind_strength * dist_fade;
+    float micro_freq = is_flower ? 2.1 : 3.2;
+    float micro_amp = is_flower ? 0.025 : 0.05;
+    float micro = sin(t * micro_freq + inst_world.x * 1.7 + inst_world.z * 1.5) * micro_amp;
+    float bend_amt = (0.08 + 0.34 * gust_wave + micro) * eff_strength * dist_fade;
     v_gust = smoothstep(0.48, 0.86, gust_wave);
 
     float h2 = h * h;
@@ -85,7 +95,6 @@ void vertex() {
         world_disp.y -= push * h2 * 0.22;
     }
 
-    // Scale-safe transpose rotation (avoids expensive mat3 inverse on every blade vertex)
     float scale_sq = max(dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz), 0.001);
     VERTEX += (transpose(mat3(MODEL_MATRIX)) * world_disp) / scale_sq;
 
@@ -94,67 +103,71 @@ void vertex() {
 }
 
 void fragment() {
+    float t = TIME + time_offset;
+    vec2 wdir = normalize(wind_direction);
     float macro = value_noise(v_world_xz * 0.045) * 0.72 + value_noise(v_world_xz * 0.095) * 0.28;
     float clump_patch = value_noise(v_world_xz * 0.22 + vec2(7.3, -4.1));
-    float cloud_n = value_noise(v_world_xz * 0.022 + vec2(0.4, 0.2));
-    float cloud_shd = mix(0.76, 1.06, smoothstep(0.30, 0.70, cloud_n));
+    float cloud_n = value_noise(v_world_xz * 0.022 + vec2(0.4, 0.2) + wdir * t * 0.012);
+    float cloud_shd = mix(0.86, 1.06, smoothstep(0.30, 0.70, cloud_n));
 
-    // Harmonize toward sunlit golden-olive even if caller overrides with legacy 0.39 mid-olive
-    float warm_lift = smoothstep(0.43, 0.39, grass_mid_olive.r);
-    vec3 deep_ol = mix(grass_deep_olive.rgb, vec3(0.25, 0.41, 0.16), warm_lift);
-    vec3 mid_ol = mix(grass_mid_olive.rgb, vec3(0.44, 0.57, 0.22), warm_lift);
-    vec3 sunlit_ol = mix(grass_sunlit_olive.rgb, vec3(0.59, 0.68, 0.26), warm_lift);
-    vec3 tip_gl = mix(grass_tip_gold.rgb, vec3(0.74, 0.75, 0.32), warm_lift);
-    vec3 crest_gl = mix(grass_crest_glow.rgb, vec3(0.82, 0.81, 0.36), warm_lift);
+    vec3 deep_ol = fresh_meadow(grass_deep_olive.rgb, 1.0);
+    vec3 mid_ol = fresh_meadow(grass_mid_olive.rgb, 0.48);
+    vec3 sunlit_ol = fresh_meadow(grass_sunlit_olive.rgb, 0.14);
+    vec3 tip_gl = fresh_meadow(grass_tip_gold.rgb, 0.0);
+    vec3 crest_gl = fresh_meadow(grass_crest_glow.rgb, 0.0);
 
     float crest_fac = smoothstep(1.2, 8.5, v_world_y);
-    vec3 low_mid = mix(mix(deep_ol, mid_ol, 0.65), mid_ol, crest_fac);
+    vec3 low_mid = mix(mix(deep_ol, mid_ol, 0.56), mid_ol, crest_fac);
     vec3 ground_match = mix(low_mid, sunlit_ol, smoothstep(0.24, 0.76, macro * 0.68 + clump_patch * 0.32));
     float root_ao = mix(0.76, 1.0, smoothstep(0.0, 0.28, v_height));
 
     if (is_flower) {
-        float petal_mask = smoothstep(0.74, 0.88, v_height);
-        vec3 col = mix(ground_match * cloud_shd * root_ao, v_tint, petal_mask);
+        float petal_mask = smoothstep(0.70, 0.78, v_height);
+        vec3 stamen_col = vec3(0.96, 0.78, 0.24);
+        vec3 blossom_col = mix(stamen_col, v_tint, smoothstep(0.14, 0.42, v_petal_u));
+        vec3 stem_col = ground_match * cloud_shd * root_ao * 0.92;
+        vec3 col = mix(stem_col, blossom_col * mix(0.88, 1.04, v_petal_u), petal_mask);
         ALBEDO = col;
-        ROUGHNESS = 0.92;
-        SPECULAR = 0.02;
-        EMISSION = v_tint * petal_mask * 0.08;
+        ROUGHNESS = 0.88;
+        SPECULAR = 0.04;
+        EMISSION = blossom_col * petal_mask * 0.06;
     } else {
-        float blade_luma = clamp((v_tint.r + v_tint.g) * 0.5, 0.64, 1.06);
-        float patch_deep = smoothstep(0.50, 0.18, clump_patch);
-        float shade_weight = clamp(patch_deep * 0.54 + (1.0 - smoothstep(0.72, 0.96, blade_luma)) * 0.32, 0.0, 0.72);
+        float blade_luma = clamp((v_tint.r + v_tint.g) * 0.5, 0.74, 1.12);
+        float patch_deep = smoothstep(0.46, 0.16, clump_patch);
+        float shade_weight = clamp(patch_deep * 0.42 + (1.0 - smoothstep(0.76, 0.98, blade_luma)) * 0.22, 0.0, 0.52);
 
-        vec3 mid_col = mix(low_mid, sunlit_ol, smoothstep(0.22, 0.78, macro * 0.66 + clump_patch * 0.34));
-        vec3 tip_col = mix(sunlit_ol, tip_gl, smoothstep(0.24, 0.80, macro * 0.66 + clump_patch * 0.34));
+        vec3 mid_col = mix(low_mid, sunlit_ol, smoothstep(0.18, 0.74, macro * 0.64 + clump_patch * 0.36));
+        vec3 tip_col = mix(sunlit_ol, tip_gl, smoothstep(0.20, 0.78, macro * 0.64 + clump_patch * 0.36));
 
-        vec3 bright_grad = mix(ground_match, mid_col, smoothstep(0.08, 0.55, v_height));
-        bright_grad = mix(bright_grad, tip_col, smoothstep(0.42, 0.98, v_height));
+        vec3 bright_grad = mix(deep_ol, mid_col, smoothstep(0.05, 0.48, v_height));
+        bright_grad = mix(bright_grad, tip_col, smoothstep(0.38, 0.96, v_height));
 
-        vec3 deep_clump = mix(deep_ol, mid_col * 0.86, smoothstep(0.18, 0.95, v_height));
-        vec3 col = mix(bright_grad, deep_clump, shade_weight * 0.70);
+        vec3 deep_clump = mix(deep_ol * 0.92, mid_col * 0.90, smoothstep(0.15, 0.92, v_height));
+        vec3 col = mix(bright_grad, deep_clump, shade_weight * 0.56);
 
-        col = mix(col, crest_gl, v_gust * smoothstep(0.42, 1.0, v_height) * (1.0 - shade_weight * 0.45) * crest_glow_strength);
+        float breeze_lift = v_gust * smoothstep(0.35, 1.0, v_height) * (1.0 - shade_weight * 0.35);
+        col = mix(col, crest_gl, breeze_lift * max(crest_glow_strength, 0.16));
         col *= cloud_shd * root_ao;
 
         ALBEDO = col;
-        ROUGHNESS = 0.92;
-        SPECULAR = 0.02;
+        ROUGHNESS = 0.88;
+        SPECULAR = 0.04;
         EMISSION = vec3(0.0);
     }
     NORMAL = normalize(v_blade_normal_view);
 }
 
 void light() {
-    float ndotl = clamp((dot(NORMAL, LIGHT) + 0.38) / 1.38, 0.0, 1.0);
-    float diffuse_band = smoothstep(0.10, 0.64, ndotl);
-    float cast_shd = smoothstep(0.08, 0.76, ATTENUATION);
-    float lit = diffuse_band * (0.22 + 0.78 * cast_shd);
+    float ndotl = clamp((dot(NORMAL, LIGHT) + 0.44) / 1.44, 0.0, 1.0);
+    float diffuse_band = smoothstep(0.08, 0.60, ndotl);
+    float cast_shd = smoothstep(0.06, 0.72, ATTENUATION);
+    float lit = diffuse_band * (0.34 + 0.66 * cast_shd);
 
-    vec3 shd = ALBEDO * shadow_teal.rgb * LIGHT_COLOR * 0.88;
-    vec3 sun = ALBEDO * LIGHT_COLOR * 0.96;
+    vec3 shd = ALBEDO * mix(shadow_teal.rgb, vec3(0.54, 0.72, 0.56), 0.60) * LIGHT_COLOR * 1.10;
+    vec3 sun = ALBEDO * vec3(1.10, 1.09, 0.94) * LIGHT_COLOR * 1.26;
 
-    float back_v = pow(clamp(dot(-LIGHT, VIEW), 0.0, 1.0), 2.8);
-    vec3 tip_glow = ALBEDO * vec3(1.00, 0.96, 0.48) * LIGHT_COLOR * back_v * smoothstep(0.40, 1.0, v_height) * cast_shd * 0.12;
+    float back_v = pow(clamp(dot(-LIGHT, VIEW), 0.0, 1.0), 2.4);
+    vec3 tip_glow = ALBEDO * vec3(0.88, 0.96, 0.54) * LIGHT_COLOR * back_v * smoothstep(0.35, 1.0, v_height) * cast_shd * 0.18;
 
     DIFFUSE_LIGHT += mix(shd, sun, lit) + tip_glow;
 }

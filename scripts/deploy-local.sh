@@ -20,6 +20,7 @@ set -e
 #   ./scripts/deploy-local.sh                     # deploy stack
 #   ./scripts/deploy-local.sh --skip-storybook    # deprecated no-op (the storybook image is retired)
 #   ./scripts/deploy-local.sh --skip-server       # skip server-rs
+#   ./scripts/deploy-local.sh --web-only          # same as --skip-server: rebuild + roll atlas-world-web only
 #   LOCAL_CTX_PATTERN=mylocal ./scripts/deploy-local.sh   # custom local ctx name
 # =============================================================================
 
@@ -48,12 +49,14 @@ verify_local_ctx() {
 
 # --- Flags --------------------------------------------------------------------
 DO_SERVER=1
+WEB_ONLY=0
 for arg in "$@"; do
   case "$arg" in
     --skip-storybook) echo "⚠ --skip-storybook is deprecated and ignored: the storybook image is retired (its panels are served by atlas-world on :8788)." ;;
     --skip-meta)      echo "⚠ --skip-meta is deprecated and ignored: Nakama has been retired (server-rs has built-in RustMetaEngine)." ;;
     --with-meta)      echo "⚠ --with-meta is deprecated and ignored: Nakama has been retired (server-rs has built-in RustMetaEngine)." ;;
     --skip-server)    DO_SERVER=0 ;;
+    --web-only)       DO_SERVER=0; WEB_ONLY=1 ;;
     -h|--help)
       awk '/^# ===/{n++} n>=1{sub(/^# ?/,""); print} n>=2{exit}' "$0"
       exit 0 ;;
@@ -83,6 +86,9 @@ DO_WEB=0
 if [ "$(git rev-parse --abbrev-ref HEAD)" = "$RELEASE_BRANCH" ]; then
   DO_WEB=1
   WEB_COMMIT="$(git rev-parse HEAD)"  # one read: build and check use the same commit
+elif [ "$WEB_ONLY" -eq 1 ]; then
+  echo "❌ --web-only deploys atlas-world-web, which only builds from $RELEASE_BRANCH (run it from the _release worktree)."
+  exit 2
 else
   echo "⚠ Not on $RELEASE_BRANCH: skipping the atlas-world-web image."
 fi

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, statSync, utimesSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, symlinkSync, utimesSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import net from 'node:net';
 import os from 'node:os';
@@ -180,4 +180,22 @@ test('F-250 (API): node records expose deduplicated open cross-district Connects
 
   const linde = await connects('town-porcelain-loom-sanctuary');
   assert.ok(!linde.includes('hunting-area-resin-arch-tunnel'), `unexpected closed legacy link in ${linde}`);
+});
+
+test('F-312 (API): broken map data answers 500 JSON on the world map and leaves other records serving', async (t) => {
+  const studio = path.join(tmp, 'broken-maps/content/studio');
+  mkdirSync(path.join(studio, 'maps'), { recursive: true });
+  for (const d of readdirSync(path.join(ROOT, 'content/studio'))) {
+    if (d !== 'maps') symlinkSync(path.join(ROOT, 'content/studio', d), path.join(studio, d));
+  }
+  copyFileSync(path.join(ROOT, 'content/studio/maps/world-godscar-atlas.json'), path.join(studio, 'maps/world-godscar-atlas.json'));
+  writeFileSync(path.join(studio, 'maps/index.json'), '{broken');
+  const srv = await startServer({ ATLAS_STUDIO_DIR: studio });
+  t.after(() => srv.stop());
+  const world = await get(srv, '/api/record?kind=world&id=world-history-cradle-of-embers');
+  assert.equal(world.status, 500);
+  assert.equal(world.body.ok, false);
+  assert.match(world.body.error, /Record data is broken \(JSONDecodeError\)/);
+  const mob = await get(srv, '/api/record?kind=mob&id=boar');
+  assert.equal(mob.status, 200, 'a broken map index must not take down non-map records');
 });

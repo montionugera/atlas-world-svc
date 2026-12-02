@@ -12,12 +12,23 @@ const rows = [];
 const ck = (name, ok, detail = '') => { rows.push(!!ok); console.log(`${ok ? 'PASS' : 'FAIL'} ${name} | ${detail}`); };
 const rect = (c, sel) => c.eval(`(()=>{const e=document.querySelector(${JSON.stringify(sel)}); if(!e) return null; const r=e.getBoundingClientRect(); const x=r.left+r.width/2, y=r.top+r.height/2; const top=document.elementFromPoint(x,y); return {x,y,w:r.width,h:r.height,left:r.left,right:r.right,vw:innerWidth,hit:!!top&&(top===e||e.contains(top)||top.contains(e))}})()`);
 const click = async (c, p, touch) => {
+  if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) throw new Error(`click target missing rect: ${JSON.stringify(p)}`);
   if (touch) return tap(c, p.x, p.y);
   for (const type of ['mousePressed', 'mouseReleased']) await c.send('Input.dispatchMouseEvent', { type, x: p.x, y: p.y, button: 'left', clickCount: 1 });
 };
+const clickSel = async (c, sel, touch, timeoutMs = 8000) => {
+  await waitFor(c, `(()=>{const e=document.querySelector(${JSON.stringify(sel)}); if(!e) return false; const r=e.getBoundingClientRect(); return r.width>0 && r.height>0;})()`, timeoutMs);
+  let p = await rect(c, sel);
+  if (!p || p.w <= 0 || p.h <= 0) {
+    await settle(c);
+    p = await rect(c, sel);
+  }
+  await click(c, p, touch);
+  return p;
+};
 const typeInto = async (c, touch, text) => {
-  await click(c, await rect(c, '#globalSearch'), touch);
-  await c.eval(`(()=>{const i=document.getElementById('globalSearch'); i.select(); 0})()`);
+  await clickSel(c, '#globalSearch', touch, 12000);
+  await c.eval(`(()=>{const i=document.getElementById('globalSearch'); if(!i) throw new Error('missing #globalSearch'); i.focus(); i.select(); 0})()`);
   await c.send('Input.insertText', { text });
 };
 const back = async (c) => {  // what the browser Back button does
@@ -51,7 +62,7 @@ for (const v of [{ name: 'desktop 1280x800', w: 1280, h: 800, dpr: 1 }, { name: 
     ck(`R6 ${v.name}: the popover fits the viewport`, pop && pop.left >= 0 && pop.right <= pop.vw + 1, JSON.stringify(pop));
     ck(`R6 ${v.name}: the tab under the popover stays mounted`, await c.eval(`CURRENT_TAB==='mobs' && !document.getElementById('recordPage')`));
 
-    await click(c, await rect(c, FIRST), v.touch);
+    await clickSel(c, FIRST, v.touch);
     await waitFor(c, `!!document.querySelector('#recordPage h1')`, 8000);
     ck(`R7 ${v.name}: a real click opens the record page`,
       await c.eval(`document.querySelector('#recordPage h1').textContent.includes('Hearthbloom Basin') && new URLSearchParams(location.search||location.hash.slice(1)).get('r')==='continent:continent-01-hearthbloom-basin'`),
@@ -172,17 +183,17 @@ for (const v of [{ name: 'desktop 1280x800', w: 1280, h: 800, dpr: 1 }, { name: 
     const dead = [];
     for (const tb of tabs) {
       if (v.touch) {
-        await click(c, await rect(c, '#mobileNavMenuBtn'), true);
+        await clickSel(c, '#mobileNavMenuBtn', true);
         await waitFor(c, `document.body.getAttribute('data-mobile-nav-open')==='true'`, 4000);
         await settle(c);
       }
-      await click(c, await rect(c, `#sidebarNav .nav-item[data-entry="${tb.entry}"]`), v.touch);
+      await clickSel(c, `#sidebarNav .nav-item[data-entry="${tb.entry}"]`, v.touch);
       await waitFor(c, `navGroupOf(CURRENT_TAB)?.items[0]?.id==='${tb.entry}'`, 4000);
       await settle(c);
       if (!tb.solo) {
         await waitFor(c, `!!document.querySelector('#subViewBar [data-tab-pill="${tb.id}"]')`, 8000);
         await c.eval(`(()=>{document.querySelector('#subViewBar [data-tab-pill="${tb.id}"]').scrollIntoView({inline:'center',block:'nearest'}); 0})()`);
-        await click(c, await rect(c, `#subViewBar [data-tab-pill="${tb.id}"]`), v.touch);
+        await clickSel(c, `#subViewBar [data-tab-pill="${tb.id}"]`, v.touch);
         await settle(c);
       }
       // panels mount after a module load, so wait instead of looking once
@@ -192,11 +203,11 @@ for (const v of [{ name: 'desktop 1280x800', w: 1280, h: 800, dpr: 1 }, { name: 
     ck(`F-219 A4 ${v.name}: ${tabs.length} tabs reachable by entry click then pill click`, tabs.length === 30 && dead.length === 0, dead.join(','));
 
     if (v.touch) {
-      await click(c, await rect(c, '#mobileNavMenuBtn'), true);
+      await clickSel(c, '#mobileNavMenuBtn', true);
       await settle(c);
       const navH = await c.eval(`document.getElementById('sidebarNav').scrollHeight`);
       ck(`F-219 A8 ${v.name}: nav drawer shows all 11 entries within two screens`, navH <= 2 * v.h, String(navH));
-      await click(c, await rect(c, '#sidebarNav .nav-item[data-entry="studio"]'), true);
+      await clickSel(c, '#sidebarNav .nav-item[data-entry="studio"]', true);
       await settle(c);
       const pillBar = await c.eval(`(()=>{const b=document.getElementById('subViewBar'); const cs=getComputedStyle(b); const r=b.getBoundingClientRect(); return {wrap:cs.flexWrap, ox:cs.overflowX, h:r.height, sw:b.scrollWidth, cw:b.clientWidth};})()`);
       ck(`F-219 A8 ${v.name}: pills row scrolls sideways without wrapping`, pillBar.wrap === 'nowrap' && pillBar.h <= 60 && pillBar.sw > pillBar.cw, JSON.stringify(pillBar));
@@ -280,14 +291,14 @@ for (const v of [{ name: 'desktop 1280x800', w: 1280, h: 800, dpr: 1 }, { name: 
     await click(c, toggleRect, v.touch);
     await settle(c);
     const afterPressed = await c.eval(`document.querySelector('.rm-hunting-toggle').getAttribute('aria-pressed')`);
-    await click(c, await rect(c, '.rm-hunting-toggle'), v.touch);
+    await clickSel(c, '.rm-hunting-toggle', v.touch);
     await settle(c);
     const restoredPressed = await c.eval(`document.querySelector('.rm-hunting-toggle').getAttribute('aria-pressed')`);
     ck(`M3 ${v.name}: clicking .rm-hunting-toggle toggles aria-pressed`,
       beforePressed !== afterPressed && restoredPressed === beforePressed, `${beforePressed}->${afterPressed}->${restoredPressed}`);
     // F-237: the record map can push the link below the fold on a phone; a user scrolls to it.
     await c.eval(`document.getElementById('recordOpenLink').scrollIntoView({block:'center'})`);
-    await click(c, await rect(c, '#recordOpenLink'), v.touch);
+    await clickSel(c, '#recordOpenLink', v.touch);
     await waitFor(c, `typeof DATA !== 'undefined' && !!DATA && CURRENT_TAB==='world' && !document.getElementById('recordPage')`, 20000);
     await settle(c);
     o = await c.eval(open);
@@ -303,7 +314,7 @@ for (const v of [{ name: 'desktop 1280x800', w: 1280, h: 800, dpr: 1 }, { name: 
       ck(`F-219 A5 ${v.name}: Home shows the ${kind} count`,
         (await c.eval(`(document.querySelector('#homePage [data-kind="${kind}"] .home-count__n')||{textContent:''}).textContent.trim()`)) === wantCounts[kind], wantCounts[kind]);
     }
-    await click(c, await rect(c, '#homePage [data-kind="district"]'), v.touch);
+    await clickSel(c, '#homePage [data-kind="district"]', v.touch);
     await waitFor(c, `CURRENT_TAB==='world'`, 8000);
     ck(`F-219 A5 ${v.name}: a real click on the district count opens its tab`, await c.eval(`CURRENT_TAB==='world' && !document.getElementById('homePage')`));
     o = await c.eval(open);
@@ -392,16 +403,15 @@ for (const mob of [false, true]) {
       ck(`M3 L6 812x375 mobile=${mob} ${eng}: canvas/toggles/scaleBar/right-HUD/collapsed legend fit above #zoneBgmDock`,
         st.disjoint && (eng !== '2d_svg' || st.svgH >= 120) && st.legCollapsed && st.hudTop && st.legTop && st.hudTRFits && st.thBtnOk && st.sbClear, JSON.stringify(st));
 
-      const legP = await rect(c, '#atlasLegendToggleBtn');
-      await click(c, legP, mob);
+      await clickSel(c, '#atlasLegendToggleBtn', mob);
       await settle(c);
       const exp = await c.eval(`(()=>{ const ss = document.getElementById('scrollStage').getBoundingClientRect(); const lg = document.querySelector('.atlas-map-legend'); const lr = lg ? lg.getBoundingClientRect() : null; return { lrB: lr ? lr.bottom : 999, lrH: lr ? lr.height : 0, srB: ss.bottom }; })()`);
-      await click(c, await rect(c, '#atlasLegendToggleBtn'), mob);
+      await clickSel(c, '#atlasLegendToggleBtn', mob);
       await settle(c);
       ck(`M3 L6 812x375 mobile=${mob} ${eng}: expanded legend fits inside #scrollStage.bottom`,
         exp.lrH > 0 && exp.lrB <= exp.srB + 0.5, JSON.stringify(exp));
 
-      await click(c, await rect(c, '#atlasHudToggleBtn'), mob);
+      await clickSel(c, '#atlasHudToggleBtn', mob);
       await waitFor(c, `document.querySelector('.joy-spatial-shell')?.getAttribute('data-hud-hidden')==='false'`, 4000);
       await settle(c);
       const hudExp = await c.eval(`(()=>{
@@ -421,7 +431,7 @@ for (const mob of [false, true]) {
       })()`);
       ck(`M3 L6 812x375 mobile=${mob} ${eng}: expanded --top-left HUD clears right-HUD and toolbar`,
         hudExp.fitsCanvas && hudExp.clearRight && hudExp.clearToolbar && hudExp.togglesTop, JSON.stringify(hudExp));
-      await click(c, await rect(c, '#atlasHudToggleBtn'), mob);
+      await clickSel(c, '#atlasHudToggleBtn', mob);
       await waitFor(c, `document.querySelector('.joy-spatial-shell')?.getAttribute('data-hud-hidden')==='true'`, 4000);
       await settle(c);
 
@@ -454,6 +464,66 @@ for (const mob of [false, true]) {
     }
   } catch (e) {
     console.error('SETUP ERROR:', e.message); await c?.kill(); process.exit(e.message === 'CHROME_MISSING' ? 3 : 2);
+  }
+  await c.kill();
+}
+// F-312 / F-313: on the live page the Layers popover counts, the SVG and the step5 underlay all come from the served payload.
+{
+  let c;
+  try {
+    c = await launch({ w: 1280, h: 800, dpr: 1, url: 'about:blank' });
+    const selectWorldView = async (view) => {
+      await clickSel(c, '#worldAtlas [data-wa-menu-btn="view"]', false, 15000);
+      await clickSel(c, `#worldAtlas [data-wa-menu="view"] [data-wa-view="${view}"]`, false, 10000);
+      await waitFor(c, `!!document.querySelector('#worldAtlas [data-wa-vector-svg]')`, 10000);
+      await settle(c);
+    };
+    for (const view of ['hearthbloom', 'clockwork']) {
+      await goto(c, `${BASE}?r=continent:continent-02-clockwork-steppe`);
+      await waitFor(c, `!!document.querySelector('#worldAtlas [data-wa-menu-btn="view"]')`, 20000);
+      await selectWorldView(view);
+      await waitFor(c, `document.querySelector('#worldAtlas').dataset.basemap === 'hybrid'`, 8000);
+      await clickSel(c, '#worldAtlas [data-wa-layers-btn]', false, 8000);
+      await waitFor(c, `!document.querySelector('#worldAtlas [data-wa-layers-popover]').hidden`, 8000);
+      const o = await c.eval(`(async()=>{
+        const data = JSON.parse(document.querySelector('[data-wa-data]').textContent);
+        const vm = data.realms.flatMap((r) => r.views).find((v) => v.id === ${JSON.stringify(view)}).vector_map;
+        const index = await (await fetch('/content/studio/maps/index.json')).json();
+        const counts = Object.values(index.continents).find((e) => e.view_id === ${JSON.stringify(view)}).layer_counts;
+        const label = (k) => ((document.querySelector('[data-wa-vlayer="' + k + '"] .wa-layer-row__main') || {}).textContent || '').trim();
+        const want = { districts: 'Districts', routes: 'Roads', transports: 'Transports', nodes: 'Towns & Nodes' };
+        const buttons = Object.fromEntries(Object.entries(want).map(([k, name]) => [k, [label(k), name + ' (' + counts[k] + ')', (vm[k] || []).length]]));
+        const transportsDisabled = document.querySelector('[data-wa-vlayer="transports"]')?.getAttribute('aria-disabled') === 'true';
+        const svg = document.querySelector('[data-wa-vector-svg]');
+        const drawn = { districts: svg.querySelectorAll('[data-vdistrict]').length, routes: svg.querySelectorAll('[data-vroute]').length, nodes: svg.querySelectorAll('[data-vnode]').length };
+        const href = (svg.querySelector('image[data-vlayer="underlay"]') || { getAttribute: () => '' }).getAttribute('href') || '';
+        const status = href ? (await fetch(href)).status : 0;
+        const img = new Image(); img.src = href;
+        const naturalWidth = href ? await img.decode().then(() => img.naturalWidth, () => 0) : 0;
+        return { buttons, transportsDisabled, drawn, routes: (vm.routes || []).length, href, want: vm.underlay_image, status, naturalWidth };
+      })()`);
+      ck(`F-312 ${view}: layer buttons equal index.json layer_counts and the live payload`,
+        Object.values(o.buttons).every(([got, exp, payload]) => got === exp && exp.endsWith(`(${payload})`)) && o.transportsDisabled, JSON.stringify(o.buttons));
+      ck(`F-312 ${view}: SVG draws districts, step4 roads and nodes`, o.drawn.districts > 0 && o.drawn.nodes > 0 && o.drawn.routes > 0 && o.drawn.routes === o.routes, JSON.stringify(o.drawn));
+      ck(`F-312 ${view}: underlay is the step5 file, HTTP 200, decodes`,
+        o.href === `/${o.want}` && /\/step5\/[^/]+-underlay\.png$/.test(o.href) && !o.href.includes('hearthbloom-vector') && o.status === 200 && o.naturalWidth > 0,
+        `${o.href} ${o.status} w=${o.naturalWidth}`);
+    }
+    await goto(c, `${BASE}?r=continent:continent-02-clockwork-steppe`);
+    await waitFor(c, `!!document.querySelector('#worldAtlas [data-wa-menu-btn="view"]')`, 20000);
+    await selectWorldView('shattered-halo');
+    await clickSel(c, '#worldAtlas [data-wa-layers-btn]', false, 8000);
+    await waitFor(c, `!document.querySelector('#worldAtlas [data-wa-layers-popover]').hidden`, 8000);
+    const h = await c.eval(`({ svg: !!document.querySelector('[data-wa-vector-svg]'),
+      aerialBtn: !!document.querySelector('button[data-wa-basemap="aerial"]'),
+      hybridBtn: !!document.querySelector('button[data-wa-basemap="hybrid"]'),
+      basemap: document.querySelector('#worldAtlas')?.dataset.basemap || '',
+      districts: document.querySelectorAll('[data-wa-vector-svg] [data-vdistrict]').length,
+      roads: ((document.querySelector('[data-wa-vlayer="routes"] .wa-layer-row__main') || {}).textContent || '').trim() })`);
+    ck('F-312 shattered-halo: vector-only view opens in vector mode, no Aerial/Hybrid toggle',
+      h.svg && !h.aerialBtn && !h.hybridBtn && h.basemap === 'vector' && h.districts > 0 && h.roads === 'Roads (0)', JSON.stringify(h));
+  } catch (e) {
+    console.error('SETUP ERROR (F-312):', e.message); await c?.kill(); process.exit(e.message === 'CHROME_MISSING' ? 3 : 2);
   }
   await c.kill();
 }

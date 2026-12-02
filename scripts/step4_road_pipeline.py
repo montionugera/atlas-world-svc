@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import continent_step0_3_pipeline as s03
 import road_shape_guardrail as rsg
+from compile_world_maps import refresh_studio_maps_index
 
 W_KM, H_KM = s03.W_KM, s03.H_KM
 STEP_M, STEP_KM = s03.STEP_M, s03.STEP_KM
@@ -655,8 +656,8 @@ def build_continent_step4(
             if n["kind"] == "town" and n["district_id"] in ("district-teacup-meadows", "district-kilnfire-terraces"):
                 n["x_km"], n["y_km"] = town_by_dist[n["district_id"]]
                 n["elev_m"] = round(s03.sample_grid(dem, n["x_km"], n["y_km"]), 1)
-        v1_doc = json.loads((ROOT / "content/studio/maps/hearthbloom-vector.json").read_text(encoding="utf-8"))
-        all_specs = list(v1_doc["routes"])
+        seed_doc = json.loads((ROOT / "content/studio/maps/step4/seeds/continent-01-hearthbloom-basin-route-specs.json").read_text(encoding="utf-8"))
+        all_specs = list(seed_doc["routes"])
     else:
         all_specs = build_town_graph_routes(continent_id, s03_doc)
 
@@ -1180,7 +1181,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.out_png:
         render_three_continent_sheet(rendered, args.out_png, all_verified=(failed == 0))
         print(f"Rendered 3-continent Step 4 sheet: {args.out_png}")
-    return 0 if failed == 0 else 1
+    return refresh_studio_maps_index(args.out_json.parent if args.out_json else args.out_dir) if failed == 0 else 1
 
 
 if __name__ == "__main__":

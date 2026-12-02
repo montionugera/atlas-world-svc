@@ -139,6 +139,46 @@
       "caption": "F-183 scale test, not art: what a 1 m player sees from the arrival gate looking north, with the 12 race-height posts (0.77 to 1.20 m) beside the road and The Great Bell far ahead.",
       "prompt": "Godot render of content/maps/maro-bell.json, perspective camera 1.0 m above the ground at the spawn looking north to the bell, plain grey blocks. No art.",
       "aspect": "16:9"
+    },
+    {
+      "id": "maro-bell-v3-master-aerial",
+      "title": "Maro Bell v3: Master Aerial Overview (Walkable 3D Topology)",
+      "category": "town",
+      "zoneId": "town-lantern-hollow",
+      "loreRef": "maro-bell",
+      "caption": "F-311 v3 production concept Plate 1 (vision QA 8/10): full lakeside market town aerial overview anchored on terracotta/slate-blue roofs, pale limestone cliffs, crenellated walls, turquoise river and waterfalls, and the Open-Arch Giant Golden Maro Bell Sanctuary.",
+      "prompt": "ChatGPT Web, 2026-12-02, Maro Bell v3 Production Concept Pack (Plate 1), anchored on the canonical Maro Bell portrait reference (1199x675). Wide 16:9 aerial overview establishing walkable v3 3D topology across the pale limestone terraces, south gate, market avenue, arched stone bridge, harbor cove, cobalt-gold banners, emerald/honey-apricot/sakura trees, ~75% terracotta / ~25% slate-blue roofs, and the Open-Arch Giant Golden Maro Bell Sanctuary. Zero UI pins, zero HUD chrome, zero text labels.",
+      "aspect": "16:9"
+    },
+    {
+      "id": "maro-bell-v3-plaza-to-bell",
+      "title": "Maro Bell v3: Eye-Level Central Compass Plaza to Sanctuary",
+      "category": "town",
+      "zoneId": "town-lantern-hollow",
+      "loreRef": "maro-bell",
+      "caption": "F-311 v3 production concept Plate 2 (vision QA 8/10): eye-level view from the Central Compass Plaza looking up the monumental stone staircase toward the Open-Arch Giant Golden Maro Bell Sanctuary.",
+      "prompt": "ChatGPT Web, 2026-12-02, Maro Bell v3 Production Concept Pack (Plate 2), sequential continuation in the same ChatGPT conversation anchored on Plate 1 and the canonical Maro Bell portrait reference. Wide 16:9 eye-level street composition from the Central Compass Plaza looking north up the monumental limestone stairs toward the Open-Arch Giant Golden Maro Bell Sanctuary framed by terracotta and slate-blue town roofs, warm lanterns, and sakura/apricot foliage. Zero UI pins, zero HUD chrome, zero text labels.",
+      "aspect": "16:9"
+    },
+    {
+      "id": "maro-bell-v3-market-gate-waterfalls",
+      "title": "Maro Bell v3: Eye-Level Market Avenue, Gatehouse & Waterfalls",
+      "category": "town",
+      "zoneId": "town-lantern-hollow",
+      "loreRef": "maro-bell",
+      "caption": "F-311 v3 production concept Plate 3 (vision QA 8/10): eye-level view along the cobbled market avenue through the limestone gatehouse toward the flanking turquoise cliff waterfalls and bell terrace.",
+      "prompt": "ChatGPT Web, 2026-12-02, Maro Bell v3 Production Concept Pack (Plate 3), sequential continuation in the same ChatGPT conversation. Wide 16:9 eye-level market avenue composition showing timber-trimmed limestone stalls, cobalt-gold banners, arched stone gatehouse, turquoise cliff waterfalls, and distant Open-Arch Maro Bell silhouette. Zero UI pins, zero HUD chrome, zero text labels.",
+      "aspect": "16:9"
+    },
+    {
+      "id": "maro-bell-v3-architecture-style-sheet",
+      "title": "Maro Bell v3: Modular Architecture & Foliage Style Sheet",
+      "category": "town",
+      "zoneId": "town-lantern-hollow",
+      "loreRef": "maro-bell",
+      "caption": "F-311 v3 production concept Plate 4 (vision QA 8/10): 3/4 modular production style sheet on neutral cream-parchment backdrop covering limestone cottages, terracotta and slate-blue roof kits, crenellated walls, arched bridge, market stalls, foliage, and sanctuary bell arch.",
+      "prompt": "ChatGPT Web, 2026-12-02, Maro Bell v3 Production Concept Pack (Plate 4), sequential continuation in the same ChatGPT conversation. Wide 16:9 modular architecture and foliage production style sheet on a clean cream-parchment backdrop showing cohesive 3/4 kit callouts for Maro Bell pale limestone masonry, terracotta and slate-blue roofs, arched bridges, wooden stalls, cobalt-gold banners, emerald/apricot/sakura trees, and the Open-Arch Golden Bell sanctuary kit. Zero text labels, zero UI chrome.",
+      "aspect": "16:9"
     }
   ]
 }

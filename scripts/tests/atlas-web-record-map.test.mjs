@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -394,7 +394,7 @@ print(json.dumps({"map": m, "portraits": sorted((cfg or {}).get("hero_portraits"
     map.realms.map((x) => x.id),
     ["surface", "underwater", "underearth", "sky_tower", "death_realm"],
   );
-  assert.equal(map.realms[0].views.length, 9);
+  assert.equal(map.realms[0].views.length, 10);
   for (const vertical of map.realms.slice(1)) {
     assert.equal(vertical.views.length, 3, `${vertical.id} has 3 floors`);
   }
@@ -404,7 +404,7 @@ print(json.dumps({"map": m, "portraits": sorted((cfg or {}).get("hero_portraits"
 
   const html = ctx.renderRecordMap(map);
   assert.ok(html.includes('id="worldAtlas"') && html.includes('data-wa-viewport'));
-  assert.ok(html.includes("Surface (8 Regions)") && html.includes("Death Realm (D1–D3)"));
+  assert.ok(html.includes("Surface (9 Regions)") && html.includes("Death Realm (D1–D3)"));
   assert.ok(html.includes('data-wa-zoom="in"') && html.includes('data-wa-toggle="routes"') && html.includes('data-wa-inspector'));
   const mJson = html.match(/<script type="application\/json" data-wa-data>([\s\S]*?)<\/script>/);
   assert.ok(mJson && !mJson[1].includes("&gt;") && !mJson[1].includes("&amp;"), "JSON script payload must use \\u003c/\\u003e/\\u0026 escaping, not HTML entities");
@@ -428,7 +428,7 @@ print(json.dumps({"map": m, "portraits": sorted((cfg or {}).get("hero_portraits"
     + "'underwater': records.build_map('continent', 'continent-10-abyssal-underwater'),"
     + "'a3': records.build_map('district', 'district-abyssal-a3-thalassor-lair')"
     + "}))",
-  ], { cwd: ROOT, encoding: "utf8" });
+  ], { cwd: ROOT, encoding: "utf8", maxBuffer: 64 << 20 });
   assert.equal(focusedOut.status, 0, focusedOut.stderr);
   const focused = JSON.parse(focusedOut.stdout);
   assert.equal(focused.verdant.kind, "world_atlas");
@@ -441,8 +441,98 @@ print(json.dumps({"map": m, "portraits": sorted((cfg or {}).get("hero_portraits"
   assert.equal(focused.a3.realms.find((r) => r.id === "underwater").default_view, "a3");
   const hbView = focused.verdant.realms[0].views.find((v) => v.id === "hearthbloom");
   assert.ok(hbView && hbView.vector_map && hbView.vector_map.districts.length === 11, "F-295: hearthbloom forwards vector_map");
-  for (const vid of ["clockwork", "verdant", "frostbound", "embercaldera", "stormtide", "umbral", "astral"]) {
+  for (const vid of ["hearthbloom", "clockwork", "shattered-halo", "verdant", "frostbound", "embercaldera", "stormtide", "umbral", "astral"]) {
     const sv = focused.verdant.realms[0].views.find((v) => v.id === vid);
     assert.ok(sv && sv.vector_map && sv.vector_map.schema_version === "3.0.0-step0-3", `F-297: ${vid} forwards step0-3 vector_map`);
+  }
+});
+
+const readRepoJson = (rel) => JSON.parse(readFileSync(path.join(ROOT, rel), "utf8"));
+const worldMap = (env = {}) => spawnSync("python3", ["-c",
+  "import json; from scripts.atlas_world_web import records; print(json.dumps(records.build_map('world', 'world-history-cradle-of-embers')))"],
+  { cwd: ROOT, encoding: "utf8", maxBuffer: 64 << 20, env: { ...process.env, ...env } });
+
+test("F-312: every studio map continent reaches the Game DB world view with step4 routes, step5 art and index counts", () => {
+  const index = readRepoJson("content/studio/maps/index.json");
+  const onDisk = readdirSync(path.join(ROOT, "content/studio/maps/step0-3"))
+    .filter((f) => /^continent-.+-step0-3\.json$/.test(f)).map((f) => f.replace(/-step0-3\.json$/, "")).sort();
+  assert.deepEqual(Object.keys(index.continents).sort(), onDisk, "index lists every step0-3 continent on disk");
+  assert.ok(onDisk.includes("continent-01-hearthbloom-basin") && onDisk.includes("continent-03-shattered-halo"));
+
+  const r = worldMap();
+  assert.equal(r.status, 0, r.stderr);
+  const surface = JSON.parse(r.stdout).realms.find((x) => x.id === "surface");
+  const step5 = (cid, suffix) => {
+    const rel = `content/studio/maps/step5/${cid}-${suffix}.png`;
+    return existsSync(path.join(ROOT, rel)) ? rel : null;
+  };
+  for (const [cid, e] of Object.entries(index.continents)) {
+    const v = surface.views.find((x) => x.id === e.view_id);
+    assert.ok(v && v.vector_map, `${cid}: Game DB view ${e.view_id} carries a vector_map`);
+    assert.equal(v.continent_record, `continent:${cid}`);
+    const s03 = readRepoJson(`content/studio/maps/step0-3/${cid}-step0-3.json`);
+    const s4Rel = `content/studio/maps/step4/${cid}-step4.json`;
+    const s4 = existsSync(path.join(ROOT, s4Rel)) ? readRepoJson(s4Rel) : null;
+    assert.equal(e.step4_roads, s4 ? s4Rel : null, `${cid}: step4 on disk is in the index`);
+    const disk = {
+      districts: s03.districts.length,
+      routes: (s4 ? s4.routes : s03.routes || []).length,
+      transports: (s03.transports || []).length,
+      nodes: s03.nodes.length,
+    };
+    assert.deepEqual(e.layer_counts, disk, `${cid}: index layer_counts match disk`);
+    for (const k of Object.keys(disk)) assert.equal((v.vector_map[k] || []).length, disk[k], `${cid}: payload ${k} matches disk`);
+    if (s4) assert.deepEqual(v.vector_map.routes.map((x) => x.id), s4.routes.map((x) => x.id), `${cid}: payload routes are the step4 routes`);
+    assert.equal(v.vector_map.underlay_image ?? null, step5(cid, "underlay"), `${cid}: step5 underlay forwarded`);
+    assert.equal(v.vector_map.step5_image ?? null, step5(cid, "step5"), `${cid}: step5 art forwarded`);
+  }
+  const hb = surface.views.find((x) => x.id === "hearthbloom").vector_map;
+  assert.ok(!JSON.stringify(hb).includes("hearthbloom-vector"), "no legacy hearthbloom-vector reference in payload");
+});
+
+test("F-312: a corrupt or missing manifest-declared map file fails loudly instead of serving a blank map", () => {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), "f312-studio-"));
+  try {
+    const studio = path.join(tmp, "content/studio");
+    const maps = path.join(studio, "maps");
+    mkdirSync(maps, { recursive: true });
+    cpSync(path.join(ROOT, "content/studio/maps/world-godscar-atlas.json"), path.join(maps, "world-godscar-atlas.json"));
+    const index = readRepoJson("content/studio/maps/index.json");
+    for (const rel of Object.keys(index.files)) {
+      mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true });
+      (rel.endsWith(".json") ? cpSync : symlinkSync)(path.join(ROOT, rel), path.join(tmp, rel));
+    }
+    writeFileSync(path.join(maps, "index.json"), JSON.stringify(index));
+    assert.equal(worldMap({ ATLAS_STUDIO_DIR: studio }).status, 0, "intact copy serves");
+
+    const step4 = path.join(tmp, index.continents["continent-02-clockwork-steppe"].step4_roads);
+    const step4Bytes = readFileSync(step4);
+    writeFileSync(step4, "{not json");
+    assert.notEqual(worldMap({ ATLAS_STUDIO_DIR: studio }).status, 0, "corrupt step4 must raise");
+    writeFileSync(step4, step4Bytes);
+
+    const underlay = path.join(tmp, index.continents["continent-01-hearthbloom-basin"].step5_underlay);
+    rmSync(underlay);
+    const noUnderlay = worldMap({ ATLAS_STUDIO_DIR: studio });
+    assert.notEqual(noUnderlay.status, 0, "missing step5 underlay must raise");
+    assert.match(noUnderlay.stderr, /underlay\.png/);
+    symlinkSync(path.join(ROOT, index.continents["continent-01-hearthbloom-basin"].step5_underlay), underlay);
+    assert.equal(worldMap({ ATLAS_STUDIO_DIR: studio }).status, 0, "restored copy serves again");
+
+    writeFileSync(path.join(tmp, index.continents["continent-02-clockwork-steppe"].step0_3), "{not json");
+    const corrupt = worldMap({ ATLAS_STUDIO_DIR: studio });
+    assert.notEqual(corrupt.status, 0, "corrupt step0-3 must raise");
+    assert.match(corrupt.stderr, /JSONDecodeError|Expecting/);
+
+    rmSync(path.join(tmp, index.continents["continent-02-clockwork-steppe"].step0_3));
+    const missing = worldMap({ ATLAS_STUDIO_DIR: studio });
+    assert.notEqual(missing.status, 0, "missing step0-3 must raise");
+
+    rmSync(path.join(maps, "index.json"));
+    const noIndex = worldMap({ ATLAS_STUDIO_DIR: studio });
+    assert.notEqual(noIndex.status, 0, "missing index.json must raise");
+    assert.match(noIndex.stderr, /index\.json/);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
   }
 });

@@ -144,6 +144,9 @@ def _record(handler, path: str, *, head: bool = False) -> None:
     except sqlite3.Error as exc:
         _send_json(handler, {"ok": False, "error": f"Search is unavailable: {exc}"}, 503, head=head)
         return
+    except (OSError, ValueError, KeyError) as exc:
+        _send_json(handler, {"ok": False, "error": f"Record data is broken ({type(exc).__name__}): {exc}"}, 500, head=head)
+        return
     if found is None:
         _send_json(handler, {"ok": False, "error": f"No such record: {kind}:{id_}"}, 404, head=head)
         return

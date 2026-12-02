@@ -375,6 +375,7 @@ export async function validateGlb(glbPath, opts = {}) {
     kind,
     tier = "bespoke",
     anims = null,
+    rigMode = null,
     configDir,
     licenseLedger,
     licenseKey,
@@ -457,7 +458,7 @@ export async function validateGlb(glbPath, opts = {}) {
 
   // 4. Animation clips: every required state, plus every optional state the
   // map names. A value is one clip name or a list of variants (all must exist).
-  const clipMap = anims ?? config.defaultClipMap;
+  const clipMap = anims ?? kindConfig.defaultClipMap ?? config.defaultClipMap;
   const clipNames = listClipNames(doc);
   const optionalMapped = (kindConfig.optionalStates ?? []).filter(
     (s) => clipMap[s] != null,
@@ -515,7 +516,38 @@ export async function validateGlb(glbPath, opts = {}) {
   const extrasRef = skeletonMatched
     ? null
     : engagedExtrasReference(rigReferences, joints);
-  if (extrasRef) {
+  const requireSecHair = Boolean(kindConfig.requireSecHair || rigMode === "h1-vrm");
+  if (requireSecHair) {
+    const secHair = joints.filter((n) => /^sec_hair_/.test(n));
+    if (secHair.length === 0) {
+      report("skeleton-sec-hair", "H1 VRM mode requires at least one canonical sec_hair_* secondary chain");
+    }
+    const hasWeaponSocket = joints.includes("prop_weapon_r") || joints.includes("handslot.r");
+    if (!hasWeaponSocket) {
+      report("skeleton-socket", "H1 VRM mode requires prop_weapon_r or handslot.r weapon socket bone");
+    }
+  }
+  if (rigMode === "humanoid" && !skeletonMatched) {
+    const hasCoreHips = joints.some((n) => /(^|:)Hips$/.test(n));
+    const hasCoreHead = joints.some((n) => /(^|:)Head$/.test(n));
+    const hasCoreHands =
+      joints.some((n) => /(^|:)LeftHand$/.test(n)) &&
+      joints.some((n) => /(^|:)RightHand$/.test(n));
+    const hasCoreFeet =
+      joints.some((n) => /(^|:)LeftFoot$/.test(n)) &&
+      joints.some((n) => /(^|:)RightFoot$/.test(n));
+    if (hasCoreHips && hasCoreHead && hasCoreHands && hasCoreFeet) {
+      const badSec = joints.filter((n) => n.startsWith("sec_") && !SEC_BONE_RE.test(n));
+      if (badSec.length > 0) {
+        report("skeleton-grammar", `invalid sec_* bones in humanoid rig mode: ${badSec.join(", ")}`);
+      }
+      const weightCheck = checkSkinWeights(doc);
+      for (const detail of weightCheck.violations) report("skin-weights", detail);
+      warnings.push(...weightCheck.warnings);
+    } else {
+      report("skeleton", "humanoid rig mode missing required core bones (Hips/Head/LeftHand/RightHand/LeftFoot/RightFoot)");
+    }
+  } else if (extrasRef) {
     if (!extrasRef.parents) {
       warnings.push(
         `skeleton-core: reference ${path.basename(extrasRef.path)} has no parents map, parent checks skipped`,
@@ -682,7 +714,7 @@ function parseArgs(argv) {
 
 function printUsageAndExit() {
   console.error(
-    "usage: node validate.mjs <glb> --kind <kind> [--tier seed|bespoke] [--anims '<json>'] [--license-ledger <path>] [--config-dir <path>]\n" +
+    "usage: node validate.mjs <glb> --kind <kind> [--tier seed|bespoke] [--rig-mode h1-vrm|humanoid] [--anims '<json>'] [--license-ledger <path>] [--config-dir <path>]\n" +
       "       node validate.mjs --manifest <path> [--config-dir <path>]",
   );
   process.exit(1);
@@ -705,6 +737,7 @@ async function main() {
     result = await validateGlb(path.resolve(glbPath), {
       kind: flags.kind,
       tier: flags.tier ?? "bespoke",
+      rigMode: flags["rig-mode"] ?? null,
       anims: flags.anims ? JSON.parse(flags.anims) : null,
       configDir,
       licenseLedger: flags["license-ledger"]

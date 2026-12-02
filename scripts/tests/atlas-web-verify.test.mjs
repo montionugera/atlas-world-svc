@@ -11,12 +11,17 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const SCRIPT = path.join(ROOT, 'scripts/verify-atlas-web.sh');
 const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
 const version = JSON.parse(execFileSync('git', ['show', 'HEAD:.release.json'], { cwd: ROOT, encoding: 'utf8' })).version;
+const realWorld = execFileSync('python3', ['-c',
+  "import json; from scripts.atlas_world_web import records; print(json.dumps({'ok': True, 'map': records.build_map('world', 'world-history-cradle-of-embers')}))"],
+  { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
 
-function stub({ commit = head, release = version, sqlCount = null, artBody = null } = {}) {
+function stub({ commit = head, release = version, sqlCount = null, artBody = null, worldBody = realWorld } = {}) {
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/api/runtime') {
       res.end(JSON.stringify({ readOnly: true, release, commit }));
+    } else if (url.pathname === '/api/record') {
+      res.end(worldBody);
     } else if (url.pathname === '/api/sql') {
       res.end(JSON.stringify({ ok: true, rows: [[sqlCount ?? -1]] }));
     } else {
@@ -88,4 +93,17 @@ test('the art sample is not an LFS path', () => {
     readFileSync(SCRIPT, 'utf8'),
     /ls-tree -r --name-only "\$WANT_COMMIT" -- content\/concept-art\/images \| grep -E "\\\.webp\$"/,
   );
+});
+
+test('F-312: a served world map that drops an index continent fails, naming it', async (t) => {
+  const counted = await stub({ sqlCount: -1 });
+  t.after(() => counted.close());
+  const want = Number((await run(counted.address().port)).stdout.match(/from HEAD has (\d+)/)[1]);
+  const world = JSON.parse(realWorld);
+  world.map.realms[0].views = world.map.realms[0].views.filter((v) => v.id !== 'shattered-halo');
+  const s = await stub({ sqlCount: want, worldBody: JSON.stringify(world) });
+  t.after(() => s.close());
+  const r = await run(s.address().port);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stdout, /continent-03-shattered-halo/);
 });

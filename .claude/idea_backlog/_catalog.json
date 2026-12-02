@@ -2424,5 +2424,59 @@
     "title": "Close the 7 town v3 wall-builder edge cases on synthetic plans (F-300 follow-up)",
     "created_at": "2026-12-01T07:27:30.527446+00:00",
     "promoted_to": "F-305"
+  },
+  {
+    "id": "I-390",
+    "title": "Maro Bell v3 Layer 4 Finish: Proof Slice visual skinning, lighting and camera fade",
+    "created_at": "2026-12-01T15:54:08.618286+00:00",
+    "promoted_to": "F-306"
+  },
+  {
+    "id": "I-391",
+    "title": "Fix v3 Town Map Visualizer blind spots and phone UX lint",
+    "created_at": "2026-12-02T03:15:20.359511+00:00",
+    "promoted_to": "F-307"
+  },
+  {
+    "id": "I-392",
+    "title": "Bootstrap wave-team org config",
+    "created_at": "2026-12-02T06:34:26.132879+00:00",
+    "promoted_to": "F-308"
+  },
+  {
+    "id": "I-393",
+    "title": "Fix visual-qa falsifier gate_cmd in team-org.json",
+    "created_at": "2026-12-02T06:59:24.113584+00:00",
+    "promoted_to": "F-309"
+  },
+  {
+    "id": "I-394",
+    "title": "Add fail-closed docs/config-only fast path to Gate 1 precheck",
+    "created_at": "2026-12-02T09:06:46.087712+00:00",
+    "promoted_to": "F-310"
+  },
+  {
+    "id": "I-395",
+    "title": "Maro Bell v3 Layer 4 Finish: Full Town (54 buildings, prop colliders & night mode)",
+    "created_at": "2026-12-02T10:14:53.904652+00:00",
+    "promoted_to": "F-311"
+  },
+  {
+    "id": "I-396",
+    "title": "Maro Bell v3 Layer 4 Night Mode, Wall Torches & Day/Night Bridge",
+    "created_at": "2026-12-02T11:18:46.101654+00:00",
+    "promoted_to": null
+  },
+  {
+    "id": "I-397",
+    "title": "World map pipeline to Game DB auto-sync manifest and fail-closed Gate 1",
+    "created_at": "2026-12-02T11:33:57.182306+00:00",
+    "promoted_to": "F-312"
+  },
+  {
+    "id": "I-398",
+    "title": "Atlas World Map-First UX Redesign (Game DB Web)",
+    "created_at": "2026-12-02T13:52:11.582814+00:00",
+    "promoted_to": "F-313"
   }
 ]

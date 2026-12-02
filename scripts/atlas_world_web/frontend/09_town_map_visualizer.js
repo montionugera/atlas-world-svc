@@ -49,13 +49,28 @@ const TOWN_VIZ_STATE = {
 };
 
 const TOWN_VIZ_ELEVATION_STOPS = [
-  { maxY: 0.5, fill: '#11445c', stroke: '#38bdf8', label: 'Water (0.0m)' },
-  { maxY: 1.8, fill: '#5d4735', stroke: '#b58457', label: 'Dock (1.2m)' },
-  { maxY: 3.6, fill: '#575249', stroke: '#8f8778', label: 'Gate & Overlook (3.2m)' },
-  { maxY: 6.4, fill: '#525b4f', stroke: '#87917c', label: 'Lower Town (5.2m)' },
-  { maxY: 9.4, fill: '#5d6352', stroke: '#9ea387', label: 'Mid Hillside (7.6m)' },
-  { maxY: 999, fill: '#635c6e', stroke: '#b8aed1', label: 'Citadel (10.8m)' },
+  { maxY: 0.5, fill: '#1b556b', stroke: '#38bdf8', label: 'Water / Wade (≤0.5m)' },
+  { maxY: 1.8, fill: '#7c5534', stroke: '#e5a96c', label: 'Dock (1.2m)' },
+  { maxY: 3.6, fill: '#8c6d46', stroke: '#e6c58b', label: 'Forecourt (3.2m)' },
+  { maxY: 6.4, fill: '#4e6957', stroke: '#9fd1a8', label: 'Lower Town (5.2m)' },
+  { maxY: 9.4, fill: '#7a7052', stroke: '#e0d09b', label: 'Terrace (8.4m)' },
+  { maxY: 999, fill: '#6c5c8a', stroke: '#d4c2f2', label: 'Citadel (12.4m)' },
 ];
+
+const TOWN_VIZ_TIER_STYLE = {
+  river_wade: { fill: '#1b556b', stroke: '#67e8f9', short: 'Wade' },
+  river_wade_stone: { fill: '#1b556b', stroke: '#67e8f9', short: 'Wade' },
+  dock: { fill: '#7c5534', stroke: '#e5a96c', short: 'Dock' },
+  dock_timber: { fill: '#7c5534', stroke: '#e5a96c', short: 'Dock' },
+  forecourt: { fill: '#8c6d46', stroke: '#e6c58b', short: 'Forecourt' },
+  forecourt_cobble: { fill: '#8c6d46', stroke: '#e6c58b', short: 'Forecourt' },
+  town_lower: { fill: '#4e6957', stroke: '#9fd1a8', short: 'Lower' },
+  town_flagstone: { fill: '#4e6957', stroke: '#9fd1a8', short: 'Lower' },
+  terrace: { fill: '#7a7052', stroke: '#e0d09b', short: 'Terrace' },
+  terrace_slate: { fill: '#7a7052', stroke: '#e0d09b', short: 'Terrace' },
+  citadel: { fill: '#6c5c8a', stroke: '#d4c2f2', short: 'Citadel' },
+  citadel_marble: { fill: '#6c5c8a', stroke: '#d4c2f2', short: 'Citadel' },
+};
 
 const TOWN_VIZ_SCALE_CLASS_STYLE = {
   '1F': { roofLight: '#d87d4a', roofDark: '#b25b31', stroke: '#fbe0c2', short: '1F' },
@@ -245,6 +260,25 @@ function ensureTownVizStyles() {
       padding: 16px; display: flex; align-items: center; justify-content: center; background: #060b12; overflow: auto;
     }
     .tv-ref-modal-img-wrap img { max-width: 100%; max-height: 76vh; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16); }
+    @media (max-width: 767px) {
+      .tv-root { padding-bottom: 16px; }
+      .tv-hud--tr { top: 8px; left: 8px; right: 8px; justify-content: flex-start; }
+      .tv-hud--bl { left: 8px; right: 8px; top: 60px; bottom: auto; }
+      .tv-compass { display: none; }
+      .tv-zoom-bar { max-width: 100%; flex-wrap: nowrap; }
+    }
+    @media (max-width: 640px) {
+      .tv-header__controls .joy-button,
+      .tv-header__controls .joy-select { min-height: 44px; height: 44px; min-width: 44px; }
+      .tv-layer-group { gap: 6px; }
+      .tv-layer-pill { min-height: 44px; min-width: 44px; padding: 6px 11px; font-size: 12px; }
+      .tv-zoom-btn { min-width: 44px; min-height: 44px; height: 44px; padding: 0 8px; font-size: 13px; }
+      .tv-district-list { grid-template-columns: 1fr; }
+      .tv-district-btn { min-height: 44px; padding: 8px 10px; font-size: 12px; }
+      .tv-modal__head { flex-wrap: wrap; }
+      .tv-modal__head > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+      .tv-modal__head button { min-height: 44px; min-width: 44px; }
+    }
   `;
   document.head.appendChild(style);
 }
@@ -252,6 +286,16 @@ function ensureTownVizStyles() {
 function townVizElevationStyle(yVal) {
   const y = Number.isFinite(Number(yVal)) ? Number(yVal) : 5.2;
   return TOWN_VIZ_ELEVATION_STOPS.find(s => y <= s.maxY) || TOWN_VIZ_ELEVATION_STOPS[TOWN_VIZ_ELEVATION_STOPS.length - 1];
+}
+
+function townVizPavingStyle(zone) {
+  if (zone && zone.elevation_tier && TOWN_VIZ_TIER_STYLE[zone.elevation_tier]) {
+    return TOWN_VIZ_TIER_STYLE[zone.elevation_tier];
+  }
+  if (zone && zone.style && TOWN_VIZ_TIER_STYLE[zone.style]) {
+    return TOWN_VIZ_TIER_STYLE[zone.style];
+  }
+  return townVizElevationStyle(zone ? zone.y : 5.2);
 }
 
 function townVizComputeBaseBox(meta, spec) {
@@ -678,16 +722,30 @@ function renderTownVizTerrainAndCliffs(spec) {
     meadow_low: '#1f3b2c',
     meadow_mid: '#284a35',
     meadow_high: '#325a3e',
+    tier_land: '#152b24',
+    tier_river_wade: '#16353a',
+    tier_dock: '#213c2f',
+    tier_forecourt: '#274634',
+    tier_town_lower: '#2f523b',
+    tier_terrace: '#3a5d42',
+    tier_citadel: '#48595f',
   };
   const toneStroke = {
     meadow_low: 'rgba(134, 239, 172, 0.14)',
     meadow_mid: 'rgba(167, 243, 208, 0.22)',
     meadow_high: 'rgba(209, 250, 229, 0.28)',
+    tier_land: 'rgba(103, 232, 249, 0.2)',
+    tier_river_wade: 'rgba(56, 189, 248, 0.26)',
+    tier_dock: 'rgba(229, 169, 108, 0.24)',
+    tier_forecourt: 'rgba(230, 197, 139, 0.28)',
+    tier_town_lower: 'rgba(159, 209, 168, 0.3)',
+    tier_terrace: 'rgba(224, 208, 155, 0.34)',
+    tier_citadel: 'rgba(212, 194, 242, 0.42)',
   };
   const contours = (spec.terrain_contours || []).map(tc => {
     const pts = (tc.polygon || []).map(p => `${p[0]},${p[1]}`).join(' ');
     if (!pts) return '';
-    return `<polygon points="${pts}" fill="${toneFill[tc.tone] || '#1f3b2c'}" stroke="${toneStroke[tc.tone] || 'rgba(134,239,172,0.16)'}" stroke-width="0.55" stroke-linejoin="round" pointer-events="none" />`;
+    return `<polygon points="${pts}" fill="${toneFill[tc.tone] || '#1f3b2c'}" stroke="${toneStroke[tc.tone] || 'rgba(134,239,172,0.16)'}" stroke-width="0.6" stroke-linejoin="round" pointer-events="none" />`;
   }).join('');
 
   const ambient = (spec.ambient_trees || []).map(t => {
@@ -817,11 +875,17 @@ function renderTownVizRiverAndDocks(spec) {
     `;
   }).join('');
 
+  return parts.join('') + (streams ? `<g id="tvLayerStreams">${streams}</g>` : '') + (waterfalls ? `<g id="tvLayerWaterfalls">${waterfalls}</g>` : '') + (docks ? `<g id="tvLayerDocks">${docks}</g>` : '');
+}
+
+function renderTownVizBridges(spec) {
   const bridges = (spec.bridges || []).map(br => {
     const dx = Number(br.x1) - Number(br.x0);
     const dz = Number(br.z1) - Number(br.z0);
     const len = Math.max(1, Math.hypot(dx, dz));
-    const ang = Math.atan2(dz, dx) * 180 / Math.PI;
+    let ang = Math.atan2(dz, dx) * 180 / Math.PI;
+    if (ang > 90) ang -= 180;
+    else if (ang < -90) ang += 180;
     const w = Number(br.width || 7);
     const cx = (Number(br.x0) + Number(br.x1)) / 2;
     const cz = (Number(br.z0) + Number(br.z1)) / 2;
@@ -833,10 +897,10 @@ function renderTownVizRiverAndDocks(spec) {
         <line x1="${(-len / 2).toFixed(2)}" y1="${(-w / 2 + 0.75).toFixed(2)}" x2="${(len / 2).toFixed(2)}" y2="${(-w / 2 + 0.75).toFixed(2)}" stroke="#57534e" stroke-width="0.6" />
         <line x1="${(-len / 2).toFixed(2)}" y1="${(w / 2 - 0.75).toFixed(2)}" x2="${(len / 2).toFixed(2)}" y2="${(w / 2 - 0.75).toFixed(2)}" stroke="#57534e" stroke-width="0.6" />
         <line x1="${(-len / 2 + 1.2).toFixed(2)}" y1="0" x2="${(len / 2 - 1.2).toFixed(2)}" y2="0" stroke="rgba(255,255,255,0.42)" stroke-width="0.35" stroke-dasharray="1.8 1.4" />
+        <text class="tv-detail-label" x="0" y="${(-w / 2 - 1.2).toFixed(1)}" text-anchor="middle" fill="#fef3c7" font-size="2.1" font-weight="700" stroke="#1c1917" stroke-width="0.5" paint-order="stroke">${escapeHtml(br.label || br.id)}</text>
       </g>`;
   }).join('');
-
-  return parts.join('') + (streams ? `<g id="tvLayerStreams">${streams}</g>` : '') + (waterfalls ? `<g id="tvLayerWaterfalls">${waterfalls}</g>` : '') + (docks ? `<g id="tvLayerDocks">${docks}</g>` : '') + (bridges ? `<g id="tvLayerBridges">${bridges}</g>` : '');
+  return bridges ? `<g id="tvLayerBridges">${bridges}</g>` : '';
 }
 
 function renderTownVizPaving(spec) {
@@ -845,18 +909,24 @@ function renderTownVizPaving(spec) {
     market_cobble: 'url(#tvPatCobble)',
     plaza_flagstone: 'url(#tvPatFlagstone)',
     terrace_slate: 'url(#tvPatSlate)',
+    river_wade_stone: 'url(#tvPatCobble)',
+    dock_timber: 'url(#tvPatSlate)',
+    forecourt_cobble: 'url(#tvPatCobble)',
+    town_flagstone: 'url(#tvPatFlagstone)',
+    citadel_marble: 'url(#tvPatFlagstone)',
   };
   const zones = (spec.paving_zones || []).map(p => {
-    const st = townVizElevationStyle(p.y);
+    const st = townVizPavingStyle(p);
     const pat = patMap[p.style] || 'url(#tvPatFlagstone)';
     const isPlaza = p.id === 'central_compass_plaza';
+    const tierSuffix = p.elevation_tier ? ` · ${p.elevation_tier}` : '';
     if (Array.isArray(p.polygon) && p.polygon.length >= 3) {
       const pts = p.polygon.map(pt => `${pt[0]},${pt[1]}`).join(' ');
       const cx = p.polygon.reduce((a, pt) => a + Number(pt[0]), 0) / p.polygon.length;
       const cz = p.polygon.reduce((a, pt) => a + Number(pt[1]), 0) / p.polygon.length;
       return `
         <g class="tv-interactive" data-tv-kind="paving_zone" data-tv-id="${escapeHtml(p.id)}">
-          <title>${escapeHtml(p.id)} · y=${Number(p.y).toFixed(1)}m</title>
+          <title>${escapeHtml(p.id)} · y=${Number(p.y).toFixed(1)}m${escapeHtml(tierSuffix)}</title>
           <polygon points="${pts}" fill="${isPlaza ? '#b8a98e' : st.fill}" stroke="${isPlaza ? '#e8dcc4' : st.stroke}" stroke-width="${isPlaza ? 0.6 : 0.5}" stroke-linejoin="round" />
           <polygon points="${pts}" fill="${pat}" pointer-events="none" />
           ${isPlaza ? `
@@ -1350,6 +1420,14 @@ async function renderTownMapVisualizer(main) {
   const counts = meta.counts || {};
   const elevVals = Object.values(spec.elevations || {}).map(Number).filter(Number.isFinite);
   const elevRange = elevVals.length ? `${Math.min(...elevVals).toFixed(1)}..${Math.max(...elevVals).toFixed(1)}m` : 'n/a';
+  const waterfallCount = (spec.waterfalls || []).length;
+  const bridgeCount = (spec.bridges || []).length;
+  const tierLegend = [...new Map(
+    (spec.paving_zones || [])
+      .filter(p => p && p.elevation_tier && TOWN_VIZ_TIER_STYLE[p.elevation_tier])
+      .sort((a, b) => Number(a.tier_index ?? 0) - Number(b.tier_index ?? 0))
+      .map(p => [p.elevation_tier, TOWN_VIZ_TIER_STYLE[p.elevation_tier]])
+  ).values()];
   const L = TOWN_VIZ_STATE.layers;
   const svgClass = `tv-svg${TOWN_VIZ_STATE.zoom >= 1.85 ? ' tv-show-details' : ''}${L.labels ? ' tv-force-labels' : ''}`;
 
@@ -1384,6 +1462,9 @@ async function renderTownMapVisualizer(main) {
           `).join('')}
         </div>
         <div class="tv-elev-legend">
+          ${tierLegend.map(t =>
+            `<span class="tv-elev-item"><span class="tv-elev-chip" style="background:${t.fill};border-color:${t.stroke}"></span>${escapeHtml(t.short)}</span>`
+          ).join('')}
           ${Object.entries(TOWN_VIZ_SCALE_CLASS_STYLE).map(([k, v]) =>
             `<span class="tv-elev-item"><span class="tv-elev-chip" style="background:${v.roofLight};border-color:${v.stroke}"></span>${escapeHtml(v.short)}</span>`
           ).join('')}
@@ -1424,6 +1505,7 @@ async function renderTownMapVisualizer(main) {
             ${L.river ? renderTownVizRiverAndDocks(spec) : ''}
             ${L.paving ? renderTownVizPaving(spec) : ''}
             ${L.stairs ? renderTownVizStairs(spec) : ''}
+            ${L.river ? renderTownVizBridges(spec) : ''}
             ${L.gardens ? renderTownVizGardens(spec) : ''}
             ${L.lots ? renderTownVizBuildingLots(spec) : ''}
             ${L.props ? renderTownVizPropsAndFountain(spec) : ''}
@@ -1452,7 +1534,7 @@ async function renderTownMapVisualizer(main) {
               <div class="tv-stat-chip"><strong>${counts.building_lots ?? (spec.building_lots || []).length}</strong><span>Building Lots</span></div>
               <div class="tv-stat-chip"><strong>${counts.stairs ?? (spec.stairs || []).length}</strong><span>Stairs</span></div>
               <div class="tv-stat-chip"><strong>${(counts.garden_bushes ?? 0) + (counts.garden_trees ?? 0)}</strong><span>Flora</span></div>
-              <div class="tv-stat-chip"><strong>${(spec.waterfalls || []).length} / ${(spec.bridges || []).length}</strong><span>Falls / Bridges</span></div>
+              <div class="tv-stat-chip"><strong>${waterfallCount > 0 ? `${waterfallCount} / ${bridgeCount}` : bridgeCount}</strong><span>${waterfallCount > 0 ? 'Falls / Bridges' : 'Bridges'}</span></div>
               <div class="tv-stat-chip"><strong style="font-size:11.5px">${escapeHtml(elevRange)}</strong><span>Elevation</span></div>
             </div>
           </section>

@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_v3_house_trim_atlas.gdshader" id="1_shd"]
+[ext_resource type="Texture2D" path="res://assets/models/env/maro-bell-v3/textures/maro_v3_house_trim_atlas.png" id="2_alb"]
+[ext_resource type="Texture2D" path="res://assets/models/env/maro-bell-v3/textures/maro_v3_house_trim_atlas_normal.png" id="3_nrm"]
+
+[resource]
+resource_name = "mat_house_trim_atlas"
+shader = ExtResource("1_shd")
+shader_parameter/albedo_texture = ExtResource("2_alb")
+shader_parameter/normal_texture = ExtResource("3_nrm")
+shader_parameter/use_normal_map = true
+shader_parameter/normal_scale = 1.0
+shader_parameter/atlas_gutter = 0.015
+shader_parameter/painterly_drift_strength = 0.14
+shader_parameter/vcol_strength = 1.00
+shader_parameter/ao_dark_power = 1.00
+shader_parameter/shadow_tint = Color(0.44, 0.50, 0.82, 1.0)
+shader_parameter/sun_tint = Color(1.0, 0.96, 0.88, 1.0)
+shader_parameter/wrap_amount = 0.20
+shader_parameter/shadow_floor = 0.12
+shader_parameter/edge_highlight_strength = 0.08

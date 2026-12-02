@@ -29,6 +29,7 @@ if str(ROOT / "scripts") not in sys.path:
 
 import continent_step0_3_pipeline as s03
 import map_landform_renderer as mlr
+from compile_world_maps import refresh_studio_maps_index
 
 CONCEPT_ART_BY_CONTINENT: dict[str, Path] = {
     "continent-01-hearthbloom-basin": ROOT / "content/studio/maps/painted/hearthbloom-basin/base.webp",
@@ -340,7 +341,7 @@ def main(argv: list[str] | None = None) -> int:
             quality=args.quality,
             dry_run=args.dry_run,
         )
-    return 0
+    return refresh_studio_maps_index(args.out_dir)
 
 
 if __name__ == "__main__":

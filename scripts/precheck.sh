@@ -190,10 +190,56 @@ if [ "${1:-}" = "--print-rust-selector" ]; then
 fi
 
 # F-174: the pipeline-character section runs only when one of these paths changed.
-PIPELINE_CHAR_PATHS='^(game-client/|tools/town_pipeline_v3/|scripts/town-v3-[a-z-]+\.sh$|atelier/asset-forge/|\.gitignore$|\.github/workflows/ci\.yml$|content/asset-taxonomy\.json$|content/generated/asset-keys\.json$|art-source/LICENSES\.md$|scripts/check_asset_manifest\.mjs$|scripts/bake_thumbnails\.mjs$|scripts/lib/(anim-clips|pull-entry|studio-pull|studio-token|license-policy|thumbkey)\.mjs$|scripts/studio-pull\.mjs$|scripts/godot-verify\.sh$|scripts/precheck\.sh$|content/maps/maro-bell\.json$|scripts/tests/maro-bell\.test\.mjs$|scripts/tests/(studio-pull|pull-entry|godot-verify|anim-clips|precheck-pipeline-char|bake-thumbnails-pull)\.test\.mjs$|scripts/tests/fixtures/studio/)'
+PIPELINE_CHAR_PATHS='^(game-client/|tools/town_pipeline_v3/|scripts/town-v3-[a-z-]+\.sh$|atelier/asset-forge/|\.gitignore$|\.github/workflows/ci\.yml$|content/asset-taxonomy\.json$|content/generated/asset-keys\.json$|art-source/LICENSES\.md$|scripts/check_asset_manifest\.mjs$|scripts/bake_thumbnails\.mjs$|scripts/lib/(anim-clips|pull-entry|studio-pull|studio-token|license-policy|thumbkey)\.mjs$|scripts/studio-pull\.mjs$|scripts/godot-verify\.sh$|scripts/precheck\.sh$|content/maps/maro-bell\.json$|scripts/tests/maro-bell\.test\.mjs$|scripts/tests/(studio-pull|pull-entry|godot-verify|anim-clips|precheck-pipeline-char|precheck-docs-fastpath|bake-thumbnails-pull)\.test\.mjs$|scripts/tests/fixtures/studio/)'
 if [ "${1:-}" = "--print-pipeline-char-selector" ]; then
   paths=$(cat) || exit 1
   if grep -qE "$PIPELINE_CHAR_PATHS" <<<"$paths"; then echo RUN; else echo SKIP; fi
+  exit 0
+fi
+
+# F-310: fail-closed docs/config-only fast path selector.
+# Eligible only when at least one path is present, EVERY path is .gitignore,
+# .claude/team-org.json, or a pure repo *.md (excluding .md files read by Gate 1:
+# art-source/LICENSES.md, content/**, combat-lab spec, and any server-rs Rust include).
+docs_fastpath_paths_eligible() {
+  local paths="$1" path lower count=0
+  local allow_re='^(\.gitignore|\.claude/team-org\.json|.*\.md)$'
+  [ -n "$paths" ] || return 1
+  while IFS= read -r path || [ -n "$path" ]; do
+    [ -n "$path" ] || continue
+    count=$((count + 1))
+    case "$path" in
+      ./*|content/*) return 1 ;;
+    esac
+    lower=$(printf '%s' "$path" | tr '[:upper:]' '[:lower:]')
+    case "$lower" in
+      art-source/licenses.md|\
+      docs/superpowers/decisions/2026-10-18-e004-world-model-decision.md|\
+      docs/superpowers/specs/2026-07-30-combat-stat-model-design.md)
+        return 1 ;;
+    esac
+    if [[ ! "$path" =~ $allow_re ]]; then
+      return 1
+    fi
+  done <<< "$paths"
+  [ "$count" -gt 0 ] || return 1
+  if [ -n "${REPO_ROOT:-}" ] && [ -d "$REPO_ROOT/server-rs" ]; then
+    if rust_paths_relevant "$paths"; then
+      return 1
+    fi
+  fi
+  return 0
+}
+if [ "${1:-}" = "--print-docs-fastpath-decision" ]; then
+  REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  cd "$REPO_ROOT" || exit 1
+  if paths="$(changed_paths)" && docs_fastpath_paths_eligible "$paths"; then echo FASTPATH; else echo FULL; fi
+  exit 0
+fi
+if [ "${1:-}" = "--print-docs-fastpath-selector" ]; then
+  REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  paths=$(cat) || exit 1
+  if docs_fastpath_paths_eligible "$paths"; then echo FASTPATH; else echo FULL; fi
   exit 0
 fi
 
@@ -516,6 +562,18 @@ storybook_tests() {
   ( cd "$REPO_ROOT" && node atelier/atlas-world-panels/tests/smoke/run.mjs )
 }
 
+# F-312: the Game DB map reads content/studio/maps/index.json only. Fail on hand-typed layer
+# counts or any trace of the retired v1 Hearthbloom file; grep errors (rc 2) fail too.
+studio_maps_contract() {
+  local hits rc
+  hits=$(grep -nE '(Districts|Roads|Transports|Nodes)[[:space:]]*\([0-9]+\)' "$REPO_ROOT"/scripts/atlas_world_web/frontend/*.js); rc=$?
+  [ "$rc" -eq 1 ] || { echo "❌ hardcoded vector layer counts (rc=$rc):"; echo "$hits"; return 1; }
+  hits=$(grep -rn 'hearthbloom-vector' "$REPO_ROOT/scripts/atlas_world_web/"); rc=$?
+  [ "$rc" -eq 1 ] || { echo "❌ legacy hearthbloom-vector reference in scripts/atlas_world_web/ (rc=$rc):"; echo "$hits"; return 1; }
+  echo "layer-count lint + hearthbloom-vector denylist ok"
+  ( cd "$REPO_ROOT" && node --test scripts/tests/hearthbloom-vector-map.test.mjs scripts/tests/studio-maps-index.test.mjs )
+}
+
 atlas_web_tests() {
   # I-246: read-only guard, hidden controls, image contents, routing, the verify script.
   ( cd "$REPO_ROOT/scripts" && node --test --test-concurrency="$ATLAS_MAX_WORKERS" tests/atlas-web-*.test.mjs tests/catalog-records.test.mjs )
@@ -551,7 +609,8 @@ pipeline_char_section() {
   studio_pull_required || return 1
   node "$REPO_ROOT/scripts/check_asset_manifest.mjs" || return 1
   ( cd "$REPO_ROOT" && node --test scripts/tests/anim-clips.test.mjs scripts/tests/godot-verify.test.mjs \
-      scripts/tests/precheck-pipeline-char.test.mjs scripts/tests/studio-pull.test.mjs scripts/tests/pull-entry.test.mjs \
+      scripts/tests/precheck-pipeline-char.test.mjs scripts/tests/precheck-docs-fastpath.test.mjs \
+      scripts/tests/studio-pull.test.mjs scripts/tests/pull-entry.test.mjs \
       scripts/tests/bake-thumbnails-pull.test.mjs scripts/tests/maro-bell.test.mjs ) || return 1
   ( cd "$REPO_ROOT/atelier/asset-forge" && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && npm test ) || return 1
   node "$REPO_ROOT/atelier/asset-forge/validate.mjs" --manifest "$REPO_ROOT/game-client/assets/manifest.json" || return 1
@@ -574,7 +633,7 @@ m6_kit_tests() { ( cd "$REPO_ROOT" && node --test scripts/tests/m6-kit-manifest.
 # (fails closed to RUN when the diff cannot be computed); ATLAS_FORCE_EXPLORER_PROBES=1 always runs them.
 # The two Chrome probes SKIP loudly (exit 0) when Chrome is absent (CI runners without it; set CHROME_BIN or
 # install Chrome to enable) - the Python probe and tests/test_studio_web_perspectives.py still run.
-EXPLORER_PROBE_PATHS='^(scripts/build_catalog_db\.py|scripts/catalog_explorer_web\.py|scripts/atlas_world_web/|atelier/atlas-world-panels/|scripts/studio_|scripts/probes/atlas_|tests/test_studio_web_perspectives\.py|scripts/precheck\.sh$)'
+EXPLORER_PROBE_PATHS='^(scripts/build_catalog_db\.py|scripts/catalog_explorer_web\.py|scripts/atlas_world_web/|atelier/atlas-world-panels/|scripts/studio_|scripts/probes/atlas_|tests/test_studio_web_perspectives\.py|content/studio/maps/|scripts/precheck\.sh$)'
 explorer_probes_skip_reason() {
   [ "${ATLAS_FORCE_EXPLORER_PROBES:-0}" = "1" ] && return 1
   local changed
@@ -584,7 +643,8 @@ explorer_probes_skip_reason() {
 }
 
 explorer_probes() {
-  ( cd "$REPO_ROOT" && explorer_probes_skip_reason ) && return 0
+  local skip
+  if skip=$(cd "$REPO_ROOT" && explorer_probes_skip_reason); then echo "$skip"; SKIP_REASON="$skip"; return "$SKIP_RC"; fi
   python3 "$REPO_ROOT/scripts/lint_file_size.py" >/dev/null || { echo "lint_file_size.py FAILED"; return 1; }
   echo "lint_file_size.py ok"
   python3 "$REPO_ROOT/scripts/probes/atlas_ux_probe.py" >/dev/null || { echo "atlas_ux_probe.py FAILED"; return 1; }
@@ -600,7 +660,8 @@ explorer_probes() {
     # fail closed in CI: a skipped probe there would hide B1-B7 regressions
     if [ -n "${CI:-}" ]; then echo "explorer Chrome probes FAILED: no Chrome found in CI (set CHROME_BIN)"; return 1; fi
     echo "explorer Chrome probes SKIPPED: no Chrome found locally (set CHROME_BIN)"
-    return 0
+    SKIP_REASON="no Chrome found locally (set CHROME_BIN)"
+    return "$SKIP_RC"
   fi
   export CHROME_BIN="$chrome"
   export ATLAS_PROBE_TABS="${ATLAS_PROBE_TABS:-4}"
@@ -613,7 +674,7 @@ explorer_probes() {
     (
       node "$1" --url "$2" > "$3" 2>&1 &
       local p=$! w prc
-      ( sleep "${ATLAS_PROBE_TIMEOUT:-900}"; kill_tree "$p" 2>/dev/null ) &
+      ( sleep "${ATLAS_PROBE_TIMEOUT:-1200}"; kill_tree "$p" 2>/dev/null ) &
       w=$!
       wait "$p"; prc=$?
       pkill -P "$w" 2>/dev/null; kill "$w" 2>/dev/null; wait "$w" 2>/dev/null
@@ -625,8 +686,8 @@ explorer_probes() {
   log=$(mktemp)
   ATLAS_BUNDLE_CACHE=1 python3 "$REPO_ROOT/scripts/catalog_explorer_web.py" --port "$port" >"$log" 2>&1 &
   pid=$!
-  local zp="" tp="" rp=""
-  trap 'kill_tree "$zp" "$tp" "$rp" "$pid"; rm -f "$log" "$log".*; exit 143' INT TERM
+  local zp="" tp="" rp="" wp=""
+  trap 'kill_tree "$zp" "$tp" "$rp" "$wp" "$pid"; rm -f "$log" "$log".*; exit 143' INT TERM
   trap 'kill "$pid" 2>/dev/null; rm -f "$log"' RETURN
   local up=0 i
   for i in $(seq 1 40); do
@@ -634,7 +695,10 @@ explorer_probes() {
     sleep 0.5
   done
   if [ "$up" -ne 1 ]; then echo "explorer server did not start on :$port"; tail -5 "$log"; kill "$pid" 2>/dev/null; return 1; fi
-  local zoom_out="$log.zoom" zoom_rc="$log.zoom.rc" touch_out="$log.touch" touch_rc="$log.touch.rc" rec_out="$log.rec" rec_rc="$log.rec.rc"
+  local zoom_out="$log.zoom" zoom_rc="$log.zoom.rc" touch_out="$log.touch" touch_rc="$log.touch.rc" rec_out="$log.rec" rec_rc="$log.rec.rc" wux_out="$log.wux" wux_rc="$log.wux.rc"
+  # Run the fast (~20s) World Map UX probe first so peak concurrent Chrome instances stays at 3.
+  start_probe "$REPO_ROOT/scripts/probes/atlas_world_map_ux_probe.mjs" "http://127.0.0.1:$port/" "$wux_out" "$wux_rc"; wp=$!
+  wait "$wp"
   start_probe "$REPO_ROOT/scripts/probes/atlas_zoom_drift_check.mjs" "http://127.0.0.1:$port/" "$zoom_out" "$zoom_rc"; zp=$!
   [ "${GATE_PARALLEL:-1}" = "0" ] && wait "$zp"
   start_probe "$REPO_ROOT/scripts/probes/atlas_phone_touch_audit.mjs" "http://127.0.0.1:$port/" "$touch_out" "$touch_rc"; tp=$!
@@ -644,11 +708,13 @@ explorer_probes() {
   echo "--- atlas_zoom_drift_check.mjs"; grep -E "^FAIL" "$zoom_out" || true; tail -9 "$zoom_out"
   echo "--- atlas_phone_touch_audit.mjs"; grep -E "^FAIL" "$touch_out" || true; tail -9 "$touch_out"
   echo "--- atlas_records_probe.mjs"; grep -E "^FAIL" "$rec_out" || true; tail -9 "$rec_out"
+  echo "--- atlas_world_map_ux_probe.mjs"; grep -E "^FAIL" "$wux_out" || true; tail -9 "$wux_out"
   # a missing rc file (probe subshell died) is a failure, never a pass
   [ "$(cat "$zoom_rc" 2>/dev/null)" = "0" ] || rc=1
   [ "$(cat "$touch_rc" 2>/dev/null)" = "0" ] || rc=1
   [ "$(cat "$rec_rc" 2>/dev/null)" = "0" ] || rc=1
-  rm -f "$zoom_out" "$zoom_rc" "$touch_out" "$touch_rc" "$rec_out" "$rec_rc"
+  [ "$(cat "$wux_rc" 2>/dev/null)" = "0" ] || rc=1
+  rm -f "$zoom_out" "$zoom_rc" "$touch_out" "$touch_rc" "$rec_out" "$rec_rc" "$wux_out" "$wux_rc"
   kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
   rm -f "$log"
   trap - RETURN INT TERM
@@ -707,6 +773,7 @@ GROUP_node=(
 GROUP_explorer=(
   "atlas-world-panels: node --test suite|storybook_tests"
   "atlas web: node --test suite|atlas_web_tests"
+  "studio maps: layer-count lint + legacy denylist (F-312)|studio_maps_contract"
   "atlas explorer: UX + touch probes (F-156)|explorer_probes"
 )
 GROUP_py=(
@@ -729,6 +796,7 @@ SERIAL_PLAN=(
   "env camera parity (F-232)|env_cam_parity_tests"
   "M6 kit gates (F-234)|m6_kit_tests"
   "atlas web: node --test suite|atlas_web_tests"
+  "studio maps: layer-count lint + legacy denylist (F-312)|studio_maps_contract"
   "atlas explorer: UX + touch probes (F-156)|explorer_probes"
   "combat-lab: model gates|combat_lab"
   "content: spine gates (--only=spine)|content_spine"
@@ -843,7 +911,72 @@ parallel_memory_ok() {
   return 1
 }
 
+docs_fastpath_team_org() {
+  if [ ! -f "$REPO_ROOT/.claude/team-org.json" ]; then
+    echo "❌ .claude/team-org.json was removed — restore it or run PRECHECK_FULL=1"
+    return 1
+  fi
+  python3 -m json.tool "$REPO_ROOT/.claude/team-org.json" >/dev/null || return 1
+  local validator="$HOME/.claude/skills/wave-team/scripts/validate_org.py"
+  if [ -f "$validator" ]; then
+    python3 "$validator" validate --repo-root "$REPO_ROOT" "$REPO_ROOT/.claude/team-org.json" || return 1
+  else
+    echo "ℹ️  validate_org.py unavailable at $validator — JSON syntax validated via python3 -m json.tool"
+  fi
+}
+
+docs_fastpath_gitignore() {
+  ( cd "$REPO_ROOT" && env -u NODE_TEST_CONTEXT node --test "$REPO_ROOT/scripts/tests/studio-pull.test.mjs" )
+}
+
+run_docs_fastpath() {
+  local paths="$1" p fp_exit=0 i
+  echo ""
+  echo "======================================================================"
+  echo " ⚡ GATE 1 DOCS/CONFIG-ONLY FAST PATH"
+  echo "======================================================================"
+  echo "Matched changed paths (all eligible):"
+  while IFS= read -r p; do
+    [ -n "$p" ] && printf '  - %s\n' "$p"
+  done <<< "$paths"
+  echo "Skipped heavy sections: deps install, contracts, server-rs, react-client, node/explorer/py suites, Godot pipeline char"
+  echo "Override with PRECHECK_FULL=1 to force full Gate 1."
+
+  if [ -f "$REPO_ROOT/.claude/team-org.json" ] || printf '%s\n' "$paths" | grep -Fxq -- ".claude/team-org.json"; then
+    run_section "fastpath: .claude/team-org.json validation" docs_fastpath_team_org
+  fi
+  if printf '%s\n' "$paths" | grep -Fxq -- ".gitignore"; then
+    run_section "fastpath: .gitignore studio-cache guard (studio-pull.test.mjs)" docs_fastpath_gitignore
+  fi
+
+  echo ""
+  echo "======================================================================"
+  echo " GATE 1 SUMMARY (DOCS/CONFIG-ONLY FAST PATH)"
+  echo "======================================================================"
+  for i in "${!SECTION_NAMES[@]}"; do
+    printf ' %-4s  %s\n' "${SECTION_RESULTS[$i]}" "${SECTION_NAMES[$i]}"
+    [ "${SECTION_RESULTS[$i]}" = "FAIL" ] && fp_exit=1
+  done
+  echo "======================================================================"
+  echo "[gate-timing] total ${SECONDS}s"
+  if [ "$fp_exit" -eq 0 ]; then
+    echo "RESULT: GATE 1 PASS — docs/config-only fast path"
+  else
+    echo "RESULT: GATE 1 FAILURES ABOVE ☝ — do not ship"
+  fi
+  return "$fp_exit"
+}
+
 if [ "$TEST_MODE" -eq 0 ]; then
+  if [ "${ATLAS_SKIP_STUDIO:-}" = "1" ]; then
+    echo "❌ studio skip not allowed in Gate 1 (unset ATLAS_SKIP_STUDIO; Asset Studio runs on this machine)"
+    echo "RESULT: GATE 1 FAILURES ABOVE ☝ — do not ship"
+    exit 1
+  fi
+  if [ "${PRECHECK_FULL:-0}" != "1" ] && FASTPATH_PATHS="$(changed_paths)" && docs_fastpath_paths_eligible "$FASTPATH_PATHS"; then
+    run_docs_fastpath "$FASTPATH_PATHS"
+    exit $?
+  fi
   [ "$RUN_INSTALL" -eq 1 ] && run_section "deps: pnpm workspace install" deps_install
   run_section "contracts: tsc build" contracts_build
 fi

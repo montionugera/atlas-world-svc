@@ -256,32 +256,31 @@ namespace AtlasWorld.Client
             _activeMapId = activeMapId;
             bool useMaroGirlAvatar = activeMapId == "maro-bell" ||
                 OS.GetEnvironment("ATLAS_PLAYER_KEY") == PipelineCharVerify.MaroGirlKey;
+            Node3D? activeAvatarModel = PlayerAvatar;
             if (PlayerAvatar != null && useMaroGirlAvatar && AssetRegistry.Instance != null)
             {
                 PackedScene maroGirlScene = AssetRegistry.Instance.Resolve(PipelineCharVerify.MaroGirlKey, out ResolveTier maroTier);
                 if (maroTier == ResolveTier.Bespoke && maroGirlScene.Instantiate() is Node3D maroGirlNode)
                 {
-                    Node? parent = PlayerAvatar.GetParent();
-                    Transform3D oldXf = PlayerAvatar.Transform;
-                    if (parent != null)
+                    foreach (Node child in PlayerAvatar.GetChildren())
                     {
-                        parent.RemoveChild(PlayerAvatar);
-                        PlayerAvatar.QueueFree();
-                        maroGirlNode.Name = "PlayerAvatar";
-                        maroGirlNode.Transform = new Transform3D(Basis.Identity, oldXf.Origin);
-                        parent.AddChild(maroGirlNode);
-                        PlayerAvatar = maroGirlNode;
+                        if (child.Name == "DropShadow")
+                            continue;
+                        PlayerAvatar.RemoveChild(child);
+                        child.QueueFree();
                     }
+                    maroGirlNode.Name = "AvatarModel";
+                    maroGirlNode.Transform = Transform3D.Identity;
+                    PlayerAvatar.AddChild(maroGirlNode);
+                    activeAvatarModel = maroGirlNode;
                     new WeaponSocket(PlayerAvatar).EquipByKey("sword");
+                    EnsurePlayerDropShadow(PlayerAvatar);
                 }
             }
 
             if (PlayerAvatar != null)
             {
-                // Apply Ragnarok Origin anime cel-shading + warm rim light to local PlayerAvatar
                 EntityView.ApplyAnimeToonShading(PlayerAvatar, EntityKind.Player);
-
-                // player_knight.glb and maro_folk_girl.glb face +Z in model space; rotating Y by Pi faces -Z (away from camera into the world)
                 PlayerAvatar.Rotation = new Vector3(0f, Mathf.Pi, 0f);
 
                 string avatarKey = useMaroGirlAvatar ? PipelineCharVerify.MaroGirlKey : "player";
@@ -295,7 +294,10 @@ namespace AtlasWorld.Client
                 };
                 var animVariants = AssetRegistry.Instance?.ResolveAnimVariants(avatarKey);
 
-                _playerAnimController = new AnimationController(PlayerAvatar, animOverrides, animVariants);
+                _playerAnimController = new AnimationController(PlayerAvatar, animOverrides, animVariants)
+                {
+                    UseFeminineRelaxedPosture = useMaroGirlAvatar
+                };
                 _animPlayer = PlayerAvatar.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
 
                 if (_animPlayer != null)
@@ -306,6 +308,8 @@ namespace AtlasWorld.Client
                 }
 
                 _playerAnimController.Update(isAlive: true, velocity: Vector3.Zero, isAttacking: false);
+                _playerAnimController.Tick(0.0);
+                AlignAvatarModelToGround(PlayerAvatar, activeAvatarModel);
 
                 // Also ensure Wardrobe PreviewAvatar loops its Idle animation and uses anime cel-shading
                 if (EquipmentWardrobeModal?.PreviewAvatar != null)
@@ -336,6 +340,7 @@ namespace AtlasWorld.Client
                 float startY = TerrainElevation.SampleHeight(startX, startZ, _mapDoc, 0f);
                 PlayerAvatar.Position = new Vector3(startX, startY, startZ);
                 PlayerAvatar.Rotation = new Vector3(0f, activeMapId == "maro-bell" ? Mathf.Pi : -Mathf.Pi * 0.5f, 0f);
+                AlignAvatarModelToGround(PlayerAvatar, PlayerAvatar.GetNodeOrNull<Node3D>("AvatarModel"));
                 _chunkStreamer?.UpdateStreaming(PlayerAvatar.Position, forceReload: true);
             }
 
@@ -579,19 +584,38 @@ namespace AtlasWorld.Client
                 GetTree().CreateTimer(0.6).Timeout += () => SetAutoCombat(true);
             }
 
-            // Optional screenshot capture on desktop when ATLAS_CAPTURE_SCREENSHOT=1 (never stalls iOS GPU)
             if (!OS.HasFeature("mobile") && OS.GetEnvironment("ATLAS_CAPTURE_SCREENSHOT") == "1")
             {
+                if (float.TryParse(OS.GetEnvironment("ATLAS_CAPTURE_CAM_DIST"), out float capDist))
+                    _cameraDistance = capDist;
+                if (float.TryParse(OS.GetEnvironment("ATLAS_CAPTURE_CAM_PITCH"), out float capPitch))
+                    _cameraPitch = capPitch;
+                if (float.TryParse(OS.GetEnvironment("ATLAS_CAPTURE_CAM_YAW"), out float capYaw))
+                    _cameraYaw = capYaw;
+                if (OS.GetEnvironment("ATLAS_CAPTURE_HIDE_HUD") == "1")
+                    SetGameHudVisible(false);
                 double delay = double.TryParse(OS.GetEnvironment("ATLAS_SCREENSHOT_DELAY"), out double customDelay)
                     ? customDelay
                     : 2.0;
                 GetTree().CreateTimer(delay).Timeout += () =>
                 {
+                    if (PlayerAvatar != null)
+                    {
+                        float groundY = TerrainElevation.SampleHeight(PlayerAvatar.Position.X, PlayerAvatar.Position.Z, _mapDoc, PlayerAvatar.Position.Y);
+                        float lowestY = MeasurePlayerLowestVertexWorldY(PlayerAvatar);
+                        float deltaM = lowestY - groundY;
+                        bool groundedOk = Mathf.Abs(deltaM) <= 0.02f;
+                        GD.Print($"[MainSceneGrounding] playerPosY={PlayerAvatar.Position.Y:F4} groundY={groundY:F4} min_vertex_y={lowestY:F4} ground_y={groundY:F4} abs_delta_m={Mathf.Abs(deltaM):F4} {(groundedOk ? "PASS" : "FAIL")}");
+                        VerifyMainSceneSpringBounds();
+                    }
                     var img = GetViewport()?.GetTexture()?.GetImage();
                     if (img != null)
                     {
-                        img.SavePng("/tmp/atlas_actual_render.png");
-                        GD.Print("[VerticalSliceRoot] Auto-screenshot captured to /tmp/atlas_actual_render.png");
+                        string outPath = OS.GetEnvironment("ATLAS_SCREENSHOT_PATH");
+                        if (string.IsNullOrWhiteSpace(outPath))
+                            outPath = "/tmp/atlas_actual_render.png";
+                        img.SavePng(outPath);
+                        GD.Print($"[VerticalSliceRoot] Auto-screenshot captured to {outPath}");
                     }
                     if (OS.GetEnvironment("ATLAS_QUIT_AFTER_SCREENSHOT") == "1")
                     {
@@ -869,6 +893,155 @@ namespace AtlasWorld.Client
             {
                 CombatText?.SpawnSkillShout(centerScreen + new Vector2(0, -145), jobPromotionMsg);
                 ChatWidget?.AppendSystemMessage($"[Job Trial] {jobPromotionMsg}");
+            }
+        }
+
+        private void VerifyMainSceneSpringBounds()
+        {
+            if (PlayerAvatar == null || _playerAnimController == null)
+                return;
+            var skel = PlayerAvatar.FindChild("GeneralSkeleton", true, false) as Skeleton3D
+                ?? PlayerAvatar.FindChild("Skeleton3D", true, false) as Skeleton3D;
+            if (skel == null)
+            {
+                foreach (Node n in PlayerAvatar.FindChildren("*", nameof(Skeleton3D), true, false))
+                {
+                    if (n is Skeleton3D found) { skel = found; break; }
+                }
+            }
+            if (skel == null)
+                return;
+
+            var secBones = new List<(int idx, Quaternion rest)>();
+            for (int i = 0; i < skel.GetBoneCount(); i++)
+            {
+                if (skel.GetBoneName(i).StartsWith("sec_", StringComparison.OrdinalIgnoreCase))
+                    secBones.Add((i, skel.GetBoneRest(i).Basis.GetRotationQuaternion().Normalized()));
+            }
+            Vector3 savedPos = PlayerAvatar.Position;
+            int nanCount = 0;
+            float maxAngleDeg = 0f;
+            float maxStepJumpDeg = 0f;
+            var prevRots = new Dictionary<int, Quaternion>();
+            var phases = new (string label, Vector3 vel, bool atk)[]
+            {
+                ("walk", new Vector3(0f, 0f, -1.8f), false),
+                ("run", new Vector3(0f, 0f, -4.5f), false),
+                ("attack", Vector3.Zero, true),
+            };
+            foreach (var ph in phases)
+            {
+                _playerAnimController.Update(isAlive: true, velocity: ph.vel, isAttacking: ph.atk);
+                for (int step = 0; step < 8; step++)
+                {
+                    PlayerAvatar.Position += ph.vel * 0.03f;
+                    _playerAnimController.StepSecondarySprings(0.03);
+                    foreach (var (bi, restQ) in secBones)
+                    {
+                        Quaternion q = skel.GetBonePoseRotation(bi);
+                        if (!q.IsFinite() || !q.IsNormalized())
+                            nanCount++;
+                        float ang = Mathf.RadToDeg(restQ.AngleTo(q.Normalized()));
+                        if (ang > maxAngleDeg)
+                            maxAngleDeg = ang;
+                        if (prevRots.TryGetValue(bi, out Quaternion pq))
+                        {
+                            float jump = Mathf.RadToDeg(pq.AngleTo(q.Normalized()));
+                            if (jump > maxStepJumpDeg)
+                                maxStepJumpDeg = jump;
+                        }
+                        prevRots[bi] = q.Normalized();
+                    }
+                }
+            }
+            PlayerAvatar.Position = savedPos;
+            _playerAnimController.Update(isAlive: true, velocity: Vector3.Zero, isAttacking: false);
+            bool ok = nanCount == 0 && maxAngleDeg <= 75.0f && maxStepJumpDeg <= 45.0f && secBones.Count > 0;
+            GD.Print($"[MainSceneSpringBounds] sec_bones={secBones.Count} nan={nanCount} max_deflect_deg={maxAngleDeg:F2} max_step_jump_deg={maxStepJumpDeg:F2} {(ok ? "PASS" : "FAIL")}");
+        }
+
+        private static void EnsurePlayerDropShadow(Node3D avatarRoot)
+        {
+            var shadow = avatarRoot.GetNodeOrNull<MeshInstance3D>("DropShadow");
+            if (shadow == null)
+            {
+                shadow = new MeshInstance3D { Name = "DropShadow" };
+                avatarRoot.AddChild(shadow);
+            }
+            shadow.Mesh = new CylinderMesh
+            {
+                TopRadius = 0.21f,
+                BottomRadius = 0.21f,
+                Height = 0.006f,
+                RadialSegments = 24
+            };
+            shadow.Position = new Vector3(0f, 0.003f, 0f);
+            shadow.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+            shadow.MaterialOverride = new StandardMaterial3D
+            {
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                AlbedoColor = new Color(0.06f, 0.06f, 0.09f, 0.36f)
+            };
+        }
+
+        public static float MeasurePlayerLowestVertexWorldY(Node3D avatarRoot)
+        {
+            float minY = float.MaxValue;
+            foreach (Node n in avatarRoot.FindChildren("*", nameof(MeshInstance3D), true, false))
+            {
+                if (n is not MeshInstance3D mi || mi.Mesh == null)
+                    continue;
+                if (mi.Name == "DropShadow" || mi.Name == "OverheadHpBg" || mi.Name == "OverheadHpFill")
+                    continue;
+                bool underSkel = false;
+                for (Node? p = mi.GetParent(); p != null && p != avatarRoot.GetParent(); p = p.GetParent())
+                {
+                    if (p is Skeleton3D)
+                    {
+                        underSkel = true;
+                        break;
+                    }
+                }
+                if (!underSkel)
+                    continue;
+                Transform3D xf = mi.GlobalTransform;
+                int surfCount = mi.Mesh.GetSurfaceCount();
+                bool sampledVerts = false;
+                for (int s = 0; s < surfCount; s++)
+                {
+                    Godot.Collections.Array arrays = mi.Mesh.SurfaceGetArrays(s);
+                    if (arrays.Count > (int)Mesh.ArrayType.Vertex && arrays[(int)Mesh.ArrayType.Vertex].VariantType == Variant.Type.PackedVector3Array)
+                    {
+                        Vector3[] verts = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                        for (int vi = 0; vi < verts.Length; vi++)
+                        {
+                            float wy = (xf * verts[vi]).Y;
+                            if (wy < minY)
+                                minY = wy;
+                            sampledVerts = true;
+                        }
+                    }
+                }
+                if (!sampledVerts)
+                {
+                    Aabb box = xf * mi.GetAabb();
+                    if (box.Position.Y < minY)
+                        minY = box.Position.Y;
+                }
+            }
+            return minY < float.MaxValue * 0.5f ? minY : avatarRoot.GlobalPosition.Y;
+        }
+
+        private static void AlignAvatarModelToGround(Node3D avatarRoot, Node3D? modelChild)
+        {
+            if (modelChild == null || modelChild == avatarRoot)
+                return;
+            float lowestY = MeasurePlayerLowestVertexWorldY(avatarRoot);
+            float footOffset = lowestY - avatarRoot.GlobalPosition.Y;
+            if (Mathf.Abs(footOffset) > 0.001f && Mathf.Abs(footOffset) <= 0.25f)
+            {
+                modelChild.Position = new Vector3(modelChild.Position.X, modelChild.Position.Y - footOffset, modelChild.Position.Z);
             }
         }
 
@@ -2109,6 +2282,7 @@ namespace AtlasWorld.Client
 
             if (PlayerAvatar != null)
             {
+                _playerAnimController?.StepSecondarySprings(dt);
                 if (_maroPoc != null)
                 {
                     _maroPoc?.StepPlayer(PlayerAvatar.Position, isMoving, dt, _playerAnimController);

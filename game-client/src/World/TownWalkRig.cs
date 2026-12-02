@@ -27,9 +27,11 @@ namespace AtlasWorld.Client.World
 
         private sealed class FadeState
         {
-            public MeshInstance3D Mesh = null!;
+            public Node Parent = null!;
+            public MeshInstance3D? Mesh;
             public Material? Shared;
-            public StandardMaterial3D Own = null!;
+            public StandardMaterial3D? Own;
+            public List<(GeometryInstance3D Gi, GeometryInstance3D.ShadowCastingSetting OrigShadow)>? VisualTargets;
             public float Alpha = 1f;
         }
 
@@ -402,35 +404,118 @@ namespace AtlasWorld.Client.World
         public Godot.Collections.Dictionary<string, float> FadingAlphas()
         {
             var alphas = new Godot.Collections.Dictionary<string, float>();
-            foreach (var state in _fades.Values) alphas[state.Mesh.GetParent().Name] = state.Alpha;
+            foreach (var state in _fades.Values) alphas[state.Parent.Name] = state.Alpha;
             return alphas;
+        }
+
+        private static List<(GeometryInstance3D Gi, GeometryInstance3D.ShadowCastingSetting OrigShadow)> CollectVisualTargets(Node body)
+        {
+            var targets = new List<(GeometryInstance3D, GeometryInstance3D.ShadowCastingSetting)>();
+            var finish = body.GetNodeOrNull<Node>("finish_visual");
+            if (finish != null) CollectGeometryDescendants(finish, targets);
+            var mesh = body.GetNodeOrNull<MeshInstance3D>("mesh");
+            if (mesh != null && mesh.Visible) targets.Add((mesh, mesh.CastShadow));
+            if (!IsTreeBody(body)) CollectMatchingShadowProxies(body, mesh, targets);
+            return targets;
+        }
+
+        private static void CollectMatchingShadowProxies(
+            Node body,
+            MeshInstance3D? bodyMesh,
+            List<(GeometryInstance3D Gi, GeometryInstance3D.ShadowCastingSetting OrigShadow)> targets)
+        {
+            var shadowRoot = body.GetParent()?.GetParent()?.GetNodeOrNull<Node>("Finish/ShadowProxies");
+            if (shadowRoot == null) return;
+            int visualCount = targets.Count;
+            Aabb? bodyBox = bodyMesh != null ? bodyMesh.GlobalTransform * bodyMesh.GetAabb() : null;
+            foreach (Node child in shadowRoot.GetChildren())
+            {
+                if (child is not MeshInstance3D smi) continue;
+                if (smi.CastShadow != GeometryInstance3D.ShadowCastingSetting.ShadowsOnly) continue;
+                Vector3 proxyPos = smi.GlobalPosition;
+                bool matched = false;
+                for (int i = 0; i < visualCount; i++)
+                {
+                    if (targets[i].Gi.GlobalPosition.DistanceSquaredTo(proxyPos) < 0.04f)
+                    {
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched && bodyBox is Aabb box)
+                {
+                    Vector3 center = (smi.GlobalTransform * smi.GetAabb()).GetCenter();
+                    matched = center.X >= box.Position.X && center.X <= box.End.X
+                        && center.Z >= box.Position.Z && center.Z <= box.End.Z
+                        && Mathf.Abs(center.Y - box.GetCenter().Y) <= box.Size.Y + 6f;
+                }
+                if (matched) targets.Add((smi, smi.CastShadow));
+            }
+        }
+
+        private static void CollectGeometryDescendants(Node node, List<(GeometryInstance3D, GeometryInstance3D.ShadowCastingSetting)> into)
+        {
+            if (node is GeometryInstance3D gi && gi.Visible) into.Add((gi, gi.CastShadow));
+            foreach (Node child in node.GetChildren()) CollectGeometryDescendants(child, into);
+        }
+
+        private static bool IsTreeBody(Node parent)
+        {
+            if (parent.HasMeta("kind") && string.Equals(parent.GetMeta("kind").AsString(), "tree", System.StringComparison.Ordinal))
+                return true;
+            return parent.Name.ToString().StartsWith("tree__", System.StringComparison.Ordinal);
         }
 
         private void UpdateFade(Vector3 feet, float dt, bool snap)
         {
             var goals = new Dictionary<ulong, float>();
+            var sightWeights = new Dictionary<ulong, float>();
+            var directBlocking = new HashSet<ulong>();
             if (CameraFadeMode == FadeModes.All)
                 foreach (Node node in Body.GetTree().GetNodesInGroup(FadeGroup))
-                    goals[node.GetInstanceId()] = Comfort.FadeMinAlpha;
+                {
+                    ulong nid = node.GetInstanceId();
+                    goals[nid] = Comfort.FadeMinAlpha;
+                    sightWeights[nid] = 1f;
+                }
             else if (CameraFadeMode == FadeModes.Blockers)
             {
                 var blocking = new HashSet<ulong>();
-                CollectBlockers(feet, blocking);
-                foreach (ulong id in blocking) goals[id] = Comfort.FadeMinAlpha;
+                CollectBlockers(feet, blocking, directBlocking);
+                foreach (ulong id in blocking)
+                {
+                    goals[id] = Comfort.FadeMinAlpha;
+                    sightWeights[id] = 1f;
+                }
             }
             else if (CameraFadeMode == FadeModes.Proximity)
-                CollectProximity(feet, goals);
+            {
+                var blocking = new HashSet<ulong>();
+                CollectBlockers(feet, blocking, directBlocking);
+                CollectProximity(feet, goals, sightWeights, blocking);
+            }
 
             foreach (ulong id in goals.Keys)
             {
                 if (_fades.ContainsKey(id)) continue;
-                var mesh = (GodotObject.InstanceFromId(id) as Node)?.GetNodeOrNull<MeshInstance3D>("mesh");
-                if (mesh?.MaterialOverride is not StandardMaterial3D shared) continue;
-                var own = (StandardMaterial3D)shared.Duplicate();
-                own.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
-                own.DepthDrawMode = BaseMaterial3D.DepthDrawModeEnum.Always;
-                own.CullMode = BaseMaterial3D.CullModeEnum.Back;
-                _fades[id] = new FadeState { Mesh = mesh, Shared = shared, Own = own };
+                var parent = GodotObject.InstanceFromId(id) as Node;
+                if (parent == null) continue;
+                var finish = parent.GetNodeOrNull<Node>("finish_visual");
+                var mesh = parent.GetNodeOrNull<MeshInstance3D>("mesh");
+                if (finish == null && mesh?.MaterialOverride is StandardMaterial3D shared)
+                {
+                    var own = (StandardMaterial3D)shared.Duplicate();
+                    own.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
+                    own.DepthDrawMode = BaseMaterial3D.DepthDrawModeEnum.Always;
+                    own.CullMode = BaseMaterial3D.CullModeEnum.Back;
+                    _fades[id] = new FadeState { Parent = parent, Mesh = mesh, Shared = shared, Own = own };
+                }
+                else
+                {
+                    var targets = CollectVisualTargets(parent);
+                    if (targets.Count > 0)
+                        _fades[id] = new FadeState { Parent = parent, VisualTargets = targets };
+                }
             }
 
             var done = new List<ulong>();
@@ -438,19 +523,55 @@ namespace AtlasWorld.Client.World
             {
                 float goal = goals.TryGetValue(id, out float g) ? g : 1f;
                 state.Alpha = snap ? goal : Mathf.MoveToward(state.Alpha, goal, dt * Comfort.FadeRatePerS);
+                if (state.VisualTargets != null)
+                {
+                    bool isTree = IsTreeBody(state.Parent);
+                    float baseFade = state.Alpha >= 0.999f
+                        ? 0f
+                        : Mathf.Clamp((1f - state.Alpha) / Mathf.Max(1f - Comfort.FadeMinAlpha, 0.01f), 0f, 1f);
+                    float sightWeight = sightWeights.TryGetValue(id, out float sw) ? sw : 0f;
+                    if (isTree && CameraFadeMode != FadeModes.All && !directBlocking.Contains(id))
+                        sightWeight = 0f;
+                    float fadeAmount = baseFade * sightWeight;
+                    Vector3 playerHead = HeadAt(feet);
+                    bool dropShadow = !isTree && fadeAmount >= 0.35f;
+                    foreach (var (gi, origShadow) in state.VisualTargets)
+                    {
+                        if (!GodotObject.IsInstanceValid(gi)) continue;
+                        if (origShadow == GeometryInstance3D.ShadowCastingSetting.ShadowsOnly)
+                        {
+                            gi.Visible = !dropShadow;
+                            gi.CastShadow = dropShadow
+                                ? GeometryInstance3D.ShadowCastingSetting.Off
+                                : origShadow;
+                        }
+                        else
+                        {
+                            gi.Transparency = 0f;
+                            gi.SetInstanceShaderParameter("fade_amount", fadeAmount);
+                            gi.SetInstanceShaderParameter("fade_player_pos", playerHead);
+                            gi.Visible = true;
+                            gi.CastShadow = dropShadow
+                                ? GeometryInstance3D.ShadowCastingSetting.Off
+                                : origShadow;
+                        }
+                    }
+                    if (state.Alpha >= 1f) done.Add(id);
+                    continue;
+                }
                 if (state.Alpha >= 1f)
                 {
-                    state.Mesh.MaterialOverride = state.Shared;
+                    state.Mesh!.MaterialOverride = state.Shared;
                     done.Add(id);
                     continue;
                 }
-                state.Own.AlbedoColor = new Color(state.Own.AlbedoColor, state.Alpha);
-                state.Mesh.MaterialOverride = state.Own;
+                state.Own!.AlbedoColor = new Color(state.Own.AlbedoColor, state.Alpha);
+                state.Mesh!.MaterialOverride = state.Own;
             }
             foreach (ulong id in done) _fades.Remove(id);
         }
 
-        private void CollectProximity(Vector3 feet, Dictionary<ulong, float> into)
+        private void CollectProximity(Vector3 feet, Dictionary<ulong, float> into, Dictionary<ulong, float> sightWeights, HashSet<ulong> blocking)
         {
             var nodes = Body.GetTree().GetNodesInGroup(FadeGroup);
             if (_fadeBodies == null || _fadeGroupCount != nodes.Count)
@@ -460,7 +581,9 @@ namespace AtlasWorld.Client.World
                 foreach (Node node in nodes)
                 {
                     var mesh = node.GetNodeOrNull<MeshInstance3D>("mesh");
-                    if (mesh?.MaterialOverride is not StandardMaterial3D) continue;
+                    if (mesh == null) continue;
+                    bool hasFinish = node.GetNodeOrNull<Node>("finish_visual") != null;
+                    if (!hasFinish && mesh.MaterialOverride == null) continue;
                     _fadeBodies.Add(new FadeBody { Id = node.GetInstanceId(), Box = mesh.GlobalTransform * mesh.GetAabb() });
                 }
             }
@@ -475,7 +598,11 @@ namespace AtlasWorld.Client.World
                 float d = Mathf.Min(DistanceToSegment(body.Box, cam, head), DistanceToSegment(body.Box, cam, feet));
                 float t = Mathf.Clamp((d - Comfort.FadeCoreM) / (margin - Comfort.FadeCoreM), 0f, 1f);
                 float alpha = Mathf.Lerp(Comfort.FadeMinAlpha, 1f, t * t * (3f - 2f * t));
-                if (alpha < 1f) into[body.Id] = alpha;
+                if (alpha < 1f)
+                {
+                    into[body.Id] = alpha;
+                    sightWeights[body.Id] = blocking.Contains(body.Id) ? 1f : 0f;
+                }
             }
         }
 
@@ -493,28 +620,32 @@ namespace AtlasWorld.Client.World
             return best;
         }
 
-        private void CollectBlockers(Vector3 feet, HashSet<ulong> into)
+        private void CollectBlockers(Vector3 feet, HashSet<ulong> into, HashSet<ulong> directInto)
         {
             Vector3 camPos = Cam!.GlobalPosition;
             Vector3 side = Cam.GlobalTransform.Basis.X * FadeSideM;
             Vector3 head = HeadAt(feet);
-            var aims = new List<Vector3>();
-            foreach (Vector3 offset in FadeAimOffsets) aims.Add(head + offset);
-            aims.Add(head + side);
-            aims.Add(head - side);
             var space = Body.GetWorld3D().DirectSpaceState;
-            foreach (Vector3 aim in aims)
+            foreach (Vector3 offset in FadeAimOffsets)
+                CastFadeRay(space, camPos, head + offset, into, directInto);
+            CastFadeRay(space, camPos, head + side, into, null);
+            CastFadeRay(space, camPos, head - side, into, null);
+        }
+
+        private static void CastFadeRay(PhysicsDirectSpaceState3D space, Vector3 from, Vector3 to, HashSet<ulong> into, HashSet<ulong>? directInto)
+        {
+            var query = PhysicsRayQueryParameters3D.Create(from, to, CameraFadeMask);
+            query.HitFromInside = true;
+            var passed = new Godot.Collections.Array<Rid>();
+            for (int i = 0; i < FadeHitsPerRay; i++)
             {
-                var query = PhysicsRayQueryParameters3D.Create(camPos, aim, CameraFadeMask);
-                var passed = new Godot.Collections.Array<Rid>();
-                for (int i = 0; i < FadeHitsPerRay; i++)
-                {
-                    query.Exclude = passed;
-                    var hit = space.IntersectRay(query);
-                    if (hit.Count == 0) break;
-                    into.Add(((GodotObject)hit["collider"]).GetInstanceId());
-                    passed.Add((Rid)hit["rid"]);
-                }
+                query.Exclude = passed;
+                var hit = space.IntersectRay(query);
+                if (hit.Count == 0) break;
+                ulong cid = ((GodotObject)hit["collider"]).GetInstanceId();
+                into.Add(cid);
+                directInto?.Add(cid);
+                passed.Add((Rid)hit["rid"]);
             }
         }
 

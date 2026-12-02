@@ -1,0 +1,181 @@
+{
+  "continents": {
+    "continent-01-hearthbloom-basin": {
+      "layer_counts": {
+        "districts": 11,
+        "nodes": 43,
+        "routes": 85,
+        "transports": 0
+      },
+      "step0_3": "content/studio/maps/step0-3/continent-01-hearthbloom-basin-step0-3.json",
+      "step4_roads": "content/studio/maps/step4/continent-01-hearthbloom-basin-step4.json",
+      "step4_seed": "content/studio/maps/step4/seeds/continent-01-hearthbloom-basin-route-specs.json",
+      "step5_art": "content/studio/maps/step5/continent-01-hearthbloom-basin-step5.png",
+      "step5_blueprint": "content/studio/maps/step5/continent-01-hearthbloom-basin-layout-blueprint.png",
+      "step5_underlay": "content/studio/maps/step5/continent-01-hearthbloom-basin-underlay.png",
+      "view_id": "hearthbloom"
+    },
+    "continent-02-clockwork-steppe": {
+      "layer_counts": {
+        "districts": 11,
+        "nodes": 44,
+        "routes": 79,
+        "transports": 0
+      },
+      "step0_3": "content/studio/maps/step0-3/continent-02-clockwork-steppe-step0-3.json",
+      "step4_roads": "content/studio/maps/step4/continent-02-clockwork-steppe-step4.json",
+      "step4_seed": null,
+      "step5_art": "content/studio/maps/step5/continent-02-clockwork-steppe-step5.png",
+      "step5_blueprint": "content/studio/maps/step5/continent-02-clockwork-steppe-layout-blueprint.png",
+      "step5_underlay": "content/studio/maps/step5/continent-02-clockwork-steppe-underlay.png",
+      "view_id": "clockwork"
+    },
+    "continent-03-shattered-halo": {
+      "layer_counts": {
+        "districts": 12,
+        "nodes": 45,
+        "routes": 0,
+        "transports": 0
+      },
+      "step0_3": "content/studio/maps/step0-3/continent-03-shattered-halo-step0-3.json",
+      "step4_roads": null,
+      "step4_seed": null,
+      "step5_art": null,
+      "step5_blueprint": null,
+      "step5_underlay": null,
+      "view_id": "shattered-halo"
+    },
+    "continent-04-verdant": {
+      "layer_counts": {
+        "districts": 7,
+        "nodes": 33,
+        "routes": 58,
+        "transports": 0
+      },
+      "step0_3": "content/studio/maps/step0-3/continent-04-verdant-step0-3.json",
+      "step4_roads": "content/studio/maps/step4/continent-04-verdant-step4.json",
+      "step4_seed": null,
+      "step5_art": "content/studio/maps/step5/continent-04-verdant-step5.png",
+      "step5_blueprint": "content/studio/maps/step5/continent-04-verdant-layout-blueprint.png",
+      "step5_underlay": "content/studio/maps/step5/continent-04-verdant-underlay.png",
+      "view_id": "verdant"
+    },
+    "continent-05-frostbound": {
+      "layer_counts": {
+        "districts": 2,
+        "nodes": 13,
+        "routes": 0,
+        "transports": 0
+      },
+      "step0_3": "content/studio/maps/step0-3/continent-05-frostbound-step0-3.json",
+      "step4_roads": null,
+      "step4_seed": null,
+      "step5_art": null,
+      "step5_blueprint": null,
+      "step5_underlay": null,
+      "view_id": "frostbound"
+    },
+    "continent-06-embercaldera": {
+      "layer_counts": {
+        "districts": 2,
+        "nodes": 14,
+        "routes": 0,
+        "transports": 0
+      },
+      "step0_3": "content/studio/maps/step0-3/continent-06-embercaldera-step0-3.json",
+      "step4_roads": null,
+      "step4_seed": null,
+      "step5_art": null,
+      "step5_blueprint": null,
+      "step5_underlay": null,
+      "view_id": "embercaldera"
+    },
+    "continent-07-stormtide": {
+      "layer_counts": {
+        "districts": 2,
+        "nodes": 10,
+        "routes": 0,
+        "transports": 0
+      },
+      "step0_3": "content/studio/maps/step0-3/continent-07-stormtide-step0-3.json",
+      "step4_roads": null,
+      "step4_seed": null,
+      "step5_art": null,
+      "step5_blueprint": null,
+      "step5_underlay": null,
+      "view_id": "stormtide"
+    },
+    "continent-08-umbral": {
+      "layer_counts": {
+        "districts": 2,
+        "nodes": 10,
+        "routes": 0,
+        "transports": 0
+      },
+      "step0_3": "content/studio/maps/step0-3/continent-08-umbral-step0-3.json",
+      "step4_roads": null,
+      "step4_seed": null,
+      "step5_art": null,
+      "step5_blueprint": null,
+      "step5_underlay": null,
+      "view_id": "umbral"
+    },
+    "continent-09-astral": {
+      "layer_counts": {
+        "districts": 2,
+        "nodes": 10,
+        "routes": 0,
+        "transports": 0
+      },
+      "step0_3": "content/studio/maps/step0-3/continent-09-astral-step0-3.json",
+      "step4_roads": null,
+      "step4_seed": null,
+      "step5_art": null,
+      "step5_blueprint": null,
+      "step5_underlay": null,
+      "view_id": "astral"
+    }
+  },
+  "files": {
+    "content/studio/maps/step0-3/continent-01-hearthbloom-basin-step0-3.json": "99dd13f14f9b118a409401e00170f59ec703419581a23ed187899d164ef0f4ce",
+    "content/studio/maps/step0-3/continent-02-clockwork-steppe-step0-3.json": "0d1c4fb0696b568ac8ab8f64f3165b51ee693e552a0815914a10b538be2765f9",
+    "content/studio/maps/step0-3/continent-03-shattered-halo-step0-3.json": "dcac914c72d3958bd1550c66b69f453e5bbda48e38c35d40c8ecc98c9551431a",
+    "content/studio/maps/step0-3/continent-04-verdant-step0-3.json": "75ece2c2a76b8fb6f52d95ee5797c89d5cdb9f957c2ecd4bdca871bb24413862",
+    "content/studio/maps/step0-3/continent-05-frostbound-step0-3.json": "d18444e282dbfee79fd4c81457ed0d62bd0c6b5d4b2cf7d9bd19a3842c91f142",
+    "content/studio/maps/step0-3/continent-06-embercaldera-step0-3.json": "8b5e47db75acd38386380d570957ca8c282cf6796c948f610d71c28b3e5d3576",
+    "content/studio/maps/step0-3/continent-07-stormtide-step0-3.json": "dc3136d7bba23764dd7b080d25be0678693812ec653d4918386aa3ddfaa7c475",
+    "content/studio/maps/step0-3/continent-08-umbral-step0-3.json": "814cf96b00092f8fddfeb00e542d3d80b11a87d64d944d0f70b703911857d99c",
+    "content/studio/maps/step0-3/continent-09-astral-step0-3.json": "6ed99ec32807d451d4d9833d7a05aa75f29c324086135039d1ee779a50a1a829",
+    "content/studio/maps/step4/continent-01-hearthbloom-basin-step4.json": "5b992136630f7539a5e6b46dd95b8342a844315e61f134af53ad71ab6d18433f",
+    "content/studio/maps/step4/continent-02-clockwork-steppe-step4.json": "0bd0c6b7e3df07ef9e1668d6324682ee4da6440769b9a0a1eef5bba59643425c",
+    "content/studio/maps/step4/continent-04-verdant-step4.json": "5d2e45080b4fc5866c9f05e9a1192f61b67507fd60e56cf64f7a909b1fd2989e",
+    "content/studio/maps/step4/hearthbloom-step4-pilot-chain.json": "d3e7f2f827d52f96d484915cb032b3b641c196516bfdf670483de852be480998",
+    "content/studio/maps/step4/seeds/continent-01-hearthbloom-basin-route-specs.json": "ca8685eebf2d6278c98f811c3cc75cf5edb41dd50b23ca7536cf8522fcb218b4",
+    "content/studio/maps/step5/continent-01-hearthbloom-basin--continent-02-clockwork-steppe-seam-underlay.png": "2eb80efd1f0c621a09b5ebc4741633e63dda4df78e449786df7fbc44eeefb836",
+    "content/studio/maps/step5/continent-01-hearthbloom-basin-layout-blueprint.png": "8bf980d580c59076c070e21e91c2aee72c88da3dfa6bd0de3152c7c1291bfe72",
+    "content/studio/maps/step5/continent-01-hearthbloom-basin-step5.png": "c7a0ba4685bfe7bcaffffd9dc6cf3415726c49a7bf94450f9cfe783f1b197264",
+    "content/studio/maps/step5/continent-01-hearthbloom-basin-underlay.png": "01d5892332ae5600fadd192a44043e5ed96cd23cd62b24fe6b5149c864db31b2",
+    "content/studio/maps/step5/continent-02-clockwork-steppe-layout-blueprint.png": "31ba3566c4a93b737171da7e82439cbdadf15eb7ac3e833b77531e573db6e602",
+    "content/studio/maps/step5/continent-02-clockwork-steppe-step5.png": "bfd1c70628eba2b7163a9947c2aaf0c42755853108bd2ca7dcecfd4213fd295f",
+    "content/studio/maps/step5/continent-02-clockwork-steppe-underlay.png": "c08cea19f6f5a85e438358d560d7ef8ad4afaefcd8b1084d80df23d8b5c0f6cc",
+    "content/studio/maps/step5/continent-04-verdant--continent-01-hearthbloom-basin-seam-underlay.png": "57aca48e0606dd2c65b5c480d18b001472e2f96c334165d6a922b4571b786f41",
+    "content/studio/maps/step5/continent-04-verdant-layout-blueprint.png": "639da32c0f05422f932d5b79e9198affa91a5d544b9beed301d0a4c3eeb07404",
+    "content/studio/maps/step5/continent-04-verdant-step5.png": "39fe519406f8d81d6ddd64c330bf0e2f9cce9975195f2e843b70d9600bb9725a",
+    "content/studio/maps/step5/continent-04-verdant-underlay.png": "f3faee541cce7894707191e6332a86a1f520836865e2d9896b55098dcbe2508d",
+    "content/studio/maps/step5/three-continents-step5-canvas.png": "7b227bf7df33caec8debf2f9231539e2faa08bbfbe2b68b972cb8d0b011bfd46",
+    "content/studio/maps/step5/three-continents-step5-manifest.json": "f8021b13a4b8d3d5b17c303510f03dcbccdc9eee37392c5185057cd3d0df4585",
+    "content/studio/maps/step5/three-continents-step5-preview.png": "dd0443cc987a93fdd4adb2f22ba18e7a5495fa4d54751c82476f097686909e42",
+    "content/studio/maps/step5/three-continents-step5.png": "6920d70149eebd8143cdba799bce58a39ed519c89ca6d657f3d183002b7464c4"
+  },
+  "generated_by": "scripts/compile_world_maps.py",
+  "schema_version": "1.0.0",
+  "shared": {
+    "content/studio/maps/step4/hearthbloom-step4-pilot-chain.json": "step4_pilot_chain",
+    "content/studio/maps/step5/continent-01-hearthbloom-basin--continent-02-clockwork-steppe-seam-underlay.png": "step5_seam_underlay",
+    "content/studio/maps/step5/continent-04-verdant--continent-01-hearthbloom-basin-seam-underlay.png": "step5_seam_underlay",
+    "content/studio/maps/step5/three-continents-step5-canvas.png": "step5_supercontinent_art",
+    "content/studio/maps/step5/three-continents-step5-manifest.json": "step5_supercontinent_manifest",
+    "content/studio/maps/step5/three-continents-step5-preview.png": "step5_supercontinent_art",
+    "content/studio/maps/step5/three-continents-step5.png": "step5_supercontinent_art"
+  }
+}

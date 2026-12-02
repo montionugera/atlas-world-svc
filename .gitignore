@@ -118,6 +118,7 @@ data/
 !game-client/assets/data/
 # ps-release-workflow (gitignored state)
 .claude/state/
+.claude/state/wave-ledger.json
 .claude/worktrees/
 
 # Rendered spec/plan view artifacts (local only)

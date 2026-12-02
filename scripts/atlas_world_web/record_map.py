@@ -179,13 +179,13 @@ def world_map(cfg: dict) -> dict | None:
             continue
         views = []
         for v in r.get("views") or []:
-            if not isinstance(v, dict) or not v.get("id") or not v.get("image"):
+            if not isinstance(v, dict) or not v.get("id") or not (v.get("image") or v.get("vector_map")):
                 continue
             views.append({
                 "id": v["id"],
                 "label": v.get("label") or v["id"],
                 "subtitle": v.get("subtitle") or "",
-                "image": v["image"],
+                "image": v.get("image") or None,
                 "width": int(v.get("width") or 1672),
                 "height": int(v.get("height") or 941),
                 "is_overview": bool(v.get("is_overview")),

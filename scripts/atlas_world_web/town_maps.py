@@ -17,6 +17,7 @@ COUNT_KEYS: tuple[str, ...] = (
     "districts",
     "paving_zones",
     "stairs",
+    "bridges",
     "building_lots",
     "market_stalls",
     "potted_planters",
@@ -26,6 +27,15 @@ COUNT_KEYS: tuple[str, ...] = (
     "landmarks",
     "patrol_waypoints",
 )
+
+TIER_STYLE_MAP: dict[str, str] = {
+    "river_wade": "river_wade_stone",
+    "dock": "dock_timber",
+    "forecourt": "forecourt_cobble",
+    "town_lower": "town_flagstone",
+    "terrace": "terrace_slate",
+    "citadel": "citadel_marble",
+}
 
 
 def _discover_town_files(repo_root: Path) -> list[tuple[str, Path]]:
@@ -72,6 +82,126 @@ def _piece_summary(plan_id: str, records: dict[str, tuple[str, dict[str, Any]]])
 def _extent_box(points: list[list[float]]) -> dict[str, float]:
     return {"x0": min(p[0] for p in points), "x1": max(p[0] for p in points),
             "z0": min(p[1] for p in points), "z1": max(p[1] for p in points)}
+
+
+def _convex_hull(points: list[list[float]]) -> list[list[float]]:
+    pts = sorted({(_r(p[0]), _r(p[1])) for p in points})
+    if len(pts) < 3:
+        return []
+
+    def cross(o: tuple[float, float], a: tuple[float, float], b: tuple[float, float]) -> float:
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    lower: list[tuple[float, float]] = []
+    for p in pts:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 0:
+            lower.pop()
+        lower.append(p)
+
+    upper: list[tuple[float, float]] = []
+    for p in reversed(pts):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], p) <= 0:
+            upper.pop()
+        upper.append(p)
+
+    hull = lower[:-1] + upper[:-1]
+    return [[p[0], p[1]] for p in hull] if len(hull) >= 3 else []
+
+
+def _pad_polygon(poly: list[list[float]], pad_m: float) -> list[list[float]]:
+    if not poly:
+        return []
+    cx, cz = _centroid(poly)
+    out: list[list[float]] = []
+    for x, z in poly:
+        dx, dz = x - cx, z - cz
+        dist = math.hypot(dx, dz)
+        if dist > 1e-6:
+            out.append([_r(x + (dx / dist) * pad_m), _r(z + (dz / dist) * pad_m)])
+        else:
+            out.append([_r(x), _r(z)])
+    return out
+
+
+def _sorted_levels(levels: dict[str, Any]) -> list[tuple[str, float]]:
+    pairs: list[tuple[str, float]] = []
+    for name, val in levels.items():
+        try:
+            pairs.append((str(name), float(val)))
+        except (TypeError, ValueError):
+            continue
+    return sorted(pairs, key=lambda item: (item[1], item[0]))
+
+
+def _tier_for_y(y: float, sorted_levels: list[tuple[str, float]]) -> tuple[str | None, int | None]:
+    if not sorted_levels:
+        return None, None
+    best_idx = min(range(len(sorted_levels)), key=lambda i: abs(y - sorted_levels[i][1]))
+    return sorted_levels[best_idx][0], best_idx
+
+
+def _v3_terrain_contours(
+    plan: dict[str, Any],
+    nodes: dict[str, dict[str, Any]],
+    sorted_levels: list[tuple[str, float]],
+) -> list[dict[str, Any]]:
+    levels = {name: val for name, val in sorted_levels}
+    contours: list[dict[str, Any]] = []
+
+    water_pts = [p for w in plan.get("water") or [] for p in w.get("polygon") or []]
+    all_land_pts: list[list[float]] = []
+    for mass in plan.get("masses") or []:
+        all_land_pts.extend(mass.get("footprint") or [])
+    for court in plan.get("courts") or []:
+        all_land_pts.extend(court.get("polygon") or [])
+    for node in nodes.values():
+        if "x" in node and "z" in node:
+            all_land_pts.append([float(node["x"]), float(node["z"])])
+
+    base_hull = _convex_hull(all_land_pts + water_pts)
+    if base_hull:
+        min_y = sorted_levels[0][1] if sorted_levels else 0.0
+        contours.append({
+            "id": "terrain_base_envelope",
+            "label": "Town Land & River Basin",
+            "level": "base",
+            "elevation_m": _r(min_y),
+            "tone": "tier_land",
+            "polygon": _pad_polygon(base_hull, 6.0),
+        })
+
+    for idx, (level_name, level_y) in enumerate(sorted_levels):
+        tier_pts: list[list[float]] = []
+        for court in plan.get("courts") or []:
+            cy = levels.get(str(court.get("level") or ""))
+            if cy is not None and cy >= level_y - 0.15:
+                tier_pts.extend(court.get("polygon") or [])
+        for node in nodes.values():
+            ny = levels.get(str(node.get("level") or ""))
+            if ny is not None and ny >= level_y - 0.15 and "x" in node and "z" in node:
+                tier_pts.append([float(node["x"]), float(node["z"])])
+        for mass in plan.get("masses") or []:
+            my = mass.get("y")
+            if isinstance(my, (int, float)) and float(my) >= level_y - 0.5:
+                tier_pts.extend(mass.get("footprint") or [])
+        hull = _convex_hull(tier_pts)
+        if not hull:
+            continue
+        pad_m = max(1.8, 4.2 - idx * 0.45)
+        tone = (
+            f"tier_{level_name}"
+            if level_name in TIER_STYLE_MAP
+            else ("meadow_low" if idx < 2 else "meadow_mid" if idx < 4 else "meadow_high")
+        )
+        contours.append({
+            "id": f"terrain_tier_{level_name}",
+            "label": f"{level_name.replace('_', ' ').title()} ({_r(level_y)}m)",
+            "level": level_name,
+            "elevation_m": _r(level_y),
+            "tone": tone,
+            "polygon": _pad_polygon(hull, pad_m),
+        })
+    return contours
 
 
 def _read_baked(path: Path) -> dict[str, Any] | None:
@@ -126,7 +256,26 @@ def _v3_view(plan: dict[str, Any], path: Path) -> dict[str, Any]:
 
     max_step = float((plan.get("scale_contract") or {}).get("max_step_up_m") or 0.32)
     stairs = []
+    bridges = []
     for road in plan.get("roads") or []:
+        road_id = str(road.get("id") or "")
+        if road.get("kind") == "bridge" or road_id.startswith("bridge_"):
+            nf, nt = nodes.get(road.get("from")), nodes.get(road.get("to"))
+            if nf and nt:
+                y0, y1 = node_y(nf), node_y(nt)
+                bridges.append({
+                    "id": road_id,
+                    "label": str(road.get("label") or road_id.replace("_", " ").title()),
+                    "x0": _r(nf["x"]),
+                    "z0": _r(nf["z"]),
+                    "x1": _r(nt["x"]),
+                    "z1": _r(nt["z"]),
+                    "width": _r(road.get("width") or 7.0),
+                    "y": _r((y0 + y1) / 2.0),
+                    "y0": _r(y0),
+                    "y1": _r(y1),
+                    "kind": road.get("kind") or "bridge",
+                })
         if road.get("kind") not in ("stair", "ramp"):
             continue
         bot, top = nodes[road["from"]], nodes[road["to"]]
@@ -138,23 +287,39 @@ def _v3_view(plan: dict[str, Any], path: Path) -> dict[str, Any]:
             stair["steps"] = math.ceil((node_y(top) - node_y(bot)) / max_step)
         stairs.append(stair)
 
+    sorted_levels = _sorted_levels(levels)
+    terrain_contours = _v3_terrain_contours(plan, nodes, sorted_levels)
+
     extent = [p for w in plan.get("water") or [] for p in w.get("polygon") or []]
     extent += [p for lot in lots for p in lot["polygon"]]
-    view: dict[str, Any] = {**plan, "building_lots": lots, "districts": districts, "landmarks": landmarks,
-                            "stairs": stairs, "elevations": levels}
+    view: dict[str, Any] = {
+        **plan,
+        "building_lots": lots,
+        "districts": districts,
+        "landmarks": landmarks,
+        "stairs": stairs,
+        "bridges": bridges,
+        "terrain_contours": terrain_contours,
+        "elevations": levels,
+    }
     baked = _read_baked(path)
     if baked is None:
         view["baked_missing"] = True
     else:
         try:
-            return {**view, **_baked_view(plan, baked, extent)}
+            return {**view, **_baked_view(plan, baked, extent, sorted_levels)}
         except (KeyError, IndexError, TypeError, ValueError, ZeroDivisionError):
             view["baked_invalid"] = True
     view["bounds_m"] = _extent_box(extent)
     return view
 
 
-def _baked_view(plan: dict[str, Any], baked: dict[str, Any], extent: list[list[float]]) -> dict[str, Any]:
+def _baked_view(
+    plan: dict[str, Any],
+    baked: dict[str, Any],
+    extent: list[list[float]],
+    sorted_levels: list[tuple[str, float]] | None = None,
+) -> dict[str, Any]:
     view: dict[str, Any] = {}
     records: dict[str, tuple[str, dict[str, Any]]] = {}
     for kind, key in (("road", "roads"), ("court", "courts"), ("gate", "gates")):
@@ -162,16 +327,34 @@ def _baked_view(plan: dict[str, Any], baked: dict[str, Any], extent: list[list[f
             records[rec["id"]] = (kind, rec)
 
     solids = [s for s in baked.get("solids") or [] if s.get("top")]
+    level_stops = sorted_levels if sorted_levels is not None else _sorted_levels(plan.get("levels") or {})
 
     def ring(solid: dict[str, Any]) -> list[list[float]]:
         return [[float(p[0]), float(p[2])] for p in solid["top"]]
 
-    view["paving_zones"] = [
-        {"id": s["plan_id"], "y": _r(sum(p[1] for p in s["top"]) / len(s["top"])),
-         **({"style": "terrace_slate"} if s["kind"] == "stair" else {}),
-         "polygon": ring(s), "summary": _piece_summary(s["plan_id"], records)}
-        for s in solids if s["kind"] in ("walk", "stair")
-    ]
+    paving_zones = []
+    for s in solids:
+        if s["kind"] not in ("walk", "stair"):
+            continue
+        y_val = _r(sum(p[1] for p in s["top"]) / len(s["top"]))
+        tier_name, tier_idx = _tier_for_y(y_val, level_stops)
+        style = (
+            TIER_STYLE_MAP.get(tier_name, f"tier_{tier_name}")
+            if tier_name
+            else ("terrace_slate" if s["kind"] == "stair" else "town_flagstone")
+        )
+        zone: dict[str, Any] = {
+            "id": s["plan_id"],
+            "y": y_val,
+            "style": style,
+            "polygon": ring(s),
+            "summary": _piece_summary(s["plan_id"], records),
+        }
+        if tier_name is not None:
+            zone["elevation_tier"] = tier_name
+            zone["tier_index"] = tier_idx
+        paving_zones.append(zone)
+    view["paving_zones"] = paving_zones
     view["terrace_walls"] = [{"id": s["id"], "points": ring(s) + ring(s)[:1]} for s in solids if s["kind"] in ("wall", "post")]
     view["garden_beds"] = [{"id": s["plan_id"], "polygon": ring(s)} for s in solids if s["kind"] == "bed"]
     top_y = {s["plan_id"]: _r(sum(p[1] for p in s["top"]) / len(s["top"])) for s in solids if s["kind"] == "bed"}

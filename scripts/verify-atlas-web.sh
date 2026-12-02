@@ -59,4 +59,18 @@ if [ "$want_count" != "$got_count" ]; then
   exit 1
 fi
 
+# F-312: every continent in HEAD's studio maps index reaches the served world map with the same layer counts.
+curl -fsS --max-time 30 "$URL/api/record?kind=world&id=world-history-cradle-of-embers" >"$EXPORT/world.json" \
+  || { echo "❌ $URL/api/record?kind=world did not answer 200"; exit 1; }
+python3 - "$EXPORT/content/studio/maps/index.json" "$EXPORT/world.json" <<'PY' || exit 1
+import json, sys
+index = json.load(open(sys.argv[1]))
+views = {v["id"]: v for r in json.load(open(sys.argv[2]))["map"]["realms"] for v in r["views"]}
+bad = [f"{cid}: want {e['layer_counts']}" for cid, e in index["continents"].items()
+       if {k: len((views.get(e["view_id"], {}).get("vector_map") or {}).get(k) or []) for k in e["layer_counts"]} != e["layer_counts"]]
+if bad:
+    sys.exit("❌ served world map disagrees with content/studio/maps/index.json: " + "; ".join(bad))
+print(f"✅ world map serves all {len(index['continents'])} index continents with matching layer counts")
+PY
+
 echo "✅ atlas web serves $WANT_RELEASE $WANT_COMMIT, $ART md5 $got_md5, world_continents $got_count"

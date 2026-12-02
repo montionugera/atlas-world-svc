@@ -39,7 +39,7 @@ func _initialize() -> void:
 	dt = 1.0 / hz
 	cases = JSON.parse_string(FileAccess.get_file_as_string(_arg("cases")))
 	if cases.has("tests"):
-		var scene_path: String = cases.scene
+		var scene_path: String = _arg("scene", cases.scene)
 		var baked_path := _arg("cases")
 		cases = cases.tests
 		cases.scene = scene_path

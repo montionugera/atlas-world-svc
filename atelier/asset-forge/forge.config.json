@@ -40,6 +40,42 @@
         "rig-reference/mixamo-65.bones.json",
         "rig-reference/meshy-humanoid.bones.json"
       ]
+    },
+    "h1Vrm": {
+      "heightRange": [0.90, 1.20],
+      "maxTriangles": 15000,
+      "maxBytes": 3145728,
+      "maxTextureSize": 1024,
+      "requiredStates": ["idle", "walk", "run", "attack", "death"],
+      "requireSecHair": true,
+      "defaultClipMap": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      },
+      "rigReference": [
+        "rig-reference/meshy-humanoid.bones.json"
+      ]
+    },
+    "humanoidMob": {
+      "heightRange": [0.75, 3.00],
+      "maxTriangles": 15000,
+      "maxBytes": 3145728,
+      "maxTextureSize": 1024,
+      "requiredStates": ["idle", "walk", "run", "attack", "death"],
+      "defaultClipMap": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      },
+      "rigReference": [
+        "rig-reference/mixamo-65.bones.json",
+        "rig-reference/meshy-humanoid.bones.json"
+      ]
     }
   },
   "pipelineClips": ["attack", "attack_2", "attack_3", "block", "block_idle", "cast", "death", "hit", "idle", "idle_look", "run", "walk"],

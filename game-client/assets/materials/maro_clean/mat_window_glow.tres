@@ -5,10 +5,13 @@
 [resource]
 resource_name = "mat_window_glow"
 shader = ExtResource("1_shd")
-shader_parameter/deep_indigo_color = Color(0.08, 0.15, 0.32, 1.0)
-shader_parameter/sky_reflect_color = Color(0.42, 0.68, 0.95, 1.0)
-shader_parameter/candle_warm_color = Color(0.98, 0.62, 0.22, 1.0)
-shader_parameter/candle_strength = 0.68
-shader_parameter/fresnel_base = 0.22
-shader_parameter/emission_cap = 0.36
+shader_parameter/deep_indigo_color = Color(0.06, 0.10, 0.155, 1.0)
+shader_parameter/sky_reflect_color = Color(0.36, 0.54, 0.72, 1.0)
+shader_parameter/candle_warm_color = Color(0.88, 0.56, 0.22, 1.0)
+shader_parameter/candle_strength = 0.24
+shader_parameter/fresnel_power = 3.6
+shader_parameter/fresnel_strength = 0.22
+shader_parameter/fresnel_base = 0.02
+shader_parameter/roughness_val = 0.36
+shader_parameter/emission_cap = 0.12
 shader_parameter/is_lantern_pane = 0.0
