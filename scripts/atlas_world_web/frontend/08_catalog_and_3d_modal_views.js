@@ -2399,7 +2399,7 @@ function mapDirEvidence(tile) {
 function renderMapDirBadge(tile) {
   const ev = mapDirEvidence(tile);
   if (!ev) return '<span class="ev-badge ev-badge--loading" aria-label="Loading evidence">…</span>';
-  if (ev === 'unavailable') return '<span class="ev-badge ev-badge--loading" title="The evidence index did not load; reload to retry">Evidence unavailable</span>';
+  if (ev === 'unavailable') return '<span class="ev-badge ev-badge--loading" title="The evidence index did not load; reload to retry" aria-label="Evidence unavailable; reload to retry">Evidence unavailable</span>';
   const st = evStatus(ev);
   const E = (s) => escapeHtml(String(s)).replace(/"/g, '&quot;');
   return `<span class="ev-badge ev-badge--${st}" data-ev-dir="${E(tile.id)}" data-ev-sha="${E(ev.sha256 || '')}" title="${E(ev.canonical_path || '')}" aria-label="${EV_META[st][1]} evidence ${E(ev.canonical_path || '')}"><span aria-hidden="true">${EV_META[st][0]}</span> ${E(evShort(ev.sha256))}</span>`;

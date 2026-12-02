@@ -29,7 +29,12 @@ def _parses(p):
         return True
     except (OSError, ValueError):
         return False
-unreadable = [i for i, p in town_maps._discover_town_files(town_maps.ROOT) if not _parses(p)]
+served = {t["id"] for t in towns}
+def _is_plan(p):
+    d = json.loads(p.read_text(encoding="utf-8"))
+    return isinstance(d, dict) and any(k in d for k in ("masses", "paving_zones", "building_lots"))
+unreadable = [i for i, p in town_maps._discover_town_files(town_maps.ROOT)
+              if not _parses(p) or (i not in served and _is_plan(p))]
 conn = sqlite3.connect(str(runtime.catalog_db_path()))
 rows = conn.execute("SELECT kind, id, source_file FROM records ORDER BY kind, id").fetchall()
 indexed = dict(conn.execute("SELECT path, sha256 FROM evidence_files"))
@@ -130,7 +135,7 @@ function coverage(p) {
     }
     if (t.evidence?.status === 'verified') n.townsVerified += 1;
   }
-  for (const id of p.unreadableTowns) errs.push(`town ${id}: plan file does not parse, so the visualizer silently drops it`);
+  for (const id of p.unreadableTowns) errs.push(`town ${id}: plan does not parse or build, so the visualizer silently drops it`);
   const kinds = new Set();
   for (const [kind, id, src] of p.rows) {
     n.records += 1;
@@ -166,20 +171,27 @@ test('F-314: the gate fails loudly when one evidence file is edited or one hash 
   try {
     const victim = payload.samples.bestiary?.canonical_path || payload.rows[0][2];
     const hb = payload.world.realms.flatMap((r) => r.views).find((v) => v.vector_map && v.evidence?.status === 'verified');
+    assert.ok(hb, 'no verified vector view to mutate');
     const mapVictim = hb.evidence.canonical_path;
     const files = new Set([...hashes.keys(), ...Object.keys(payload.indexed)]);
     for (const m of JSON.stringify(payload).matchAll(/"ref":"([^"]+)"/g)) files.add(m[1]);
     for (const rel of files) {
       if (!existsSync(path.join(REPO, rel))) continue;
       mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true });
-      if (rel === victim || rel === mapVictim) writeFileSync(path.join(tmp, rel), readFileSync(path.join(REPO, rel), 'utf8') + ' ');
-      else linkSync(path.join(REPO, rel), path.join(tmp, rel));
+      linkSync(path.join(REPO, rel), path.join(tmp, rel));
     }
     const pj = path.join(tmp, 'payload.json');
     writeFileSync(pj, JSON.stringify(payload));
     const childEnv = { ...process.env };
     delete childEnv.NODE_TEST_CONTEXT;
     const run = (env) => spawnSync(process.execPath, ['--test', fileURLToPath(import.meta.url)], { env: { ...childEnv, ...env }, encoding: 'utf8' });
+    const control = run({ EVIDENCE_ROOT: tmp, EVIDENCE_PAYLOAD: pj });
+    assert.equal(control.status, 0, `the unedited temp tree must pass, so the edit is what fails it:\n${control.stdout.slice(-1500)}`);
+    for (const rel of [victim, mapVictim]) {
+      const body = readFileSync(path.join(REPO, rel), 'utf8');
+      rmSync(path.join(tmp, rel));
+      writeFileSync(path.join(tmp, rel), body + ' ');
+    }
     const edited = run({ EVIDENCE_ROOT: tmp, EVIDENCE_PAYLOAD: pj });
     assert.notEqual(edited.status, 0, 'an edited evidence file must fail the gate');
     for (const rel of [victim, mapVictim]) assert.ok((edited.stdout + edited.stderr).includes(`mismatched files: `) && (edited.stdout + edited.stderr).includes(rel), `the failure must name ${rel}`);
