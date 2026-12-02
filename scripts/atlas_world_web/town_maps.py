@@ -446,12 +446,12 @@ def town_evidence(town_id: str, path: Path, plan: Any, spec: dict[str, Any], roo
     rel = path.relative_to(root).as_posix()
     arts, checks, generator = [("town_plan", rel)], [], TOWN_GENERATORS.get(town_id, rel)
     baked_rel = None
-    baked = _read_baked(path) if isinstance(plan, dict) and "masses" in plan else None
-    if baked is not None:
+    if isinstance(plan, dict) and "masses" in plan:  # a v3 plan must have a readable bake of this exact plan
+        baked = _read_baked(path) or {}
         baked_rel = path.with_suffix(".baked.json").relative_to(root).as_posix()
         arts.append(("baked_scene", baked_rel))
         checks.append(("gate", baked_rel, baked.get("plan_sha") == _plan_sha(plan)))
-        generator = str(baked.get("generated_by") or generator).split(" ")[0]
+        generator = str(baked.get("generated_by") or "tools/town_pipeline_v3/town_v3.py").split(" ")[0]
     ref = str(spec.get("ref_image") or "")
     if REF_IMG_RE.match(ref) and (path.parent / ref).is_file():
         arts.append(("screenshot", (path.parent / ref).relative_to(root).as_posix()))

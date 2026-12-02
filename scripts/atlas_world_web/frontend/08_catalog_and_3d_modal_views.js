@@ -2380,12 +2380,16 @@ function mapDirEvidence(tile) {
     if (!MAP_DIR_EVIDENCE_LOADING) {
       MAP_DIR_EVIDENCE_LOADING = true;
       fetch('/api/evidence-index?kind=node').then(r => r.json()).then(body => {
-        MAP_DIR_EVIDENCE = body && body.ok ? body : { records: {}, registry: {}, mapDirectoryBenchmark: null };
+        if (!body || !body.ok) throw new Error((body && body.error) || 'evidence index unavailable');
+        MAP_DIR_EVIDENCE = body;
+      }).catch(() => { MAP_DIR_EVIDENCE = 'unavailable'; }).finally(() => {
+        MAP_DIR_EVIDENCE_LOADING = false;
         if (CURRENT_TAB === 'maps') render();
-      }, () => { MAP_DIR_EVIDENCE_LOADING = false; });
+      });
     }
     return null;
   }
+  if (MAP_DIR_EVIDENCE === 'unavailable') return 'unavailable';
   if (!tile.isStudioCanon) return MAP_DIR_EVIDENCE.mapDirectoryBenchmark;
   const rec = MAP_DIR_EVIDENCE.records[`node:${tile.id}`];
   if (!rec) return { status: 'missing', canonical_path: '', sha256: null };
@@ -2395,8 +2399,10 @@ function mapDirEvidence(tile) {
 function renderMapDirBadge(tile) {
   const ev = mapDirEvidence(tile);
   if (!ev) return '<span class="ev-badge ev-badge--loading" aria-label="Loading evidence">…</span>';
+  if (ev === 'unavailable') return '<span class="ev-badge ev-badge--loading" title="The evidence index did not load; reload to retry">Evidence unavailable</span>';
   const st = evStatus(ev);
-  return `<span class="ev-badge ev-badge--${st}" data-ev-dir="${escapeHtml(tile.id)}" data-ev-sha="${escapeHtml(ev.sha256 || '')}" title="${escapeHtml(ev.canonical_path || '')}" aria-label="${EV_META[st][1]} evidence ${escapeHtml(ev.canonical_path || '')}"><span aria-hidden="true">${EV_META[st][0]}</span> ${escapeHtml(evShort(ev.sha256))}</span>`;
+  const E = (s) => escapeHtml(String(s)).replace(/"/g, '&quot;');
+  return `<span class="ev-badge ev-badge--${st}" data-ev-dir="${E(tile.id)}" data-ev-sha="${E(ev.sha256 || '')}" title="${E(ev.canonical_path || '')}" aria-label="${EV_META[st][1]} evidence ${E(ev.canonical_path || '')}"><span aria-hidden="true">${EV_META[st][0]}</span> ${E(evShort(ev.sha256))}</span>`;
 }
 
 function renderMapDirectory() {
