@@ -10,7 +10,7 @@ bypassed LFS, whatever .gitattributes says.
 
 Usage:
   python3 scripts/lint_file_size.py
-  python3 scripts/lint_file_size.py --binary-guard [--repo <path>]
+  python3 scripts/lint_file_size.py --binary-guard [--repo <path>] [--range <base>..HEAD]
 """
 from __future__ import annotations
 
@@ -131,20 +131,20 @@ def _index_blobs(repo_root: Path) -> list[tuple[str, str]]:
     return blobs
 
 
-def _range_objects(repo_root: Path, base: str) -> list[tuple[str, str]]:
-    """Every object new in base..HEAD, so a big blob added then removed still counts."""
+def _range_objects(repo_root: Path, revs: str) -> list[tuple[str, str]]:
+    """Every object in revs (e.g. base..HEAD), so a big blob added then removed still counts."""
     objects = []
-    for line in _git(repo_root, "rev-list", "--objects", f"{base}..HEAD").decode("utf-8", "surrogateescape").splitlines():
+    for line in _git(repo_root, "rev-list", "--objects", revs).decode("utf-8", "surrogateescape").splitlines():
         sha, _, path = line.partition(" ")
         objects.append((sha, path))
     return objects
 
 
-def check_raw_blobs(repo_root: Path = REPO_ROOT, base: str | None = None) -> list[str]:
-    """Return one violation per blob above MAX_RAW_BLOB_BYTES in the index or in base..HEAD."""
+def check_raw_blobs(repo_root: Path = REPO_ROOT, revs: str | None = None) -> list[str]:
+    """Return one violation per blob above MAX_RAW_BLOB_BYTES in the index or in revs."""
     entries = dict(_index_blobs(repo_root))
-    if base:
-        for sha, path in _range_objects(repo_root, base):
+    if revs:
+        for sha, path in _range_objects(repo_root, revs):
             entries.setdefault(sha, path)
     if not entries:
         return []
@@ -177,13 +177,13 @@ def check_raw_blobs(repo_root: Path = REPO_ROOT, base: str | None = None) -> lis
 
 def binary_guard_main(argv: list[str]) -> int:
     repo_root = Path(argv[argv.index("--repo") + 1]) if "--repo" in argv else REPO_ROOT
-    base = argv[argv.index("--base") + 1] if "--base" in argv else None
-    violations = check_raw_blobs(repo_root, base)
+    revs = argv[argv.index("--range") + 1] if "--range" in argv else None
+    violations = check_raw_blobs(repo_root, revs)
     for v in violations:
         print(f"❌ RAW BINARY BLOB: {v}", file=sys.stderr)
     if violations:
         return 1
-    scope = f"index + {base[:10]}..HEAD" if base else "index only"
+    scope = f"index + {revs}" if revs else "index only"
     print(
         f"✅ Binary guard passed ({scope}; no non-LFS blob above {MAX_RAW_BLOB_BYTES // 1048576} MB; "
         f"{len(LEGACY_RAW_BLOBS)} frozen legacy blobs)."

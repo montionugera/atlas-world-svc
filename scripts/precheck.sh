@@ -480,13 +480,9 @@ godot_import_audit() {
 # own self-skip behavior.
 system_deps_check() { node "$REPO_ROOT/scripts/check-system-deps.mjs"; }
 raw_blob_guard() {
-  local base
-  if base=$(cd "$REPO_ROOT" && gate_base); then
-    python3 "$REPO_ROOT/scripts/lint_file_size.py" --binary-guard --repo "$REPO_ROOT" --base "$base"
-  else
-    echo "⚠️  no gate base — checking the index only, not this branch's commits"
-    python3 "$REPO_ROOT/scripts/lint_file_size.py" --binary-guard --repo "$REPO_ROOT"
-  fi
+  local base revs=HEAD
+  if base=$(cd "$REPO_ROOT" && gate_base); then revs="$base..HEAD"; else echo "no gate base — scanning all of HEAD's history"; fi
+  python3 "$REPO_ROOT/scripts/lint_file_size.py" --binary-guard --repo "$REPO_ROOT" --range "$revs"
 }
 disk_hygiene_tests() { ( cd "$REPO_ROOT" && node --test scripts/tests/disk-hygiene.test.mjs ) }
 

@@ -62,7 +62,7 @@ function repo(t) {
         "--binary-guard",
         "--repo",
         root,
-        ...(base ? ["--base", base] : []),
+        ...(base ? ["--range", `${base}..HEAD`] : []),
       ],
       { env, encoding: "utf8" },
     );
@@ -166,6 +166,8 @@ test("precheck runs the guard before the docs-only fast path can exit", () => {
   const fastpath = text.indexOf('    run_docs_fastpath "$FASTPATH_PATHS"');
   assert.ok(guard > 0 && fastpath > 0, "both anchors must exist");
   assert.ok(guard < fastpath);
+  assert.match(text, /lint_file_size\.py" --binary-guard --repo "\$REPO_ROOT" --range "\$revs"/);
+  assert.match(text, /local base revs=HEAD\n/, "no gate base must widen to full history, not shrink to the index");
 });
 
 test("cargo target resolves to <main>/server-rs/target-agy from main and from a worktree", (t) => {

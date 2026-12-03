@@ -7,13 +7,14 @@ cd "$ROOT_DIR"
 export PATH="$HOME/.nvm/versions/node/v22.22.1/bin:$HOME/.local/share/fnm/aliases/default/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
 # shellcheck source=scripts/lib/cargo-target-dir.sh
 source "$ROOT_DIR/scripts/lib/cargo-target-dir.sh"
-atlas_cargo_prepare "$ROOT_DIR"
+# Each cargo call holds the shared-target lock only while it runs.
+cargo() ( atlas_cargo_prepare "$ROOT_DIR" && command cargo "$@" )
 
 check_e011() {
   echo "[epic-check] Verifying E-011 (First 10 Minutes POC — The First Light of Maro Bell)"
   node --test scripts/tests/poc-*.test.mjs
   cargo test --manifest-path server-rs/Cargo.toml poc_maro_10m
-  ./scripts/godot-verify.sh ATLAS_VERIFY_POC_MARO_10M '^\[PocMaro10mVerify\] VERDICT PASS$' 9>&-
+  ./scripts/godot-verify.sh ATLAS_VERIFY_POC_MARO_10M '^\[PocMaro10mVerify\] VERDICT PASS$'
 }
 
 check_e014() {
@@ -21,7 +22,7 @@ check_e014() {
   ( cd "$ROOT_DIR/atelier/asset-forge" && npm test )
   node "$ROOT_DIR/atelier/asset-forge/validate.mjs" --manifest "$ROOT_DIR/game-client/assets/manifest.json"
   python3 "$ROOT_DIR/.agents/skills/godot-asset-integration/scripts/audit_godot_imports.py" --strict-3d
-  "$ROOT_DIR/scripts/godot-verify.sh" ATLAS_VERIFY_PIPELINE_CHAR '^\[PipelineCharVerify\] VERDICT PASS$' 9>&-
+  "$ROOT_DIR/scripts/godot-verify.sh" ATLAS_VERIFY_PIPELINE_CHAR '^\[PipelineCharVerify\] VERDICT PASS$'
   echo "[epic-check] FAIL (fail-closed): E-014 Slice 3 pilot asset promotion (5-tier frost_wolf + H1/H3 pair in game-client/assets/) has not shipped yet." >&2
   return 1
 }
