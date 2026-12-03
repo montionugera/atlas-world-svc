@@ -2496,5 +2496,11 @@
     "title": "Gate 1: >5 MB non-LFS binary guard + shared cargo target",
     "created_at": "2026-12-03T03:23:35.160775+00:00",
     "promoted_to": "F-316"
+  },
+  {
+    "id": "I-402",
+    "title": "Town visual gate blocks on FAIL: stamp from check output, eye-level crops, ownership fix",
+    "created_at": "2026-12-03T17:24:47.390113+00:00",
+    "promoted_to": null
   }
 ]
