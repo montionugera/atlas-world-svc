@@ -4,8 +4,8 @@
 Pipeline per piece:
   1. Orient hero facade strictly to glTF -Z (+Y up, transforms applied scale=1).
   2. Clean AI artifacts (base plates < 0.02 m, H5a X-end planarize/cap at +-5.000 m,
-     H7 foliage/grass-skirt strip + Data-Transfer spherical-normal alpha-card canopy
-     with lowest leaf >= 5.00 m).
+     H7 foliage/grass-skirt + spindly-twig strip + Data-Transfer spherical-normal
+     multi-lobed rounded alpha-card canopy spanning y = 3.60..9.00 m).
   3. Normalize to canonical [W, H, D] metres with min_y = 0.0 and XZ centered at (0, 0).
   4. Export external 1024x1024 VRAM-ready albedo PNG + plain GLB (ZERO embedded images,
      ZERO colliders, ZERO forbidden glTF extensions, <= 2.8 MiB).
@@ -124,9 +124,9 @@ HERO_SPECS: dict[str, HeroPieceSpec] = {
         piece_id="h7_tree_broadleaf",
         out_stem="hero_tree_broadleaf",
         raw_path="/tmp/maro-v3-hero-raw/tripo/h7_tree_broadleaf/raw/model.glb",
-        canon_whd=(6.8, 9.2, 6.8),
+        canon_whd=(6.8, 9.0, 6.8),
         rot_z_deg=90.0,
-        max_tris=20_000,
+        max_tris=12_000,
         tier="Med",
         kind="tree",
     ),
@@ -732,7 +732,7 @@ def _blender_run(piece_ids: list[str], stage_dir: Path) -> None:
         mask_out_path.write_bytes(hdr + bytes(buf))
 
     def process_h7_tree(obj, trunk_png_stage: Path) -> None:
-        """Strip Tripo foliage & grass skirt, reshape boughs under >=5.0m canopy, add Data-Transfer leaf cards."""
+        """Strip Tripo foliage & grass skirt, keep watertight trunk+boughs, build 13-lobe 3.6..9.0m rounded canopy."""
         me = obj.data
         img = max((im for im in bpy.data.images if im.size[0] > 0), key=lambda i: i.size[0] * i.size[1])
         iw, ih = img.size
@@ -771,7 +771,7 @@ def _blender_run(piece_ids: list[str], stage_dir: Path) -> None:
         if loose_v:
             bmesh.ops.delete(bm, geom=loose_v, context="VERTS")
 
-        # 2. Keep only spatially connected trunk + boughs via KDTree (preserves UVs!)
+        # 2. Keep only spatially connected trunk + primary boughs via KDTree (ZERO face deletion inside trunk!)
         bm.verts.ensure_lookup_table()
         bm.faces.ensure_lookup_table()
         kd = kdtree.KDTree(len(bm.verts))
@@ -811,31 +811,56 @@ def _blender_run(piece_ids: list[str], stage_dir: Path) -> None:
             if loose_v:
                 bmesh.ops.delete(bm, geom=loose_v, context="VERTS")
 
-        # 3. Ground & scale trunk organically without mid-branch chop stubs, sweeping boughs into >= 5.0m crown
+        # 3. Ground, scale, and weld-safe inflate along position-averaged normals (ZERO split UV seams!)
+        bm.verts.ensure_lookup_table()
+        bm.normal_update()
+        kd_w = kdtree.KDTree(len(bm.verts))
+        for i, v in enumerate(bm.verts):
+            kd_w.insert(v.co, i)
+        kd_w.balance()
+        welded_n: list[Vector] = []
+        for i, v in enumerate(bm.verts):
+            acc = Vector((0.0, 0.0, 0.0))
+            for _, j, _ in kd_w.find_range(v.co, 0.002):
+                acc += bm.verts[j].normal
+            if acc.length > 1e-5:
+                acc.normalize()
+            else:
+                acc = v.normal
+            welded_n.append(acc)
+
         tzs = [v.co.z for v in bm.verts]
         tz0, tz1 = min(tzs), max(tzs)
-        base_pts = [v.co for v in bm.verts if v.co.z <= tz0 + 0.25 * (tz1 - tz0)]
+        tdz = max(1e-4, tz1 - tz0)
+        base_pts = [v.co for v in bm.verts if v.co.z <= tz0 + 0.25 * tdz]
         cx = 0.5 * (min(p.x for p in base_pts) + max(p.x for p in base_pts))
         cy = 0.5 * (min(p.y for p in base_pts) + max(p.y for p in base_pts))
-        sc_xy = 4.60 / (tz1 - tz0)
-        sc_z = 5.65 / (tz1 - tz0)
-        for v in bm.verts:
+        sc_xy = 3.20 / tdz
+        sc_z = 4.65 / tdz
+        for i, v in enumerate(bm.verts):
             x = (v.co.x - cx) * sc_xy
             y = (v.co.y - cy) * sc_xy
             z = (v.co.z - tz0) * sc_z
-            thickness = 1.48 if z <= 2.4 else max(1.18, 1.48 - 0.30 * ((z - 2.4) / 3.2))
-            x *= thickness
-            y *= thickness
-            if z > 2.5:
-                t = min(1.0, (z - 2.5) / 2.2)
-                s = t * t * (3.0 - 2.0 * t)
-                z += 0.90 * s
+            wn = welded_n[i]
+            n_dir = Vector((wn.x, wn.y, wn.z * 0.35))
+            if n_dir.length > 1e-4:
+                n_dir.normalize()
+            root_t = max(0.0, min(1.0, z / 0.45))
+            inflate = (0.070 if z <= 2.3 else max(0.045, 0.070 - 0.025 * ((z - 2.3) / 2.3))) * root_t
+            x += n_dir.x * inflate
+            y += n_dir.y * inflate
+            z += n_dir.z * inflate
+            # Smoothly tuck and sweep outer branch tips inside the 3.6m canopy underside (zero exposed antlers/twigs)
+            if z > 1.45:
                 rxy = math.hypot(x, y)
-                if rxy > 1.85:
-                    tuck = 1.85 + (rxy - 1.85) * 0.45
-                    x *= tuck / rxy
-                    y *= tuck / rxy
-            v.co = Vector((x, y, min(6.15, max(0.0, z))))
+                r_funnel = 0.36 + max(0.0, z - 1.45) * 0.28
+                if rxy > r_funnel:
+                    excess = rxy - r_funnel
+                    new_r = r_funnel + excess * 0.14
+                    x *= new_r / rxy
+                    y *= new_r / rxy
+                    z += min(1.85, excess * 1.45)
+            v.co = Vector((x, y, min(4.85, max(0.0, z))))
 
         # Ensure white Col vertex color and UV2 on trunk so Surface 0 matches Surface 1 attributes
         col_layer = bm.loops.layers.color.get("Col") or bm.loops.layers.color.new("Col")
@@ -845,13 +870,14 @@ def _blender_run(piece_ids: list[str], stage_dir: Path) -> None:
             f.smooth = True
             for l in f.loops:
                 l[col_layer] = (1.0, 1.0, 1.0, 1.0)
-                h_sway = max(0.0, min(1.0, (l.vert.co.z - 1.5) / 7.7))
+                h_sway = max(0.0, min(1.0, (l.vert.co.z - 1.5) / 7.5))
                 l[uv2_layer].uv = (h_sway, 0.0)
         ngons = [f for f in bm.faces if len(f.verts) > 3]
         if ngons:
             bmesh.ops.triangulate(bm, faces=ngons)
         bm.to_mesh(me)
         bm.free()
+        me.validate(clean_customdata=False)
         me.update()
 
         # Assign Trunk material (Surface 0)
@@ -868,36 +894,61 @@ def _blender_run(piece_ids: list[str], stage_dir: Path) -> None:
         me.materials.clear()
         me.materials.append(mat_trunk)
 
-        # 4. Build cohesive, lush, full-volume multi-tiered Plate-4 oak canopy (lowest leaf >= 5.02m, max <= 9.20m)
-        crown_center = Vector((0.0, 0.0, 6.85))
+        # 4. Build lush, full, multi-lobed rounded Plate-4 canopy (13 cloud puffs, y=3.60..9.00m, r~3.4m)
+        crown_center = Vector((0.0, 0.0, 6.20))
         sun_dir = Vector((0.46, 0.58, 0.68)).normalized()
+        # Bright neutral-warm AO stops so shared mesh tints vividly across Emerald, ApricotGolden, and Blossom
         oak_stops = [
-            (0.32, 0.56, 0.52),
-            (0.68, 0.88, 0.46),
-            (0.95, 1.00, 0.48),
-            (1.00, 1.00, 0.72),
+            (0.66, 0.68, 0.72),
+            (0.85, 0.86, 0.86),
+            (0.97, 0.98, 0.95),
+            (1.00, 1.00, 1.00),
         ]
-        # 8 generously overlapping rounded oak crown lobes filling [5.04..9.18m] with lush scalloped tufts
         masses = [
-            {"c": Vector((0.00, 0.00, 6.18)), "r": 1.82, "zs": 0.64, "in_cnt": 28, "sub": [(Vector((0.45, 0.45, 0.08)), 0.78, 24), (Vector((-0.45, -0.45, 0.08)), 0.78, 24)]},
-            {"c": Vector((0.08, -0.04, 8.20)), "r": 1.78, "zs": 0.64, "in_cnt": 28, "sub": [(Vector((0.52, 0.25, 0.16)), 0.78, 28), (Vector((-0.50, -0.22, 0.14)), 0.76, 26), (Vector((0.0, -0.48, 0.14)), 0.74, 24)]},
-            {"c": Vector((-1.58, 0.24, 7.25)), "r": 1.66, "zs": 0.64, "in_cnt": 24, "sub": [(Vector((-0.46, 0.20, 0.14)), 0.78, 26), (Vector((0.18, -0.28, 0.12)), 0.74, 22), (Vector((-0.24, 0.42, 0.10)), 0.74, 22)]},
-            {"c": Vector((1.60, -0.22, 7.12)), "r": 1.66, "zs": 0.64, "in_cnt": 24, "sub": [(Vector((0.46, -0.18, 0.14)), 0.78, 26), (Vector((-0.18, 0.28, 0.12)), 0.74, 22), (Vector((0.26, -0.40, 0.10)), 0.74, 22)]},
-            {"c": Vector((-1.88, -0.28, 5.95)), "r": 1.62, "zs": 0.60, "in_cnt": 24, "sub": [(Vector((-0.44, -0.14, 0.04)), 0.78, 26), (Vector((-0.10, -0.42, 0.02)), 0.74, 24), (Vector((0.24, 0.26, 0.10)), 0.72, 20)]},
-            {"c": Vector((1.88, 0.28, 6.00)), "r": 1.62, "zs": 0.60, "in_cnt": 24, "sub": [(Vector((0.44, 0.14, 0.04)), 0.78, 26), (Vector((0.10, 0.42, 0.02)), 0.74, 24), (Vector((-0.24, -0.26, 0.10)), 0.72, 20)]},
-            {"c": Vector((-0.16, 1.50, 6.52)), "r": 1.60, "zs": 0.62, "in_cnt": 24, "sub": [(Vector((-0.16, 0.46, 0.10)), 0.78, 26), (Vector((0.36, 0.18, 0.12)), 0.74, 20)]},
-            {"c": Vector((0.16, -1.50, 6.46)), "r": 1.60, "zs": 0.62, "in_cnt": 24, "sub": [(Vector((0.16, -0.46, 0.10)), 0.78, 26), (Vector((-0.36, -0.18, 0.12)), 0.74, 20)]},
+            # 1 lower-center belly puff wrapping cleanly around the main trunk fork (y=3.68..5.90m)
+            {"c": Vector((0.00, 0.00, 4.78)), "r": 1.38, "zs": 0.78, "in_cnt": 18, "sub": [(Vector((0.0, -0.36, -0.04)), 0.76, 16), (Vector((0.0, 0.36, -0.04)), 0.76, 16)]},
+            # 4 lower-outer cloud puffs hugging the upper boughs down to y=3.60m (no flat pancake!)
+            {"c": Vector((-1.62, -1.24, 4.82)), "r": 1.52, "zs": 0.80, "in_cnt": 16, "sub": [(Vector((-0.42, -0.34, 0.06)), 0.76, 16), (Vector((0.20, -0.44, -0.10)), 0.72, 16)]},
+            {"c": Vector((1.66, -1.14, 4.94)), "r": 1.54, "zs": 0.80, "in_cnt": 16, "sub": [(Vector((0.44, -0.32, 0.08)), 0.76, 16), (Vector((-0.14, -0.44, -0.08)), 0.72, 16)]},
+            {"c": Vector((-1.54, 1.30, 4.90)), "r": 1.48, "zs": 0.80, "in_cnt": 16, "sub": [(Vector((-0.40, 0.36, 0.08)), 0.76, 16), (Vector((0.16, 0.42, -0.08)), 0.72, 16)]},
+            {"c": Vector((1.52, 1.34, 4.78)), "r": 1.48, "zs": 0.80, "in_cnt": 16, "sub": [(Vector((0.42, 0.34, 0.06)), 0.76, 16), (Vector((-0.16, 0.42, -0.10)), 0.72, 16)]},
+            # 1 deep interior heart puff filling core volume
+            {"c": Vector((0.00, 0.00, 5.95)), "r": 2.02, "zs": 0.86, "in_cnt": 30, "sub": [(Vector((0.48, 0.42, 0.14)), 0.76, 16), (Vector((-0.48, -0.40, 0.12)), 0.76, 16)]},
+            # 4 broad mid-shoulder cloud puffs (full ~6.8m width)
+            {"c": Vector((-1.90, 0.14, 6.20)), "r": 1.50, "zs": 0.82, "in_cnt": 18, "sub": [(Vector((-0.46, 0.12, 0.10)), 0.78, 22), (Vector((-0.20, -0.42, -0.06)), 0.72, 18)]},
+            {"c": Vector((1.90, -0.12, 6.28)), "r": 1.50, "zs": 0.82, "in_cnt": 18, "sub": [(Vector((0.46, -0.10, 0.10)), 0.78, 22), (Vector((0.20, 0.42, -0.06)), 0.72, 18)]},
+            {"c": Vector((-0.14, -1.86, 6.12)), "r": 1.52, "zs": 0.82, "in_cnt": 18, "sub": [(Vector((-0.10, -0.46, 0.10)), 0.78, 22), (Vector((0.36, -0.22, -0.04)), 0.72, 18)]},
+            {"c": Vector((0.16, 1.84, 6.22)), "r": 1.52, "zs": 0.82, "in_cnt": 18, "sub": [(Vector((0.12, 0.46, 0.10)), 0.78, 22), (Vector((-0.36, 0.22, -0.04)), 0.72, 18)]},
+            # 3 upper crown & rounded summit dome lobes peaking smoothly at y=9.00m
+            {"c": Vector((-0.96, -0.34, 7.42)), "r": 1.42, "zs": 0.84, "in_cnt": 18, "sub": [(Vector((-0.42, -0.18, 0.14)), 0.78, 22), (Vector((0.10, 0.36, 0.12)), 0.74, 18)]},
+            {"c": Vector((0.98, 0.30, 7.48)), "r": 1.40, "zs": 0.84, "in_cnt": 18, "sub": [(Vector((0.42, 0.16, 0.14)), 0.78, 22), (Vector((-0.12, -0.36, 0.12)), 0.74, 18)]},
+            {"c": Vector((0.02, -0.06, 7.80)), "r": 1.42, "zs": 0.84, "in_cnt": 22, "sub": [(Vector((0.22, -0.28, 0.22)), 0.78, 24), (Vector((-0.24, 0.26, 0.22)), 0.78, 24)]},
         ]
 
-        # Build smooth proxy hull for Blender Data Transfer spherical outward normals
+        # Build exterior-only smooth proxy hull (culling interior overlaps) for outward spherical normals
+        def inside_other_lobe(pt: Vector, self_idx: int) -> bool:
+            for oi, om in enumerate(masses):
+                if oi == self_idx:
+                    continue
+                d = pt - om["c"]
+                rx = om["r"]
+                rz = om["r"] * om["zs"]
+                if (d.x * d.x + d.y * d.y) / (rx * rx) + (d.z * d.z) / (rz * rz) < 0.88:
+                    return True
+            return False
+
         bm_proxy = bmesh.new()
-        for m in masses:
+        for mi, m in enumerate(masses):
             tmp = bmesh.new()
             bmesh.ops.create_icosphere(tmp, subdivisions=3, radius=m["r"])
             bmesh.ops.scale(tmp, vec=(1.0, 1.0, m["zs"]), verts=tmp.verts)
             bmesh.ops.translate(tmp, vec=m["c"], verts=tmp.verts)
-            vmap = {v: bm_proxy.verts.new(v.co) for v in tmp.verts}
-            for f in tmp.faces:
+            kept_faces = [f for f in tmp.faces if not inside_other_lobe(f.calc_center_median(), mi)]
+            vmap = {}
+            for f in kept_faces:
+                for v in f.verts:
+                    if v not in vmap:
+                        vmap[v] = bm_proxy.verts.new(v.co)
                 try:
                     nf = bm_proxy.faces.new([vmap[v] for v in f.verts])
                     nf.smooth = True
@@ -911,15 +962,15 @@ def _blender_run(piece_ids: list[str], stage_dir: Path) -> None:
         proxy_obj = bpy.data.objects.new("CanopyNormalProxy", me_proxy)
         bpy.context.scene.collection.objects.link(proxy_obj)
 
-        # Build cupped 3x3 leaf-card clusters (8 tris per card, <= ~7,200 canopy tris)
+        # Build cupped 3x3 leaf-card clusters (8 tris per card, <= 12,000 total tree tris)
         bm_cards = bmesh.new()
         uv0 = bm_cards.loops.layers.uv.new("UVMap")
         uv2 = bm_cards.loops.layers.uv.new("UV2")
         col = bm_cards.loops.layers.color.new("Col")
         golden = math.pi * (3.0 - math.sqrt(5.0))
-        min_leaf_z = 5.04
-        max_leaf_z = 9.18
-        max_horiz_xy = 3.38
+        min_leaf_z = 3.60
+        max_leaf_z = 9.00
+        max_horiz_xy = 3.40
 
         def quad_uv(ix: int, iy: int, q_idx: int, rot: int, flip_u: bool) -> tuple[float, float]:
             qx, qy = q_idx & 1, (q_idx >> 1) & 1
@@ -938,27 +989,16 @@ def _blender_run(piece_ids: list[str], stage_dir: Path) -> None:
 
         def emit_card(center: Vector, ax_u: Vector, ax_v: Vector, nrm: Vector, w: float, h: float, cup: float, q_idx: int, rot: int, flip_u: bool, is_int: bool, bias: float, mass_c: Vector) -> None:
             hu, hv = w * 0.5, h * 0.5
-            raw = [[None] * 3 for _ in range(3)]
-            min_pz, max_pz = 1e9, -1e9
+            grid = [[None] * 3 for _ in range(3)]
             for gy in range(3):
                 for gx in range(3):
                     nx, ny = gx - 1.0, gy - 1.0
                     dn = math.hypot(nx, ny) / math.sqrt(2.0)
                     p = center + ax_u * (nx * hu) + ax_v * (ny * hv) + nrm * ((1.0 - dn * dn) * cup)
-                    raw[gy][gx] = p
-                    min_pz = min(min_pz, p.z)
-                    max_pz = max(max_pz, p.z)
-            zsh = 0.0
-            if min_pz < min_leaf_z:
-                zsh += min_leaf_z - min_pz
-            if max_pz + zsh > max_leaf_z:
-                zsh -= (max_pz + zsh) - max_leaf_z
-            grid = [[None] * 3 for _ in range(3)]
-            for gy in range(3):
-                for gx in range(3):
-                    p = raw[gy][gx] + Vector((0.0, 0.0, zsh))
-                    p.x = max(-max_horiz_xy, min(max_horiz_xy, p.x))
-                    p.y = max(-max_horiz_xy, min(max_horiz_xy, p.y))
+                    r_xy = math.hypot(p.x, p.y)
+                    if r_xy > max_horiz_xy:
+                        p.x *= max_horiz_xy / r_xy
+                        p.y *= max_horiz_xy / r_xy
                     p.z = max(min_leaf_z, min(max_leaf_z, p.z))
                     grid[gy][gx] = bm_cards.verts.new(p)
             for qy in range(2):
@@ -967,15 +1007,15 @@ def _blender_run(piece_ids: list[str], stage_dir: Path) -> None:
                     f.smooth = True
                     for loop, (ix, iy) in zip(f.loops, [(qx, qy), (qx + 1, qy), (qx + 1, qy + 1), (qx, qy + 1)]):
                         loop[uv0].uv = quad_uv(ix, iy, q_idx, rot, flip_u)
-                        h_sway = max(0.0, min(1.0, (loop.vert.co.z - 1.5) / 7.7))
+                        h_sway = max(0.0, min(1.0, (loop.vert.co.z - 1.5) / 7.5))
                         ed = math.hypot(ix - 1, iy - 1) / math.sqrt(2.0)
                         loop[uv2].uv = (h_sway, (0.14 + 0.08 * ed) if is_int else (0.72 + 0.28 * ed))
                         tv = loop.vert.co - crown_center
-                        dt = max(0.0, min(1.0, tv.length / 3.2)) * (0.70 if is_int else 1.0)
+                        dt = max(0.0, min(1.0, tv.length / 3.2)) * (0.68 if is_int else 1.0)
                         vd = tv.normalized() if tv.length > 1e-4 else Vector((0, 0, 1))
                         st = 0.5 + 0.5 * (0.72 * vd.dot(sun_dir) + 0.28 * vd.z)
                         lv = loop.vert.co - mass_c
-                        lt = max(0.0, min(1.0, 0.5 + 0.55 * (lv.z / 0.85))) * (0.76 if is_int else 1.0)
+                        lt = max(0.0, min(1.0, 0.5 + 0.55 * (lv.z / 0.95))) * (0.75 if is_int else 1.0)
                         grade = max(0.0, min(1.0, 0.52 * (0.54 * dt + 0.46 * st) + 0.48 * lt + bias))
                         rgb = sample_stops(oak_stops, grade)
                         loop[col] = (rgb[0], rgb[1], rgb[2], 1.0)
@@ -985,11 +1025,11 @@ def _blender_run(piece_ids: list[str], stage_dir: Path) -> None:
             seed = 107 + m_idx * 43
             for i in range(m["in_cnt"]):
                 frac = (i + 0.5) / max(1, m["in_cnt"])
-                cos_t = 0.88 - frac * 1.52
+                cos_t = 0.90 - frac * 1.68
                 sin_t = math.sqrt(max(0.0, 1.0 - cos_t * cos_t))
                 phi = golden * i + seed * 0.87
                 du = Vector((sin_t * math.cos(phi), sin_t * math.sin(phi), cos_t)).normalized()
-                sr = mr * (0.52 + 0.24 * hash01(i, seed + 13))
+                sr = mr * (0.48 + 0.26 * hash01(i, seed + 13))
                 cc = mc + Vector((du.x * sr, du.y * sr, du.z * sr * mzs))
                 up_ref = Vector((0, 0, 1)) if abs(du.z) < 0.92 else Vector((1, 0, 0))
                 tu = du.cross(up_ref).normalized()
@@ -1001,8 +1041,8 @@ def _blender_run(piece_ids: list[str], stage_dir: Path) -> None:
                 nrm = (du + au * ((hash01(i, seed + 37) - 0.5) * 0.55) + av * ((hash01(i, seed + 41) - 0.5) * 0.55)).normalized()
                 au = nrm.cross(av).normalized()
                 av = au.cross(nrm).normalized()
-                sz = 0.74 + 0.22 * hash01(i, seed + 53)
-                asp = 0.85 + 0.32 * hash01(i, seed + 61)
+                sz = 0.82 + 0.24 * hash01(i, seed + 53)
+                asp = 0.85 + 0.30 * hash01(i, seed + 61)
                 emit_card(cc, au, av, nrm, sz * asp, sz / math.sqrt(asp), sz * 0.14, int(hash01(i, seed + 83) * 4) & 3, int(hash01(i, seed + 89) * 4) & 3, hash01(i, seed + 97) >= 0.5, True, -0.06, mc)
 
             for t_idx, (toff, trs, tcnt) in enumerate(m["sub"]):
@@ -1010,11 +1050,11 @@ def _blender_run(piece_ids: list[str], stage_dir: Path) -> None:
                 tr = mr * trs
                 for i in range(tcnt):
                     frac = (i + 0.5) / max(1, tcnt)
-                    cos_t = 0.96 - frac * 1.48
+                    cos_t = 0.95 - frac * 1.65
                     sin_t = math.sqrt(max(0.0, 1.0 - cos_t * cos_t))
                     phi = golden * i + (seed + t_idx * 37) * 1.21
                     du = Vector((sin_t * math.cos(phi), sin_t * math.sin(phi), cos_t)).normalized()
-                    sr = tr * (0.64 + 0.36 * hash01(i, seed + t_idx * 47 + 9))
+                    sr = tr * (0.62 + 0.34 * hash01(i, seed + t_idx * 47 + 9))
                     cc = tc + Vector((du.x * sr, du.y * sr, du.z * sr * mzs))
                     up_ref = Vector((0, 0, 1)) if abs(du.z) < 0.92 else Vector((1, 0, 0))
                     tu = du.cross(up_ref).normalized()
@@ -1026,9 +1066,9 @@ def _blender_run(piece_ids: list[str], stage_dir: Path) -> None:
                     nrm = (du + au * ((hash01(i, seed + t_idx * 29 + 31) - 0.5) * 0.55) + av * ((hash01(i, seed + t_idx * 29 + 43) - 0.5) * 0.55)).normalized()
                     au = nrm.cross(av).normalized()
                     av = au.cross(nrm).normalized()
-                    sz = 0.84 + 0.26 * hash01(i, seed + t_idx * 59 + 11)
-                    asp = 0.85 + 0.32 * hash01(i, seed + t_idx * 67 + 13)
-                    emit_card(cc, au, av, nrm, sz * asp, sz / math.sqrt(asp), sz * 0.12, int(hash01(i, seed + t_idx * 79 + 19) * 4) & 3, int(hash01(i, seed + t_idx * 83 + 23) * 4) & 3, hash01(i, seed + t_idx * 97 + 29) >= 0.5, False, 0.08 + 0.04 * ((t_idx % 3) - 1), mc)
+                    sz = 0.88 + 0.26 * hash01(i, seed + t_idx * 59 + 11)
+                    asp = 0.86 + 0.28 * hash01(i, seed + t_idx * 67 + 13)
+                    emit_card(cc, au, av, nrm, sz * asp, sz / math.sqrt(asp), sz * 0.13, int(hash01(i, seed + t_idx * 79 + 19) * 4) & 3, int(hash01(i, seed + t_idx * 83 + 23) * 4) & 3, hash01(i, seed + t_idx * 97 + 29) >= 0.5, False, 0.08 + 0.04 * ((t_idx % 3) - 1), mc)
 
         bmesh.ops.triangulate(bm_cards, faces=[f for f in bm_cards.faces if len(f.verts) > 3])
         me_cards = bpy.data.meshes.new("CanopyCards")
@@ -1061,12 +1101,11 @@ def _blender_run(piece_ids: list[str], stage_dir: Path) -> None:
         nt_c.links.new(vcol_node.outputs["Color"], mix_col.inputs[7])
         nt_c.links.new(mix_col.outputs[2], bsdf_c.inputs["Base Color"])
         nt_c.links.new(tex_c.outputs["Alpha"], bsdf_c.inputs["Alpha"])
-        # Subtle foliage translucency bounce matching Plate 4 sunlit emerald-chartreuse leaves
         em_mix = nt_c.nodes.new("ShaderNodeMix")
         em_mix.data_type = "RGBA"
         em_mix.blend_type = "MULTIPLY"
         em_mix.inputs["Factor"].default_value = 1.0
-        em_mix.inputs[7].default_value = (0.28, 0.36, 0.08, 1.0)
+        em_mix.inputs[7].default_value = (0.26, 0.34, 0.10, 1.0)
         nt_c.links.new(mix_col.outputs[2], em_mix.inputs[6])
         nt_c.links.new(em_mix.outputs[2], bsdf_c.inputs["Emission Color"])
         bsdf_c.inputs["Emission Strength"].default_value = 1.0
@@ -1092,6 +1131,7 @@ def _blender_run(piece_ids: list[str], stage_dir: Path) -> None:
         bpy.context.view_layer.objects.active = obj
         bpy.ops.object.join()
         joined = bpy.context.active_object
+        joined.data.validate(clean_customdata=False)
         if "Col" in joined.data.color_attributes:
             ca = joined.data.color_attributes["Col"]
             joined.data.color_attributes.active_color = ca
@@ -1105,13 +1145,16 @@ def _blender_run(piece_ids: list[str], stage_dir: Path) -> None:
             if p.material_index == 1
             for vi in p.vertices
         ]
-        if min(canopy_zs) < 5.0:
-            raise RuntimeError(f"H7 lowest leaf {min(canopy_zs):.3f} m < 5.00 m")
+        if min(canopy_zs) < 3.55 or max(canopy_zs) > 9.10:
+            raise RuntimeError(f"H7 canopy_z [{min(canopy_zs):.3f}, {max(canopy_zs):.3f}] outside [3.55, 9.10] m")
+        total_tris = sum(max(1, len(p.vertices) - 2) for p in joined.data.polygons)
+        if total_tris > 12_000:
+            raise RuntimeError(f"H7 tris={total_tris} exceeds 12,000 cap")
         all_zs = [v.co.z for v in joined.data.vertices]
         all_xs = [v.co.x for v in joined.data.vertices]
         all_ys = [v.co.y for v in joined.data.vertices]
         print(
-            f"[H7 TREE] tris={len(joined.data.polygons)} canopy_z=[{min(canopy_zs):.3f}, {max(canopy_zs):.3f}] "
+            f"[H7 TREE] tris={total_tris} canopy_z=[{min(canopy_zs):.3f}, {max(canopy_zs):.3f}] "
             f"full=({max(all_xs)-min(all_xs):.2f}, {max(all_zs)-min(all_zs):.2f}, {max(all_ys)-min(all_ys):.2f})"
         )
 

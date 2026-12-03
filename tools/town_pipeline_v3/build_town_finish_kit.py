@@ -74,14 +74,55 @@ FENCE_CONTEXTS = {
 }
 
 HOUSE_CATALOG = [
-    {"id": "house_1f_a", "scene": "res://assets/models/env/maro-bell-v3/kit/maro_v3_house_1f_a.glb", "size": [6.6, 7.6, 5.4]},
-    {"id": "house_1f_b", "scene": "res://assets/models/env/maro-bell-v3/kit/maro_v3_house_1f_b.glb", "size": [7.0, 7.8, 5.8]},
-    {"id": "house_2f_a", "scene": "res://assets/models/env/maro-bell-v3/kit/maro_v3_house_2f_a.glb", "size": [7.6, 11.2, 6.2]},
-    {"id": "house_2f_b", "scene": "res://assets/models/env/maro-bell-v3/kit/maro_v3_house_2f_b.glb", "size": [8.2, 11.6, 6.6]},
-    {"id": "house_2f_c", "scene": "res://assets/models/env/maro-bell-v3/kit/maro_v3_house_2f_c.glb", "size": [7.2, 10.8, 6.0]},
-    {"id": "guild_hall_hero", "scene": "res://assets/models/env/maro-bell-v3/kit/maro_v3_guild_hall.glb", "size": [12.2, 14.5, 13.2]},
-    {"id": "sanctuary_cathedral", "scene": "res://assets/models/env/maro-bell-v3/kit/maro_v3_cathedral.glb", "size": [15.6, 28.0, 15.0]},
+    {"id": "house_1f_a", "scene": "res://assets/models/env/maro-bell-v3/hero/hero_house_cottage_1f.glb", "size": [6.8, 7.6, 5.6]},
+    {"id": "house_1f_b", "scene": "res://assets/models/env/maro-bell-v3/hero/hero_house_cottage_1f.glb", "size": [6.8, 7.6, 5.6]},
+    {"id": "house_2f_a", "scene": "res://assets/models/env/maro-bell-v3/hero/hero_house_market_2f.glb", "size": [7.6, 11.2, 6.2]},
+    {"id": "house_2f_b", "scene": "res://assets/models/env/maro-bell-v3/hero/hero_house_townhouse_2f_terra.glb", "size": [7.6, 11.2, 6.2]},
+    {"id": "house_2f_c", "scene": "res://assets/models/env/maro-bell-v3/hero/hero_house_market_2f.glb", "size": [7.6, 11.2, 6.2]},
+    {"id": "guild_hall_hero", "scene": "res://assets/models/env/maro-bell-v3/hero/hero_house_guild_2f.glb", "size": [12.2, 14.5, 13.2]},
+    {"id": "sanctuary_cathedral", "scene": "res://assets/models/env/maro-bell-v3/hero/hero_maro_bell_sanctuary.glb", "size": [15.6, 26.0, 15.0]},
 ]
+
+HERO_ASSETS = {
+    "cliff_faceted": "res://assets/models/env/maro-bell-v3/hero/hero_cliff_rock_faceted.glb",
+    "tree_broadleaf": "res://assets/models/env/maro-bell-v3/hero/hero_tree_broadleaf.glb",
+}
+
+GATE_KIT = {
+    "tower": "res://assets/models/env/maro-bell-v3/hero/hero_bastion_tower.glb",
+    "tower_size": [6.8, 13.5, 6.8],
+    "curtain_wall": "res://assets/models/env/maro-bell-v3/hero/hero_curtain_wall.glb",
+    "curtain_wall_len": 10.0,
+    "curtain_wall_size": [10.0, 7.5, 2.4],
+    "arch_bridge": "res://assets/models/env/maro-bell-v3/kit/maro_v3_gate_arch_bridge.glb",
+}
+
+# Plate 1 canonical roof rhythm: ~70% terracotta (1F + Guild + house_2f_b) vs ~30% slate-blue (Sanctuary + Market/Harbor/Sanctuary avenues)
+SLATE_2F_LOTS = frozenset({
+    "Lot_Citadel_Cloister_E1",
+    "Lot_Citadel_EastChapel",
+    "Lot_Citadel_WestChapel",
+    "Lot_Market_Apoth_Out2",
+    "Lot_Market_Cloth_Mid1",
+    "Lot_Market_Grocer_Mid2",
+    "Lot_Market_Tailor_Mid3",
+    "Lot_Park_Blossom_Out3",
+    "Lot_Park_Manor_Mid3",
+    "Lot_Park_Teahouse_In1",
+    "Lot_Guild_Armory_In2",
+    "Lot_Guild_Gate_MidE",
+    "Lot_Guild_Watch_S",
+    "Lot_Craft_Alchemy_In3",
+    "Lot_Res_Gable_Out3",
+})
+
+TERRACOTTA_ARCHETYPES = frozenset({"house_1f_a", "house_1f_b", "house_2f_b", "guild_hall_hero"})
+INNER_TREE_PALETTE_CYCLE = (
+    "Emerald", "ApricotGolden", "Blossom", "Emerald", "ApricotGolden",
+    "Emerald", "Blossom", "Emerald", "ApricotGolden", "Emerald",
+    "Blossom", "ApricotGolden", "Emerald", "Emerald", "Blossom",
+    "ApricotGolden", "Emerald", "Blossom", "ApricotGolden", "Emerald",
+)
 
 DISTRICT_PALETTES = {
     "sanctuary_citadel": {"plaster": [1.04, 1.02, 0.98, 1.0], "roof": [0.96, 0.93, 0.95, 1.0]},
@@ -313,9 +354,9 @@ def _build_house_overrides(town: dict[str, Any], baked: dict[str, Any]) -> dict[
     masses_by_id = {m["id"]: m for m in town["masses"]}
     solids_by_plan = {s["plan_id"]: s for s in baked["solids"] if s["kind"] == "mass"}
     doors_by_plan = {d["plan_id"]: d for d in baked["decor"] if d.get("kind") == "door"}
-    std_catalog = [item for item in HOUSE_CATALOG if item["id"] not in ("guild_hall_hero", "sanctuary_cathedral")]
 
     overrides: dict[str, dict[str, str]] = {}
+    slate_idx = 0
     for pid in sorted(doors_by_plan):
         district = str(masses_by_id[pid]["district"])
         if pid == "Lot_Guild_Hall_Hero":
@@ -334,15 +375,16 @@ def _build_house_overrides(town: dict[str, Any], baked: dict[str, Any]) -> dict[
                     (top[i][2] + top[(i + 1) % len(top)][2]) * 0.5 - dcz,
                 ),
             )
-            ea, eb, ec = top[best_i], top[(best_i + 1) % len(top)], top[(best_i + 2) % len(top)]
+            ea, eb = top[best_i], top[(best_i + 1) % len(top)]
             w = math.hypot(ea[0] - eb[0], ea[2] - eb[2])
-            dep = math.hypot(eb[0] - ec[0], eb[2] - ec[2])
             h = max(float(top[0][1]) - float(doors_by_plan[pid].get("bottom_y", 5.2)), 4.0)
-            best_item = min(
-                std_catalog,
-                key=lambda item: abs(item["size"][0] - w) + abs(item["size"][1] - h) * 0.7 + abs(item["size"][2] - dep),
-            )
-            arch = best_item["id"]
+            if h < 9.2:
+                arch = "house_1f_b" if w >= 6.8 else "house_1f_a"
+            elif pid in SLATE_2F_LOTS:
+                arch = "house_2f_a" if (slate_idx % 2 == 0) else "house_2f_c"
+                slate_idx += 1
+            else:
+                arch = "house_2f_b"
         overrides[pid] = {"archetype": arch, "district": district}
     return overrides
 
@@ -838,7 +880,11 @@ def _approx_valley_y(x: float, z: float) -> float:
     return round(5.6 + north + west + east + rim * rim * 18.0 + far * (24.0 + ridge), 2)
 
 
-def _build_backdrop(oracle: SpatialOracle, slice_kit: dict[str, Any]) -> dict[str, Any]:
+def _build_backdrop(
+    oracle: SpatialOracle,
+    slice_kit: dict[str, Any],
+    urban_props: dict[str, list[dict[str, Any]]] | None = None,
+) -> dict[str, Any]:
     curtain_arcs = [
         # West Gate North -> North Citadel -> East Gate North outer perimeter
         [[-63.8, 5.2, -16.2], [-63.0, 6.8, -32.0]],
@@ -1002,29 +1048,85 @@ def _build_backdrop(oracle: SpatialOracle, slice_kit: dict[str, Any]) -> dict[st
         {"start": [-116.0, -56.0], "end": [-92.0, -42.0], "half_width": 10.0, "count": 28, "theme": "nw_bend_birch"},
     ]
 
-    inner_grove_pts = [
-        {"pos": [-72.0, 11.2, -62.0], "arch": "ApricotGolden", "scale": 1.05, "yaw_deg": 24.0},
-        {"pos": [-56.0, 8.4, -64.0], "arch": "Emerald", "scale": 1.12, "yaw_deg": 78.0},
-        {"pos": [-22.0, 10.2, -68.0], "arch": "CypressSpire", "scale": 1.18, "yaw_deg": 115.0},
-        {"pos": [44.0, 11.4, -66.0], "arch": "BirchSlender", "scale": 1.04, "yaw_deg": 162.0},
-        {"pos": [76.0, 7.6, -42.0], "arch": "Emerald", "scale": 1.10, "yaw_deg": 210.0},
-        {"pos": [82.0, 5.8, -14.0], "arch": "ApricotGolden", "scale": 1.08, "yaw_deg": 245.0},
-        {"pos": [82.0, 9.8, 28.0], "arch": "Blossom", "scale": 1.06, "yaw_deg": 295.0},
-        {"pos": [52.0, 5.12, 42.0], "arch": "Blossom", "scale": 0.94, "yaw_deg": 325.0},
-        {"pos": [-102.0, 6.4, 22.0], "arch": "BirchSlender", "scale": 1.04, "yaw_deg": 48.0},
-        {"pos": [-118.0, 14.0, -24.0], "arch": "CypressSpireDeep", "scale": 1.12, "yaw_deg": 132.0},
-        {"pos": [22.0, 5.05, 48.0], "arch": "Blossom", "scale": 0.82, "yaw_deg": 42.0},
-        {"pos": [26.0, 5.05, 52.0], "arch": "Emerald", "scale": 0.86, "yaw_deg": 118.0},
-        {"pos": [30.0, 5.11, 56.0], "arch": "Blossom", "scale": 0.78, "yaw_deg": 212.0},
-        {"pos": [18.0, 4.58, 60.0], "arch": "BirchSlender", "scale": 0.84, "yaw_deg": 308.0},
-        {"pos": [38.0, 5.09, 60.0], "arch": "ApricotGolden", "scale": 0.80, "yaw_deg": 74.0},
-        {"pos": [46.0, 5.12, 56.0], "arch": "Blossom", "scale": 0.88, "yaw_deg": 164.0},
-        {"pos": [54.0, 5.12, 48.0], "arch": "Emerald", "scale": 0.90, "yaw_deg": 258.0},
-        {"pos": [54.0, 5.12, 32.0], "arch": "Blossom", "scale": 0.85, "yaw_deg": 18.0},
-        {"pos": [46.0, 5.12, 24.0], "arch": "ApricotGolden", "scale": 0.84, "yaw_deg": 195.0},
-        {"pos": [42.0, 5.20, 20.0], "arch": "Blossom", "scale": 0.76, "yaw_deg": 284.0},
-        {"pos": [30.0, 3.29, 64.0], "arch": "Emerald", "scale": 0.82, "yaw_deg": 92.0},
+    prop_pts = [
+        (float(p["pos"][0]), float(p["pos"][2]))
+        for b in (urban_props or {}).values()
+        for p in b
     ]
+    baked_trees = [
+        (sum(q[0] for q in s["top"]) / len(s["top"]), sum(q[2] for q in s["top"]) / len(s["top"]))
+        for s in oracle.baked["solids"]
+        if s["kind"] == "tree"
+    ]
+    cliff_spheres = [
+        (float(c["pos"][0]), float(c["pos"][2]), max(5.5, 7.2 * max(float(c["scale"][0]), float(c["scale"][2]))))
+        for c in cliffs
+    ]
+    curtain_segs = [
+        ((float(s[0][0]), float(s[0][2])), (float(s[1][0]), float(s[1][2])))
+        for s in curtain_arcs
+    ]
+
+    # Programmatically place 64 clearance-verified lush inner-town trees across town pockets,
+    # plaza terrace rims, beside Sanctuary stairs, and across Garden Park.
+    candidates: list[tuple[float, float, float, float]] = []
+    for gx in range(-96, 86, 2):
+        for gz in range(-70, 74, 2):
+            x, z = float(gx), float(gz)
+            if any(_pt_in_poly(x, z, wp) for wp in oracle.water_polys):
+                continue
+            gy = oracle.sample_ground(x, z)
+            if gy is None:
+                gy = _exact_valley_y(x, z, river_pts, river_widths_n, river_widths_s, waterfalls)
+                slx = (_exact_valley_y(x + 1.5, z, river_pts, river_widths_n, river_widths_s, waterfalls) - _exact_valley_y(x - 1.5, z, river_pts, river_widths_n, river_widths_s, waterfalls)) / 3.0
+                slz = (_exact_valley_y(x, z + 1.5, river_pts, river_widths_n, river_widths_s, waterfalls) - _exact_valley_y(x, z - 1.5, river_pts, river_widths_n, river_widths_s, waterfalls)) / 3.0
+                if math.hypot(slx, slz) > 0.55:
+                    continue
+            if gy < 0.80:
+                continue
+            if any(math.hypot(x - cx, z - cz) < cr + 1.0 for cx, cz, cr in cliff_spheres):
+                continue
+            if any(_seg_pt_dist(x, z, a[0], a[1], b[0], b[1]) < 3.5 for a, b in curtain_segs):
+                continue
+            dw = min(_poly_pt_dist(p, x, z) for p in oracle.walk_like_polys)
+            if dw < 2.25:
+                continue
+            dm = min(_poly_pt_dist(p, x, z) for p in oracle.mass_polys)
+            if dm < 2.25:
+                continue
+            if oracle.doors and min(math.hypot(x - dx, z - dz) for dx, dz in oracle.doors) < 2.25:
+                continue
+            if prop_pts and min(math.hypot(x - px, z - pz) for px, pz in prop_pts) < 2.65:
+                continue
+            if baked_trees and min(math.hypot(x - tx, z - tz) for tx, tz in baked_trees) < 4.05:
+                continue
+
+            in_core = -68.0 <= x <= 68.0 and -66.0 <= z <= 68.0
+            prio = 20.0 if in_core else 0.0
+            if -12.0 <= x <= 42.0 and -62.0 <= z <= -8.0:
+                prio += 8.0
+            elif -24.0 <= x <= 24.0 and -20.0 <= z <= 22.0:
+                prio += 8.0
+            elif 10.0 <= x <= 62.0 and 12.0 <= z <= 66.0:
+                prio += 6.0
+            prio -= abs(dw - 3.4) * 1.2 + abs(dm - 3.8) * 0.8
+            candidates.append((prio, x, round(float(gy), 2), z))
+
+    candidates.sort(key=lambda t: (-t[0], t[1], t[3]))
+    picked: list[tuple[float, float, float]] = []
+    for _, x, gy, z in candidates:
+        if len(picked) >= 64:
+            break
+        if any(math.hypot(x - px, z - pz) < 6.8 for px, _, pz in picked):
+            continue
+        picked.append((x, gy, z))
+
+    inner_grove_pts = []
+    for idx, (x, gy, z) in enumerate(picked):
+        arch = INNER_TREE_PALETTE_CYCLE[idx % len(INNER_TREE_PALETTE_CYCLE)]
+        sc = round(0.84 + ((idx * 7) % 5) * 0.06, 2)
+        yaw_deg = round((idx * 47.0 + 19.0) % 360.0, 1)
+        inner_grove_pts.append({"pos": [x, gy, z], "arch": arch, "scale": sc, "yaw_deg": yaw_deg})
 
     backdrop = {
         "windmill_tower": slice_kit["backdrop"]["windmill_tower"],
@@ -1043,12 +1145,16 @@ def _build_backdrop(oracle: SpatialOracle, slice_kit: dict[str, Any]) -> dict[st
         "woodland_belts": woodland_belts,
         "inner_grove_pts": inner_grove_pts,
     }
-    verify_backdrop(oracle, backdrop)
+    verify_backdrop(oracle, backdrop, urban_props)
     return backdrop
 
 
-def verify_backdrop(oracle: SpatialOracle, backdrop: dict[str, Any]) -> None:
-    def assert_clear(label: str, x: float, z: float, min_walk_dist: float, min_mass_dist: float, forbid_ground: bool = False) -> None:
+def verify_backdrop(
+    oracle: SpatialOracle,
+    backdrop: dict[str, Any],
+    urban_props: dict[str, list[dict[str, Any]]] | None = None,
+) -> None:
+    def assert_clear(label: str, x: float, z: float, min_walk_dist: float, min_mass_dist: float, forbid_ground: bool = False) -> tuple[float, float]:
         if forbid_ground and oracle.sample_ground(x, z) is not None:
             raise AssertionError(f"{label} at ({x}, {z}) sits inside baked.ground")
         dw = min(_poly_pt_dist(p, x, z) for p in oracle.walk_like_polys)
@@ -1057,6 +1163,7 @@ def verify_backdrop(oracle: SpatialOracle, backdrop: dict[str, Any]) -> None:
             raise AssertionError(f"{label} at ({x}, {z}) too close to walk/stair/water_floor ({dw:.2f}m < {min_walk_dist}m)")
         if dm < min_mass_dist:
             raise AssertionError(f"{label} at ({x}, {z}) too close to mass ({dm:.2f}m < {min_mass_dist}m)")
+        return dw, dm
 
     for i, wf in enumerate(backdrop["waterfalls"]):
         wx, _, wz = wf["pos"]
@@ -1070,11 +1177,43 @@ def verify_backdrop(oracle: SpatialOracle, backdrop: dict[str, Any]) -> None:
     for i, cl in enumerate(backdrop["cliffs"]):
         cx, _, cz = cl["pos"]
         assert_clear(f"cliff[{i}]", cx, cz, min_walk_dist=4.5, min_mass_dist=4.5)
-    for i, ig in enumerate(backdrop["inner_grove_pts"]):
-        gx, _, gz = ig["pos"]
-        assert_clear(f"inner_grove[{i}]", gx, gz, min_walk_dist=3.5, min_mass_dist=3.5)
+
+    grove = backdrop["inner_grove_pts"]
+    if not (58 <= len(grove) <= 70):
+        raise AssertionError(f"Expected 58-70 inner_grove_pts, got {len(grove)}")
+    allowed_palettes = {"Emerald", "ApricotGolden", "Blossom"}
+    prop_pts = [(float(p["pos"][0]), float(p["pos"][2])) for b in (urban_props or {}).values() for p in b]
+    baked_trees = [
+        (sum(q[0] for q in s["top"]) / len(s["top"]), sum(q[2] for q in s["top"]) / len(s["top"]))
+        for s in oracle.baked["solids"]
+        if s["kind"] == "tree"
+    ]
+    grove_xz: list[tuple[float, float]] = []
+    for i, ig in enumerate(grove):
+        if ig.get("arch") not in allowed_palettes:
+            raise AssertionError(f"inner_grove[{i}] palette '{ig.get('arch')}' not in {sorted(allowed_palettes)}")
+        gx, gy, gz = float(ig["pos"][0]), float(ig["pos"][1]), float(ig["pos"][2])
+        if gy < 0.80:
+            raise AssertionError(f"inner_grove[{i}] at ({gx}, {gz}) below ground_y=0.80m ({gy:.2f}m)")
+        assert_clear(f"inner_grove[{i}]", gx, gz, min_walk_dist=2.2, min_mass_dist=2.2)
+        if oracle.doors and min(math.hypot(gx - dx, gz - dz) for dx, dz in oracle.doors) < 2.2:
+            raise AssertionError(f"inner_grove[{i}] at ({gx}, {gz}) < 2.2m from door")
+        if prop_pts:
+            dp = min(math.hypot(gx - px, gz - pz) for px, pz in prop_pts)
+            if dp < 2.6:
+                raise AssertionError(f"inner_grove[{i}] at ({gx}, {gz}) too close to urban_prop ({dp:.2f}m < 2.6m)")
+        if baked_trees:
+            dbt = min(math.hypot(gx - tx, gz - tz) for tx, tz in baked_trees)
+            if dbt < 4.0:
+                raise AssertionError(f"inner_grove[{i}] at ({gx}, {gz}) too close to baked tree ({dbt:.2f}m < 4.0m)")
+        for j, (ox, oz) in enumerate(grove_xz):
+            d_nn = math.hypot(gx - ox, gz - oz)
+            if d_nn < 4.0:
+                raise AssertionError(f"inner_grove[{i}] & [{j}] too close ({d_nn:.2f}m < 4.0m)")
         if any(_pt_in_poly(gx, gz, wp) for wp in oracle.water_polys):
             raise AssertionError(f"inner_grove[{i}] at ({gx}, {gz}) is inside water")
+        grove_xz.append((gx, gz))
+
     for i, seg in enumerate(backdrop["scenic_curtain_walls"]):
         ax, _, az = seg[0]
         bx, _, bz = seg[1]
@@ -1108,9 +1247,13 @@ def build_kit() -> tuple[dict[str, Any], dict[str, float]]:
     house_overrides = _build_house_overrides(town, baked)
     if len(house_overrides) != 54:
         raise AssertionError(f"Expected 54 house_overrides, got {len(house_overrides)}")
+    terra_count = sum(1 for v in house_overrides.values() if v["archetype"] in TERRACOTTA_ARCHETYPES)
+    terra_ratio = terra_count / len(house_overrides)
+    if not (0.65 <= terra_ratio <= 0.75):
+        raise AssertionError(f"Terracotta roof ratio {terra_ratio:.3f} outside [0.65, 0.75]")
 
     urban_props, prop_summary = _build_urban_props(oracle)
-    backdrop = _build_backdrop(oracle, slice_kit)
+    backdrop = _build_backdrop(oracle, slice_kit, urban_props)
 
     kit = {
         "version": "4.4-town",
@@ -1130,7 +1273,8 @@ def build_kit() -> tuple[dict[str, Any], dict[str, float]]:
         "house_catalog": HOUSE_CATALOG,
         "house_overrides": house_overrides,
         "district_palettes": DISTRICT_PALETTES,
-        "gate_kit": dict(slice_kit["gate_kit"]),
+        "gate_kit": dict(GATE_KIT),
+        "hero_assets": dict(HERO_ASSETS),
         "props": dict(slice_kit["props"]),
         "urban_props": urban_props,
         "backdrop": backdrop,
@@ -1143,9 +1287,13 @@ def main() -> int:
     kit, summary = build_kit()
     OUT_KIT_PATH.write_text(json.dumps(kit, indent=2) + "\n")
     counts = {k: len(v) for k, v in kit["urban_props"].items()}
+    grove = kit["backdrop"]["inner_grove_pts"]
+    terra_count = sum(1 for v in kit["house_overrides"].values() if v["archetype"] in TERRACOTTA_ARCHETYPES)
+    slate_count = len(kit["house_overrides"]) - terra_count
     print(
         f"PASS: wrote {OUT_KIT_PATH.relative_to(ROOT)} | "
-        f"house_overrides={len(kit['house_overrides'])}/54 | "
+        f"house_overrides={len(kit['house_overrides'])}/54 (terra={terra_count}, slate={slate_count}) | "
+        f"inner_grove_pts={len(grove)} | "
         f"urban_props={counts} (blocking={int(summary['blocking_count'])}) | "
         f"min_clear(lane={summary['blocking_min_lane']:.2f}m, exit={summary['blocking_min_exit']:.2f}m, "
         f"landing={summary['blocking_min_landing']:.2f}m, door={summary['blocking_min_door']:.2f}m, "
