@@ -96,7 +96,7 @@ crate = root / 'server-rs'
 try:
     paths = set()
     # every .rs in the crate (src, tests, benches, examples, build.rs), never build output
-    sources = [p for p in crate.rglob('*.rs') if 'target' not in p.relative_to(crate).parts[:1]]
+    sources = [p for p in crate.rglob('*.rs') if not p.relative_to(crate).parts[0].startswith('target')]
     if not sources:
         raise ValueError('no Rust sources')
     macro = re.compile(r'\binclude_(?:str|bytes)!\s*([({\[])')
@@ -128,7 +128,7 @@ import pathlib, posixpath, re, sys
 root = pathlib.Path(sys.argv[1]).resolve()
 crate = root / 'server-rs'
 try:
-    sources = [p for p in crate.rglob('*.rs') if 'target' not in p.relative_to(crate).parts[:1]]
+    sources = [p for p in crate.rglob('*.rs') if not p.relative_to(crate).parts[0].startswith('target')]
     if not sources:
         raise ValueError('no Rust sources')
     token = re.compile(r'[^\s"\'`(){},;<>|]*content/[^\s"\'`(){},;<>|]*')
@@ -369,27 +369,6 @@ contracts_build() { (cd "$REPO_ROOT/contracts" && npm run build); }
 contracts_tests() { (cd "$REPO_ROOT/contracts" && npx jest --maxWorkers="$ATLAS_MAX_WORKERS"); }
 
 
-# server-rs embeds content/**/*.json (outside the crate) with include_str!, and
-# cargo records those in dep-info as ABSOLUTE paths of whichever checkout built
-# last. A target that was shared or cloned can therefore hold a server-rs
-# fingerprint that watches ANOTHER worktree's JSON, and cargo reuses the test
-# binary after this worktree's JSON changed. Drop every server-rs fingerprint
-# whose dep-info names a /server-rs/ path not under this checkout, so cargo
-# rebuilds it. A byte count, not a parse: the encoded dep-info is binary.
-scrub_foreign_server_rs_depinfo() {
-  local f d all own dropped=0
-  # One grep over all dep-info files narrows to those naming any /server-rs/ path.
-  while IFS= read -r f; do
-    d="$(dirname "$f")"
-    [ -d "$d" ] || continue
-    all=$(LC_ALL=C grep -aoF "/server-rs/" "$f" | wc -l)
-    own=$(LC_ALL=C grep -aoF "$REPO_ROOT/server-rs/" "$f" | wc -l)
-    if [ "$all" -ne "$own" ]; then rm -rf "$d"; dropped=$((dropped + 1)); fi
-  done < <(find "$1"/*/.fingerprint -maxdepth 2 -path '*/server-rs-*/dep-*' -type f -print0 2>/dev/null | LC_ALL=C xargs -0 grep -laF "/server-rs/" 2>/dev/null)
-  [ "$dropped" -gt 0 ] && echo "🧹 dropped $dropped server-rs fingerprint(s) recording another checkout's paths — server-rs will rebuild"
-  return 0
-}
-
 # Rust server-rs quality gate (fmt, clippy, unit tests)
 rust_gates() {
   if [ ! -d "$REPO_ROOT/server-rs" ]; then
@@ -397,41 +376,19 @@ rust_gates() {
     return 0
   fi
   export PATH="$HOME/.cargo/bin:$PATH"
-  # Each worktree builds into its OWN server-rs/target (gitignored). A target
-  # shared with the primary checkout made worktrees evict each other's
-  # incremental cache (touch rebuild 12-16s same path vs 111s after another
-  # path built). A new worktree's target is seeded once by APFS clone (cp -c,
-  # copy-on-write, ~68s) from the primary's; if cloning fails it starts empty
-  # (slow, still correct). Under 50GB free it falls back to the shared target;
-  # the dep-info scrub below keeps either choice sound. In that low-disk
-  # fallback, worktrees sharing the target drop each other's server-rs
-  # fingerprints (server-rs rebuilds every run), and a scrub racing another
-  # worktree's live cargo build can fail that build (re-run it).
-  if [ -z "${CARGO_TARGET_DIR:-}" ]; then
-    local own="$REPO_ROOT/server-rs/target" main="$MAIN_ROOT/server-rs/target" free_gb
-    if [ -n "$MAIN_ROOT" ] && [ "$REPO_ROOT" != "$MAIN_ROOT" ] && [ ! -d "$own" ] && [ -d "$main" ]; then
-      free_gb=$(df -Pk "$REPO_ROOT" | awk 'NR==2{print int($4/1048576)}')
-      if [ "${free_gb:-0}" -lt 50 ]; then
-        echo "⚠️  only ${free_gb:-?}GB free — using the shared target $main"
-        own="$main"
-      elif [ "$(uname)" = Darwin ] && cp -c -R "$main" "$own.seed.$$" 2>/dev/null; then
-        # A concurrent first gate may have seeded it meanwhile; BSD mv has no -T
-        # and would nest the clone inside the existing target.
-        if [ -d "$own" ]; then rm -rf "$own.seed.$$"; else mv "$own.seed.$$" "$own" && echo "🌱 seeded $own from $main (APFS clone)"; fi
-      else
-        rm -rf "$own.seed.$$"
-        echo "⚠️  could not clone $main — building $own from scratch"
-      fi
-    fi
-    export CARGO_TARGET_DIR="$own"
-  fi
-  scrub_foreign_server_rs_depinfo "$CARGO_TARGET_DIR"
-  echo "🦀 Checking Rust server-rs formatting, lints, and tests (target: ${CARGO_TARGET_DIR:-default}, jobs: $ATLAS_CARGO_JOBS)..."
-  # cargo test, not nextest: measured on F-170 (research.md) nextest was no
-  # faster here (12.3 s vs 11.0 s at 2 jobs), and one runner keeps Gate 1 the
-  # same on every machine.
-  (cd "$REPO_ROOT/server-rs" && cargo fmt --check && cargo clippy --jobs "$ATLAS_CARGO_JOBS" --all-targets -- -D warnings &&
-    cargo test --jobs "$ATLAS_CARGO_JOBS" -- --test-threads="$ATLAS_CARGO_JOBS")
+  # One target for the primary checkout and every worktree (F-316); see
+  # scripts/lib/cargo-target-dir.sh for the lock and the dep-info scrub.
+  # shellcheck source=scripts/lib/cargo-target-dir.sh
+  source "$REPO_ROOT/scripts/lib/cargo-target-dir.sh"
+  (
+    atlas_cargo_prepare "$REPO_ROOT" || exit 1
+    echo "🦀 Checking Rust server-rs formatting, lints, and tests (target: $CARGO_TARGET_DIR, jobs: $ATLAS_CARGO_JOBS)..."
+    # cargo test, not nextest: measured on F-170 (research.md) nextest was no
+    # faster here (12.3 s vs 11.0 s at 2 jobs), and one runner keeps Gate 1 the
+    # same on every machine.
+    cd "$REPO_ROOT/server-rs" && cargo fmt --check && cargo clippy --jobs "$ATLAS_CARGO_JOBS" --all-targets -- -D warnings &&
+      cargo test --jobs "$ATLAS_CARGO_JOBS" -- --test-threads="$ATLAS_CARGO_JOBS"
+  )
 }
 
 # Selective wrapper: SKIP (rc 77) when no changed path can reach server-rs.
@@ -522,6 +479,8 @@ godot_import_audit() {
 # (rsvg-convert) is reported but never fails the gate, matching the tests'
 # own self-skip behavior.
 system_deps_check() { node "$REPO_ROOT/scripts/check-system-deps.mjs"; }
+raw_blob_guard() { python3 "$REPO_ROOT/scripts/lint_file_size.py" --binary-guard --repo "$REPO_ROOT"; }
+disk_hygiene_tests() { ( cd "$REPO_ROOT" && node --test scripts/tests/disk-hygiene.test.mjs ) }
 
 art_forge_tests() {
   # F-053: the suite must leave the committed run ledgers byte-identical —
@@ -764,6 +723,7 @@ GROUP_rust=(
 )
 GROUP_node=(
   "system deps: binary check (scripts/system-deps.json)|system_deps_check"
+  "disk hygiene: raw-blob guard + cargo target tests (F-316)|disk_hygiene_tests"
   "art-forge: node --test suite|art_forge_tests"
   "map-builder: node --test suite|map_builder_tests"
   "env camera parity (F-232)|env_cam_parity_tests"
@@ -792,6 +752,7 @@ SERIAL_PLAN=(
   "server-rs: cargo clippy & test|rust_section"
   "client: react-client suite|client_tests"
   "system deps: binary check (scripts/system-deps.json)|system_deps_check"
+  "disk hygiene: raw-blob guard + cargo target tests (F-316)|disk_hygiene_tests"
   "art-forge: node --test suite|art_forge_tests"
   "atlas-world-panels: node --test suite|storybook_tests"
   "map-builder: node --test suite|map_builder_tests"
@@ -975,6 +936,8 @@ if [ "$TEST_MODE" -eq 0 ]; then
     echo "RESULT: GATE 1 FAILURES ABOVE ☝ — do not ship"
     exit 1
   fi
+  # Before the fast path: a 6 MB .md is docs-only yet still a raw blob forever.
+  run_section "git: no non-LFS blob above 5 MB (F-316)" raw_blob_guard
   if [ "${PRECHECK_FULL:-0}" != "1" ] && FASTPATH_PATHS="$(changed_paths)" && docs_fastpath_paths_eligible "$FASTPATH_PATHS"; then
     run_docs_fastpath "$FASTPATH_PATHS"
     exit $?

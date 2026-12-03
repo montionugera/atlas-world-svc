@@ -61,7 +61,7 @@ fi
 # 2. Rust server-rs (cargo check --tests is ~5x faster than full clippy+test)
 if [ "$("$REPO_ROOT/scripts/precheck.sh" --print-rust-selector <<<"$CHANGED" 2>/dev/null)" = "RUN" ]; then
   export PATH="$HOME/.cargo/bin:$PATH"
-  run_step "server-rs: cargo fmt & cargo check --tests" bash -c "cd '$REPO_ROOT/server-rs' && cargo fmt --check && cargo check --tests --jobs 2"
+  run_step "server-rs: cargo fmt & cargo check --tests" bash -c "source '$REPO_ROOT/scripts/lib/cargo-target-dir.sh' && atlas_cargo_prepare '$REPO_ROOT' && cd '$REPO_ROOT/server-rs' && cargo fmt --check && cargo check --tests --jobs 2"
 fi
 
 # 3. React client

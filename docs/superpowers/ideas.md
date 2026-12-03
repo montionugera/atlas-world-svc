@@ -71,3 +71,4 @@ F-174 backlog (2026-11-06): NotifyHit only fires for hits the local player deals
 - 2026-12-01 F-305 follow-up: cross-court wall-to-wall overlaps on the live plans (maro_bell_v3_slice 4 pairs max 0.166 m2, maro_bell_v3_town 4 pairs); needs a visual check.
 - 2026-12-01 F-305 follow-up: missing town v3 oracle/builder invariants for door aprons, gate openings, cross-tier headroom, retaining and barrier footprints, and water bands.
 - 2026-12-02 (F-312 review): extend studio maps orphan/sha scan to content/studio/maps top level, painted/ and portraits/ (records.py _load_all still skips bad JSON there)
+- 2026-12-03 (F-316): something outside psrw/git hooks APFS-clones main's server-rs/target-agy (6.3 GB) into each new worktree on creation; now unused since worktrees share main's target — find and drop the seeder.

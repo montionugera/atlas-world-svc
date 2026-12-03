@@ -4,12 +4,18 @@
 Prevents `scripts/catalog_explorer_web.py` or any modular slice under
 `scripts/atlas_world_web/` from growing back into a monolithic 30,000-line file.
 
+Also guards git: no index blob above 5 MiB unless it is a frozen legacy entry.
+An LFS pointer blob is ~130 bytes, so any bigger blob is a raw binary that
+bypassed LFS, whatever .gitattributes says.
+
 Usage:
   python3 scripts/lint_file_size.py
+  python3 scripts/lint_file_size.py --binary-guard [--repo <path>]
 """
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -19,6 +25,16 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 # Maximum allowed lines per file in the Studio Web Observatory
 MAX_ENTRY_PYTHON_LINES = 2500
 MAX_MODULAR_SLICE_LINES = 5000
+
+MAX_RAW_BLOB_BYTES = 5 * 1024 * 1024
+
+# Committed raw before the guard existed (F-316). Never rewrite history to drop
+# them; the ceiling is their size at freeze, so a regenerated bigger copy fails.
+# Do not add entries: track new big files in LFS or Asset Studio studio-cache.
+LEGACY_RAW_BLOB_CEILINGS: dict[str, int] = {
+    "content/studio/maps/step5/three-continents-step5.png": 6_962_118,
+    "content/studio/maps/step5/three-continents-step5-canvas.png": 6_922_552,
+}
 
 REQUIRED_FRONTEND_MODULES: tuple[str, ...] = (
     "01_shell_and_styles.html",
@@ -97,7 +113,54 @@ def check_file_size_budgets(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
     }
 
 
+def _git(repo_root: Path, *args: str, stdin: bytes | None = None) -> bytes:
+    return subprocess.run(
+        ["git", "-C", str(repo_root), *args], input=stdin, capture_output=True, check=True
+    ).stdout
+
+
+def check_raw_blobs(repo_root: Path = REPO_ROOT) -> list[str]:
+    """Return one violation per index blob above MAX_RAW_BLOB_BYTES (LFS pointers are tiny)."""
+    entries = []
+    for record in _git(repo_root, "ls-files", "-s", "-z").split(b"\0"):
+        if not record:
+            continue
+        meta, path = record.split(b"\t", 1)
+        mode, sha, _stage = meta.split()
+        if mode != b"160000":
+            entries.append((sha.decode(), path.decode("utf-8", "surrogateescape")))
+    if not entries:
+        return []
+    sizes = _git(repo_root, "cat-file", "--batch-check=%(objectsize)", stdin="".join(f"{sha}\n" for sha, _ in entries).encode())
+    violations = []
+    for (_, path), size_text in zip(entries, sizes.decode().splitlines(), strict=True):
+        size = int(size_text)
+        if size <= MAX_RAW_BLOB_BYTES or size <= LEGACY_RAW_BLOB_CEILINGS.get(path, -1):
+            continue
+        lfs = _git(repo_root, "check-attr", "filter", "--", path).decode().strip().endswith(": lfs")
+        fix = (
+            "it matches filter=lfs in .gitattributes but was committed raw: run `git lfs install`, then `git add --renormalize -- <path>`"
+            if lfs
+            else "track it with `git lfs track '<pattern>'` (commit .gitattributes, then `git add --renormalize -- <path>`), or keep it out of git in Asset Studio (game-client/studio-cache)"
+        )
+        violations.append(f"{path} is a {size / 1048576:.2f} MB raw blob (limit {MAX_RAW_BLOB_BYTES // 1048576} MB non-LFS): {fix}")
+    return violations
+
+
+def binary_guard_main(argv: list[str]) -> int:
+    repo_root = Path(argv[argv.index("--repo") + 1]) if "--repo" in argv else REPO_ROOT
+    violations = check_raw_blobs(repo_root)
+    for v in violations:
+        print(f"❌ RAW BINARY BLOB: {v}", file=sys.stderr)
+    if violations:
+        return 1
+    print(f"✅ Binary guard passed (no non-LFS blob above {MAX_RAW_BLOB_BYTES // 1048576} MB; {len(LEGACY_RAW_BLOB_CEILINGS)} frozen legacy entries).")
+    return 0
+
+
 def main() -> int:
+    if "--binary-guard" in sys.argv:
+        return binary_guard_main(sys.argv)
     report = check_file_size_budgets()
     print(json.dumps(report, indent=2))
     if not report["ok"]:
