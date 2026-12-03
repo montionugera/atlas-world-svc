@@ -134,7 +134,7 @@
     },
     {
       "id": "house_2f_b",
-      "scene": "res://assets/models/env/maro-bell-v3/hero/hero_house_townhouse_2f_terra.glb",
+      "scene": "res://assets/models/env/maro-bell-v3/hero/hero_house_res_2f_terra.glb",
       "size": [
         7.6,
         11.2,
@@ -143,7 +143,7 @@
     },
     {
       "id": "house_2f_c",
-      "scene": "res://assets/models/env/maro-bell-v3/hero/hero_house_market_2f.glb",
+      "scene": "res://assets/models/env/maro-bell-v3/hero/hero_house_res_2f_slate.glb",
       "size": [
         7.6,
         11.2,
@@ -171,7 +171,7 @@
   ],
   "house_overrides": {
     "Lot_Citadel_Cloister_E1": {
-      "archetype": "house_2f_a",
+      "archetype": "house_2f_c",
       "district": "sanctuary_citadel"
     },
     "Lot_Citadel_Cloister_E2": {
@@ -191,7 +191,7 @@
       "district": "sanctuary_citadel"
     },
     "Lot_Citadel_WestChapel": {
-      "archetype": "house_2f_a",
+      "archetype": "house_2f_c",
       "district": "sanctuary_citadel"
     },
     "Lot_Craft_Alchemy_In3": {
@@ -231,7 +231,7 @@
       "district": "crafting_quarter"
     },
     "Lot_Guild_Armory_In2": {
-      "archetype": "house_2f_a",
+      "archetype": "house_2f_c",
       "district": "adventurers_guild"
     },
     "Lot_Guild_Barracks_SW": {
@@ -263,15 +263,15 @@
       "district": "adventurers_guild"
     },
     "Lot_Guild_Watch_S": {
-      "archetype": "house_2f_a",
+      "archetype": "house_2f_b",
       "district": "adventurers_guild"
     },
     "Lot_Market_Apoth_Out2": {
-      "archetype": "house_2f_c",
+      "archetype": "house_2f_a",
       "district": "market_district"
     },
     "Lot_Market_Bakery_In1": {
-      "archetype": "house_2f_b",
+      "archetype": "house_2f_a",
       "district": "market_district"
     },
     "Lot_Market_Bazaar_Out4": {
@@ -283,7 +283,7 @@
       "district": "market_district"
     },
     "Lot_Market_Grocer_Mid2": {
-      "archetype": "house_2f_c",
+      "archetype": "house_2f_a",
       "district": "market_district"
     },
     "Lot_Market_Jewel_Mid4": {
@@ -307,7 +307,7 @@
       "district": "market_district"
     },
     "Lot_Park_Blossom_Out3": {
-      "archetype": "house_2f_c",
+      "archetype": "house_2f_a",
       "district": "garden_park"
     },
     "Lot_Park_Breeze_Out1": {
@@ -339,7 +339,7 @@
       "district": "garden_park"
     },
     "Lot_Park_Teahouse_In1": {
-      "archetype": "house_2f_c",
+      "archetype": "house_2f_a",
       "district": "garden_park"
     },
     "Lot_Park_Terrace_Out2": {
@@ -355,7 +355,7 @@
       "district": "hillside_residences"
     },
     "Lot_Res_Gable_Out3": {
-      "archetype": "house_2f_a",
+      "archetype": "house_2f_c",
       "district": "hillside_residences"
     },
     "Lot_Res_Gatehouse_Out1": {
@@ -1614,6 +1614,66 @@
       ],
       [
         [
+          56.5,
+          5.2,
+          46.5
+        ],
+        [
+          50.0,
+          5.2,
+          54.0
+        ]
+      ],
+      [
+        [
+          50.0,
+          5.2,
+          54.0
+        ],
+        [
+          41.5,
+          5.2,
+          58.5
+        ]
+      ],
+      [
+        [
+          41.5,
+          5.2,
+          58.5
+        ],
+        [
+          30.0,
+          5.2,
+          60.0
+        ]
+      ],
+      [
+        [
+          30.0,
+          5.2,
+          60.0
+        ],
+        [
+          17.5,
+          5.2,
+          60.0
+        ]
+      ],
+      [
+        [
+          2.5,
+          5.2,
+          62.5
+        ],
+        [
+          -6.5,
+          5.2,
+          61.5
+        ]
+      ],
+      [
+        [
           -58.0,
           3.2,
           84.0
@@ -2049,6 +2109,314 @@
       },
       {
         "pos": [
+          -103.0,
+          0.68,
+          -52.0
+        ],
+        "yaw_deg": 18.0,
+        "scale": [
+          1.32,
+          1.15,
+          1.24
+        ],
+        "variant": 0
+      },
+      {
+        "pos": [
+          -96.0,
+          -0.86,
+          -45.0
+        ],
+        "yaw_deg": 26.0,
+        "scale": [
+          1.28,
+          1.12,
+          1.2
+        ],
+        "variant": 1
+      },
+      {
+        "pos": [
+          -101.0,
+          1.49,
+          -40.0
+        ],
+        "yaw_deg": 14.0,
+        "scale": [
+          1.32,
+          1.1,
+          1.22
+        ],
+        "variant": 0
+      },
+      {
+        "pos": [
+          -94.0,
+          0.02,
+          -31.0
+        ],
+        "yaw_deg": 34.0,
+        "scale": [
+          1.25,
+          1.12,
+          1.18
+        ],
+        "variant": 1
+      },
+      {
+        "pos": [
+          -96.0,
+          0.99,
+          -22.0
+        ],
+        "yaw_deg": 22.0,
+        "scale": [
+          1.28,
+          1.1,
+          1.2
+        ],
+        "variant": 0
+      },
+      {
+        "pos": [
+          -94.0,
+          0.5,
+          -12.0
+        ],
+        "yaw_deg": 18.0,
+        "scale": [
+          1.22,
+          1.05,
+          1.15
+        ],
+        "variant": 1
+      },
+      {
+        "pos": [
+          -103.0,
+          3.62,
+          -4.0
+        ],
+        "yaw_deg": 12.0,
+        "scale": [
+          1.15,
+          0.96,
+          1.1
+        ],
+        "variant": 0
+      },
+      {
+        "pos": [
+          -104.0,
+          3.62,
+          20.0
+        ],
+        "yaw_deg": 24.0,
+        "scale": [
+          1.2,
+          1.05,
+          1.15
+        ],
+        "variant": 1
+      },
+      {
+        "pos": [
+          -93.0,
+          1.96,
+          22.0
+        ],
+        "yaw_deg": 30.0,
+        "scale": [
+          1.18,
+          1.02,
+          1.12
+        ],
+        "variant": 0
+      },
+      {
+        "pos": [
+          -101.0,
+          8.23,
+          32.0
+        ],
+        "yaw_deg": 42.0,
+        "scale": [
+          1.35,
+          1.16,
+          1.28
+        ],
+        "variant": 1
+      },
+      {
+        "pos": [
+          -111.0,
+          7.97,
+          -24.0
+        ],
+        "yaw_deg": 16.0,
+        "scale": [
+          1.4,
+          1.2,
+          1.32
+        ],
+        "variant": 0
+      },
+      {
+        "pos": [
+          -111.0,
+          7.97,
+          -8.0
+        ],
+        "yaw_deg": 22.0,
+        "scale": [
+          1.35,
+          1.16,
+          1.28
+        ],
+        "variant": 1
+      },
+      {
+        "pos": [
+          -111.0,
+          7.97,
+          24.0
+        ],
+        "yaw_deg": 32.0,
+        "scale": [
+          1.35,
+          1.18,
+          1.28
+        ],
+        "variant": 0
+      },
+      {
+        "pos": [
+          46.0,
+          0.09,
+          64.5
+        ],
+        "yaw_deg": 142.0,
+        "scale": [
+          1.14,
+          0.88,
+          1.08
+        ],
+        "variant": 0
+      },
+      {
+        "pos": [
+          52.5,
+          0.37,
+          61.5
+        ],
+        "yaw_deg": 134.0,
+        "scale": [
+          1.2,
+          0.92,
+          1.12
+        ],
+        "variant": 1
+      },
+      {
+        "pos": [
+          58.5,
+          0.07,
+          58.0
+        ],
+        "yaw_deg": 126.0,
+        "scale": [
+          1.24,
+          0.96,
+          1.16
+        ],
+        "variant": 0
+      },
+      {
+        "pos": [
+          64.5,
+          0.32,
+          55.0
+        ],
+        "yaw_deg": 118.0,
+        "scale": [
+          1.28,
+          1.02,
+          1.2
+        ],
+        "variant": 1
+      },
+      {
+        "pos": [
+          78.0,
+          4.76,
+          47.0
+        ],
+        "yaw_deg": 96.0,
+        "scale": [
+          1.38,
+          1.16,
+          1.3
+        ],
+        "variant": 0
+      },
+      {
+        "pos": [
+          86.0,
+          1.01,
+          48.0
+        ],
+        "yaw_deg": 88.0,
+        "scale": [
+          1.42,
+          1.2,
+          1.34
+        ],
+        "variant": 1
+      },
+      {
+        "pos": [
+          92.0,
+          1.62,
+          46.0
+        ],
+        "yaw_deg": 82.0,
+        "scale": [
+          1.4,
+          1.18,
+          1.32
+        ],
+        "variant": 0
+      },
+      {
+        "pos": [
+          83.0,
+          0.65,
+          55.0
+        ],
+        "yaw_deg": 112.0,
+        "scale": [
+          1.34,
+          1.14,
+          1.26
+        ],
+        "variant": 1
+      },
+      {
+        "pos": [
+          89.0,
+          0.68,
+          53.0
+        ],
+        "yaw_deg": 104.0,
+        "scale": [
+          1.36,
+          1.15,
+          1.28
+        ],
+        "variant": 0
+      },
+      {
+        "pos": [
           -156.0,
           72.43,
           -142.0
@@ -2438,103 +2806,13 @@
     "inner_grove_pts": [
       {
         "pos": [
-          -14.0,
-          5.28,
-          -8.0
-        ],
-        "arch": "Emerald",
-        "scale": 0.84,
-        "yaw_deg": 19.0
-      },
-      {
-        "pos": [
-          2.0,
-          8.37,
-          -36.0
-        ],
-        "arch": "ApricotGolden",
-        "scale": 0.96,
-        "yaw_deg": 66.0
-      },
-      {
-        "pos": [
-          2.0,
-          12.31,
-          -56.0
-        ],
-        "arch": "Blossom",
-        "scale": 1.08,
-        "yaw_deg": 113.0
-      },
-      {
-        "pos": [
           -10.0,
           8.33,
           -36.0
         ],
         "arch": "Emerald",
-        "scale": 0.9,
-        "yaw_deg": 160.0
-      },
-      {
-        "pos": [
-          32.0,
-          11.77,
-          -30.0
-        ],
-        "arch": "ApricotGolden",
-        "scale": 1.02,
-        "yaw_deg": 207.0
-      },
-      {
-        "pos": [
-          -2.0,
-          11.83,
-          -44.0
-        ],
-        "arch": "Emerald",
-        "scale": 0.84,
-        "yaw_deg": 254.0
-      },
-      {
-        "pos": [
-          38.0,
-          12.29,
-          -42.0
-        ],
-        "arch": "Blossom",
-        "scale": 0.96,
-        "yaw_deg": 301.0
-      },
-      {
-        "pos": [
-          22.0,
-          8.32,
-          -28.0
-        ],
-        "arch": "Emerald",
-        "scale": 1.08,
-        "yaw_deg": 348.0
-      },
-      {
-        "pos": [
-          18.0,
-          5.12,
-          14.0
-        ],
-        "arch": "ApricotGolden",
-        "scale": 0.9,
-        "yaw_deg": 35.0
-      },
-      {
-        "pos": [
-          -20.0,
-          5.12,
-          14.0
-        ],
-        "arch": "Emerald",
-        "scale": 1.02,
-        "yaw_deg": 82.0
+        "scale": 0.72,
+        "yaw_deg": 19.0
       },
       {
         "pos": [
@@ -2542,9 +2820,29 @@
           8.32,
           -24.0
         ],
+        "arch": "ApricotGolden",
+        "scale": 0.87,
+        "yaw_deg": 66.0
+      },
+      {
+        "pos": [
+          30.0,
+          5.12,
+          50.0
+        ],
         "arch": "Blossom",
-        "scale": 0.84,
-        "yaw_deg": 129.0
+        "scale": 0.96,
+        "yaw_deg": 113.0
+      },
+      {
+        "pos": [
+          2.0,
+          12.29,
+          -58.0
+        ],
+        "arch": "Emerald",
+        "scale": 0.77,
+        "yaw_deg": 160.0
       },
       {
         "pos": [
@@ -2553,58 +2851,68 @@
           58.0
         ],
         "arch": "ApricotGolden",
-        "scale": 0.96,
-        "yaw_deg": 176.0
+        "scale": 0.87,
+        "yaw_deg": 207.0
       },
       {
         "pos": [
-          4.0,
-          5.12,
-          22.0
-        ],
-        "arch": "Emerald",
-        "scale": 1.08,
-        "yaw_deg": 223.0
-      },
-      {
-        "pos": [
-          48.0,
-          5.12,
-          44.0
-        ],
-        "arch": "Emerald",
-        "scale": 0.9,
-        "yaw_deg": 270.0
-      },
-      {
-        "pos": [
-          30.0,
-          5.12,
-          48.0
-        ],
-        "arch": "Blossom",
-        "scale": 1.02,
-        "yaw_deg": 317.0
-      },
-      {
-        "pos": [
-          62.0,
+          58.0,
           5.12,
           12.0
         ],
-        "arch": "ApricotGolden",
-        "scale": 0.84,
-        "yaw_deg": 4.0
+        "arch": "Emerald",
+        "scale": 0.78,
+        "yaw_deg": 254.0
       },
       {
         "pos": [
-          30.0,
+          50.0,
           5.12,
-          24.0
+          46.0
+        ],
+        "arch": "Blossom",
+        "scale": 0.87,
+        "yaw_deg": 301.0
+      },
+      {
+        "pos": [
+          40.0,
+          12.19,
+          -42.0
+        ],
+        "arch": "ApricotGolden",
+        "scale": 0.92,
+        "yaw_deg": 348.0
+      },
+      {
+        "pos": [
+          -4.0,
+          8.97,
+          -40.0
         ],
         "arch": "Emerald",
-        "scale": 0.96,
-        "yaw_deg": 51.0
+        "scale": 0.77,
+        "yaw_deg": 35.0
+      },
+      {
+        "pos": [
+          34.0,
+          10.73,
+          -28.0
+        ],
+        "arch": "Blossom",
+        "scale": 0.87,
+        "yaw_deg": 82.0
+      },
+      {
+        "pos": [
+          32.0,
+          5.12,
+          26.0
+        ],
+        "arch": "Emerald",
+        "scale": 0.78,
+        "yaw_deg": 129.0
       },
       {
         "pos": [
@@ -2612,9 +2920,9 @@
           5.12,
           -4.0
         ],
-        "arch": "Blossom",
-        "scale": 1.08,
-        "yaw_deg": 98.0
+        "arch": "ApricotGolden",
+        "scale": 0.87,
+        "yaw_deg": 176.0
       },
       {
         "pos": [
@@ -2622,39 +2930,19 @@
           5.12,
           52.0
         ],
-        "arch": "ApricotGolden",
-        "scale": 0.9,
-        "yaw_deg": 145.0
-      },
-      {
-        "pos": [
-          14.0,
-          5.23,
-          -8.0
-        ],
         "arch": "Emerald",
-        "scale": 1.02,
-        "yaw_deg": 192.0
-      },
-      {
-        "pos": [
-          36.0,
-          12.16,
-          -50.0
-        ],
-        "arch": "Emerald",
-        "scale": 0.84,
-        "yaw_deg": 239.0
-      },
-      {
-        "pos": [
-          -6.0,
-          11.49,
-          -50.0
-        ],
-        "arch": "ApricotGolden",
         "scale": 0.96,
-        "yaw_deg": 286.0
+        "yaw_deg": 223.0
+      },
+      {
+        "pos": [
+          62.0,
+          5.14,
+          -6.0
+        ],
+        "arch": "Emerald",
+        "scale": 0.77,
+        "yaw_deg": 270.0
       },
       {
         "pos": [
@@ -2662,39 +2950,29 @@
           5.12,
           32.0
         ],
-        "arch": "Blossom",
-        "scale": 1.08,
-        "yaw_deg": 333.0
-      },
-      {
-        "pos": [
-          12.0,
-          12.19,
-          -60.0
-        ],
-        "arch": "Emerald",
-        "scale": 0.9,
-        "yaw_deg": 20.0
-      },
-      {
-        "pos": [
-          40.0,
-          10.89,
-          -34.0
-        ],
         "arch": "ApricotGolden",
-        "scale": 1.02,
-        "yaw_deg": 67.0
+        "scale": 0.87,
+        "yaw_deg": 317.0
       },
       {
         "pos": [
-          34.0,
-          5.12,
-          54.0
+          14.0,
+          5.23,
+          -8.0
+        ],
+        "arch": "Blossom",
+        "scale": 0.78,
+        "yaw_deg": 4.0
+      },
+      {
+        "pos": [
+          -8.0,
+          10.4,
+          -46.0
         ],
         "arch": "Emerald",
-        "scale": 0.84,
-        "yaw_deg": 114.0
+        "scale": 0.82,
+        "yaw_deg": 51.0
       },
       {
         "pos": [
@@ -2704,17 +2982,17 @@
         ],
         "arch": "Blossom",
         "scale": 0.96,
-        "yaw_deg": 161.0
+        "yaw_deg": 98.0
       },
       {
         "pos": [
-          24.0,
-          8.31,
-          -12.0
+          42.0,
+          9.22,
+          -32.0
         ],
-        "arch": "Emerald",
-        "scale": 1.08,
-        "yaw_deg": 208.0
+        "arch": "ApricotGolden",
+        "scale": 0.77,
+        "yaw_deg": 145.0
       },
       {
         "pos": [
@@ -2723,8 +3001,78 @@
           -16.0
         ],
         "arch": "ApricotGolden",
-        "scale": 0.9,
-        "yaw_deg": 255.0
+        "scale": 0.92,
+        "yaw_deg": 192.0
+      },
+      {
+        "pos": [
+          16.0,
+          1.42,
+          66.0
+        ],
+        "arch": "Blossom",
+        "scale": 0.78,
+        "yaw_deg": 239.0
+      },
+      {
+        "pos": [
+          22.0,
+          8.27,
+          -12.0
+        ],
+        "arch": "Emerald",
+        "scale": 0.87,
+        "yaw_deg": 286.0
+      },
+      {
+        "pos": [
+          -6.0,
+          11.53,
+          -54.0
+        ],
+        "arch": "ApricotGolden",
+        "scale": 0.92,
+        "yaw_deg": 333.0
+      },
+      {
+        "pos": [
+          36.0,
+          12.07,
+          -52.0
+        ],
+        "arch": "Blossom",
+        "scale": 0.77,
+        "yaw_deg": 20.0
+      },
+      {
+        "pos": [
+          22.0,
+          5.08,
+          46.0
+        ],
+        "arch": "Emerald",
+        "scale": 0.92,
+        "yaw_deg": 67.0
+      },
+      {
+        "pos": [
+          -44.0,
+          5.12,
+          40.0
+        ],
+        "arch": "ApricotGolden",
+        "scale": 0.72,
+        "yaw_deg": 114.0
+      },
+      {
+        "pos": [
+          2.0,
+          8.29,
+          -24.0
+        ],
+        "arch": "Emerald",
+        "scale": 0.87,
+        "yaw_deg": 161.0
       },
       {
         "pos": [
@@ -2732,59 +3080,119 @@
           5.12,
           36.0
         ],
+        "arch": "Blossom",
+        "scale": 0.92,
+        "yaw_deg": 208.0
+      },
+      {
+        "pos": [
+          16.0,
+          8.29,
+          -18.0
+        ],
+        "arch": "ApricotGolden",
+        "scale": 0.83,
+        "yaw_deg": 255.0
+      },
+      {
+        "pos": [
+          62.0,
+          5.12,
+          18.0
+        ],
         "arch": "Emerald",
-        "scale": 1.02,
+        "scale": 0.87,
         "yaw_deg": 302.0
+      },
+      {
+        "pos": [
+          56.0,
+          6.83,
+          -10.0
+        ],
+        "arch": "Blossom",
+        "scale": 0.72,
+        "yaw_deg": 349.0
       },
       {
         "pos": [
           -54.0,
           8.32,
-          -30.0
+          -32.0
         ],
-        "arch": "Blossom",
-        "scale": 0.84,
-        "yaw_deg": 349.0
-      },
-      {
-        "pos": [
-          20.0,
-          5.12,
-          40.0
-        ],
-        "arch": "ApricotGolden",
-        "scale": 0.96,
+        "arch": "Emerald",
+        "scale": 0.82,
         "yaw_deg": 36.0
       },
       {
         "pos": [
           36.0,
-          5.18,
-          16.0
+          5.17,
+          20.0
         ],
-        "arch": "Emerald",
-        "scale": 1.08,
+        "arch": "ApricotGolden",
+        "scale": 0.96,
         "yaw_deg": 83.0
       },
       {
         "pos": [
-          -30.0,
-          8.32,
-          -56.0
+          48.0,
+          5.21,
+          16.0
         ],
         "arch": "Emerald",
-        "scale": 0.9,
+        "scale": 0.77,
         "yaw_deg": 130.0
       },
       {
         "pos": [
-          -52.0,
+          4.0,
           5.12,
-          26.0
+          24.0
+        ],
+        "arch": "Emerald",
+        "scale": 0.87,
+        "yaw_deg": 177.0
+      },
+      {
+        "pos": [
+          48.0,
+          8.86,
+          -38.0
+        ],
+        "arch": "ApricotGolden",
+        "scale": 0.72,
+        "yaw_deg": 224.0
+      },
+      {
+        "pos": [
+          -44.0,
+          8.32,
+          -50.0
         ],
         "arch": "Blossom",
-        "scale": 1.02,
-        "yaw_deg": 177.0
+        "scale": 0.82,
+        "yaw_deg": 271.0
+      },
+      {
+        "pos": [
+          14.0,
+          12.16,
+          -62.0
+        ],
+        "arch": "Emerald",
+        "scale": 0.92,
+        "yaw_deg": 318.0
+      },
+      {
+        "pos": [
+          50.0,
+          5.12,
+          36.0
+        ],
+        "arch": "Blossom",
+        "scale": 0.83,
+        "yaw_deg": 5.0
       },
       {
         "pos": [
@@ -2793,118 +3201,8 @@
           -42.0
         ],
         "arch": "ApricotGolden",
-        "scale": 0.84,
-        "yaw_deg": 224.0
-      },
-      {
-        "pos": [
-          -34.0,
-          8.32,
-          -26.0
-        ],
-        "arch": "Emerald",
-        "scale": 0.96,
-        "yaw_deg": 271.0
-      },
-      {
-        "pos": [
-          44.0,
-          5.2,
-          14.0
-        ],
-        "arch": "Blossom",
-        "scale": 1.08,
-        "yaw_deg": 318.0
-      },
-      {
-        "pos": [
-          2.0,
-          8.29,
-          -24.0
-        ],
-        "arch": "ApricotGolden",
-        "scale": 0.9,
-        "yaw_deg": 5.0
-      },
-      {
-        "pos": [
-          48.0,
-          5.12,
-          36.0
-        ],
-        "arch": "Emerald",
-        "scale": 1.02,
+        "scale": 0.87,
         "yaw_deg": 52.0
-      },
-      {
-        "pos": [
-          -44.0,
-          5.12,
-          40.0
-        ],
-        "arch": "Emerald",
-        "scale": 0.84,
-        "yaw_deg": 99.0
-      },
-      {
-        "pos": [
-          -44.0,
-          8.32,
-          -48.0
-        ],
-        "arch": "ApricotGolden",
-        "scale": 0.96,
-        "yaw_deg": 146.0
-      },
-      {
-        "pos": [
-          16.0,
-          8.29,
-          -18.0
-        ],
-        "arch": "Blossom",
-        "scale": 1.08,
-        "yaw_deg": 193.0
-      },
-      {
-        "pos": [
-          4.0,
-          4.14,
-          62.0
-        ],
-        "arch": "Emerald",
-        "scale": 0.9,
-        "yaw_deg": 240.0
-      },
-      {
-        "pos": [
-          -38.0,
-          8.32,
-          -36.0
-        ],
-        "arch": "ApricotGolden",
-        "scale": 1.02,
-        "yaw_deg": 287.0
-      },
-      {
-        "pos": [
-          16.0,
-          1.42,
-          66.0
-        ],
-        "arch": "Emerald",
-        "scale": 0.84,
-        "yaw_deg": 334.0
-      },
-      {
-        "pos": [
-          58.0,
-          8.32,
-          -36.0
-        ],
-        "arch": "Blossom",
-        "scale": 0.96,
-        "yaw_deg": 21.0
       },
       {
         "pos": [
@@ -2912,119 +3210,29 @@
           8.3,
           -10.0
         ],
-        "arch": "Emerald",
-        "scale": 1.08,
-        "yaw_deg": 68.0
-      },
-      {
-        "pos": [
-          18.0,
-          5.06,
-          48.0
-        ],
         "arch": "ApricotGolden",
-        "scale": 0.9,
-        "yaw_deg": 115.0
+        "scale": 0.72,
+        "yaw_deg": 99.0
       },
       {
         "pos": [
-          56.0,
-          5.13,
-          16.0
-        ],
-        "arch": "Emerald",
-        "scale": 1.02,
-        "yaw_deg": 162.0
-      },
-      {
-        "pos": [
-          -68.0,
-          1.88,
-          0.0
+          -30.0,
+          8.32,
+          -58.0
         ],
         "arch": "Blossom",
-        "scale": 0.84,
-        "yaw_deg": 209.0
-      },
-      {
-        "pos": [
-          -66.0,
-          3.04,
-          12.0
-        ],
-        "arch": "ApricotGolden",
-        "scale": 0.96,
-        "yaw_deg": 256.0
+        "scale": 0.82,
+        "yaw_deg": 146.0
       },
       {
         "pos": [
           -54.0,
           5.12,
-          12.0
-        ],
-        "arch": "Emerald",
-        "scale": 1.08,
-        "yaw_deg": 303.0
-      },
-      {
-        "pos": [
-          -4.0,
-          11.88,
-          -60.0
-        ],
-        "arch": "Emerald",
-        "scale": 0.9,
-        "yaw_deg": 350.0
-      },
-      {
-        "pos": [
-          38.0,
-          5.12,
           26.0
         ],
-        "arch": "Blossom",
-        "scale": 1.02,
-        "yaw_deg": 37.0
-      },
-      {
-        "pos": [
-          62.0,
-          5.13,
-          -4.0
-        ],
-        "arch": "ApricotGolden",
-        "scale": 0.84,
-        "yaw_deg": 84.0
-      },
-      {
-        "pos": [
-          -42.0,
-          5.13,
-          18.0
-        ],
         "arch": "Emerald",
-        "scale": 0.96,
-        "yaw_deg": 131.0
-      },
-      {
-        "pos": [
-          -14.0,
-          5.12,
-          52.0
-        ],
-        "arch": "Blossom",
-        "scale": 1.08,
-        "yaw_deg": 178.0
-      },
-      {
-        "pos": [
-          -18.0,
-          0.88,
-          62.0
-        ],
-        "arch": "ApricotGolden",
-        "scale": 0.9,
-        "yaw_deg": 225.0
+        "scale": 0.92,
+        "yaw_deg": 193.0
       },
       {
         "pos": [
@@ -3032,48 +3240,208 @@
           8.32,
           -54.0
         ],
-        "arch": "Emerald",
-        "scale": 1.02,
-        "yaw_deg": 272.0
+        "arch": "ApricotGolden",
+        "scale": 0.77,
+        "yaw_deg": 240.0
       },
       {
         "pos": [
-          52.0,
-          5.12,
-          50.0
+          4.0,
+          2.22,
+          66.0
+        ],
+        "arch": "Blossom",
+        "scale": 0.92,
+        "yaw_deg": 287.0
+      },
+      {
+        "pos": [
+          22.0,
+          4.83,
+          54.0
         ],
         "arch": "Emerald",
-        "scale": 0.84,
-        "yaw_deg": 319.0
+        "scale": 0.78,
+        "yaw_deg": 334.0
+      },
+      {
+        "pos": [
+          -18.0,
+          8.39,
+          -46.0
+        ],
+        "arch": "ApricotGolden",
+        "scale": 0.82,
+        "yaw_deg": 21.0
+      },
+      {
+        "pos": [
+          -54.0,
+          5.12,
+          16.0
+        ],
+        "arch": "Emerald",
+        "scale": 0.92,
+        "yaw_deg": 68.0
+      },
+      {
+        "pos": [
+          -50.0,
+          7.95,
+          -16.0
+        ],
+        "arch": "Blossom",
+        "scale": 0.77,
+        "yaw_deg": 115.0
+      },
+      {
+        "pos": [
+          30.0,
+          12.32,
+          -60.0
+        ],
+        "arch": "ApricotGolden",
+        "scale": 0.87,
+        "yaw_deg": 162.0
       },
       {
         "pos": [
           -10.0,
-          9.25,
-          -44.0
+          5.12,
+          54.0
+        ],
+        "arch": "Emerald",
+        "scale": 0.72,
+        "yaw_deg": 209.0
+      },
+      {
+        "pos": [
+          56.0,
+          5.12,
+          40.0
+        ],
+        "arch": "Blossom",
+        "scale": 0.87,
+        "yaw_deg": 256.0
+      },
+      {
+        "pos": [
+          -58.0,
+          8.16,
+          -26.0
+        ],
+        "arch": "Emerald",
+        "scale": 0.92,
+        "yaw_deg": 303.0
+      },
+      {
+        "pos": [
+          54.0,
+          5.14,
+          20.0
         ],
         "arch": "ApricotGolden",
-        "scale": 0.96,
+        "scale": 0.83,
+        "yaw_deg": 350.0
+      },
+      {
+        "pos": [
+          -34.0,
+          5.12,
+          44.0
+        ],
+        "arch": "Emerald",
+        "scale": 0.87,
+        "yaw_deg": 37.0
+      },
+      {
+        "pos": [
+          -50.0,
+          8.32,
+          -44.0
+        ],
+        "arch": "Emerald",
+        "scale": 0.72,
+        "yaw_deg": 84.0
+      },
+      {
+        "pos": [
+          -56.0,
+          5.17,
+          -8.0
+        ],
+        "arch": "ApricotGolden",
+        "scale": 0.82,
+        "yaw_deg": 131.0
+      },
+      {
+        "pos": [
+          -46.0,
+          7.39,
+          -10.0
+        ],
+        "arch": "Blossom",
+        "scale": 0.92,
+        "yaw_deg": 178.0
+      },
+      {
+        "pos": [
+          -6.0,
+          5.1,
+          46.0
+        ],
+        "arch": "Emerald",
+        "scale": 0.77,
+        "yaw_deg": 225.0
+      },
+      {
+        "pos": [
+          -20.0,
+          8.42,
+          -54.0
+        ],
+        "arch": "Blossom",
+        "scale": 0.87,
+        "yaw_deg": 272.0
+      },
+      {
+        "pos": [
+          24.0,
+          2.86,
+          64.0
+        ],
+        "arch": "ApricotGolden",
+        "scale": 0.78,
+        "yaw_deg": 319.0
+      },
+      {
+        "pos": [
+          -56.0,
+          8.32,
+          -40.0
+        ],
+        "arch": "ApricotGolden",
+        "scale": 0.82,
         "yaw_deg": 6.0
       },
       {
         "pos": [
-          32.0,
-          12.09,
-          -56.0
+          48.0,
+          5.12,
+          28.0
         ],
         "arch": "Blossom",
-        "scale": 1.08,
+        "scale": 0.96,
         "yaw_deg": 53.0
       },
       {
         "pos": [
-          62.0,
-          5.12,
-          20.0
+          -4.0,
+          2.54,
+          66.0
         ],
         "arch": "Emerald",
-        "scale": 0.9,
+        "scale": 0.83,
         "yaw_deg": 100.0
       }
     ]

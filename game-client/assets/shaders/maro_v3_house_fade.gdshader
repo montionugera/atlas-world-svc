@@ -30,7 +30,8 @@ void fragment() {
     vec3 raw_tex = texture(albedo_texture, UV).rgb;
     float luma = dot(raw_tex, vec3(0.299, 0.587, 0.114));
     vec3 sat_tex = mix(vec3(luma), raw_tex, albedo_saturation);
-    vec3 surf = sat_tex * albedo_tint.rgb * mix(vec3(1.0), district_plaster_tint.rgb, 0.25);
+    vec3 district_tint = mix(district_plaster_tint.rgb, district_roof_tint.rgb, 0.25);
+    vec3 surf = sat_tex * albedo_tint.rgb * mix(vec3(1.0), district_tint, 0.25);
     ALBEDO = clamp(surf, vec3(0.0), vec3(0.96));
     ROUGHNESS = roughness_val;
     SPECULAR = specular_val;

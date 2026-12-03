@@ -45,6 +45,8 @@ var _wf_foam_core_mat: ShaderMaterial
 var _fountain_splash_ring_mat: ShaderMaterial
 var _fountain_spout_mat: ShaderMaterial
 var _house_fade_shader: Shader
+var _gate_arch_trim_mat: ShaderMaterial
+var _gate_arch_plaster_mat: ShaderMaterial
 var _house_mat_cache: Dictionary = {}
 var _house_shadow_cache: Dictionary = {}
 var _shadow_proxy_root: Node3D
@@ -639,6 +641,21 @@ void fragment() {
 
 	_house_fade_shader = load(str(shaders.house_fade)) as Shader
 
+	_gate_arch_trim_mat = (_mats["house_trim_atlas"] as ShaderMaterial).duplicate() as ShaderMaterial
+	_gate_arch_trim_mat.set_shader_parameter("albedo_tint", Color(0.79, 0.74, 0.61, 1.0))
+	_gate_arch_trim_mat.set_shader_parameter("albedo_gamma", 1.06)
+	_gate_arch_trim_mat.set_shader_parameter("albedo_saturation", 0.88)
+	_gate_arch_trim_mat.set_shader_parameter("painterly_drift_strength", 0.20)
+	_gate_arch_trim_mat.set_shader_parameter("vcol_strength", 1.12)
+	_gate_arch_trim_mat.set_shader_parameter("ao_dark_power", 1.15)
+	_gate_arch_trim_mat.set_shader_parameter("roughness_variation", 0.14)
+	_gate_arch_trim_mat.set_shader_parameter("sun_tint", Color(0.98, 0.94, 0.85, 1.0))
+	_gate_arch_trim_mat.set_shader_parameter("shadow_tint", Color(0.48, 0.53, 0.76, 1.0))
+	_gate_arch_trim_mat.set_shader_parameter("edge_highlight_strength", 0.03)
+
+	_gate_arch_plaster_mat = (_mats["plaster"] as ShaderMaterial).duplicate() as ShaderMaterial
+	_gate_arch_plaster_mat.set_shader_parameter("albedo_tint", Color(0.78, 0.73, 0.62, 1.0))
+
 	_birch_bark_mat = load("res://assets/materials/maro_clean/mat_birch_bark.tres") as Material
 
 	var foliage_shd := load(str(shaders.foliage_tree)) as Shader
@@ -652,15 +669,17 @@ void fragment() {
 	_tree_emerald_mat = ShaderMaterial.new()
 	_tree_emerald_mat.shader = foliage_shd
 	_tree_emerald_mat.set_shader_parameter("albedo_texture", leaf_e)
-	_tree_emerald_mat.set_shader_parameter("tint_color", Color(0.92, 0.95, 0.85, 1.0))
-	_tree_emerald_mat.set_shader_parameter("shadow_tint", Color(0.24, 0.48, 0.62, 1.0))
-	_tree_emerald_mat.set_shader_parameter("bounce_tint", Color(0.22, 0.42, 0.38, 1.0))
-	_tree_emerald_mat.set_shader_parameter("backlight_color", Color(0.92, 0.90, 0.56, 1.0))
-	_tree_emerald_mat.set_shader_parameter("backlight_strength", 0.22)
-	_tree_emerald_mat.set_shader_parameter("bounce_lift", 0.11)
+	_tree_emerald_mat.set_shader_parameter("tint_color", Color(0.96, 1.00, 0.86, 1.0))
+	_tree_emerald_mat.set_shader_parameter("shadow_tint", Color(0.20, 0.44, 0.58, 1.0))
+	_tree_emerald_mat.set_shader_parameter("bounce_tint", Color(0.18, 0.38, 0.36, 1.0))
+	_tree_emerald_mat.set_shader_parameter("backlight_color", Color(0.96, 0.92, 0.54, 1.0))
+	_tree_emerald_mat.set_shader_parameter("backlight_strength", 0.28)
+	_tree_emerald_mat.set_shader_parameter("rim_strength", 0.22)
+	_tree_emerald_mat.set_shader_parameter("bounce_lift", 0.08)
 	_tree_emerald_mat.set_shader_parameter("aerial_haze_strength", 0.35)
 	_tree_emerald_mat.set_shader_parameter("alpha_scissor", 0.50)
-	_tree_emerald_mat.set_shader_parameter("albedo_saturation", 0.78)
+	_tree_emerald_mat.set_shader_parameter("albedo_gamma", 1.08)
+	_tree_emerald_mat.set_shader_parameter("albedo_saturation", 0.80)
 	_tree_emerald_mat.set_shader_parameter("use_alpha_scissor", 1.0)
 	_tree_emerald_mat.set_shader_parameter("wind_strength", 0.76)
 
@@ -688,25 +707,26 @@ void fragment() {
 
 	_tree_apricot_mat = _tree_emerald_mat.duplicate() as ShaderMaterial
 	_tree_apricot_mat.set_shader_parameter("albedo_texture", leaf_a)
-	_tree_apricot_mat.set_shader_parameter("tint_color", Color(0.84, 0.97, 0.72, 1.0))
-	_tree_apricot_mat.set_shader_parameter("shadow_tint", Color(0.45, 0.46, 0.56, 1.0))
-	_tree_apricot_mat.set_shader_parameter("bounce_tint", Color(0.52, 0.52, 0.36, 1.0))
-	_tree_apricot_mat.set_shader_parameter("backlight_color", Color(0.94, 0.96, 0.64, 1.0))
-	_tree_apricot_mat.set_shader_parameter("backlight_strength", 0.20)
-	_tree_apricot_mat.set_shader_parameter("albedo_saturation", 0.48)
+	_tree_apricot_mat.set_shader_parameter("tint_color", Color(1.18, 0.86, 0.26, 1.0))
+	_tree_apricot_mat.set_shader_parameter("shadow_tint", Color(0.54, 0.40, 0.20, 1.0))
+	_tree_apricot_mat.set_shader_parameter("bounce_tint", Color(0.76, 0.54, 0.22, 1.0))
+	_tree_apricot_mat.set_shader_parameter("backlight_color", Color(1.18, 0.90, 0.34, 1.0))
+	_tree_apricot_mat.set_shader_parameter("backlight_strength", 0.24)
+	_tree_apricot_mat.set_shader_parameter("albedo_gamma", 1.02)
+	_tree_apricot_mat.set_shader_parameter("albedo_saturation", 0.86)
 
 	_tree_blossom_mat = ShaderMaterial.new()
 	_tree_blossom_mat.shader = foliage_shd
 	_tree_blossom_mat.set_shader_parameter("albedo_texture", leaf_b)
-	_tree_blossom_mat.set_shader_parameter("tint_color", Color(0.99, 0.98, 0.99, 1.0))
-	_tree_blossom_mat.set_shader_parameter("shadow_tint", Color(0.58, 0.56, 0.70, 1.0))
-	_tree_blossom_mat.set_shader_parameter("bounce_tint", Color(0.72, 0.68, 0.76, 1.0))
-	_tree_blossom_mat.set_shader_parameter("backlight_color", Color(1.00, 0.97, 0.98, 1.0))
-	_tree_blossom_mat.set_shader_parameter("backlight_strength", 0.20)
+	_tree_blossom_mat.set_shader_parameter("tint_color", Color(1.12, 0.74, 0.84, 1.0))
+	_tree_blossom_mat.set_shader_parameter("shadow_tint", Color(0.58, 0.40, 0.54, 1.0))
+	_tree_blossom_mat.set_shader_parameter("bounce_tint", Color(0.76, 0.48, 0.58, 1.0))
+	_tree_blossom_mat.set_shader_parameter("backlight_color", Color(1.14, 0.84, 0.92, 1.0))
+	_tree_blossom_mat.set_shader_parameter("backlight_strength", 0.24)
 	_tree_blossom_mat.set_shader_parameter("bounce_lift", 0.11)
 	_tree_blossom_mat.set_shader_parameter("aerial_haze_strength", 0.35)
 	_tree_blossom_mat.set_shader_parameter("alpha_scissor", 0.50)
-	_tree_blossom_mat.set_shader_parameter("albedo_saturation", 0.58)
+	_tree_blossom_mat.set_shader_parameter("albedo_saturation", 0.88)
 	_tree_blossom_mat.set_shader_parameter("use_alpha_scissor", 1.0)
 	_tree_blossom_mat.set_shader_parameter("wind_strength", 0.72)
 
@@ -819,7 +839,7 @@ func _init_shared_meshes() -> void:
 			var ht_mi := _find_first_mesh_instance(ht_root)
 			if ht_mi != null and ht_mi.mesh != null and ht_mi.mesh.get_surface_count() >= 2:
 				var trunk_tex := _extract_hero_albedo_texture(ht_mi.mesh.surface_get_material(0), hero_tree_path)
-				var trunk_mat := _get_hero_fade_material(trunk_tex, 0.90, 0.08, 0.86)
+				var trunk_mat := _get_hero_fade_material(trunk_tex, 0.90, 0.08, 0.86, Color(1.24, 1.12, 1.00, 1.0), Color(0.54, 0.46, 0.42, 1.0), 0.38)
 				var canopy_palettes := {
 					"Emerald": _tree_emerald_mat,
 					"ApricotGolden": _tree_apricot_mat,
@@ -3584,8 +3604,16 @@ func _extract_hero_albedo_texture(sm: Material, fallback_scene_path := "") -> Te
 			tex = load(fb_path) as Texture2D
 	return tex
 
-func _get_hero_fade_material(tex: Texture2D, roughness := 0.84, specular := 0.16, saturation := 0.88) -> ShaderMaterial:
-	var key := tex.get_rid().get_id() if tex != null else 0
+func _get_hero_fade_material(
+	tex: Texture2D,
+	roughness := 0.84,
+	specular := 0.16,
+	saturation := 0.88,
+	albedo_tint := Color.WHITE,
+	shadow_tint := Color(0.50, 0.55, 0.76, 1.0),
+	wrap_amount := 0.24
+) -> ShaderMaterial:
+	var key := "hero_fade_" + str(tex.get_rid().get_id() if tex != null else 0)
 	if _house_mat_cache.has(key):
 		return _house_mat_cache[key] as ShaderMaterial
 	var smat := ShaderMaterial.new()
@@ -3595,6 +3623,9 @@ func _get_hero_fade_material(tex: Texture2D, roughness := 0.84, specular := 0.16
 	smat.set_shader_parameter("roughness_val", roughness)
 	smat.set_shader_parameter("specular_val", specular)
 	smat.set_shader_parameter("albedo_saturation", saturation)
+	smat.set_shader_parameter("albedo_tint", albedo_tint)
+	smat.set_shader_parameter("shadow_tint", shadow_tint)
+	smat.set_shader_parameter("wrap_amount", wrap_amount)
 	_house_mat_cache[key] = smat
 	return smat
 
@@ -4054,12 +4085,13 @@ func _spawn_urban_dressing(baked: Dictionary, town_batches: Dictionary = {}) -> 
 	_spawn_batched_prop_scene(root_n, str(props.get("lantern", "")), slice_lantern_xfs, {}, "PlazaLanternMM", false)
 
 func _apply_gate_materials(node: Node, proxy_xf: Variant = null, fallback_scene_path := "") -> void:
+	var is_gate_arch := _is_town and fallback_scene_path.contains("gate_arch")
 	var map := {
-		"mat_house_trim_atlas": _mats["house_trim_atlas"],
+		"mat_house_trim_atlas": _gate_arch_trim_mat if (is_gate_arch and _gate_arch_trim_mat != null) else _mats["house_trim_atlas"],
 		"mat_ashlar": _ashlar_mat,
 		"mat_stone_coping": _mats["stone_coping"],
 		"mat_stone_plinth": _mats["stone_plinth"],
-		"mat_plaster": _mats["plaster"],
+		"mat_plaster": _gate_arch_plaster_mat if (is_gate_arch and _gate_arch_plaster_mat != null) else _mats["plaster"],
 		"mat_oak_timber": _mats["oak_timber"],
 		"mat_roof_terracotta": _mats["roof_terracotta"],
 		"mat_window_glow": _mats["window_glow"],
@@ -4228,8 +4260,19 @@ func _skin_gate_piece(body: StaticBody3D, plan_id: String, solid: Dictionary, ga
 		var base_y := top_y - 12.0
 		var ref_h := 15.6 if is_hero_tower else 12.0
 		var outer_mul := 0.88 if is_hero_tower else 0.85
+		var sx := w / ts_x
+		var sz_s := d / ts_z
 		var y_sc := (ref_h / ts_y) * (outer_mul if is_outer else 1.0)
-		var b := Basis(bx * (w / ts_x), Vector3.UP * y_sc, bz * (d / ts_z))
+		var t_bx := bx
+		var t_bz := bz
+		if is_hero_tower:
+			var min_xz := minf(sx, sz_s)
+			sx = minf(sx, min_xz * 1.25)
+			sz_s = minf(sz_s, min_xz * 1.25)
+			y_sc = minf(y_sc, min_xz * 1.25)
+			t_bz = -bz
+			t_bx = Vector3.UP.cross(t_bz).normalized()
+		var b := Basis(t_bx * sx, Vector3.UP * y_sc, t_bz * sz_s)
 		var t_inst: Node3D = _load_scene(tower_path).instantiate()
 		var t_xf := Transform3D(b, Vector3(c.x, base_y, c.y))
 		t_inst.transform = t_xf

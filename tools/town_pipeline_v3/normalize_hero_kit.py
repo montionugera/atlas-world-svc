@@ -130,6 +130,16 @@ HERO_SPECS: dict[str, HeroPieceSpec] = {
         tier="Med",
         kind="tree",
     ),
+    "res_2f": HeroPieceSpec(
+        piece_id="res_2f",
+        out_stem="hero_house_res_2f_slate",
+        raw_path=str(HERO_OUT_DIR / "hero_house_market_2f.glb"),
+        canon_whd=(7.6, 11.2, 6.2),
+        rot_z_deg=180.0,
+        max_tris=40_000,
+        tier="Large",
+        kind="res_2f",
+    ),
 }
 
 DEFAULT_ACTIVE_IDS = [
@@ -299,6 +309,44 @@ def _write_png_rgb_or_quantized(im, out_png: Path, max_bytes: int = 980 * 1024) 
         q.save(out_png, format="PNG", optimize=True)
 
 
+def _clone_glb_with_albedo(
+    src_glb: Path,
+    dst_glb: Path,
+    mat_name: str,
+    img_name: str,
+    png_name: str,
+    variant: str,
+    footprint_wh: tuple[float, float],
+) -> None:
+    """Clone a normalized GLB while swapping its material name and external PNG albedo URI."""
+    data = src_glb.read_bytes()
+    jlen, _ = struct.unpack_from("<II", data, 12)
+    gltf = json.loads(data[20 : 20 + jlen])
+    bin_off = 20 + jlen + 8
+    blen, _ = struct.unpack_from("<II", data, 20 + jlen)
+    bin_bytes = data[bin_off : bin_off + blen]
+
+    if gltf.get("materials"):
+        gltf["materials"][0]["name"] = mat_name
+    if gltf.get("images"):
+        gltf["images"][0]["name"] = img_name
+        gltf["images"][0]["uri"] = png_name
+
+    jbytes = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
+    while len(jbytes) % 4 != 0:
+        jbytes += b" "
+    total_len = 12 + 8 + len(jbytes) + 8 + len(bin_bytes)
+    dst_glb.write_bytes(
+        struct.pack("<III", 0x46546C67, 2, total_len)
+        + struct.pack("<II", len(jbytes), 0x4E4F534A)
+        + jbytes
+        + struct.pack("<II", len(bin_bytes), 0x004E4942)
+        + bin_bytes
+    )
+    _write_env_sidecar(dst_glb.parent, dst_glb.stem, variant, footprint_wh)
+    _write_glb_import(dst_glb.parent, dst_glb.stem)
+
+
 def _generate_h3_terracotta_variant(out_dir: Path, src_rgb_png: Path, roof_mask_path: Path) -> Path:
     """Create hero_house_townhouse_2f_terra.glb + HSV-remapped 1024px terracotta roof PNG."""
     from PIL import Image, ImageFilter
@@ -345,34 +393,15 @@ def _generate_h3_terracotta_variant(out_dir: Path, src_rgb_png: Path, roof_mask_
             shifted_count += 1
 
     _write_png_rgb_or_quantized(out_im, dst_png)
-
-    # Clone normalized H3 GLB swapping material name & external PNG URI
-    data = src_glb.read_bytes()
-    jlen, _ = struct.unpack_from("<II", data, 12)
-    gltf = json.loads(data[20 : 20 + jlen])
-    bin_off = 20 + jlen + 8
-    blen, _ = struct.unpack_from("<II", data, 20 + jlen)
-    bin_bytes = data[bin_off : bin_off + blen]
-
-    if gltf.get("materials"):
-        gltf["materials"][0]["name"] = "mat_hero_house_townhouse_2f_terra"
-    if gltf.get("images"):
-        gltf["images"][0]["name"] = "hero_house_townhouse_2f_terra_albedo"
-        gltf["images"][0]["uri"] = dst_png.name
-
-    jbytes = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
-    while len(jbytes) % 4 != 0:
-        jbytes += b" "
-    total_len = 12 + 8 + len(jbytes) + 8 + len(bin_bytes)
-    dst_glb.write_bytes(
-        struct.pack("<III", 0x46546C67, 2, total_len)
-        + struct.pack("<II", len(jbytes), 0x4E4F534A)
-        + jbytes
-        + struct.pack("<II", len(bin_bytes), 0x004E4942)
-        + bin_bytes
+    _clone_glb_with_albedo(
+        src_glb,
+        dst_glb,
+        "mat_hero_house_townhouse_2f_terra",
+        "hero_house_townhouse_2f_terra_albedo",
+        dst_png.name,
+        "h3_townhouse_2f_terra",
+        (7.6, 6.2),
     )
-    _write_env_sidecar(out_dir, "hero_house_townhouse_2f_terra", "h3_townhouse_2f_terra", (7.6, 6.2))
-    _write_glb_import(out_dir, "hero_house_townhouse_2f_terra")
     _write_png_import(dst_png)
     print(f"[TERRA OK] {dst_glb.name} shifted_pixels={shifted_count} png={dst_png.stat().st_size//1024}KiB")
     return dst_glb
@@ -1158,25 +1187,229 @@ def _blender_run(piece_ids: list[str], stage_dir: Path) -> None:
             f"full=({max(all_xs)-min(all_xs):.2f}, {max(all_zs)-min(all_zs):.2f}, {max(all_ys)-min(all_ys):.2f})"
         )
 
+    def process_res_2f(obj, canon_whd: tuple[float, float, float]) -> None:
+        """Remove bakery awning/bread-bin, mirror clean 1F facade onto back, add recessed arched oak front door on +Y (glTF -Z)."""
+        me = obj.data
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bm.verts.ensure_lookup_table()
+        bm.faces.ensure_lookup_table()
+        uv_layer = bm.loops.layers.uv.active
+
+        # Mirror clean +Y ground floor + jetty beam (y >= 1.15, z <= 3.98) onto -Y (glTF +Z back)
+        bm_clean = bm.copy()
+        bm_clean.verts.ensure_lookup_table()
+        bm_clean.faces.ensure_lookup_table()
+        bmesh.ops.bisect_plane(
+            bm_clean,
+            geom=list(bm_clean.verts) + list(bm_clean.edges) + list(bm_clean.faces),
+            plane_co=(0.0, 1.15, 0.0),
+            plane_no=(0.0, -1.0, 0.0),
+            clear_outer=True,
+        )
+        bmesh.ops.bisect_plane(
+            bm_clean,
+            geom=list(bm_clean.verts) + list(bm_clean.edges) + list(bm_clean.faces),
+            plane_co=(0.0, 0.0, 3.98),
+            plane_no=(0.0, 0.0, 1.0),
+            clear_outer=True,
+        )
+        for v in bm_clean.verts:
+            v.co.y = -v.co.y
+        for f in bm_clean.faces:
+            f.normal_flip()
+
+        # Bisect & delete bakery ground floor + awning + lantern bracket on -Y (y < -1.15, z < 3.98)
+        sub_faces = [f for f in bm.faces if any(v.co.z < 4.02 and v.co.y < -1.10 for v in f.verts)]
+        if sub_faces:
+            sub_edges = list({e for f in sub_faces for e in f.edges})
+            sub_verts = list({v for f in sub_faces for v in f.verts})
+            bmesh.ops.bisect_plane(
+                bm,
+                geom=sub_verts + sub_edges + sub_faces,
+                plane_co=(0.0, -1.15, 0.0),
+                plane_no=(0.0, -1.0, 0.0),
+                clear_outer=False,
+            )
+            bm.verts.ensure_lookup_table()
+            bm.faces.ensure_lookup_table()
+        sub_faces2 = [f for f in bm.faces if any(v.co.z < 4.02 and v.co.y < -1.14 for v in f.verts)]
+        if sub_faces2:
+            sub_edges2 = list({e for f in sub_faces2 for e in f.edges})
+            sub_verts2 = list({v for f in sub_faces2 for v in f.verts})
+            bmesh.ops.bisect_plane(
+                bm,
+                geom=sub_verts2 + sub_edges2 + sub_faces2,
+                plane_co=(0.0, 0.0, 3.98),
+                plane_no=(0.0, 0.0, 1.0),
+                clear_outer=False,
+            )
+            bm.faces.ensure_lookup_table()
+        to_del = [f for f in bm.faces if f.calc_center_median().y < -1.15 and f.calc_center_median().z < 3.98]
+        if to_del:
+            bmesh.ops.delete(bm, geom=to_del, context="FACES")
+            loose = [v for v in bm.verts if not v.link_faces]
+            if loose:
+                bmesh.ops.delete(bm, geom=loose, context="VERTS")
+
+        uv_clean = bm_clean.loops.layers.uv.active
+        vmap = {v.index: bm.verts.new(v.co) for v in bm_clean.verts}
+        for f in bm_clean.faces:
+            try:
+                nf = bm.faces.new([vmap[v.index] for v in f.verts])
+                nf.smooth = f.smooth
+                for l_dst, l_src in zip(nf.loops, f.loops):
+                    l_dst[uv_layer].uv = l_src[uv_clean].uv
+            except ValueError:
+                pass
+        bm_clean.free()
+
+        # Tuck protruding 1F center window shutters on +Y front behind clean plaster wall & new oak door
+        for v in bm.verts:
+            if abs(v.co.x) < 0.94 and 0.40 <= v.co.z <= 2.90 and v.co.y > 1.63:
+                v.co.y = 1.63
+
+        def add_uv_box(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, uv_pt: tuple[float, float]) -> None:
+            c000 = bm.verts.new((x0, y0, z0))
+            c100 = bm.verts.new((x1, y0, z0))
+            c110 = bm.verts.new((x1, y1, z0))
+            c010 = bm.verts.new((x0, y1, z0))
+            c001 = bm.verts.new((x0, y0, z1))
+            c101 = bm.verts.new((x1, y0, z1))
+            c111 = bm.verts.new((x1, y1, z1))
+            c011 = bm.verts.new((x0, y1, z1))
+            for q in [
+                (c000, c010, c110, c100),
+                (c001, c101, c111, c011),
+                (c000, c100, c101, c001),
+                (c010, c011, c111, c110),
+                (c000, c001, c011, c010),
+                (c100, c110, c111, c101),
+            ]:
+                f = bm.faces.new(q)
+                f.smooth = False
+                for l in f.loops:
+                    l[uv_layer].uv = uv_pt
+
+        # Clean shared UV patches verified identical on both slate & terracotta textures
+        uv_oak = (0.414, 0.992)
+        uv_oak_dark = (0.746, 0.473)
+        uv_stone = (0.445, 0.703)
+        uv_stone_mid = (0.230, 0.605)
+        uv_plaster = (0.404, 0.690)
+        uv_iron = (0.809, 0.379)
+
+        add_uv_box(-0.90, 0.90, 1.58, 1.685, 0.40, 2.86, uv_plaster)
+        add_uv_box(-1.02, 1.02, 1.60, 2.30, 0.00, 0.24, uv_stone)
+        add_uv_box(-0.90, 0.90, 1.60, 2.14, 0.24, 0.40, uv_stone_mid)
+        add_uv_box(-0.84, -0.54, 1.64, 1.98, 0.40, 2.02, uv_stone_mid)
+        add_uv_box(0.54, 0.84, 1.64, 1.98, 0.40, 2.02, uv_stone_mid)
+        add_uv_box(-0.58, -0.49, 1.66, 1.94, 0.40, 2.02, uv_oak)
+        add_uv_box(0.49, 0.58, 1.66, 1.94, 0.40, 2.02, uv_oak)
+
+        n_arch = 12
+        y_back, y_front = 1.64, 1.98
+        r_in, r_oak, r_out = 0.49, 0.58, 0.84
+        z_spring = 2.02
+        for k in range(n_arch):
+            a0 = math.pi * (1.0 - k / n_arch)
+            a1 = math.pi * (1.0 - (k + 1) / n_arch)
+            xi0, zi0 = r_oak * math.cos(a0), z_spring + r_oak * math.sin(a0)
+            xo0, zo0 = r_out * math.cos(a0), z_spring + r_out * math.sin(a0)
+            xi1, zi1 = r_oak * math.cos(a1), z_spring + r_oak * math.sin(a1)
+            xo1, zo1 = r_out * math.cos(a1), z_spring + r_out * math.sin(a1)
+            vi0b = bm.verts.new((xi0, y_back, zi0))
+            vi0f = bm.verts.new((xi0, y_front, zi0))
+            vo0b = bm.verts.new((xo0, y_back, zo0))
+            vo0f = bm.verts.new((xo0, y_front, zo0))
+            vi1b = bm.verts.new((xi1, y_back, zi1))
+            vi1f = bm.verts.new((xi1, y_front, zi1))
+            vo1b = bm.verts.new((xo1, y_back, zo1))
+            vo1f = bm.verts.new((xo1, y_front, zo1))
+            uv_seg = uv_stone if k in (5, 6) else uv_stone_mid
+            for q in [
+                (vi0f, vo0f, vo1f, vi1f),
+                (vo0b, vi0b, vi1b, vo1b),
+                (vo0f, vo0b, vo1b, vo1f),
+                (vi0b, vi0f, vi1f, vi1b),
+            ]:
+                f = bm.faces.new(q)
+                f.smooth = False
+                for l in f.loops:
+                    l[uv_layer].uv = uv_seg
+
+            qi0, qz0 = r_in * math.cos(a0), z_spring + r_in * math.sin(a0)
+            qi1, qz1 = r_in * math.cos(a1), z_spring + r_in * math.sin(a1)
+            ui0b = bm.verts.new((qi0, y_back, qz0))
+            ui0f = bm.verts.new((qi0, 1.94, qz0))
+            uo0b = bm.verts.new((xi0, y_back, zi0))
+            uo0f = bm.verts.new((xi0, 1.94, zi0))
+            ui1b = bm.verts.new((qi1, y_back, qz1))
+            ui1f = bm.verts.new((qi1, 1.94, qz1))
+            uo1b = bm.verts.new((xi1, y_back, zi1))
+            uo1f = bm.verts.new((xi1, 1.94, zi1))
+            for q in [(ui0f, uo0f, uo1f, ui1f), (uo0b, ui0b, ui1b, uo1b), (ui0b, ui0f, ui1f, ui1b)]:
+                f = bm.faces.new(q)
+                f.smooth = False
+                for l in f.loops:
+                    l[uv_layer].uv = uv_oak
+
+        n_planks = 5
+        pw = 0.98 / n_planks
+        for pi in range(n_planks):
+            px0 = -0.49 + pi * pw + 0.008
+            px1 = -0.49 + (pi + 1) * pw - 0.008
+            add_uv_box(px0, px1, 1.66, 1.79, 0.40, 2.03, uv_oak)
+            if pi < n_planks - 1:
+                add_uv_box(px1, px1 + 0.016, 1.66, 1.76, 0.40, 2.03, uv_oak_dark)
+
+        c_hub_f = bm.verts.new((0.0, 1.79, z_spring))
+        for k in range(n_arch):
+            a0 = math.pi * (1.0 - k / n_arch)
+            a1 = math.pi * (1.0 - (k + 1) / n_arch)
+            p0f = bm.verts.new((r_in * math.cos(a0), 1.79, z_spring + r_in * math.sin(a0)))
+            p1f = bm.verts.new((r_in * math.cos(a1), 1.79, z_spring + r_in * math.sin(a1)))
+            f = bm.faces.new((c_hub_f, p0f, p1f))
+            f.smooth = False
+            for l in f.loops:
+                l[uv_layer].uv = uv_oak_dark if k % 2 == 0 else uv_oak
+
+        add_uv_box(-0.47, -0.04, 1.78, 1.815, 1.68, 1.76, uv_iron)
+        add_uv_box(-0.47, -0.04, 1.78, 1.815, 0.74, 0.82, uv_iron)
+        add_uv_box(0.28, 0.37, 1.78, 1.845, 1.16, 1.29, uv_iron)
+
+        ngons = [f for f in bm.faces if len(f.verts) > 3]
+        if ngons:
+            bmesh.ops.triangulate(bm, faces=ngons)
+        bm.to_mesh(me)
+        bm.free()
+        me.validate(clean_customdata=False)
+        me.update()
+        normalize_whd(obj, canon_whd)
+
     for pid in piece_ids:
         spec = HERO_SPECS[pid]
         if not os.path.isfile(spec.raw_path):
             raise FileNotFoundError(f"Raw GLB missing for {pid}: {spec.raw_path}")
 
         obj = load_merged_raw(spec.raw_path, spec.rot_z_deg)
-        raw_png = stage_dir / f"{spec.out_stem}_raw.png"
-        extract_albedo_raw_png(obj, raw_png)
+        raw_png = HERO_OUT_DIR / "hero_house_market_2f_albedo.png" if spec.kind == "res_2f" else (stage_dir / f"{spec.out_stem}_raw.png")
+        if spec.kind != "res_2f":
+            extract_albedo_raw_png(obj, raw_png)
 
         if spec.kind == "tree":
             process_h7_tree(obj, raw_png)
         else:
-            strip_base_plate(obj)
-            if spec.kind == "wall":
-                planarize_and_cap_h5a(obj, spec.canon_whd)
-            elif spec.kind == "cliff":
-                sculpt_h6_back_facets(obj, spec.canon_whd)
+            if spec.kind == "res_2f":
+                process_res_2f(obj, spec.canon_whd)
             else:
-                normalize_whd(obj, spec.canon_whd)
+                strip_base_plate(obj)
+                if spec.kind == "wall":
+                    planarize_and_cap_h5a(obj, spec.canon_whd)
+                elif spec.kind == "cliff":
+                    sculpt_h6_back_facets(obj, spec.canon_whd)
+                else:
+                    normalize_whd(obj, spec.canon_whd)
 
             if pid == "h3_market_2f":
                 build_h3_roof_mask(obj, stage_dir / "h3_roof_mask.pgm")
@@ -1250,6 +1483,37 @@ def _host_main(args: argparse.Namespace) -> int:
 
         for pid in piece_ids:
             spec = HERO_SPECS[pid]
+            if spec.kind == "res_2f":
+                slate_png = HERO_OUT_DIR / "hero_house_market_2f_albedo.png"
+                terra_png = HERO_OUT_DIR / "hero_house_townhouse_2f_terra_albedo.png"
+                if not slate_png.is_file() or not terra_png.is_file():
+                    raise FileNotFoundError("Missing H3 slate/terra albedo PNGs for res_2f variant")
+                gltf_path = stage_dir / pid / f"{spec.out_stem}.gltf"
+                slate_glb = HERO_OUT_DIR / "hero_house_res_2f_slate.glb"
+                _pack_gltf_to_glb(gltf_path, slate_glb, uri_overrides={0: slate_png.name})
+                if slate_glb.stat().st_size > MAX_GLB_BYTES:
+                    raise RuntimeError(f"{slate_glb.name} size {slate_glb.stat().st_size} B > {MAX_GLB_BYTES} B")
+                _write_env_sidecar(HERO_OUT_DIR, "hero_house_res_2f_slate", "res_2f_slate", (spec.canon_whd[0], spec.canon_whd[2]))
+                _write_glb_import(HERO_OUT_DIR, "hero_house_res_2f_slate")
+
+                terra_glb = HERO_OUT_DIR / "hero_house_res_2f_terra.glb"
+                _clone_glb_with_albedo(
+                    slate_glb,
+                    terra_glb,
+                    "mat_hero_house_res_2f_terra",
+                    "hero_house_townhouse_2f_terra_albedo",
+                    terra_png.name,
+                    "res_2f_terra",
+                    (spec.canon_whd[0], spec.canon_whd[2]),
+                )
+                if terra_glb.stat().st_size > MAX_GLB_BYTES:
+                    raise RuntimeError(f"{terra_glb.name} size {terra_glb.stat().st_size} B > {MAX_GLB_BYTES} B")
+                print(
+                    f"[RES_2F OK] {slate_glb.name} ({slate_glb.stat().st_size/1024:.1f} KiB) + "
+                    f"{terra_glb.name} ({terra_glb.stat().st_size/1024:.1f} KiB)"
+                )
+                continue
+
             raw_png = stage_dir / f"{spec.out_stem}_raw.png"
             out_png = HERO_OUT_DIR / f"{spec.out_stem}_albedo.png"
             _downsample_png_1024(raw_png, out_png)
