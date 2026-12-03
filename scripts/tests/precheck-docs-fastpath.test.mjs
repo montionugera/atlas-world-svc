@@ -45,6 +45,7 @@ function makeFixtureRepo(t) {
   copyFileSync(SCRIPT, join(dir, "scripts/precheck.sh"));
   copyFileSync(join(ROOT, "scripts/tests/studio-pull.test.mjs"), join(dir, "scripts/tests/studio-pull.test.mjs"));
   copyFileSync(join(ROOT, "scripts/studio-pull.mjs"), join(dir, "scripts/studio-pull.mjs"));
+  copyFileSync(join(ROOT, "scripts/lint_file_size.py"), join(dir, "scripts/lint_file_size.py"));
   symlinkSync(join(ROOT, "scripts/lib"), join(dir, "scripts/lib"));
   symlinkSync(join(ROOT, "scripts/tests/fixtures"), join(dir, "scripts/tests/fixtures"));
 

@@ -5,7 +5,10 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 export PATH="$HOME/.nvm/versions/node/v22.22.1/bin:$HOME/.local/share/fnm/aliases/default/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
-export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-/Users/pasitnusso/workspace/repos/atlas-world-svc/server-rs/target-agy}"
+# shellcheck source=scripts/lib/cargo-target-dir.sh
+source "$ROOT_DIR/scripts/lib/cargo-target-dir.sh"
+# Each cargo call holds the shared-target lock only while it runs.
+cargo() ( atlas_cargo_prepare "$ROOT_DIR" && command cargo "$@" )
 
 check_e011() {
   echo "[epic-check] Verifying E-011 (First 10 Minutes POC — The First Light of Maro Bell)"
