@@ -2490,5 +2490,11 @@
     "title": "Maro Bell v3 Concept-Art Overhaul: Plate 4 Hero Kit (Tripo + Meshy Web)",
     "created_at": "2026-12-03T00:05:07.879710+00:00",
     "promoted_to": "F-315"
+  },
+  {
+    "id": "I-401",
+    "title": "Gate 1: >5 MB non-LFS binary guard + shared cargo target",
+    "created_at": "2026-12-03T03:23:35.160775+00:00",
+    "promoted_to": null
   }
 ]
