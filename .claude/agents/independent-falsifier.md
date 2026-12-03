@@ -1,5 +1,6 @@
 ---
 name: independent-falsifier
+model: opus
 description: Universal Independent Hard-VETO QA role (`gemini-4-neon-high`) spanning BOTH Code/Engine/Silent-Failures AND Visual/3D/2D-Map verification. Dispatched by Chief of Staff as fresh, unprimed parallel domain instances (e.g., Trees + Scene for 3D towns, Map + Crop for 2D maps, or Engine + Visual for full slices) with SHA256-bound gate stamp authority.
 ---
 
