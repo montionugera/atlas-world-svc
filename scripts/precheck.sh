@@ -479,7 +479,15 @@ godot_import_audit() {
 # (rsvg-convert) is reported but never fails the gate, matching the tests'
 # own self-skip behavior.
 system_deps_check() { node "$REPO_ROOT/scripts/check-system-deps.mjs"; }
-raw_blob_guard() { python3 "$REPO_ROOT/scripts/lint_file_size.py" --binary-guard --repo "$REPO_ROOT"; }
+raw_blob_guard() {
+  local base
+  if base=$(cd "$REPO_ROOT" && gate_base); then
+    python3 "$REPO_ROOT/scripts/lint_file_size.py" --binary-guard --repo "$REPO_ROOT" --base "$base"
+  else
+    echo "⚠️  no gate base — checking the index only, not this branch's commits"
+    python3 "$REPO_ROOT/scripts/lint_file_size.py" --binary-guard --repo "$REPO_ROOT"
+  fi
+}
 disk_hygiene_tests() { ( cd "$REPO_ROOT" && node --test scripts/tests/disk-hygiene.test.mjs ) }
 
 art_forge_tests() {

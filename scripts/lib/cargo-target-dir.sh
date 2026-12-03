@@ -8,20 +8,33 @@ atlas_cargo_target_dir() {
   if [ -n "${CARGO_TARGET_DIR:-}" ]; then echo "$CARGO_TARGET_DIR"; return; fi
   if [ -n "${ATLAS_CARGO_TARGET_DIR:-}" ]; then echo "$ATLAS_CARGO_TARGET_DIR"; return; fi
   main="$(git -C "$root" worktree list --porcelain 2>/dev/null | awk 'NR==1{sub(/^worktree /,""); print}')"
+  [ -n "$main" ] || echo "⚠️  git worktree list failed in $root — using a per-checkout cargo target" >&2
   echo "${main:-$root}/server-rs/target-agy"
 }
 
-# Holds an exclusive flock on the target for the rest of the calling (sub)shell:
-# python locks fd 9, and the lock lives on while the shell keeps fd 9 open.
+# Holds an exclusive flock on <target>.lock for the rest of the calling
+# (sub)shell: python locks fd 9, and the lock lives while the shell keeps fd 9
+# open. The file sits beside the target so `cargo clean` cannot swap its inode.
+# Children inherit fd 9; a leaked one could hold it forever, hence the timeout.
 atlas_cargo_lock() {
-  mkdir -p "$1"
-  exec 9>"$1/.atlas-cargo.lock"
-  python3 -c 'import fcntl
-try:
-    fcntl.flock(9, fcntl.LOCK_EX | fcntl.LOCK_NB)
-except BlockingIOError:
-    print("⏳ another checkout is building in the shared cargo target; waiting", flush=True)
-    fcntl.flock(9, fcntl.LOCK_EX)'
+  mkdir -p "$(dirname "$1")"
+  exec 9>"$1.lock"
+  python3 - "$1.lock" "${ATLAS_CARGO_LOCK_TIMEOUT:-1800}" <<'LOCKPY'
+import fcntl, sys, time
+lock, deadline = sys.argv[1], time.monotonic() + float(sys.argv[2])
+waiting = False
+while True:
+    try:
+        fcntl.flock(9, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        break
+    except BlockingIOError:
+        if time.monotonic() >= deadline:
+            sys.exit(f"❌ timed out waiting for the shared cargo target lock {lock} (ATLAS_CARGO_LOCK_TIMEOUT={sys.argv[2]}s); see who holds it: lsof {lock}")
+        if not waiting:
+            print("⏳ another checkout is building in the shared cargo target; waiting", flush=True)
+            waiting = True
+        time.sleep(0.5)
+LOCKPY
 }
 
 # server-rs embeds content/**/*.json (outside the crate) with include_str!, and
@@ -37,8 +50,8 @@ scrub_foreign_server_rs_depinfo() {
   while IFS= read -r f; do
     d="$(dirname "$f")"
     [ -d "$d" ] || continue
-    all=$(LC_ALL=C grep -aoF "/server-rs/" "$f" | wc -l)
-    own=$(LC_ALL=C grep -aoF "$2/server-rs/" "$f" | wc -l)
+    all=$({ LC_ALL=C grep -aoF "/server-rs/" "$f" || true; } | wc -l)
+    own=$({ LC_ALL=C grep -aoF "$2/server-rs/" "$f" || true; } | wc -l)
     if [ "$all" -ne "$own" ]; then rm -rf "$d"; dropped=$((dropped + 1)); fi
   done < <(find "$1"/*/.fingerprint -maxdepth 2 -path '*/server-rs-*/dep-*' -type f -print0 2>/dev/null | LC_ALL=C xargs -0 grep -laF "/server-rs/" 2>/dev/null)
   [ "$dropped" -gt 0 ] && echo "🧹 dropped $dropped server-rs fingerprint(s) recording another checkout's paths — server-rs will rebuild"
