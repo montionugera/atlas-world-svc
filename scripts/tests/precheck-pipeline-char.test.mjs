@@ -133,6 +133,9 @@ test("PRECHECK_FULL=0: studio-cache leaks and scenes outside assets/ still reach
     "game-client/studio-cache/hero.glb", "game-client/scenes/props/new.tscn",
     "game-client/materials/stone.tres", "game-client/.gitignore",
   ]) routes([p], Y, Y, N);
+  routes(["game-client/studio-cache/notes.md"], Y, N, N);
+  routes(["game-client/assets/data/towns/maro_bell_v3_town/leak.glb"], Y, Y, Y);
+  routes(["game-client/assets/data/towns/maro_bell_v3_town/leak.tscn"], Y, Y, Y);
 });
 
 test("PRECHECK_FULL=0: docs never run a sub-gate; town v3 docs stay out of town v3 and Godot", () => {
@@ -180,6 +183,7 @@ test("PRECHECK_FULL=0 section guard: SKIP off-route, RUN on-route, RUN when chan
       assert.match(run.stdout, /pipeline char — FAIL/);
     }
     const full = gate(guardPlan(g, ["server-rs/src/main.rs"]), { PRECHECK_FULL: "1" });
+    assert.equal(full.status, 1, `${g} PRECHECK_FULL=1\n${full.stdout}`);
     assert.match(full.stdout, /RAN/, `${g} PRECHECK_FULL=1\n${full.stdout}`);
   }
 });

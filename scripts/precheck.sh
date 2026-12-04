@@ -206,7 +206,9 @@ sub_gate_selected() {
   case "$1" in
     manifest_hygiene_gate)
       # All of game-client/: check (W) scans the whole tree for studio-cache leaks.
-      kept=$(grep -viE "$TOWN_V3_DATA|^game-client/.*\.md$" <<<"$2"); grep -qE "$MANIFEST_HYGIENE_PATHS" <<<"$kept" ;;
+      # Only v3 town plan JSON leaves it; any tracked studio-cache/ file is a leak whatever its extension.
+      grep -qE '^game-client/studio-cache/' <<<"$2" && return 0
+      kept=$(grep -viE "${TOWN_V3_DATA}.*\.json$|^game-client/.*\.md$" <<<"$2"); grep -qE "$MANIFEST_HYGIENE_PATHS" <<<"$kept" ;;
     godot_char_env_probes)
       kept=$(grep -viE "${TOWN_V3_DATA}.*\.(json|md)$|\.md$" <<<"$2"); grep -qE "$GODOT_CHAR_ENV_PATHS" <<<"$kept" ;;
     town_v3_slice_gate)
