@@ -2,6 +2,7 @@ extends Node3D
 
 const PropColliders = preload("res://src/World/TownV3PropColliders.gd")
 const TownBackdrop = preload("res://src/World/TownV3TownBackdrop.gd")
+const PropPbrCalibrator = preload("res://src/World/PropPbrCalibrator.gd")
 
 @export_file("*.json") var kit_path := "res://assets/data/towns/maro_bell_v3_finish_kit.json"
 
@@ -1106,7 +1107,7 @@ func _is_water_node(baked: Dictionary, node_name: String) -> bool:
 
 func _load_scene(path: String) -> PackedScene:
 	if not _scenes.has(path):
-		_scenes[path] = load(path)
+		_scenes[path] = PropPbrCalibrator.calibrated_scene(load(path), path)
 	return _scenes[path]
 
 func _disable_shadows_recursive(node: Node) -> void:
