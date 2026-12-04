@@ -48,7 +48,7 @@
   ],
   "integrator": {
     "role": "Integrator",
-    "owns": ["pnpm-workspace.yaml", "pnpm-lock.yaml", "README.md", "CLAUDE.md", "k8s/**", ".github/**", ".claude/team-org.json", ".gitignore"],
+    "owns": ["pnpm-workspace.yaml", "pnpm-lock.yaml", "README.md", "CLAUDE.md", "k8s/**", ".github/**", ".claude/team-org.json", ".gitignore", "art-source/LICENSES.md"],
     "build_cmd": "./scripts/precheck.sh --no-install"
   },
   "falsifiers": [
