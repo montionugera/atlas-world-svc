@@ -4180,8 +4180,10 @@
     "from_idea": "I-408",
     "created_at": "2026-12-04T15:52:59.008189+00:00",
     "claimed_by": "claude-a6c35399",
-    "status": "claimed",
-    "release_version": null,
-    "claimed_at": "2026-12-04T15:53:16.988466+00:00"
+    "status": "shipped",
+    "release_version": "1.38",
+    "claimed_at": "2026-12-04T15:53:16.988466+00:00",
+    "shipped_at": "2026-12-04T16:36:20.641120+00:00",
+    "shipped_sha": "c603ac2704b9768219d983dccc6cc12dbc1a0477"
   }
 ]
