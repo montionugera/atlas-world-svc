@@ -2508,5 +2508,11 @@
     "title": "Context diet: move 3D env M1-M7 rules out of CLAUDE.md",
     "created_at": "2026-12-04T02:19:51.048444+00:00",
     "promoted_to": "F-318"
+  },
+  {
+    "id": "I-404",
+    "title": "Concept inventory gate for towns: type-by-type list from concept first, checked by script",
+    "created_at": "2026-12-04T07:12:40.435102+00:00",
+    "promoted_to": null
   }
 ]
