@@ -192,10 +192,10 @@ if [ "${1:-}" = "--print-rust-selector" ]; then
 fi
 
 # F-174 / F-320: the pipeline-character work runs as three sub-gates, each only when one of its paths changed.
-MANIFEST_HYGIENE_PATHS='^(game-client/assets/|atelier/asset-forge/|\.gitignore$|\.github/workflows/ci\.yml$|content/asset-taxonomy\.json$|content/generated/asset-keys\.json$|art-source/LICENSES\.md$|scripts/check_asset_manifest\.mjs$|scripts/bake_thumbnails\.mjs$|scripts/lib/(anim-clips|pull-entry|studio-pull|studio-token|license-policy|thumbkey)\.mjs$|scripts/studio-pull\.mjs$|scripts/precheck\.sh$|scripts/tests/(studio-pull|pull-entry|anim-clips|precheck-pipeline-char|precheck-docs-fastpath|bake-thumbnails-pull)\.test\.mjs$|scripts/tests/fixtures/studio/)'
+MANIFEST_HYGIENE_PATHS='^(game-client/|atelier/asset-forge/|\.gitignore$|\.github/workflows/ci\.yml$|content/asset-taxonomy\.json$|content/generated/asset-keys\.json$|art-source/LICENSES\.md$|scripts/check_asset_manifest\.mjs$|scripts/bake_thumbnails\.mjs$|scripts/lib/(anim-clips|pull-entry|studio-pull|studio-token|license-policy|thumbkey)\.mjs$|scripts/studio-pull\.mjs$|scripts/precheck\.sh$|scripts/tests/(studio-pull|pull-entry|anim-clips|precheck-pipeline-char|precheck-docs-fastpath|bake-thumbnails-pull)\.test\.mjs$|scripts/tests/fixtures/studio/)'
 GODOT_CHAR_ENV_PATHS='^(game-client/|atelier/asset-forge/|\.github/workflows/ci\.yml$|scripts/godot-verify\.sh$|scripts/precheck\.sh$|content/maps/maro-bell\.json$|scripts/tests/(maro-bell|godot-verify|anim-clips)\.test\.mjs$)'
 # Matched case-insensitively: towns spell v3 as _v3, -v3 or _V3.
-TOWN_V3_PATHS='^(tools/town_pipeline_v3/|scripts/town[-_]v3[-_][a-z0-9_-]+\.(sh|py|mjs)$|game-client/assets/data/towns/.*[-_]v3|game-client/scenes/(towns|verify)/.*[-_]v3|game-client/src/World/.*(town|v3).*\.(cs|gd)$|game-client/(GameClient\.csproj|project\.godot|Directory\.Build\.)|scripts/precheck\.sh$|\.github/workflows/ci\.yml$)'
+TOWN_V3_PATHS='^(tools/town_pipeline_v3/|scripts/town[-_]v3[-_][a-z0-9_-]+\.(sh|py|mjs)$|game-client/assets/data/towns/.*[-_]v3|game-client/scenes/(towns|verify)/.*[-_]v3|game-client/src/World/.*(town|v3).*\.(cs|gd)$|game-client/src/World/EntityView\.cs$|game-client/(GameClient\.csproj|project\.godot|Directory\.Build\.)|scripts/precheck\.sh$|\.github/workflows/ci\.yml$)'
 TOWN_V3_DATA='^game-client/assets/data/towns/.*[-_]v3'
 PIPELINE_SUB_GATES="manifest_hygiene_gate godot_char_env_probes town_v3_slice_gate"
 
@@ -205,7 +205,8 @@ sub_gate_selected() {
   local kept
   case "$1" in
     manifest_hygiene_gate)
-      kept=$(grep -viE "$TOWN_V3_DATA" <<<"$2"); grep -qE "$MANIFEST_HYGIENE_PATHS" <<<"$kept" ;;
+      # All of game-client/: check (W) scans the whole tree for studio-cache leaks.
+      kept=$(grep -viE "$TOWN_V3_DATA|^game-client/.*\.md$" <<<"$2"); grep -qE "$MANIFEST_HYGIENE_PATHS" <<<"$kept" ;;
     godot_char_env_probes)
       kept=$(grep -viE "${TOWN_V3_DATA}.*\.(json|md)$|\.md$" <<<"$2"); grep -qE "$GODOT_CHAR_ENV_PATHS" <<<"$kept" ;;
     town_v3_slice_gate)

@@ -118,13 +118,21 @@ test("PRECHECK_FULL=0 (#78): new gate scripts route to their own sub-gate", () =
 });
 
 test("PRECHECK_FULL=0: town v3 runtime scenes, scripts and build files", () => {
-  routes(["game-client/scenes/towns/linde_glaze_v3_slice_greybox.tscn"], N, Y, Y);
-  routes(["game-client/src/World/LindeGlazeV3Verify.cs"], N, Y, Y);
-  routes(["game-client/src/World/TownV3Finish.gd"], N, Y, Y);
-  routes(["game-client/GameClient.csproj"], N, Y, Y);
-  routes(["game-client/project.godot"], N, Y, Y);
-  routes(["game-client/src/World/LindeGlazeVerify.cs"], N, Y, N);
-  routes(["game-client/src/World/AnimationController.cs"], N, Y, N);
+  routes(["game-client/scenes/towns/linde_glaze_v3_slice_greybox.tscn"], Y, Y, Y);
+  routes(["game-client/src/World/LindeGlazeV3Verify.cs"], Y, Y, Y);
+  routes(["game-client/src/World/TownV3Finish.gd"], Y, Y, Y);
+  routes(["game-client/src/World/EntityView.cs"], Y, Y, Y);
+  routes(["game-client/GameClient.csproj"], Y, Y, Y);
+  routes(["game-client/project.godot"], Y, Y, Y);
+  routes(["game-client/src/World/LindeGlazeVerify.cs"], Y, Y, N);
+  routes(["game-client/src/World/AnimationController.cs"], Y, Y, N);
+});
+
+test("PRECHECK_FULL=0: studio-cache leaks and scenes outside assets/ still reach the manifest leak guard (W)", () => {
+  for (const p of [
+    "game-client/studio-cache/hero.glb", "game-client/scenes/props/new.tscn",
+    "game-client/materials/stone.tres", "game-client/.gitignore",
+  ]) routes([p], Y, Y, N);
 });
 
 test("PRECHECK_FULL=0: docs never run a sub-gate; town v3 docs stay out of town v3 and Godot", () => {
@@ -141,6 +149,38 @@ test("PRECHECK_FULL=0: mixed .gitignore + Rust runs manifest hygiene only", () =
 test("PRECHECK_FULL=1 forces all three sub-gates on, whatever changed", () => {
   for (const paths of [["server-rs/src/main.rs"], ["docs/x.md"], [".gitignore"]]) {
     assert.deepEqual(subGates(paths, { PRECHECK_FULL: "1" }), Object.fromEntries(SUB_GATES.map((g) => [g, Y])));
+  }
+});
+
+// The plan file is sourced after precheck.sh defines its functions, so it can stub them:
+// each stubbed first step prints RAN and fails, proving the section got past its path guard.
+function guardPlan(gateName, changed) {
+  const plan = testPlan(`pipeline char|${gateName}`);
+  const cp = changed === null ? "return 1" : `printf '%s\\n' ${changed.map((p) => `'${p}'`).join(" ")}`;
+  writeFileSync(plan, `${readFileSync(plan, "utf8")}changed_paths() { ${cp}; }\n` +
+    `studio_pull_required() { echo RAN; return 1; }\npython3() { echo RAN; return 1; }\n`);
+  return plan;
+}
+
+test("PRECHECK_FULL=0 section guard: SKIP off-route, RUN on-route, RUN when changed paths are unknown (fail closed)", () => {
+  const onRoute = {
+    manifest_hygiene_gate: "scripts/check_asset_manifest.mjs",
+    godot_char_env_probes: "scripts/godot-verify.sh",
+    town_v3_slice_gate: "tools/town_pipeline_v3/town_v3.py",
+  };
+  for (const g of SUB_GATES) {
+    const skip = gate(guardPlan(g, ["server-rs/src/main.rs"]), { PRECHECK_FULL: "0" });
+    assert.equal(skip.status, 3, `${g} skip\n${skip.stdout}`);
+    assert.match(skip.stdout, /pipeline char — SKIP/);
+    assert.doesNotMatch(skip.stdout, /RAN/);
+    for (const changed of [[onRoute[g]], null]) {
+      const run = gate(guardPlan(g, changed), { PRECHECK_FULL: "0" });
+      assert.equal(run.status, 1, `${g} ${changed}\n${run.stdout}`);
+      assert.match(run.stdout, /RAN/);
+      assert.match(run.stdout, /pipeline char — FAIL/);
+    }
+    const full = gate(guardPlan(g, ["server-rs/src/main.rs"]), { PRECHECK_FULL: "1" });
+    assert.match(full.stdout, /RAN/, `${g} PRECHECK_FULL=1\n${full.stdout}`);
   }
 });
 
