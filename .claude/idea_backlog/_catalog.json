@@ -2532,5 +2532,11 @@
     "title": "server-rs Dockerfile: stub benches so the dependency cache layer builds without || true",
     "created_at": "2026-12-04T13:55:40.819199+00:00",
     "promoted_to": "F-321"
+  },
+  {
+    "id": "I-408",
+    "title": "IMP-2026-W49-game_world-03 prop PBR audit gate + runtime calibrator",
+    "created_at": "2026-12-04T15:52:29.135934+00:00",
+    "promoted_to": null
   }
 ]
