@@ -4179,8 +4179,9 @@
     "title": "IMP-2026-W49-game_world-03 prop PBR audit gate + runtime calibrator",
     "from_idea": "I-408",
     "created_at": "2026-12-04T15:52:59.008189+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-04T15:53:16.988466+00:00"
   }
 ]
