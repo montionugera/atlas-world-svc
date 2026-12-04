@@ -4200,5 +4200,14 @@
     "claimed_at": "2026-12-04T18:53:24.517456+00:00",
     "shipped_at": "2026-12-04T19:14:23.792611+00:00",
     "shipped_sha": "c84cd7d8d59e1530833fb471a5494a0b1b42da83"
+  },
+  {
+    "id": "F-324",
+    "title": "Gate 1: run godot PBR audit pytest fail-closed in godot_import_audit (F-322 follow-up)",
+    "from_idea": "I-410",
+    "created_at": "2026-12-04T22:22:44.896203+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   }
 ]
