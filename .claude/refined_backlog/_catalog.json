@@ -4194,8 +4194,9 @@
     "title": "Wire server-rs docker-context test into the Rust gate",
     "from_idea": "I-409",
     "created_at": "2026-12-04T18:53:06.749799+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-04T18:53:24.517456+00:00"
   }
 ]
