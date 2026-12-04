@@ -4,6 +4,8 @@ paths:
   - "tools/**"
   - "atelier/**"
   - "content/studio/**"
+  - ".agents/**"
+  - "docs/studio/**"
 ---
 
 # 3D environment, town and studio-org rules (moved from `CLAUDE.md`, F-318)
