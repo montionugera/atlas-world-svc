@@ -96,3 +96,43 @@ test("runtime content reads: a dynamic base that cannot be reduced fails closed"
   const src = 'fn f(root: &str) { let _ = format!("{root}/content/data.json"); }\n';
   assert.equal(selectInFixture(t, src, "docs/a.md"), "RUN");
 });
+
+test("editing the Docker context test suite triggers Rust, and so does the server-rs Dockerfile", () => {
+  assert.equal(select("scripts/tests/server-rs-docker-context.test.mjs"), "RUN");
+  assert.equal(select("server-rs/Dockerfile"), "RUN");
+  assert.equal(select(".dockerignore"), "RUN");
+  assert.equal(select("client/react-client/src/App.tsx"), "SKIP");
+});
+
+function runRustGates(t, { cargoRc = 0, nodeRc = 0, missingTest = false }) {
+  const fixture = mkdtempSync(join(tmpdir(), "precheck-rust-gates-"));
+  t.after(() => rmSync(fixture, { recursive: true, force: true }));
+  for (const dir of ["server-rs", "scripts/lib", "scripts/tests"]) mkdirSync(join(fixture, dir), { recursive: true });
+  writeFileSync(join(fixture, "scripts/lib/cargo-target-dir.sh"), "atlas_cargo_prepare() { :; }\n");
+  if (!missingTest) writeFileSync(join(fixture, "scripts/tests/server-rs-docker-context.test.mjs"), "");
+  const body = readFileSync(join(root, "scripts/precheck.sh"), "utf8").match(/^rust_gates\(\) \{\n[\s\S]*?\n\}$/m)?.[0];
+  assert.ok(body, "rust_gates() not found in precheck.sh");
+  const script = `${body}
+cargo() { [ "$1" != test ] || { echo CARGO_TEST; return ${cargoRc}; }; }
+${missingTest ? "" : `node() { echo "NODE $*"; return ${nodeRc}; }`}
+CARGO_TARGET_DIR=x ATLAS_CARGO_JOBS=1
+rust_gates`;
+  const env = { ...process.env, REPO_ROOT: fixture };
+  delete env.NODE_TEST_CONTEXT;
+  return spawnSync("bash", ["-c", script], { encoding: "utf8", timeout: 10000, env });
+}
+
+test("rust_gates runs the Docker context test after cargo test and fails closed", (t) => {
+  const ran = "NODE --test scripts/tests/server-rs-docker-context.test.mjs";
+  const ok = runRustGates(t, { cargoRc: 0, nodeRc: 0 });
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.ok(ok.stdout.indexOf(ran) > ok.stdout.indexOf("CARGO_TEST"), ok.stdout);
+  assert.notEqual(runRustGates(t, { cargoRc: 0, nodeRc: 1 }).status, 0);
+  const cargoFailed = runRustGates(t, { cargoRc: 1, nodeRc: 0 });
+  assert.notEqual(cargoFailed.status, 0);
+  assert.ok(!cargoFailed.stdout.includes(ran), cargoFailed.stdout);
+  const missing = runRustGates(t, { missingTest: true });
+  assert.ok(missing.stdout.includes("CARGO_TEST"), missing.stdout);
+  assert.notEqual(missing.status, 0, "a missing Docker context test must fail the gate");
+  assert.match(missing.stdout + missing.stderr, /server-rs-docker-context\.test\.mjs/);
+});

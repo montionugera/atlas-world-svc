@@ -164,7 +164,7 @@ rust_paths_relevant() {
   embedded=$(rust_embedded_paths) || return 0
   prefixes=$(rust_runtime_prefixes) || return 0
   while IFS= read -r path; do
-    case "$path" in server-rs/*|scripts/precheck.sh) return 0 ;; esac
+    case "$path" in server-rs/*|.dockerignore|scripts/precheck.sh|scripts/tests/server-rs-docker-context.test.mjs) return 0 ;; esac
     if printf '%s\n' "$embedded" | grep -Fx -- "$path" >/dev/null; then return 0; fi
     while IFS= read -r prefix; do
       [ -n "$prefix" ] || continue
@@ -427,7 +427,8 @@ rust_gates() {
     # same on every machine.
     cd "$REPO_ROOT/server-rs" && cargo fmt --check && cargo clippy --jobs "$ATLAS_CARGO_JOBS" --all-targets -- -D warnings &&
       cargo test --jobs "$ATLAS_CARGO_JOBS" -- --test-threads="$ATLAS_CARGO_JOBS"
-  )
+  ) || return
+  (cd "$REPO_ROOT" && node --test scripts/tests/server-rs-docker-context.test.mjs)
 }
 
 # Selective wrapper: SKIP (rc 77) when no changed path can reach server-rs.
