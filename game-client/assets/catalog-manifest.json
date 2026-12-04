@@ -5801,6 +5801,1221 @@
       "license": "CC0",
       "tier": "seed",
       "label": "Tree Bare 2 C Color1"
+    },
+    "env:shared_boot_scraper": {
+      "scene": "res://studio-cache/aa232e3c9efb1ec931b8ccd9005345c4dfc5b86eccca8bf3850ba1d5d1b35469.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8bd1-7322-a74f-87700201b6bd (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Wayside Boot Scraper",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8bd1-7322-a74f-87700201b6bd",
+        "tag": "cala-knight-props-1204",
+        "sha256": "aa232e3c9efb1ec931b8ccd9005345c4dfc5b86eccca8bf3850ba1d5d1b35469"
+      }
+    },
+    "env:shared_parcel_drop": {
+      "scene": "res://studio-cache/f0151ab2fa640dbf9a8696239c7a31b5782ba8d1c1d52389e4bd2da6101f3d90.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8bcb-75d3-9634-c5a6ce3b3ef1 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Roadside Parcel Drop",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8bcb-75d3-9634-c5a6ce3b3ef1",
+        "tag": "cala-knight-props-1204",
+        "sha256": "f0151ab2fa640dbf9a8696239c7a31b5782ba8d1c1d52389e4bd2da6101f3d90"
+      }
+    },
+    "env:shared_loading_chock": {
+      "scene": "res://studio-cache/0457dbf32c57072d2eccd682d9c370d4246050a28e230ab5f45f7b91c6eba294.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8bcb-7093-b0da-c924bf1d2009 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Loading Bay Wheel Chock",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8bcb-7093-b0da-c924bf1d2009",
+        "tag": "cala-knight-props-1204",
+        "sha256": "0457dbf32c57072d2eccd682d9c370d4246050a28e230ab5f45f7b91c6eba294"
+      }
+    },
+    "env:shared_grain_measure": {
+      "scene": "res://studio-cache/0e5882693a4a52f106ba89e512d8ff9da9fb8450b20e6541bed296eee076cc87.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8bd1-7e45-8599-f56ebaa1bbc2 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Guild Grain Measure",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8bd1-7e45-8599-f56ebaa1bbc2",
+        "tag": "cala-knight-props-1204",
+        "sha256": "0e5882693a4a52f106ba89e512d8ff9da9fb8450b20e6541bed296eee076cc87"
+      }
+    },
+    "env:shared_cheese_press": {
+      "scene": "res://studio-cache/706e4136adda31e6c250d71490db5cbd538c5d63a6767c8a4c95345da02e4b17.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8c09-7c10-86e6-c7c9a931f483 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Countertop Cheese Press",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8c09-7c10-86e6-c7c9a931f483",
+        "tag": "cala-knight-props-1204",
+        "sha256": "706e4136adda31e6c250d71490db5cbd538c5d63a6767c8a4c95345da02e4b17"
+      }
+    },
+    "env:shared_freight_skid": {
+      "scene": "res://studio-cache/80cd2950a7ba25b035628ebdf63619b3847193897d55b468a3ef760eb6cdf5cb.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8c64-7fb2-9eb6-001d7b5b8ba1 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Freight Runner Sled",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8c64-7fb2-9eb6-001d7b5b8ba1",
+        "tag": "cala-knight-props-1204",
+        "sha256": "80cd2950a7ba25b035628ebdf63619b3847193897d55b468a3ef760eb6cdf5cb"
+      }
+    },
+    "env:shared_welcome_loaf": {
+      "scene": "res://studio-cache/634a47c4138e6f9a2923685a827893aac461b835e48f604631517bcdda61a805.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8c64-7778-8412-3c005d5802fd (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Welcome Loaf Doorstone",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8c64-7778-8412-3c005d5802fd",
+        "tag": "cala-knight-props-1204",
+        "sha256": "634a47c4138e6f9a2923685a827893aac461b835e48f604631517bcdda61a805"
+      }
+    },
+    "env:shared_corner_guard": {
+      "scene": "res://studio-cache/8dfc39b92c26de66335efed8cd658dc3d1b9e78c2ea012666d070e491901cb81.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8c64-7089-9fe5-4c5d08cdd830 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Cartwheel Corner Guard",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8c64-7089-9fe5-4c5d08cdd830",
+        "tag": "cala-knight-props-1204",
+        "sha256": "8dfc39b92c26de66335efed8cd658dc3d1b9e78c2ea012666d070e491901cb81"
+      }
+    },
+    "env:shared_rain_runnel": {
+      "scene": "res://studio-cache/84e15fb148dc67b74b8818d9abd48f21e1d43570a583e1b250b7e5529ff5f793.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8c66-720c-a3d9-97c6c22f70aa (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Eaves Splash Channel",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8c66-720c-a3d9-97c6c22f70aa",
+        "tag": "cala-knight-props-1204",
+        "sha256": "84e15fb148dc67b74b8818d9abd48f21e1d43570a583e1b250b7e5529ff5f793"
+      }
+    },
+    "env:hearth_oven_call_post": {
+      "scene": "res://studio-cache/417e5961d6c93625f98bd37af72db25fc180a5399708591437c909b2cf41f064.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8ca2-77d5-9820-be4713423244 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Baker’s Batch Post",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8ca2-77d5-9820-be4713423244",
+        "tag": "cala-knight-props-1204",
+        "sha256": "417e5961d6c93625f98bd37af72db25fc180a5399708591437c909b2cf41f064"
+      }
+    },
+    "env:hearth_warming_tile": {
+      "scene": "res://studio-cache/de197765f140902c7f3be6fe0205cb0f57a1b119ab767bd90271e1d5d9d8da92.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8ca4-71b8-ab78-d14eaae254cd (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Thermal Footwarmer",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8ca4-71b8-ab78-d14eaae254cd",
+        "tag": "cala-knight-props-1204",
+        "sha256": "de197765f140902c7f3be6fe0205cb0f57a1b119ab767bd90271e1d5d9d8da92"
+      }
+    },
+    "env:hearth_slip_wheel": {
+      "scene": "res://studio-cache/56bc61aa3b28a6ee7091af3fac3dd4cab8711e9ad3fe10c2d73568d65f799440.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8caa-7ca6-ae00-287c3e4ad9ec (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Clover Potter’s Wheel",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8caa-7ca6-ae00-287c3e4ad9ec",
+        "tag": "cala-knight-props-1204",
+        "sha256": "56bc61aa3b28a6ee7091af3fac3dd4cab8711e9ad3fe10c2d73568d65f799440"
+      }
+    },
+    "env:hearth_cinnamon_quern": {
+      "scene": "res://studio-cache/a3277966ba04363b931315511f1726e2df506fc74942de80a3f93b29c46620ed.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8ca9-72e1-844e-e92362e8bfc6 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Fairground Cinnamon Mill",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8ca9-72e1-844e-e92362e8bfc6",
+        "tag": "cala-knight-props-1204",
+        "sha256": "a3277966ba04363b931315511f1726e2df506fc74942de80a3f93b29c46620ed"
+      }
+    },
+    "env:hearth_first_firing": {
+      "scene": "res://studio-cache/5cde4022602c9a59288fd7cc423f0a935c6d5953bf3410cc5a427b4401eece70.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8ccf-7bc6-9c03-d1657e86ac45 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "First Firing Tablet",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8ccf-7bc6-9c03-d1657e86ac45",
+        "tag": "cala-knight-props-1204",
+        "sha256": "5cde4022602c9a59288fd7cc423f0a935c6d5953bf3410cc5a427b4401eece70"
+      }
+    },
+    "env:hearth_creek_otter": {
+      "scene": "res://studio-cache/3a6ff405f8bc560b630488b3bd76fc2d1234a493260b307ad02ff362d1edde81.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8d9b-79d7-a32a-794ec4ea0e3a (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Creek-Taster Otter",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8d9b-79d7-a32a-794ec4ea0e3a",
+        "tag": "cala-knight-props-1204",
+        "sha256": "3a6ff405f8bc560b630488b3bd76fc2d1234a493260b307ad02ff362d1edde81"
+      }
+    },
+    "env:hearth_keyhole_springer": {
+      "scene": "res://studio-cache/c7d91f8abc5e2e10d2a3b01e00610ea87627ed0981d7687ec1335a5e687136ac.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8cd3-79c1-8b50-3e317f533a88 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Teapot Arch Springer",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8cd3-79c1-8b50-3e317f533a88",
+        "tag": "cala-knight-props-1204",
+        "sha256": "c7d91f8abc5e2e10d2a3b01e00610ea87627ed0981d7687ec1335a5e687136ac"
+      }
+    },
+    "env:hearth_clover_stoop": {
+      "scene": "res://studio-cache/bbb8d2cccd3b9deba9ce629c4bcdc69ba3247946e4d09dbd42f8dfc319da301b.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8da4-703b-904c-220f11bb8827 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Clover Tile Stoop",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8da4-703b-904c-220f11bb8827",
+        "tag": "cala-knight-props-1204",
+        "sha256": "bbb8d2cccd3b9deba9ce629c4bcdc69ba3247946e4d09dbd42f8dfc319da301b"
+      }
+    },
+    "env:steppe_wind_dial": {
+      "scene": "res://studio-cache/50543d01dfb085d94ae6876c85325774e722be7d3632affbaa1de8d17cb09825.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8d04-76ff-98da-e2c1cbc495ca (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Courier Crosswind Dial",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8d04-76ff-98da-e2c1cbc495ca",
+        "tag": "cala-knight-props-1204",
+        "sha256": "50543d01dfb085d94ae6876c85325774e722be7d3632affbaa1de8d17cb09825"
+      }
+    },
+    "env:steppe_axle_oiler": {
+      "scene": "res://studio-cache/0f82e316362a1ff3f8ed08fd04b64d261bcea5419e2a653609bf41e0bc55c21f.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8d02-7ff5-9f13-fced271cd190 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Public Axle Oiler",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8d02-7ff5-9f13-fced271cd190",
+        "tag": "cala-knight-props-1204",
+        "sha256": "0f82e316362a1ff3f8ed08fd04b64d261bcea5419e2a653609bf41e0bc55c21f"
+      }
+    },
+    "env:steppe_spring_winder": {
+      "scene": "res://studio-cache/271603a6b2462fa6f7608ad71c444e068c9830ee70c3d09d1b37ec2e83eab338.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8d39-7994-a5c6-11b6b0aa6794 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Spring-Miner’s Winder",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8d39-7994-a5c6-11b6b0aa6794",
+        "tag": "cala-knight-props-1204",
+        "sha256": "271603a6b2462fa6f7608ad71c444e068c9830ee70c3d09d1b37ec2e83eab338"
+      }
+    },
+    "env:steppe_rivet_squeezer": {
+      "scene": "res://studio-cache/0352e1698db2b29aced967da484088b88707699feb1ac77b27796cc4226ffa57.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8d38-7036-9333-cd64d52c3903 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Gearwright’s Rivet Press",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8d38-7036-9333-cd64d52c3903",
+        "tag": "cala-knight-props-1204",
+        "sha256": "0352e1698db2b29aced967da484088b88707699feb1ac77b27796cc4226ffa57"
+      }
+    },
+    "env:steppe_titan_molar": {
+      "scene": "res://studio-cache/9573d005c803efe569cac3b66bf3a97f8a4324a4554fed77cd8aaa648b313b14.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8d6a-787e-8aeb-3b02537b8fdd (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Titan’s First Tooth",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8d6a-787e-8aeb-3b02537b8fdd",
+        "tag": "cala-knight-props-1204",
+        "sha256": "9573d005c803efe569cac3b66bf3a97f8a4324a4554fed77cd8aaa648b313b14"
+      }
+    },
+    "env:steppe_noon_cam": {
+      "scene": "res://studio-cache/b74ff9107355d5ff7f74bcd430a6ab1b9d6a41f053aa48a65a5d5648e3c0c0ac.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8d70-770e-8f62-83ba3fccde44 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Twin-Metal Noon Clock",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8d70-770e-8f62-83ba3fccde44",
+        "tag": "cala-knight-props-1204",
+        "sha256": "b74ff9107355d5ff7f74bcd430a6ab1b9d6a41f053aa48a65a5d5648e3c0c0ac"
+      }
+    },
+    "env:steppe_cog_riser": {
+      "scene": "res://studio-cache/85650e37fbd6d2ba4f4e5095a3d3a62544751f4bf905a02df8636634e283a343.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8e7c-778e-bb05-2892d427faff (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Gear-Hub Cog Steps",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8e7c-778e-bb05-2892d427faff",
+        "tag": "cala-knight-props-1204",
+        "sha256": "85650e37fbd6d2ba4f4e5095a3d3a62544751f4bf905a02df8636634e283a343"
+      }
+    },
+    "env:steppe_bearing_foot": {
+      "scene": "res://studio-cache/b280bad520604308a0711b28d665048dc4a0cd3c6961495cf510c1c59ac63bfe.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8d9c-7ee3-8541-b37fcec92f1a (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Windmill Bearing Foot",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8d9c-7ee3-8541-b37fcec92f1a",
+        "tag": "cala-knight-props-1204",
+        "sha256": "b280bad520604308a0711b28d665048dc4a0cd3c6961495cf510c1c59ac63bfe"
+      }
+    },
+    "env:verdant_ferry_clapper": {
+      "scene": "res://studio-cache/7c3f41b3173a8660905e6d542a0c673847efa7cf0bdba2c3d8a1e46e1ccd4b66.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8dda-744b-92a0-a1f095b2c1f6 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Ferry Calling Drum",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8dda-744b-92a0-a1f095b2c1f6",
+        "tag": "cala-knight-props-1204",
+        "sha256": "7c3f41b3173a8660905e6d542a0c673847efa7cf0bdba2c3d8a1e46e1ccd4b66"
+      }
+    },
+    "env:verdant_paddle_rest": {
+      "scene": "res://studio-cache/32bab6bcc81b1270609859cfcb9e5867529e690ddd2c3d161e717b5149d788a9.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8dd9-737f-8fea-a26edc665531 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Ferryman’s Paddle Rest",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8dd9-737f-8fea-a26edc665531",
+        "tag": "cala-knight-props-1204",
+        "sha256": "32bab6bcc81b1270609859cfcb9e5867529e690ddd2c3d161e717b5149d788a9"
+      }
+    },
+    "env:verdant_culm_form": {
+      "scene": "res://studio-cache/445c60b0d6b476bba8682a438f02dc8ce86f74a945908372c7e2b6419fc5cb1c.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8ddc-789d-862f-0fe7a48bc8e1 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Bridgewright’s Bending Form",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8ddc-789d-862f-0fe7a48bc8e1",
+        "tag": "cala-knight-props-1204",
+        "sha256": "445c60b0d6b476bba8682a438f02dc8ce86f74a945908372c7e2b6419fc5cb1c"
+      }
+    },
+    "env:verdant_leaf_cake_mold": {
+      "scene": "res://studio-cache/99e0671027cce097f7ff1f9e7b7f8a97694221809cf9885d9cde0fcdf827eeb1.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8e0e-7263-b69c-17af1f7bee96 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Banyan Leaf Cake Mold",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8e0e-7263-b69c-17af1f7bee96",
+        "tag": "cala-knight-props-1204",
+        "sha256": "99e0671027cce097f7ff1f9e7b7f8a97694221809cf9885d9cde0fcdf827eeb1"
+      }
+    },
+    "env:verdant_turtle_oath": {
+      "scene": "res://studio-cache/ac150fc113c150ebbb204299a66f1a43618efaf443c9b453de756ddb3f558e3b.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8e30-734b-b51d-163d53a437a5 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Oathback River Turtle",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8e30-734b-b51d-163d53a437a5",
+        "tag": "cala-knight-props-1204",
+        "sha256": "ac150fc113c150ebbb204299a66f1a43618efaf443c9b453de756ddb3f558e3b"
+      }
+    },
+    "env:verdant_confluence_relief": {
+      "scene": "res://studio-cache/3a29ace0fb3daf18452e484ae153bb8579e02b478d5af7c7050f258b8a422a2d.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8e31-7f77-ba2c-b04ad3facdda (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Confluence Covenant",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8e31-7f77-ba2c-b04ad3facdda",
+        "tag": "cala-knight-props-1204",
+        "sha256": "3a29ace0fb3daf18452e484ae153bb8579e02b478d5af7c7050f258b8a422a2d"
+      }
+    },
+    "env:verdant_root_revetment": {
+      "scene": "res://studio-cache/814da6796e254f866ffe4656e183c778cc1440f3188f293424c803a24c6c5641.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8e4f-7a15-a0ba-c62c409f2431 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Banyan Bank Toe",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8e4f-7a15-a0ba-c62c409f2431",
+        "tag": "cala-knight-props-1204",
+        "sha256": "814da6796e254f866ffe4656e183c778cc1440f3188f293424c803a24c6c5641"
+      }
+    },
+    "env:verdant_bridge_socket": {
+      "scene": "res://studio-cache/015f92504472e61bc263a4398093bb9ea7ca08584d52f5dafd9a8b0bcbe27e67.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8e7a-7ba3-997b-6bdcdf2a05ff (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Bamboo Pier Socket",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8e7a-7ba3-997b-6bdcdf2a05ff",
+        "tag": "cala-knight-props-1204",
+        "sha256": "015f92504472e61bc263a4398093bb9ea7ca08584d52f5dafd9a8b0bcbe27e67"
+      }
+    },
+    "env:halo_tether_bitt": {
+      "scene": "res://studio-cache/7f6de9df1852361f067aae32a9537e09e0c2161bf7820408ee78832341373b21.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8e7c-7244-ba62-9705351952c4 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Tether-Pier Saddle",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8e7c-7244-ba62-9705351952c4",
+        "tag": "cala-knight-props-1204",
+        "sha256": "7f6de9df1852361f067aae32a9537e09e0c2161bf7820408ee78832341373b21"
+      }
+    },
+    "env:halo_upfall_gauge": {
+      "scene": "res://studio-cache/f85b58d1f8172074984a1f536557f1e9c1bdd9a9a77c459f8e25f966edd16867.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8e88-7cb3-ac05-88ff0d6fea9f (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Upfall Gauge",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8e88-7cb3-ac05-88ff0d6fea9f",
+        "tag": "cala-knight-props-1204",
+        "sha256": "f85b58d1f8172074984a1f536557f1e9c1bdd9a9a77c459f8e25f966edd16867"
+      }
+    },
+    "env:halo_chart_lap": {
+      "scene": "res://studio-cache/e6ca14836528363cb3e23755f32568e167472dff47c4a8793c5dee62d09b558f.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8ece-7f93-b531-f4b32f32cf1c (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Dream-Glass Chart Lap",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8ece-7f93-b531-f4b32f32cf1c",
+        "tag": "cala-knight-props-1204",
+        "sha256": "e6ca14836528363cb3e23755f32568e167472dff47c4a8793c5dee62d09b558f"
+      }
+    },
+    "env:halo_braid_die": {
+      "scene": "res://studio-cache/89b9df7ef129e3cda77744513dcd10b70217ae22b307d2ca02d4442c8b1b0278.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8f36-773a-931d-61eb6c142a97 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Tether-Weaver’s Braid Die",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8f36-773a-931d-61eb6c142a97",
+        "tag": "cala-knight-props-1204",
+        "sha256": "89b9df7ef129e3cda77744513dcd10b70217ae22b307d2ca02d4442c8b1b0278"
+      }
+    },
+    "env:halo_returning_drop": {
+      "scene": "res://studio-cache/3aea000c9863e1bc6538f2f9d941c962a0a68a5c3aa474b3b07d4005aa0f9d92.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8ec7-7cdc-bea2-9ee0b11a5107 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "The Returning Drop",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8ec7-7cdc-bea2-9ee0b11a5107",
+        "tag": "cala-knight-props-1204",
+        "sha256": "3aea000c9863e1bc6538f2f9d941c962a0a68a5c3aa474b3b07d4005aa0f9d92"
+      }
+    },
+    "env:halo_libration_pair": {
+      "scene": "res://studio-cache/f2b287adec06321adc0226de950146ae56049ccaa98458d506b719c9e6a62916.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8f36-780f-b0b7-e4893d6e71c7 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Libration Balance Stone",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8f36-780f-b0b7-e4893d6e71c7",
+        "tag": "cala-knight-props-1204",
+        "sha256": "f2b287adec06321adc0226de950146ae56049ccaa98458d506b719c9e6a62916"
+      }
+    },
+    "env:halo_pier_endcap": {
+      "scene": "res://studio-cache/15171f7e7b0a53af4345d058777bb0acc782d75c930bdf5b96b76c63721d76b6.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8f19-714a-adfd-61877ca82198 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Crescent Pier Endcap",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8f19-714a-adfd-61877ca82198",
+        "tag": "cala-knight-props-1204",
+        "sha256": "15171f7e7b0a53af4345d058777bb0acc782d75c930bdf5b96b76c63721d76b6"
+      }
+    },
+    "env:halo_rim_scupper": {
+      "scene": "res://studio-cache/269cb304f90d20afa8987900b9ea97dfec6cdb784d1da11fdead02e6c2c3a391.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8f2b-70bb-bcde-750e36aae692 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Upturned Rim Scupper",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8f2b-70bb-bcde-750e36aae692",
+        "tag": "cala-knight-props-1204",
+        "sha256": "269cb304f90d20afa8987900b9ea97dfec6cdb784d1da11fdead02e6c2c3a391"
+      }
+    },
+    "env:frost_snow_depth_post": {
+      "scene": "res://studio-cache/126a17e8c1bf9de1646f0ac98c606a97cc20b4250f47966aad98cb0929a40db8.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8f5a-7f00-9d3f-97f344da50a6 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Ridge Snowstaff",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8f5a-7f00-9d3f-97f344da50a6",
+        "tag": "cala-knight-props-1204",
+        "sha256": "126a17e8c1bf9de1646f0ac98c606a97cc20b4250f47966aad98cb0929a40db8"
+      }
+    },
+    "env:frost_mitten_warmer": {
+      "scene": "res://studio-cache/cc34fd27aec584196d45cf9f8fe010c5eaac3ed861cca1ea4ccdb3a8f77ded4d.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8f7c-77a0-af3f-f219139ae041 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Bathkeeper’s Mitten Warmer",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8f7c-77a0-af3f-f219139ae041",
+        "tag": "cala-knight-props-1204",
+        "sha256": "cc34fd27aec584196d45cf9f8fe010c5eaac3ed861cca1ea4ccdb3a8f77ded4d"
+      }
+    },
+    "env:frost_runner_shave": {
+      "scene": "res://studio-cache/82cf9b78b4acae6b5c6fcc7e8776aed83f44e88f2fcd13b6433cb8cac1d0ccb0.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8f74-73fa-a00b-42ae0388dff3 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Ice-Pilot’s Runner Shave",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8f74-73fa-a00b-42ae0388dff3",
+        "tag": "cala-knight-props-1204",
+        "sha256": "82cf9b78b4acae6b5c6fcc7e8776aed83f44e88f2fcd13b6433cb8cac1d0ccb0"
+      }
+    },
+    "env:frost_salt_pan": {
+      "scene": "res://studio-cache/7f1b9b6f5c359beb7dd95723c2c576cf5ab04f5770f2b2c77427bdf187d0672e.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8f83-7ea1-a81d-6a4915ec252a (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Spring Salt Pan",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8f83-7ea1-a81d-6a4915ec252a",
+        "tag": "cala-knight-props-1204",
+        "sha256": "7f1b9b6f5c359beb7dd95723c2c576cf5ab04f5770f2b2c77427bdf187d0672e"
+      }
+    },
+    "env:frost_first_wake": {
+      "scene": "res://studio-cache/056228319893200ac593e6dcd26cbcd8c032a6c8dcada0255b63a28a14c89d9a.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8fb8-7faa-9c4b-594ee0f06ff7 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "First Wake Prowstone",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8fb8-7faa-9c4b-594ee0f06ff7",
+        "tag": "cala-knight-props-1204",
+        "sha256": "056228319893200ac593e6dcd26cbcd8c032a6c8dcada0255b63a28a14c89d9a"
+      }
+    },
+    "env:frost_aurora_comb": {
+      "scene": "res://studio-cache/748098622f790f846de42a5cd1b2d4c1a346e692c5c79fe426e3159d2783c2e4.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8fbb-7514-81ae-6dd33b1c224b (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Aurora Ridge Comb",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8fbb-7514-81ae-6dd33b1c224b",
+        "tag": "cala-knight-props-1204",
+        "sha256": "748098622f790f846de42a5cd1b2d4c1a346e692c5c79fe426e3159d2783c2e4"
+      }
+    },
+    "env:frost_soak_basin": {
+      "scene": "res://studio-cache/044a9361e10275147f9ceb0b821f695e5533268138143224afea95c840b03042.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-9092-7998-821c-e9ae71bbde70 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Mineral Footbath",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-9092-7998-821c-e9ae71bbde70",
+        "tag": "cala-knight-props-1204",
+        "sha256": "044a9361e10275147f9ceb0b821f695e5533268138143224afea95c840b03042"
+      }
+    },
+    "env:frost_snow_splitter": {
+      "scene": "res://studio-cache/adeaafb6502d3b2f866af89c08efd0d156c97eebcc5f9dfae7b2d6262e7d6273.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8fbf-7977-89f8-12f599bfc5f1 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Lodge Snow Splitter",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8fbf-7977-89f8-12f599bfc5f1",
+        "tag": "cala-knight-props-1204",
+        "sha256": "adeaafb6502d3b2f866af89c08efd0d156c97eebcc5f9dfae7b2d6262e7d6273"
+      }
+    },
+    "env:storm_tide_shutter": {
+      "scene": "res://studio-cache/330983603ed0ca74e43fca124bfdf06e78d06257af677c16d8ecec399c3782a9.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-8ff9-79a0-9847-2d71d03b38fe (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Causeway Tide Shutter",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-8ff9-79a0-9847-2d71d03b38fe",
+        "tag": "cala-knight-props-1204",
+        "sha256": "330983603ed0ca74e43fca124bfdf06e78d06257af677c16d8ecec399c3782a9"
+      }
+    },
+    "env:storm_foghorn": {
+      "scene": "res://studio-cache/961968f9f5f47aaf5c2d74172f1caf7444ae823a40715351b1d8f1a3183af004.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-901a-7698-9c8c-6c9a691498e1 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Reef Pilot’s Foghorn",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-901a-7698-9c8c-6c9a691498e1",
+        "tag": "cala-knight-props-1204",
+        "sha256": "961968f9f5f47aaf5c2d74172f1caf7444ae823a40715351b1d8f1a3183af004"
+      }
+    },
+    "env:storm_diver_pump": {
+      "scene": "res://studio-cache/fe6ead6b7faab5de422905c26420ce5dad35d407b56e6619ec609cb7d2804569.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-9019-7a46-9f85-261480652cd9 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Trench Diver’s Air Pump",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-9019-7a46-9f85-261480652cd9",
+        "tag": "cala-knight-props-1204",
+        "sha256": "fe6ead6b7faab5de422905c26420ce5dad35d407b56e6619ec609cb7d2804569"
+      }
+    },
+    "env:storm_reef_sorter": {
+      "scene": "res://studio-cache/d4c08199e4cf9d5ac17a13ee42b87dac617b527bd78693de4aeffc9d8badcdaf.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-903b-732d-b535-ca680b50b8d9 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Pearl Grading Board",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-903b-732d-b535-ca680b50b8d9",
+        "tag": "cala-knight-props-1204",
+        "sha256": "d4c08199e4cf9d5ac17a13ee42b87dac617b527bd78693de4aeffc9d8badcdaf"
+      }
+    },
+    "env:storm_diver_helm": {
+      "scene": "res://studio-cache/6c5587481f384e8c18552cf66f3bdd9a606ab38683108a9eb773e5ea1919b7cb.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-908e-7922-9ee4-838eec23c414 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "First Descent Memorial",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-908e-7922-9ee4-838eec23c414",
+        "tag": "cala-knight-props-1204",
+        "sha256": "6c5587481f384e8c18552cf66f3bdd9a606ab38683108a9eb773e5ea1919b7cb"
+      }
+    },
+    "env:storm_pilot_reef": {
+      "scene": "res://studio-cache/f3a112d30a1915bccc82d6d811a0515947a37140f002010761bfd90236d6d636.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-905c-7140-a883-365e9362948f (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Pilots’ Reef Model",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-905c-7140-a883-365e9362948f",
+        "tag": "cala-knight-props-1204",
+        "sha256": "f3a112d30a1915bccc82d6d811a0515947a37140f002010761bfd90236d6d636"
+      }
+    },
+    "env:storm_surge_nose": {
+      "scene": "res://studio-cache/abf20c15af8f010c21d83b358f7e0ccf8d99a14ddeae66689f6c04c8675a7d55.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-908e-758b-a43d-cfdde465d61f (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Causeway Surge Nose",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-908e-758b-a43d-cfdde465d61f",
+        "tag": "cala-knight-props-1204",
+        "sha256": "abf20c15af8f010c21d83b358f7e0ccf8d99a14ddeae66689f6c04c8675a7d55"
+      }
+    },
+    "env:storm_shell_cornice": {
+      "scene": "res://studio-cache/446ec014401a814a8eb3983e8209a82e60191a424b400a97a29b3222a433ae9e.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-90aa-745d-8c59-9abdc8ec609b (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Scallop Cornice Stop",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-90aa-745d-8c59-9abdc8ec609b",
+        "tag": "cala-knight-props-1204",
+        "sha256": "446ec014401a814a8eb3983e8209a82e60191a424b400a97a29b3222a433ae9e"
+      }
+    },
+    "env:ember_ash_tamper": {
+      "scene": "res://studio-cache/0e9b001f03bfe1fe29266d3834b44070e3bc35251f1e7321d982565513191c11.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-90da-77c0-84ee-6613267d1d32 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Roadwarden’s Ash Compactor",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-90da-77c0-84ee-6613267d1d32",
+        "tag": "cala-knight-props-1204",
+        "sha256": "0e9b001f03bfe1fe29266d3834b44070e3bc35251f1e7321d982565513191c11"
+      }
+    },
+    "env:ember_heat_screen": {
+      "scene": "res://studio-cache/5a3a47de4607847582b19d1aa825bccff114a88e3b7c22f2d9494ce8272a1c09.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-9100-75f9-bae8-6e7114796cea (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Crossing Heat Shield",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-9100-75f9-bae8-6e7114796cea",
+        "tag": "cala-knight-props-1204",
+        "sha256": "5a3a47de4607847582b19d1aa825bccff114a88e3b7c22f2d9494ce8272a1c09"
+      }
+    },
+    "env:ember_ingot_mold": {
+      "scene": "res://studio-cache/e9d9eb2741672be9a919f33238451770745b18d7233037ff6683de6669d7a833.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-90ff-7ecf-88f3-aa6c7a154e9d (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Harbor Ingot Bed",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-90ff-7ecf-88f3-aa6c7a154e9d",
+        "tag": "cala-knight-props-1204",
+        "sha256": "e9d9eb2741672be9a919f33238451770745b18d7233037ff6683de6669d7a833"
+      }
+    },
+    "env:ember_sulfur_mortar": {
+      "scene": "res://studio-cache/51176e82c4c4dfc8a9e0a8111b29b89ec3c0f6db4c2f8be473bddedfec490e81.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-90fb-7902-b328-f7ac74d8f83c (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Miner’s Sulfur Mortar",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-90fb-7902-b328-f7ac74d8f83c",
+        "tag": "cala-knight-props-1204",
+        "sha256": "51176e82c4c4dfc8a9e0a8111b29b89ec3c0f6db4c2f8be473bddedfec490e81"
+      }
+    },
+    "env:ember_watch_gauntlet": {
+      "scene": "res://studio-cache/099486e019e4adc49fab0738f4ac61ada4bee34e5fb43e2ce695181318917a29.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-9121-726f-b10c-0a40fff467f4 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "The Warden’s Gauntlet",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-9121-726f-b10c-0a40fff467f4",
+        "tag": "cala-knight-props-1204",
+        "sha256": "099486e019e4adc49fab0738f4ac61ada4bee34e5fb43e2ce695181318917a29"
+      }
+    },
+    "env:ember_ashwood_section": {
+      "scene": "res://studio-cache/4934588857893ccf70307e3dfc8e81b1921834198a86548670d111a7f3021e13.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-9147-7358-a7b6-24a5f4442b0b (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Ashwood Yearstone",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-9147-7358-a7b6-24a5f4442b0b",
+        "tag": "cala-knight-props-1204",
+        "sha256": "4934588857893ccf70307e3dfc8e81b1921834198a86548670d111a7f3021e13"
+      }
+    },
+    "env:ember_viaduct_shoe": {
+      "scene": "res://studio-cache/48d8a66fd89d84c47ca20300642a89dccedd736edee850cb71415333a6fc3af6.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-9148-7a9f-9267-3fd7293fa5b2 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Slag-Viaduct Expansion Shoe",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-9148-7a9f-9267-3fd7293fa5b2",
+        "tag": "cala-knight-props-1204",
+        "sha256": "48d8a66fd89d84c47ca20300642a89dccedd736edee850cb71415333a6fc3af6"
+      }
+    },
+    "env:ember_cooling_sill": {
+      "scene": "res://studio-cache/31263edd34cf9ae0c9d9691c16537b1376dcc720764c1f60aab0fdabf11c860a.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-9174-7b53-ba81-31b3ab100a97 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Obsidian Cooling Threshold",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-9174-7b53-ba81-31b3ab100a97",
+        "tag": "cala-knight-props-1204",
+        "sha256": "31263edd34cf9ae0c9d9691c16537b1376dcc720764c1f60aab0fdabf11c860a"
+      }
+    },
+    "env:umbral_moon_eye": {
+      "scene": "res://studio-cache/c7f723e019e99a6ee7744001fa90802ae5ef0c7de0c2cb0ce4ddf0e88f57f91d.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-9176-7a23-9fdc-5fcec04029c1 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Causeway Moon Eye",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-9176-7a23-9fdc-5fcec04029c1",
+        "tag": "cala-knight-props-1204",
+        "sha256": "c7f723e019e99a6ee7744001fa90802ae5ef0c7de0c2cb0ce4ddf0e88f57f91d"
+      }
+    },
+    "env:umbral_listening_post": {
+      "scene": "res://studio-cache/84bfd500b22952168bcfc57f1764a70a5e05cbd42e5eb1cbffe72a456b5f7173.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-919d-79d6-a89c-5fe855765e6d (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Mist Listener",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-919d-79d6-a89c-5fe855765e6d",
+        "tag": "cala-knight-props-1204",
+        "sha256": "84bfd500b22952168bcfc57f1764a70a5e05cbd42e5eb1cbffe72a456b5f7173"
+      }
+    },
+    "env:umbral_pollen_drawer": {
+      "scene": "res://studio-cache/3d039454f7fb3a4de52411ac50837b2bf9acccc9751e59076d7349ceadbb7d49.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-91a3-7850-83b0-fe5e4d099005 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Willow-Pollen Drawer",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-91a3-7850-83b0-fe5e4d099005",
+        "tag": "cala-knight-props-1204",
+        "sha256": "3d039454f7fb3a4de52411ac50837b2bf9acccc9751e59076d7349ceadbb7d49"
+      }
+    },
+    "env:umbral_route_rubbing_desk": {
+      "scene": "res://studio-cache/44a714fa5123ddeb5a26e86810ea6898487befa1bde1c9c793f6891f6dc1021b.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-91b9-7796-a01a-dd47d7188026 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Guide’s Rubbing Desk",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-91b9-7796-a01a-dd47d7188026",
+        "tag": "cala-knight-props-1204",
+        "sha256": "44a714fa5123ddeb5a26e86810ea6898487befa1bde1c9c793f6891f6dc1021b"
+      }
+    },
+    "env:umbral_twin_vigil": {
+      "scene": "res://studio-cache/f84a4b82822f0ffbdc8ffb8545261991184c26580e3fe6923c2afcdcfcb8a9e8.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-91b9-7166-b87e-4a6a157dc4b2 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Twin Vigil Cairn",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-91b9-7166-b87e-4a6a157dc4b2",
+        "tag": "cala-knight-props-1204",
+        "sha256": "f84a4b82822f0ffbdc8ffb8545261991184c26580e3fe6923c2afcdcfcb8a9e8"
+      }
+    },
+    "env:umbral_reed_bittern": {
+      "scene": "res://studio-cache/eb3ae92a275ddfd0d6b72cc5edf87a8d383cd9d52eaf0b4696ca437ca5fb2dc6.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-91da-7a89-8d04-48834f3a6d9c (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Quiet-Water Bittern",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-91da-7a89-8d04-48834f3a6d9c",
+        "tag": "cala-knight-props-1204",
+        "sha256": "eb3ae92a275ddfd0d6b72cc5edf87a8d383cd9d52eaf0b4696ca437ca5fb2dc6"
+      }
+    },
+    "env:umbral_willow_knee": {
+      "scene": "res://studio-cache/c933da556694f002edc6de12bd94435d60503b3e4bd64369b3b06087a7b065a2.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-9208-784f-9710-7d9834ca45e6 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Silver-Willow Marsh Knee",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-9208-784f-9710-7d9834ca45e6",
+        "tag": "cala-knight-props-1204",
+        "sha256": "c933da556694f002edc6de12bd94435d60503b3e4bd64369b3b06087a7b065a2"
+      }
+    },
+    "env:umbral_crescent_coping": {
+      "scene": "res://studio-cache/968c31107a99c6661acb19d8168612c7af3239b28dc9a867d07e6de4fcb5c05f.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-9208-7e48-b083-4c0dbb4be3ab (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Moon-Notched Terrace Coping",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-9208-7e48-b083-4c0dbb4be3ab",
+        "tag": "cala-knight-props-1204",
+        "sha256": "968c31107a99c6661acb19d8168612c7af3239b28dc9a867d07e6de4fcb5c05f"
+      }
+    },
+    "env:astral_ring_address": {
+      "scene": "res://studio-cache/d3ce1cf33117467dd629fee800bf20e19d7f725cfff91e45c17e1e095e37a283.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-92c9-72a5-b42c-a8ee85599363 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Ring-Road Address Marker",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-92c9-72a5-b42c-a8ee85599363",
+        "tag": "cala-knight-props-1204",
+        "sha256": "d3ce1cf33117467dd629fee800bf20e19d7f725cfff91e45c17e1e095e37a283"
+      }
+    },
+    "env:astral_dark_adapt": {
+      "scene": "res://studio-cache/8baaf6a7ef531663e1311ea5c10bc9c5fdc89fdd59dc1286f272c2ef2b0a4c8a.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-9209-76bf-bcde-e004a0d19ffe (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Observer’s Hooded Pathlight",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-9209-76bf-bcde-e004a0d19ffe",
+        "tag": "cala-knight-props-1204",
+        "sha256": "8baaf6a7ef531663e1311ea5c10bc9c5fdc89fdd59dc1286f272c2ef2b0a4c8a"
+      }
+    },
+    "env:astral_facet_index": {
+      "scene": "res://studio-cache/ac4d14ef48a0779e9710aa76d8b325dafdb17a675a93aec19ae96330bf4d3442.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-925c-7863-a92c-0aaa009915bf (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Lens-Cutter’s Index Head",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-925c-7863-a92c-0aaa009915bf",
+        "tag": "cala-knight-props-1204",
+        "sha256": "ac4d14ef48a0779e9710aa76d8b325dafdb17a675a93aec19ae96330bf4d3442"
+      }
+    },
+    "env:astral_chart_embosser": {
+      "scene": "res://studio-cache/154aaf745294d5e41bd3aeb665903fc02ea66bfddfbf439e0d72cd5960a8a23a.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-925c-7628-92d9-fe3f8896ca73 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Star-Chart Embosser",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-925c-7628-92d9-fe3f8896ca73",
+        "tag": "cala-knight-props-1204",
+        "sha256": "154aaf745294d5e41bd3aeb665903fc02ea66bfddfbf439e0d72cd5960a8a23a"
+      }
+    },
+    "env:astral_first_transit": {
+      "scene": "res://studio-cache/e8aa4d8821576b76f85637424667a1aaa20e883138c0d165e800b05ec74fe7a2.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-9258-795a-a474-35efd33ede40 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "First Transit Stone",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-9258-795a-a474-35efd33ede40",
+        "tag": "cala-knight-props-1204",
+        "sha256": "e8aa4d8821576b76f85637424667a1aaa20e883138c0d165e800b05ec74fe7a2"
+      }
+    },
+    "env:astral_crater_imprint": {
+      "scene": "res://studio-cache/bd4271fe24eb98c8fffafb8daca5f58cdfdd3780b6baf51b1297362b099a1758.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-5556-767c-af0e-502cc86700cd (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Cradle of the Fallen Star",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-5556-767c-af0e-502cc86700cd",
+        "tag": "cala-knight-props-1204",
+        "sha256": "bd4271fe24eb98c8fffafb8daca5f58cdfdd3780b6baf51b1297362b099a1758"
+      }
+    },
+    "env:astral_prism_seam": {
+      "scene": "res://studio-cache/bdade0009cf61af70129b2bdc0e78f3da9af5958c6b5de1599166ca00871208a.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-929e-7818-8028-7afbdd2bb65a (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Terrace Prism Seam",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-929e-7818-8028-7afbdd2bb65a",
+        "tag": "cala-knight-props-1204",
+        "sha256": "bdade0009cf61af70129b2bdc0e78f3da9af5958c6b5de1599166ca00871208a"
+      }
+    },
+    "env:astral_sky_stair_volute": {
+      "scene": "res://studio-cache/d178892877dc2aeb8f7328c0e2ea5413d3b488a44910f80e97303f12e675fd0e.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a23fe2-929f-7f04-a218-49257cabaf58 (client atlas-world, tag cala-knight-props-1204, provider hunyuan3d-2.1, Hunyuan3D-2.1 Community License — EU/UK/KR territory tracked); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "label": "Sky-Stair Scroll Foot",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a23fe2-929f-7f04-a218-49257cabaf58",
+        "tag": "cala-knight-props-1204",
+        "sha256": "d178892877dc2aeb8f7328c0e2ea5413d3b488a44910f80e97303f12e675fd0e"
+      }
     }
   }
 }
