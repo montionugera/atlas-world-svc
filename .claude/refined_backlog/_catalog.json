@@ -174,8 +174,9 @@
     "from_idea": "I-022",
     "created_at": "2026-07-22T16:42:49.824550+00:00",
     "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "status": "retired",
+    "release_version": null,
+    "retired_note": "invalid-wont-do 2026-12-05: spec.md already marked invalid-wont-do on 2026-07-22; .github/workflows/ci.yml already runs npm test --prefix scripts (node --test)"
   },
   {
     "id": "F-016",
@@ -3362,8 +3363,9 @@
     "from_idea": "I-353",
     "created_at": "2026-11-23T12:25:25.717578+00:00",
     "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "status": "retired",
+    "release_version": null,
+    "retired_note": "superseded 2026-12-05: meshy_liyue_cliff, meshy_sumeru_arch, and meshy_hero_tree GLBs plus v3 stylized env shaders already integrated under maro-bell-v2/kit and maro-bell-v3/kit; legacy assets/env/hero layout obsolete (unmerged local branch feat/F-258 commit 00fc2b7b kept intact)"
   },
   {
     "id": "F-259",
@@ -3589,8 +3591,9 @@
     "from_idea": "I-359",
     "created_at": "2026-11-25T13:25:43.676031+00:00",
     "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "status": "retired",
+    "release_version": null,
+    "retired_note": "superseded 2026-12-05: Town v2 M8 spec for Linde Glaze (E-013 already promoted); town pipeline moved to v3 (F-296+). Unmerged local branch feat/F-275 (4 commits ending df580c1b) kept intact for future v3 reference"
   },
   {
     "id": "F-276",

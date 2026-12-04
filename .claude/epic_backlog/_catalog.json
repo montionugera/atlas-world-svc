@@ -90,11 +90,12 @@
     "id": "E-009",
     "title": "Godot client on the Rust server",
     "created_at": "2026-10-11T06:40:10.326279+00:00",
-    "status": "open",
+    "status": "retired",
     "release_version": null,
     "verified_sha": null,
     "verified_at": null,
-    "split_approved_by": null
+    "split_approved_by": null,
+    "retired_note": "obsolete 2026-12-05: spec references removed nakama/ and Colyseus-only client; Godot VerticalSlice.tscn already connects to server-rs via ServerRsConnection.cs (FlatBuffers) and CLAUDE.md reflects Rust server. Open a small targeted feature later for Colyseus SDK/dead-code cleanup if needed"
   },
   {
     "id": "E-010",
