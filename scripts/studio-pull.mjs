@@ -10,10 +10,15 @@ import { studioToken } from "./lib/studio-token.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
 const flag = (n) => (argv.includes(n) ? argv[argv.indexOf(n) + 1] : null);
-const manifestPath = resolve(flag("--manifest") ?? join(ROOT, "game-client/assets/manifest.json"));
+const manifestPaths = flag("--manifest")
+  ? [resolve(flag("--manifest"))]
+  : ["manifest.json", "catalog-manifest.json"].map((f) => join(ROOT, "game-client/assets", f));
 const cacheDir = resolve(flag("--cache-dir") ?? process.env.ATLAS_STUDIO_CACHE_DIR ?? join(ROOT, "game-client/studio-cache"));
 
-const rows = pullEntries(JSON.parse(readFileSync(manifestPath, "utf8")));
+const seen = new Set();
+const rows = manifestPaths
+  .flatMap((p) => pullEntries(JSON.parse(readFileSync(p, "utf8"))))
+  .filter((r) => !seen.has(r.sha256) && seen.add(r.sha256));
 const token = rows.some((r) => !isCached(cacheDir, r.sha256)) ? studioToken() : null; // warm cache: no token, no kubectl
 let hard = false;
 let soft = false;
