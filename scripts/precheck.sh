@@ -504,9 +504,11 @@ studio_hierarchy() {
 
 # Godot 4.7 3D import invariants (--strict-3d): locks in the 5 zero-baseline
 # 3D import checks (3D VRAM compress/mode=2, 3D mipmaps, 3D/.glb .import
-# sidecars, GLB import params, 3D PNG <= maxTextureSize) plus audit unit tests.
+# sidecars, GLB import params, 3D PNG <= maxTextureSize) plus audit unit tests,
+# including the prop PBR suite (F-322).
 godot_import_audit() {
   python3 "$REPO_ROOT/.agents/skills/godot-asset-integration/scripts/test_audit_godot_imports.py" || return 1
+  python3 -m pytest "$REPO_ROOT/tests/test_audit_godot_imports_pbr.py" -q || return 1
   python3 "$REPO_ROOT/.agents/skills/godot-asset-integration/scripts/audit_godot_imports.py" --strict-3d
 }
 
