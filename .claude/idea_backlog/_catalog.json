@@ -2574,5 +2574,11 @@
     "title": "World map Phase 2 prep: burn-down-safe tests/test_world_topology_gates.py via synthetic broken-Hearthbloom fixture",
     "created_at": "2026-12-05T03:45:13.490821+00:00",
     "promoted_to": "F-328"
+  },
+  {
+    "id": "I-415",
+    "title": "World map Phase 2B: L0-derived Step 0-4 pipeline and spatial bundle compiler",
+    "created_at": "2026-12-05T04:34:05.880496+00:00",
+    "promoted_to": null
   }
 ]
