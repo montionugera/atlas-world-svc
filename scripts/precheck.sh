@@ -491,15 +491,14 @@ world_digest() { node "$REPO_ROOT/scripts/check_world_digest.mjs" --check; }
 # F-002: World-First L0-L4 Map Compiler invariant (44 playable maps across all
 # 13 continents, 40 surveyed zones, 10 story regions, and 116 bestiary creatures).
 world_map_compiler() {
-  if [ ! -f "$REPO_ROOT/scripts/compile_world_maps.py" ]; then
-    return 0
-  fi
   python3 "$REPO_ROOT/scripts/compile_world_maps.py" --check
 }
 
-# Studio hierarchy, 5-pillar completeness, and scale clamps (INV-01..07)
+# Studio hierarchy, 5-pillar completeness, and scale clamps (INV-01..07), plus the
+# WORLD-01..06 topology gates and their fail-closed proof suite (F-326, <5s).
 studio_hierarchy() {
-  python3 "$REPO_ROOT/scripts/validate_studio_hierarchy.py" --check
+  python3 "$REPO_ROOT/scripts/validate_studio_hierarchy.py" --check || return 1
+  python3 -m pytest "$REPO_ROOT/tests/test_world_topology_gates.py" -q -p no:cacheprovider || return 1
 }
 
 # Godot 4.7 3D import invariants (--strict-3d): locks in the 5 zero-baseline
@@ -804,7 +803,7 @@ GROUP_explorer=(
 )
 GROUP_py=(
   "world-first map compiler (L0-L4 44 maps)|world_map_compiler"
-  "studio hierarchy & scale clamps (INV-01..07)|studio_hierarchy"
+  "studio hierarchy, scale clamps + WORLD-01..06 gates|studio_hierarchy"
   "godot 3D imports: --strict-3d audit + unit tests|godot_import_audit"
 )
 GROUP_godot=(
@@ -831,7 +830,7 @@ SERIAL_PLAN=(
   "content: spine gates (--only=spine)|content_spine"
   "world digest (G-WORLD-DIGEST)|world_digest"
   "world-first map compiler (L0-L4 44 maps)|world_map_compiler"
-  "studio hierarchy & scale clamps (INV-01..07)|studio_hierarchy"
+  "studio hierarchy, scale clamps + WORLD-01..06 gates|studio_hierarchy"
   "godot 3D imports: --strict-3d audit + unit tests|godot_import_audit"
   "pipeline char: manifest hygiene + asset-forge (F-174/F-320)|manifest_hygiene_gate"
   "pipeline char: Godot char/env probes (F-174/F-320)|godot_char_env_probes"
