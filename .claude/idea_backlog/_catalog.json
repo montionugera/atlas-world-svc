@@ -2616,5 +2616,11 @@
     "title": "E-014 Slice 3 Wave 1: pin 7 pilot GLBs as Asset Studio pull-only manifest entries + EntityView true scale for h1Vrm/humanoidMob",
     "created_at": "2026-12-05T09:05:12.579396+00:00",
     "promoted_to": "F-335"
+  },
+  {
+    "id": "I-422",
+    "title": "assets-kinds test: character:mob checks taxonomy section, not literal kind",
+    "created_at": "2026-12-05T09:22:37.929090+00:00",
+    "promoted_to": null
   }
 ]
