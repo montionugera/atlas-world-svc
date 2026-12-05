@@ -4252,8 +4252,9 @@
     "title": "World map Phase 2 prep: burn-down-safe tests/test_world_topology_gates.py via synthetic broken-Hearthbloom fixture",
     "from_idea": "I-414",
     "created_at": "2026-12-05T03:45:29.652412+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-05T03:45:56.268347+00:00"
   }
 ]
