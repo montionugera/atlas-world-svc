@@ -2591,6 +2591,6 @@
     "id": "I-417",
     "title": "Map tests read live content counts, schema and frame instead of legacy 12x10 literals",
     "created_at": "2026-12-05T06:52:57.071279+00:00",
-    "promoted_to": null
+    "promoted_to": "F-331"
   }
 ]
