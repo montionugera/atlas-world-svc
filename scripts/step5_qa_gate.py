@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import sys
 from io import BytesIO
 from pathlib import Path
@@ -36,7 +37,7 @@ if str(ROOT / "scripts") not in sys.path:
 import world_topology_gates as wtg
 
 DEFAULT_QA_DIR = ROOT / "content/studio/maps/qa-verdicts"
-BANNED_QA_ROOTS = (Path("/tmp"), Path("/private/tmp"))
+BANNED_QA_ROOTS = ("/tmp", "/private/tmp", "/var/tmp", "/private/var/tmp")
 VERIFIER_ALLOWLIST = frozenset({"codex_qa", "vision_qa", "audy", "independent-falsifier"})
 STRICT_TRUE = ("edge_parity_verified", "drainage_target_verified")
 STRICT_FALSE = ("invented_ocean_detected",)
@@ -61,10 +62,21 @@ def _sha256_file(path: Path) -> str:
 
 
 def qa_dir_failures(qa_dir: Path) -> list[str]:
-    resolved = qa_dir.resolve()
-    if any(resolved == r or resolved.is_relative_to(r) for r in BANNED_QA_ROOTS):
+    resolved = str(qa_dir.resolve()).lower()  # macOS volumes are case-insensitive: /private/TMP is /private/tmp
+    if any(resolved == r or resolved.startswith(r + "/") for r in BANNED_QA_ROOTS):
         return [f"--qa-dir {qa_dir} is under /tmp; verdicts must live in a deterministic repo or build-artifact directory"]
     return []
+
+
+def _load_verdict(path: Path) -> dict[str, Any]:
+    """Strict load: duplicate keys or NaN/Infinity raise, and a non-object verdict counts as empty."""
+    data = wtg._load_json_strict(path)
+    return data if isinstance(data, dict) else {}
+
+
+def _score(data: dict[str, Any]) -> float:
+    v = data.get("overall_score")
+    return float(v) if _is_number(v) and math.isfinite(v) else 0.0
 
 
 def _is_number(v: Any) -> bool:
@@ -109,6 +121,13 @@ def check_blind_falsifier(data: Any, label: str) -> list[str]:
         failures.append(f"{label}: verifier {verifier!r} not in independent allowlist {sorted(VERIFIER_ALLOWLIST)}")
     if "tool" in data and data["tool"] not in VERIFIER_ALLOWLIST:
         failures.append(f"{label}: tool {data['tool']!r} not in independent allowlist")
+    if data.get("verdict") != "PASS":
+        failures.append(f"{label}: verdict must be the string PASS, got {data.get('verdict')!r}")
+    defects = data.get("defects", [])
+    if not isinstance(defects, list) or not all(isinstance(d, dict) for d in defects):
+        failures.append(f"{label}: defects must be a list of objects")
+    elif any(str(d.get("severity") or d.get("priority") or "").upper() == "P1" for d in defects):
+        failures.append(f"{label}: open P1 defect(s) block the gate")
     for key in STRICT_TRUE:
         if data.get(key) is not True:
             failures.append(f"{label}: {key} must be JSON true, got {data.get(key)!r}")
@@ -185,9 +204,15 @@ def check_step0_1_gate(
 ) -> list[str]:
     """WORLD-01..05 with no waivers for `cid` + compare panel + SHA-256 bound blind falsifier. $0, no network."""
     failures = qa_dir_failures(qa_dir)
+    if failures:
+        return failures
     report = report or wtg.run_gates(studio_dir or wtg.DEFAULT_STUDIO_DIR, no_waivers=True)
     world = report["world"]
-    failures += [wtg.format_violation(v) for v in report["violations"] if v["region_id"] in (None, cid) and v["gate_id"] != "WORLD-06"]
+    failures += [
+        wtg.format_violation(v)
+        for v in report["violations"]
+        if (v["region_id"] in (None, cid) or v["code"] == "WATERSHED_DAG") and v["gate_id"] != "WORLD-06"
+    ]
     if world.topology is None or cid not in world.regions:
         return failures + [f"[{cid}] not a world-topology region"]
     failures += [wtg.format_violation(v) for v in wtg.inbound_link_violations(world, cid)]
@@ -224,7 +249,7 @@ def check_step0_1_gate(
             frame = world.realms["surface"]["world_frame_km"]
             measured = wtg.parent_mask_iou(world.step03[cid], world.regions[cid]["world_bbox_km"], world.mask, *world.mask_size, frame["width_km"], frame["height_km"])
             if abs(iou - measured) > IOU_CLAIM_TOLERANCE:
-                failures.append(f"{fpath.name}: world_crop_iou {iou} disagrees with measured {measured:.4f}")
+                failures.append(f"{fpath.name}: world_crop_iou {iou} disagrees with the measured parent-mask IoU")
     return failures
 
 
@@ -276,8 +301,11 @@ def check_step5_gate(
     min_score: float = 7.0,
 ) -> list[str]:
     failures: list[str] = qa_dir_failures(qa_dir)
-    world = wtg.World(wtg.DEFAULT_STUDIO_DIR)
-    failures += [wtg.format_violation(v) for v in world.violations]
+    if failures:
+        return failures
+    world_report = wtg.run_gates()
+    world = world_report["world"]
+    failures += [wtg.format_violation(v) for v in world_report["violations"]]
     manifest_path = step5_dir / "three-continents-step5-manifest.json"
     if not manifest_path.exists():
         return [f"Missing manifest: {manifest_path}"]
@@ -334,9 +362,9 @@ def check_step5_gate(
         if vpath is None:
             failures.append(f"[{cid}] Missing vision_qa verdict JSON in {qa_dir}")
         else:
-            data = json.loads(vpath.read_text(encoding="utf-8"))
+            data = _load_verdict(vpath)
             failures += [f"[{cid}] {f}" for f in check_bound_references(data, {plate_rel: plate_sha}, vpath.name, self_path=vpath)]
-            score = float(data.get("overall_score", 0.0))
+            score = _score(data)
             p1s = [d for d in (data.get("defects") or []) if str(d.get("severity") or d.get("priority") or "").upper() == "P1"]
             if score < min_score:
                 failures.append(f"[{cid}] vision_qa score {score} < {min_score} ({vpath.name})")
@@ -349,9 +377,9 @@ def check_step5_gate(
             failures.append(f"[{cid}] Missing 1:1 zoomed-crop vision_qa check (vision_qa_step5_crop_{short}*.json)")
         else:
             for cpath in crop_matches:
-                cdata = json.loads(cpath.read_text(encoding="utf-8"))
+                cdata = _load_verdict(cpath)
                 failures += [f"[{cid}] {f}" for f in check_bound_references(cdata, {plate_rel: plate_sha}, cpath.name, self_path=cpath)]
-                cscore = float(cdata.get("overall_score", 0.0))
+                cscore = _score(cdata)
                 cp1s = [d for d in (cdata.get("defects") or []) if str(d.get("severity") or d.get("priority") or "").upper() == "P1"]
                 if cscore < min_score:
                     failures.append(f"[{cid}] 1:1 crop score {cscore} < {min_score} ({cpath.name})")
@@ -397,9 +425,9 @@ def check_step5_gate(
                 failures.append(f"[seam x={seam_x}] Missing 1:1 cross-continent seam crop vision_qa (vision_qa_step5_crop_seam_{seam_x}*.json)")
                 continue
             for spath in seam_matches:
-                sdata = json.loads(spath.read_text(encoding="utf-8"))
+                sdata = _load_verdict(spath)
                 failures += [f"[seam x={seam_x}] {f}" for f in check_bound_references(sdata, {canvas_path.name: canvas_disk_sha}, spath.name, self_path=spath)]
-                sscore = float(sdata.get("overall_score", 0.0))
+                sscore = _score(sdata)
                 sp1s = [d for d in (sdata.get("defects") or []) if str(d.get("severity") or d.get("priority") or "").upper() == "P1"]
                 if sscore < min_score:
                     failures.append(f"[seam x={seam_x}] seam crop score {sscore} < {min_score} ({spath.name})")
@@ -411,9 +439,9 @@ def check_step5_gate(
     if not falsifier_path.exists():
         failures.append(f"Missing AIOS Falsifier stamp: {falsifier_path}")
     else:
-        fdata = json.loads(falsifier_path.read_text(encoding="utf-8"))
+        fdata = _load_verdict(falsifier_path)
         if fdata.get("canvas_sha256") != canvas_sha:
-            failures.append(f"Stale AIOS Falsifier stamp (sha {fdata.get('canvas_sha256', '')[:12]} != {canvas_sha[:12]})")
+            failures.append(f"Stale AIOS Falsifier stamp (sha {str(fdata.get('canvas_sha256'))[:12]} != {canvas_sha[:12]})")
         if fdata.get("verdict") != "PASS":
             failures.append(f"AIOS Falsifier verdict is {fdata.get('verdict')!r} (must be the string PASS)")
         failures += check_blind_falsifier(fdata, falsifier_path.name)

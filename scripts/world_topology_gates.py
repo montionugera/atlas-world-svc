@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import bisect
+import copy
 import hashlib
 import json
 import math
@@ -41,6 +42,72 @@ METRIC_GATE = {
 METRIC_DEFINITIONS_SHA256 = (
     "7a88b74c4c0cd8ed4e270930cf49da1a794d3ec0003f6ddbcf6fc0d609146765"
 )
+# Frozen L0 inputs (F-325). Changing them is a reviewed tooling change, not a ledger edit.
+TOPOLOGY_SHA256 = "8fa68d9776f4801f47cf288e7f3e6e2232e5ada61c3d0522c32df77261c33747"
+SURFACE_MASK_SHA256 = "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d"
+# Regions whose step0-3 map must exist: deleting one would zero its metrics.
+REQUIRED_STEP03 = tuple(
+    f"continent-{n:02d}-{s}"
+    for n, s in [
+        (1, "hearthbloom-basin"),
+        (2, "clockwork-steppe"),
+        (3, "shattered-halo"),
+        (4, "verdant"),
+        (5, "frostbound"),
+        (6, "embercaldera"),
+        (7, "stormtide"),
+        (8, "umbral"),
+        (9, "astral"),
+    ]
+)
+# Per-row caps measured on release/1.38 (F-325). A ledger row may lower a cap or be deleted, never added or raised.
+BASELINE_CAPS: dict[str, float | int] = {
+    "continent-01-hearthbloom-basin:WORLD-01:false_sea_edge_pct": 40.0,
+    "continent-01-hearthbloom-basin:WORLD-01:forbidden_islands_count": 4,
+    "continent-01-hearthbloom-basin:WORLD-05:lineage_sha256_missing": 5,
+    "continent-01-hearthbloom-basin:WORLD-03:missing_bidirectional_links_count": 4,
+    "continent-01-hearthbloom-basin:WORLD-02:parent_mask_iou_deficit": 0.8,
+    "continent-01-hearthbloom-basin:WORLD-04:watershed_drainage_errors": 3,
+    "continent-02-clockwork-steppe:WORLD-01:false_sea_edge_pct": 14.3182,
+    "continent-02-clockwork-steppe:WORLD-01:forbidden_islands_count": 2,
+    "continent-02-clockwork-steppe:WORLD-05:lineage_sha256_missing": 5,
+    "continent-02-clockwork-steppe:WORLD-03:missing_bidirectional_links_count": 1,
+    "continent-02-clockwork-steppe:WORLD-02:parent_mask_iou_deficit": 0.7557,
+    "continent-03-shattered-halo:WORLD-01:false_sea_edge_pct": 100.0,
+    "continent-03-shattered-halo:WORLD-01:forbidden_islands_count": 3,
+    "continent-03-shattered-halo:WORLD-05:lineage_sha256_missing": 2,
+    "continent-03-shattered-halo:WORLD-03:missing_bidirectional_links_count": 1,
+    "continent-03-shattered-halo:WORLD-04:watershed_drainage_errors": 1,
+    "continent-04-verdant:WORLD-01:false_sea_edge_pct": 25.6818,
+    "continent-04-verdant:WORLD-01:forbidden_islands_count": 3,
+    "continent-04-verdant:WORLD-05:lineage_sha256_missing": 5,
+    "continent-04-verdant:WORLD-02:parent_mask_iou_deficit": 0.7058,
+    "continent-04-verdant:WORLD-04:watershed_drainage_errors": 1,
+    "continent-05-frostbound:WORLD-01:false_sea_edge_pct": 40.0,
+    "continent-05-frostbound:WORLD-01:forbidden_islands_count": 4,
+    "continent-05-frostbound:WORLD-03:invalid_travel_mode_count": 1,
+    "continent-05-frostbound:WORLD-05:lineage_sha256_missing": 2,
+    "continent-05-frostbound:WORLD-03:missing_bidirectional_links_count": 1,
+    "continent-05-frostbound:WORLD-02:parent_mask_iou_deficit": 0.798,
+    "continent-05-frostbound:WORLD-04:watershed_drainage_errors": 1,
+    "continent-06-embercaldera:WORLD-03:invalid_travel_mode_count": 1,
+    "continent-06-embercaldera:WORLD-05:lineage_sha256_missing": 2,
+    "continent-06-embercaldera:WORLD-03:missing_bidirectional_links_count": 1,
+    "continent-06-embercaldera:WORLD-02:parent_mask_iou_deficit": 0.4712,
+    "continent-07-stormtide:WORLD-05:lineage_sha256_missing": 2,
+    "continent-07-stormtide:WORLD-02:parent_mask_iou_deficit": 0.3511,
+    "continent-08-umbral:WORLD-01:false_sea_edge_pct": 31.8182,
+    "continent-08-umbral:WORLD-01:forbidden_islands_count": 2,
+    "continent-08-umbral:WORLD-05:lineage_sha256_missing": 2,
+    "continent-08-umbral:WORLD-02:parent_mask_iou_deficit": 0.8,
+    "continent-08-umbral:WORLD-04:watershed_drainage_errors": 1,
+    "continent-09-astral:WORLD-01:false_sea_edge_pct": 61.3636,
+    "continent-09-astral:WORLD-05:lineage_sha256_missing": 2,
+    "continent-09-astral:WORLD-02:parent_mask_iou_deficit": 0.7026,
+    "continent-09-astral:WORLD-04:watershed_drainage_errors": 1,
+    "continent-10-abyssal-underwater:WORLD-03:invalid_travel_mode_count": 1,
+    "continent-11-buried-maw-underearth:WORLD-03:missing_bidirectional_links_count": 1,
+}
 MASK_SIZE = (1672, 941)
 MASK_CLASSES = {0, 1, 2, 3}
 WORLD_OVERVIEW_VIEW_ID = "world-overview"
@@ -111,11 +178,8 @@ def _canon(value: Any) -> str:
 
 
 def _same(a: Any, b: Any) -> bool:
-    return (
-        type(a) is type(b) and a == b
-        if isinstance(a, bool) or isinstance(b, bool)
-        else a == b
-    )
+    """Type-strict equality, nested too: true != 1 and 1 != 1.0."""
+    return _canon(a) == _canon(b)
 
 
 def validate_schema(
@@ -150,7 +214,9 @@ def validate_schema(
             if not any(_same(instance, e) for e in sub):
                 errs.append(f"{path}: {instance!r} not in enum {sub}")
         elif key == "pattern":
-            if isinstance(instance, str) and not re.search(sub, instance):
+            if isinstance(instance, str) and not re.search(
+                re.sub(r"\$$", r"\\Z", sub), instance
+            ):
                 errs.append(f"{path}: {instance!r} does not match {sub}")
         elif key == "minLength":
             if isinstance(instance, str) and len(instance) < sub:
@@ -224,6 +290,10 @@ def validate_schema(
     return errs
 
 
+def _no_constants(name: str) -> Any:
+    raise ValueError(f"non-finite JSON number {name}")
+
+
 def _load_json_strict(path: Path) -> Any:
     def no_dupes(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
         keys = [k for k, _ in pairs]
@@ -232,7 +302,11 @@ def _load_json_strict(path: Path) -> Any:
             raise ValueError(f"duplicate JSON keys {dupes}")
         return dict(pairs)
 
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=no_dupes)
+    return json.loads(
+        path.read_text(encoding="utf-8"),
+        object_pairs_hook=no_dupes,
+        parse_constant=_no_constants,
+    )
 
 
 # ---------------------------------------------------------------- geometry
@@ -454,7 +528,9 @@ class World:
         self.waivers_path = self.maps / "world-gate-waivers.json"
         self.violations: list[dict[str, Any]] = []
         self._sha: dict[Path, str] = {}
-        self.topology = self._load(self.topology_path, "world-topology.schema.json")
+        self.topology = self._load(
+            self.topology_path, "world-topology.schema.json", strict=True
+        )
         self.ledger = self._load(self.waivers_path, "world-gate-waivers.schema.json")
         self.regions = {r["id"]: r for r in (self.topology or {}).get("regions") or []}
         self.realms = {r["id"]: r for r in (self.topology or {}).get("realms") or []}
@@ -462,21 +538,39 @@ class World:
         self.step4: dict[str, dict[str, Any]] = {}
         self.continents: dict[str, dict[str, Any]] = {}
         for rid in self.regions:
-            p = self.step03_path(rid)
-            if p.is_file():
-                self.step03[rid] = Step03(_load_json_strict(p))
-            p4 = self.maps / "step4" / f"{rid}-step4.json"
-            if p4.is_file():
-                self.step4[rid] = _load_json_strict(p4)
-            pc = studio_dir / "continents" / f"{rid}.json"
-            if pc.is_file():
-                self.continents[rid] = _load_json_strict(pc)
-            else:
+            try:
+                self._load_region(rid)
+            except (KeyError, TypeError, ValueError, IndexError, OSError) as exc:
+                self.topology = None
                 self.violations.append(
-                    _v("WORLD-03", rid, "MISSING_CONTINENT", f"missing {self.rel(pc)}")
+                    _v(
+                        "WORLD-00",
+                        rid,
+                        "CHECK_CRASH",
+                        f"malformed map input: {type(exc).__name__}: {exc}",
+                    )
                 )
         self.mask: bytes | None = None
         self.mask_size = (0, 0)
+
+    def _load_region(self, rid: str) -> None:
+        p = self.step03_path(rid)
+        if p.is_file():
+            self.step03[rid] = Step03(_load_json_strict(p))
+        elif rid in REQUIRED_STEP03:
+            self.violations.append(
+                _v("WORLD-01", rid, "STEP03_MISSING", f"missing {self.rel(p)}")
+            )
+        p4 = self.maps / "step4" / f"{rid}-step4.json"
+        if p4.is_file():
+            self.step4[rid] = _load_json_strict(p4)
+        pc = self.studio / "continents" / f"{rid}.json"
+        if pc.is_file():
+            self.continents[rid] = _load_json_strict(pc)
+        else:
+            self.violations.append(
+                _v("WORLD-03", rid, "MISSING_CONTINENT", f"missing {self.rel(pc)}")
+            )
 
     def resolve(self, rel: str) -> Path:
         prefix = "content/studio/"
@@ -497,7 +591,8 @@ class World:
             self._sha[path] = sha256_file(path)
         return self._sha[path]
 
-    def _load(self, path: Path, schema_name: str) -> Any:
+    def _load(self, path: Path, schema_name: str, strict: bool = False) -> Any:
+        """strict: a schema-invalid document is unusable (None), so later checks never read a malformed one."""
         schema_path = self.studio / "schemas" / schema_name
         try:
             doc = _load_json_strict(path)
@@ -507,8 +602,11 @@ class World:
                 _v("WORLD-00", None, "SCHEMA", f"{path.name}: {exc}")
             )
             return None
-        for err in validate_schema(doc, schema):
+        errs = validate_schema(doc, schema)
+        for err in errs:
             self.violations.append(_v("WORLD-00", None, "SCHEMA", f"{path.name} {err}"))
+        if errs and (strict or not isinstance(doc, dict)):
+            return None
         return doc
 
     def surface_overview(self) -> Path:
@@ -602,10 +700,34 @@ def check_integrity(world: World) -> list[dict[str, Any]]:
             )
         )
     world.mask, world.mask_size = data, MASK_SIZE
+    for label, path, pinned in (
+        ("world-topology.json", world.topology_path, TOPOLOGY_SHA256),
+        ("surface mask", mask_path, SURFACE_MASK_SHA256),
+    ):
+        if world.sha(path) != pinned:
+            out.append(
+                _v(
+                    "WORLD-00",
+                    None,
+                    "SHA256_MISMATCH",
+                    f"{label} sha256 {world.sha(path)[:12]} != frozen L0 pin {pinned[:12]}",
+                )
+            )
+    for rid, r in world.regions.items():
+        ocean = {d for d in DIRS if r["edge_types"][d] == "ocean"}
+        if set(r["sea_edges"]) != ocean:
+            out.append(
+                _v(
+                    "WORLD-01",
+                    rid,
+                    "SEA_EDGES",
+                    f"sea_edges {sorted(r['sea_edges'])} != ocean edge_types {sorted(ocean)}",
+                )
+            )
     ledger = world.ledger
     if ledger is not None:
-        base = ledger["baseline_inputs"]
-        if base["world_topology_sha256"] != world.sha(world.topology_path):
+        base = ledger.get("baseline_inputs") or {}
+        if base.get("world_topology_sha256") != world.sha(world.topology_path):
             out.append(
                 _v(
                     "WORLD-00",
@@ -614,7 +736,7 @@ def check_integrity(world: World) -> list[dict[str, Any]]:
                     "waiver baseline_inputs.world_topology_sha256 != world-topology.json on disk",
                 )
             )
-        if base["surface_mask_sha256"] != world.sha(mask_path):
+        if base.get("surface_mask_sha256") != world.sha(mask_path):
             out.append(
                 _v(
                     "WORLD-00",
@@ -624,7 +746,7 @@ def check_integrity(world: World) -> list[dict[str, Any]]:
                 )
             )
         defs_sha = hashlib.sha256(
-            json.dumps(ledger["metric_definitions"], sort_keys=True).encode()
+            json.dumps(ledger.get("metric_definitions"), sort_keys=True).encode()
         ).hexdigest()
         if defs_sha != METRIC_DEFINITIONS_SHA256:
             out.append(
@@ -683,11 +805,31 @@ def check_bboxes(world: World) -> list[dict[str, Any]]:
     return out
 
 
+# Pixel scans memoised on content hashes (mask, step0-3 map, region geometry), never on paths.
+_MEMO: dict[tuple[Any, ...], Any] = {}
+
+
+def _mask_sha(world: World) -> str:
+    return world.sha(world.resolve(world.realms["surface"]["reference_mask"]["path"]))
+
+
 def check_mask_edges(world: World) -> list[dict[str, Any]]:
+    if world.mask is None:
+        return []
+    key = (
+        "edges",
+        _mask_sha(world),
+        _canon(world.topology["regions"]),
+        _canon(world.realms["surface"]["world_frame_km"]),
+    )
+    if key not in _MEMO:
+        _MEMO[key] = _check_mask_edges(world)
+    return copy.deepcopy(_MEMO[key])
+
+
+def _check_mask_edges(world: World) -> list[dict[str, Any]]:
     """Parent-side ocean vs inland_lake check: the frozen mask may not show ocean on a non-ocean edge band."""
     out = []
-    if world.mask is None:
-        return out
     mw, mh = world.mask_size
     frame = world.realms["surface"]["world_frame_km"]
     fw, fh = frame["width_km"], frame["height_km"]
@@ -904,14 +1046,23 @@ def measure(
                 and r["landform_class"] != "floating_sky"
                 and world.mask is not None
             ):
-                iou = parent_mask_iou(
-                    s,
-                    r["world_bbox_km"],
-                    world.mask,
-                    *world.mask_size,
-                    frame["width_km"],
-                    frame["height_km"],
+                key = (
+                    "iou",
+                    _mask_sha(world),
+                    world.sha(world.step03_path(rid)),
+                    _canon(r["world_bbox_km"]),
+                    _canon(frame),
                 )
+                if key not in _MEMO:
+                    _MEMO[key] = parent_mask_iou(
+                        s,
+                        r["world_bbox_km"],
+                        world.mask,
+                        *world.mask_size,
+                        frame["width_km"],
+                        frame["height_km"],
+                    )
+                iou = _MEMO[key]
                 values[(rid, "parent_mask_iou_deficit")] = round(
                     max(0.0, IOU_TARGET - iou), 4
                 )
@@ -1004,7 +1155,17 @@ def apply_waivers(
     waived: set[tuple[str, str]] = set()
     if not no_waivers and world.ledger is not None:
         seen: set[tuple[str, str, str]] = set()
-        for row in world.ledger["waivers"]:
+        for row in world.ledger.get("waivers") or []:
+            if not isinstance(row, dict):
+                out.append(
+                    _v(
+                        "WORLD-00",
+                        None,
+                        "WAIVER_INVALID",
+                        f"waiver row is not an object: {row!r}",
+                    )
+                )
+                continue
             rid, gid, mk = (
                 row.get("region_id"),
                 row.get("gate_id"),
@@ -1059,6 +1220,7 @@ def apply_waivers(
                 continue
             seen.add((rid, gid, mk))
             value, cap = values[(rid, mk)], row.get("max_baseline_value")
+            pinned = BASELINE_CAPS.get(row["row_key"])
             if not _type_ok(cap, "number"):
                 out.append(
                     _v(
@@ -1066,6 +1228,24 @@ def apply_waivers(
                         rid,
                         "WAIVER_INVALID",
                         f"{row['row_key']}: max_baseline_value must be a number",
+                    )
+                )
+            elif pinned is None:
+                out.append(
+                    _v(
+                        gid,
+                        rid,
+                        "WAIVER_INVALID",
+                        f"{row['row_key']}: not a pinned F-325 baseline row; new waivers are not allowed",
+                    )
+                )
+            elif cap > pinned:
+                out.append(
+                    _v(
+                        gid,
+                        rid,
+                        "WAIVER_INVALID",
+                        f"{row['row_key']}: max_baseline_value {cap} raises the pinned baseline {pinned}",
                     )
                 )
             elif value == 0:
@@ -1113,14 +1293,31 @@ def run_gates(
     violations = list(world.violations)
     values: dict[tuple[str, str], float | int] = {}
     if world.topology is not None:
-        violations += check_integrity(world)
-        violations += check_bboxes(world)
-        violations += check_mask_edges(world)
-        violations += check_watershed_dag(world)
-        violations += check_lineage_stale(world)
-        violations += check_town_locks(world)
-        values, notes = measure(world)
-        violations += apply_waivers(world, values, notes, no_waivers)
+        try:
+            violations += check_integrity(world)
+            violations += check_bboxes(world)
+            violations += check_mask_edges(world)
+            violations += check_watershed_dag(world)
+            violations += check_lineage_stale(world)
+            violations += check_town_locks(world)
+            values, notes = measure(world)
+            violations += apply_waivers(world, values, notes, no_waivers)
+        except (
+            KeyError,
+            TypeError,
+            ValueError,
+            IndexError,
+            ZeroDivisionError,
+            OSError,
+        ) as exc:
+            violations.append(
+                _v(
+                    "WORLD-00",
+                    None,
+                    "CHECK_CRASH",
+                    f"malformed world input: {type(exc).__name__}: {exc}",
+                )
+            )
     if regions:
         violations = [v for v in violations if v["region_id"] in (None, *regions)]
     if gates:

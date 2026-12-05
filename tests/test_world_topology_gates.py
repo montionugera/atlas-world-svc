@@ -50,22 +50,36 @@ def waived() -> dict:
     return wtg.run_gates()
 
 
-def studio_with_ledger(tmp_path: Path, mutate) -> Path:
-    """A studio dir that links every live file except a mutated copy of the waiver ledger."""
+def studio_with(
+    tmp_path: Path, ledger=None, topology=None, drop_step03: str | None = None
+) -> Path:
+    """A studio dir that links every live file except the mutated ledger / topology / one dropped step0-3 map."""
     studio = tmp_path / "content" / "studio"
-    (studio / "maps").mkdir(parents=True)
+    (studio / "maps" / "step0-3").mkdir(parents=True)
     for entry in STUDIO.iterdir():
-        if entry.name != "maps":
+        if entry.name not in ("maps", "world-topology.json"):
             (studio / entry.name).symlink_to(entry)
     for entry in (STUDIO / "maps").iterdir():
-        if entry.name != LEDGER.name:
+        if entry.name not in (LEDGER.name, "step0-3"):
             (studio / "maps" / entry.name).symlink_to(entry)
-    ledger = json.loads(LEDGER.read_text(encoding="utf-8"))
-    mutate(ledger)
-    (studio / "maps" / LEDGER.name).write_text(
-        json.dumps(ledger, indent=2), encoding="utf-8"
-    )
+    for entry in (STUDIO / "maps" / "step0-3").iterdir():
+        if drop_step03 is None or not entry.name.startswith(drop_step03):
+            (studio / "maps" / "step0-3" / entry.name).symlink_to(entry)
+    for name, src, mutate in (
+        (f"maps/{LEDGER.name}", LEDGER, ledger),
+        ("world-topology.json", STUDIO / "world-topology.json", topology),
+    ):
+        if mutate is None:
+            (studio / name).symlink_to(src)
+            continue
+        doc = json.loads(src.read_text(encoding="utf-8"))
+        mutate(doc)
+        (studio / name).write_text(json.dumps(doc, indent=2), encoding="utf-8")
     return studio
+
+
+def studio_with_ledger(tmp_path: Path, mutate) -> Path:
+    return studio_with(tmp_path, ledger=mutate)
 
 
 def row(ledger: dict, key: str) -> dict:
@@ -158,7 +172,7 @@ def test_dir_bin_matches_metric_definition() -> None:
 
 # ------------------------------------------------------------- waiver anti-gaming
 def test_valid_per_row_waivers_pass(tmp_path: Path) -> None:
-    assert wtg.run_gates(studio_with_ledger(tmp_path, lambda led: None))["ok"]
+    assert wtg.run_gates(studio_with(tmp_path))["ok"]
 
 
 @pytest.mark.parametrize(
@@ -204,7 +218,7 @@ def test_valid_per_row_waivers_pass(tmp_path: Path) -> None:
             "WAIVER_REGRESSION",
         ),
         (
-            "stale",
+            "new_row",
             lambda led: led["waivers"].append(
                 {
                     "row_key": "continent-07-stormtide:WORLD-01:false_sea_edge_pct",
@@ -217,7 +231,14 @@ def test_valid_per_row_waivers_pass(tmp_path: Path) -> None:
                     "owner": "Gina",
                 }
             ),
-            "STALE_WAIVER",
+            "WAIVER_INVALID",
+        ),
+        (
+            "inflated_cap",
+            lambda led: row(led, f"{HB}:WORLD-01:false_sea_edge_pct").update(
+                max_baseline_value=1e9
+            ),
+            "WAIVER_INVALID",
         ),
         (
             "removed_row",
@@ -314,6 +335,8 @@ def good_falsifier() -> dict:
         "invented_ocean_detected": False,
         "drainage_target_verified": True,
         "world_crop_iou": 0.91,
+        "verdict": "PASS",
+        "defects": [],
         "checked_references": [
             {"path": p, "sha256": sha(ROOT / p)} for p in (SURFACE, MASK, TOPO)
         ],
@@ -396,7 +419,7 @@ def test_step0_1_gate_binds_panel_and_step03_hashes(tmp_path: Path) -> None:
     assert "sea_ship from continent-05-frostbound" in text
     assert f"content/studio/maps/step0-3/{HB}-step0-3.json" in text
     assert f"step0_1_compare_{HB}.png" in text
-    assert "world_crop_iou 0.95 disagrees with measured 0.0000" in text
+    assert "world_crop_iou 0.95 disagrees with the measured parent-mask IoU" in text
 
 
 def test_compare_panel_is_deterministic(tmp_path: Path) -> None:
@@ -519,3 +542,76 @@ def test_gate_json_report_is_byte_deterministic(
         wtg.main(["--json", "--no-waivers"])
         runs.append(capsys.readouterr().out)
     assert runs[0] == runs[1] and json.loads(runs[0])["ok"] is False
+
+
+# ------------------------------------------------------------- review round (F-326)
+def test_stale_waiver_fails_when_metric_burns_down_to_zero() -> None:
+    world = wtg.World()
+    wtg.check_integrity(world)
+    values, notes = wtg.measure(world)
+    values[(HB, "false_sea_edge_pct")] = 0
+    out = wtg.apply_waivers(world, values, notes, no_waivers=False)
+    assert [(v["code"], v["region_id"]) for v in out] == [("STALE_WAIVER", HB)]
+
+
+def test_topology_edit_breaks_the_frozen_pin(tmp_path: Path) -> None:
+    def to_ocean(topo: dict) -> None:
+        r = next(r for r in topo["regions"] if r["id"] == FROST)
+        r["edge_types"]["S"] = "ocean"
+
+    report = wtg.run_gates(studio_with(tmp_path, topology=to_ocean), no_waivers=True)
+    assert {"SHA256_MISMATCH", "SEA_EDGES"} <= codes(report)
+
+
+def test_missing_step03_map_fails(tmp_path: Path) -> None:
+    report = wtg.run_gates(studio_with(tmp_path, drop_step03="continent-07-stormtide"))
+    assert ("STEP03_MISSING", "continent-07-stormtide") in {
+        (v["code"], v["region_id"]) for v in report["violations"]
+    }
+
+
+def test_malformed_topology_fails_cleanly(tmp_path: Path) -> None:
+    report = wtg.run_gates(
+        studio_with(tmp_path, topology=lambda t: t.pop("watersheds"))
+    )
+    assert not report["ok"] and "SCHEMA" in codes(report)
+
+
+def test_falsifier_verdict_and_p1_defects_block() -> None:
+    for mutate, expect in [
+        (lambda d: d.update(verdict="FAIL"), "verdict must be the string PASS"),
+        (lambda d: d.pop("verdict"), "verdict must be the string PASS"),
+        (
+            lambda d: d.update(defects=[{"severity": "P1", "issue": "fake ocean"}]),
+            "open P1",
+        ),
+        (lambda d: d.update(defects="none"), "defects must be a list"),
+    ]:
+        data = good_falsifier()
+        mutate(data)
+        assert any(expect in f for f in qa.check_blind_falsifier(data, "f.json")), (
+            expect
+        )
+
+
+def test_nan_and_infinity_are_rejected(tmp_path: Path) -> None:
+    p = tmp_path / "nan.json"
+    for literal in ("NaN", "Infinity", "-Infinity"):
+        p.write_text(f'{{"world_crop_iou": {literal}}}', encoding="utf-8")
+        with pytest.raises(ValueError, match="non-finite"):
+            wtg._load_json_strict(p)
+
+
+def test_tmp_ban_is_case_insensitive_and_covers_var_tmp() -> None:
+    for d in ("/private/TMP/x", "/TMP", "/var/tmp/x", "/private/var/tmp"):
+        assert qa.qa_dir_failures(Path(d)), d
+
+
+def test_schema_pattern_const_and_unique_are_type_strict() -> None:
+    assert wtg.validate_schema(
+        "a" * 64 + "\n", {"type": "string", "pattern": "^[a]{64}$"}
+    )
+    assert wtg.validate_schema({"a": 1}, {"const": {"a": True}})
+    assert wtg.validate_schema([1, 1.0], {"uniqueItems": True}) == []
+    assert wtg.validate_schema([True, 1], {"uniqueItems": True}) == []
+    assert wtg.validate_schema([2.0], {"items": {"enum": [2, 3]}})
