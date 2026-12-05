@@ -712,3 +712,50 @@ test("h1Vrm and --rig-mode humanoid enforce sec_hair_*, weapon socket, and core 
   const humFail = await validateGlb(fx("good.glb"), { kind: "humanoidMob", rigMode: "humanoid" });
   assert.match(humFail.failures.join("\n"), /humanoid rig mode missing required core bones/);
 });
+
+test("rigMode defaults from kind config and entry-level rigMode overrides it", async () => {
+  const humanoidCore = /humanoid rig mode missing required core bones/;
+  const glbDefault = await validateGlb(fx("good.glb"), { kind: "humanoidMob" });
+  assert.match(glbDefault.failures.join("\n"), humanoidCore);
+  await assert.rejects(
+    validateGlb(fx("good.glb"), { kind: "humanoidMob", rigMode: "humanoids" }),
+    /unknown rigMode "humanoids"/,
+  );
+
+  const dir = mkdtempSync(path.join(tmpdir(), "asset-forge-manifest-"));
+  const manifestPath = path.join(dir, "manifest.json");
+  const entry = (extra) => ({
+    scene: fx("good.glb"),
+    source: "market",
+    license: "CC0",
+    tier: "bespoke",
+    ...extra,
+  });
+  try {
+    writeFileSync(
+      manifestPath,
+      JSON.stringify({
+        version: 1,
+        entries: {
+          "mob:kind_default": entry({ kind: "humanoidMob" }),
+          "mob:entry_override": entry({
+            kind: "humanoidMob",
+            rigMode: "h1-vrm",
+          }),
+          "mob:no_rig_mode": entry({ kind: "character" }),
+        },
+      }),
+    );
+    const r = await validateManifest(manifestPath);
+    const forKey = (key) =>
+      r.failures.filter((f) => f.startsWith(`${key}: `)).join("\n");
+
+    assert.match(forKey("mob:kind_default"), humanoidCore);
+    assert.match(forKey("mob:entry_override"), /skeleton-sec-hair/);
+    assert.doesNotMatch(forKey("mob:entry_override"), humanoidCore);
+    assert.doesNotMatch(forKey("mob:no_rig_mode"), humanoidCore);
+    assert.doesNotMatch(forKey("mob:no_rig_mode"), /skeleton-sec-hair/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
