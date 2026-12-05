@@ -266,14 +266,14 @@
     },
     "npc:maro_folk_girl": {
       "scene": "res://studio-cache/ea2829d7c7e95a31010276acea48363a6bb8c997a8bfc1f307f29db0e03b85f9.glb",
-      "source": "Asset Studio library asset 01a1bc6e-5925-7f2d-a09d-10398f9abf67 (client atlas-world); bytes not in this repo",
+      "source": "Asset Studio library asset 01a245f2-49d1-771d-ae39-f445e841651d (client atlas-world); bytes not in this repo",
       "license": "studio-private",
       "tier": "bespoke",
       "kind": "pipelineCharacter",
       "pull": {
         "from": "asset-studio",
-        "assetStudioAsset": "01a1bc6e-5925-7f2d-a09d-10398f9abf67",
-        "tag": "reviewed:v1",
+        "assetStudioAsset": "01a245f2-49d1-771d-ae39-f445e841651d",
+        "tag": "reviewed:v2",
         "sha256": "ea2829d7c7e95a31010276acea48363a6bb8c997a8bfc1f307f29db0e03b85f9"
       },
       "anims": {
