@@ -367,7 +367,7 @@ export function textureBudgetStatus(doc, budgetPx) {
  * Validates a single baked .glb against Khronos structural rules and
  * atlas-forge's game rules for `kind`.
  * @param {string} glbPath
- * @param {{kind: string, tier?: "bespoke"|"seed", anims?: object|null, configDir?: string, licenseLedger?: string, licenseKey?: string}} opts
+ * @param {{kind: string, tier?: "bespoke"|"seed", anims?: object|null, rigMode?: "h1-vrm"|"humanoid"|null, configDir?: string, licenseLedger?: string, licenseKey?: string}} opts
  * @returns {Promise<{failures: string[], warnings: string[]}>}
  */
 export async function validateGlb(glbPath, opts = {}) {
@@ -375,7 +375,7 @@ export async function validateGlb(glbPath, opts = {}) {
     kind,
     tier = "bespoke",
     anims = null,
-    rigMode = null,
+    rigMode: rigModeOpt = null,
     configDir,
     licenseLedger,
     licenseKey,
@@ -386,6 +386,10 @@ export async function validateGlb(glbPath, opts = {}) {
     : null;
   if (!kindConfig) {
     throw new Error(`validateGlb: unknown kind "${kind}"`);
+  }
+  const rigMode = rigModeOpt ?? kindConfig.rigMode ?? null;
+  if (![null, "h1-vrm", "humanoid"].includes(rigMode)) {
+    throw new Error(`validateGlb: unknown rigMode "${rigMode}"`);
   }
 
   const failures = [];
@@ -681,6 +685,7 @@ export async function validateManifest(manifestPath, opts = {}) {
       kind: entry.kind,
       tier: entry.tier ?? "bespoke",
       anims: entry.anims ?? null,
+      rigMode: entry.rigMode ?? config.kinds[entry.kind]?.rigMode ?? null,
       configDir: config.configDir,
       licenseLedger,
       licenseKey: entry.pull ? key : undefined,
