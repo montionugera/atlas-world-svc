@@ -4341,5 +4341,14 @@
     "claimed_by": null,
     "status": "open",
     "release_version": null
+  },
+  {
+    "id": "F-336",
+    "title": "assets-kinds test: character:mob checks taxonomy section, not literal kind",
+    "from_idea": "I-422",
+    "created_at": "2026-12-05T09:22:48.930064+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   }
 ]
