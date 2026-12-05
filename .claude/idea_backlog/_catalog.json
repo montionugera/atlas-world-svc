@@ -2550,5 +2550,11 @@
     "title": "Gate 1: run godot PBR audit pytest fail-closed in godot_import_audit (F-322 follow-up)",
     "created_at": "2026-12-04T22:22:34.769354+00:00",
     "promoted_to": "F-324"
+  },
+  {
+    "id": "I-411",
+    "title": "L0 world topology contract, frozen surface mask and per-row waiver ledger",
+    "created_at": "2026-12-05T01:54:49.948178+00:00",
+    "promoted_to": null
   }
 ]
