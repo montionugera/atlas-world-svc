@@ -143,16 +143,6 @@
       "target_phase": "phase2"
     },
     {
-      "defect_summary": "Inbound travel_links with no return link from this region: continent-04-verdant, continent-05-frostbound, continent-06-embercaldera, continent-11-buried-maw-underearth.",
-      "gate_id": "WORLD-03",
-      "max_baseline_value": 4,
-      "metric_key": "missing_bidirectional_links_count",
-      "owner": "Gina",
-      "region_id": "continent-01-hearthbloom-basin",
-      "row_key": "continent-01-hearthbloom-basin:WORLD-03:missing_bidirectional_links_count",
-      "target_phase": "phase2"
-    },
-    {
       "defect_summary": "Step0-3 water vs world-godscar-surface-mask water inside world_bbox_km: water IoU 0.0 (needs 0.80).",
       "gate_id": "WORLD-02",
       "max_baseline_value": 0.8,
@@ -203,16 +193,6 @@
       "target_phase": "phase2"
     },
     {
-      "defect_summary": "Inbound travel_links with no return link from this region: continent-11-buried-maw-underearth.",
-      "gate_id": "WORLD-03",
-      "max_baseline_value": 1,
-      "metric_key": "missing_bidirectional_links_count",
-      "owner": "Gina",
-      "region_id": "continent-02-clockwork-steppe",
-      "row_key": "continent-02-clockwork-steppe:WORLD-03:missing_bidirectional_links_count",
-      "target_phase": "phase2"
-    },
-    {
       "defect_summary": "Step0-3 water vs world-godscar-surface-mask water inside world_bbox_km: water IoU 0.0443 (needs 0.80).",
       "gate_id": "WORLD-02",
       "max_baseline_value": 0.7557,
@@ -250,16 +230,6 @@
       "owner": "Gina",
       "region_id": "continent-03-shattered-halo",
       "row_key": "continent-03-shattered-halo:WORLD-05:lineage_sha256_missing",
-      "target_phase": "phase2"
-    },
-    {
-      "defect_summary": "Inbound travel_links with no return link from this region: continent-12-astral-sky-tower.",
-      "gate_id": "WORLD-03",
-      "max_baseline_value": 1,
-      "metric_key": "missing_bidirectional_links_count",
-      "owner": "Gina",
-      "region_id": "continent-03-shattered-halo",
-      "row_key": "continent-03-shattered-halo:WORLD-03:missing_bidirectional_links_count",
       "target_phase": "phase2"
     },
     {
@@ -343,16 +313,6 @@
       "target_phase": "phase2"
     },
     {
-      "defect_summary": "travel_links outside the edge contracts: sea_ship to continent-01-hearthbloom-basin.",
-      "gate_id": "WORLD-03",
-      "max_baseline_value": 1,
-      "metric_key": "invalid_travel_mode_count",
-      "owner": "Gina",
-      "region_id": "continent-05-frostbound",
-      "row_key": "continent-05-frostbound:WORLD-03:invalid_travel_mode_count",
-      "target_phase": "phase2"
-    },
-    {
       "defect_summary": "2 lineage sha256 keys missing from the legacy step0-3/step4 files (pre-L0 artifacts).",
       "gate_id": "WORLD-05",
       "max_baseline_value": 2,
@@ -360,16 +320,6 @@
       "owner": "Gina",
       "region_id": "continent-05-frostbound",
       "row_key": "continent-05-frostbound:WORLD-05:lineage_sha256_missing",
-      "target_phase": "phase2"
-    },
-    {
-      "defect_summary": "Inbound travel_links with no return link from this region: continent-10-abyssal-underwater.",
-      "gate_id": "WORLD-03",
-      "max_baseline_value": 1,
-      "metric_key": "missing_bidirectional_links_count",
-      "owner": "Gina",
-      "region_id": "continent-05-frostbound",
-      "row_key": "continent-05-frostbound:WORLD-03:missing_bidirectional_links_count",
       "target_phase": "phase2"
     },
     {
@@ -393,16 +343,6 @@
       "target_phase": "phase2"
     },
     {
-      "defect_summary": "travel_links outside the edge contracts: sea_ship to continent-01-hearthbloom-basin.",
-      "gate_id": "WORLD-03",
-      "max_baseline_value": 1,
-      "metric_key": "invalid_travel_mode_count",
-      "owner": "Gina",
-      "region_id": "continent-06-embercaldera",
-      "row_key": "continent-06-embercaldera:WORLD-03:invalid_travel_mode_count",
-      "target_phase": "phase2"
-    },
-    {
       "defect_summary": "2 lineage sha256 keys missing from the legacy step0-3/step4 files (pre-L0 artifacts).",
       "gate_id": "WORLD-05",
       "max_baseline_value": 2,
@@ -410,16 +350,6 @@
       "owner": "Gina",
       "region_id": "continent-06-embercaldera",
       "row_key": "continent-06-embercaldera:WORLD-05:lineage_sha256_missing",
-      "target_phase": "phase2"
-    },
-    {
-      "defect_summary": "Inbound travel_links with no return link from this region: continent-11-buried-maw-underearth.",
-      "gate_id": "WORLD-03",
-      "max_baseline_value": 1,
-      "metric_key": "missing_bidirectional_links_count",
-      "owner": "Gina",
-      "region_id": "continent-06-embercaldera",
-      "row_key": "continent-06-embercaldera:WORLD-03:missing_bidirectional_links_count",
       "target_phase": "phase2"
     },
     {
@@ -540,26 +470,6 @@
       "owner": "Gina",
       "region_id": "continent-09-astral",
       "row_key": "continent-09-astral:WORLD-04:watershed_drainage_errors",
-      "target_phase": "phase2"
-    },
-    {
-      "defect_summary": "travel_links outside the edge contracts: port_ferry to continent-05-frostbound.",
-      "gate_id": "WORLD-03",
-      "max_baseline_value": 1,
-      "metric_key": "invalid_travel_mode_count",
-      "owner": "Gina",
-      "region_id": "continent-10-abyssal-underwater",
-      "row_key": "continent-10-abyssal-underwater:WORLD-03:invalid_travel_mode_count",
-      "target_phase": "phase2"
-    },
-    {
-      "defect_summary": "Inbound travel_links with no return link from this region: continent-10-abyssal-underwater.",
-      "gate_id": "WORLD-03",
-      "max_baseline_value": 1,
-      "metric_key": "missing_bidirectional_links_count",
-      "owner": "Gina",
-      "region_id": "continent-11-buried-maw-underearth",
-      "row_key": "continent-11-buried-maw-underearth:WORLD-03:missing_bidirectional_links_count",
       "target_phase": "phase2"
     }
   ]

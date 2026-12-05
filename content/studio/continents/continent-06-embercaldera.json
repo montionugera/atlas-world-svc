@@ -36,11 +36,11 @@
   },
   "travel_links": [
     {
-      "target_continent_id": "continent-01-hearthbloom-basin",
-      "travel_mode": "sea_ship",
-      "hub_name": "Forge Harbor Bastion",
+      "target_continent_id": "continent-11-buried-maw-underearth",
+      "travel_mode": "ancient_bridge",
+      "hub_name": "Obsidian Fissure Arch",
       "status": "locked_by_mystery",
-      "unlock_rationale": "Ash-shielded ironclad vessels cross the boiling eastern straits out of Forge Harbor Bastion, braving floating pumice rafts, sulfur squalls, and caldera tremors once the outer Fog of Lore recedes."
+      "unlock_rationale": "Deep volcanic magma-tube arch descending from Embercaldera's lower basalt canyons to Floor U3's molten fissures beneath the crust."
     }
   ],
   "district_ids": [
