@@ -44,6 +44,27 @@
       "hub_name": "Cloud-Pier Observatory",
       "status": "open",
       "unlock_rationale": "Opened after igniting the Crown Beacon Citadel star-lighthouse in The Zenith Crown on Continent 03."
+    },
+    {
+      "target_continent_id": "continent-04-verdant",
+      "travel_mode": "ferry_river",
+      "hub_name": "Glaze-Barge Quay",
+      "status": "locked_by_mystery",
+      "unlock_rationale": "Flat-bottomed pole-ferries leave Glaze-Barge Quay down the south-western lake-outlet channels of the Great Central Lake toward Verdant's Delta Canopy Port, held back by silt shoals and canopy fog until the World-Prowler lattice weakens."
+    },
+    {
+      "target_continent_id": "continent-05-frostbound",
+      "travel_mode": "river_barge",
+      "hub_name": "North-Shore Meltwater Landing",
+      "status": "locked_by_mystery",
+      "unlock_rationale": "Tow-barges are hauled upstream from the Great Central Lake's north shore along the glacial meltwater river toward Fjord Harbor Town, sealed until the harbor beacons pierce the northern Fog of Lore."
+    },
+    {
+      "target_continent_id": "continent-11-buried-maw-underearth",
+      "travel_mode": "chasm_descent",
+      "hub_name": "The Buried Maw Descent",
+      "status": "locked_by_mystery",
+      "unlock_rationale": "Walked down physically from the central overworld chasm on Hearthbloom's southern rim into Floor U1's sunlit hub at Underroot Central Camp once the descent unseals."
     }
   ],
   "district_ids": [

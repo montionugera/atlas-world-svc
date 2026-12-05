@@ -1,0 +1,186 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Atlas world spatial bundle",
+  "description": "Cross-engine compiled spatial bundle (content/generated/world-spatial-bundle.json, emitted from Wave 2B/2C) read by the web map (OpenLayers ATLAS-KM projection), Godot 4.7 and server-rs. One file carries every realm and region in one world frame: x east, y south, origin NW, kilometres for plan coordinates and metres for heights (1 game unit = 1 m, docs/unit-contract.md). Enum values mirror content/studio/schemas/world-topology.schema.json $defs; lineage pins the inputs the bundle was compiled from (F-327).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "world_id", "unit_contract", "lineage", "realms", "regions", "tile_manifest_ref"],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "world_id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "unit_contract": { "const": "1u = 1m" },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["world_overview_sha256", "surface_mask_sha256", "topology_sha256"],
+      "properties": {
+        "world_overview_sha256": { "$ref": "#/definitions/sha256" },
+        "surface_mask_sha256": { "$ref": "#/definitions/sha256" },
+        "topology_sha256": { "$ref": "#/definitions/sha256" }
+      }
+    },
+    "realms": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/realm" } },
+    "regions": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/region" } },
+    "tile_manifest_ref": {
+      "description": "Repo-relative path of the tile manifest the clients stream raster tiles from.",
+      "type": "string",
+      "pattern": "^content/[A-Za-z0-9._/-]+\\.json$"
+    }
+  },
+  "definitions": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "region_id": { "type": "string", "pattern": "^continent-[0-9]{2}-[a-z0-9]+(-[a-z0-9]+)*$" },
+    "realm_id": { "enum": ["surface", "underwater", "underearth", "sky_tower", "death_realm"] },
+    "dir_8": { "enum": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] },
+    "landform_class": { "enum": ["mainland_interior", "coastal", "peninsula", "archipelago", "floating_sky", "subterranean_layer", "underwater_trench", "death_crossing"] },
+    "travel_mode": {
+      "enum": ["airship", "ancient_bridge", "bridge_crossing", "bridge_return", "chasm_descent", "dimensional_rift", "ferry_river", "mountain_pass", "overland_road", "port_ferry", "river_barge", "root_train", "sea_ship", "sea_stair_ascent", "sea_stair_descent", "spiral_sky_descent", "spiral_sky_stairs"]
+    },
+    "km": { "type": "number", "minimum": 0 },
+    "z_m": { "type": ["number", "null"] },
+    "z_source": { "type": "string", "minLength": 10 },
+    "xy_km": { "type": "array", "items": { "$ref": "#/definitions/km" }, "minItems": 2, "maxItems": 2 },
+    "polyline_km": { "type": "array", "items": { "$ref": "#/definitions/xy_km" }, "minItems": 2 },
+    "polygon_km": {
+      "description": "Closed ring; the last point need not repeat the first.",
+      "type": "array",
+      "items": { "$ref": "#/definitions/xy_km" },
+      "minItems": 3
+    },
+    "frame_km": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width_km", "height_km"],
+      "properties": {
+        "width_km": { "type": "number", "exclusiveMinimum": 0 },
+        "height_km": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "realm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "world_frame_km"],
+      "properties": {
+        "id": { "$ref": "#/definitions/realm_id" },
+        "world_frame_km": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["width_km", "height_km", "origin"],
+          "properties": {
+            "width_km": { "type": "number", "exclusiveMinimum": 0 },
+            "height_km": { "type": "number", "exclusiveMinimum": 0 },
+            "origin": { "const": "NW" }
+          }
+        }
+      }
+    },
+    "lake": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "polygon_km", "surface_z_m", "z_source"],
+      "properties": {
+        "id": { "$ref": "#/definitions/slug" },
+        "name": { "type": "string", "minLength": 2 },
+        "polygon_km": { "$ref": "#/definitions/polygon_km" },
+        "surface_z_m": { "$ref": "#/definitions/z_m" },
+        "z_source": { "$ref": "#/definitions/z_source" }
+      }
+    },
+    "river": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "polyline_km", "flows_to"],
+      "properties": {
+        "id": { "$ref": "#/definitions/slug" },
+        "name": { "type": "string", "minLength": 2 },
+        "polyline_km": { "description": "Ordered upstream to downstream.", "$ref": "#/definitions/polyline_km" },
+        "flows_to": { "description": "Lake id, river id, or region id the river drains into.", "$ref": "#/definitions/slug" }
+      }
+    },
+    "chasm_mask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "polygon_km"],
+      "properties": {
+        "id": { "$ref": "#/definitions/slug" },
+        "polygon_km": { "$ref": "#/definitions/polygon_km" }
+      }
+    },
+    "border_portal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "continents", "world_xy_km", "world_z_m", "z_source", "travel_mode"],
+      "properties": {
+        "id": { "$ref": "#/definitions/slug" },
+        "continents": { "type": "array", "items": { "$ref": "#/definitions/region_id" }, "minItems": 2, "maxItems": 2, "uniqueItems": true },
+        "world_xy_km": { "$ref": "#/definitions/xy_km" },
+        "world_z_m": { "$ref": "#/definitions/z_m" },
+        "z_source": { "$ref": "#/definitions/z_source" },
+        "travel_mode": { "$ref": "#/definitions/travel_mode" }
+      }
+    },
+    "vertical_anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "surface_region", "target_region", "direction", "world_xy_km", "world_z_m", "z_source", "travel_modes"],
+      "properties": {
+        "id": { "$ref": "#/definitions/slug" },
+        "surface_region": { "$ref": "#/definitions/region_id" },
+        "target_region": { "$ref": "#/definitions/region_id" },
+        "direction": { "enum": ["up", "down", "across"] },
+        "world_xy_km": { "$ref": "#/definitions/xy_km" },
+        "world_z_m": { "$ref": "#/definitions/z_m" },
+        "z_source": { "$ref": "#/definitions/z_source" },
+        "travel_modes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/definitions/travel_mode" } }
+      }
+    },
+    "town": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["town_id", "name", "district_id", "world_xy_km", "placement"],
+      "properties": {
+        "town_id": { "type": "string", "pattern": "^town-[a-z0-9]+(-[a-z0-9]+)*$" },
+        "name": { "type": "string", "minLength": 2 },
+        "district_id": { "type": "string", "pattern": "^district-[a-z0-9]+(-[a-z0-9]+)*$" },
+        "world_xy_km": { "$ref": "#/definitions/xy_km" },
+        "placement": { "enum": ["lakeside_cliff", "riverside", "coastal", "inland"] },
+        "lake_id": { "$ref": "#/definitions/slug" },
+        "shore_dirs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/definitions/dir_8" } },
+        "lock_status": { "description": "Mirrors world-topology.json town_locks[].status when the town is locked there.", "enum": ["pending_phase4", "locked"] }
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "from", "to", "travel_mode", "polyline_km"],
+      "properties": {
+        "id": { "$ref": "#/definitions/slug" },
+        "from": { "$ref": "#/definitions/slug" },
+        "to": { "$ref": "#/definitions/slug" },
+        "travel_mode": { "$ref": "#/definitions/travel_mode" },
+        "polyline_km": { "$ref": "#/definitions/polyline_km" }
+      }
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "realm_id", "world_bbox_km", "frame_km", "landform_class", "sea_edges", "lakes", "rivers", "chasm_masks", "border_portals", "vertical_anchors", "towns", "routes"],
+      "properties": {
+        "id": { "$ref": "#/definitions/region_id" },
+        "realm_id": { "$ref": "#/definitions/realm_id" },
+        "world_bbox_km": { "description": "[x_min, y_min, x_max, y_max] in the shared world frame.", "type": "array", "items": { "$ref": "#/definitions/km" }, "minItems": 4, "maxItems": 4 },
+        "frame_km": { "$ref": "#/definitions/frame_km" },
+        "landform_class": { "$ref": "#/definitions/landform_class" },
+        "sea_edges": { "description": "Exactly the directions whose edge_types value in world-topology.json is ocean for this region.", "type": "array", "uniqueItems": true, "maxItems": 8, "items": { "$ref": "#/definitions/dir_8" } },
+        "lakes": { "type": "array", "items": { "$ref": "#/definitions/lake" } },
+        "rivers": { "type": "array", "items": { "$ref": "#/definitions/river" } },
+        "chasm_masks": { "type": "array", "items": { "$ref": "#/definitions/chasm_mask" } },
+        "border_portals": { "type": "array", "items": { "$ref": "#/definitions/border_portal" } },
+        "vertical_anchors": { "type": "array", "items": { "$ref": "#/definitions/vertical_anchor" } },
+        "towns": { "type": "array", "items": { "$ref": "#/definitions/town" } },
+        "routes": { "type": "array", "items": { "$ref": "#/definitions/route" } }
+      }
+    }
+  }
+}

@@ -55,6 +55,13 @@
       "hub_name": "Obsidian Fissure Arch",
       "status": "locked_by_mystery",
       "unlock_rationale": "Deep volcanic magma-tube arch connecting Floor U3's molten fissures beneath the crust to Embercaldera's lower basalt canyons."
+    },
+    {
+      "target_continent_id": "continent-10-abyssal-underwater",
+      "travel_mode": "ancient_bridge",
+      "hub_name": "Abyssal Siphon Lock",
+      "status": "locked_by_mystery",
+      "unlock_rationale": "Sealed pre-Architect basalt sluice-tunnel following the subterranean water veins beneath Buried Maw out to Floor A3's deep trench floor."
     }
   ],
   "district_ids": [

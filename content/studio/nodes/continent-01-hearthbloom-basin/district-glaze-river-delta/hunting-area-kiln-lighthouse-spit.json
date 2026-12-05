@@ -7,7 +7,7 @@
   "parent_continent_id": "continent-01-hearthbloom-basin",
   "node_type": "hunting_area",
   "status": "mystery",
-  "core_rationale": "Northern porcelain-beacon sandspit of Glaze-River Delta at [1, 0] where a thirty-meter cobalt kiln-lighthouse guides river barges through thermal steam banks.",
+  "core_rationale": "Northern porcelain-beacon sandspit of Glaze-River Delta at [1, 0] where a thirty-meter cobalt kiln-lighthouse guides river barges through the thermal fog of the lake-outlet rapids toward Verdant in the south-west.",
   "is_starter_town": false,
   "grid_coordinates": [
     1,
@@ -19,9 +19,9 @@
     20
   ],
   "mystery_hook": {
-    "in_world_rumor": "Barge-potters say the cobalt flame inside Kiln-Lighthouse Spit rings like a crystal bell whenever a storm approaches from the outer sea.",
+    "in_world_rumor": "Barge-potters say the cobalt flame inside Kiln-Lighthouse Spit rings like a crystal bell whenever a storm rolls in across the Great Central Lake.",
     "visual_silhouette": "A thirty-meter spiral lighthouse of cobalt-blue porcelain rising from a steaming river sandspit.",
-    "unanswered_question": "What sea-lane chart is glazed into the lantern-room floor of Kiln-Lighthouse Spit?"
+    "unanswered_question": "What lake-and-rapids barge chart, tracing the outlet channels south-west toward Verdant, is glazed into the lantern-room floor of Kiln-Lighthouse Spit?"
   },
   "quality_checklist": {
     "causal_continuity": {

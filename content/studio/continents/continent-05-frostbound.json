@@ -37,10 +37,10 @@
   "travel_links": [
     {
       "target_continent_id": "continent-01-hearthbloom-basin",
-      "travel_mode": "sea_ship",
+      "travel_mode": "river_barge",
       "hub_name": "Fjord Harbor Town",
       "status": "locked_by_mystery",
-      "unlock_rationale": "Iron-prowed icebreaker galleys sail from Fjord Harbor Town's geothermal breakwater through shifting pack-ice floes and sudden fjord squalls, remaining sealed until harbor beacons pierce the northern Fog of Lore."
+      "unlock_rationale": "Ice-hulled river barges ride the glacial meltwater river south out of Fjord Harbor Town's geothermal locks, through pack-ice jams and sudden valley squalls, down to the north shore of Hearthbloom's Great Central Lake, remaining sealed until the harbor beacons pierce the northern Fog of Lore."
     }
   ],
   "district_ids": [
