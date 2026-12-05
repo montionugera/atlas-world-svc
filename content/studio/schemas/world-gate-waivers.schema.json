@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas-world.joymify.com/studio/schemas/world-gate-waivers.schema.json",
+  "title": "StudioWorldGateWaivers",
+  "description": "Per-row legacy waiver ledger for WORLD-01..WORLD-06. One row waives exactly one (region_id, gate_id, metric_key) and only up to max_baseline_value: a measured value above it fails even when waived, and a row whose metric now measures 0 is stale. No wildcards, no whole-file or whole-region skips. Gates must also enforce what JSON Schema cannot: row_key == region_id + ':' + gate_id + ':' + metric_key, row_key unique, and baseline_inputs sha256 values equal the files on disk.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "baseline_inputs", "metric_definitions", "waivers"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "baseline_inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["measured_on_commit", "world_topology_sha256", "surface_mask_sha256"],
+      "properties": {
+        "measured_on_commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "world_topology_sha256": { "$ref": "#/$defs/sha256" },
+        "surface_mask_sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "metric_definitions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "false_sea_edge_pct",
+        "forbidden_islands_count",
+        "forbidden_delta_islands_count",
+        "parent_mask_iou_deficit",
+        "invalid_travel_mode_count",
+        "missing_bidirectional_links_count",
+        "watershed_drainage_errors",
+        "lineage_sha256_missing"
+      ],
+      "properties": {
+        "false_sea_edge_pct": { "$ref": "#/$defs/metric", "properties": { "gate_id": { "const": "WORLD-01" }, "unit": { "const": "percent" }, "precision": { "const": 4 } } },
+        "forbidden_islands_count": { "$ref": "#/$defs/metric", "properties": { "gate_id": { "const": "WORLD-01" }, "unit": { "const": "count" }, "precision": { "const": 0 } } },
+        "forbidden_delta_islands_count": { "$ref": "#/$defs/metric", "properties": { "gate_id": { "const": "WORLD-01" }, "unit": { "const": "count" }, "precision": { "const": 0 } } },
+        "parent_mask_iou_deficit": { "$ref": "#/$defs/metric", "properties": { "gate_id": { "const": "WORLD-02" }, "unit": { "const": "ratio" }, "precision": { "const": 4 } } },
+        "invalid_travel_mode_count": { "$ref": "#/$defs/metric", "properties": { "gate_id": { "const": "WORLD-03" }, "unit": { "const": "count" }, "precision": { "const": 0 } } },
+        "missing_bidirectional_links_count": { "$ref": "#/$defs/metric", "properties": { "gate_id": { "const": "WORLD-03" }, "unit": { "const": "count" }, "precision": { "const": 0 } } },
+        "watershed_drainage_errors": { "$ref": "#/$defs/metric", "properties": { "gate_id": { "const": "WORLD-04" }, "unit": { "const": "count" }, "precision": { "const": 0 } } },
+        "lineage_sha256_missing": { "$ref": "#/$defs/metric", "properties": { "gate_id": { "const": "WORLD-05" }, "unit": { "const": "count" }, "precision": { "const": 0 } } }
+      }
+    },
+    "waivers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/waiver_row" }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "gate_id": { "enum": ["WORLD-01", "WORLD-02", "WORLD-03", "WORLD-04", "WORLD-05", "WORLD-06"] },
+    "metric_key": {
+      "enum": [
+        "false_sea_edge_pct",
+        "forbidden_islands_count",
+        "forbidden_delta_islands_count",
+        "parent_mask_iou_deficit",
+        "invalid_travel_mode_count",
+        "missing_bidirectional_links_count",
+        "watershed_drainage_errors",
+        "lineage_sha256_missing"
+      ]
+    },
+    "region_id": {
+      "enum": [
+        "continent-01-hearthbloom-basin",
+        "continent-02-clockwork-steppe",
+        "continent-03-shattered-halo",
+        "continent-04-verdant",
+        "continent-05-frostbound",
+        "continent-06-embercaldera",
+        "continent-07-stormtide",
+        "continent-08-umbral",
+        "continent-09-astral",
+        "continent-10-abyssal-underwater",
+        "continent-11-buried-maw-underearth",
+        "continent-12-astral-sky-tower",
+        "continent-13-pale-crossing-death-realm"
+      ]
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gate_id", "unit", "precision", "rounding", "applies_to", "inputs", "formula", "pass_when"],
+      "properties": {
+        "gate_id": { "$ref": "#/$defs/gate_id" },
+        "unit": { "enum": ["percent", "ratio", "count"] },
+        "precision": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "rounding": { "const": "round_half_even_after_full_precision" },
+        "applies_to": { "type": "string", "minLength": 10 },
+        "inputs": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 3 } },
+        "formula": { "type": "string", "minLength": 40 },
+        "pass_when": { "const": "value == 0" }
+      }
+    },
+    "waiver_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["row_key", "region_id", "gate_id", "metric_key", "max_baseline_value", "defect_summary", "target_phase", "owner"],
+      "properties": {
+        "row_key": {
+          "type": "string",
+          "pattern": "^continent-[0-9]{2}-[a-z0-9-]+:WORLD-0[1-6]:[a-z0-9_]+$"
+        },
+        "region_id": { "$ref": "#/$defs/region_id" },
+        "gate_id": { "$ref": "#/$defs/gate_id" },
+        "metric_key": { "$ref": "#/$defs/metric_key" },
+        "max_baseline_value": { "type": "number", "exclusiveMinimum": 0 },
+        "defect_summary": { "type": "string", "minLength": 20 },
+        "target_phase": { "enum": ["phase2", "phase3", "phase4"] },
+        "owner": { "const": "Gina" }
+      },
+      "allOf": [
+        { "if": { "properties": { "metric_key": { "enum": ["false_sea_edge_pct", "forbidden_islands_count", "forbidden_delta_islands_count"] } } }, "then": { "properties": { "gate_id": { "const": "WORLD-01" } } } },
+        { "if": { "properties": { "metric_key": { "const": "parent_mask_iou_deficit" } } }, "then": { "properties": { "gate_id": { "const": "WORLD-02" } } } },
+        { "if": { "properties": { "metric_key": { "enum": ["invalid_travel_mode_count", "missing_bidirectional_links_count"] } } }, "then": { "properties": { "gate_id": { "const": "WORLD-03" } } } },
+        { "if": { "properties": { "metric_key": { "const": "watershed_drainage_errors" } } }, "then": { "properties": { "gate_id": { "const": "WORLD-04" } } } },
+        { "if": { "properties": { "metric_key": { "const": "lineage_sha256_missing" } } }, "then": { "properties": { "gate_id": { "const": "WORLD-05" } } } },
+        { "if": { "properties": { "metric_key": { "enum": ["forbidden_islands_count", "forbidden_delta_islands_count", "invalid_travel_mode_count", "missing_bidirectional_links_count", "watershed_drainage_errors", "lineage_sha256_missing"] } } }, "then": { "properties": { "max_baseline_value": { "type": "integer" } } } }
+      ]
+    }
+  }
+}
