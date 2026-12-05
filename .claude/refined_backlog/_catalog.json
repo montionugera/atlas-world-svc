@@ -4260,5 +4260,14 @@
     "claimed_at": "2026-12-05T03:45:56.268347+00:00",
     "shipped_at": "2026-12-05T04:13:52.709133+00:00",
     "shipped_sha": "13b4b1b0b2260a187e540f8e54aa6000fb21adc1"
+  },
+  {
+    "id": "F-329",
+    "title": "World map Phase 2B: L0-derived Step 0-4 pipeline and spatial bundle compiler",
+    "from_idea": "I-415",
+    "created_at": "2026-12-05T04:34:20.629585+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   }
 ]
