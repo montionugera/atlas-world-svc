@@ -1,0 +1,1384 @@
+{
+  "border_portals": [
+    {
+      "continents": [
+        "continent-01-hearthbloom-basin",
+        "continent-02-clockwork-steppe"
+      ],
+      "id": "kettle-whistle-viaduct",
+      "travel_mode": "root_train",
+      "world_xy_km": [
+        26.88,
+        12.42
+      ],
+      "world_z_m": 85.1,
+      "xy_source": "world-godscar-atlas.json world-overview route waypoint [56,46]",
+      "z_source": "content/studio/maps/step4/continent-01-hearthbloom-basin-step4.json routes[id=highway-hearthbloom-se--clockwork-sw].elevation_profile_m[-1] (border end)"
+    },
+    {
+      "continents": [
+        "continent-01-hearthbloom-basin",
+        "continent-04-verdant"
+      ],
+      "id": "canopy-causeway-crossing",
+      "travel_mode": "overland_road",
+      "world_xy_km": [
+        13.44,
+        16.02
+      ],
+      "world_z_m": 84.4,
+      "xy_source": "world-godscar-atlas.json world-overview route [38,46]->[17,74] crossing the shared bbox edge",
+      "z_source": "content/studio/maps/step4/continent-01-hearthbloom-basin-step4.json routes[id=highway-hearthbloom-sw--verdant-se].elevation_profile_m[-1] (border end)"
+    },
+    {
+      "continents": [
+        "continent-01-hearthbloom-basin",
+        "continent-05-frostbound"
+      ],
+      "id": "frostbound-glacier-pass",
+      "travel_mode": "mountain_pass",
+      "world_xy_km": [
+        22.122,
+        5.67
+      ],
+      "world_z_m": null,
+      "xy_source": "world-godscar-atlas.json world-overview route [38,46]->[49,12] crossing the shared bbox edge",
+      "z_source": "pending_phase2: no elevation source at the world-frame crossing"
+    },
+    {
+      "continents": [
+        "continent-01-hearthbloom-basin",
+        "continent-08-umbral"
+      ],
+      "id": "umbral-moor-road",
+      "travel_mode": "overland_road",
+      "world_xy_km": [
+        13.44,
+        8.898
+      ],
+      "world_z_m": null,
+      "xy_source": "world-godscar-atlas.json world-overview route [38,46]->[15,16] crossing the shared bbox edge",
+      "z_source": "pending_phase2: no elevation source at the world-frame crossing"
+    },
+    {
+      "continents": [
+        "continent-02-clockwork-steppe",
+        "continent-06-embercaldera"
+      ],
+      "id": "clockwork-ember-road",
+      "travel_mode": "overland_road",
+      "world_xy_km": [
+        36.48,
+        11.129
+      ],
+      "world_z_m": null,
+      "xy_source": "world-godscar-atlas.json world-overview route [67,42]->[90,40] crossing the shared bbox edge",
+      "z_source": "pending_phase2: no elevation source at the world-frame crossing"
+    },
+    {
+      "continents": [
+        "continent-02-clockwork-steppe",
+        "continent-09-astral"
+      ],
+      "id": "clockwork-astral-road",
+      "travel_mode": "overland_road",
+      "world_xy_km": [
+        35.52,
+        7.56
+      ],
+      "world_z_m": null,
+      "xy_source": "world-godscar-atlas.json world-overview route [67,42]->[81,14] crossing the shared bbox edge",
+      "z_source": "pending_phase2: no elevation source at the world-frame crossing"
+    },
+    {
+      "continents": [
+        "continent-02-clockwork-steppe",
+        "continent-07-stormtide"
+      ],
+      "id": "clockwork-stormtide-ferry",
+      "travel_mode": "port_ferry",
+      "world_xy_km": [
+        34.326,
+        17.955
+      ],
+      "world_z_m": null,
+      "xy_source": "world-godscar-atlas.json world-overview route [67,42]->[74,80] crossing the shared bbox edge",
+      "z_source": "pending_phase2: no elevation source at the world-frame crossing"
+    }
+  ],
+  "edge_contracts": [
+    {
+      "a": "continent-01-hearthbloom-basin",
+      "allowed_travel_modes": [
+        "overland_road",
+        "root_train"
+      ],
+      "b": "continent-02-clockwork-steppe",
+      "border_type": "cliff_rift",
+      "dir_8_a_to_b": "E",
+      "dir_8_b_to_a": "W",
+      "evidence": "world-godscar-atlas.json world-overview route [38,46]->[56,46]->[67,42] (Kettle-Whistle Viaduct); mask rift on the shared edge; step4 Kettle-Whistle and Kiln-Gear highways"
+    },
+    {
+      "a": "continent-01-hearthbloom-basin",
+      "allowed_travel_modes": [
+        "chasm_descent"
+      ],
+      "b": "continent-11-buried-maw-underearth",
+      "border_type": "chasm",
+      "dir_8_a_to_b": "S",
+      "dir_8_b_to_a": "N",
+      "evidence": "world-godscar-atlas.json world-overview route [38,46]->[47,75]; mask buried-maw-descent on the Hearthbloom S edge; continent-11 travel_link chasm_descent"
+    },
+    {
+      "a": "continent-01-hearthbloom-basin",
+      "allowed_travel_modes": [
+        "ferry_river",
+        "overland_road"
+      ],
+      "b": "continent-04-verdant",
+      "border_type": "land",
+      "dir_8_a_to_b": "SW",
+      "dir_8_b_to_a": "NE",
+      "evidence": "world-godscar-atlas.json world-overview route [38,46]->[17,74]; continent-04 travel_link ferry_river (Delta Canopy Port); step4 Canopy Causeway highway"
+    },
+    {
+      "a": "continent-01-hearthbloom-basin",
+      "allowed_travel_modes": [
+        "mountain_pass",
+        "river_barge"
+      ],
+      "b": "continent-05-frostbound",
+      "border_type": "land",
+      "dir_8_a_to_b": "N",
+      "dir_8_b_to_a": "S",
+      "evidence": "world-godscar-atlas.json world-overview route [38,46]->[49,12]; Hearthbloom has no sea edge, so sea_ship is excluded"
+    },
+    {
+      "a": "continent-01-hearthbloom-basin",
+      "allowed_travel_modes": [
+        "overland_road"
+      ],
+      "b": "continent-08-umbral",
+      "border_type": "land",
+      "dir_8_a_to_b": "NW",
+      "dir_8_b_to_a": "SE",
+      "evidence": "world-godscar-atlas.json world-overview route [38,46]->[15,16]"
+    },
+    {
+      "a": "continent-01-hearthbloom-basin",
+      "allowed_travel_modes": [
+        "airship"
+      ],
+      "b": "continent-03-shattered-halo",
+      "border_type": "sky_open",
+      "dir_8_a_to_b": "NE",
+      "dir_8_b_to_a": "SW",
+      "evidence": "continent-01 and continent-03 travel_links airship (Cloud-Pier Observatory / Hearthbloom Sky-Spire)"
+    },
+    {
+      "a": "continent-02-clockwork-steppe",
+      "allowed_travel_modes": [
+        "dimensional_rift"
+      ],
+      "b": "continent-03-shattered-halo",
+      "border_type": "sky_open",
+      "dir_8_a_to_b": "NW",
+      "dir_8_b_to_a": "SE",
+      "evidence": "continent-02 and continent-03 travel_links dimensional_rift (The Astrolabe Gate / Starfall Anchorage Rift-Dock)"
+    },
+    {
+      "a": "continent-02-clockwork-steppe",
+      "allowed_travel_modes": [
+        "overland_road"
+      ],
+      "b": "continent-06-embercaldera",
+      "border_type": "land",
+      "dir_8_a_to_b": "E",
+      "dir_8_b_to_a": "W",
+      "evidence": "world-godscar-atlas.json world-overview route [67,42]->[90,40]"
+    },
+    {
+      "a": "continent-02-clockwork-steppe",
+      "allowed_travel_modes": [
+        "overland_road"
+      ],
+      "b": "continent-09-astral",
+      "border_type": "land",
+      "dir_8_a_to_b": "N",
+      "dir_8_b_to_a": "S",
+      "evidence": "world-godscar-atlas.json world-overview route [67,42]->[81,14]"
+    },
+    {
+      "a": "continent-02-clockwork-steppe",
+      "allowed_travel_modes": [
+        "port_ferry",
+        "sea_ship"
+      ],
+      "b": "continent-07-stormtide",
+      "border_type": "ocean",
+      "dir_8_a_to_b": "S",
+      "dir_8_b_to_a": "N",
+      "evidence": "world-godscar-atlas.json world-overview route [67,42]->[74,80]; mask ocean on the Clockwork S edge"
+    },
+    {
+      "a": "continent-02-clockwork-steppe",
+      "allowed_travel_modes": [
+        "root_train"
+      ],
+      "b": "continent-11-buried-maw-underearth",
+      "border_type": "vertical_shaft",
+      "dir_8_a_to_b": "SW",
+      "dir_8_b_to_a": "NE",
+      "evidence": "continent-11 travel_link root_train (Sunken Gear-Shaft Hoist)"
+    },
+    {
+      "a": "continent-06-embercaldera",
+      "allowed_travel_modes": [
+        "ancient_bridge"
+      ],
+      "b": "continent-11-buried-maw-underearth",
+      "border_type": "vertical_shaft",
+      "dir_8_a_to_b": "SW",
+      "dir_8_b_to_a": "NE",
+      "evidence": "continent-11 travel_link ancient_bridge (Obsidian Fissure Arch)"
+    },
+    {
+      "a": "continent-05-frostbound",
+      "allowed_travel_modes": [],
+      "b": "continent-09-astral",
+      "border_type": "land",
+      "dir_8_a_to_b": "E",
+      "dir_8_b_to_a": "W",
+      "evidence": "shared bbox edge on surface.webp; no sanctioned crossing yet"
+    },
+    {
+      "a": "continent-05-frostbound",
+      "allowed_travel_modes": [],
+      "b": "continent-08-umbral",
+      "border_type": "land",
+      "dir_8_a_to_b": "W",
+      "dir_8_b_to_a": "E",
+      "evidence": "shared bbox edge on surface.webp; no sanctioned crossing yet"
+    },
+    {
+      "a": "continent-04-verdant",
+      "allowed_travel_modes": [],
+      "b": "continent-08-umbral",
+      "border_type": "land",
+      "dir_8_a_to_b": "N",
+      "dir_8_b_to_a": "S",
+      "evidence": "shared bbox edge on surface.webp; no sanctioned crossing yet"
+    },
+    {
+      "a": "continent-06-embercaldera",
+      "allowed_travel_modes": [],
+      "b": "continent-09-astral",
+      "border_type": "land",
+      "dir_8_a_to_b": "N",
+      "dir_8_b_to_a": "S",
+      "evidence": "shared bbox edge on surface.webp; no sanctioned crossing yet"
+    },
+    {
+      "a": "continent-07-stormtide",
+      "allowed_travel_modes": [
+        "sea_stair_ascent",
+        "sea_stair_descent"
+      ],
+      "b": "continent-10-abyssal-underwater",
+      "border_type": "vertical_shaft",
+      "dir_8_a_to_b": "E",
+      "dir_8_b_to_a": "W",
+      "evidence": "world-godscar-atlas.json world-overview route [74,80]->[93,91] (Thalassor Trench Stairs); continent-07/10 travel_links"
+    },
+    {
+      "a": "continent-08-umbral",
+      "allowed_travel_modes": [
+        "bridge_crossing",
+        "bridge_return"
+      ],
+      "b": "continent-13-pale-crossing-death-realm",
+      "border_type": "chasm",
+      "dir_8_a_to_b": "SW",
+      "dir_8_b_to_a": "NE",
+      "evidence": "world-godscar-atlas.json world-overview route [15,16]->[4,36] (Pale Crossing Mist-Bridge over the pale-crossing-gorge); continent-08/13 travel_links"
+    },
+    {
+      "a": "continent-09-astral",
+      "allowed_travel_modes": [
+        "spiral_sky_descent",
+        "spiral_sky_stairs"
+      ],
+      "b": "continent-12-astral-sky-tower",
+      "border_type": "vertical_shaft",
+      "dir_8_a_to_b": "E",
+      "dir_8_b_to_a": "W",
+      "evidence": "world-godscar-atlas.json world-overview route [81,14]->[93,15] (Astral Sky-Spire); continent-09/12 travel_links"
+    },
+    {
+      "a": "continent-03-shattered-halo",
+      "allowed_travel_modes": [
+        "airship"
+      ],
+      "b": "continent-12-astral-sky-tower",
+      "border_type": "sky_open",
+      "dir_8_a_to_b": "E",
+      "dir_8_b_to_a": "W",
+      "evidence": "continent-12 travel_link airship (Starfall Anchorage Pier)"
+    },
+    {
+      "a": "continent-10-abyssal-underwater",
+      "allowed_travel_modes": [
+        "ancient_bridge"
+      ],
+      "b": "continent-11-buried-maw-underearth",
+      "border_type": "vertical_shaft",
+      "dir_8_a_to_b": "W",
+      "dir_8_b_to_a": "E",
+      "evidence": "continent-10 travel_link ancient_bridge (Abyssal Siphon Lock)"
+    }
+  ],
+  "realms": [
+    {
+      "id": "surface",
+      "overview_views": [
+        {
+          "height_px": 941,
+          "image": "content/studio/maps/painted/world-godscar/continent-astral.webp",
+          "sha256": "cbc88040082d1c4a4cc4345fa2150cf2a98e9a3ea027e500ca5d3b13c3a0213d",
+          "view_id": "astral",
+          "width_px": 1672
+        },
+        {
+          "height_px": 941,
+          "image": "content/studio/maps/painted/world-godscar/continent-clockwork.webp",
+          "sha256": "6e9e2915aba524fd59f645f742332500ac05c8022cc7278e69c38110fc70c0d1",
+          "view_id": "clockwork",
+          "width_px": 1672
+        },
+        {
+          "height_px": 941,
+          "image": "content/studio/maps/painted/world-godscar/continent-cindervast.webp",
+          "sha256": "1c2dc86a3e44a8e21d16fa102cd06f60836eed70b5a574f83277725cb44d426a",
+          "view_id": "embercaldera",
+          "width_px": 1672
+        },
+        {
+          "height_px": 941,
+          "image": "content/studio/maps/painted/world-godscar/continent-frostbound.webp",
+          "sha256": "fe3182c56a24f987c6f66d5f403d285b54841adbeee837065e11395dcdfb3615",
+          "view_id": "frostbound",
+          "width_px": 1672
+        },
+        {
+          "height_px": 941,
+          "image": "content/studio/maps/painted/world-godscar/continent-stormtide.webp",
+          "sha256": "2bca078e521a2585963a5cb3f2decb8cced5848bed347fa36a54ea4ea67a9e35",
+          "view_id": "stormtide",
+          "width_px": 1672
+        },
+        {
+          "height_px": 941,
+          "image": "content/studio/maps/painted/world-godscar/continent-umbral.webp",
+          "sha256": "4528eea8ab225d49b26f9d5a829dfa20d51e3fbb507d2a273c77efd5a5df0295",
+          "view_id": "umbral",
+          "width_px": 1672
+        },
+        {
+          "height_px": 941,
+          "image": "content/studio/maps/painted/world-godscar/continent-verdant.webp",
+          "sha256": "8e3eb63fe410e31b6c3cc7fc8bfb53527d2d9005c9509f5cab3d90044d4ea86f",
+          "view_id": "verdant",
+          "width_px": 1672
+        },
+        {
+          "height_px": 941,
+          "image": "content/studio/maps/painted/world-godscar/surface.webp",
+          "sha256": "2dfeeeffcc0df6b1e76f6aa4495f1cab3c039f4b07bb532893e15a57dcfdd826",
+          "view_id": "world-overview",
+          "width_px": 1672
+        }
+      ],
+      "reference_mask": {
+        "classes": {
+          "0": "ocean",
+          "1": "land",
+          "2": "inland_lake",
+          "3": "chasm_rift"
+        },
+        "features": [
+          {
+            "area_px": 7100,
+            "bbox_px": [
+              1285,
+              97,
+              1417,
+              193
+            ],
+            "class_value": 2,
+            "id": "astral-star-lake"
+          },
+          {
+            "area_px": 36457,
+            "bbox_px": [
+              658,
+              602,
+              923,
+              779
+            ],
+            "class_value": 3,
+            "id": "buried-maw-descent"
+          },
+          {
+            "area_px": 4975,
+            "bbox_px": [
+              768,
+              62,
+              881,
+              129
+            ],
+            "class_value": 2,
+            "id": "frostbound-glacier-tarn"
+          },
+          {
+            "area_px": 16018,
+            "bbox_px": [
+              934,
+              244,
+              1049,
+              609
+            ],
+            "class_value": 3,
+            "id": "hearthbloom-clockwork-rift"
+          },
+          {
+            "area_px": 9883,
+            "bbox_px": [
+              543,
+              368,
+              750,
+              479
+            ],
+            "class_value": 2,
+            "id": "hearthbloom-great-lake"
+          },
+          {
+            "area_px": 17225,
+            "bbox_px": [
+              6,
+              197,
+              109,
+              476
+            ],
+            "class_value": 3,
+            "id": "pale-crossing-gorge"
+          },
+          {
+            "area_px": 295,
+            "bbox_px": [
+              163,
+              240,
+              204,
+              256
+            ],
+            "class_value": 2,
+            "id": "umbral-moor-pond-1"
+          },
+          {
+            "area_px": 1122,
+            "bbox_px": [
+              215,
+              231,
+              290,
+              272
+            ],
+            "class_value": 2,
+            "id": "umbral-moor-pond-2"
+          },
+          {
+            "area_px": 446,
+            "bbox_px": [
+              260,
+              276,
+              297,
+              304
+            ],
+            "class_value": 2,
+            "id": "umbral-moor-pond-3"
+          },
+          {
+            "area_px": 767,
+            "bbox_px": [
+              302,
+              222,
+              358,
+              254
+            ],
+            "class_value": 2,
+            "id": "umbral-moor-pond-4"
+          }
+        ],
+        "height_px": 941,
+        "mask_sha256": "dbe0b8533eeffd582cb6b9d638adf8c4d208e4d73b6e0a79375bff0779baf600",
+        "path": "content/studio/maps/world-godscar-surface-mask.png",
+        "source_image": "content/studio/maps/painted/world-godscar/surface.webp",
+        "source_sha256": "2dfeeeffcc0df6b1e76f6aa4495f1cab3c039f4b07bb532893e15a57dcfdd826",
+        "width_px": 1672
+      },
+      "world_frame_km": {
+        "height_km": 27.0,
+        "origin": "NW",
+        "width_km": 48.0
+      }
+    },
+    {
+      "id": "underwater",
+      "overview_views": [
+        {
+          "height_px": 941,
+          "image": "content/studio/maps/painted/world-godscar/abyssal-a1.webp",
+          "sha256": "6ed5276e4d02b0362781e85fb63d272004c54bd6dd9c3630fd742cc2cbeccdfb",
+          "view_id": "a1",
+          "width_px": 1672
+        },
+        {
+          "height_px": 941,
+          "image": "content/studio/maps/painted/world-godscar/abyssal-a2.webp",
+          "sha256": "2ac7521a4dc2c24777052564b87df003eaaf31a6142dde0cbb6e068dacf860a6",
+          "view_id": "a2",
+          "width_px": 1672
+        },
+        {
+          "height_px": 941,
+          "image": "content/studio/maps/painted/world-godscar/abyssal-a3.webp",
+          "sha256": "866e1b218c71e30ea32f01beb5ef126912673348423b14fa6cd0bea8dda589ac",
+          "view_id": "a3",
+          "width_px": 1672
+        }
+      ],
+      "reference_mask_status": "pending_phase2",
+      "world_frame_km": {
+        "height_km": 27.0,
+        "origin": "NW",
+        "width_km": 48.0
+      }
+    },
+    {
+      "id": "underearth",
+      "overview_views": [
+        {
+          "height_px": 941,
+          "image": "content/studio/maps/painted/world-godscar/underground-u1.webp",
+          "sha256": "a08adf925cce0360115ad98be66f408a63783fc5bb2254a3e9a7ae75276e3785",
+          "view_id": "u1",
+          "width_px": 1672
+        },
+        {
+          "height_px": 941,
+          "image": "content/studio/maps/painted/world-godscar/underground-u2.webp",
+          "sha256": "cbacdd05bbc3a520d2147064cad8bc86d51b14972dd114f00bef51db28e14d71",
+          "view_id": "u2",
+          "width_px": 1672
+        },
+        {
+          "height_px": 941,
+          "image": "content/studio/maps/painted/world-godscar/underground-u3.webp",
+          "sha256": "c9664ae901abb9097400dc41b205e66fa307a515069d9d0b642a8325fae8d2d8",
+          "view_id": "u3",
+          "width_px": 1672
+        }
+      ],
+      "reference_mask_status": "pending_phase2",
+      "world_frame_km": {
+        "height_km": 27.0,
+        "origin": "NW",
+        "width_km": 48.0
+      }
+    },
+    {
+      "id": "sky_tower",
+      "overview_views": [
+        {
+          "height_px": 941,
+          "image": "content/studio/maps/painted/world-godscar/sky-s1.webp",
+          "sha256": "cb8d43d0c865d9130786a1bfcc89074fd0e712b5c55780fad29c097d7beb9584",
+          "view_id": "s1",
+          "width_px": 1672
+        },
+        {
+          "height_px": 941,
+          "image": "content/studio/maps/painted/world-godscar/sky-s2.webp",
+          "sha256": "8b5892ec983f1d26ecf9ce2b7c2d53b0763d118e4e77bd75ed80f6a17e5526d8",
+          "view_id": "s2",
+          "width_px": 1672
+        },
+        {
+          "height_px": 941,
+          "image": "content/studio/maps/painted/world-godscar/sky-s3.webp",
+          "sha256": "d49bcd12405d2234dcbb37fbe58dca28969c736cb6f4aba3ee31874abe411d5b",
+          "view_id": "s3",
+          "width_px": 1672
+        }
+      ],
+      "reference_mask_status": "pending_phase2",
+      "world_frame_km": {
+        "height_km": 27.0,
+        "origin": "NW",
+        "width_km": 48.0
+      }
+    },
+    {
+      "id": "death_realm",
+      "overview_views": [
+        {
+          "height_px": 941,
+          "image": "content/studio/maps/painted/world-godscar/death-d1.webp",
+          "sha256": "b95c5b6239808bff5b83d3da15c60f1928a6f4ef7a7c1dc3e039cce5a024a543",
+          "view_id": "d1",
+          "width_px": 1672
+        },
+        {
+          "height_px": 941,
+          "image": "content/studio/maps/painted/world-godscar/death-d2.webp",
+          "sha256": "5c87e8d0c0b726a5589f0c9fe584b8909136bf8f52cd7e94d22cac028433a39f",
+          "view_id": "d2",
+          "width_px": 1672
+        },
+        {
+          "height_px": 941,
+          "image": "content/studio/maps/painted/world-godscar/death-d3.webp",
+          "sha256": "0de16e8061e71ee8ddfe0ef081b838cdcb0a268a96bc3ee8270869cadcaf4a56",
+          "view_id": "d3",
+          "width_px": 1672
+        }
+      ],
+      "reference_mask_status": "pending_phase2",
+      "world_frame_km": {
+        "height_km": 27.0,
+        "origin": "NW",
+        "width_km": 48.0
+      }
+    }
+  ],
+  "regions": [
+    {
+      "anchor_pin_pct": [
+        38.0,
+        46.0
+      ],
+      "atlas_view_id": "hearthbloom",
+      "edge_types": {
+        "E": "cliff_rift",
+        "N": "land",
+        "NE": "cliff_rift",
+        "NW": "land",
+        "S": "chasm",
+        "SE": "chasm",
+        "SW": "land",
+        "W": "land"
+      },
+      "id": "continent-01-hearthbloom-basin",
+      "landform_class": "mainland_interior",
+      "mask_evidence": {
+        "class_fraction": {
+          "chasm_rift": 0.058,
+          "inland_lake": 0.043,
+          "land": 0.899,
+          "ocean": 0.0
+        },
+        "edge_chasm_fraction": {
+          "E": 0.401,
+          "N": 0.0,
+          "NE": 0.233,
+          "NW": 0.0,
+          "S": 0.603,
+          "SE": 0.466,
+          "SW": 0.0,
+          "W": 0.0
+        },
+        "edge_ocean_fraction": {
+          "E": 0.0,
+          "N": 0.0,
+          "NE": 0.0,
+          "NW": 0.0,
+          "S": 0.0,
+          "SE": 0.0,
+          "SW": 0.0,
+          "W": 0.0
+        }
+      },
+      "realm_id": "surface",
+      "sea_edges": [],
+      "world_bbox_km": [
+        13.44,
+        5.67,
+        28.8,
+        17.955
+      ]
+    },
+    {
+      "anchor_pin_pct": [
+        67.0,
+        42.0
+      ],
+      "atlas_view_id": "clockwork",
+      "edge_types": {
+        "E": "land",
+        "N": "land",
+        "NE": "land",
+        "NW": "cliff_rift",
+        "S": "ocean",
+        "SE": "ocean",
+        "SW": "cliff_rift",
+        "W": "cliff_rift"
+      },
+      "id": "continent-02-clockwork-steppe",
+      "landform_class": "coastal",
+      "mask_evidence": {
+        "class_fraction": {
+          "chasm_rift": 0.057,
+          "inland_lake": 0.0,
+          "land": 0.93,
+          "ocean": 0.013
+        },
+        "edge_chasm_fraction": {
+          "E": 0.0,
+          "N": 0.0,
+          "NE": 0.0,
+          "NW": 0.309,
+          "S": 0.0,
+          "SE": 0.0,
+          "SW": 0.195,
+          "W": 0.439
+        },
+        "edge_ocean_fraction": {
+          "E": 0.0,
+          "N": 0.0,
+          "NE": 0.0,
+          "NW": 0.0,
+          "S": 0.155,
+          "SE": 0.449,
+          "SW": 0.0,
+          "W": 0.0
+        }
+      },
+      "realm_id": "surface",
+      "sea_edges": [
+        "SE",
+        "S"
+      ],
+      "world_bbox_km": [
+        28.8,
+        7.56,
+        36.48,
+        17.955
+      ]
+    },
+    {
+      "anchor_pin_pct": [
+        54.0,
+        28.0
+      ],
+      "atlas_view_id": "shattered-halo",
+      "edge_types": {
+        "E": "sky_open",
+        "N": "sky_open",
+        "NE": "sky_open",
+        "NW": "sky_open",
+        "S": "sky_open",
+        "SE": "sky_open",
+        "SW": "sky_open",
+        "W": "sky_open"
+      },
+      "id": "continent-03-shattered-halo",
+      "landform_class": "floating_sky",
+      "realm_id": "surface",
+      "sea_edges": [],
+      "world_bbox_km": [
+        23.04,
+        4.86,
+        29.76,
+        9.72
+      ]
+    },
+    {
+      "anchor_pin_pct": [
+        17.0,
+        74.0
+      ],
+      "atlas_view_id": "verdant",
+      "edge_types": {
+        "E": "land",
+        "N": "land",
+        "NE": "land",
+        "NW": "chasm",
+        "S": "mist_void",
+        "SE": "ocean",
+        "SW": "mist_void",
+        "W": "mist_void"
+      },
+      "id": "continent-04-verdant",
+      "landform_class": "coastal",
+      "mask_evidence": {
+        "class_fraction": {
+          "chasm_rift": 0.016,
+          "inland_lake": 0.0,
+          "land": 0.957,
+          "ocean": 0.027
+        },
+        "edge_chasm_fraction": {
+          "E": 0.0,
+          "N": 0.0,
+          "NE": 0.0,
+          "NW": 0.488,
+          "S": 0.0,
+          "SE": 0.0,
+          "SW": 0.0,
+          "W": 0.0
+        },
+        "edge_ocean_fraction": {
+          "E": 0.0,
+          "N": 0.0,
+          "NE": 0.0,
+          "NW": 0.0,
+          "S": 0.025,
+          "SE": 0.387,
+          "SW": 0.0,
+          "W": 0.0
+        }
+      },
+      "realm_id": "surface",
+      "sea_edges": [
+        "SE"
+      ],
+      "world_bbox_km": [
+        0.0,
+        10.8,
+        13.44,
+        27.0
+      ]
+    },
+    {
+      "anchor_pin_pct": [
+        49.0,
+        12.0
+      ],
+      "atlas_view_id": "frostbound",
+      "edge_types": {
+        "E": "land",
+        "N": "mist_void",
+        "NE": "land",
+        "NW": "land",
+        "S": "land",
+        "SE": "land",
+        "SW": "land",
+        "W": "land"
+      },
+      "id": "continent-05-frostbound",
+      "landform_class": "mainland_interior",
+      "mask_evidence": {
+        "class_fraction": {
+          "chasm_rift": 0.0,
+          "inland_lake": 0.042,
+          "land": 0.958,
+          "ocean": 0.0
+        },
+        "edge_chasm_fraction": {
+          "E": 0.0,
+          "N": 0.0,
+          "NE": 0.0,
+          "NW": 0.0,
+          "S": 0.0,
+          "SE": 0.0,
+          "SW": 0.0,
+          "W": 0.0
+        },
+        "edge_ocean_fraction": {
+          "E": 0.0,
+          "N": 0.0,
+          "NE": 0.0,
+          "NW": 0.0,
+          "S": 0.0,
+          "SE": 0.0,
+          "SW": 0.0,
+          "W": 0.0
+        }
+      },
+      "realm_id": "surface",
+      "sea_edges": [],
+      "world_bbox_km": [
+        13.44,
+        0.0,
+        30.72,
+        5.67
+      ]
+    },
+    {
+      "anchor_pin_pct": [
+        90.0,
+        40.0
+      ],
+      "atlas_view_id": "embercaldera",
+      "edge_types": {
+        "E": "ocean",
+        "N": "land",
+        "NE": "ocean",
+        "NW": "land",
+        "S": "ocean",
+        "SE": "ocean",
+        "SW": "ocean",
+        "W": "land"
+      },
+      "id": "continent-06-embercaldera",
+      "landform_class": "peninsula",
+      "mask_evidence": {
+        "class_fraction": {
+          "chasm_rift": 0.0,
+          "inland_lake": 0.0,
+          "land": 0.781,
+          "ocean": 0.219
+        },
+        "edge_chasm_fraction": {
+          "E": 0.0,
+          "N": 0.0,
+          "NE": 0.0,
+          "NW": 0.0,
+          "S": 0.0,
+          "SE": 0.0,
+          "SW": 0.0,
+          "W": 0.0
+        },
+        "edge_ocean_fraction": {
+          "E": 1.0,
+          "N": 0.0,
+          "NE": 0.588,
+          "NW": 0.0,
+          "S": 0.443,
+          "SE": 0.739,
+          "SW": 0.474,
+          "W": 0.0
+        }
+      },
+      "realm_id": "surface",
+      "sea_edges": [
+        "NE",
+        "E",
+        "SE",
+        "S",
+        "SW"
+      ],
+      "world_bbox_km": [
+        36.48,
+        7.56,
+        48.0,
+        17.955
+      ]
+    },
+    {
+      "anchor_pin_pct": [
+        74.0,
+        80.0
+      ],
+      "atlas_view_id": "stormtide",
+      "edge_types": {
+        "E": "ocean",
+        "N": "ocean",
+        "NE": "ocean",
+        "NW": "ocean",
+        "S": "ocean",
+        "SE": "ocean",
+        "SW": "ocean",
+        "W": "ocean"
+      },
+      "id": "continent-07-stormtide",
+      "landform_class": "archipelago",
+      "mask_evidence": {
+        "class_fraction": {
+          "chasm_rift": 0.0,
+          "inland_lake": 0.0,
+          "land": 0.321,
+          "ocean": 0.679
+        },
+        "edge_chasm_fraction": {
+          "E": 0.0,
+          "N": 0.0,
+          "NE": 0.0,
+          "NW": 0.0,
+          "S": 0.0,
+          "SE": 0.0,
+          "SW": 0.0,
+          "W": 0.0
+        },
+        "edge_ocean_fraction": {
+          "E": 1.0,
+          "N": 0.616,
+          "NE": 0.754,
+          "NW": 0.149,
+          "S": 1.0,
+          "SE": 0.988,
+          "SW": 0.712,
+          "W": 0.494
+        }
+      },
+      "realm_id": "surface",
+      "sea_edges": [
+        "N",
+        "NE",
+        "E",
+        "SE",
+        "S",
+        "SW",
+        "W",
+        "NW"
+      ],
+      "world_bbox_km": [
+        26.88,
+        17.955,
+        48.0,
+        27.0
+      ]
+    },
+    {
+      "anchor_pin_pct": [
+        15.0,
+        16.0
+      ],
+      "atlas_view_id": "umbral",
+      "edge_types": {
+        "E": "land",
+        "N": "mist_void",
+        "NE": "land",
+        "NW": "mist_void",
+        "S": "land",
+        "SE": "land",
+        "SW": "chasm",
+        "W": "mist_void"
+      },
+      "id": "continent-08-umbral",
+      "landform_class": "mainland_interior",
+      "mask_evidence": {
+        "class_fraction": {
+          "chasm_rift": 0.074,
+          "inland_lake": 0.015,
+          "land": 0.911,
+          "ocean": 0.0
+        },
+        "edge_chasm_fraction": {
+          "E": 0.0,
+          "N": 0.0,
+          "NE": 0.0,
+          "NW": 0.0,
+          "S": 0.0,
+          "SE": 0.0,
+          "SW": 0.45,
+          "W": 0.021
+        },
+        "edge_ocean_fraction": {
+          "E": 0.0,
+          "N": 0.0,
+          "NE": 0.0,
+          "NW": 0.0,
+          "S": 0.0,
+          "SE": 0.0,
+          "SW": 0.0,
+          "W": 0.0
+        }
+      },
+      "realm_id": "surface",
+      "sea_edges": [],
+      "world_bbox_km": [
+        0.0,
+        0.0,
+        13.44,
+        10.8
+      ]
+    },
+    {
+      "anchor_pin_pct": [
+        81.0,
+        14.0
+      ],
+      "atlas_view_id": "astral",
+      "edge_types": {
+        "E": "ocean",
+        "N": "mist_void",
+        "NE": "ocean",
+        "NW": "land",
+        "S": "land",
+        "SE": "ocean",
+        "SW": "land",
+        "W": "land"
+      },
+      "id": "continent-09-astral",
+      "landform_class": "coastal",
+      "mask_evidence": {
+        "class_fraction": {
+          "chasm_rift": 0.0,
+          "inland_lake": 0.045,
+          "land": 0.904,
+          "ocean": 0.051
+        },
+        "edge_chasm_fraction": {
+          "E": 0.0,
+          "N": 0.0,
+          "NE": 0.0,
+          "NW": 0.0,
+          "S": 0.0,
+          "SE": 0.0,
+          "SW": 0.0,
+          "W": 0.0
+        },
+        "edge_ocean_fraction": {
+          "E": 0.808,
+          "N": 0.0,
+          "NE": 0.512,
+          "NW": 0.0,
+          "S": 0.0,
+          "SE": 0.53,
+          "SW": 0.0,
+          "W": 0.0
+        }
+      },
+      "realm_id": "surface",
+      "sea_edges": [
+        "NE",
+        "E",
+        "SE"
+      ],
+      "world_bbox_km": [
+        30.72,
+        0.0,
+        48.0,
+        7.56
+      ]
+    },
+    {
+      "anchor_pin_pct": [
+        93.0,
+        91.0
+      ],
+      "atlas_view_id": "a1",
+      "edge_types": {
+        "E": "mist_void",
+        "N": "mist_void",
+        "NE": "mist_void",
+        "NW": "mist_void",
+        "S": "mist_void",
+        "SE": "mist_void",
+        "SW": "mist_void",
+        "W": "mist_void"
+      },
+      "id": "continent-10-abyssal-underwater",
+      "landform_class": "underwater_trench",
+      "realm_id": "underwater",
+      "sea_edges": [],
+      "world_bbox_km": [
+        0.0,
+        0.0,
+        48.0,
+        27.0
+      ]
+    },
+    {
+      "anchor_pin_pct": [
+        47.0,
+        75.0
+      ],
+      "atlas_view_id": "u1",
+      "edge_types": {
+        "E": "mist_void",
+        "N": "mist_void",
+        "NE": "mist_void",
+        "NW": "mist_void",
+        "S": "mist_void",
+        "SE": "mist_void",
+        "SW": "mist_void",
+        "W": "mist_void"
+      },
+      "id": "continent-11-buried-maw-underearth",
+      "landform_class": "subterranean_layer",
+      "realm_id": "underearth",
+      "sea_edges": [],
+      "world_bbox_km": [
+        0.0,
+        0.0,
+        48.0,
+        27.0
+      ]
+    },
+    {
+      "anchor_pin_pct": [
+        93.0,
+        15.0
+      ],
+      "atlas_view_id": "s1",
+      "edge_types": {
+        "E": "mist_void",
+        "N": "mist_void",
+        "NE": "mist_void",
+        "NW": "mist_void",
+        "S": "mist_void",
+        "SE": "mist_void",
+        "SW": "mist_void",
+        "W": "mist_void"
+      },
+      "id": "continent-12-astral-sky-tower",
+      "landform_class": "floating_sky",
+      "realm_id": "sky_tower",
+      "sea_edges": [],
+      "world_bbox_km": [
+        0.0,
+        0.0,
+        48.0,
+        27.0
+      ]
+    },
+    {
+      "anchor_pin_pct": [
+        4.0,
+        36.0
+      ],
+      "atlas_view_id": "d1",
+      "edge_types": {
+        "E": "mist_void",
+        "N": "mist_void",
+        "NE": "mist_void",
+        "NW": "mist_void",
+        "S": "mist_void",
+        "SE": "mist_void",
+        "SW": "mist_void",
+        "W": "mist_void"
+      },
+      "id": "continent-13-pale-crossing-death-realm",
+      "landform_class": "death_crossing",
+      "realm_id": "death_realm",
+      "sea_edges": [],
+      "world_bbox_km": [
+        0.0,
+        0.0,
+        48.0,
+        27.0
+      ]
+    }
+  ],
+  "schema_version": "1.0.0",
+  "town_locks": [
+    {
+      "district_id": "district-teacup-meadows",
+      "lake_id": "hearthbloom-great-lake",
+      "name": "Maro Bell",
+      "placement": "lakeside_cliff",
+      "region_id": "continent-01-hearthbloom-basin",
+      "shore_dirs": [
+        "E",
+        "SE"
+      ],
+      "status": "pending_phase4",
+      "town_id": "town-lantern-hollow"
+    }
+  ],
+  "unit_contract": "1u = 1m",
+  "vertical_anchors": [
+    {
+      "direction": "up",
+      "id": "shattered-halo-sky-pier",
+      "surface_region": "continent-01-hearthbloom-basin",
+      "target_region": "continent-03-shattered-halo",
+      "travel_modes": [
+        "airship"
+      ],
+      "world_xy_km": [
+        25.92,
+        7.56
+      ],
+      "world_z_m": null,
+      "xy_source": "world-godscar-atlas.json world-overview marker continent:continent-03-shattered-halo [54,28]",
+      "z_source": "pending_phase2: vertical datum per realm not yet defined"
+    },
+    {
+      "direction": "down",
+      "id": "thalassor-trench-stairs",
+      "surface_region": "continent-07-stormtide",
+      "target_region": "continent-10-abyssal-underwater",
+      "travel_modes": [
+        "sea_stair_ascent",
+        "sea_stair_descent"
+      ],
+      "world_xy_km": [
+        44.64,
+        24.57
+      ],
+      "world_z_m": null,
+      "xy_source": "world-godscar-atlas.json world-overview marker Thalassor's Trench Stairs [93,91]",
+      "z_source": "pending_phase2: vertical datum per realm not yet defined"
+    },
+    {
+      "direction": "down",
+      "id": "buried-maw-descent",
+      "surface_region": "continent-01-hearthbloom-basin",
+      "target_region": "continent-11-buried-maw-underearth",
+      "travel_modes": [
+        "chasm_descent"
+      ],
+      "world_xy_km": [
+        22.56,
+        20.25
+      ],
+      "world_z_m": null,
+      "xy_source": "world-godscar-atlas.json world-overview marker The Buried Maw Descent [47,75]",
+      "z_source": "pending_phase2: vertical datum per realm not yet defined"
+    },
+    {
+      "direction": "up",
+      "id": "astral-sky-spire",
+      "surface_region": "continent-09-astral",
+      "target_region": "continent-12-astral-sky-tower",
+      "travel_modes": [
+        "spiral_sky_descent",
+        "spiral_sky_stairs"
+      ],
+      "world_xy_km": [
+        44.64,
+        4.05
+      ],
+      "world_z_m": null,
+      "xy_source": "world-godscar-atlas.json world-overview marker Astral Sky-Spire & Airships [93,15]",
+      "z_source": "pending_phase2: vertical datum per realm not yet defined"
+    },
+    {
+      "direction": "across",
+      "id": "pale-crossing-mist-bridge",
+      "surface_region": "continent-08-umbral",
+      "target_region": "continent-13-pale-crossing-death-realm",
+      "travel_modes": [
+        "bridge_crossing",
+        "bridge_return"
+      ],
+      "world_xy_km": [
+        1.92,
+        9.72
+      ],
+      "world_z_m": null,
+      "xy_source": "world-godscar-atlas.json world-overview marker Pale Crossing Mist-Bridge [4,36]",
+      "z_source": "pending_phase2: vertical datum per realm not yet defined"
+    }
+  ],
+  "watersheds": [
+    {
+      "central_lakes": [
+        "hearthbloom-great-lake"
+      ],
+      "id": "central-godscar-drainage",
+      "inflow_region": "continent-05-frostbound",
+      "inflow_z_m": 134.9,
+      "ocean_mouth_region": "continent-04-verdant",
+      "outflow_region": "continent-04-verdant",
+      "outflow_z_m": 8.0,
+      "z_sources": {
+        "inflow_z_m": "content/studio/maps/step0-3/continent-01-hearthbloom-basin-step0-3.json verification.hydrology_checks[id=glaze-river].head_elev_m",
+        "outflow_z_m": "content/studio/maps/step0-3/continent-04-verdant-step0-3.json verification.hydrology_checks[id=verdant-main].mouth_elev_m"
+      }
+    }
+  ],
+  "world_id": "world-history-cradle-of-embers"
+}

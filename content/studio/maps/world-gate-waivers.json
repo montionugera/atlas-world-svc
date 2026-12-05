@@ -1,0 +1,566 @@
+{
+  "baseline_inputs": {
+    "measured_on_commit": "109c1bc1628ece619bd2a7930fca0d1cf4a4f09c",
+    "surface_mask_sha256": "dbe0b8533eeffd582cb6b9d638adf8c4d208e4d73b6e0a79375bff0779baf600",
+    "world_topology_sha256": "04d8cb16a06dda08db264cabbbe9210dbd73d4bbe4b198761ab1183444b8708b"
+  },
+  "metric_definitions": {
+    "false_sea_edge_pct": {
+      "applies_to": "every region with a step0-3 file",
+      "formula": "w, h = frame_km.width_km, frame_km.height_km; nx = round(w / 0.1), ny = round(h / 0.1); samples = (x_i, 0.05) and (x_i, h - 0.05) for x_i = (i + 0.5) * w / nx, plus (0.05, y_j) and (w - 0.05, y_j) for y_j = (j + 0.5) * h / ny; a sample is false sea when NOT is_land and edge_types[dir_bin(x, y, w, h)] != 'ocean'; value = round(100 * false_sea_samples / (2*nx + 2*ny), 4). is_land(x, y) = point in landmass_km OR in any islands_km OR delta_islands_km polygon (even-odd ray cast; a closing vertex equal to the first is dropped). dir_bin(x, y, w, h): nx = 2*x/w - 1, ny = 1 - 2*y/h, a = degrees(atan2(ny, nx)) mod 360, direction = ['E','NE','N','NW','W','SW','S','SE'][floor((a + 22.5) / 45) mod 8].",
+      "gate_id": "WORLD-01",
+      "inputs": [
+        "content/studio/maps/step0-3/<region_id>-step0-3.json",
+        "content/studio/world-topology.json regions[].edge_types"
+      ],
+      "pass_when": "value == 0",
+      "precision": 4,
+      "rounding": "round_half_even_after_full_precision",
+      "unit": "percent"
+    },
+    "forbidden_delta_islands_count": {
+      "applies_to": "every region with a step0-3 file",
+      "formula": "same as forbidden_islands_count over delta_islands_km. dir_bin(x, y, w, h): nx = 2*x/w - 1, ny = 1 - 2*y/h, a = degrees(atan2(ny, nx)) mod 360, direction = ['E','NE','N','NW','W','SW','S','SE'][floor((a + 22.5) / 45) mod 8].",
+      "gate_id": "WORLD-01",
+      "inputs": [
+        "content/studio/maps/step0-3/<region_id>-step0-3.json delta_islands_km",
+        "content/studio/world-topology.json regions[].edge_types"
+      ],
+      "pass_when": "value == 0",
+      "precision": 0,
+      "rounding": "round_half_even_after_full_precision",
+      "unit": "count"
+    },
+    "forbidden_islands_count": {
+      "applies_to": "every region with a step0-3 file",
+      "formula": "count of islands_km polygons whose vertex mean (closing vertex dropped) (cx, cy) has edge_types[dir_bin(cx, cy, w, h)] != 'ocean'. dir_bin(x, y, w, h): nx = 2*x/w - 1, ny = 1 - 2*y/h, a = degrees(atan2(ny, nx)) mod 360, direction = ['E','NE','N','NW','W','SW','S','SE'][floor((a + 22.5) / 45) mod 8].",
+      "gate_id": "WORLD-01",
+      "inputs": [
+        "content/studio/maps/step0-3/<region_id>-step0-3.json islands_km",
+        "content/studio/world-topology.json regions[].edge_types"
+      ],
+      "pass_when": "value == 0",
+      "precision": 0,
+      "rounding": "round_half_even_after_full_precision",
+      "unit": "count"
+    },
+    "invalid_travel_mode_count": {
+      "applies_to": "every region",
+      "formula": "count of travel_links L in the region's continent file where no edge_contract has {a, b} == {region_id, L.target_continent_id}, or L.travel_mode is not in that contract's allowed_travel_modes.",
+      "gate_id": "WORLD-03",
+      "inputs": [
+        "content/studio/continents/<region_id>.json travel_links",
+        "content/studio/world-topology.json edge_contracts"
+      ],
+      "pass_when": "value == 0",
+      "precision": 0,
+      "rounding": "round_half_even_after_full_precision",
+      "unit": "count"
+    },
+    "lineage_sha256_missing": {
+      "applies_to": "every region; files that do not exist add 0",
+      "formula": "count of required top-level keys that are absent or not a 64-character string: step0-3 file needs world_overview_sha256 and topology_sha256; step4 file needs world_overview_sha256, topology_sha256 and step0_3_sha256.",
+      "gate_id": "WORLD-05",
+      "inputs": [
+        "content/studio/maps/step0-3/<region_id>-step0-3.json",
+        "content/studio/maps/step4/<region_id>-step4.json"
+      ],
+      "pass_when": "value == 0",
+      "precision": 0,
+      "rounding": "round_half_even_after_full_precision",
+      "unit": "count"
+    },
+    "missing_bidirectional_links_count": {
+      "applies_to": "every region",
+      "formula": "count of other regions S whose continent file has a travel_link with target_continent_id == region_id while the region's own continent file has no travel_link with target_continent_id == S.",
+      "gate_id": "WORLD-03",
+      "inputs": [
+        "content/studio/continents/*.json travel_links"
+      ],
+      "pass_when": "value == 0",
+      "precision": 0,
+      "rounding": "round_half_even_after_full_precision",
+      "unit": "count"
+    },
+    "parent_mask_iou_deficit": {
+      "applies_to": "regions with a step0-3 file, realm_id 'surface' and landform_class != 'floating_sky'",
+      "formula": "crop = mask pixels (i, j) whose centres cx = (i + 0.5) * 48 / 1672, cy = (j + 0.5) * 27 / 941 (world km) satisfy x_min <= cx < x_max and y_min <= cy < y_max of world_bbox_km; map each to the child frame lx = (cx - x_min) / (x_max - x_min) * w, ly = (cy - y_min) / (y_max - y_min) * h; child_water = NOT is_land(lx, ly) OR inside any hydrology[kind == 'lake'].polygon_km; parent_water = mask value in {0, 2}; iou = |child_water AND parent_water| / |child_water OR parent_water| (1.0 when the union is empty); value = round(max(0, 0.80 - iou), 4). is_land(x, y) = point in landmass_km OR in any islands_km OR delta_islands_km polygon (even-odd ray cast; a closing vertex equal to the first is dropped).",
+      "gate_id": "WORLD-02",
+      "inputs": [
+        "content/studio/maps/step0-3/<region_id>-step0-3.json",
+        "content/studio/maps/world-godscar-surface-mask.png",
+        "content/studio/world-topology.json regions[].world_bbox_km and realms[surface].world_frame_km"
+      ],
+      "pass_when": "value == 0",
+      "precision": 4,
+      "rounding": "round_half_even_after_full_precision",
+      "unit": "ratio"
+    },
+    "watershed_drainage_errors": {
+      "applies_to": "every region with a step0-3 file",
+      "formula": "terminal channels = hydrology entries with kind in {river, creek}, no confluence_into, and whose id is no other entry's confluence_from; mouth = last point of centerline_smooth_km; coast = landmass_km edges not lying on the frame border (both ends x == 0 or both x == w, or both y == 0 or both y == h); a mouth drains to sea when it is outside landmass_km or within 0.5 km of a coast edge; value = count of sea-draining mouths with edge_types[dir_bin(mouth)] != 'ocean' + count of verification.hydrology_checks with flows_downhill false or mouth_connected false. dir_bin(x, y, w, h): nx = 2*x/w - 1, ny = 1 - 2*y/h, a = degrees(atan2(ny, nx)) mod 360, direction = ['E','NE','N','NW','W','SW','S','SE'][floor((a + 22.5) / 45) mod 8].",
+      "gate_id": "WORLD-04",
+      "inputs": [
+        "content/studio/maps/step0-3/<region_id>-step0-3.json hydrology, landmass_km, verification.hydrology_checks",
+        "content/studio/world-topology.json regions[].edge_types"
+      ],
+      "pass_when": "value == 0",
+      "precision": 0,
+      "rounding": "round_half_even_after_full_precision",
+      "unit": "count"
+    }
+  },
+  "schema_version": "1.0.0",
+  "waivers": [
+    {
+      "defect_summary": "Legacy step0-3 frame shows open sea on 40.0% of its border samples where world-topology edge_types are not ocean (legacy coast_side assumption).",
+      "gate_id": "WORLD-01",
+      "max_baseline_value": 40.0,
+      "metric_key": "false_sea_edge_pct",
+      "owner": "Gina",
+      "region_id": "continent-01-hearthbloom-basin",
+      "row_key": "continent-01-hearthbloom-basin:WORLD-01:false_sea_edge_pct",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "4 of 4 islands_km sit off a non-ocean edge of the world topology.",
+      "gate_id": "WORLD-01",
+      "max_baseline_value": 4,
+      "metric_key": "forbidden_islands_count",
+      "owner": "Gina",
+      "region_id": "continent-01-hearthbloom-basin",
+      "row_key": "continent-01-hearthbloom-basin:WORLD-01:forbidden_islands_count",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "5 lineage sha256 keys missing from the legacy step0-3/step4 files (pre-L0 artifacts).",
+      "gate_id": "WORLD-05",
+      "max_baseline_value": 5,
+      "metric_key": "lineage_sha256_missing",
+      "owner": "Gina",
+      "region_id": "continent-01-hearthbloom-basin",
+      "row_key": "continent-01-hearthbloom-basin:WORLD-05:lineage_sha256_missing",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "Inbound travel_links with no return link from this region: continent-04-verdant, continent-05-frostbound, continent-06-embercaldera, continent-11-buried-maw-underearth.",
+      "gate_id": "WORLD-03",
+      "max_baseline_value": 4,
+      "metric_key": "missing_bidirectional_links_count",
+      "owner": "Gina",
+      "region_id": "continent-01-hearthbloom-basin",
+      "row_key": "continent-01-hearthbloom-basin:WORLD-03:missing_bidirectional_links_count",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "Step0-3 water vs world-godscar-surface-mask water inside world_bbox_km: water IoU 0.0 (needs 0.80).",
+      "gate_id": "WORLD-02",
+      "max_baseline_value": 0.8,
+      "metric_key": "parent_mask_iou_deficit",
+      "owner": "Gina",
+      "region_id": "continent-01-hearthbloom-basin",
+      "row_key": "continent-01-hearthbloom-basin:WORLD-02:parent_mask_iou_deficit",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "River mouths drain to sea through a non-ocean edge: glaze-delta-west->SW, glaze-delta-east->S, glaze-delta-mid->S.",
+      "gate_id": "WORLD-04",
+      "max_baseline_value": 3,
+      "metric_key": "watershed_drainage_errors",
+      "owner": "Gina",
+      "region_id": "continent-01-hearthbloom-basin",
+      "row_key": "continent-01-hearthbloom-basin:WORLD-04:watershed_drainage_errors",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "Legacy step0-3 frame shows open sea on 14.3182% of its border samples where world-topology edge_types are not ocean (legacy coast_side assumption).",
+      "gate_id": "WORLD-01",
+      "max_baseline_value": 14.3182,
+      "metric_key": "false_sea_edge_pct",
+      "owner": "Gina",
+      "region_id": "continent-02-clockwork-steppe",
+      "row_key": "continent-02-clockwork-steppe:WORLD-01:false_sea_edge_pct",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "2 of 6 islands_km sit off a non-ocean edge of the world topology.",
+      "gate_id": "WORLD-01",
+      "max_baseline_value": 2,
+      "metric_key": "forbidden_islands_count",
+      "owner": "Gina",
+      "region_id": "continent-02-clockwork-steppe",
+      "row_key": "continent-02-clockwork-steppe:WORLD-01:forbidden_islands_count",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "5 lineage sha256 keys missing from the legacy step0-3/step4 files (pre-L0 artifacts).",
+      "gate_id": "WORLD-05",
+      "max_baseline_value": 5,
+      "metric_key": "lineage_sha256_missing",
+      "owner": "Gina",
+      "region_id": "continent-02-clockwork-steppe",
+      "row_key": "continent-02-clockwork-steppe:WORLD-05:lineage_sha256_missing",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "Inbound travel_links with no return link from this region: continent-11-buried-maw-underearth.",
+      "gate_id": "WORLD-03",
+      "max_baseline_value": 1,
+      "metric_key": "missing_bidirectional_links_count",
+      "owner": "Gina",
+      "region_id": "continent-02-clockwork-steppe",
+      "row_key": "continent-02-clockwork-steppe:WORLD-03:missing_bidirectional_links_count",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "Step0-3 water vs world-godscar-surface-mask water inside world_bbox_km: water IoU 0.0443 (needs 0.80).",
+      "gate_id": "WORLD-02",
+      "max_baseline_value": 0.7557,
+      "metric_key": "parent_mask_iou_deficit",
+      "owner": "Gina",
+      "region_id": "continent-02-clockwork-steppe",
+      "row_key": "continent-02-clockwork-steppe:WORLD-02:parent_mask_iou_deficit",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "Legacy step0-3 frame shows open sea on 100.0% of its border samples where world-topology edge_types are not ocean (legacy coast_side assumption).",
+      "gate_id": "WORLD-01",
+      "max_baseline_value": 100.0,
+      "metric_key": "false_sea_edge_pct",
+      "owner": "Gina",
+      "region_id": "continent-03-shattered-halo",
+      "row_key": "continent-03-shattered-halo:WORLD-01:false_sea_edge_pct",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "3 of 3 islands_km sit off a non-ocean edge of the world topology.",
+      "gate_id": "WORLD-01",
+      "max_baseline_value": 3,
+      "metric_key": "forbidden_islands_count",
+      "owner": "Gina",
+      "region_id": "continent-03-shattered-halo",
+      "row_key": "continent-03-shattered-halo:WORLD-01:forbidden_islands_count",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "2 lineage sha256 keys missing from the legacy step0-3/step4 files (pre-L0 artifacts).",
+      "gate_id": "WORLD-05",
+      "max_baseline_value": 2,
+      "metric_key": "lineage_sha256_missing",
+      "owner": "Gina",
+      "region_id": "continent-03-shattered-halo",
+      "row_key": "continent-03-shattered-halo:WORLD-05:lineage_sha256_missing",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "Inbound travel_links with no return link from this region: continent-12-astral-sky-tower.",
+      "gate_id": "WORLD-03",
+      "max_baseline_value": 1,
+      "metric_key": "missing_bidirectional_links_count",
+      "owner": "Gina",
+      "region_id": "continent-03-shattered-halo",
+      "row_key": "continent-03-shattered-halo:WORLD-03:missing_bidirectional_links_count",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "River mouths drain to sea through a non-ocean edge: zenith-outflow->SE.",
+      "gate_id": "WORLD-04",
+      "max_baseline_value": 1,
+      "metric_key": "watershed_drainage_errors",
+      "owner": "Gina",
+      "region_id": "continent-03-shattered-halo",
+      "row_key": "continent-03-shattered-halo:WORLD-04:watershed_drainage_errors",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "Legacy step0-3 frame shows open sea on 25.6818% of its border samples where world-topology edge_types are not ocean (legacy coast_side assumption).",
+      "gate_id": "WORLD-01",
+      "max_baseline_value": 25.6818,
+      "metric_key": "false_sea_edge_pct",
+      "owner": "Gina",
+      "region_id": "continent-04-verdant",
+      "row_key": "continent-04-verdant:WORLD-01:false_sea_edge_pct",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "3 of 3 islands_km sit off a non-ocean edge of the world topology.",
+      "gate_id": "WORLD-01",
+      "max_baseline_value": 3,
+      "metric_key": "forbidden_islands_count",
+      "owner": "Gina",
+      "region_id": "continent-04-verdant",
+      "row_key": "continent-04-verdant:WORLD-01:forbidden_islands_count",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "5 lineage sha256 keys missing from the legacy step0-3/step4 files (pre-L0 artifacts).",
+      "gate_id": "WORLD-05",
+      "max_baseline_value": 5,
+      "metric_key": "lineage_sha256_missing",
+      "owner": "Gina",
+      "region_id": "continent-04-verdant",
+      "row_key": "continent-04-verdant:WORLD-05:lineage_sha256_missing",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "Step0-3 water vs world-godscar-surface-mask water inside world_bbox_km: water IoU 0.0942 (needs 0.80).",
+      "gate_id": "WORLD-02",
+      "max_baseline_value": 0.7058,
+      "metric_key": "parent_mask_iou_deficit",
+      "owner": "Gina",
+      "region_id": "continent-04-verdant",
+      "row_key": "continent-04-verdant:WORLD-02:parent_mask_iou_deficit",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "River mouths drain to sea through a non-ocean edge: verdant-delta-w->SW.",
+      "gate_id": "WORLD-04",
+      "max_baseline_value": 1,
+      "metric_key": "watershed_drainage_errors",
+      "owner": "Gina",
+      "region_id": "continent-04-verdant",
+      "row_key": "continent-04-verdant:WORLD-04:watershed_drainage_errors",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "Legacy step0-3 frame shows open sea on 40.0% of its border samples where world-topology edge_types are not ocean (legacy coast_side assumption).",
+      "gate_id": "WORLD-01",
+      "max_baseline_value": 40.0,
+      "metric_key": "false_sea_edge_pct",
+      "owner": "Gina",
+      "region_id": "continent-05-frostbound",
+      "row_key": "continent-05-frostbound:WORLD-01:false_sea_edge_pct",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "4 of 4 islands_km sit off a non-ocean edge of the world topology.",
+      "gate_id": "WORLD-01",
+      "max_baseline_value": 4,
+      "metric_key": "forbidden_islands_count",
+      "owner": "Gina",
+      "region_id": "continent-05-frostbound",
+      "row_key": "continent-05-frostbound:WORLD-01:forbidden_islands_count",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "travel_links outside the edge contracts: sea_ship to continent-01-hearthbloom-basin.",
+      "gate_id": "WORLD-03",
+      "max_baseline_value": 1,
+      "metric_key": "invalid_travel_mode_count",
+      "owner": "Gina",
+      "region_id": "continent-05-frostbound",
+      "row_key": "continent-05-frostbound:WORLD-03:invalid_travel_mode_count",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "2 lineage sha256 keys missing from the legacy step0-3/step4 files (pre-L0 artifacts).",
+      "gate_id": "WORLD-05",
+      "max_baseline_value": 2,
+      "metric_key": "lineage_sha256_missing",
+      "owner": "Gina",
+      "region_id": "continent-05-frostbound",
+      "row_key": "continent-05-frostbound:WORLD-05:lineage_sha256_missing",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "Inbound travel_links with no return link from this region: continent-10-abyssal-underwater.",
+      "gate_id": "WORLD-03",
+      "max_baseline_value": 1,
+      "metric_key": "missing_bidirectional_links_count",
+      "owner": "Gina",
+      "region_id": "continent-05-frostbound",
+      "row_key": "continent-05-frostbound:WORLD-03:missing_bidirectional_links_count",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "Step0-3 water vs world-godscar-surface-mask water inside world_bbox_km: water IoU 0.002 (needs 0.80).",
+      "gate_id": "WORLD-02",
+      "max_baseline_value": 0.798,
+      "metric_key": "parent_mask_iou_deficit",
+      "owner": "Gina",
+      "region_id": "continent-05-frostbound",
+      "row_key": "continent-05-frostbound:WORLD-02:parent_mask_iou_deficit",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "River mouths drain to sea through a non-ocean edge: fjord-glacier-river->S.",
+      "gate_id": "WORLD-04",
+      "max_baseline_value": 1,
+      "metric_key": "watershed_drainage_errors",
+      "owner": "Gina",
+      "region_id": "continent-05-frostbound",
+      "row_key": "continent-05-frostbound:WORLD-04:watershed_drainage_errors",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "travel_links outside the edge contracts: sea_ship to continent-01-hearthbloom-basin.",
+      "gate_id": "WORLD-03",
+      "max_baseline_value": 1,
+      "metric_key": "invalid_travel_mode_count",
+      "owner": "Gina",
+      "region_id": "continent-06-embercaldera",
+      "row_key": "continent-06-embercaldera:WORLD-03:invalid_travel_mode_count",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "2 lineage sha256 keys missing from the legacy step0-3/step4 files (pre-L0 artifacts).",
+      "gate_id": "WORLD-05",
+      "max_baseline_value": 2,
+      "metric_key": "lineage_sha256_missing",
+      "owner": "Gina",
+      "region_id": "continent-06-embercaldera",
+      "row_key": "continent-06-embercaldera:WORLD-05:lineage_sha256_missing",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "Inbound travel_links with no return link from this region: continent-11-buried-maw-underearth.",
+      "gate_id": "WORLD-03",
+      "max_baseline_value": 1,
+      "metric_key": "missing_bidirectional_links_count",
+      "owner": "Gina",
+      "region_id": "continent-06-embercaldera",
+      "row_key": "continent-06-embercaldera:WORLD-03:missing_bidirectional_links_count",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "Step0-3 water vs world-godscar-surface-mask water inside world_bbox_km: water IoU 0.3288 (needs 0.80).",
+      "gate_id": "WORLD-02",
+      "max_baseline_value": 0.4712,
+      "metric_key": "parent_mask_iou_deficit",
+      "owner": "Gina",
+      "region_id": "continent-06-embercaldera",
+      "row_key": "continent-06-embercaldera:WORLD-02:parent_mask_iou_deficit",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "2 lineage sha256 keys missing from the legacy step0-3/step4 files (pre-L0 artifacts).",
+      "gate_id": "WORLD-05",
+      "max_baseline_value": 2,
+      "metric_key": "lineage_sha256_missing",
+      "owner": "Gina",
+      "region_id": "continent-07-stormtide",
+      "row_key": "continent-07-stormtide:WORLD-05:lineage_sha256_missing",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "Step0-3 water vs world-godscar-surface-mask water inside world_bbox_km: water IoU 0.4489 (needs 0.80).",
+      "gate_id": "WORLD-02",
+      "max_baseline_value": 0.3511,
+      "metric_key": "parent_mask_iou_deficit",
+      "owner": "Gina",
+      "region_id": "continent-07-stormtide",
+      "row_key": "continent-07-stormtide:WORLD-02:parent_mask_iou_deficit",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "Legacy step0-3 frame shows open sea on 31.8182% of its border samples where world-topology edge_types are not ocean (legacy coast_side assumption).",
+      "gate_id": "WORLD-01",
+      "max_baseline_value": 31.8182,
+      "metric_key": "false_sea_edge_pct",
+      "owner": "Gina",
+      "region_id": "continent-08-umbral",
+      "row_key": "continent-08-umbral:WORLD-01:false_sea_edge_pct",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "2 of 2 islands_km sit off a non-ocean edge of the world topology.",
+      "gate_id": "WORLD-01",
+      "max_baseline_value": 2,
+      "metric_key": "forbidden_islands_count",
+      "owner": "Gina",
+      "region_id": "continent-08-umbral",
+      "row_key": "continent-08-umbral:WORLD-01:forbidden_islands_count",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "2 lineage sha256 keys missing from the legacy step0-3/step4 files (pre-L0 artifacts).",
+      "gate_id": "WORLD-05",
+      "max_baseline_value": 2,
+      "metric_key": "lineage_sha256_missing",
+      "owner": "Gina",
+      "region_id": "continent-08-umbral",
+      "row_key": "continent-08-umbral:WORLD-05:lineage_sha256_missing",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "Step0-3 water vs world-godscar-surface-mask water inside world_bbox_km: water IoU 0.0 (needs 0.80).",
+      "gate_id": "WORLD-02",
+      "max_baseline_value": 0.8,
+      "metric_key": "parent_mask_iou_deficit",
+      "owner": "Gina",
+      "region_id": "continent-08-umbral",
+      "row_key": "continent-08-umbral:WORLD-02:parent_mask_iou_deficit",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "River mouths drain to sea through a non-ocean edge: pale-mist-river->W.",
+      "gate_id": "WORLD-04",
+      "max_baseline_value": 1,
+      "metric_key": "watershed_drainage_errors",
+      "owner": "Gina",
+      "region_id": "continent-08-umbral",
+      "row_key": "continent-08-umbral:WORLD-04:watershed_drainage_errors",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "Legacy step0-3 frame shows open sea on 61.3636% of its border samples where world-topology edge_types are not ocean (legacy coast_side assumption).",
+      "gate_id": "WORLD-01",
+      "max_baseline_value": 61.3636,
+      "metric_key": "false_sea_edge_pct",
+      "owner": "Gina",
+      "region_id": "continent-09-astral",
+      "row_key": "continent-09-astral:WORLD-01:false_sea_edge_pct",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "2 lineage sha256 keys missing from the legacy step0-3/step4 files (pre-L0 artifacts).",
+      "gate_id": "WORLD-05",
+      "max_baseline_value": 2,
+      "metric_key": "lineage_sha256_missing",
+      "owner": "Gina",
+      "region_id": "continent-09-astral",
+      "row_key": "continent-09-astral:WORLD-05:lineage_sha256_missing",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "Step0-3 water vs world-godscar-surface-mask water inside world_bbox_km: water IoU 0.0974 (needs 0.80).",
+      "gate_id": "WORLD-02",
+      "max_baseline_value": 0.7026,
+      "metric_key": "parent_mask_iou_deficit",
+      "owner": "Gina",
+      "region_id": "continent-09-astral",
+      "row_key": "continent-09-astral:WORLD-02:parent_mask_iou_deficit",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "River mouths drain to sea through a non-ocean edge: celestial-cascade->S.",
+      "gate_id": "WORLD-04",
+      "max_baseline_value": 1,
+      "metric_key": "watershed_drainage_errors",
+      "owner": "Gina",
+      "region_id": "continent-09-astral",
+      "row_key": "continent-09-astral:WORLD-04:watershed_drainage_errors",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "travel_links outside the edge contracts: port_ferry to continent-05-frostbound.",
+      "gate_id": "WORLD-03",
+      "max_baseline_value": 1,
+      "metric_key": "invalid_travel_mode_count",
+      "owner": "Gina",
+      "region_id": "continent-10-abyssal-underwater",
+      "row_key": "continent-10-abyssal-underwater:WORLD-03:invalid_travel_mode_count",
+      "target_phase": "phase2"
+    },
+    {
+      "defect_summary": "Inbound travel_links with no return link from this region: continent-10-abyssal-underwater.",
+      "gate_id": "WORLD-03",
+      "max_baseline_value": 1,
+      "metric_key": "missing_bidirectional_links_count",
+      "owner": "Gina",
+      "region_id": "continent-11-buried-maw-underearth",
+      "row_key": "continent-11-buried-maw-underearth:WORLD-03:missing_bidirectional_links_count",
+      "target_phase": "phase2"
+    }
+  ]
+}

@@ -1,0 +1,444 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas-world.joymify.com/studio/schemas/world-topology.schema.json",
+  "title": "StudioWorldTopology",
+  "description": "L0 canonical world topology contract. All realms share one XY world frame (origin NW, x east, y south, km) stacked in Z; every region footprint, border, portal, anchor and watershed is stated here so child map pipelines derive geometry top-down instead of hardcoding 12x10 km frames or coast_side.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "world_id",
+    "unit_contract",
+    "realms",
+    "regions",
+    "edge_contracts",
+    "border_portals",
+    "vertical_anchors",
+    "watersheds",
+    "town_locks"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "world_id": { "const": "world-history-cradle-of-embers" },
+    "unit_contract": { "const": "1u = 1m" },
+    "realms": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/realm" }
+    },
+    "regions": {
+      "type": "array",
+      "minItems": 13,
+      "maxItems": 13,
+      "items": { "$ref": "#/$defs/region" }
+    },
+    "edge_contracts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/edge_contract" }
+    },
+    "border_portals": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/border_portal" }
+    },
+    "vertical_anchors": {
+      "type": "array",
+      "minItems": 5,
+      "items": { "$ref": "#/$defs/vertical_anchor" }
+    },
+    "watersheds": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/watershed" }
+    },
+    "town_locks": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/town_lock" }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "realm_id": {
+      "enum": ["surface", "underwater", "underearth", "sky_tower", "death_realm"]
+    },
+    "region_id": {
+      "enum": [
+        "continent-01-hearthbloom-basin",
+        "continent-02-clockwork-steppe",
+        "continent-03-shattered-halo",
+        "continent-04-verdant",
+        "continent-05-frostbound",
+        "continent-06-embercaldera",
+        "continent-07-stormtide",
+        "continent-08-umbral",
+        "continent-09-astral",
+        "continent-10-abyssal-underwater",
+        "continent-11-buried-maw-underearth",
+        "continent-12-astral-sky-tower",
+        "continent-13-pale-crossing-death-realm"
+      ]
+    },
+    "dir_8": { "enum": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] },
+    "edge_type": {
+      "description": "ocean = open sea; land = walkable land border; cliff_rift = the N-S rift canyon walls; chasm = Buried Maw sinkhole or the west Pale-Crossing gorge; mist_void = impassable world-frame boundary (map edge / realm boundary); vertical_shaft = realm-to-realm shaft or stair; sky_open = open air of a floating region.",
+      "enum": ["ocean", "land", "cliff_rift", "chasm", "mist_void", "vertical_shaft", "sky_open"]
+    },
+    "travel_mode": {
+      "enum": [
+        "airship",
+        "ancient_bridge",
+        "bridge_crossing",
+        "bridge_return",
+        "chasm_descent",
+        "dimensional_rift",
+        "ferry_river",
+        "mountain_pass",
+        "overland_road",
+        "port_ferry",
+        "river_barge",
+        "root_train",
+        "sea_ship",
+        "sea_stair_ascent",
+        "sea_stair_descent",
+        "spiral_sky_descent",
+        "spiral_sky_stairs"
+      ]
+    },
+    "km": { "type": "number", "minimum": 0 },
+    "xy_km": {
+      "type": "array",
+      "prefixItems": [{ "$ref": "#/$defs/km" }, { "$ref": "#/$defs/km" }],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "fraction": { "type": "number", "minimum": 0, "maximum": 1 },
+    "z_source": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Provenance of world_z_m: the file and field it was read from, or 'pending_phase2: ...' when world_z_m is null."
+    },
+    "overview_view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["view_id", "image", "sha256", "width_px", "height_px"],
+      "properties": {
+        "view_id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "image": {
+          "type": "string",
+          "pattern": "^content/studio/maps/painted/world-godscar/[a-z0-9-]+\\.webp$"
+        },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "width_px": { "const": 1672 },
+        "height_px": { "const": 941 }
+      }
+    },
+    "mask_feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "class_value", "bbox_px", "area_px"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "class_value": { "enum": [2, 3] },
+        "bbox_px": {
+          "description": "[x_min, y_min, x_max_exclusive, y_max_exclusive] of the connected component in mask pixels.",
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0 },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "area_px": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "reference_mask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "mask_sha256", "width_px", "height_px", "classes", "source_image", "source_sha256", "features"],
+      "properties": {
+        "path": { "const": "content/studio/maps/world-godscar-surface-mask.png" },
+        "mask_sha256": { "$ref": "#/$defs/sha256" },
+        "width_px": { "const": 1672 },
+        "height_px": { "const": 941 },
+        "classes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["0", "1", "2", "3"],
+          "properties": {
+            "0": { "const": "ocean" },
+            "1": { "const": "land" },
+            "2": { "const": "inland_lake" },
+            "3": { "const": "chasm_rift" }
+          }
+        },
+        "source_image": { "const": "content/studio/maps/painted/world-godscar/surface.webp" },
+        "source_sha256": { "$ref": "#/$defs/sha256" },
+        "features": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/mask_feature" }
+        }
+      }
+    },
+    "realm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "world_frame_km", "overview_views"],
+      "properties": {
+        "id": { "$ref": "#/$defs/realm_id" },
+        "world_frame_km": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["width_km", "height_km", "origin"],
+          "properties": {
+            "width_km": { "type": "number", "exclusiveMinimum": 0 },
+            "height_km": { "type": "number", "exclusiveMinimum": 0 },
+            "origin": { "const": "NW" }
+          }
+        },
+        "overview_views": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/overview_view" }
+        },
+        "reference_mask": { "$ref": "#/$defs/reference_mask" },
+        "reference_mask_status": { "const": "pending_phase2" }
+      },
+      "if": { "properties": { "id": { "const": "surface" } } },
+      "then": { "required": ["reference_mask"], "not": { "required": ["reference_mask_status"] } },
+      "else": { "required": ["reference_mask_status"], "not": { "required": ["reference_mask"] } }
+    },
+    "edge_types": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+      "properties": {
+        "N": { "$ref": "#/$defs/edge_type" },
+        "NE": { "$ref": "#/$defs/edge_type" },
+        "E": { "$ref": "#/$defs/edge_type" },
+        "SE": { "$ref": "#/$defs/edge_type" },
+        "S": { "$ref": "#/$defs/edge_type" },
+        "SW": { "$ref": "#/$defs/edge_type" },
+        "W": { "$ref": "#/$defs/edge_type" },
+        "NW": { "$ref": "#/$defs/edge_type" }
+      }
+    },
+    "dir_fractions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+      "properties": {
+        "N": { "$ref": "#/$defs/fraction" },
+        "NE": { "$ref": "#/$defs/fraction" },
+        "E": { "$ref": "#/$defs/fraction" },
+        "SE": { "$ref": "#/$defs/fraction" },
+        "S": { "$ref": "#/$defs/fraction" },
+        "SW": { "$ref": "#/$defs/fraction" },
+        "W": { "$ref": "#/$defs/fraction" },
+        "NW": { "$ref": "#/$defs/fraction" }
+      }
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "realm_id",
+        "atlas_view_id",
+        "world_bbox_km",
+        "anchor_pin_pct",
+        "landform_class",
+        "sea_edges",
+        "edge_types"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/region_id" },
+        "realm_id": { "$ref": "#/$defs/realm_id" },
+        "atlas_view_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "View id in content/studio/maps/world-godscar-atlas.json that opens this region."
+        },
+        "world_bbox_km": {
+          "description": "[x_min, y_min, x_max, y_max] in the shared world frame. Surface regions: footprint read off surface.webp. Non-surface regions: their realm spans the whole shared frame.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/km" },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "anchor_pin_pct": {
+          "description": "[x_pct, y_pct] of the region's continent or passage marker on the surface world-overview view of world-godscar-atlas.json.",
+          "type": "array",
+          "items": { "type": "number", "minimum": 0, "maximum": 100 },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "landform_class": {
+          "enum": [
+            "mainland_interior",
+            "coastal",
+            "peninsula",
+            "archipelago",
+            "floating_sky",
+            "subterranean_layer",
+            "underwater_trench",
+            "death_crossing"
+          ]
+        },
+        "sea_edges": {
+          "description": "Exactly the directions whose edge_types value is ocean.",
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/dir_8" }
+        },
+        "edge_types": { "$ref": "#/$defs/edge_types" },
+        "mask_evidence": {
+          "description": "Surface ground regions only: what the reference mask shows inside world_bbox_km. edge_ocean_fraction uses the outer band max(|nx|,|ny|) >= 0.94 of the bbox, sectored by 45-degree bins of atan2(ny, nx) on bbox-normalised coordinates (nx, ny in [-1, 1], ny up).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["class_fraction", "edge_ocean_fraction", "edge_chasm_fraction"],
+          "properties": {
+            "class_fraction": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["ocean", "land", "inland_lake", "chasm_rift"],
+              "properties": {
+                "ocean": { "$ref": "#/$defs/fraction" },
+                "land": { "$ref": "#/$defs/fraction" },
+                "inland_lake": { "$ref": "#/$defs/fraction" },
+                "chasm_rift": { "$ref": "#/$defs/fraction" }
+              }
+            },
+            "edge_ocean_fraction": { "$ref": "#/$defs/dir_fractions" },
+            "edge_chasm_fraction": { "$ref": "#/$defs/dir_fractions" }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "id": { "enum": ["continent-01-hearthbloom-basin", "continent-05-frostbound"] } } },
+          "then": { "properties": { "sea_edges": { "maxItems": 0 } } }
+        }
+      ]
+    },
+    "edge_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["a", "b", "dir_8_a_to_b", "dir_8_b_to_a", "border_type", "allowed_travel_modes", "evidence"],
+      "properties": {
+        "a": { "$ref": "#/$defs/region_id" },
+        "b": { "$ref": "#/$defs/region_id" },
+        "dir_8_a_to_b": { "$ref": "#/$defs/dir_8" },
+        "dir_8_b_to_a": { "$ref": "#/$defs/dir_8" },
+        "border_type": { "$ref": "#/$defs/edge_type" },
+        "allowed_travel_modes": {
+          "description": "Travel modes a travel_link between a and b may use, in either direction. Empty = the regions touch but no crossing is sanctioned yet.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/travel_mode" }
+        },
+        "evidence": { "type": "string", "minLength": 10 }
+      }
+    },
+    "border_portal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "continents", "world_xy_km", "world_z_m", "z_source", "travel_mode", "xy_source"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "continents": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/region_id" },
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "world_xy_km": { "$ref": "#/$defs/xy_km" },
+        "world_z_m": { "type": ["number", "null"] },
+        "z_source": { "$ref": "#/$defs/z_source" },
+        "travel_mode": { "$ref": "#/$defs/travel_mode" },
+        "xy_source": { "type": "string", "minLength": 10 }
+      }
+    },
+    "vertical_anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "surface_region", "target_region", "direction", "world_xy_km", "world_z_m", "z_source", "travel_modes", "xy_source"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "surface_region": { "$ref": "#/$defs/region_id" },
+        "target_region": { "$ref": "#/$defs/region_id" },
+        "direction": { "enum": ["up", "down", "across"] },
+        "world_xy_km": { "$ref": "#/$defs/xy_km" },
+        "world_z_m": { "type": ["number", "null"] },
+        "z_source": { "$ref": "#/$defs/z_source" },
+        "travel_modes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/travel_mode" }
+        },
+        "xy_source": { "type": "string", "minLength": 10 }
+      }
+    },
+    "watershed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "inflow_region",
+        "inflow_z_m",
+        "central_lakes",
+        "outflow_region",
+        "outflow_z_m",
+        "ocean_mouth_region",
+        "z_sources"
+      ],
+      "description": "One trunk of the global river DAG. inflow_z_m is where the trunk enters its central basin, outflow_z_m where it reaches the ocean mouth; gates require inflow_z_m > outflow_z_m.",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "inflow_region": { "$ref": "#/$defs/region_id" },
+        "inflow_z_m": { "type": "number" },
+        "central_lakes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+        },
+        "outflow_region": { "$ref": "#/$defs/region_id" },
+        "outflow_z_m": { "type": "number" },
+        "ocean_mouth_region": { "$ref": "#/$defs/region_id" },
+        "z_sources": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["inflow_z_m", "outflow_z_m"],
+          "properties": {
+            "inflow_z_m": { "$ref": "#/$defs/z_source" },
+            "outflow_z_m": { "$ref": "#/$defs/z_source" }
+          }
+        }
+      }
+    },
+    "town_lock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["town_id", "name", "region_id", "district_id", "placement", "lake_id", "shore_dirs", "status"],
+      "properties": {
+        "town_id": { "type": "string", "pattern": "^town-[a-z0-9-]+$" },
+        "name": { "type": "string", "minLength": 2 },
+        "region_id": { "$ref": "#/$defs/region_id" },
+        "district_id": { "type": "string", "pattern": "^district-[a-z0-9-]+$" },
+        "placement": { "enum": ["lakeside_cliff", "riverside", "coastal", "inland"] },
+        "lake_id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "shore_dirs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/dir_8" }
+        },
+        "status": { "enum": ["pending_phase4", "locked"] }
+      }
+    }
+  }
+}
