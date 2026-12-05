@@ -2573,6 +2573,6 @@
     "id": "I-414",
     "title": "World map Phase 2 prep: burn-down-safe tests/test_world_topology_gates.py via synthetic broken-Hearthbloom fixture",
     "created_at": "2026-12-05T03:45:13.490821+00:00",
-    "promoted_to": null
+    "promoted_to": "F-328"
   }
 ]
