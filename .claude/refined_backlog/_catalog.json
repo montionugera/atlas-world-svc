@@ -4279,9 +4279,11 @@
     "from_idea": "I-416",
     "created_at": "2026-12-05T06:29:44.791632+00:00",
     "claimed_by": "claude-a6c35399",
-    "status": "claimed",
-    "release_version": null,
-    "claimed_at": "2026-12-05T07:23:23.159688+00:00"
+    "status": "shipped",
+    "release_version": "1.38",
+    "claimed_at": "2026-12-05T07:23:23.159688+00:00",
+    "shipped_at": "2026-12-05T07:34:29.972229+00:00",
+    "shipped_sha": "77294aee1b3981ccc03f4b8db00d06a3b8e19ad2"
   },
   {
     "id": "F-331",
