@@ -12,6 +12,7 @@ import {
   filterByKind,
   keyPrefix,
   loadTaxonomy,
+  sectionForEntry,
 } from "../js/data/taxonomy.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -45,13 +46,26 @@ test("a section id selects exactly that section", () => {
 test("section:prefix narrows to the key prefix — character:mob is the mob:* entries", () => {
   const got = filterByKind(entries, "character:mob", taxonomy);
   assert.ok(got.length > 0);
-  assert.ok(
-    got.every(([k, e]) => k.startsWith("mob:") && e.kind === "character"),
+  const isCharacterMob = ([k, e]) =>
+    k.startsWith("mob:") && sectionForEntry(e, taxonomy) === "character";
+  assert.ok(got.every(isCharacterMob));
+  assert.equal(got.length, entries.filter(isCharacterMob).length);
+});
+
+test("character:mob keeps humanoidMob mobs and drops creature mobs", () => {
+  const got = filterByKind(
+    [
+      ["mob:hobgoblin_h3", { kind: "humanoidMob" }],
+      ["mob:slime", { kind: "creature" }],
+      ["player", { kind: "character" }],
+    ],
+    "character:mob",
+    taxonomy,
   );
-  const all = entries.filter(
-    ([k, e]) => k.startsWith("mob:") && e.kind === "character",
+  assert.deepEqual(
+    got.map(([k]) => k),
+    ["mob:hobgoblin_h3"],
   );
-  assert.equal(got.length, all.length);
 });
 
 test("an unknown kind matches nothing (never silently widens to All)", () => {
