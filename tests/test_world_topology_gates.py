@@ -23,6 +23,8 @@ STUDIO = ROOT / "content" / "studio"
 LEDGER = STUDIO / "maps" / "world-gate-waivers.json"
 HB = "continent-01-hearthbloom-basin"
 FROST = "continent-05-frostbound"
+VERDANT = "continent-04-verdant"
+MAW = "continent-11-buried-maw-underearth"
 SURFACE = "content/studio/maps/painted/world-godscar/surface.webp"
 MASK = "content/studio/maps/world-godscar-surface-mask.png"
 TOPO = "content/studio/world-topology.json"
@@ -40,46 +42,161 @@ def codes(report: dict, region: str | None = None) -> set[str]:
     }
 
 
+def load(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+# Real dirs, never symlinks: tests rewrite files inside them, which must never reach the live tree.
+REAL_DIRS = ("maps", "maps/step0-3")
+
+
+def _mirror(src: Path, dst: Path, cut: set[str], rel: str = "") -> None:
+    """Symlink `src` into `dst`, recreating REAL_DIRS and every directory holding a `cut` path."""
+    dst.mkdir(parents=True, exist_ok=True)
+    for entry in src.iterdir():
+        r = rel + entry.name
+        if r in cut:
+            continue
+        if r in REAL_DIRS or any(c.startswith(r + "/") for c in cut):
+            _mirror(entry, dst / entry.name, cut, r + "/")
+        else:
+            (dst / entry.name).symlink_to(entry)
+
+
+def studio_with(
+    tmp_path: Path,
+    ledger=None,
+    topology=None,
+    drop_step03: str | None = None,
+    files: dict[str, dict | None] | None = None,
+) -> Path:
+    """A studio dir that links every live file except the mutated ledger / topology, one dropped step0-3 map,
+    and `files` (studio-relative path -> JSON doc to write; None drops the file)."""
+    studio = tmp_path / "content" / "studio"
+    docs = dict(files or {})
+    for rel, mutate in (
+        (f"maps/{LEDGER.name}", ledger),
+        ("world-topology.json", topology),
+    ):
+        if mutate is not None:
+            doc = copy.deepcopy(docs[rel]) if rel in docs else load(STUDIO / rel)
+            mutate(doc)
+            docs[rel] = doc
+    if drop_step03:
+        for p in (STUDIO / "maps" / "step0-3").iterdir():
+            if p.name.startswith(drop_step03):
+                docs[f"maps/step0-3/{p.name}"] = None
+    _mirror(STUDIO, studio, set(docs))
+    for rel, doc in docs.items():
+        if doc is not None:
+            (studio / rel).write_text(json.dumps(doc, indent=2), encoding="utf-8")
+    return studio
+
+
+def broken_hearthbloom_step03() -> dict:
+    """The Phase-1 Hearthbloom defects, drawn from scratch: open sea on the south 28% of a landlocked frame
+    (false_sea_edge_pct 40.0), 4 islands, glaze-delta-mid draining into that fake south sea, no lineage hashes."""
+    w, h, coast = 12.0, 10.0, 7.2
+    return {
+        "frame_km": {"width_km": w, "height_km": h, "origin": "NW", "units": "km"},
+        "landmass_km": [[0, 0], [w, 0], [w, coast], [0, coast], [0, 0]],
+        "islands_km": [
+            [[x, 8.4], [x + 0.6, 8.4], [x + 0.3, 8.9], [x, 8.4]]
+            for x in (1.0, 3.5, 8.0, 10.0)
+        ],
+        "delta_islands_km": [],
+        "hydrology": [
+            {
+                "id": "glaze-delta-mid",
+                "kind": "river",
+                "centerline_smooth_km": [[6.0, 5.0], [6.0, 9.0]],
+            }
+        ],
+    }
+
+
+def broken_hearthbloom_files() -> dict[str, dict | None]:
+    """Overrides that recreate broken Hearthbloom whatever the live tree holds: the step0-3 map above, no return
+    travel_links from Hearthbloom to Verdant / Buried Maw / Frostbound, Frostbound sailing in by sea_ship."""
+
+    def link_to_hb(cid: str, mode: str) -> dict:
+        doc = load(STUDIO / "continents" / f"{cid}.json")
+        doc["travel_links"] = [
+            link
+            for link in doc.get("travel_links") or []
+            if link.get("target_continent_id") != HB
+        ] + [{"target_continent_id": HB, "travel_mode": mode}]
+        return doc
+
+    hb = load(STUDIO / "continents" / f"{HB}.json")
+    hb["travel_links"] = [
+        link
+        for link in hb.get("travel_links") or []
+        if link.get("target_continent_id") not in (VERDANT, MAW, FROST)
+    ]
+    index = load(STUDIO / "maps" / "index.json")
+    index["files"].pop(f"content/studio/maps/step0-3/{HB}-step0-3.json", None)
+    return {
+        f"maps/step0-3/{HB}-step0-3.json": broken_hearthbloom_step03(),
+        f"maps/step4/{HB}-step4.json": None,
+        "maps/index.json": index,
+        f"continents/{HB}.json": hb,
+        f"continents/{VERDANT}.json": link_to_hb(VERDANT, "ferry_river"),
+        f"continents/{MAW}.json": link_to_hb(MAW, "chasm_descent"),
+        f"continents/{FROST}.json": link_to_hb(FROST, "sea_ship"),
+    }
+
+
+def seeded_ledger(values: dict[str, float | int]) -> dict:
+    """The live ledger header with one synthetic row per non-zero measured metric, capped at its measured value."""
+    led = load(LEDGER)
+    led["waivers"] = []
+    for key, value in sorted(values.items()):
+        if value == 0:
+            continue
+        region, gate, metric = key.split(":")
+        led["waivers"].append(
+            {
+                "row_key": key,
+                "region_id": region,
+                "gate_id": gate,
+                "metric_key": metric,
+                "max_baseline_value": value,
+                "defect_summary": f"synthetic broken-Hearthbloom fixture row for {key}",
+                "target_phase": "phase2",
+                "owner": "Gina",
+            }
+        )
+    return led
+
+
+def broken_hearthbloom_studio(tmp_path: Path, ledger=None) -> Path:
+    """Broken Hearthbloom + Frostbound sea_ship, waived by a seeded ledger (`ledger` mutates it)."""
+    files = broken_hearthbloom_files()
+    measured = wtg.run_gates(
+        studio_with(tmp_path / "measure", files=files), no_waivers=True
+    )
+    files[f"maps/{LEDGER.name}"] = seeded_ledger(measured["values"])
+    return studio_with(tmp_path, ledger=ledger, files=files)
+
+
+def studio_with_ledger(tmp_path: Path, mutate) -> Path:
+    return broken_hearthbloom_studio(tmp_path, ledger=mutate)
+
+
 @pytest.fixture(scope="module")
-def raw() -> dict:
-    return wtg.run_gates(no_waivers=True)
+def broken(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    return broken_hearthbloom_studio(tmp_path_factory.mktemp("broken"))
+
+
+@pytest.fixture(scope="module")
+def raw(broken: Path) -> dict:
+    return wtg.run_gates(broken, no_waivers=True)
 
 
 @pytest.fixture(scope="module")
 def waived() -> dict:
     return wtg.run_gates()
-
-
-def studio_with(
-    tmp_path: Path, ledger=None, topology=None, drop_step03: str | None = None
-) -> Path:
-    """A studio dir that links every live file except the mutated ledger / topology / one dropped step0-3 map."""
-    studio = tmp_path / "content" / "studio"
-    (studio / "maps" / "step0-3").mkdir(parents=True)
-    for entry in STUDIO.iterdir():
-        if entry.name not in ("maps", "world-topology.json"):
-            (studio / entry.name).symlink_to(entry)
-    for entry in (STUDIO / "maps").iterdir():
-        if entry.name not in (LEDGER.name, "step0-3"):
-            (studio / "maps" / entry.name).symlink_to(entry)
-    for entry in (STUDIO / "maps" / "step0-3").iterdir():
-        if drop_step03 is None or not entry.name.startswith(drop_step03):
-            (studio / "maps" / "step0-3" / entry.name).symlink_to(entry)
-    for name, src, mutate in (
-        (f"maps/{LEDGER.name}", LEDGER, ledger),
-        ("world-topology.json", STUDIO / "world-topology.json", topology),
-    ):
-        if mutate is None:
-            (studio / name).symlink_to(src)
-            continue
-        doc = json.loads(src.read_text(encoding="utf-8"))
-        mutate(doc)
-        (studio / name).write_text(json.dumps(doc, indent=2), encoding="utf-8")
-    return studio
-
-
-def studio_with_ledger(tmp_path: Path, mutate) -> Path:
-    return studio_with(tmp_path, ledger=mutate)
 
 
 def row(ledger: dict, key: str) -> dict:
@@ -89,7 +206,7 @@ def row(ledger: dict, key: str) -> dict:
 # ------------------------------------------------------------- live baseline
 def test_ledger_rows_match_measured_values_exactly(waived: dict) -> None:
     rows = json.loads(LEDGER.read_text(encoding="utf-8"))["waivers"]
-    assert len(rows) == 45
+    assert 0 <= len(rows) <= 45
     for r in rows:
         assert waived["values"][r["row_key"]] == r["max_baseline_value"], r["row_key"]
     unwaived = {k for k, v in waived["values"].items() if v != 0} - {
@@ -102,7 +219,26 @@ def test_release_passes_strictly_through_per_row_waivers(waived: dict) -> None:
     assert waived["ok"], [wtg.format_violation(v) for v in waived["violations"]]
 
 
-def test_live_hearthbloom_fails_world_01_to_05_without_waivers(raw: dict) -> None:
+def test_broken_hearthbloom_passes_only_through_its_seeded_waivers(
+    broken: Path,
+) -> None:
+    report = wtg.run_gates(broken)
+    assert report["ok"], [wtg.format_violation(v) for v in report["violations"]]
+    rows = load(broken / "maps" / LEDGER.name)["waivers"]
+    assert {r["row_key"] for r in rows} >= {
+        f"{HB}:WORLD-01:false_sea_edge_pct",
+        f"{HB}:WORLD-01:forbidden_islands_count",
+        f"{HB}:WORLD-02:parent_mask_iou_deficit",
+        f"{HB}:WORLD-03:missing_bidirectional_links_count",
+        f"{HB}:WORLD-04:watershed_drainage_errors",
+        f"{HB}:WORLD-05:lineage_sha256_missing",
+        f"{FROST}:WORLD-03:invalid_travel_mode_count",
+    }
+    assert report["values"][f"{HB}:WORLD-01:false_sea_edge_pct"] == 40.0
+    assert report["values"][f"{HB}:WORLD-01:forbidden_islands_count"] == 4
+
+
+def test_broken_hearthbloom_fails_world_01_to_05_without_waivers(raw: dict) -> None:
     assert not raw["ok"]
     hb = {(v["gate_id"], v["code"]) for v in raw["violations"] if v["region_id"] == HB}
     assert {
@@ -126,10 +262,10 @@ def test_live_hearthbloom_fails_world_01_to_05_without_waivers(raw: dict) -> Non
     assert frost and "sea_ship to continent-01-hearthbloom-basin" in frost[0]["message"]
 
 
-def test_hearthbloom_inbound_sea_ship_and_one_dimensional_strip_are_world_03_failures() -> (
-    None
-):
-    world = wtg.World()
+def test_hearthbloom_inbound_sea_ship_and_one_dimensional_strip_are_world_03_failures(
+    broken: Path,
+) -> None:
+    world = wtg.World(broken)
     inbound = wtg.inbound_link_violations(world, HB)
     assert any("sea_ship from continent-05-frostbound" in v["message"] for v in inbound)
     seams = wtg.check_layout_bearings(world, wtg.strip_layout(s5r.ORDERED_THREE))
@@ -140,9 +276,10 @@ def test_hearthbloom_inbound_sea_ship_and_one_dimensional_strip_are_world_03_fai
     )
 
 
-def test_cli_exit_codes(capsys: pytest.CaptureFixture[str]) -> None:
+def test_cli_exit_codes(broken: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert wtg.main([]) == 0
-    assert wtg.main(["--no-waivers", "--region", HB]) == 1
+    assert wtg.main(["--studio-dir", str(broken)]) == 0
+    assert wtg.main(["--studio-dir", str(broken), "--no-waivers", "--region", HB]) == 1
     assert "parent_mask_iou_deficit" in capsys.readouterr().err
 
 
@@ -295,13 +432,14 @@ def test_duplicate_json_keys_are_rejected(tmp_path: Path) -> None:
 
 
 # ------------------------------------------------------------- strict schema validator
-def test_schema_validator_is_strict() -> None:
+def test_schema_validator_is_strict(broken: Path) -> None:
     schema = json.loads(
         (STUDIO / "schemas" / "world-gate-waivers.schema.json").read_text(
             encoding="utf-8"
         )
     )
-    good = json.loads(LEDGER.read_text(encoding="utf-8"))
+    assert wtg.validate_schema(load(LEDGER), schema) == []
+    good = load(broken / "maps" / LEDGER.name)
     assert wtg.validate_schema(good, schema) == []
     bad = copy.deepcopy(good)
     bad["extra"] = 1
@@ -407,13 +545,15 @@ def test_falsifier_reference_gaming_fails(mutate, expect: str) -> None:
     )
 
 
-def test_step0_1_gate_binds_panel_and_step03_hashes(tmp_path: Path) -> None:
+def test_step0_1_gate_binds_panel_and_step03_hashes(
+    broken: Path, tmp_path: Path
+) -> None:
     data = good_falsifier()
     data["world_crop_iou"] = 0.95
     (tmp_path / f"step0_1_falsifier_{HB}.json").write_text(
         json.dumps(data), encoding="utf-8"
     )
-    failures = qa.check_step0_1_gate(HB, tmp_path)
+    failures = qa.check_step0_1_gate(HB, tmp_path, studio_dir=broken)
     text = "\n".join(failures)
     assert "parent_mask_iou_deficit" in text and "false_sea_edge_pct" in text
     assert "sea_ship from continent-05-frostbound" in text
@@ -474,8 +614,10 @@ class Spy:
 
 
 def test_painterly_lock_blocks_gpt_call(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    broken: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
+    run_gates = wtg.run_gates
+    monkeypatch.setattr(qa.wtg, "run_gates", lambda *a, **k: run_gates(broken, **k))
     spy = Spy()
     monkeypatch.setattr(s5g, "call_gpt_image_edit", spy)
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test-not-real")
@@ -535,18 +677,20 @@ def test_studio_index_and_gate_json_are_byte_deterministic() -> None:
 
 
 def test_gate_json_report_is_byte_deterministic(
-    capsys: pytest.CaptureFixture[str],
+    broken: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    runs = []
-    for _ in range(2):
-        wtg.main(["--json", "--no-waivers"])
-        runs.append(capsys.readouterr().out)
-    assert runs[0] == runs[1] and json.loads(runs[0])["ok"] is False
+    for studio_args in ([], ["--studio-dir", str(broken)]):
+        runs = []
+        for _ in range(2):
+            wtg.main([*studio_args, "--json", "--no-waivers"])
+            runs.append(capsys.readouterr().out)
+        assert runs[0] == runs[1]
+    assert json.loads(runs[0])["ok"] is False
 
 
 # ------------------------------------------------------------- review round (F-326)
-def test_stale_waiver_fails_when_metric_burns_down_to_zero() -> None:
-    world = wtg.World()
+def test_stale_waiver_fails_when_metric_burns_down_to_zero(broken: Path) -> None:
+    world = wtg.World(broken)
     wtg.check_integrity(world)
     values, notes = wtg.measure(world)
     values[(HB, "false_sea_edge_pct")] = 0
