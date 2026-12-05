@@ -2556,5 +2556,11 @@
     "title": "L0 world topology contract, frozen surface mask and per-row waiver ledger",
     "created_at": "2026-12-05T01:54:49.948178+00:00",
     "promoted_to": "F-325"
+  },
+  {
+    "id": "I-412",
+    "title": "Fail-closed WORLD-01..06 topology gates, anti-gaming step5 QA and entrypoint locks",
+    "created_at": "2026-12-05T02:34:36.847673+00:00",
+    "promoted_to": null
   }
 ]
