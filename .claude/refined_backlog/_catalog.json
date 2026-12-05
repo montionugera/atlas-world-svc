@@ -4363,8 +4363,10 @@
     "from_idea": "I-423",
     "created_at": "2026-12-05T10:07:03.521215+00:00",
     "claimed_by": "claude-a6c35399",
-    "status": "claimed",
-    "release_version": null,
-    "claimed_at": "2026-12-05T10:07:21.040943+00:00"
+    "status": "shipped",
+    "release_version": "1.38",
+    "claimed_at": "2026-12-05T10:07:21.040943+00:00",
+    "shipped_at": "2026-12-05T10:19:32.605286+00:00",
+    "shipped_sha": "70f799919cadc39b08c46b26becd9282576eb406"
   }
 ]
