@@ -4387,8 +4387,10 @@
     "from_idea": "I-425",
     "created_at": "2026-12-05T11:53:16.188023+00:00",
     "claimed_by": "claude-a6c35399",
-    "status": "claimed",
-    "release_version": null,
-    "claimed_at": "2026-12-05T11:53:33.436389+00:00"
+    "status": "shipped",
+    "release_version": "1.38",
+    "claimed_at": "2026-12-05T11:53:33.436389+00:00",
+    "shipped_at": "2026-12-05T11:55:14.582082+00:00",
+    "shipped_sha": "9c0bbd94b2a04112b3fb0ae87f8edfaf56069d31"
   }
 ]
