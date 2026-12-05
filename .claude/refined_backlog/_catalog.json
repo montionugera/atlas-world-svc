@@ -4362,8 +4362,9 @@
     "title": "E-014 Slice 3 Wave 2: live check_e014 assertions in epic-check.sh for the 7 pinned pilot entries",
     "from_idea": "I-423",
     "created_at": "2026-12-05T10:07:03.521215+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-05T10:07:21.040943+00:00"
   }
 ]
