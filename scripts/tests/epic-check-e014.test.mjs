@@ -1,7 +1,7 @@
 // F-337: check_e014 asserts the 7 E-014 Slice 3 pilot entries stay pinned pull-only, then runs every gate.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,9 +20,13 @@ function check(manifestPath) {
 function mutated(fn) {
   const m = JSON.parse(readFileSync(MANIFEST, "utf8"));
   fn(m.entries);
-  const p = join(mkdtempSync(join(tmpdir(), "e014-")), "manifest.json");
-  writeFileSync(p, JSON.stringify(m));
-  return check(p);
+  const dir = mkdtempSync(join(tmpdir(), "e014-"));
+  try {
+    writeFileSync(join(dir, "manifest.json"), JSON.stringify(m));
+    return check(join(dir, "manifest.json"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 function assertFails(r, pattern) {
@@ -100,7 +104,9 @@ test("check_e014 has no fail-closed stub and runs every gate in order", () => {
     src.indexOf("check_e014() {"),
     src.indexOf("\n}\n", src.indexOf("check_e014() {")),
   );
-  assert.doesNotMatch(body, /fail-closed|return 1/);
+  const lines = body.split("\n").filter((l) => !/^\s*#/.test(l));
+  assert.doesNotMatch(lines.join("\n"), /fail-closed/);
+  const at = (g) => lines.findIndex((l) => l.includes(g));
   const gates = [
     "check_e014_manifest",
     "scripts/studio-pull.mjs",
@@ -110,10 +116,19 @@ test("check_e014 has no fail-closed stub and runs every gate in order", () => {
     'audit_godot_imports.py" --strict-3d',
     "ATLAS_VERIFY_PIPELINE_CHAR",
   ];
-  const at = gates.map((g) => body.indexOf(g));
-  gates.forEach((g, i) => assert.ok(at[i] >= 0, `check_e014 must run ${g}`));
+  const idx = gates.map(at);
+  gates.forEach((g, i) => assert.ok(idx[i] >= 0, `check_e014 must run ${g}`));
   assert.deepEqual(
-    [...at].sort((a, b) => a - b),
-    at,
+    [...idx].sort((a, b) => a - b),
+    idx,
   );
+});
+
+test("E-014 refuses ATLAS_SKIP_STUDIO=1 before running any gate", () => {
+  const r = spawnSync("bash", [SCRIPT, "E-014"], {
+    encoding: "utf8",
+    env: { ...process.env, ATLAS_SKIP_STUDIO: "1" },
+  });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /unset ATLAS_SKIP_STUDIO/);
 });

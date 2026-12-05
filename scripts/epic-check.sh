@@ -55,6 +55,10 @@ JS
 
 check_e014() {
   echo "[epic-check] Verifying E-014 (Upgrade Modeling V2: Zero-Credit Humanoid & Creature 3D Pipeline + Godot QA Hardening)"
+  if [ "${ATLAS_SKIP_STUDIO:-}" = "1" ]; then
+    echo "[epic-check] FAIL: unset ATLAS_SKIP_STUDIO; E-014 never skips pull-only checks" >&2
+    return 1
+  fi
   node --test "$ROOT_DIR/scripts/tests/epic-check-e014.test.mjs"
   check_e014_manifest
   node "$ROOT_DIR/scripts/studio-pull.mjs"
