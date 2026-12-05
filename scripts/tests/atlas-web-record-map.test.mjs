@@ -441,9 +441,14 @@ print(json.dumps({"map": m, "portraits": sorted((cfg or {}).get("hero_portraits"
   assert.equal(focused.a3.realms.find((r) => r.id === "underwater").default_view, "a3");
   const hbView = focused.verdant.realms[0].views.find((v) => v.id === "hearthbloom");
   assert.ok(hbView && hbView.vector_map && hbView.vector_map.districts.length === 11, "F-295: hearthbloom forwards vector_map");
+  const readJson = (rel) => JSON.parse(readFileSync(path.join(ROOT, rel), "utf8"));
+  const step03ByView = Object.fromEntries(Object.values(readJson("content/studio/maps/index.json").continents).map((c) => [c.view_id, c.step0_3]));
   for (const vid of ["hearthbloom", "clockwork", "shattered-halo", "verdant", "frostbound", "embercaldera", "stormtide", "umbral", "astral"]) {
     const sv = focused.verdant.realms[0].views.find((v) => v.id === vid);
-    assert.ok(sv && sv.vector_map && sv.vector_map.schema_version === "3.0.0-step0-3", `F-297: ${vid} forwards step0-3 vector_map`);
+    assert.ok(step03ByView[vid], `F-297: ${vid} has a step0-3 file in index.json`);
+    const expected = readJson(step03ByView[vid]).schema_version;
+    assert.match(expected, /^3\.(0|1)\.0-step0-3(?:-l0)?$/, `F-297: ${vid} on-disk step0-3 schema_version`);
+    assert.ok(sv && sv.vector_map && sv.vector_map.schema_version === expected, `F-297: ${vid} forwards step0-3 vector_map (${expected})`);
   }
 });
 
