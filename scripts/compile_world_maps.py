@@ -2138,6 +2138,11 @@ def build_spatial_bundle(studio_dir: Path = CONTENT_DIR / "studio") -> dict[str,
             raise ValueError(f"{rid}: rivers {unsunk} name no flows_to sink")
         s03_rel = s03_path.relative_to(root).as_posix()
         hydro = s03.get("hydrology") or []
+
+        def world(pts: list[list[float]], ox: float = x0, oy: float = y0) -> list[list[float]]:
+            """Step 0-4 geometry is region-local; the bundle shares one world frame with towns, portals and anchors."""
+            return [[round(ox + x, 4), round(oy + y, 4)] for x, y in pts]
+
         towns = []
         for n in s03.get("nodes") or []:
             if n.get("kind") != "town":
@@ -2160,7 +2165,7 @@ def build_spatial_bundle(studio_dir: Path = CONTENT_DIR / "studio") -> dict[str,
                 "from": _slug(rt["from_district"]),
                 "to": _slug(rt["to_district"]),
                 "travel_mode": rt.get("travel_mode") or "overland_road",
-                "polyline_km": rt["waypoints_km"],
+                "polyline_km": world(rt["waypoints_km"]),
             }
             for rt in s4.get("routes") or []
         ]
@@ -2178,7 +2183,7 @@ def build_spatial_bundle(studio_dir: Path = CONTENT_DIR / "studio") -> dict[str,
                     {
                         "id": h["id"],
                         "name": h["name"],
-                        "polygon_km": h["polygon_km"],
+                        "polygon_km": world(h["polygon_km"]),
                         "surface_z_m": h.get("surface_z_m"),
                         "z_source": f"{s03_rel} hydrology[id={h['id']}].surface_z_m (lowest Step 0-3 DEM cell in the lake)",
                     }
@@ -2186,11 +2191,11 @@ def build_spatial_bundle(studio_dir: Path = CONTENT_DIR / "studio") -> dict[str,
                     if h.get("kind") == "lake"
                 ],
                 "rivers": [
-                    {"id": h["id"], "name": h["name"], "polyline_km": h["centerline_smooth_km"], "flows_to": h["flows_to"]}
+                    {"id": h["id"], "name": h["name"], "polyline_km": world(h["centerline_smooth_km"]), "flows_to": h["flows_to"]}
                     for h in hydro
                     if h.get("kind") in ("river", "creek")
                 ],
-                "chasm_masks": s03.get("chasm_masks") or [],
+                "chasm_masks": [{**c, "polygon_km": world(c["polygon_km"])} for c in s03.get("chasm_masks") or []],
                 "border_portals": [
                     {k: p[k] for k in ("id", "continents", "world_xy_km", "world_z_m", "z_source", "travel_mode")}
                     for p in topo["border_portals"]

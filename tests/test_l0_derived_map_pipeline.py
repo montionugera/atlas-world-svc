@@ -193,9 +193,36 @@ def test_spatial_bundle_is_deterministic_and_schema_valid(world, tmp_path):
     )
     assert proc.returncode == 0, proc.stderr
     bundle = json.loads(a)
+    tol = 0.01
+    for region in bundle["regions"]:
+        x0, y0, x1, y1 = region["world_bbox_km"]
+        shapes = [
+            *(("lake", g["id"], g["polygon_km"]) for g in region["lakes"]),
+            *(("river", g["id"], g["polyline_km"]) for g in region["rivers"]),
+            *(("chasm", g["id"], g["polygon_km"]) for g in region["chasm_masks"]),
+            *(("route", g["id"], g["polyline_km"]) for g in region["routes"]),
+        ]
+        for kind, gid, pts in shapes:
+            assert pts, (region["id"], kind, gid)
+            for x, y in pts:
+                assert x0 - tol <= x <= x1 + tol and y0 - tol <= y <= y1 + tol, f"{region['id']} {kind} {gid} vertex {[x, y]} outside world_bbox_km"
     hb = next(r for r in bundle["regions"] if r["id"] == HB)
-    assert any(t["town_id"] == "town-lantern-hollow" and t["placement"] == "lakeside_cliff" for t in hb["towns"])
-    assert len(hb["routes"]) > 0
+    assert hb["routes"] and hb["lakes"] and hb["rivers"] and hb["chasm_masks"]
+    maro = next(t for t in hb["towns"] if t["town_id"] == "town-lantern-hollow")
+    assert maro["placement"] == "lakeside_cliff"
+    # Step 4 output drops the POI binding, so read it from the seed routes the pipeline routed.
+    seeds = load(STUDIO / "maps" / "step4" / "seeds" / f"{HB}-route-specs.json")["routes"]
+    poi = {(sd["id"], i): sd.get(key) for sd in seeds for i, key in ((0, "from_poi_id"), (-1, "to_poi_id"))}
+    s4 = load(world["maps"] / "step4" / f"{HB}-step4.json")
+    maro_ends = [
+        rt["polyline_km"][i]
+        for rt, src in zip(hb["routes"], s4["routes"])
+        for i in (0, -1)
+        if poi.get((src["id"], i)) == "town-lantern-hollow"
+    ]
+    assert maro_ends, "no Step 4 route starts or ends at Maro Bell"
+    for end in maro_ends:
+        assert math.hypot(end[0] - maro["world_xy_km"][0], end[1] - maro["world_xy_km"][1]) <= tol, (end, maro["world_xy_km"])
 
 
 def test_game_db_web_reads_the_l0_output(world):
