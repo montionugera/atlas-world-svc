@@ -15,10 +15,32 @@ function pngSize(filePath) {
   return [buf.readUInt32BE(16), buf.readUInt32BE(20)];
 }
 
+test('Step 5 renderer refuses to render while the Step 0-1 world gate fails (F-326, no bypass)', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'step5-art-'));
+  try {
+    const res = spawnSync('python3', [RENDERER, '--out-dir', tmp, '--underlay-dir', STEP5_DIR], { cwd: ROOT, encoding: 'utf8' });
+    assert.equal(res.status, 1, res.stderr);
+    assert.match(res.stderr, /\[BLOCKED\]/);
+    assert.match(res.stderr, /SEAM_BEARING/);
+    assert.doesNotMatch(res.stderr, /Traceback/);
+    assert.throws(() => readFileSync(resolve(tmp, 'three-continents-step5-manifest.json')));
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+// The render itself stays byte-deterministic; only this test stubs the Step 0-1 lock.
 test('Step 5 renderer produces deterministic 1:1 vector-registered 90-degree map art across 3 continents', () => {
   const tmp = mkdtempSync(join(tmpdir(), 'step5-art-'));
   try {
-    execFileSync('python3', [RENDERER, '--out-dir', tmp, '--underlay-dir', STEP5_DIR], { cwd: ROOT });
+    const py = `
+import sys
+sys.path.insert(0, "scripts")
+import step5_map_art_renderer as r
+r.require_step0_1_gate_pass = lambda *a, **k: None
+sys.exit(r.main(sys.argv[1:]))
+`;
+    execFileSync('python3', ['-c', py, '--out-dir', tmp, '--underlay-dir', STEP5_DIR], { cwd: ROOT });
     const gen = JSON.parse(readFileSync(resolve(tmp, 'three-continents-step5-manifest.json'), 'utf8'));
     const committed = JSON.parse(readFileSync(resolve(STEP5_DIR, 'three-continents-step5-manifest.json'), 'utf8'));
     assert.equal(gen.canvas_sha256, committed.canvas_sha256, '3600x1000 canvas PNG must be byte-deterministic');
@@ -73,7 +95,14 @@ print("I4_OK")
 });
 
 test('Step 5 renderer exits cleanly with code 2 and no traceback when Step 4 directory is missing', () => {
-  const res = spawnSync('python3', [RENDERER, '--step4-dir', '/tmp/nonexistent-step4-dir-xyz'], { cwd: ROOT, encoding: 'utf8' });
+  const py = `
+import sys
+sys.path.insert(0, "scripts")
+import step5_map_art_renderer as r
+r.require_step0_1_gate_pass = lambda *a, **k: None
+sys.exit(r.main(sys.argv[1:]))
+`;
+  const res = spawnSync('python3', ['-c', py, '--step4-dir', '/tmp/nonexistent-step4-dir-xyz'], { cwd: ROOT, encoding: 'utf8' });
   assert.equal(res.status, 2);
   assert.match(res.stderr, /ERROR:/);
   assert.doesNotMatch(res.stderr, /Traceback/);

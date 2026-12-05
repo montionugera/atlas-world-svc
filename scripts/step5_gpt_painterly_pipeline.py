@@ -30,6 +30,7 @@ if str(ROOT / "scripts") not in sys.path:
 import continent_step0_3_pipeline as s03
 import map_landform_renderer as mlr
 from compile_world_maps import refresh_studio_maps_index
+from step5_qa_gate import Step01GateError, require_step0_1_gate_pass
 
 CONCEPT_ART_BY_CONTINENT: dict[str, Path] = {
     "continent-01-hearthbloom-basin": ROOT / "content/studio/maps/painted/hearthbloom-basin/base.webp",
@@ -259,6 +260,7 @@ def generate_underlay_for_continent(
     dry_run: bool = False,
     step4_dir: Path | None = None,
 ) -> Path:
+    require_step0_1_gate_pass(cid)
     concept_path = CONCEPT_ART_BY_CONTINENT.get(cid)
     if not concept_path or not concept_path.exists():
         raise FileNotFoundError(f"Missing Concept Art reference for {cid}: {concept_path}")
@@ -315,6 +317,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--quality", choices=["low", "medium", "high"], default="high")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
+
+    try:
+        require_step0_1_gate_pass(args.continents)
+    except Step01GateError as exc:
+        print(f"[BLOCKED] {exc}", file=sys.stderr)
+        return 1
 
     api_key = os.environ.get("OPENAI_API_KEY", "").strip()
     if not api_key and not args.dry_run:

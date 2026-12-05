@@ -2359,6 +2359,9 @@ def main() -> int:
                     f"Missing compiled studio runtime manifest on disk: {runtime_manifest_path.relative_to(ROOT)}"
                 )
     errors.extend(check_studio_maps_index() if args.check else write_studio_maps_index())
+    from world_topology_gates import gate_errors
+
+    errors.extend(gate_errors(CONTENT_DIR / "studio", ("WORLD-02", "WORLD-05")))
 
     for doc in compiled:
         mid = doc["mapId"]

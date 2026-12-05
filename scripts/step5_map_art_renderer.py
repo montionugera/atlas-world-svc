@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import continent_step0_3_pipeline as s03
 import map_landform_renderer as mlr
 from compile_world_maps import refresh_studio_maps_index
+from step5_qa_gate import Step01GateError, require_step0_1_gate_pass
 
 ORDERED_THREE = [
     "continent-04-verdant",
@@ -643,6 +644,7 @@ def render_step5_three_continents(
     use_underlay: bool = True,
 ) -> dict[str, Any]:
     targets = cids or ORDERED_THREE
+    require_step0_1_gate_pass(targets, layout_order=targets)
     dist_files = list((ROOT / "content/studio/districts").rglob("*.json"))
     node_files = list((ROOT / "content/studio/nodes").rglob("*.json"))
     if not dist_files or not node_files:
@@ -1102,6 +1104,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--underlay-dir", type=Path, default=None)
     parser.add_argument("--no-underlay", action="store_true")
     args = parser.parse_args(argv)
+
+    try:
+        require_step0_1_gate_pass(ORDERED_THREE, layout_order=ORDERED_THREE)
+    except Step01GateError as exc:
+        print(f"[BLOCKED] {exc}", file=sys.stderr)
+        return 1
 
     try:
         manifest = render_step5_three_continents(
