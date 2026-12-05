@@ -1,0 +1,241 @@
+"""F-329: Step 0-3 (9 surface continents) and Step 4 (01, 02, 04) derived from L0 pass WORLD-01..05 with no waivers.
+
+Everything is generated into a tmp studio that links the live tree read-only; no file under content/ is written.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import compile_world_maps as cwm
+import world_topology_gates as wtg
+
+STUDIO = ROOT / "content" / "studio"
+SURFACE = [
+    "continent-01-hearthbloom-basin",
+    "continent-02-clockwork-steppe",
+    "continent-03-shattered-halo",
+    "continent-04-verdant",
+    "continent-05-frostbound",
+    "continent-06-embercaldera",
+    "continent-07-stormtide",
+    "continent-08-umbral",
+    "continent-09-astral",
+]
+STEP4 = ["continent-01-hearthbloom-basin", "continent-02-clockwork-steppe", "continent-04-verdant"]
+HB = SURFACE[0]
+GENERATED = {"step0-3", "step4", "index.json"}
+
+
+def load(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def run(*args: str | Path) -> None:
+    proc = subprocess.run([sys.executable, *map(str, args)], cwd=ROOT, capture_output=True, text=True, check=False)
+    assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-2000:]
+
+
+def tmp_studio(base: Path) -> Path:
+    """Live studio linked file by file, with fresh real step0-3/, step4/ and index.json under maps/."""
+    studio = base / "content" / "studio"
+    studio.mkdir(parents=True)
+    for entry in STUDIO.iterdir():
+        if entry.name != "maps":
+            (studio / entry.name).symlink_to(entry)
+    maps = studio / "maps"
+    maps.mkdir()
+    for entry in (STUDIO / "maps").iterdir():
+        if entry.name not in GENERATED:
+            (maps / entry.name).symlink_to(entry)
+    (maps / "step0-3").mkdir()
+    (maps / "step4").mkdir()
+    return studio
+
+
+@pytest.fixture(scope="module")
+def world(tmp_path_factory: pytest.TempPathFactory) -> dict:
+    live_before = {p: p.read_bytes() for p in (STUDIO / "maps").rglob("*") if p.is_file()}
+    studio = tmp_studio(tmp_path_factory.mktemp("l0"))
+    maps = studio / "maps"
+    run("scripts/continent_step0_3_pipeline.py", "--all-surface", "--out-dir", maps / "step0-3")
+    run("scripts/step4_road_pipeline.py", "--three-continents", "--step0-3-dir", maps / "step0-3", "--out-dir", maps / "step4")
+    assert cwm.write_studio_maps_index(maps) == []
+    rerun = tmp_path_factory.mktemp("l0-rerun")
+    run("scripts/continent_step0_3_pipeline.py", "--all-surface", "--out-dir", rerun)
+    live_after = {p: p.read_bytes() for p in (STUDIO / "maps").rglob("*") if p.is_file()}
+    assert live_before == live_after, "the pipelines wrote into the live content tree"
+    return {"studio": studio, "maps": maps, "rerun": rerun, "report": wtg.run_gates(studio, no_waivers=True)}
+
+
+def test_world_01_to_05_have_zero_violations_without_waivers(world):
+    bad = [wtg.format_violation(v) for v in world["report"]["violations"] if v["gate_id"] in ("WORLD-00", "WORLD-01", "WORLD-02", "WORLD-03", "WORLD-04", "WORLD-05")]
+    assert bad == []
+
+
+def test_parent_mask_iou_reaches_target_on_every_masked_surface_continent(world):
+    values = world["report"]["values"]
+    for cid in SURFACE:
+        if cid == "continent-03-shattered-halo":
+            continue
+        deficit = [v for k, v in values.items() if k.startswith(f"{cid}:") and k.endswith(":parent_mask_iou_deficit")]
+        assert deficit == [0], f"{cid}: IoU below {wtg.IOU_TARGET} by {deficit}"
+
+
+def test_step03_is_byte_deterministic_and_canonical(world):
+    for cid in SURFACE:
+        a = (world["maps"] / "step0-3" / f"{cid}-step0-3.json").read_text(encoding="utf-8")
+        assert a == (world["rerun"] / f"{cid}-step0-3.json").read_text(encoding="utf-8"), cid
+        assert a == json.dumps(json.loads(a), indent=2, sort_keys=True) + "\n", cid
+
+
+def test_lineage_keys_are_top_level_and_mirrored(world):
+    for cid in SURFACE:
+        doc = load(world["maps"] / "step0-3" / f"{cid}-step0-3.json")
+        for key in ("world_overview_sha256", "topology_sha256", "surface_mask_sha256"):
+            assert len(doc[key]) == 64 and doc["lineage"][key] == doc[key], (cid, key)
+    for cid in STEP4:
+        doc = load(world["maps"] / "step4" / f"{cid}-step4.json")
+        s03 = world["maps"] / "step0-3" / f"{cid}-step0-3.json"
+        assert doc["step0_3_sha256"] == wtg.hashlib.sha256(s03.read_bytes()).hexdigest()
+        for key in ("world_overview_sha256", "topology_sha256", "step0_3_sha256"):
+            assert doc["lineage"][key] == doc[key], (cid, key)
+
+
+def test_frames_come_from_l0_world_bbox(world):
+    topo = load(STUDIO / "world-topology.json")
+    for r in topo["regions"]:
+        if r["id"] not in SURFACE:
+            continue
+        x0, y0, x1, y1 = r["world_bbox_km"]
+        frame = load(world["maps"] / "step0-3" / f"{r['id']}-step0-3.json")["frame_km"]
+        assert (frame["width_km"], frame["height_km"]) == (round(x1 - x0, 4), round(y1 - y0, 4)), r["id"]
+
+
+def test_hearthbloom_is_landlocked_with_its_great_central_lake(world):
+    doc = load(world["maps"] / "step0-3" / f"{HB}-step0-3.json")
+    w, h = doc["frame_km"]["width_km"], doc["frame_km"]["height_km"]
+    assert doc["islands_km"] == [] and doc["delta_islands_km"] == []
+    assert sorted(map(tuple, doc["landmass_km"])) == sorted([(0.0, 0.0), (w, 0.0), (w, h), (0.0, h)]), "no southern ocean"
+    lake = next(x for x in doc["hydrology"] if x["id"] == "hearthbloom-great-lake")
+    assert lake["kind"] == "lake" and lake["name"] == "Great Central Lake" and lake["area_km2"] > 5.0
+
+
+def _seg_dist(p, a, b) -> float:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy or 1.0)))
+    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+
+
+def test_maro_bell_sits_on_the_east_shore_of_the_great_lake(world):
+    doc = load(world["maps"] / "step0-3" / f"{HB}-step0-3.json")
+    town = next(n for n in doc["nodes"] if n["id"] == "town-lantern-hollow")
+    lake = next(x for x in doc["hydrology"] if x["id"] == "hearthbloom-great-lake")["polygon_km"]
+    p = (town["x_km"], town["y_km"])
+    shore_m = 1000.0 * min(_seg_dist(p, a, b) for a, b in zip(lake, lake[1:] + lake[:1]))
+    assert shore_m < 200.0 and town["placement"] == "lakeside_cliff" and town["lake_id"] == "hearthbloom-great-lake"
+    cx = sum(q[0] for q in lake) / len(lake)
+    cy = sum(q[1] for q in lake) / len(lake)
+    bearing = math.degrees(math.atan2(-(p[1] - cy), p[0] - cx))
+    assert -67.5 <= bearing <= 22.5, f"Maro Bell bearing {bearing:.1f} deg is not E/SE of the lake"
+
+
+def test_step4_routes_all_pass_and_border_portals_meet(world):
+    portals = {}
+    for cid in STEP4:
+        doc = load(world["maps"] / "step4" / f"{cid}-step4.json")
+        assert doc["verification"]["failed_routes"] == [], cid
+        x0, y0 = doc["world_bbox_km"][:2]
+        for r in doc["routes"]:
+            if r.get("portal_id"):
+                end = r["waypoints_km"][-1]
+                portals.setdefault(r["portal_id"], []).append((x0 + end[0], y0 + end[1]))
+    shared = {k: v for k, v in portals.items() if len(v) == 2}
+    assert {"kettle-whistle-viaduct", "canopy-causeway-crossing"} <= set(shared)
+    for pid, (a, b) in shared.items():
+        assert math.hypot(a[0] - b[0], a[1] - b[1]) * 1000.0 <= 0.01, pid
+
+
+def test_spatial_bundle_is_deterministic_and_schema_valid(world, tmp_path):
+    studio = world["studio"]
+    a, b = cwm.spatial_bundle_text(studio), cwm.spatial_bundle_text(studio)
+    assert a == b
+    out = tmp_path / "world-spatial-bundle.json"
+    out.write_text(a, encoding="utf-8")
+    node = shutil.which("node")
+    assert node, "node is required to validate the bundle with Ajv"
+    script = (
+        "const [schema, doc] = process.argv.slice(1);"
+        "import('./scripts/lib/story.mjs').then(({ compileSchema }) => {"
+        "const errs = []; const v = compileSchema(schema, 'bundle', (m) => errs.push(m));"
+        "if (!v) { console.error(errs.join('\\n')); process.exit(2); }"
+        "const ok = v(JSON.parse(require('fs').readFileSync(doc, 'utf8')));"
+        "if (!ok) console.error(JSON.stringify(v.errors.slice(0, 5)));"
+        "process.exit(ok ? 0 : 1); });"
+    )
+    proc = subprocess.run(
+        [node, "-e", script, str(ROOT / "content/schemas/world-spatial-bundle.schema.json"), str(out)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    bundle = json.loads(a)
+    tol = 0.01
+    for region in bundle["regions"]:
+        x0, y0, x1, y1 = region["world_bbox_km"]
+        shapes = [
+            *(("lake", g["id"], g["polygon_km"]) for g in region["lakes"]),
+            *(("river", g["id"], g["polyline_km"]) for g in region["rivers"]),
+            *(("chasm", g["id"], g["polygon_km"]) for g in region["chasm_masks"]),
+            *(("route", g["id"], g["polyline_km"]) for g in region["routes"]),
+        ]
+        for kind, gid, pts in shapes:
+            assert pts, (region["id"], kind, gid)
+            for x, y in pts:
+                assert x0 - tol <= x <= x1 + tol and y0 - tol <= y <= y1 + tol, f"{region['id']} {kind} {gid} vertex {[x, y]} outside world_bbox_km"
+    hb = next(r for r in bundle["regions"] if r["id"] == HB)
+    assert hb["routes"] and hb["lakes"] and hb["rivers"] and hb["chasm_masks"]
+    maro = next(t for t in hb["towns"] if t["town_id"] == "town-lantern-hollow")
+    assert maro["placement"] == "lakeside_cliff"
+    # Step 4 output drops the POI binding, so read it from the seed routes the pipeline routed.
+    seeds = load(STUDIO / "maps" / "step4" / "seeds" / f"{HB}-route-specs.json")["routes"]
+    poi = {(sd["id"], i): sd.get(key) for sd in seeds for i, key in ((0, "from_poi_id"), (-1, "to_poi_id"))}
+    s4 = load(world["maps"] / "step4" / f"{HB}-step4.json")
+    maro_ends = [
+        rt["polyline_km"][i]
+        for rt, src in zip(hb["routes"], s4["routes"])
+        for i in (0, -1)
+        if poi.get((src["id"], i)) == "town-lantern-hollow"
+    ]
+    assert maro_ends, "no Step 4 route starts or ends at Maro Bell"
+    for end in maro_ends:
+        assert math.hypot(end[0] - maro["world_xy_km"][0], end[1] - maro["world_xy_km"][1]) <= tol, (end, maro["world_xy_km"])
+
+
+def test_game_db_web_reads_the_l0_output(world):
+    """F-312 consumers: the maps index validates and the Hearthbloom vector-map suite passes on the dynamic L0 frame."""
+    assert cwm.check_studio_maps_index(world["maps"]) == []
+    node = shutil.which("node")
+    assert node, "node is required for the vector-map suite"
+    proc = subprocess.run(
+        [node, "--test", "scripts/tests/hearthbloom-vector-map.test.mjs"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+        env={**os.environ, "ATLAS_STUDIO_DIR": str(world["studio"])},
+    )
+    assert proc.returncode == 0, proc.stdout[-3000:] + proc.stderr[-2000:]

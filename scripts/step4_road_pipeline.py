@@ -17,9 +17,8 @@ import continent_step0_3_pipeline as s03
 import road_shape_guardrail as rsg
 from compile_world_maps import refresh_studio_maps_index
 
-W_KM, H_KM = s03.W_KM, s03.H_KM
 STEP_M, STEP_KM = s03.STEP_M, s03.STEP_KM
-NX, NY = s03.NX, s03.NY
+W_KM, H_KM, NX, NY = s03.W_KM, s03.H_KM, s03.NX, s03.NY
 
 THREE_CONNECTED_CONTINENTS = [
     "continent-01-hearthbloom-basin",
@@ -32,74 +31,59 @@ DEFAULT_PILOT_CHAIN = [
     "link-amber-root-hollows--kilnfire-terraces",
 ]
 
-INTER_CONTINENT_GATES: dict[str, list[dict[str, Any]]] = {
-    "continent-04-verdant": [
-        {
-            "id": "highway-verdant-ne--hearthbloom-nw",
-            "peer_continent": "continent-01-hearthbloom-basin",
-            "peer_route_id": "highway-hearthbloom-nw--verdant-ne",
-            "border_xy": [12.0, 2.60],
-            "label": "Highland Canopy Pass Highway (East Border North)",
-        },
-        {
-            "id": "highway-verdant-se--hearthbloom-sw",
-            "peer_continent": "continent-01-hearthbloom-basin",
-            "peer_route_id": "highway-hearthbloom-sw--verdant-se",
-            "border_xy": [12.0, 4.90],
-            "label": "Canopy Causeway Trade Highway (East Border South)",
-        },
-    ],
-    "continent-01-hearthbloom-basin": [
-        {
-            "id": "highway-hearthbloom-nw--verdant-ne",
-            "peer_continent": "continent-04-verdant",
-            "peer_route_id": "highway-verdant-ne--hearthbloom-nw",
-            "border_xy": [0.0, 2.60],
-            "label": "Highland Canopy Pass Highway (West Border North)",
-        },
-        {
-            "id": "highway-hearthbloom-sw--verdant-se",
-            "peer_continent": "continent-04-verdant",
-            "peer_route_id": "highway-verdant-se--hearthbloom-sw",
-            "border_xy": [0.0, 4.90],
-            "label": "Canopy Causeway Trade Highway (West Border South)",
-        },
-        {
-            "id": "highway-hearthbloom-ne--clockwork-nw",
-            "peer_continent": "continent-02-clockwork-steppe",
-            "peer_route_id": "highway-clockwork-nw--hearthbloom-ne",
-            "border_xy": [12.0, 3.10],
-            "anchor_town_id": "town-root-train-roundhouse",
-            "label": "Kiln-Gear Ridge Highway (East Border North)",
-        },
-        {
-            "id": "highway-hearthbloom-se--clockwork-sw",
-            "peer_continent": "continent-02-clockwork-steppe",
-            "peer_route_id": "highway-clockwork-sw--hearthbloom-se",
-            "border_xy": [12.0, 5.45],
-            "anchor_town_id": "town-draft-kiln-post",
-            "label": "Kettle-Whistle Viaduct Highway (East Border South)",
-        },
-    ],
-    "continent-02-clockwork-steppe": [
-        {
-            "id": "highway-clockwork-nw--hearthbloom-ne",
-            "peer_continent": "continent-01-hearthbloom-basin",
-            "peer_route_id": "highway-hearthbloom-ne--clockwork-nw",
-            "border_xy": [0.0, 3.10],
-            "anchor_town_id": "town-bellows-hearth",
-            "label": "Kiln-Gear Ridge Highway (West Border North)",
-        },
-        {
-            "id": "highway-clockwork-sw--hearthbloom-se",
-            "peer_continent": "continent-01-hearthbloom-basin",
-            "peer_route_id": "highway-hearthbloom-se--clockwork-sw",
-            "border_xy": [0.0, 5.45],
-            "anchor_town_id": "town-flywheel-governor-hub",
-            "label": "Kettle-Whistle Viaduct Highway (West Border South)",
-        },
-    ],
-}
+# Both halves of a shared border portal must end within these tolerances (metres).
+SEAM_XY_TOL_M = 0.01
+SEAM_Z_TOL_M = 1.0
+
+
+def _sync_frame() -> None:
+    """Grid dims follow the region s03.generate_continent just set from L0."""
+    global W_KM, H_KM, NX, NY
+    W_KM, H_KM, NX, NY = s03.W_KM, s03.H_KM, s03.NX, s03.NY
+
+
+def _short(continent_id: str) -> str:
+    return continent_id.split("-", 2)[2]
+
+
+def inter_continent_gates(continent_id: str) -> list[dict[str, Any]]:
+    """Border portals and surface vertical anchors of this region, straight from L0 world-topology.json."""
+    l0 = s03.load_l0()
+    x0, y0, _, _ = l0["regions"][continent_id]["world_bbox_km"]
+    gates = []
+    for p in s03.region_portals(continent_id):
+        peer = next(c for c in p["continents"] if c != continent_id)
+        local = s03.portal_local_km(p["world_xy_km"], continent_id)
+        off_m = 1000.0 * math.hypot(x0 + local[0] - p["world_xy_km"][0], y0 + local[1] - p["world_xy_km"][1])
+        if off_m > 50.0:
+            print(f"[step4] {continent_id}: L0 portal {p['id']} lies {off_m:.0f} m off this border; snapped onto it", file=sys.stderr)
+        gates.append(
+            {
+                "id": f"portal-{p['id']}--{_short(continent_id)}",
+                "portal_id": p["id"],
+                "peer_continent": peer,
+                "peer_route_id": f"portal-{p['id']}--{_short(peer)}",
+                "border_xy": s03.portal_local_km(p["world_xy_km"], continent_id),
+                "travel_mode": p["travel_mode"],
+                "label": f"{p['id'].replace('-', ' ').title()} ({p['travel_mode'].replace('_', ' ')})",
+            }
+        )
+    for a in l0["topology"]["vertical_anchors"]:
+        if a["surface_region"] != continent_id:
+            continue
+        lx, ly = round(a["world_xy_km"][0] - x0, 4), round(a["world_xy_km"][1] - y0, 4)
+        inside = 0.0 < lx < W_KM and 0.0 < ly < H_KM
+        gates.append(
+            {
+                "id": f"anchor-{a['id']}--{_short(continent_id)}",
+                "anchor_id": a["id"],
+                "peer_continent": a["target_region"],
+                "border_xy": [lx, ly] if inside else s03.portal_local_km(a["world_xy_km"], continent_id),
+                "travel_mode": a["travel_modes"][0],
+                "label": f"{a['id'].replace('-', ' ').title()} ({a['direction']})",
+            }
+        )
+    return gates
 
 
 def rdp_simplify(pts: list[list[float]], eps_km: float) -> list[list[float]]:
@@ -118,6 +102,37 @@ def rdp_simplify(pts: list[list[float]], eps_km: float) -> list[list[float]]:
     if best_d > eps_km:
         return rdp_simplify(pts[: best_i + 1], eps_km)[:-1] + rdp_simplify(pts[best_i:], eps_km)
     return [pts[0], pts[-1]]
+
+
+ASTAR_DIRS = [
+    (-1, 0), (1, 0), (0, -1), (0, 1),
+    (-1, -1), (1, -1), (-1, 1), (1, 1),
+    (-2, -1), (-1, -2), (1, -2), (2, -1),
+    (2, 1), (1, 2), (-1, 2), (-2, 1),
+]
+_ANG = [math.atan2(dy, dx) for dx, dy in ASTAR_DIRS]
+# TURN[prev][next]: None = turn sharper than 48 degrees (forbidden), else the turn penalty.
+TURN = [
+    [
+        None if a > math.radians(48) else (1.25 * (a / math.radians(22.5)) if a > 0.05 else 0.0)
+        for a in (abs(math.atan2(math.sin(_ANG[j] - _ANG[i]), math.cos(_ANG[j] - _ANG[i]))) for j in range(16))
+    ]
+    for i in range(16)
+]
+_NEAR_SEA: dict[int, tuple[list[list[bool]], list[list[bool]]]] = {}
+
+
+def _near_sea(sea_mask: list[list[bool]]) -> list[list[bool]]:
+    """Cells with sea in their 3x3 block, memoised per sea grid."""
+    hit = _NEAR_SEA.get(id(sea_mask))
+    if hit is None or hit[0] is not sea_mask:
+        ny, nx = len(sea_mask), len(sea_mask[0])
+        grid = [
+            [any(sea_mask[y][x] for y in range(max(0, iy - 1), min(ny, iy + 2)) for x in range(max(0, ix - 1), min(nx, ix + 2))) for ix in range(nx)]
+            for iy in range(ny)
+        ]
+        hit = _NEAR_SEA[id(sea_mask)] = (sea_mask, grid)
+    return hit[1]
 
 
 def astar_dem_leg(
@@ -142,13 +157,8 @@ def astar_dem_leg(
     g_cell = to_cell(goal_km)
     b_cell = to_cell(bridge_km) if bridge_km else None
 
-    dirs = [
-        (-1, 0), (1, 0), (0, -1), (0, 1),
-        (-1, -1), (1, -1), (-1, 1), (1, 1),
-        (-2, -1), (-1, -2), (1, -2), (2, -1),
-        (2, 1), (1, 2), (-1, 2), (-2, 1),
-    ]
-    dir_angles = [math.atan2(dy, dx) for dx, dy in dirs]
+    dirs = ASTAR_DIRS
+    near_sea_grid = _near_sea(sea_mask)
     start_state = (s_cell[0], s_cell[1], -1)
     pq: list[tuple[float, tuple[int, int, int]]] = [(0.0, start_state)]
     g_score: dict[tuple[int, int, int], float] = {start_state: 0.0}
@@ -167,15 +177,9 @@ def astar_dem_leg(
             if not (0 <= nx < NX and 0 <= ny < NY):
                 continue
             near_end = math.hypot(nx - s_cell[0], ny - s_cell[1]) <= 2.5 or math.hypot(nx - g_cell[0], ny - g_cell[1]) <= 2.5
-            near_sea = (
-                not near_end
-                and any(
-                    0 <= nx + ox < NX and 0 <= ny + oy < NY and sea_mask[ny + oy][nx + ox]
-                    for ox in (-1, 0, 1)
-                    for oy in (-1, 0, 1)
-                )
-            )
-            if sea_mask[ny][nx] or near_sea or (lake_mask[ny][nx] and not near_end):
+            near_sea = not near_end and near_sea_grid[ny][nx]
+            lk = lake_mask[ny][nx]
+            if sea_mask[ny][nx] or near_sea or (lk and not near_end) or (lk == 2 and (nx, ny) != g_cell):
                 continue
             if abs(dx) + abs(dy) >= 2:
                 sx_step = 0 if dx == 0 else (1 if dx > 0 else -1)
@@ -189,11 +193,9 @@ def astar_dem_leg(
                 water_pen = 220.0
             turn_pen = 0.0
             if cdir >= 0:
-                ang = abs(math.atan2(math.sin(dir_angles[di] - dir_angles[cdir]), math.cos(dir_angles[di] - dir_angles[cdir])))
-                if ang > math.radians(48):
+                turn_pen = TURN[cdir][di]
+                if turn_pen is None:
                     continue
-                if ang > 0.05:
-                    turn_pen = 1.25 * (ang / math.radians(22.5))
             step_dist = math.hypot(dx, dy) * STEP_M
             grade = abs(dem[ny][nx] - cz) / step_dist
             if grade > 0.24 and not near_br:
@@ -330,22 +332,26 @@ def astar_dem_leg(
                     out = cand
                     break
 
-    # Smooth horizontal east-west tangent across inter-continent seams (prevents sharp V-kinks at x=0 or x=12)
-    if len(out) >= 5 and (abs(goal_km[0]) < 1e-4 or abs(goal_km[0] - W_KM) < 1e-4):
+    # Approach a border portal square to the border (no V-kink across the seam); axis 0 = vertical border, 1 = horizontal.
+    on_x = goal_km[0] in (0.0, W_KM)
+    on_y = goal_km[1] in (0.0, H_KM)
+    if len(out) >= 5 and (on_x or on_y):
+        a, b = (0, 1) if on_x else (1, 0)
         blend_span_km = 0.85
         cand_h: list[list[float]] = []
         ok_h = True
         for p in out:
-            dist_edge = abs(p[0] - goal_km[0])
+            dist_edge = abs(p[a] - goal_km[a])
             if dist_edge < blend_span_km:
                 u = max(0.0, min(1.0, 1.0 - dist_edge / blend_span_km))
                 w = u * u * (3.0 - 2.0 * u)
-                ny_h = p[1] * (1.0 - w) + goal_km[1] * w
-                c = to_cell([p[0], ny_h])
+                q = list(p)
+                q[b] = round(p[b] * (1.0 - w) + goal_km[b] * w, 4)
+                c = to_cell(q)
                 if sea_mask[c[1]][c[0]] or lake_mask[c[1]][c[0]]:
                     ok_h = False
                     break
-                cand_h.append([round(p[0], 4), round(ny_h, 4)])
+                cand_h.append([round(q[0], 4), round(q[1], 4)])
             else:
                 cand_h.append(list(p))
         if ok_h and not touches_sea(cand_h) and not exceeds_max_grade(cand_h, limit=0.24):
@@ -536,24 +542,28 @@ def build_feeder_and_border_routes(
     town_by_id = {t["id"]: [t["x_km"], t["y_km"]] for t in towns}
     specs: list[dict[str, Any]] = []
 
-    for gate in INTER_CONTINENT_GATES.get(continent_id, []):
-        bxy = gate["border_xy"]
-        anchor_id = gate.get("anchor_town_id")
-        nearest_t = next((t for t in towns if t["id"] == anchor_id), None) if anchor_id else None
-        if nearest_t is None:
-            nearest_t = min(towns, key=lambda t: math.hypot(t["x_km"] - bxy[0], t["y_km"] - bxy[1]))
-        txy = town_by_id[nearest_t["id"]]
+    for gate in inter_continent_gates(continent_id):
+        bxy = list(gate["border_xy"])
+        ix, iy = s03._cell(bxy[0], bxy[1])
+        on_land_border = gate.get("portal_id") and not water_mask[iy][ix]
+        if not on_land_border:
+            # Ferries, sea stairs and interior anchors: the road ends at the nearest dry, gentle cell (pier / rim / pad).
+            bxy = s03.snap_to_dry_bank(bxy[0], bxy[1], dem, water_mask, river_entries, lake_polys)
+        nearest_t = min(towns, key=lambda t: math.hypot(t["x_km"] - bxy[0], t["y_km"] - bxy[1]))
         specs.append(
             {
                 "id": gate["id"],
                 "from_district": nearest_t["district_id"],
                 "to_district": gate["peer_continent"],
-                "from_xy": txy,
-                "to_xy": list(bxy),
+                "from_xy": town_by_id[nearest_t["id"]],
+                "to_xy": bxy,
                 "gateway": gate["label"],
                 "route_type": "main_road",
                 "priority": "P0",
                 "is_inter_continent": True,
+                "portal_id": gate.get("portal_id") if on_land_border else None,
+                "anchor_id": gate.get("anchor_id"),
+                "travel_mode": gate["travel_mode"],
                 "bridge_crossings": [],
             }
         )
@@ -625,6 +635,7 @@ def build_continent_step4(
     route_ids: list[str] | None = None,
     all_dists: dict[str, Any] | None = None,
     all_nodes: dict[str, Any] | None = None,
+    step03_dir: Path | None = None,
 ) -> tuple[dict[str, Any], list[list[float]], list[list[bool]], list[list[bool]]]:
     if all_dists is None:
         all_dists = {json.loads(p.read_text(encoding="utf-8"))["id"]: json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "content/studio/districts").rglob("*.json")}
@@ -632,32 +643,36 @@ def build_continent_step4(
         all_nodes = {json.loads(p.read_text(encoding="utf-8"))["id"]: json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "content/studio/nodes").rglob("*.json")}
 
     s03_doc, dem, sea_mask, water_mask = s03.generate_continent(continent_id, all_dists, all_nodes)
+    _sync_frame()
+    lineage = dict(s03.load_l0()["lineage"])
+    if step03_dir is not None:
+        s03_path = step03_dir / f"{continent_id}-step0-3.json"
+        if not s03_path.is_file() or s03_path.read_text(encoding="utf-8") != s03.canonical_json(s03_doc):
+            raise ValueError(f"{s03_path} is missing or stale: regenerate Step 0-3 before Step 4")
+        lineage["step0_3_sha256"] = s03._sha256_file(s03_path)
     river_entries = [h for h in s03_doc["hydrology"] if h.get("banks_polygon_km")]
     lake_polys = [h["polygon_km"] for h in s03_doc["hydrology"] if h.get("kind") == "lake" and h.get("polygon_km")]
 
-    lake_mask = [
-        [
-            any(
-                s03.point_in_poly(ix * STEP_KM, iy * STEP_KM, lp) or s03.dist_to_poly(ix * STEP_KM, iy * STEP_KM, lp, True) <= 0.085
-                for lp in lake_polys
-            )
-            for ix in range(NX)
-        ]
-        for iy in range(NY)
-    ]
+    lake_mask: list[list[int]] = [[0] * NX for _ in range(NY)]
+    for lp in lake_polys:
+        xs, ys = [p[0] for p in lp], [p[1] for p in lp]
+        for iy in range(max(0, int((min(ys) - 0.1) / STEP_KM)), min(NY, int((max(ys) + 0.1) / STEP_KM) + 2)):
+            for ix in range(max(0, int((min(xs) - 0.1) / STEP_KM)), min(NX, int((max(xs) + 0.1) / STEP_KM) + 2)):
+                x, y = ix * STEP_KM, iy * STEP_KM
+                if lake_mask[iy][ix] != 2:
+                    if s03.point_in_poly(x, y, lp):
+                        lake_mask[iy][ix] = 2
+                    elif not lake_mask[iy][ix] and s03.dist_to_poly(x, y, lp, True) <= 0.085:
+                        lake_mask[iy][ix] = 1
 
     town_by_dist = {n["district_id"]: [n["x_km"], n["y_km"]] for n in s03_doc["nodes"] if n["kind"] == "town"}
+    town_by_dist.update({n["district_id"]: [n["x_km"], n["y_km"]] for n in s03_doc["nodes"] if n.get("placement")})
+    node_xy = {n["id"]: [n["x_km"], n["y_km"]] for n in s03_doc["nodes"]}
     dist_center = {d["id"]: d["center_km"] for d in s03_doc["districts"]}
 
-    if continent_id == "continent-01-hearthbloom-basin":
-        town_by_dist["district-teacup-meadows"] = [6.065, 5.005]
-        town_by_dist["district-kilnfire-terraces"] = [6.62, 2.89]
-        for n in s03_doc["nodes"]:
-            if n["kind"] == "town" and n["district_id"] in ("district-teacup-meadows", "district-kilnfire-terraces"):
-                n["x_km"], n["y_km"] = town_by_dist[n["district_id"]]
-                n["elev_m"] = round(s03.sample_grid(dem, n["x_km"], n["y_km"]), 1)
-        seed_doc = json.loads((ROOT / "content/studio/maps/step4/seeds/continent-01-hearthbloom-basin-route-specs.json").read_text(encoding="utf-8"))
-        all_specs = list(seed_doc["routes"])
+    seed_path = ROOT / "content/studio/maps/step4/seeds" / f"{continent_id}-route-specs.json"
+    if seed_path.is_file():
+        all_specs = list(json.loads(seed_path.read_text(encoding="utf-8"))["routes"])
     else:
         all_specs = build_town_graph_routes(continent_id, s03_doc)
 
@@ -696,12 +711,18 @@ def build_continent_step4(
         bridges = [
             b
             for b in (r.get("bridge_crossings") or [])
-            if b.get("hydrology_id") not in live_by_hid
-            or s03.dist_to_poly(float(b["x_km"]), float(b["y_km"]), live_by_hid[b["hydrology_id"]], closed=False) <= 0.12
+            if b.get("hydrology_id") in live_by_hid
+            and s03.dist_to_poly(float(b["x_km"]), float(b["y_km"]), live_by_hid[b["hydrology_id"]], closed=False) <= 0.12
         ]
+        for key in ("from_poi_id", "to_poi_id"):
+            if r.get(key) and r[key] not in node_xy:
+                raise ValueError(f"{continent_id}/{rid}: {key} {r[key]!r} is not a Step 0-3 node")
+        dropped = [b["id"] for b in r.get("bridge_crossings") or [] if b not in bridges]
+        if dropped:
+            print(f"[step4] {continent_id}/{rid}: seed bridges {dropped} cross no live river; re-detected from hydrology", file=sys.stderr)
+        start_km = node_xy.get(r.get("from_poi_id")) or r.get("from_xy") or town_by_dist.get(r["from_district"]) or dist_center[r["from_district"]]
+        goal_km = node_xy.get(r.get("to_poi_id")) or r.get("to_xy") or town_by_dist.get(r["to_district"]) or dist_center[r["to_district"]]
         if is_pilot:
-            start_km = [6.065, 5.005]
-            goal_km = [6.62, 2.89]
             if bridges:
                 br_km = [float(bridges[0]["x_km"]), float(bridges[0]["y_km"])]
                 leg1 = astar_dem_leg(dem, sea_mask, lake_mask, water_mask, start_km, br_km, br_km)
@@ -710,8 +731,6 @@ def build_continent_step4(
             else:
                 wps = astar_dem_leg(dem, sea_mask, lake_mask, water_mask, start_km, goal_km, None)
         else:
-            start_km = r.get("from_xy") or town_by_dist.get(r["from_district"]) or dist_center[r["from_district"]]
-            goal_km = r.get("to_xy") or town_by_dist.get(r["to_district"]) or dist_center[r["to_district"]]
             wps = astar_dem_leg(dem, sea_mask, lake_mask, water_mask, start_km, goal_km, None)
 
         bridges = auto_place_river_bridges(rid, wps, river_entries, bridges)
@@ -860,6 +879,9 @@ def build_continent_step4(
             "priority": r.get("priority", "P1"),
             "is_pilot": is_pilot,
             "is_inter_continent": bool(r.get("is_inter_continent", False)),
+            "portal_id": r.get("portal_id"),
+            "anchor_id": r.get("anchor_id"),
+            "travel_mode": r.get("travel_mode") or "overland_road",
             "is_loop_trail": bool(r.get("is_loop_trail", False)),
             "length_km": length_km,
             "computed_walk_minutes": walk_min,
@@ -904,7 +926,10 @@ def build_continent_step4(
     broken_junctions = [jc for jc in junction_checks if not jc["connected"]]
 
     out_doc = {
-        "schema_version": "4.0.0-step4-routes",
+        "schema_version": "4.1.0-step4-routes-l0",
+        **lineage,
+        "lineage": lineage,
+        "world_bbox_km": s03_doc["world_bbox_km"],
         "vector_continent_id": continent_id,
         "title": f"{s03_doc['title'].split('—')[0].strip()} — Step 4 DEM A* Spline Routes ({len(routes_out)} Routes)",
         "frame_km": s03_doc["frame_km"],
@@ -941,26 +966,30 @@ def render_three_continent_sheet(
     out_png: Path,
     all_verified: bool = False,
 ) -> None:
-    pw, ph = 520, 430
-    W = 3 * pw + 40
-    H = ph + 130
-    sx, sy = pw / W_KM, ph / H_KM
+    # World layout: each region drawn at its L0 world_bbox_km, so shared borders meet where world-topology.json puts them.
+    min_x = min(d["world_bbox_km"][0] for d, _, _ in items)
+    min_y = min(d["world_bbox_km"][1] for d, _, _ in items)
+    max_x = max(d["world_bbox_km"][2] for d, _, _ in items)
+    max_y = max(d["world_bbox_km"][3] for d, _, _ in items)
+    scale = 1560.0 / (max_x - min_x)
+    sx = sy = scale
+    W = int(round((max_x - min_x) * scale)) + 40
+    H = int(round((max_y - min_y) * scale)) + 130
 
     total_failed = sum(len(doc["verification"]["failed_routes"]) for doc, _, _ in items)
     status_tag = "Step 4 Verified" if (all_verified and total_failed == 0) else f"Step 4 WIP ({total_failed} routes FAIL)"
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
         f'<rect width="{W}" height="{H}" fill="#0b1120"/>',
-        f'<text x="20" y="34" font-family="sans-serif" font-size="18" font-weight="700" fill="#f8fafc">{status_tag} — Continuous Supercontinent Mainland (Verdant &lt;-&gt; Hearthbloom &lt;-&gt; Clockwork Steppe)</text>',
+        f'<text x="20" y="34" font-family="sans-serif" font-size="18" font-weight="700" fill="#f8fafc">{status_tag} — L0 World Layout (regions at world_bbox_km, portals from world-topology.json)</text>',
     ]
-    order = {"continent-04-verdant": 0, "continent-01-hearthbloom-basin": 1, "continent-02-clockwork-steppe": 2}
-    sorted_items = sorted(items, key=lambda x: order.get(x[0]["vector_continent_id"], 9))
-    profs = [s03.BIOME_PROFILES[d["vector_continent_id"]] for d, _, _ in sorted_items]
-
+    sorted_items = sorted(items, key=lambda x: x[0]["vector_continent_id"])
     for pos, (doc, dem, sea_mask) in enumerate(sorted_items):
-        ox = 20 + pos * pw
-        oy = 84
-        prof = profs[pos]
+        ox = 20 + (doc["world_bbox_km"][0] - min_x) * scale
+        oy = 84 + (doc["world_bbox_km"][1] - min_y) * scale
+        pw, ph = doc["frame_km"]["width_km"] * scale, doc["frame_km"]["height_km"] * scale
+        ny_g, nx_g = len(dem), len(dem[0])
+        prof = s03.BIOME_PROFILES[doc["vector_continent_id"]]
         lr, lg, lb = prof["land_rgb"]
         hr, hg, hb = prof["high_rgb"]
         sea_col = "#286e82"
@@ -979,32 +1008,16 @@ def render_three_continent_sheet(
         parts.append(f'<g clip-path="url(#lc_{pos})">')
         step = 2
         cw, ch = STEP_KM * step * sx + 0.8, STEP_KM * step * sy + 0.8
-        for iy in range(0, NY - 1, step):
-            for ix in range(0, NX - 1, step):
-                x_km = ix * STEP_KM
+        for iy in range(0, ny_g - 1, step):
+            for ix in range(0, nx_g - 1, step):
                 z = dem[iy][ix]
-                dzx = (dem[iy][min(NX - 1, ix + 1)] - dem[iy][max(0, ix - 1)]) / (2 * STEP_M)
-                dzy = (dem[min(NY - 1, iy + 1)][ix] - dem[max(0, iy - 1)][ix]) / (2 * STEP_M)
+                dzx = (dem[iy][min(nx_g - 1, ix + 1)] - dem[iy][max(0, ix - 1)]) / (2 * STEP_M)
+                dzy = (dem[min(ny_g - 1, iy + 1)][ix] - dem[max(0, iy - 1)][ix]) / (2 * STEP_M)
                 shade = max(0.76, min(1.20, 1.0 - dzx * 1.1 - dzy * 0.9))
                 t = max(0.0, min(1.0, (z - 20.0) / max(100.0, prof["max_peak_m"] - 20.0)))
                 br_r = lr + (hr - lr) * t
                 br_g = lg + (hg - lg) * t
                 br_b = lb + (hb - lb) * t
-                # Smooth 1.5km biome color transition across shared mainland borders
-                if pos > 0 and x_km < 1.5:
-                    w = 0.5 * (1.0 - x_km / 1.5)
-                    plr, plg, plb = profs[pos - 1]["land_rgb"]
-                    phr, phg, phb = profs[pos - 1]["high_rgb"]
-                    br_r = br_r * (1.0 - w) + (plr + (phr - plr) * t) * w
-                    br_g = br_g * (1.0 - w) + (plg + (phg - plg) * t) * w
-                    br_b = br_b * (1.0 - w) + (plb + (phb - plb) * t) * w
-                if pos < len(profs) - 1 and x_km > (W_KM - 1.5):
-                    w = 0.5 * (1.0 - (W_KM - x_km) / 1.5)
-                    nlr, nlg, nlb = profs[pos + 1]["land_rgb"]
-                    nhr, nhg, nhb = profs[pos + 1]["high_rgb"]
-                    br_r = br_r * (1.0 - w) + (nlr + (nhr - nlr) * t) * w
-                    br_g = br_g * (1.0 - w) + (nlg + (nhg - nlg) * t) * w
-                    br_b = br_b * (1.0 - w) + (nlb + (nhb - nlb) * t) * w
                 rr = int(min(255, br_r * shade))
                 gg = int(min(255, br_g * shade))
                 bb = int(min(255, br_b * shade))
@@ -1064,16 +1077,13 @@ def render_three_continent_sheet(
             f'{name} · {v["guardrail_passed_count"]}/{v["routes_count"]} routes ({v["wilderness_trail_count"]} trails) · {v["total_bridges"]} bridges · max {v["max_grade_pct"]}%</text>'
         )
 
-    if len(sorted_items) == 3:
-        parts.append(f'<rect x="20" y="84" width="{3*pw}" height="{ph}" fill="none" stroke="#475569" stroke-width="2"/>')
-        for b_idx in (1, 2):
-            bx = 20 + b_idx * pw
-            parts.append(f'<line x1="{bx}" y1="84" x2="{bx}" y2="{84+ph}" stroke="#f8fafc" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.35"/>')
-            for gate_y in (2.85, 5.65):
-                gy = 84 + gate_y * sy
-                parts.append(f'<circle cx="{bx}" cy="{gy:.1f}" r="6.0" fill="#38bdf8" stroke="#0f172a" stroke-width="1.8"/>')
+    ids = {d["vector_continent_id"] for d, _, _ in items}
+    for p in s03.load_l0()["topology"]["border_portals"]:
+        if set(p["continents"]) <= ids:
+            gx, gy = 20 + (p["world_xy_km"][0] - min_x) * scale, 84 + (p["world_xy_km"][1] - min_y) * scale
+            parts.append(f'<circle cx="{gx:.1f}" cy="{gy:.1f}" r="6.0" fill="#38bdf8" stroke="#0f172a" stroke-width="1.8"><title>{p["id"]}</title></circle>')
 
-    parts.append(f'<text x="20" y="{H-18}" font-family="monospace" font-size="12" fill="#cbd5e1">Cyan = Inter-Continent Highway (2/border) | Amber = Main Road | Dashed = D#/H# Wilderness Trail | Circle = Town | Purple = Dungeon | Green = Hunting Area</text>')
+    parts.append(f'<text x="20" y="{H-18}" font-family="monospace" font-size="12" fill="#cbd5e1">Cyan = L0 Border Portal Highway | Amber = Main Road | Dashed = D#/H# Wilderness Trail | Circle = Town | Purple = Dungeon | Green = Hunting Area</text>')
     parts.append("</svg>")
     out_svg = out_png.with_suffix(".svg")
     out_png.parent.mkdir(parents=True, exist_ok=True)
@@ -1082,28 +1092,29 @@ def render_three_continent_sheet(
 
 
 def verify_cross_continent_seams(docs_by_id: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    """Both halves of a land border portal end on the same world point (0.01 m) at the same height (1 m)."""
+    ends: dict[str, list[tuple[str, list[float], float]]] = {}
+    for cid, doc in docs_by_id.items():
+        x0, y0 = doc["world_bbox_km"][0], doc["world_bbox_km"][1]
+        for r in doc["routes"]:
+            if r.get("portal_id"):
+                end = r["waypoints_km"][-1]
+                ends.setdefault(r["portal_id"], []).append((cid, [x0 + end[0], y0 + end[1]], r["elevation_profile_m"][-1]))
     seam_issues: list[dict[str, Any]] = []
-    seen_pairs: set[tuple[str, str]] = set()
-    for cid, gates in INTER_CONTINENT_GATES.items():
-        if cid not in docs_by_id:
+    for p in s03.load_l0()["topology"]["border_portals"]:
+        built = [c for c in p["continents"] if c in docs_by_id]
+        # Ferries end at a pier on dry land, not on the border, so only overland portals must meet.
+        if len(built) == 2 and p["travel_mode"] != "port_ferry" and len(ends.get(p["id"], [])) != 2:
+            have = [c for c, _, _ in ends.get(p["id"], [])]
+            seam_issues.append({"portal_id": p["id"], "continents": built, "reason": "missing_side", "sides_built": have})
+    for pid, sides in sorted(ends.items()):
+        if len(sides) != 2:
             continue
-        for gate in gates:
-            peer_cid = gate["peer_continent"]
-            if peer_cid not in docs_by_id:
-                continue
-            pair_key = tuple(sorted([gate["id"], gate["peer_route_id"]]))
-            if pair_key in seen_pairs:
-                continue
-            seen_pairs.add(pair_key)
-            ra = next((r for r in docs_by_id[cid]["routes"] if r["id"] == gate["id"]), None)
-            rb = next((r for r in docs_by_id[peer_cid]["routes"] if r["id"] == gate["peer_route_id"]), None)
-            if not ra or not rb:
-                seam_issues.append({"pair": pair_key, "reason": "missing_route"})
-                continue
-            dy_m = round(abs(ra["waypoints_km"][-1][1] - rb["waypoints_km"][-1][1]) * 1000.0, 2)
-            dz_m = round(abs(ra["elevation_profile_m"][-1] - rb["elevation_profile_m"][-1]), 2)
-            if dy_m > 0.01 or dz_m > 1.0:
-                seam_issues.append({"pair": pair_key, "dy_m": dy_m, "dz_m": dz_m})
+        (ca, pa, za), (cb, pb, zb) = sides
+        dxy_m = round(math.hypot(pa[0] - pb[0], pa[1] - pb[1]) * 1000.0, 3)
+        dz_m = round(abs(za - zb), 2)
+        if dxy_m > SEAM_XY_TOL_M or dz_m > SEAM_Z_TOL_M:
+            seam_issues.append({"portal_id": pid, "continents": [ca, cb], "dxy_m": dxy_m, "dz_m": dz_m})
     return seam_issues
 
 
@@ -1113,6 +1124,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--three-continents", action="store_true")
     parser.add_argument("--route-id", action="append", default=[])
     parser.add_argument("--out-dir", type=Path, default=ROOT / "content/studio/maps/step4")
+    parser.add_argument("--step0-3-dir", type=Path, default=ROOT / "content/studio/maps/step0-3", help="Step 0-3 maps this run must match byte-for-byte; their sha256 is the step0_3_sha256 lineage")
     parser.add_argument("--out-json", type=Path, default=None)
     parser.add_argument("--out-png", type=Path, default=None)
     args = parser.parse_args(argv)
@@ -1141,7 +1153,11 @@ def main(argv: list[str] | None = None) -> int:
     docs_by_id: dict[str, dict[str, Any]] = {}
     failed = 0
     for cid in targets:
-        doc, dem, sea_mask, _ = build_continent_step4(cid, rids, all_dists, all_nodes)
+        try:
+            doc, dem, sea_mask, _ = build_continent_step4(cid, rids, all_dists, all_nodes, args.step0_3_dir)
+        except (ValueError, RuntimeError) as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 2
         docs_by_id[cid] = doc
         v = doc["verification"]
         ok = (
@@ -1155,14 +1171,6 @@ def main(argv: list[str] | None = None) -> int:
         )
         if not ok:
             failed += 1
-        if args.out_json:
-            out_p = args.out_json
-        elif is_default_pilot:
-            out_p = args.out_dir / "hearthbloom-step4-pilot-chain.json"
-        else:
-            out_p = args.out_dir / f"{cid}-step4.json"
-        out_p.parent.mkdir(parents=True, exist_ok=True)
-        out_p.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
         print(
             f"[{'PASS' if ok else 'FAIL'}] {cid}: {v['guardrail_passed_count']}/{v['routes_count']} routes | "
             f"bridges={v['total_bridges']} | unbridged={v['unbridged_water_routes']} | lakes={v['lake_crossing_routes']} | "
@@ -1171,12 +1179,23 @@ def main(argv: list[str] | None = None) -> int:
         )
         rendered.append((doc, dem, sea_mask))
 
+    # Written only after every continent built, so a stale parent never leaves a half-updated step4 dir.
+    for cid, doc in docs_by_id.items():
+        if args.out_json:
+            out_p = args.out_json
+        elif is_default_pilot:
+            out_p = args.out_dir / "hearthbloom-step4-pilot-chain.json"
+        else:
+            out_p = args.out_dir / f"{cid}-step4.json"
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(s03.canonical_json(doc), encoding="utf-8")
+
     seam_issues = verify_cross_continent_seams(docs_by_id) if len(docs_by_id) > 1 else []
     if seam_issues:
         failed += len(seam_issues)
         print(f"[FAIL] cross-continent seams: {seam_issues}")
     elif len(docs_by_id) > 1:
-        print("[PASS] cross-continent seams: 0m XY gap, <=1.0m Z gap on all 4 border highways")
+        print(f"[PASS] cross-continent seams: <= {SEAM_XY_TOL_M} m XY and <= {SEAM_Z_TOL_M} m Z on every shared land portal")
 
     if args.out_png:
         render_three_continent_sheet(rendered, args.out_png, all_verified=(failed == 0))
