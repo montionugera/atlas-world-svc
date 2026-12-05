@@ -2604,5 +2604,11 @@
     "title": "asset-forge rigMode wiring: humanoidMob kind default + validateManifest forwarding",
     "created_at": "2026-12-05T08:19:00.087280+00:00",
     "promoted_to": "F-333"
+  },
+  {
+    "id": "I-420",
+    "title": "E-014 Slice 3 pilot keys: studio-private pull-only LICENSES.md provenance rows",
+    "created_at": "2026-12-05T08:47:16.929494+00:00",
+    "promoted_to": null
   }
 ]
