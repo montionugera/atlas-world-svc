@@ -2598,5 +2598,11 @@
     "title": "Register h1Vrm and humanoidMob kinds in asset taxonomy (E-014 slice 3 prep A)",
     "created_at": "2026-12-05T08:01:24.945503+00:00",
     "promoted_to": "F-332"
+  },
+  {
+    "id": "I-419",
+    "title": "asset-forge rigMode wiring: humanoidMob kind default + validateManifest forwarding",
+    "created_at": "2026-12-05T08:19:00.087280+00:00",
+    "promoted_to": null
   }
 ]
