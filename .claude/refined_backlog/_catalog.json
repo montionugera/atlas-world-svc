@@ -4266,8 +4266,9 @@
     "title": "World map Phase 2B: L0-derived Step 0-4 pipeline and spatial bundle compiler",
     "from_idea": "I-415",
     "created_at": "2026-12-05T04:34:20.629585+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-05T04:34:38.952606+00:00"
   }
 ]
