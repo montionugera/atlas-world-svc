@@ -4338,8 +4338,9 @@
     "title": "E-014 Slice 3 Wave 1: pin 7 pilot GLBs as Asset Studio pull-only manifest entries + EntityView true scale for h1Vrm/humanoidMob",
     "from_idea": "I-421",
     "created_at": "2026-12-05T09:06:43.506873+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-05T09:06:59.905060+00:00"
   }
 ]
