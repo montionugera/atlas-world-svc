@@ -145,11 +145,11 @@
     "id": "E-014",
     "title": "Upgrade Modeling V2: Zero-Credit Humanoid & Creature 3D Pipeline + Godot QA Hardening",
     "created_at": "2026-12-01T15:34:58.753470+00:00",
-    "status": "verifying",
+    "status": "verified",
     "release_version": "1.38",
-    "verified_sha": null,
-    "verified_at": null,
+    "verified_sha": "bf2aee26ef0859e1a43114e25ef1a3bf14ea5095",
+    "verified_at": "2026-12-05T11:46:38.959899+00:00",
     "split_approved_by": null,
-    "verifying_sha": "bf2aee26ef0859e1a43114e25ef1a3bf14ea5095"
+    "verifying_sha": null
   }
 ]
