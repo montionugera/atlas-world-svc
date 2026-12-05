@@ -545,9 +545,9 @@ class World:
                 self.violations.append(
                     _v(
                         "WORLD-00",
-                        rid,
+                        None,
                         "CHECK_CRASH",
-                        f"malformed map input: {type(exc).__name__}: {exc}",
+                        f"{rid}: malformed map input: {type(exc).__name__}: {exc}",
                     )
                 )
         self.mask: bytes | None = None

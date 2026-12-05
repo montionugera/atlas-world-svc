@@ -79,6 +79,18 @@ def _score(data: dict[str, Any]) -> float:
     return float(v) if _is_number(v) and math.isfinite(v) else 0.0
 
 
+def _p1_defects(data: dict[str, Any]) -> list[dict[str, Any]]:
+    """Open P1s; a malformed defect entry counts as P1 so it blocks instead of crashing."""
+    defects = data.get("defects") or []
+    if not isinstance(defects, list):
+        return [{"location": "defects", "issue": "defects is not a list"}]
+    return [
+        d if isinstance(d, dict) else {"location": "defects", "issue": f"malformed defect {d!r}"}
+        for d in defects
+        if not isinstance(d, dict) or str(d.get("severity") or d.get("priority") or "").upper() == "P1"
+    ]
+
+
 def _is_number(v: Any) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
@@ -365,7 +377,7 @@ def check_step5_gate(
             data = _load_verdict(vpath)
             failures += [f"[{cid}] {f}" for f in check_bound_references(data, {plate_rel: plate_sha}, vpath.name, self_path=vpath)]
             score = _score(data)
-            p1s = [d for d in (data.get("defects") or []) if str(d.get("severity") or d.get("priority") or "").upper() == "P1"]
+            p1s = _p1_defects(data)
             if score < min_score:
                 failures.append(f"[{cid}] vision_qa score {score} < {min_score} ({vpath.name})")
             if p1s:
@@ -380,7 +392,7 @@ def check_step5_gate(
                 cdata = _load_verdict(cpath)
                 failures += [f"[{cid}] {f}" for f in check_bound_references(cdata, {plate_rel: plate_sha}, cpath.name, self_path=cpath)]
                 cscore = _score(cdata)
-                cp1s = [d for d in (cdata.get("defects") or []) if str(d.get("severity") or d.get("priority") or "").upper() == "P1"]
+                cp1s = _p1_defects(cdata)
                 if cscore < min_score:
                     failures.append(f"[{cid}] 1:1 crop score {cscore} < {min_score} ({cpath.name})")
                 if cp1s:
@@ -428,7 +440,7 @@ def check_step5_gate(
                 sdata = _load_verdict(spath)
                 failures += [f"[seam x={seam_x}] {f}" for f in check_bound_references(sdata, {canvas_path.name: canvas_disk_sha}, spath.name, self_path=spath)]
                 sscore = _score(sdata)
-                sp1s = [d for d in (sdata.get("defects") or []) if str(d.get("severity") or d.get("priority") or "").upper() == "P1"]
+                sp1s = _p1_defects(sdata)
                 if sscore < min_score:
                     failures.append(f"[seam x={seam_x}] seam crop score {sscore} < {min_score} ({spath.name})")
                 if sp1s:

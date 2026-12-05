@@ -615,3 +615,32 @@ def test_schema_pattern_const_and_unique_are_type_strict() -> None:
     assert wtg.validate_schema([1, 1.0], {"uniqueItems": True}) == []
     assert wtg.validate_schema([True, 1], {"uniqueItems": True}) == []
     assert wtg.validate_schema([2.0], {"items": {"enum": [2, 3]}})
+
+
+def test_region_filter_keeps_load_crashes(tmp_path: Path) -> None:
+    studio = studio_with(tmp_path)
+    step03 = studio / "maps" / "step0-3"
+    target = step03 / "continent-02-clockwork-steppe-step0-3.json"
+    doc = json.loads(target.read_text(encoding="utf-8"))
+    del doc["frame_km"]
+    target.unlink()
+    target.write_text(json.dumps(doc), encoding="utf-8")
+    assert wtg.main(["--studio-dir", str(studio), "--region", HB]) == 1
+
+
+def test_step0_1_gate_keeps_watershed_violations_of_other_regions(
+    tmp_path: Path,
+) -> None:
+    report = wtg.run_gates(no_waivers=True)
+    report["violations"].append(
+        wtg._v("WORLD-04", FROST, "WATERSHED_DAG", "synthetic cycle")
+    )
+    assert any(
+        "synthetic cycle" in f
+        for f in qa.check_step0_1_gate(HB, tmp_path, report=report)
+    )
+
+
+def test_malformed_step5_defects_block_without_traceback() -> None:
+    assert qa._p1_defects({"defects": ["P1"]}) and qa._p1_defects({"defects": "x"})
+    assert qa._p1_defects({"defects": [{"severity": "P2"}]}) == []
