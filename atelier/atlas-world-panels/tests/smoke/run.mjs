@@ -66,6 +66,23 @@ function freePort() {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+function killProcessTree(proc, signal) {
+  if (!proc?.pid) return;
+  if (process.platform !== "win32") {
+    try {
+      process.kill(-proc.pid, signal);
+      return;
+    } catch {
+      // fall through to direct child kill
+    }
+  }
+  try {
+    proc.kill(signal);
+  } catch {
+    // already gone
+  }
+}
+
 async function getStatus(url) {
   try {
     const res = await fetch(url);
@@ -85,6 +102,7 @@ async function startExplorer() {
   const deadPort = await freePort();
   const proc = spawn("python3", [join(REPO_ROOT, "scripts/catalog_explorer_web.py"), "--port", String(port)], {
     cwd: REPO_ROOT,
+    detached: process.platform !== "win32",
     env: { ...process.env, ATLAS_REVIEW_QUEUE_PATH: queueFile, MAP_BUILDER_PORT: String(deadPort) },
     stdio: ["ignore", "ignore", "pipe"],
   });
@@ -93,6 +111,10 @@ async function startExplorer() {
   let exitedWith = null;
   proc.on("exit", (code, signal) => { exitedWith = `code=${code} signal=${signal}`; });
   proc.on("error", (err) => { exitedWith = `spawn error: ${err.message}`; });
+  const killSync = () => {
+    if (exitedWith === null) killProcessTree(proc, "SIGKILL");
+    try { rmSync(dir, { recursive: true, force: true }); } catch {}
+  };
   const base = `http://127.0.0.1:${port}`;
   const deadline = Date.now() + Number(process.env.SMOKE_SERVER_TIMEOUT_MS || 90000);
   while (Date.now() < deadline) {
@@ -101,10 +123,15 @@ async function startExplorer() {
       return {
         base,
         queueFile,
+        killSync,
         async close() {
           if (exitedWith === null) {
-            proc.kill();
-            await Promise.race([new Promise((r) => proc.once("exit", r)), sleep(3000)]);
+            killProcessTree(proc, "SIGTERM");
+            await Promise.race([new Promise((r) => proc.once("exit", r)), sleep(2000)]);
+            if (exitedWith === null) {
+              killProcessTree(proc, "SIGKILL");
+              await Promise.race([new Promise((r) => proc.once("exit", r)), sleep(1500)]);
+            }
           }
           rmSync(dir, { recursive: true, force: true });
         },
@@ -112,7 +139,7 @@ async function startExplorer() {
     }
     await sleep(250);
   }
-  proc.kill();
+  killSync();
   throw new Error(`catalog_explorer_web.py did not answer /healthz within the timeout: ${stderr.trim()}`);
 }
 
@@ -169,6 +196,8 @@ function launchChrome(chromePath) {
   ];
   if (process.env.CI && process.platform === "linux") args.push("--no-sandbox"); // GitHub's ubuntu runners restrict the Chrome sandbox
   const proc = spawn(chromePath, args, {
+    cwd: userDataDir,
+    detached: process.platform !== "win32",
     stdio: ["ignore", "ignore", process.env.SMOKE_DEBUG ? "inherit" : "ignore", "pipe", "pipe"],
   });
   const toChrome = proc.stdio[3];
@@ -257,20 +286,25 @@ function launchChrome(chromePath) {
       });
     });
   }
+  const killSync = () => {
+    if (!exited) killProcessTree(proc, "SIGKILL");
+    try { rmSync(userDataDir, { recursive: true, force: true }); } catch {}
+  };
   return {
     send,
     on: (fn) => listeners.add(fn),
     off: (fn) => listeners.delete(fn),
+    killSync,
     async close() {
       await Promise.race([send("Browser.close").catch(() => {}), new Promise((r) => setTimeout(r, 2000))]);
       if (!exited) {
-        try {
-          proc.kill();
-        } catch {
-          // already gone — nothing to do
-        }
+        killProcessTree(proc, "SIGTERM");
+        await waitForExit(2000);
       }
-      await waitForExit();
+      if (!exited) {
+        killProcessTree(proc, "SIGKILL");
+        await waitForExit(2000);
+      }
       // Fix round 1, item 3: bounded retries absorb the OS-level lag between
       // the process actually exiting and its open file handles releasing.
       try {
@@ -352,7 +386,27 @@ async function runScenario({ browser, base, scenario, expectedBriefs, log, queue
   }
 }
 
-let activeBrowser = null; // hoisted so a firing watchdog can route through real cleanup (item 4)
+let activeBrowser = null; // hoisted so a firing watchdog or signal handler can route through real cleanup
+let activeExplorer = null;
+
+function cleanupChildrenSync() {
+  if (activeBrowser) {
+    activeBrowser.killSync();
+    activeBrowser = null;
+  }
+  if (activeExplorer) {
+    activeExplorer.killSync();
+    activeExplorer = null;
+  }
+}
+
+for (const [sig, code] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 129]]) {
+  process.on(sig, () => {
+    cleanupChildrenSync();
+    process.exit(code);
+  });
+}
+process.on("exit", cleanupChildrenSync);
 
 function exitClean(code) {
   clearTimeout(watchdogTimer);
@@ -363,8 +417,11 @@ async function fireWatchdog() {
   console.error("smoke: FAIL — global timeout (Chrome hung?)");
   try {
     if (activeBrowser) await activeBrowser.close();
+    if (activeExplorer) await activeExplorer.close();
   } catch (err) {
     console.error("smoke: watchdog cleanup also failed —", err.message);
+  } finally {
+    cleanupChildrenSync();
   }
   exitClean(1);
 }
@@ -397,7 +454,10 @@ async function main() {
   const results = [];
   let explorer = null;
   try {
-    if (!process.env.SMOKE_BASE) explorer = await startExplorer();
+    if (!process.env.SMOKE_BASE) {
+      explorer = await startExplorer();
+      activeExplorer = explorer;
+    }
     for (const scenario of SCENARIOS) {
       // Scenarios that fail/override a path or write the queue need the spawned explorer: against an
       // external SMOKE_BASE there is no proxy and no temp queue (a write would hit the real repo file).
@@ -439,7 +499,10 @@ async function main() {
   } finally {
     await browser.close();
     activeBrowser = null;
-    if (explorer) await explorer.close();
+    if (explorer) {
+      await explorer.close();
+      activeExplorer = null;
+    }
   }
   // Fix round 1, item 2: the false-green hole — with SMOKE_BASE set and
   // Chrome failing to launch/dying, the old code could reach here having run
