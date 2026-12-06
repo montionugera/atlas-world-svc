@@ -10,7 +10,7 @@ Pipeline commands and per-step checks: [`docs/map-pipeline-checklist.md`](../../
 
 Source of truth: `content/studio/world-topology.json` (L0) and `content/studio/continents/<cid>.json`.
 
-| Tier | 3D footprint | 2D icon radius (`r_2d`, 1200×1000 frame) | Nearest sibling clearance |
+| Tier | 3D footprint | 2D icon radius (`r_2d`, 100 px/km; L0 dynamic frames like `1536×1229`) | Nearest sibling clearance |
 |---|---|---|---|
 | `capital` | 160–200 m | ≤ 60 px | ≥ 0.85 km |
 | `major` | 90–120 m | ≤ 40 px | ≥ 0.55 km |

@@ -1,0 +1,30 @@
+{
+  "verifier": "audy",
+  "tool": "audy",
+  "verifier_message_id": "28acc9a3-2fac-49f8-b445-d4f2c1e4864e",
+  "continent_id": "continent-04-verdant",
+  "plate_sha256": "1fe2355a1c71c6dc86623a7f39e59c26bc1d5f2d7faf42c9513054d85b2df17b",
+  "artifact_sha256": "1fe2355a1c71c6dc86623a7f39e59c26bc1d5f2d7faf42c9513054d85b2df17b",
+  "verdict": "PASS",
+  "overall_score": 9.2,
+  "p1_count": 0,
+  "checked_references": [
+    {
+      "path": "content/studio/maps/painted/world-godscar/surface.webp",
+      "sha256": "2dfeeeffcc0df6b1e76f6aa4495f1cab3c039f4b07bb532893e15a57dcfdd826"
+    },
+    {
+      "path": "content/studio/maps/world-godscar-surface-mask.png",
+      "sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d"
+    },
+    {
+      "path": "content/studio/world-topology.json",
+      "sha256": "f9e5209c858e5749600d3da6136615060dd750e0aa8f02b3d05ec55b5d7bd587"
+    },
+    {
+      "path": "continent-04-verdant-step5.png",
+      "sha256": "1fe2355a1c71c6dc86623a7f39e59c26bc1d5f2d7faf42c9513054d85b2df17b"
+    }
+  ],
+  "defects": []
+}

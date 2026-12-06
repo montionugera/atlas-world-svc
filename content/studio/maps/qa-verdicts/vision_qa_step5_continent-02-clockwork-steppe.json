@@ -1,0 +1,36 @@
+{
+  "verifier": "audy",
+  "tool": "audy",
+  "verifier_message_id": "28acc9a3-2fac-49f8-b445-d4f2c1e4864e",
+  "continent_id": "continent-02-clockwork-steppe",
+  "plate_sha256": "e33e613ba90697a7676bde6249bfd06f97ecd7f081d4fa5360b6659b92f43d76",
+  "artifact_sha256": "e33e613ba90697a7676bde6249bfd06f97ecd7f081d4fa5360b6659b92f43d76",
+  "verdict": "PASS WITH NOTES",
+  "overall_score": 8.9,
+  "p1_count": 0,
+  "checked_references": [
+    {
+      "path": "content/studio/maps/painted/world-godscar/surface.webp",
+      "sha256": "2dfeeeffcc0df6b1e76f6aa4495f1cab3c039f4b07bb532893e15a57dcfdd826"
+    },
+    {
+      "path": "content/studio/maps/world-godscar-surface-mask.png",
+      "sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d"
+    },
+    {
+      "path": "content/studio/world-topology.json",
+      "sha256": "f9e5209c858e5749600d3da6136615060dd750e0aa8f02b3d05ec55b5d7bd587"
+    },
+    {
+      "path": "continent-02-clockwork-steppe-step5.png",
+      "sha256": "e33e613ba90697a7676bde6249bfd06f97ecd7f081d4fa5360b6659b92f43d76"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "P3",
+      "location": "clockwork_central_canyon",
+      "issue": "Dense but non-overlapping legible label spacing in central canyon"
+    }
+  ]
+}

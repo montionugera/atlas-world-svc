@@ -1,0 +1,41 @@
+{
+  "verifier": "audy",
+  "verifier_message_id": "e3f10541-4c44-40b2-86f6-b444128861b4",
+  "verdict": "PASS",
+  "edge_parity_verified": true,
+  "drainage_target_verified": true,
+  "invented_ocean_detected": false,
+  "world_crop_iou": 0.9969,
+  "checked_references": [
+    {
+      "path": "content/studio/maps/painted/world-godscar/surface.webp",
+      "sha256": "2dfeeeffcc0df6b1e76f6aa4495f1cab3c039f4b07bb532893e15a57dcfdd826"
+    },
+    {
+      "path": "content/studio/maps/world-godscar-surface-mask.png",
+      "sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d"
+    },
+    {
+      "path": "content/studio/world-topology.json",
+      "sha256": "f9e5209c858e5749600d3da6136615060dd750e0aa8f02b3d05ec55b5d7bd587"
+    },
+    {
+      "path": "content/studio/maps/step0-3/continent-02-clockwork-steppe-step0-3.json",
+      "sha256": "9daad5cddf1ccddf814b02ca3cd30ad1f89fdfc9cfa92db84b4c50610004b37e"
+    },
+    {
+      "path": "step0_1_compare_continent-02-clockwork-steppe.png",
+      "sha256": "67dc229b2104b59175ef09945f58975ff7da325f8f76342a47054f792324a62d"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "LOW",
+      "description": "Panel 2 omits western chasm tint (carried in Step 4/5)"
+    },
+    {
+      "severity": "LOW",
+      "description": "Central N-S river trunk is bolder than faint upper-steppe channels in Panel 1 while draining accurately to SE cove"
+    }
+  ]
+}

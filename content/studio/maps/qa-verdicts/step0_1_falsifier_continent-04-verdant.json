@@ -1,0 +1,41 @@
+{
+  "verifier": "audy",
+  "verifier_message_id": "e3f10541-4c44-40b2-86f6-b444128861b4",
+  "verdict": "PASS",
+  "edge_parity_verified": true,
+  "drainage_target_verified": true,
+  "invented_ocean_detected": false,
+  "world_crop_iou": 0.9063,
+  "checked_references": [
+    {
+      "path": "content/studio/maps/painted/world-godscar/surface.webp",
+      "sha256": "2dfeeeffcc0df6b1e76f6aa4495f1cab3c039f4b07bb532893e15a57dcfdd826"
+    },
+    {
+      "path": "content/studio/maps/world-godscar-surface-mask.png",
+      "sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d"
+    },
+    {
+      "path": "content/studio/world-topology.json",
+      "sha256": "f9e5209c858e5749600d3da6136615060dd750e0aa8f02b3d05ec55b5d7bd587"
+    },
+    {
+      "path": "content/studio/maps/step0-3/continent-04-verdant-step0-3.json",
+      "sha256": "ac6b006abf4ae2344a59995f7931ced29731e25149beebf8ded42f9e442e9e5f"
+    },
+    {
+      "path": "step0_1_compare_continent-04-verdant.png",
+      "sha256": "edc885cd4b0ba3bbb33f705a547f5677a405c7f543c9a3dbbd12892ae7ada398"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "LOW",
+      "description": "Panel 2 simplifies Panel 1 braided delta into single main river trunk draining to SE bay"
+    },
+    {
+      "severity": "LOW",
+      "description": "Panel 2 omits NW rocky cliff corner tint (carried in Step 4/5)"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "verifier": "audy",
+  "verifier_message_id": "e3f10541-4c44-40b2-86f6-b444128861b4",
+  "verdict": "PASS",
+  "edge_parity_verified": true,
+  "drainage_target_verified": true,
+  "invented_ocean_detected": false,
+  "world_crop_iou": 1.0,
+  "checked_references": [
+    {
+      "path": "content/studio/maps/painted/world-godscar/surface.webp",
+      "sha256": "2dfeeeffcc0df6b1e76f6aa4495f1cab3c039f4b07bb532893e15a57dcfdd826"
+    },
+    {
+      "path": "content/studio/maps/world-godscar-surface-mask.png",
+      "sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d"
+    },
+    {
+      "path": "content/studio/world-topology.json",
+      "sha256": "f9e5209c858e5749600d3da6136615060dd750e0aa8f02b3d05ec55b5d7bd587"
+    },
+    {
+      "path": "content/studio/maps/step0-3/continent-01-hearthbloom-basin-step0-3.json",
+      "sha256": "56686918ce8a5eed240b374e5ba77f514b609762ad725a72c6d3e925252e7a19"
+    },
+    {
+      "path": "step0_1_compare_continent-01-hearthbloom-basin.png",
+      "sha256": "e3149451cb1958fdaa7c45602fee6b61e174c17c32a5b6388b45f789add0e555"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "LOW",
+      "description": "Panel 2 simplifies braided northern highland streamlets into a single clean inflow channel"
+    },
+    {
+      "severity": "LOW",
+      "description": "Panel 2 omits minor eastern cliff tint carried in Step 4/5"
+    },
+    {
+      "severity": "LOW",
+      "description": "Panel 2 omits surface.webp decorative bridge vignette carried in Step 4/5"
+    }
+  ]
+}
