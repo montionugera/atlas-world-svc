@@ -75,15 +75,7 @@
       "from_entrance_id": "gate-maro-north",
       "to_poi_id": "town-kilnwatch-bastion",
       "to_entrance_id": "gate-kilnwatch-south",
-      "bridge_crossings": [
-        {
-          "id": "bridge-amber-creek-north",
-          "label": "Amber-Creek Stone Bridge",
-          "hydrology_id": "amber-creek",
-          "x_km": 6.25,
-          "y_km": 4.88
-        }
-      ],
+      "bridge_crossings": [],
       "elevation_profile_m": [
         55,
         58,
