@@ -168,14 +168,19 @@ def _is_plan(path: Path) -> bool:
 
 
 def discover_town_plan(lock: dict[str, Any], root: Path = ROOT, towns_dir: Path | None = None) -> Path | None:
-    """`town_3d_plan` from the lock, else the `<slug(name)>*_town.json` (then any plan) in the towns dir, highest name first."""
+    """`town_3d_plan` from the lock, else `<slug(name)>[_v<N>][_<part>].json` in the towns dir: `_town` first, then highest N."""
     if lock.get("town_3d_plan"):
         return root / lock["town_3d_plan"]
     towns_dir = towns_dir or root / TOWNS_DIR.relative_to(ROOT)
     s = slug(lock.get("name") or "")
     if not s or not towns_dir.is_dir():
         return None
-    cands = sorted((p for p in towns_dir.glob(f"{s}*.json") if ".baked." not in p.name), key=lambda p: (p.stem.endswith("_town"), p.name), reverse=True)
+    pat = re.compile(rf"^{re.escape(s)}(?:_v(\d+))?(?:_[a-z]+)?$")
+    cands = sorted(
+        (p for p in towns_dir.glob(f"{s}*.json") if pat.match(p.stem)),
+        key=lambda p: (p.stem.endswith("_town"), int(pat.match(p.stem).group(1) or 0), p.name),
+        reverse=True,
+    )
     return next((p for p in cands if _is_plan(p)), None)
 
 
@@ -190,7 +195,7 @@ def plan_water_fn(plan: dict[str, Any]) -> Callable[[float, float], bool]:
 
 def _plan_radii(plan: dict[str, Any]) -> list[float]:
     n = max(1, math.ceil(plan_radius_m(plan) * 1.25 / PLAN_STEP_M))
-    return [PLAN_STEP_M * (k + 2) for k in range(n - 1)]
+    return [PLAN_STEP_M * (k + 2) for k in range(max(1, n - 1))]
 
 
 def plan_sector_fracs(plan: dict[str, Any]) -> dict[str, float]:
@@ -231,6 +236,8 @@ def check_town(
         if fr3:
             failures += [f"{label} EV-1: lock water_wrap_dir {d} but 3D plan has {fr3[d]:.2f} water there" for d in want_water if fr3[d] < PLAN_WATER_MIN]
             failures += [f"{label} EV-1: lock dry_dir {d} but 3D plan has {fr3[d]:.2f} water there" for d in want_dry if fr3[d] > PLAN_DRY_MAX]
+            want_water += [d for d in DIRS8 if fr3[d] >= PLAN_WATER_MIN and d not in want_water + want_dry]
+            want_dry += [d for d in DIRS8 if fr3[d] <= PLAN_DRY_MAX and d not in want_water + want_dry]
     elif fr3:
         want_water = [d for d in DIRS8 if fr3[d] >= PLAN_WATER_MIN]
         want_dry = [d for d in DIRS8 if fr3[d] <= PLAN_DRY_MAX]
@@ -420,12 +427,12 @@ def render_card(cid: str, doc: dict[str, Any], details: dict[str, Any], failures
 def water_mask_rows(doc: dict[str, Any], size: tuple[int, int]) -> list[int]:
     """Step 4 water rasterized at `size` px as one int bitmask per row (bit i = column i)."""
     w, h = size
-    k = w / float(doc["frame_km"]["width_km"])
+    kx, ky = w / float(doc["frame_km"]["width_km"]), h / float(doc["frame_km"]["height_km"])
     im = Image.new("L", size, 0)
     d = ImageDraw.Draw(im)
 
     def px(ring: Any) -> list[tuple[float, float]]:
-        return [(float(a) * k, float(b) * k) for a, b in ring]
+        return [(float(a) * kx, float(b) * ky) for a, b in ring]
 
     land = [doc.get("landmass_km") or [], *(doc.get("islands_km") or []), *(doc.get("delta_islands_km") or [])]
     if any(len(r) >= 3 for r in land):
@@ -504,11 +511,8 @@ def underlay_drift(ref: list[int], got: list[int], w: int) -> dict[str, Any]:
     cgot, _ = _downsample(got, w, COARSE)
     r = COARSE_RANGE_PX // COARSE
     _, _, cdx, cdy = max((_iou(cref, cgot, cw, dx, dy), -(abs(dx) + abs(dy)), dx, dy) for dy in range(-r, r + 1) for dx in range(-r, r + 1))
-    best = max(
-        (_iou(ref, got, w, dx, dy), -(abs(dx) + abs(dy)), dx, dy)
-        for dy in range(cdy * COARSE - FINE_RANGE_PX, cdy * COARSE + FINE_RANGE_PX + 1)
-        for dx in range(cdx * COARSE - FINE_RANGE_PX, cdx * COARSE + FINE_RANGE_PX + 1)
-    )
+    fine = {(dx, dy) for dy in range(cdy * COARSE - FINE_RANGE_PX, cdy * COARSE + FINE_RANGE_PX + 1) for dx in range(cdx * COARSE - FINE_RANGE_PX, cdx * COARSE + FINE_RANGE_PX + 1)}
+    best = max((_iou(ref, got, w, dx, dy), -(abs(dx) + abs(dy)), dx, dy) for dx, dy in fine | {(0, 0)})
     best_iou, _, dx, dy = best
     return {"dx": -dx, "dy": -dy, "best_iou": round(best_iou, 4), "iou_at_zero": round(_iou(ref, got, w, 0, 0), 4)}
 
@@ -526,7 +530,9 @@ def check_underlay_drift(cid: str, doc: dict[str, Any], underlay: Path) -> tuple
     ratio = res["iou_at_zero"] / max(res["best_iou"], 1e-6)
     res.update(drift_px=round(math.hypot(res["dx"], res["dy"]), 3), ref_water_pct=round(ref_pct, 3), iou_min=iou_min, ratio=round(ratio, 4))
     label = f"[{cid}] EV-4 {underlay.name}"
-    failures = []
+    frame = doc["frame_km"]
+    want = (math.floor(frame["width_km"] * PX_PER_KM + 0.5 + 1e-9), math.floor(frame["height_km"] * PX_PER_KM + 0.5 + 1e-9))
+    failures = [] if size == want else [f"{label}: size {size} != Step 4 frame {want} px (stale underlay)"]
     if res["drift_px"] > DRIFT_MAX_PX:
         failures.append(f"{label}: underlay water is shifted ({res['dx']}, {res['dy']}) px = {res['drift_px']} px > {DRIFT_MAX_PX} px from Step 4")
     if res["iou_at_zero"] < iou_min:

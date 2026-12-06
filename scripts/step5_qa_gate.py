@@ -364,6 +364,16 @@ def check_early_parity_gate(cids: list[str], step4_dir: Path, out_dir: Path, stu
     return failures
 
 
+DEFAULT_CIDS = ("continent-04-verdant", "continent-01-hearthbloom-basin", "continent-02-clockwork-steppe")
+
+
+def lock_regions(studio_dir: Path = wtg.DEFAULT_STUDIO_DIR) -> set[str]:
+    try:
+        return {lk["region_id"] for lk in wtg._load_json_strict(studio_dir / "world-topology.json").get("town_locks") or []}
+    except (OSError, ValueError, AttributeError, KeyError, TypeError):
+        return set()
+
+
 def check_blueprints_preflight(
     step0_3_dir: Path,
     step5_dir: Path,
@@ -374,7 +384,7 @@ def check_blueprints_preflight(
 ) -> list[str]:
     failures: list[str] = []
     if check_early_parity:
-        failures += check_early_parity_gate(cids, step4_dir or ROOT / "content/studio/maps/step4", out_dir)
+        failures += check_early_parity_gate(sorted(set(cids) | lock_regions()), step4_dir or ROOT / "content/studio/maps/step4", out_dir)
     for cid in cids:
         doc_path = step0_3_dir / f"{cid}-step0-3.json"
         if not doc_path.exists():
@@ -651,7 +661,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.check_early_parity:
-        cids = args.continent or ["continent-04-verdant", "continent-01-hearthbloom-basin", "continent-02-clockwork-steppe"]
+        cids = args.continent or sorted(set(DEFAULT_CIDS) | lock_regions())
         failures = check_early_parity_gate(cids, args.step4_dir, out_dir)
         if failures:
             print(f"[BLOCKED] Early map parity EV-1..3 failed ({len(failures)} blocker(s)); card(s) in {out_dir}:", file=sys.stderr)
@@ -681,7 +691,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.check_blueprints:
-        cids = args.continent or ["continent-04-verdant", "continent-01-hearthbloom-basin", "continent-02-clockwork-steppe"]
+        cids = args.continent or list(DEFAULT_CIDS)
         failures = check_blueprints_preflight(args.step0_3_dir, args.step5_dir, cids, check_early_parity=True, step4_dir=args.step4_dir, out_dir=out_dir)
         if failures:
             print(f"[BLOCKED] Blueprint preflight failed ({len(failures)} blocker(s)):", file=sys.stderr)

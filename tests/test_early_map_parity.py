@@ -362,3 +362,23 @@ def test_compiler_keeps_v2_town_lock_keys(tmp_path: Path) -> None:
     got = next(t for r in bundle["regions"] for t in r.get("towns") or [] if t["town_id"] == TOWN)
     assert {k: got.get(k) for k in v2} == v2
     assert got["lock_status"] == LIVE_LOCK["status"]
+
+
+# ---------------------------------------------------------------- review fixes
+def test_every_town_lock_region_is_checked_by_default() -> None:
+    assert qa.lock_regions() == {lk["region_id"] for lk in json.loads((STUDIO / "world-topology.json").read_text(encoding="utf-8"))["town_locks"]}
+    assert HB in qa.lock_regions()
+
+
+def test_plan_discovery_matches_the_whole_town_slug() -> None:
+    assert emp.discover_town_plan({"name": "Maro Bell"}) == ROOT / PLAN
+    assert emp.discover_town_plan({"name": "Maro"}) is None
+
+
+def test_ev4_rejects_an_underlay_that_is_not_frame_sized(tmp_path: Path) -> None:
+    doc = live_step4()
+    ul = tmp_path / "legacy.png"
+    _paint_underlay(doc, (1200, 1000), 0, ul)
+    failures, res = emp.check_underlay_drift(HB, doc, ul)
+    assert any("!= Step 4 frame (1536, 1229) px (stale underlay)" in f for f in failures)
+    assert res["drift_px"] == 0.0, "per-axis scaling keeps a resized but aligned underlay at zero drift"

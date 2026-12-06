@@ -1361,8 +1361,8 @@ def _peninsula_xy(lock: dict[str, Any], lake: dict[str, Any], surf: dict[str, An
             sat = sum(fr[d] >= emp.WATER_FRAC_MIN for d in want_water) + sum(fr[d] <= emp.WATER_FRAC_MIN for d in want_dry)
             key = (-sat, -round(min(fr[d] for d in want_water), 2), round(max((fr[d] for d in want_dry), default=0.0), 2), round(prox, 4), ix, iy)
             best = min(best, key) if best else key
-    if best is None:
-        raise RuntimeError(f"no dry shore cell for {lock['town_id']} within {PENINSULA_SEARCH_KM} km of its district centre on {lock['lake_id']}")
+    if best is None or -best[0] < len(want_water) + len(want_dry):
+        raise RuntimeError(f"no dry shore cell for {lock['town_id']} within {PENINSULA_SEARCH_KM} km of its district centre on {lock['lake_id']} wraps {want_water} and keeps {want_dry} dry")
     return best[-2] * STEP_KM, best[-1] * STEP_KM
 
 
