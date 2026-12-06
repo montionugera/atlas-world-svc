@@ -873,6 +873,7 @@ def derive_surface(continent_id: str, prof: dict[str, Any]) -> dict[str, Any]:
                 "area_km2": round(len(comp) * pw_km * ph_km, 3),
                 "center_km": [round(c, 3) for c in _ring_centroid(to_km(loops[0]))],
                 "polygon_km": poly,
+                "outer_polygon_km": simplify(loops[0]),
             }
         )
 
@@ -893,6 +894,7 @@ def derive_surface(continent_id: str, prof: dict[str, Any]) -> dict[str, Any]:
                 {
                     "id": spec["id"], "name": spec["name"], "kind": "lake", "water_body": "sky_tarn", "mask_class": None,
                     "lake_islands": 0, "island_polygons_km": [], "center_km": spec["center_km"], "polygon_km": poly,
+                    "outer_polygon_km": poly,
                 }
             )
 

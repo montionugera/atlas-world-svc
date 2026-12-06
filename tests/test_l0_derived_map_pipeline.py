@@ -157,6 +157,8 @@ def test_great_lake_keeps_its_island_polygons(world):
     assert lake["lake_islands"] >= 1 and len(rings) == lake["lake_islands"]
     for ring in rings:
         assert len(ring) >= 3 and all(0.0 <= x <= w and 0.0 <= y <= h for x, y in ring), ring
+    outer = lake["outer_polygon_km"]
+    assert len(outer) >= 3 and len(outer) < len(lake["polygon_km"])
 
 
 def test_hearthbloom_step4_routes_stay_bridged_after_the_nw_river(world):

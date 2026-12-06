@@ -964,9 +964,15 @@ def test_step5_delivery_gate_blocks_on_stale_lineage(tmp_path: Path) -> None:
     assert f"STEP5_STALE [{HB}]" in text
 
 
-def test_seam_underlay_size_has_a_lower_bound(tmp_path: Path) -> None:
+def test_step5_gate_derives_2d_seams_without_legacy_seam_underlays(tmp_path: Path) -> None:
     from PIL import Image
 
+    world = wtg.World()
+    pairs = qa.seam_pairs(world, THREE)
+    assert [(p["a"], p["b"], p["box_px"]) for p in pairs] == [
+        (VERDANT, HB, (1344, 513, 1344, 1229)),
+        (HB, "continent-02-clockwork-steppe", (2880, 189, 2880, 1229)),
+    ]
     s03 = _hb_step03_dir(tmp_path)
     (s03 / f"{VERDANT}-step0-3.json").write_text(
         json.dumps({"frame_km": {"width_km": 13.44, "height_km": 16.2}}), encoding="utf-8"
@@ -977,12 +983,18 @@ def test_seam_underlay_size_has_a_lower_bound(tmp_path: Path) -> None:
         json.dumps({"continents": [VERDANT, HB], "underlay_mode": "gpt-painted-underlay", "verification": {}}),
         encoding="utf-8",
     )
-    seam = s5 / f"{VERDANT}--{HB}-seam-underlay.png"
-    Image.new("RGB", (100, 100)).save(seam)
+    for cid, size in ((VERDANT, (1344, 1620)), (HB, (1536, 1229))):
+        Image.new("RGB", size, (1, 2, 3) if cid == HB else (4, 5, 6)).save(s5 / f"{cid}-underlay.png")
     qa_dir = tmp_path / "verdicts"
     qa_dir.mkdir()
     text = "\n".join(qa.check_step5_gate(s5, qa_dir, step0_3_dir=s03, step4_dir=tmp_path))
-    assert "Seam underlay size (100, 100) below the smaller adjoining plate (1344, 1229)" in text
+    assert "seam-underlay" not in text and "seam x=" not in text
+    assert f"[seam {VERDANT}--{HB} px=(1344, 513, 1344, 1229)] Missing 1:1 cross-continent seam crop" in text
+    seam_crop = qa_dir / f"vision_qa_step5_crop_seam_{VERDANT}--{HB}_a.json"
+    seam_crop.write_text(json.dumps({"overall_score": 9.0, "defects": [], "checked_references": []}), encoding="utf-8")
+    text = "\n".join(qa.check_step5_gate(s5, qa_dir, step0_3_dir=s03, step4_dir=tmp_path))
+    assert "Missing 1:1 cross-continent seam crop" not in text
+    assert f"{seam_crop.name}: missing SHA-256 reference for three-continents-step5-canvas.png" in text
 
 
 def test_fresh_step03_refuses_sha_mismatch_and_stale_regen(

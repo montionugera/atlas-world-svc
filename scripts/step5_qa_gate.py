@@ -69,6 +69,26 @@ def bbox_layout(world: wtg.World, cids: list[str]) -> dict[str, tuple[float, flo
     return out
 
 
+def seam_pairs(world: wtg.World, cids: list[str], eps: float = 1e-6) -> list[dict[str, Any]]:
+    """Plates that share an edge in L0 `world_bbox_km`, with the shared segment as canvas pixels (x0, y0, x1, y1)."""
+    boxes = {c: world.regions[c]["world_bbox_km"] for c in cids}
+    gx, gy = min(b[0] for b in boxes.values()), min(b[1] for b in boxes.values())
+    out = []
+    for i, a in enumerate(cids):
+        for b in cids[i + 1 :]:
+            (ax0, ay0, ax1, ay1), (bx0, by0, bx1, by1) = boxes[a], boxes[b]
+            seg = None
+            for x in (ax1, ax0):
+                if (abs(x - bx0) < eps or abs(x - bx1) < eps) and min(ay1, by1) - max(ay0, by0) > eps:
+                    seg = (x, max(ay0, by0), x, min(ay1, by1))
+            for y in (ay1, ay0):
+                if (abs(y - by0) < eps or abs(y - by1) < eps) and min(ax1, bx1) - max(ax0, bx0) > eps:
+                    seg = (max(ax0, bx0), y, min(ax1, bx1), y)
+            if seg:
+                out.append({"a": a, "b": b, "box_px": (km_to_px(seg[0] - gx), km_to_px(seg[1] - gy), km_to_px(seg[2] - gx), km_to_px(seg[3] - gy))})
+    return out
+
+
 class Step01GateError(RuntimeError):
     def __init__(self, failures: list[str]):
         super().__init__("Step 0-1 gate failed:\n  - " + "\n  - ".join(failures))
@@ -464,46 +484,27 @@ def check_step5_gate(
             actual_sha = _sha256_file(fpath)
             if actual_sha != expected_sha:
                 failures.append(f"Manifest {sha_key} mismatch vs disk ({expected_sha[:12]} != {actual_sha[:12]})")
-    # Mandatory Seam-Bridge Underlay Integrity + 1:1 Cross-Continent Seam Crops (catches vertical stitch seams!)
     canvas_disk_sha = _sha256_file(canvas_path) if canvas_path.exists() else ""
-    if len(cids) >= 2:
-        for seam_idx in range(1, len(cids)):
-            left_cid, right_cid = cids[seam_idx - 1], cids[seam_idx]
-            if manifest.get("underlay_mode") == "gpt-painted-underlay":
-                seam_ul = step5_dir / f"{left_cid}--{right_cid}-seam-underlay.png"
-                if not seam_ul.exists():
-                    failures.append(f"[seam {left_cid}--{right_cid}] Missing seam-bridge underlay: {seam_ul}")
-                else:
-                    left_px, right_px = _expected_px(step0_3_dir, left_cid), _expected_px(step0_3_dir, right_cid)
-                    with Image.open(seam_ul) as sim:
-                        if left_px is None or right_px is None:
-                            failures.append(f"[seam {left_cid}--{right_cid}] Missing Step 0-3 doc in {step0_3_dir} (needed for the seam underlay size bound)")
-                        else:
-                            lo = (min(left_px[0], right_px[0]), min(left_px[1], right_px[1]))
-                            hi = (max(left_px[0], right_px[0]), max(left_px[1], right_px[1]))
-                            if sim.width > hi[0] or sim.height > hi[1]:
-                                failures.append(f"[seam {left_cid}--{right_cid}] Seam underlay size {sim.size} exceeds the larger adjoining plate {hi}")
-                            if sim.width < lo[0] or sim.height < lo[1]:
-                                failures.append(f"[seam {left_cid}--{right_cid}] Seam underlay size {sim.size} below the smaller adjoining plate {lo}")
-                    ssha = _sha256_file(seam_ul)
-                    if ssha in underlay_hashes:
-                        failures.append(f"[seam {left_cid}--{right_cid}] Duplicate seam underlay (same SHA256 as {underlay_hashes[ssha]})")
-                    underlay_hashes[ssha] = f"{left_cid}--{right_cid}-seam"
-            seam_x = seam_idx * 1200
-            seam_matches = sorted(qa_dir.glob(f"vision_qa_step5_crop_seam_{seam_x}*.json"))
+    if len(cids) >= 2 and not all(c in world.regions for c in cids):
+        failures.append(f"Cannot derive 2D seams: {[c for c in cids if c not in world.regions]} not in world-topology")
+    elif len(cids) >= 2:
+        for seam in seam_pairs(world, cids):
+            tag = f"[seam {seam['a']}--{seam['b']} px={seam['box_px']}]"
+            pattern = f"vision_qa_step5_crop_seam_{seam['a']}--{seam['b']}*.json"
+            seam_matches = sorted(qa_dir.glob(pattern))
             if not seam_matches:
-                failures.append(f"[seam x={seam_x}] Missing 1:1 cross-continent seam crop vision_qa (vision_qa_step5_crop_seam_{seam_x}*.json)")
+                failures.append(f"{tag} Missing 1:1 cross-continent seam crop vision_qa ({pattern})")
                 continue
             for spath in seam_matches:
                 sdata = _load_verdict(spath)
-                failures += [f"[seam x={seam_x}] {f}" for f in check_bound_references(sdata, {canvas_path.name: canvas_disk_sha}, spath.name, self_path=spath)]
+                failures += [f"{tag} {f}" for f in check_bound_references(sdata, {canvas_path.name: canvas_disk_sha}, spath.name, self_path=spath)]
                 sscore = _score(sdata)
                 sp1s = _p1_defects(sdata)
                 if sscore < min_score:
-                    failures.append(f"[seam x={seam_x}] seam crop score {sscore} < {min_score} ({spath.name})")
+                    failures.append(f"{tag} seam crop score {sscore} < {min_score} ({spath.name})")
                 if sp1s:
                     sissues = "; ".join(f"{d.get('location')}: {d.get('issue', '')[:80]}" for d in sp1s)
-                    failures.append(f"[seam x={seam_x}] seam crop has {len(sp1s)} open P1 defect(s): {sissues}")
+                    failures.append(f"{tag} seam crop has {len(sp1s)} open P1 defect(s): {sissues}")
 
     falsifier_path = qa_dir / "aios_falsifier_step5.json"
     if not falsifier_path.exists():

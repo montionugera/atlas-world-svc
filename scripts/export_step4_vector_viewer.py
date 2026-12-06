@@ -27,6 +27,13 @@ HTML_M_PER_PX = 1.0 / PX_PER_M
 LAND, SEA, WATER_FILL, WATER_DEEP = "#6e8b6a", "#143747", "#2aa6c0", "#1f8aa6"
 STEP4_SUFFIX = "-step4.json"
 STEP03_SUFFIX = "-step0-3.json"
+SHORE = "#8ef0fa"
+HALO_PX = 2
+LABEL_RANK = {"nodes": 0, "landmarks": 1, "districts": 2}
+LABEL_DIRS = [(1, 0), (0, -1), (0, 1), (-1, 0), (1, -1), (-1, -1), (1, 1), (-1, 1)]
+LABEL_PAD_PX = 4.0
+DUP_LABEL_M = 1500.0
+_FONTS: dict = {}
 
 LAYERS = [
     ("land", "Landmass", True),
@@ -122,6 +129,59 @@ def _rgb_hex(rgb: list[int]) -> str:
     return "#%02x%02x%02x" % tuple(rgb)
 
 
+def font(size: float):
+    from PIL import ImageFont
+
+    s = max(8, round(size))
+    return _FONTS.setdefault(s, ImageFont.load_default(size=s))
+
+
+def _overlaps(a: tuple, b: tuple) -> bool:
+    return a[0] < b[2] + LABEL_PAD_PX and b[0] < a[2] + LABEL_PAD_PX and a[1] < b[3] + LABEL_PAD_PX and b[1] < a[3] + LABEL_PAD_PX
+
+
+def _label_key(s: str) -> str:
+    return "".join(ch for ch in s.casefold() if ch.isalnum())
+
+
+def place_labels(prims: list[dict], w_m: float, h_m: float) -> dict:
+    """Greedy bbox placement in PNG pixel space (towns, then landmarks, then districts); the SVG reuses the result."""
+    W, H = w_m * PX_PER_M, h_m * PX_PER_M
+    stats = {"placed": 0, "suppressed_duplicates": 0, "dropped_districts": 0, "forced_overlaps": 0}
+    kept: list[dict] = []
+    boxes: list[tuple] = []
+    for p in sorted((q for q in prims if q["t"] == "text"), key=lambda q: LABEL_RANK[q["layer"]]):
+        district = p["layer"] == "districts"
+        if district and any(
+            q["layer"] != "districts" and _label_key(q["s"]) == _label_key(p["s"]) and math.dist((q["x"], q["y"]), (p["x"], p["y"])) <= DUP_LABEL_M for q in kept
+        ):
+            p["drop"] = True
+            stats["suppressed_duplicates"] += 1
+            continue
+        l, t, r, b = font(p["size"]).getbbox(p["s"], anchor="mm", stroke_width=HALO_PX)
+        x, y, g = p["x"] * PX_PER_M, p["y"] * PX_PER_M, p["gap"]
+        options = []
+        for ux, uy in ([(0, 0)] if district else []) + LABEL_DIRS:
+            cx, cy = x + ux * (g + (r - l) / 2), y + uy * (g + (b - t) / 2)
+            options.append((cx + l, cy + t, cx + r, cy + b))
+        inside = [o for o in options if o[0] >= 0 and o[1] >= 0 and o[2] <= W and o[3] <= H] or options
+        box = next((o for o in inside if not any(_overlaps(o, q) for q in boxes)), None)
+        if box is None:
+            if district:
+                p["drop"] = True
+                stats["dropped_districts"] += 1
+                continue
+            box = inside[0]
+            stats["forced_overlaps"] += 1
+        boxes.append(box)
+        kept.append(p)
+        p["cx"], p["cy"] = (box[0] - l) / PX_PER_M, (box[1] - t) / PX_PER_M
+        p["box"] = [v / PX_PER_M for v in box]
+        stats["placed"] += 1
+    prims[:] = [q for q in prims if not q.get("drop")]
+    return stats
+
+
 def build_scene(step03_dir: Path, step4_dir: Path, cids: list[str]) -> dict:
     docs = {cid: (_read(step03_dir / f"{cid}{STEP03_SUFFIX}"), _read(step4_dir / f"{cid}{STEP4_SUFFIX}")) for cid in cids}
     boxes = {cid: d4["world_bbox_km"] for cid, (_, d4) in docs.items()}
@@ -144,8 +204,8 @@ def build_scene(step03_dir: Path, step4_dir: Path, cids: list[str]) -> dict:
         def W(pt, ox=ox, oy=oy):
             return (ox + pt[0] * 1000.0, oy + pt[1] * 1000.0)
 
-        def poly(layer, pts, fill, alpha=1.0, stroke=None, sw=0.0, ox=ox, oy=oy):
-            prims.append({"t": "poly", "layer": layer, "pts": [W(p) for p in pts], "fill": fill, "alpha": alpha, "stroke": stroke, "sw": sw})
+        def poly(layer, pts, fill, alpha=1.0, stroke=None, sw=0.0, ref=None):
+            prims.append({"t": "poly", "layer": layer, "pts": [W(p) for p in pts], "fill": fill, "alpha": alpha, "stroke": stroke, "sw": sw, "ref": ref})
 
         def line(layer, pts, color, sw, alpha=1.0, dash=False, oid=None, tip=None):
             prims.append({"t": "line", "layer": layer, "pts": [W(p) for p in pts], "color": color, "sw": sw, "alpha": alpha, "dash": dash, "id": oid, "tip": tip})
@@ -154,9 +214,9 @@ def build_scene(step03_dir: Path, step4_dir: Path, cids: list[str]) -> dict:
             x, y = W(pt)
             prims.append({"t": "mark", "layer": layer, "shape": shape, "x": x, "y": y, "color": color, "r": r, "id": oid, "tip": tip})
 
-        def text(layer, pt, s, size, color, dx=0.0, dy=0.0, italic=False, anchor="start"):
+        def text(layer, pt, s, size, color, gap, italic=False):
             x, y = W(pt)
-            prims.append({"t": "text", "layer": layer, "x": x, "y": y, "dx": dx, "dy": dy, "s": s, "size": size, "color": color, "italic": italic, "anchor": anchor})
+            prims.append({"t": "text", "layer": layer, "x": x, "y": y, "gap": gap, "s": s, "size": size, "color": color, "italic": italic})
 
         names.append(str(d4.get("title") or cid).split(" — ")[0])
         poly("land", d03.get("landmass_km") or [], LAND)
@@ -183,9 +243,16 @@ def build_scene(step03_dir: Path, step4_dir: Path, cids: list[str]) -> dict:
 
         for h in d03.get("hydrology") or []:
             if h.get("kind") == "lake":
-                poly("water", h.get("polygon_km") or [], WATER_FILL, 1.0, "#8ef0fa", 1.4)
-                for isl in h.get("island_polygons_km") or []:
-                    poly("water", isl, LAND)
+                islands = h.get("island_polygons_km") or []
+                ref = f"lake:{h.get('id')}"
+                if h.get("outer_polygon_km"):
+                    poly("water", h["outer_polygon_km"], WATER_FILL, 1.0, SHORE, 1.4, f"{ref}:outer")
+                elif islands:
+                    poly("water", h.get("polygon_km") or [], WATER_FILL, ref=f"{ref}:polygon")
+                else:
+                    poly("water", h.get("polygon_km") or [], WATER_FILL, 1.0, SHORE, 1.4, f"{ref}:polygon")
+                for isl in islands:
+                    poly("water", isl, LAND, 1.0, SHORE, 1.2, f"{ref}:island")
             elif h.get("banks_polygon_km"):
                 poly("water", h["banks_polygon_km"], WATER_DEEP, 1.0, "#7de0f0", 1.0)
         for h in d03.get("hydrology") or []:
@@ -220,20 +287,21 @@ def build_scene(step03_dir: Path, step4_dir: Path, cids: list[str]) -> dict:
 
         for lm in d03.get("iconic_landmarks") or []:
             mark("landmarks", "dot", (lm["x_km"], lm["y_km"]), "#e8b84b", 4.5, lm["id"], lm.get("name"))
-            text("landmarks", (lm["x_km"], lm["y_km"]), lm.get("name", lm["id"]), 10, "#ffe9a8", 7, 3)
+            text("landmarks", (lm["x_km"], lm["y_km"]), lm.get("name", lm["id"]), 10, "#ffe9a8", 7)
         for d in d03.get("districts") or []:
             if d.get("center_km"):
-                text("districts", d["center_km"], d["name"], 11, "#f4ecd6", 0, -10, True, "middle")
+                text("districts", d["center_km"], d["name"], 11, "#f4ecd6", 2, True)
         for n in d4.get("nodes") or d03.get("nodes") or []:
             counts["nodes"] += 1
             shape = {"town": "dot", "dungeon": "dia"}.get(n.get("kind"), "tri")
             color = {"town": "#c44530", "dungeon": "#9b59d0"}.get(n.get("kind"), "#38b864")
             mark("nodes", shape, (n["x_km"], n["y_km"]), color, 6.0 if shape == "dot" else 5.5, n["id"], f"{n.get('name')} ({n.get('kind')}) {n['id']}")
             if n.get("kind") == "town":
-                text("nodes", (n["x_km"], n["y_km"]), n.get("name", n["id"]), 13, "#fff8e7", 9, 4)
+                text("nodes", (n["x_km"], n["y_km"]), n.get("name", n["id"]), 13, "#fff8e7", 9)
         poly("frames", [(0, 0), (fr["width_km"], 0), (fr["width_km"], fr["height_km"]), (0, fr["height_km"])], None, 1.0, "#ff6b6b", 1.6)
 
     total_w, total_h = (X1 - X0) * 1000.0, (Y1 - Y0) * 1000.0
+    label_stats = place_labels(prims, total_w, total_h)
     frame_label = " + ".join(f"{f['w_km']:g}x{f['h_km']:g} km" for f in frames.values())
     return {
         "cids": cids,
@@ -242,6 +310,7 @@ def build_scene(step03_dir: Path, step4_dir: Path, cids: list[str]) -> dict:
         "title": " + ".join(names),
         "subtitle": f"Step 4 Vector Viewer | frame {frame_label} | {counts['nodes']} nodes | {counts['routes']} routes",
         "prims": prims,
+        "labels": label_stats,
     }
 
 
@@ -281,7 +350,8 @@ def _svg_layer(prims: list[dict], k: float) -> str:
         if p["t"] == "poly":
             fill = f'fill="{p["fill"]}" fill-opacity="{p["alpha"]}"' if p["fill"] else 'fill="none"'
             stroke = f' stroke="{p["stroke"]}" stroke-width="{_n(p["sw"] * k)}"' if p["stroke"] else ""
-            out.append(f'<polygon points="{" ".join(f"{_n(x)},{_n(y)}" for x, y in p["pts"])}" {fill}{stroke}/>')
+            ref = f' data-ref="{html.escape(p["ref"])}"' if p.get("ref") else ""
+            out.append(f'<polygon{ref} points="{" ".join(f"{_n(x)},{_n(y)}" for x, y in p["pts"])}" {fill}{stroke}/>')
         elif p["t"] == "line":
             attrs = f'stroke="{p["color"]}" stroke-opacity="{p["alpha"]}" stroke-width="{_n(p["sw"] * k)}" fill="none" stroke-linecap="round" stroke-linejoin="round"'
             if p["dash"]:
@@ -294,7 +364,7 @@ def _svg_layer(prims: list[dict], k: float) -> str:
         else:
             style = ' font-style="italic"' if p["italic"] else ""
             out.append(
-                f'<text x="{_n(p["x"] + p["dx"] * k)}" y="{_n(p["y"] + p["dy"] * k)}" font-size="{_n(p["size"] * k)}" text-anchor="{p["anchor"]}"{style} fill="{p["color"]}" '
+                f'<text x="{_n(p["cx"])}" y="{_n(p["cy"])}" data-box="{",".join(_n(v) for v in p["box"])}" font-size="{_n(p["size"] * k)}" text-anchor="middle" dominant-baseline="central"{style} fill="{p["color"]}" '
                 f'stroke="#1a1410" stroke-width="{_n(2.4 * k)}" paint-order="stroke" font-family="Georgia,serif">{html.escape(p["s"])}</text>'
             )
     return "\n".join(out)
@@ -370,22 +440,16 @@ def _hex(c: str, a: float = 1.0) -> tuple[int, int, int, int]:
 
 
 def render_png(scene: dict, path: Path) -> tuple[int, int]:
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image, ImageDraw
 
     mw, mh = (int(round(scene[k]) * PX_PER_KM / 1000 + 0.5) for k in ("w_m", "h_m"))
     img = Image.new("RGB", (mw, mh + HEADER_H), _hex(SEA)[:3])
     d = ImageDraw.Draw(img, "RGBA")
-    fonts: dict[int, ImageFont.FreeTypeFont] = {}
-
-    def font(size: float) -> ImageFont.FreeTypeFont:
-        s = max(8, round(size))
-        return fonts.setdefault(s, ImageFont.load_default(size=s))
-
     def P(pt):
         return (pt[0] * PX_PER_M, pt[1] * PX_PER_M + HEADER_H)
 
     def halo(xy, s, size, color, anchor="lm"):
-        d.text(xy, s, font=font(size), fill=_hex(color), anchor=anchor, stroke_width=2, stroke_fill=(26, 20, 16, 255))
+        d.text(xy, s, font=font(size), fill=_hex(color), anchor=anchor, stroke_width=HALO_PX, stroke_fill=(26, 20, 16, 255))
 
     on = {lid for lid, _, default in LAYERS if default}
     for lid, _, _ in LAYERS:
@@ -419,8 +483,7 @@ def render_png(scene: dict, path: Path) -> tuple[int, int]:
                 else:
                     d.polygon([(x, y - r), (x + r, y + r * 0.8), (x - r, y + r * 0.8)], fill=c, outline=(16, 40, 24, 255))
             else:
-                x, y = P((p["x"], p["y"]))
-                halo((x + p["dx"], y + p["dy"]), p["s"], p["size"], p["color"], "mm" if p["anchor"] == "middle" else "lm")
+                halo(P((p["cx"], p["cy"])), p["s"], p["size"], p["color"], "mm")
 
     d.rectangle((0, 0, mw, HEADER_H), fill=(16, 28, 40, 255))
     d.line((0, HEADER_H - 2, mw, HEADER_H - 2), fill=(240, 198, 116, 255), width=3)
@@ -476,6 +539,7 @@ def main(argv: list[str] | None = None) -> int:
         print("[FAIL] no continent has both step0-3 and step4 files", file=sys.stderr)
         return 2
     scene = build_scene(args.step0_3_dir, args.step4_dir, cids)
+    print("[INFO] labels " + " ".join(f"{k}={v}" for k, v in scene["labels"].items()))
     out_html = args.out_html or (None if args.export_png else Path("/tmp/step4-vector-viewer.html"))
     if out_html:
         out_html.parent.mkdir(parents=True, exist_ok=True)
