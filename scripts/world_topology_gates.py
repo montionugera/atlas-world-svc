@@ -43,7 +43,7 @@ METRIC_DEFINITIONS_SHA256 = (
     "7a88b74c4c0cd8ed4e270930cf49da1a794d3ec0003f6ddbcf6fc0d609146765"
 )
 # Frozen L0 inputs (F-325). Changing them is a reviewed tooling change, not a ledger edit.
-TOPOLOGY_SHA256 = "8fa68d9776f4801f47cf288e7f3e6e2232e5ada61c3d0522c32df77261c33747"
+TOPOLOGY_SHA256 = "f9e5209c858e5749600d3da6136615060dd750e0aa8f02b3d05ec55b5d7bd587"
 SURFACE_MASK_SHA256 = "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d"
 # Regions whose step0-3 map must exist: deleting one would zero its metrics.
 REQUIRED_STEP03 = tuple(
