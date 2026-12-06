@@ -173,7 +173,7 @@ def _seg_dist(p, a, b) -> float:
 
 
 DIR_DEG = {"E": 0.0, "NE": 45.0, "N": 90.0, "NW": 135.0, "W": 180.0, "SW": -135.0, "S": -90.0, "SE": -45.0}
-MARO_PLACEMENTS = {"lakeside_cliff": ("E", "SE"), "lakeside_peninsula": ("N", "NE")}
+MARO_PLACEMENTS = {"lakeside_cliff": ("E", "SE"), "lakeside_peninsula": ("NE", "E")}
 
 
 def _in_sectors(bearing: float, dirs) -> bool:
@@ -323,8 +323,7 @@ def test_step5_layout_blueprint_is_frame_sized_with_the_lock_stubbed(world, tmp_
 
 def test_step5_freshness_flags_live_plates_and_passes_a_matching_manifest(world, tmp_path):
     maps = world["maps"]
-    stale = qa.check_step5_freshness(STUDIO / "maps" / "step5", maps / "step0-3", maps / "step4", world["studio"])
-    assert {f["continent_id"] for f in stale} >= set(STEP4) and all(f["code"] == "STEP5_STALE" for f in stale)
+    assert qa.check_step5_freshness(STUDIO / "maps" / "step5", maps / "step0-3", maps / "step4", world["studio"]) == []
     s4 = {cid: load(maps / "step4" / f"{cid}-step4.json") for cid in STEP4}
     manifest = {
         "continents": STEP4,
@@ -335,3 +334,7 @@ def test_step5_freshness_flags_live_plates_and_passes_a_matching_manifest(world,
     }
     (tmp_path / "three-continents-step5-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     assert qa.check_step5_freshness(tmp_path, maps / "step0-3", maps / "step4", world["studio"]) == []
+    manifest["step4_sha256"] = {cid: "0" * 64 for cid in STEP4}
+    (tmp_path / "three-continents-step5-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    stale = qa.check_step5_freshness(tmp_path, maps / "step0-3", maps / "step4", world["studio"])
+    assert {f["continent_id"] for f in stale} == set(STEP4) and all(f["code"] == "STEP5_STALE" for f in stale)
