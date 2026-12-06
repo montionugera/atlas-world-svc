@@ -28,7 +28,7 @@ from io import BytesIO
 from pathlib import Path
 from typing import Any
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "scripts") not in sys.path:
@@ -44,7 +44,49 @@ STRICT_FALSE = ("invented_ocean_detected",)
 MIN_WORLD_CROP_IOU = 0.80
 IOU_CLAIM_TOLERANCE = 0.01
 PANEL_W, PANEL_H = 480, 400
+BANNER_H = 28
+PANEL_TITLES = ("1. Reference + Mask", "2. Step 0-1 Generated", "3. Reference (surface.webp)")
+PX_PER_KM = 100
+LINEAGE_KEYS = ("step0_3_sha256", "step4_sha256", "world_overview_sha256", "topology_sha256")
 MASK_RGBA = {0: (20, 70, 160, 150), 1: (0, 0, 0, 0), 2: (60, 200, 230, 170), 3: (110, 20, 20, 170)}
+
+
+def km_to_px(km: float) -> int:
+    return math.floor(km * PX_PER_KM + 0.5 + 1e-9)  # round-half-up, float-noise safe
+
+
+def frame_px(frame_km: dict[str, float]) -> tuple[int, int]:
+    """Plate/blueprint pixel size for a continent's Step 0-3 `frame_km` at PX_PER_KM."""
+    return km_to_px(frame_km["width_km"]), km_to_px(frame_km["height_km"])
+
+
+def bbox_layout(world: wtg.World, cids: list[str]) -> dict[str, tuple[float, float]]:
+    """Plate centres at their true L0 `world_bbox_km` positions (x east, y south) for WORLD-03 seam bearings."""
+    out = {}
+    for cid in cids:
+        x0, y0, x1, y1 = world.regions[cid]["world_bbox_km"]
+        out[cid] = ((x0 + x1) / 2.0, (y0 + y1) / 2.0)
+    return out
+
+
+def seam_pairs(world: wtg.World, cids: list[str], eps: float = 1e-6) -> list[dict[str, Any]]:
+    """Plates that share an edge in L0 `world_bbox_km`, with the shared segment as canvas pixels (x0, y0, x1, y1)."""
+    boxes = {c: world.regions[c]["world_bbox_km"] for c in cids}
+    gx, gy = min(b[0] for b in boxes.values()), min(b[1] for b in boxes.values())
+    out = []
+    for i, a in enumerate(cids):
+        for b in cids[i + 1 :]:
+            (ax0, ay0, ax1, ay1), (bx0, by0, bx1, by1) = boxes[a], boxes[b]
+            seg = None
+            for x in (ax1, ax0):
+                if (abs(x - bx0) < eps or abs(x - bx1) < eps) and min(ay1, by1) - max(ay0, by0) > eps:
+                    seg = (x, max(ay0, by0), x, min(ay1, by1))
+            for y in (ay1, ay0):
+                if (abs(y - by0) < eps or abs(y - by1) < eps) and min(ax1, bx1) - max(ax0, bx0) > eps:
+                    seg = (max(ax0, bx0), y, min(ax1, bx1), y)
+            if seg:
+                out.append({"a": a, "b": b, "box_px": (km_to_px(seg[0] - gx), km_to_px(seg[1] - gy), km_to_px(seg[2] - gx), km_to_px(seg[3] - gy))})
+    return out
 
 
 class Step01GateError(RuntimeError):
@@ -187,6 +229,11 @@ def render_step0_1_compare_panel(world: wtg.World, cid: str) -> bytes:
         if len(ring) >= 3:
             d.polygon(px(ring), fill=(60, 200, 230))
     for h in s.doc.get("hydrology") or []:
+        if h.get("kind") == "lake":
+            for isle in h.get("island_polygons_km") or []:
+                if len(isle) >= 3:
+                    d.polygon(px([(float(x), float(y)) for x, y in isle]), fill=(150, 170, 100))
+    for h in s.doc.get("hydrology") or []:
         line = h.get("centerline_smooth_km") or []
         if h.get("kind") in ("river", "creek") and len(line) >= 2:
             d.line(px([(float(p[0]), float(p[1])) for p in line]), fill=(40, 120, 255), width=2)
@@ -199,9 +246,13 @@ def render_step0_1_compare_panel(world: wtg.World, cid: str) -> bytes:
     else:
         p3 = ov.crop(box).resize((PANEL_W, PANEL_H), Image.Resampling.LANCZOS)
 
-    sheet = Image.new("RGB", (PANEL_W * 3, PANEL_H), (0, 0, 0))
-    for i, panel in enumerate((p1, p2, p3)):
-        sheet.paste(panel, (i * PANEL_W, 0))
+    sheet = Image.new("RGB", (PANEL_W * 3, PANEL_H + BANNER_H), (0, 0, 0))
+    font = ImageFont.load_default()  # one fixed Pillow-bundled font: the panel sha is bound in falsifier verdicts
+    banner = ImageDraw.Draw(sheet)
+    for i, (panel, title) in enumerate(zip((p1, p2, p3), PANEL_TITLES)):
+        sheet.paste(panel, (i * PANEL_W, BANNER_H))
+        banner.rectangle([i * PANEL_W, 0, (i + 1) * PANEL_W - 1, BANNER_H - 1], fill=(30, 30, 40))
+        banner.text((i * PANEL_W + 8, 8), title, fill=(255, 255, 255), font=font)
     buf = BytesIO()
     sheet.save(buf, format="PNG")
     return buf.getvalue()
@@ -272,38 +323,48 @@ def require_step0_1_gate_pass(cids: str | list[str], qa_dir: Path = DEFAULT_QA_D
     for cid in [cids] if isinstance(cids, str) else cids:
         failures += check_step0_1_gate(cid, qa_dir, report=report)
     if layout_order and report["world"].topology is not None:
-        failures += [wtg.format_violation(v) for v in wtg.check_layout_bearings(report["world"], wtg.strip_layout(layout_order))]
+        failures += [wtg.format_violation(v) for v in wtg.check_layout_bearings(report["world"], bbox_layout(report["world"], layout_order))]
     if failures:
         raise Step01GateError(list(dict.fromkeys(failures)))
+
+
+def _expected_px(step0_3_dir: Path, cid: str) -> tuple[int, int] | None:
+    doc_path = step0_3_dir / f"{cid}-step0-3.json"
+    if not doc_path.exists():
+        return None
+    return frame_px(json.loads(doc_path.read_text(encoding="utf-8"))["frame_km"])
 
 
 def check_blueprints_preflight(step0_3_dir: Path, step5_dir: Path, cids: list[str]) -> list[str]:
     failures: list[str] = []
     for cid in cids:
+        doc_path = step0_3_dir / f"{cid}-step0-3.json"
+        if not doc_path.exists():
+            failures.append(f"[{cid}] Missing Step 0-3 doc (needed for the expected frame size): {doc_path}")
+            continue
+        doc = json.loads(doc_path.read_text(encoding="utf-8"))
+        expected = frame_px(doc["frame_km"])
         bp = step5_dir / f"{cid}-layout-blueprint.png"
         if not bp.exists():
             failures.append(f"[{cid}] Missing layout blueprint: {bp}")
         else:
             with Image.open(bp) as im:
-                if im.size != (1200, 1000):
-                    failures.append(f"[{cid}] Blueprint size {im.size} != (1200, 1000)")
-        doc_path = step0_3_dir / f"{cid}-step0-3.json"
-        if doc_path.exists():
-            doc = json.loads(doc_path.read_text(encoding="utf-8"))
-            fake_towns = [
-                lm.get("id")
-                for lm in (doc.get("iconic_landmarks") or [])
-                if lm.get("kind") in ("settlement_cluster", "hilltop_citadel")
-            ]
-            if fake_towns:
-                failures.append(f"[{cid}] Fake settlement landmarks conflict with DB towns: {fake_towns}")
-            boxy_zones = [
-                z.get("id")
-                for z in (doc.get("macro_zones") or []) + (doc.get("plateau_terraces") or [])
-                if len(z.get("poly_km") or []) < 12
-            ]
-            if boxy_zones:
-                failures.append(f"[{cid}] Boxy <12-vertex macro_zones/plateau_terraces found: {boxy_zones}")
+                if im.size != expected:
+                    failures.append(f"[{cid}] Blueprint size {im.size} != {expected}")
+        fake_towns = [
+            lm.get("id")
+            for lm in (doc.get("iconic_landmarks") or [])
+            if lm.get("kind") in ("settlement_cluster", "hilltop_citadel")
+        ]
+        if fake_towns:
+            failures.append(f"[{cid}] Fake settlement landmarks conflict with DB towns: {fake_towns}")
+        boxy_zones = [
+            z.get("id")
+            for z in (doc.get("macro_zones") or []) + (doc.get("plateau_terraces") or [])
+            if len(z.get("poly_km") or []) < 12
+        ]
+        if boxy_zones:
+            failures.append(f"[{cid}] Boxy <12-vertex macro_zones/plateau_terraces found: {boxy_zones}")
     return failures
 
 
@@ -311,6 +372,8 @@ def check_step5_gate(
     step5_dir: Path,
     qa_dir: Path,
     min_score: float = 7.0,
+    step0_3_dir: Path = ROOT / "content/studio/maps/step0-3",
+    step4_dir: Path = ROOT / "content/studio/maps/step4",
 ) -> list[str]:
     failures: list[str] = qa_dir_failures(qa_dir)
     if failures:
@@ -321,6 +384,10 @@ def check_step5_gate(
     manifest_path = step5_dir / "three-continents-step5-manifest.json"
     if not manifest_path.exists():
         return [f"Missing manifest: {manifest_path}"]
+    failures += [
+        f"STEP5_STALE [{f['continent_id']}] {f['manifest']}: {f['reason']}"
+        for f in check_step5_freshness(step5_dir, step0_3_dir, step4_dir)
+    ]
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     v = manifest.get("verification") or {}
@@ -357,9 +424,12 @@ def check_step5_gate(
             if not underlay_path.exists():
                 failures.append(f"[{cid}] Missing GPT underlay: {underlay_path}")
             else:
+                expected = _expected_px(step0_3_dir, cid)
                 with Image.open(underlay_path) as uim:
-                    if uim.size != (1200, 1000):
-                        failures.append(f"[{cid}] Underlay size {uim.size} != (1200, 1000)")
+                    if expected is None:
+                        failures.append(f"[{cid}] Missing Step 0-3 doc in {step0_3_dir} (needed for the expected underlay size)")
+                    elif uim.size != expected:
+                        failures.append(f"[{cid}] Underlay size {uim.size} != {expected}")
                 usha = _sha256_file(underlay_path)
                 if usha in underlay_hashes:
                     failures.append(f"[{cid}] Duplicate underlay image (same SHA256 as {underlay_hashes[usha]})")
@@ -414,38 +484,27 @@ def check_step5_gate(
             actual_sha = _sha256_file(fpath)
             if actual_sha != expected_sha:
                 failures.append(f"Manifest {sha_key} mismatch vs disk ({expected_sha[:12]} != {actual_sha[:12]})")
-    # Mandatory Seam-Bridge Underlay Integrity + 1:1 Cross-Continent Seam Crops (catches vertical stitch seams!)
     canvas_disk_sha = _sha256_file(canvas_path) if canvas_path.exists() else ""
-    if len(cids) >= 2:
-        for seam_idx in range(1, len(cids)):
-            left_cid, right_cid = cids[seam_idx - 1], cids[seam_idx]
-            if manifest.get("underlay_mode") == "gpt-painted-underlay":
-                seam_ul = step5_dir / f"{left_cid}--{right_cid}-seam-underlay.png"
-                if not seam_ul.exists():
-                    failures.append(f"[seam {left_cid}--{right_cid}] Missing seam-bridge underlay: {seam_ul}")
-                else:
-                    with Image.open(seam_ul) as sim:
-                        if sim.size != (1200, 1000):
-                            failures.append(f"[seam {left_cid}--{right_cid}] Seam underlay size {sim.size} != (1200, 1000)")
-                    ssha = _sha256_file(seam_ul)
-                    if ssha in underlay_hashes:
-                        failures.append(f"[seam {left_cid}--{right_cid}] Duplicate seam underlay (same SHA256 as {underlay_hashes[ssha]})")
-                    underlay_hashes[ssha] = f"{left_cid}--{right_cid}-seam"
-            seam_x = seam_idx * 1200
-            seam_matches = sorted(qa_dir.glob(f"vision_qa_step5_crop_seam_{seam_x}*.json"))
+    if len(cids) >= 2 and not all(c in world.regions for c in cids):
+        failures.append(f"Cannot derive 2D seams: {[c for c in cids if c not in world.regions]} not in world-topology")
+    elif len(cids) >= 2:
+        for seam in seam_pairs(world, cids):
+            tag = f"[seam {seam['a']}--{seam['b']} px={seam['box_px']}]"
+            pattern = f"vision_qa_step5_crop_seam_{seam['a']}--{seam['b']}*.json"
+            seam_matches = sorted(qa_dir.glob(pattern))
             if not seam_matches:
-                failures.append(f"[seam x={seam_x}] Missing 1:1 cross-continent seam crop vision_qa (vision_qa_step5_crop_seam_{seam_x}*.json)")
+                failures.append(f"{tag} Missing 1:1 cross-continent seam crop vision_qa ({pattern})")
                 continue
             for spath in seam_matches:
                 sdata = _load_verdict(spath)
-                failures += [f"[seam x={seam_x}] {f}" for f in check_bound_references(sdata, {canvas_path.name: canvas_disk_sha}, spath.name, self_path=spath)]
+                failures += [f"{tag} {f}" for f in check_bound_references(sdata, {canvas_path.name: canvas_disk_sha}, spath.name, self_path=spath)]
                 sscore = _score(sdata)
                 sp1s = _p1_defects(sdata)
                 if sscore < min_score:
-                    failures.append(f"[seam x={seam_x}] seam crop score {sscore} < {min_score} ({spath.name})")
+                    failures.append(f"{tag} seam crop score {sscore} < {min_score} ({spath.name})")
                 if sp1s:
                     sissues = "; ".join(f"{d.get('location')}: {d.get('issue', '')[:80]}" for d in sp1s)
-                    failures.append(f"[seam x={seam_x}] seam crop has {len(sp1s)} open P1 defect(s): {sissues}")
+                    failures.append(f"{tag} seam crop has {len(sp1s)} open P1 defect(s): {sissues}")
 
     falsifier_path = qa_dir / "aios_falsifier_step5.json"
     if not falsifier_path.exists():
@@ -461,8 +520,59 @@ def check_step5_gate(
             failures += check_bound_references(fdata, _world_refs(world), falsifier_path.name, self_path=falsifier_path)
 
     if world.topology is not None:
-        failures += [wtg.format_violation(v) for v in wtg.check_layout_bearings(world, wtg.strip_layout(cids))]
+        failures += [wtg.format_violation(v) for v in wtg.check_layout_bearings(world, bbox_layout(world, cids))]
     return failures
+
+
+def check_step5_freshness(
+    step5_dir: Path, step0_3_dir: Path, step4_dir: Path, studio_dir: Path | None = None
+) -> list[dict[str, str]]:
+    """STEP5_STALE findings: manifest lineage hashes that no longer match the live Step 0-3/4 files and world inputs."""
+    world = wtg.World(studio_dir) if studio_dir else wtg.World()
+    live_world = {
+        "world_overview_sha256": world.sha(world.surface_overview()),
+        "topology_sha256": world.sha(world.topology_path),
+    }
+    out: list[dict[str, str]] = []
+    for mpath in sorted(step5_dir.glob("*-manifest.json")):
+        try:
+            manifest = json.loads(mpath.read_text(encoding="utf-8"))
+        except ValueError:
+            manifest = None
+
+        def stale(cid: str, reason: str, name: str = mpath.name) -> None:
+            out.append({"code": "STEP5_STALE", "continent_id": cid, "manifest": name, "reason": reason})
+
+        continents = manifest.get("continents") if isinstance(manifest, dict) else None
+        if not isinstance(continents, list) or not continents:
+            stale("*", "manifest is unreadable or has no continents list")
+            continue
+        missing = [k for k in LINEAGE_KEYS if k not in manifest]
+        for cid in continents:
+            if missing:
+                stale(cid, f"manifest lacks lineage keys {','.join(missing)} (rendered before lineage tracking)")
+                continue
+            live_files = {
+                "step0_3_sha256": step0_3_dir / f"{cid}-step0-3.json",
+                "step4_sha256": step4_dir / f"{cid}-step4.json",
+            }
+            for key, path in live_files.items():
+                recorded = manifest[key].get(cid) if isinstance(manifest[key], dict) else None
+                if not isinstance(recorded, str):
+                    stale(cid, f"{key}: no recorded sha for {cid}")
+                elif not path.exists():
+                    stale(cid, f"{key}: live file missing {path.name}")
+                elif recorded != _sha256_file(path):
+                    stale(cid, f"{key} {recorded[:12]} != live {path.name} {_sha256_file(path)[:12]}")
+            for key, live in live_world.items():
+                if manifest[key] != live:
+                    stale(cid, f"{key} {str(manifest[key])[:12]} != live {live[:12]}")
+            if "underlay_sha256" in manifest:
+                recorded = manifest["underlay_sha256"].get(cid) if isinstance(manifest["underlay_sha256"], dict) else None
+                ul = step5_dir / f"{cid}-underlay.png"
+                if not isinstance(recorded, str) or not ul.exists() or recorded != _sha256_file(ul):
+                    stale(cid, f"underlay_sha256 for {cid} does not match {ul.name} on disk")
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -473,7 +583,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--min-score", type=float, default=7.0)
     parser.add_argument("--check-blueprints", action="store_true", help="Pre-paint blueprint cleanliness gate before ChatGPT.")
     parser.add_argument("--check-step0-1", metavar="CID", help="$0 Step 0-1 gate: WORLD-01..05 (no waivers) + compare panel + blind falsifier.")
+    parser.add_argument("--continent", action="append", metavar="CID", help="with --check-blueprints: limit to these continents (repeatable).")
+    parser.add_argument("--step4-dir", type=Path, default=ROOT / "content/studio/maps/step4")
+    parser.add_argument("--check-step5-freshness", action="store_true", help="Report STEP5_STALE when Step 5 manifests lag Step 0-4 (exit 0 unless --strict).")
+    parser.add_argument("--strict", action="store_true", help="with --check-step5-freshness: exit 1 if anything is stale.")
     args = parser.parse_args(argv)
+
+    if args.check_step5_freshness:
+        stale = check_step5_freshness(args.step5_dir, args.step0_3_dir, args.step4_dir)
+        for f in stale:
+            print(f"STEP5_STALE {f['continent_id']} {f['manifest']} {f['reason']}")
+        if not any(args.step5_dir.glob("*-manifest.json")):
+            print(f"no Step 5 manifests in {args.step5_dir}: nothing stale")
+        print(json.dumps({"step5_stale": len(stale), "continents": sorted({f["continent_id"] for f in stale})}))
+        return 1 if (stale and args.strict) else 0
 
     if args.check_step0_1:
         failures = check_step0_1_gate(args.check_step0_1, args.qa_dir, write_panel=True)
@@ -486,17 +609,17 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.check_blueprints:
-        cids = ["continent-04-verdant", "continent-01-hearthbloom-basin", "continent-02-clockwork-steppe"]
+        cids = args.continent or ["continent-04-verdant", "continent-01-hearthbloom-basin", "continent-02-clockwork-steppe"]
         failures = check_blueprints_preflight(args.step0_3_dir, args.step5_dir, cids)
         if failures:
             print(f"[BLOCKED] Blueprint preflight failed ({len(failures)} blocker(s)):", file=sys.stderr)
             for f in failures:
                 print(f"  - {f}", file=sys.stderr)
             return 1
-        print("[PASS] Blueprint preflight: all 3 clean 1200x1000 blueprints ready for ChatGPT.")
+        print(f"[PASS] Blueprint preflight: {len(cids)} clean blueprint(s) at their frame_km pixel size ready for ChatGPT.")
         return 0
 
-    failures = check_step5_gate(args.step5_dir, args.qa_dir, min_score=args.min_score)
+    failures = check_step5_gate(args.step5_dir, args.qa_dir, min_score=args.min_score, step0_3_dir=args.step0_3_dir, step4_dir=args.step4_dir)
     if failures:
         print(f"[BLOCKED] Step 5 QA Gate failed ({len(failures)} blocker(s)):", file=sys.stderr)
         for f in failures:

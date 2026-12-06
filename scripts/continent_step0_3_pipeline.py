@@ -34,6 +34,12 @@ RDP_EPS_KM = 0.02
 PORTAL_DEFAULT_Z_M = 70.0
 PORTAL_PAD_KM = 1.5
 RIVER_PORTAL_OFFSET_KM = 0.9
+# Each side of a border crossing stops this far inside its frame, so the two river ends meet within 100 m.
+RIVER_BORDER_INSET_KM = 0.04
+# surface.webp paints the Frostbound -> Hearthbloom river on the NW of the shared border, not beside the NE glacier pass.
+RIVER_CROSSING_WORLD_KM = {frozenset({"continent-05-frostbound", "continent-01-hearthbloom-basin"}): [19.09, 5.67]}
+# Bearing sector (deg, y up) of the lake shore a basin inflow must enter: surface.webp feeds the great lake from its NW bay.
+INFLOW_MOUTH_SECTOR_DEG = {"hearthbloom-great-lake": (130.0, 160.0)}
 DIR_VEC = {
     "E": (1.0, 0.0), "NE": (0.7071, -0.7071), "N": (0.0, -1.0), "NW": (-0.7071, -0.7071),
     "W": (-1.0, 0.0), "SW": (-0.7071, 0.7071), "S": (0.0, 1.0), "SE": (0.7071, 0.7071),
@@ -88,8 +94,8 @@ def region_frame_km(continent_id: str) -> tuple[float, float]:
     return round(x1 - x0, 4), round(y1 - y0, 4)
 
 
-# shortcut: legacy strip renderers (step5_map_art_renderer, map_landform_renderer, export_step4_vector_viewer) size
-# their canvas from this 12 x 10 km import-time frame; generate_continent sets each L0 frame. Upgrade them in Wave 2C.
+# shortcut: map_landform_renderer and biome_field still size from this 12 x 10 km import-time frame (the Step 5
+# painterly pipeline swaps each plate's frame in); generate_continent sets each L0 frame. Upgrade them in Wave 2C.
 set_frame(PROFILE_W_KM, PROFILE_H_KM)
 
 SURFACE_CONTINENTS = [
@@ -863,9 +869,11 @@ def derive_surface(continent_id: str, prof: dict[str, Any]) -> dict[str, Any]:
                 "water_body": "lagoon" if lagoon else "inland_lake",
                 "mask_class": 0 if lagoon else 2,
                 "lake_islands": len(loops) - 1,
+                "island_polygons_km": [ring for ring in (simplify(hole) for hole in loops[1:]) if len(ring) >= 3],
                 "area_km2": round(len(comp) * pw_km * ph_km, 3),
                 "center_km": [round(c, 3) for c in _ring_centroid(to_km(loops[0]))],
                 "polygon_km": poly,
+                "outer_polygon_km": simplify(loops[0]),
             }
         )
 
@@ -885,7 +893,8 @@ def derive_surface(continent_id: str, prof: dict[str, Any]) -> dict[str, Any]:
             lakes.append(
                 {
                     "id": spec["id"], "name": spec["name"], "kind": "lake", "water_body": "sky_tarn", "mask_class": None,
-                    "lake_islands": 0, "center_km": spec["center_km"], "polygon_km": poly,
+                    "lake_islands": 0, "island_polygons_km": [], "center_km": spec["center_km"], "polygon_km": poly,
+                    "outer_polygon_km": poly,
                 }
             )
 
@@ -950,6 +959,8 @@ def _inset(pt: list[float], km: float) -> list[float]:
 
 def river_crossing_world(portal: dict[str, Any]) -> list[float]:
     """Rivers cross a shared border beside its road portal, offset along the border so road and river never share a cell."""
+    if frozenset(portal["continents"]) in RIVER_CROSSING_WORLD_KM:
+        return RIVER_CROSSING_WORLD_KM[frozenset(portal["continents"])]
     a = portal["continents"][0]
     x0, y0, x1, y1 = load_l0()["regions"][a]["world_bbox_km"]
     wx, wy = portal["world_xy_km"]
@@ -1078,9 +1089,14 @@ def plan_rivers(
             for ox, oy in ((0, 0), (0.6, 0), (-0.6, 0), (0, 0.6), (0, -0.6))
         )
 
-    def lake_target(lake: dict[str, Any]) -> Any:
+    def lake_target(lake: dict[str, Any], sector: tuple[float, float] = (-180.0, 180.0)) -> Any:
         poly = lake["polygon_km"]
-        return lambda gx, gy: labels[gy][gx] == LAKE and point_in_poly(gx * STEP_KM, gy * STEP_KM, poly)
+        cx, cy = lake["center_km"]
+        return lambda gx, gy: (
+            labels[gy][gx] == LAKE
+            and sector[0] <= math.degrees(math.atan2(cy - gy * STEP_KM, gx * STEP_KM - cx)) <= sector[1]
+            and point_in_poly(gx * STEP_KM, gy * STEP_KM, poly)
+        )
 
     def point_target(pt: list[float]) -> Any:
         tx, ty = int(round(pt[0] / STEP_KM)), int(round(pt[1] / STEP_KM))
@@ -1129,13 +1145,13 @@ def plan_rivers(
         if continent_id not in chain:
             continue
         pos = chain.index(continent_id)
-        up = _inset(portal_local_km(river_crossing_world(_shared_portal(chain[pos - 1], continent_id)), continent_id), 0.1) if pos > 0 else None
-        down = _inset(portal_local_km(river_crossing_world(_shared_portal(continent_id, chain[pos + 1])), continent_id), 0.1) if pos < len(chain) - 1 else None
+        up = _inset(portal_local_km(river_crossing_world(_shared_portal(chain[pos - 1], continent_id)), continent_id), RIVER_BORDER_INSET_KM) if pos > 0 else None
+        down = _inset(portal_local_km(river_crossing_world(_shared_portal(continent_id, chain[pos + 1])), continent_id), RIVER_BORDER_INSET_KM) if pos < len(chain) - 1 else None
         central = [lk for lk in lakes if lk["id"] in ws["central_lakes"]]
         if central:
             lake = central[0]
             if up:
-                specs.append({"id": f"{_region_short(continent_id)}-inflow", "name": f"{region_name} Inflow", "source": up, "target": lake_target(lake), "sink": "lake", "flows_to": lake["id"], "widths": [70, 95, 125, 160]})
+                specs.append({"id": f"{_region_short(continent_id)}-inflow", "name": f"{region_name} Inflow", "source": up, "target": lake_target(lake, INFLOW_MOUTH_SECTOR_DEG.get(lake["id"], (-180.0, 180.0))), "sink": "lake", "flows_to": lake["id"], "widths": [70, 95, 125, 160]})
             if down:
                 specs.append({"id": "glaze-river" if lake["id"] == "hearthbloom-great-lake" else f"{lake['id']}-outflow", "name": "Glaze River" if lake["id"] == "hearthbloom-great-lake" else f"{lake['name']} Outflow", "source": shore_cell_near(lake, down), "target": point_target(down), "sink": "portal", "sink_xy": down, "flows_to": chain[pos + 1], "widths": [110, 135, 160, 190]})
         elif pos == 0 and down:

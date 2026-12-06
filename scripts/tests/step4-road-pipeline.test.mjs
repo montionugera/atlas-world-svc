@@ -50,14 +50,9 @@ test('Step 4 bounded 2-route connected chain passes guardrail, junction continui
   const s03 = JSON.parse(readFileSync(resolve(S03, 'continent-01-hearthbloom-basin-step0-3.json'), 'utf8'));
   const maro = s03.nodes.find((n) => n.id === 'town-lantern-hollow');
   assert.deepEqual(pilot.waypoints_km[0], [maro.x_km, maro.y_km], 'pilot starts at Maro Bell');
-  const br = pilot.bridge_crossings[0];
-  assert.ok(br, 'pilot route must have a bridge crossing');
-  assert.ok(s03.hydrology.some((h) => h.id === br.hydrology_id), `bridge ${br.id} crosses a live river`);
-  const brIdx = pilot.waypoints_km.reduce(
-    (best, p, i) => (Math.hypot(p[0] - br.x_km, p[1] - br.y_km) < Math.hypot(pilot.waypoints_km[best][0] - br.x_km, pilot.waypoints_km[best][1] - br.y_km) ? i : best),
-    0
-  );
-  assert.ok(brIdx > 0 && pilot.elevation_profile_m[brIdx] >= 50.0, 'bridge deck must sit above riverbed');
+  for (const br of pilot.bridge_crossings) {
+    assert.ok(s03.hydrology.some((h) => h.id === br.hydrology_id), `bridge ${br.id} crosses a live river`);
+  }
 });
 
 test('Step 4 rejects unknown route_id with non-zero exit code', () => {
@@ -85,6 +80,19 @@ test('Step 4 3-continent mainland: 100% routes, L0 portal highways, lineage, and
     assert.deepEqual(v.lake_crossing_routes, [], cid);
     assert.deepEqual(v.sea_crossing_routes, [], cid);
     assert.deepEqual(v.broken_junctions, [], cid);
+    const s03Doc = JSON.parse(readFileSync(resolve(S03, `${cid}-step0-3.json`), 'utf8'));
+    let bridges = 0;
+    for (const r of doc.routes) {
+      for (const br of r.bridge_crossings || []) {
+        bridges += 1;
+        assert.ok(s03Doc.hydrology.some((h) => h.id === br.hydrology_id), `${cid}/${r.id}: bridge ${br.id} crosses a live river`);
+        if (cid !== 'continent-01-hearthbloom-basin') continue; // 50 m is the Hearthbloom basin riverbed floor; Clockwork's valley sits at ~20-30 m
+        const wps = r.waypoints_km;
+        const brIdx = wps.reduce((best, p, i) => (Math.hypot(p[0] - br.x_km, p[1] - br.y_km) < Math.hypot(wps[best][0] - br.x_km, wps[best][1] - br.y_km) ? i : best), 0);
+        assert.ok(r.elevation_profile_m[brIdx] >= 50.0, `${cid}/${r.id}: bridge ${br.id} deck must sit above riverbed`);
+      }
+    }
+    if (cid === 'continent-01-hearthbloom-basin') assert.ok(bridges >= 1, 'Hearthbloom must keep at least one bridge');
     assert.equal(v.land_border_continuity_pct, 100.0, `${cid}: mainland borders must be 100% land`);
     const gates = TOPOLOGY.border_portals.filter((p) => p.continents.includes(cid)).length + TOPOLOGY.vertical_anchors.filter((a) => a.surface_region === cid).length;
     assert.equal(v.inter_continent_routes_count, gates, `${cid}: one highway per L0 border portal / vertical anchor`);

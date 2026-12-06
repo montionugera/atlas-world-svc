@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import compile_world_maps as cwm
+import step5_qa_gate as qa
 import world_topology_gates as wtg
 
 STUDIO = ROOT / "content" / "studio"
@@ -132,6 +133,39 @@ def test_hearthbloom_is_landlocked_with_its_great_central_lake(world):
     assert lake["kind"] == "lake" and lake["name"] == "Great Central Lake" and lake["area_km2"] > 5.0
 
 
+def test_hearthbloom_inflow_crosses_the_nw_border_from_frostbound_into_the_nw_bay(world):
+    hb = load(world["maps"] / "step0-3" / f"{HB}-step0-3.json")
+    fb = load(world["maps"] / "step0-3" / "continent-05-frostbound-step0-3.json")
+    inflow = next(x for x in hb["hydrology"] if x["id"] == "hearthbloom-basin-inflow")
+    outflow = next(x for x in fb["hydrology"] if x["kind"] == "river" and x["flows_to"] == HB)
+    sx, sy = inflow["waypoints_km"][0]
+    assert 4.5 <= sx <= 6.5 and sy <= 0.3, inflow["waypoints_km"][0]
+    hb_start = (hb["world_bbox_km"][0] + sx, hb["world_bbox_km"][1] + sy)
+    ex, ey = outflow["waypoints_km"][-1]
+    fb_end = (fb["world_bbox_km"][0] + ex, fb["world_bbox_km"][1] + ey)
+    assert math.hypot(hb_start[0] - fb_end[0], hb_start[1] - fb_end[1]) * 1000.0 <= 100.0, (hb_start, fb_end)
+    lake = next(x for x in hb["hydrology"] if x["id"] == "hearthbloom-great-lake")
+    mx, my = inflow["waypoints_km"][-1]
+    assert inflow["flows_to"] == lake["id"] and mx < lake["center_km"][0] and my < lake["center_km"][1], (mx, my)
+
+
+def test_great_lake_keeps_its_island_polygons(world):
+    doc = load(world["maps"] / "step0-3" / f"{HB}-step0-3.json")
+    w, h = doc["frame_km"]["width_km"], doc["frame_km"]["height_km"]
+    lake = next(x for x in doc["hydrology"] if x["id"] == "hearthbloom-great-lake")
+    rings = lake["island_polygons_km"]
+    assert lake["lake_islands"] >= 1 and len(rings) == lake["lake_islands"]
+    for ring in rings:
+        assert len(ring) >= 3 and all(0.0 <= x <= w and 0.0 <= y <= h for x, y in ring), ring
+    outer = lake["outer_polygon_km"]
+    assert len(outer) >= 3 and len(outer) < len(lake["polygon_km"])
+
+
+def test_hearthbloom_step4_routes_stay_bridged_after_the_nw_river(world):
+    v = load(world["maps"] / "step4" / f"{HB}-step4.json")["verification"]
+    assert (v["unbridged_water_routes"], v["failed_routes"], v["broken_junctions"]) == ([], [], [])
+
+
 def _seg_dist(p, a, b) -> float:
     dx, dy = b[0] - a[0], b[1] - a[1]
     t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy or 1.0)))
@@ -239,3 +273,53 @@ def test_game_db_web_reads_the_l0_output(world):
         env={**os.environ, "ATLAS_STUDIO_DIR": str(world["studio"])},
     )
     assert proc.returncode == 0, proc.stdout[-3000:] + proc.stderr[-2000:]
+
+
+def _py(*args: str | Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run([sys.executable, *map(str, args)], cwd=ROOT, capture_output=True, text=True, check=False)
+
+
+def test_step4_viewer_renders_hearthbloom_on_its_l0_frame(world, tmp_path):
+    out_html, out_png = tmp_path / "hb.html", tmp_path / "hb.png"
+    proc = _py("scripts/export_step4_vector_viewer.py", "--continent", HB, "--step0-3-dir", world["maps"] / "step0-3", "--step4-dir", world["maps"] / "step4", "--out-html", out_html, "--export-png", out_png)
+    assert proc.returncode == 0, proc.stderr[-2000:]
+    s03 = load(world["maps"] / "step0-3" / f"{HB}-step0-3.json")
+    s4 = load(world["maps"] / "step4" / f"{HB}-step4.json")
+    w_m, h_m = round(s03["frame_km"]["width_km"] * 1000), round(s03["frame_km"]["height_km"] * 1000)
+    page = out_html.read_text(encoding="utf-8")
+    assert f'viewBox="0 0 {w_m} {h_m}"' in page and "36000" not in page
+    assert len(s03["nodes"]) == 43 and len(s4["routes"]) >= 89
+    assert all(n["id"] in page for n in s03["nodes"]) and all(r["id"] in page for r in s4["routes"])
+    from PIL import Image
+
+    with Image.open(out_png) as im:
+        assert im.width == qa.frame_px(s03["frame_km"])[0] and im.height > qa.frame_px(s03["frame_km"])[1]
+        assert len(set(im.crop((0, 0, im.width, 40)).getdata())) > 1, "title header bar is blank"
+
+
+def test_step5_layout_blueprint_is_frame_sized_with_the_lock_stubbed(world, tmp_path):
+    stub = "import sys; sys.path.insert(0, 'scripts'); import step5_map_art_renderer as r; r.require_step0_1_gate_pass = lambda *a, **k: None; sys.exit(r.main(sys.argv[1:]))"
+    proc = subprocess.run([sys.executable, "-c", stub, "--layout-blueprint", "--continent", HB, "--step4-dir", world["maps"] / "step4", "--out-dir", tmp_path], cwd=ROOT, capture_output=True, text=True, check=False)
+    assert proc.returncode == 0, proc.stderr[-2000:]
+    frame = load(world["maps"] / "step0-3" / f"{HB}-step0-3.json")["frame_km"]
+    from PIL import Image
+
+    with Image.open(tmp_path / f"{HB}-layout-blueprint.png") as im:
+        assert im.size == qa.frame_px(frame) == (1536, 1229)
+    assert qa.check_blueprints_preflight(world["maps"] / "step0-3", tmp_path, [HB]) == []
+
+
+def test_step5_freshness_flags_live_plates_and_passes_a_matching_manifest(world, tmp_path):
+    maps = world["maps"]
+    stale = qa.check_step5_freshness(STUDIO / "maps" / "step5", maps / "step0-3", maps / "step4", world["studio"])
+    assert {f["continent_id"] for f in stale} >= set(STEP4) and all(f["code"] == "STEP5_STALE" for f in stale)
+    s4 = {cid: load(maps / "step4" / f"{cid}-step4.json") for cid in STEP4}
+    manifest = {
+        "continents": STEP4,
+        "step0_3_sha256": {cid: wtg.sha256_file(maps / "step0-3" / f"{cid}-step0-3.json") for cid in STEP4},
+        "step4_sha256": {cid: wtg.sha256_file(maps / "step4" / f"{cid}-step4.json") for cid in STEP4},
+        "world_overview_sha256": s4[HB]["world_overview_sha256"],
+        "topology_sha256": s4[HB]["topology_sha256"],
+    }
+    (tmp_path / "three-continents-step5-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    assert qa.check_step5_freshness(tmp_path, maps / "step0-3", maps / "step4", world["studio"]) == []
