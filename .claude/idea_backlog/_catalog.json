@@ -2646,5 +2646,11 @@
     "title": "Map 5-step catch-up wave 1: dynamic-frame Step 4/5 tooling, NW river, STEP5_STALE gate",
     "created_at": "2026-12-06T00:34:44.621095+00:00",
     "promoted_to": "F-340"
+  },
+  {
+    "id": "I-427",
+    "title": "Map 5-step catch-up wave 2: regenerate 9 surface step0-3, step4 01/02/04, bundle, index; Step 4 review pack",
+    "created_at": "2026-12-06T04:25:59.404769+00:00",
+    "promoted_to": null
   }
 ]
