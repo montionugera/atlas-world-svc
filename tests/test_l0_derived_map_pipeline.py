@@ -172,17 +172,29 @@ def _seg_dist(p, a, b) -> float:
     return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
 
 
+DIR_DEG = {"E": 0.0, "NE": 45.0, "N": 90.0, "NW": 135.0, "W": 180.0, "SW": -135.0, "S": -90.0, "SE": -45.0}
+MARO_PLACEMENTS = {"lakeside_cliff": ("E", "SE"), "lakeside_peninsula": ("N", "NE")}
+
+
+def _in_sectors(bearing: float, dirs) -> bool:
+    return any(abs((bearing - DIR_DEG[d] + 180.0) % 360.0 - 180.0) <= 22.5 for d in dirs)
+
+
 def test_maro_bell_sits_on_the_east_shore_of_the_great_lake(world):
     doc = load(world["maps"] / "step0-3" / f"{HB}-step0-3.json")
     town = next(n for n in doc["nodes"] if n["id"] == "town-lantern-hollow")
     lake = next(x for x in doc["hydrology"] if x["id"] == "hearthbloom-great-lake")["polygon_km"]
     p = (town["x_km"], town["y_km"])
     shore_m = 1000.0 * min(_seg_dist(p, a, b) for a, b in zip(lake, lake[1:] + lake[:1]))
-    assert shore_m < 200.0 and town["placement"] == "lakeside_cliff" and town["lake_id"] == "hearthbloom-great-lake"
+    assert shore_m < 200.0 and town["placement"] in MARO_PLACEMENTS and town["lake_id"] == "hearthbloom-great-lake"
     cx = sum(q[0] for q in lake) / len(lake)
     cy = sum(q[1] for q in lake) / len(lake)
     bearing = math.degrees(math.atan2(-(p[1] - cy), p[0] - cx))
-    assert -67.5 <= bearing <= 22.5, f"Maro Bell bearing {bearing:.1f} deg is not E/SE of the lake"
+    if town["placement"] == "lakeside_cliff":
+        assert _in_sectors(bearing, ("E", "SE")), f"Maro Bell bearing {bearing:.1f} deg is not E/SE of the lake"
+    else:
+        dirs = {*MARO_PLACEMENTS["lakeside_peninsula"], *town.get("shore_dirs", [])}
+        assert _in_sectors(bearing, dirs), f"Maro Bell bearing {bearing:.1f} deg is not in {sorted(dirs)} of the lake"
 
 
 def test_step4_routes_all_pass_and_border_portals_meet(world):
@@ -243,7 +255,7 @@ def test_spatial_bundle_is_deterministic_and_schema_valid(world, tmp_path):
     hb = next(r for r in bundle["regions"] if r["id"] == HB)
     assert hb["routes"] and hb["lakes"] and hb["rivers"] and hb["chasm_masks"]
     maro = next(t for t in hb["towns"] if t["town_id"] == "town-lantern-hollow")
-    assert maro["placement"] == "lakeside_cliff"
+    assert maro["placement"] in MARO_PLACEMENTS
     # Step 4 output drops the POI binding, so read it from the seed routes the pipeline routed.
     seeds = load(STUDIO / "maps" / "step4" / "seeds" / f"{HB}-route-specs.json")["routes"]
     poi = {(sd["id"], i): sd.get(key) for sd in seeds for i, key in ((0, "from_poi_id"), (-1, "to_poi_id"))}

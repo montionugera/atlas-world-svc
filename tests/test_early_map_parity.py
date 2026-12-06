@@ -83,7 +83,7 @@ def test_ev1_cli_blocks_the_unfixed_hearthbloom_shore(tmp_path: Path, out_dir: P
 
 
 def test_ev1_fails_closed_without_bearings_or_plan() -> None:
-    lock = {k: v for k, v in LIVE_LOCK.items()}
+    lock = {k: v for k, v in LIVE_LOCK.items() if k not in {"water_wrap_dirs", "dry_dirs", "town_3d_plan"}}
     node = next(n for n in broken_step4()["nodes"] if n["id"] == TOWN)
     failures, _ = emp.check_town(broken_step4(), node, lock, None, "t")
     assert any("no water_wrap_dirs/dry_dirs and no 3D town plan" in f for f in failures)
@@ -146,18 +146,22 @@ def test_ev3_passes_in_budget_capitals_160px_apart(tmp_path: Path) -> None:
     assert _two_capitals(tmp_path, 95.0, 1.60) == []
 
 
-def _spacing_at(xy: tuple[float, float]) -> str:
+def _spacing_at(xy: tuple[float, float], siblings_km: dict[str, float] | None = None) -> str:
     doc = live_step4()
     town = next(n for n in doc["nodes"] if n["id"] == TOWN)
     town["x_km"], town["y_km"] = xy
+    for n in doc["nodes"]:
+        if n["id"] in (siblings_km or {}):
+            n["x_km"], n["y_km"] = xy[0] + siblings_km[n["id"]], xy[1]
     failures, _ = emp.check_spacing(doc, {TOWN: PENINSULA_LOCK}, {TOWN: emp.load_town_plan(ROOT / PLAN)}, "t")
     return "\n".join(failures)
 
 
 def test_ev3_flags_siblings_buried_in_the_capital_icon() -> None:
-    text = _spacing_at(PENINSULA_XY)
-    for sib, d in (("hunting-area-kiln-east-orchard", "0.050"), ("hunting-area-clover-south-gate", "0.570"), ("dungeon-boss-great-bell", "0.690")):
-        assert f"{sib} is {d} km from locked town {TOWN} (< 0.85 km sibling clearance)" in text
+    buried = {"hunting-area-kiln-east-orchard": 0.05, "hunting-area-clover-south-gate": 0.57, "dungeon-boss-great-bell": 0.69}
+    text = _spacing_at(PENINSULA_XY, buried)
+    for sib, d in buried.items():
+        assert f"{sib} is {d:.3f} km from locked town {TOWN} (< 0.85 km sibling clearance)" in text
     assert "lake island" not in text, "r_2d 58 px + 10 px clears the island 69.9 px away"
 
 
