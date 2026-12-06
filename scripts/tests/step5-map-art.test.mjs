@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -151,4 +151,26 @@ test('Step 5 renderer exits cleanly with code 2 and no traceback when Step 4 dir
   assert.equal(res.status, 2);
   assert.match(res.stderr, /ERROR:/);
   assert.doesNotMatch(res.stderr, /Traceback/);
+});
+
+// F-343 EV-1: the pre-paint gate blocks Maro Bell on the pre-fix (8.069, 7.481) shore and writes its diagnostic card.
+test('Early parity gate blocks the unfixed Hearthbloom town lock before any paint (EV-1)', () => {
+  const hb = 'continent-01-hearthbloom-basin';
+  const tmp = mkdtempSync(join(tmpdir(), 'early-parity-'));
+  const cards = resolve(ROOT, 'build', `early-parity-node-${process.pid}`);
+  try {
+    const doc = JSON.parse(readFileSync(resolve(ROOT, `content/studio/maps/step4/${hb}-step4.json`), 'utf8'));
+    Object.assign(doc.nodes.find((n) => n.id === 'town-lantern-hollow'), { x_km: 8.069, y_km: 7.481 });
+    mkdirSync(resolve(tmp, 'step4'));
+    writeFileSync(resolve(tmp, 'step4', `${hb}-step4.json`), JSON.stringify(doc));
+    const gate = resolve(ROOT, 'scripts/step5_qa_gate.py');
+    const res = spawnSync('python3', [gate, '--check-early-parity', '--continent', hb, '--step4-dir', resolve(tmp, 'step4'), '--out-dir', cards], { cwd: ROOT, encoding: 'utf8' });
+    assert.equal(res.status, 1, res.stdout + res.stderr);
+    assert.match(res.stderr, /EV-1: S must be water but Step 4 water_frac 0\.00/);
+    assert.doesNotMatch(res.stderr, /Traceback/);
+    assert.deepEqual(readdirSync(cards), [`_early_parity_${hb}.png`]);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+    rmSync(cards, { recursive: true, force: true });
+  }
 });
