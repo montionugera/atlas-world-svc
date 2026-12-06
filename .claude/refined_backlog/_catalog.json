@@ -4444,8 +4444,9 @@
     "title": "Wave A2: forward-compat tests for lakeside_peninsula (L0 bearing + EV-1/EV-3 self-contained)",
     "from_idea": "I-431",
     "created_at": "2026-12-06T11:07:33.434742+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-06T11:07:52.441903+00:00"
   }
 ]
