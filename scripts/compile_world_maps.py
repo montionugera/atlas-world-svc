@@ -2155,7 +2155,7 @@ def build_spatial_bundle(studio_dir: Path = CONTENT_DIR / "studio") -> dict[str,
                 # Only L0 town_locks carry a placement until Phase 4 locks every town; the rest are unlocked inland towns.
                 "placement": n.get("placement") or "inland",
             }
-            for key in ("lake_id", "shore_dirs", "lock_status"):
+            for key in ("lake_id", "shore_dirs", "lock_status", "map_tier", "water_wrap_dirs", "dry_dirs", "town_3d_plan"):
                 if n.get(key) is not None:
                     town[key] = n[key]
             towns.append(town)

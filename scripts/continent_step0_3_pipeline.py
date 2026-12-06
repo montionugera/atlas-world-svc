@@ -18,6 +18,7 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
 import biome_field as bf
+import early_map_parity as emp
 import world_topology_gates as wtg
 from compile_world_maps import refresh_studio_maps_index
 from PIL import Image
@@ -1323,8 +1324,51 @@ def _nearest_cell(x_km: float, y_km: float, pred: Any) -> list[float]:
     raise RuntimeError(f"no cell near ({x_km}, {y_km})")
 
 
-def town_lock_anchors(continent_id: str, surf: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """L0 town_locks: a lakeside_cliff town sits on dry land just outside the lake shore, on its shore_dirs side."""
+PENINSULA_SEARCH_KM = 1.0
+PENINSULA_SHORE_KM = (0.08, 0.25)
+LOCK_KEYS = ("map_tier", "water_wrap_dirs", "dry_dirs", "town_3d_plan")
+
+
+def _map_position_km(d: dict[str, Any]) -> list[float] | None:
+    mp = (d.get("geography") or {}).get("map_position")
+    if not mp or "x" not in mp or "y" not in mp:
+        return None
+    return [max(1.0, min(W_KM - 1.0, float(mp["x"]) / 100.0 * W_KM)), max(1.0, min(H_KM - 1.0, float(mp["y"]) / 100.0 * H_KM))]
+
+
+def _peninsula_xy(lock: dict[str, Any], lake: dict[str, Any], surf: dict[str, Any], center: list[float]) -> tuple[float, float]:
+    """Dry shore cell within PENINSULA_SEARCH_KM of the district centre whose water wraps the lock's water_wrap_dirs and not
+    its dry_dirs: most sectors satisfied, then the weakest water sector strongest, the wettest dry sector driest, nearest."""
+    labels, outer = surf["labels"], lake["outer_polygon_km"]
+    want_water, want_dry = lock["water_wrap_dirs"], lock["dry_dirs"]
+
+    def wet(x: float, y: float) -> bool:
+        if not (0.0 <= x <= W_KM and 0.0 <= y <= H_KM):
+            return False
+        ix, iy = _cell(x, y)
+        return labels[iy][ix] in (OCEAN, LAKE)
+
+    best = None
+    for iy in range(NY):
+        for ix in range(NX):
+            x, y = ix * STEP_KM, iy * STEP_KM
+            prox = math.hypot(x - center[0], y - center[1])
+            if prox > PENINSULA_SEARCH_KM or labels[iy][ix] != LAND or point_in_poly(x, y, outer):
+                continue
+            if not PENINSULA_SHORE_KM[0] <= dist_to_poly(x, y, outer) <= PENINSULA_SHORE_KM[1]:
+                continue
+            fr = emp.sector_fracs(x, y, wet)
+            sat = sum(fr[d] >= emp.WATER_FRAC_MIN for d in want_water) + sum(fr[d] <= emp.WATER_FRAC_MIN for d in want_dry)
+            key = (-sat, -round(min(fr[d] for d in want_water), 2), round(max((fr[d] for d in want_dry), default=0.0), 2), round(prox, 4), ix, iy)
+            best = min(best, key) if best else key
+    if best is None:
+        raise RuntimeError(f"no dry shore cell for {lock['town_id']} within {PENINSULA_SEARCH_KM} km of its district centre on {lock['lake_id']}")
+    return best[-2] * STEP_KM, best[-1] * STEP_KM
+
+
+def town_lock_anchors(continent_id: str, surf: dict[str, Any], all_dists: dict[str, dict[str, Any]] | None = None) -> dict[str, dict[str, Any]]:
+    """L0 town_locks: a lakeside_cliff town sits on dry land just outside the lake shore, on its shore_dirs side;
+    a lakeside_peninsula town sits on the shore cell whose sector water matches its water_wrap_dirs / dry_dirs."""
     out: dict[str, dict[str, Any]] = {}
     for lock in load_l0()["topology"]["town_locks"]:
         if lock["region_id"] != continent_id:
@@ -1332,31 +1376,53 @@ def town_lock_anchors(continent_id: str, surf: dict[str, Any]) -> dict[str, dict
         lake = next((lk for lk in surf["lakes"] if lk["id"] == lock["lake_id"]), None)
         if lake is None:
             raise ValueError(f"{continent_id}: town lock {lock['town_id']} names lake {lock['lake_id']!r}, which the surface mask does not hold")
-        ux = sum(DIR_VEC[d][0] for d in lock["shore_dirs"])
-        uy = sum(DIR_VEC[d][1] for d in lock["shore_dirs"])
-        norm = math.hypot(ux, uy)
-        ux, uy = ux / norm, uy / norm
         poly = lake["polygon_km"]
-        cx, cy = lake["center_km"]
-        sx, sy = max(poly, key=lambda p: (p[0] - cx) * ux + (p[1] - cy) * uy)
-        for k in range(1, 40):
-            px, py = sx + ux * 0.02 * k, sy + uy * 0.02 * k
-            ix, iy = _cell(px, py)
-            if surf["labels"][iy][ix] == LAND and not point_in_poly(px, py, poly) and dist_to_poly(px, py, poly) >= 0.09:
-                out[lock["town_id"]] = {
-                    "x_km": round(px, 3),
-                    "y_km": round(py, 3),
-                    "placement": lock["placement"],
-                    "lake_id": lock["lake_id"],
-                    "shore_dirs": lock["shore_dirs"],
-                    "lock_status": lock["status"],
-                    "district_id": lock["district_id"],
-                    "shore_distance_m": round(dist_to_poly(px, py, poly) * 1000.0, 1),
-                }
-                break
+        if lock["placement"] == "lakeside_peninsula":
+            center = _map_position_km((all_dists or {}).get(lock["district_id"]) or {}) or lake["center_km"]
+            px, py = _peninsula_xy(lock, lake, surf, center)
         else:
-            raise RuntimeError(f"{continent_id}: no dry shore for {lock['town_id']} on the {lock['shore_dirs']} side of {lock['lake_id']}")
+            ux = sum(DIR_VEC[d][0] for d in lock["shore_dirs"])
+            uy = sum(DIR_VEC[d][1] for d in lock["shore_dirs"])
+            norm = math.hypot(ux, uy)
+            ux, uy = ux / norm, uy / norm
+            cx, cy = lake["center_km"]
+            sx, sy = max(poly, key=lambda p: (p[0] - cx) * ux + (p[1] - cy) * uy)
+            for k in range(1, 40):
+                px, py = sx + ux * 0.02 * k, sy + uy * 0.02 * k
+                ix, iy = _cell(px, py)
+                if surf["labels"][iy][ix] == LAND and not point_in_poly(px, py, poly) and dist_to_poly(px, py, poly) >= 0.09:
+                    break
+            else:
+                raise RuntimeError(f"{continent_id}: no dry shore for {lock['town_id']} on the {lock['shore_dirs']} side of {lock['lake_id']}")
+        out[lock["town_id"]] = {
+            "x_km": round(px, 3),
+            "y_km": round(py, 3),
+            "placement": lock["placement"],
+            "lake_id": lock["lake_id"],
+            "shore_dirs": lock["shore_dirs"],
+            "lock_status": lock["status"],
+            "district_id": lock["district_id"],
+            "shore_distance_m": round(dist_to_poly(px, py, poly) * 1000.0, 1),
+            **{k: lock[k] for k in LOCK_KEYS if k in lock},
+        }
     return out
+
+
+def _clear_of_locks(px: float, py: float, a: float, locked: list[tuple[float, float, float]], snap: Any) -> tuple[float, float]:
+    """Push a non-town node out of every locked town's sibling clearance (0.85 km capital/peninsula, 0.55 km other)."""
+    if all(math.hypot(px - tx, py - ty) >= need for tx, ty, need in locked):
+        return px, py
+    tx, ty, need = min(locked, key=lambda t: math.hypot(px - t[0], py - t[1]) - t[2])
+    base = math.atan2(py - ty, px - tx) if math.hypot(px - tx, py - ty) > 1e-9 else a
+    for extra in (0.05, 0.15, 0.3):
+        for k in range(16):
+            ang = base + (k + 1) // 2 * (math.pi / 8.0) * (1 if k % 2 else -1)
+            cx = max(0.85, min(W_KM - 0.85, tx + (need + extra) * math.cos(ang)))
+            cy = max(0.85, min(H_KM - 0.85, ty + (need + extra) * math.sin(ang)))
+            sx, sy = snap(cx, cy)
+            if all(math.hypot(sx - ox, sy - oy) >= n for ox, oy, n in locked):
+                return sx, sy
+    raise RuntimeError(f"no spot clear of locked towns near ({px:.3f}, {py:.3f})")
 
 
 def _coast_distance_km(sea: list[list[bool]]) -> list[list[float]]:
@@ -1634,7 +1700,7 @@ def generate_continent(
     surf = derive_surface(continent_id, prof)
     labels, landmass, islands = surf["labels"], surf["landmass"], surf["islands"]
     lake_polys = [lk["polygon_km"] for lk in surf["lakes"]]
-    anchors = town_lock_anchors(continent_id, surf)
+    anchors = town_lock_anchors(continent_id, surf, all_dists)
     dem1, sea_mask = build_dem(continent_id, prof, labels, anchors)
     specs = plan_rivers(continent_id, cont.get("name", continent_id), surf, dem1)
     river_entries = build_rivers(continent_id, specs, landmass, labels)
@@ -1710,10 +1776,9 @@ def generate_continent(
         if did not in all_dists:
             raise FileNotFoundError(f"{continent_id}: missing district JSON for '{did}'")
         d = all_dists[did]
-        mp = (d.get("geography") or {}).get("map_position")
-        if mp and "x" in mp and "y" in mp and len(d_ids) > 3:
-            cx_km = max(1.0, min(W_KM - 1.0, float(mp["x"]) / 100.0 * W_KM))
-            cy_km = max(1.0, min(H_KM - 1.0, float(mp["y"]) / 100.0 * H_KM))
+        mp = _map_position_km(d)
+        if mp and len(d_ids) > 3:
+            cx_km, cy_km = mp
         elif len(d_ids) <= 3:
             cx_km = round(W_KM * (idx + 0.5) / len(d_ids), 3)
             cy_km = round(H_KM * 0.45 + (0.09 * H_KM if idx % 2 == 0 else -0.09 * H_KM), 3)
@@ -1732,6 +1797,7 @@ def generate_continent(
             return (all_nodes.get(nid) or {}).get("node_type") or gn.get("node_type") or ("town" if str(nid).startswith("town-") else "hunting_area")
 
         n_dist_towns = sum(1 for gn in gns if node_type(gn) == "town")
+        locked = [(a["x_km"], a["y_km"], emp.sibling_clearance_km(a)) for a in anchors.values() if a["district_id"] == did]
         dist_town_seen = 0
         placed_dist_towns: list[tuple[float, float]] = []
         for g_idx, gn in enumerate(gns):
@@ -1778,6 +1844,8 @@ def generate_continent(
                                 break
                         if found_sep:
                             break
+            if kind != "town" and locked:
+                px_km, py_km = _clear_of_locks(px_km, py_km, 2.0 * math.pi * g_idx / max(1, len(gns)), locked, snap)
             if kind == "town":
                 placed_dist_towns.append((px_km, py_km))
             node = {

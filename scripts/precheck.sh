@@ -501,6 +501,8 @@ studio_hierarchy() {
   python3 -m pytest "$REPO_ROOT/tests/test_world_topology_gates.py" -q -p no:cacheprovider || return 1
   # F-329: L0-derived Step 0-3 + Step 4 regenerated in a tmp studio pass WORLD-01..05 with no waivers (~60s).
   python3 -m pytest "$REPO_ROOT/tests/test_l0_derived_map_pipeline.py" -q -p no:cacheprovider || return 1
+  # F-343: early map parity EV-1..4, WORLD-06 live locks, peninsula solver (~25s).
+  python3 -m pytest "$REPO_ROOT/tests/test_early_map_parity.py" -q -p no:cacheprovider || return 1
 }
 
 # Godot 4.7 3D import invariants (--strict-3d): locks in the 5 zero-baseline

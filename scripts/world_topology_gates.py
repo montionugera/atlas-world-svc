@@ -962,8 +962,20 @@ def check_lineage_stale(world: World) -> list[dict[str, Any]]:
     return out
 
 
+def _emp() -> Any:
+    """Lazy: early_map_parity imports this module, and callers may import this one as scripts.world_topology_gates."""
+    here = str(Path(__file__).resolve().parent)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import early_map_parity
+
+    return early_map_parity
+
+
 def check_town_locks(world: World) -> list[dict[str, Any]]:
-    """WORLD-06 Phase 1 stub: references must resolve; full town verification arrives in Phase 4."""
+    """WORLD-06: references resolve; locked_phase4 towns also pass bearings, 3D plan and EV-1 shoreline parity."""
+    emp = _emp()
+
     out = []
     lakes = {
         lake for ws in world.topology["watersheds"] for lake in ws["central_lakes"]
@@ -1005,16 +1017,46 @@ def check_town_locks(world: World) -> list[dict[str, Any]]:
                     f"{lock['town_id']}: lake_id {lock['lake_id']!r} is no watershed central lake",
                 )
             )
-        if lock["status"] != "pending_phase4":
+        if lock["status"] not in emp.LOCK_STATUSES:
             out.append(
                 _v(
                     "WORLD-06",
                     rid,
                     "TOWN_LOCK",
-                    f"{lock['town_id']}: status {lock['status']!r} needs the Phase 4 town gate, which does not exist yet",
+                    f"{lock['town_id']}: status {lock['status']!r} is not one of {list(emp.LOCK_STATUSES)}",
                 )
             )
+        elif lock["status"] == "locked_phase4":
+            out += [_v("WORLD-06", rid, "TOWN_LOCK", f"{lock['town_id']}: {msg}") for msg in _locked_town_failures(world, lock)]
     return out
+
+
+def _locked_town_failures(world: World, lock: dict[str, Any]) -> list[str]:
+    """locked_phase4: bearings are disjoint non-empty 8-way sets, the 3D plan parses, and EV-1 holds on the Step 4 doc."""
+    emp = _emp()
+
+    out = []
+    wet, dry = lock.get("water_wrap_dirs"), lock.get("dry_dirs")
+    for key, dirs in (("water_wrap_dirs", wet), ("dry_dirs", dry)):
+        if not isinstance(dirs, list) or not dirs or not set(dirs) <= set(emp.DIRS8):
+            out.append(f"{key} {dirs!r} must be a non-empty subset of {list(emp.DIRS8)}")
+    if not out and set(wet) & set(dry):
+        out.append(f"water_wrap_dirs and dry_dirs share {sorted(set(wet) & set(dry))}")
+    plan = None
+    if not lock.get("town_3d_plan"):
+        out.append("locked_phase4 needs town_3d_plan")
+    else:
+        try:
+            plan = emp.load_town_plan(world.root / lock["town_3d_plan"])
+        except ValueError as exc:
+            out.append(f"town_3d_plan {lock['town_3d_plan']}: {exc}")
+    doc = world.step4.get(lock["region_id"])
+    if out or doc is None:
+        return out
+    node = next((n for n in doc.get("nodes") or [] if n.get("id") == lock["town_id"]), None)
+    if node is None:
+        return [f"not a node of {lock['region_id']}-step4.json"]
+    return emp.check_town(doc, node, lock, plan, "EV-1", gates=False)[0]
 
 
 def measure(

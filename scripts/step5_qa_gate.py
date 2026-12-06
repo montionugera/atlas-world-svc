@@ -15,6 +15,10 @@ Blocks delivery (exit 1) unless ALL of the following hold for the current Step 5
 target continent, a deterministic 3-panel compare PNG, and a SHA-256 bound blind falsifier JSON
 (`step0_1_falsifier_<cid>.json`). The Step 5 paint/render entry points call
 `require_step0_1_gate_pass` before any paid or rendering call; there is no bypass.
+
+`--check-early-parity` (EV-1..3) checks every town lock's 3D plan against its Step 4 shoreline, gates, tier budget and
+clearances and writes `_early_parity_<cid>.png`; `--check-underlay-drift` (EV-4) aligns a painted underlay's water with
+Step 4 water. `--check-blueprints` runs EV-1..3 too, on every continent with town_locks.
 """
 
 from __future__ import annotations
@@ -34,6 +38,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
+import early_map_parity as emp
 import world_topology_gates as wtg
 
 DEFAULT_QA_DIR = ROOT / "content/studio/maps/qa-verdicts"
@@ -335,8 +340,41 @@ def _expected_px(step0_3_dir: Path, cid: str) -> tuple[int, int] | None:
     return frame_px(json.loads(doc_path.read_text(encoding="utf-8"))["frame_km"])
 
 
-def check_blueprints_preflight(step0_3_dir: Path, step5_dir: Path, cids: list[str]) -> list[str]:
+def check_early_parity_gate(cids: list[str], step4_dir: Path, out_dir: Path, studio_dir: Path = wtg.DEFAULT_STUDIO_DIR) -> list[str]:
+    """EV-1..3 for each continent with town_locks; writes the `_early_parity_<cid>.png` diagnostic card to `out_dir`."""
+    failures = qa_dir_failures(out_dir)
+    if failures:
+        return failures
+    try:
+        locks = wtg._load_json_strict(studio_dir / "world-topology.json").get("town_locks") or []
+    except (OSError, ValueError, AttributeError) as exc:
+        return [f"world-topology.json unreadable: {exc}"]
+    for cid in cids:
+        if not any(lk.get("region_id") == cid for lk in locks):
+            continue
+        s4 = step4_dir / f"{cid}-step4.json"
+        if not s4.is_file():
+            failures.append(f"[{cid}] EV-1: missing Step 4 doc {s4} for its town locks")
+            continue
+        doc = wtg._load_json_strict(s4)
+        f, details = emp.check_early_parity(cid, doc, locks, studio_dir.parents[1])
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / f"_early_parity_{cid}.png").write_bytes(emp.render_card(cid, doc, details, f))
+        failures += f
+    return failures
+
+
+def check_blueprints_preflight(
+    step0_3_dir: Path,
+    step5_dir: Path,
+    cids: list[str],
+    check_early_parity: bool = False,
+    step4_dir: Path | None = None,
+    out_dir: Path = DEFAULT_QA_DIR,
+) -> list[str]:
     failures: list[str] = []
+    if check_early_parity:
+        failures += check_early_parity_gate(cids, step4_dir or ROOT / "content/studio/maps/step4", out_dir)
     for cid in cids:
         doc_path = step0_3_dir / f"{cid}-step0-3.json"
         if not doc_path.exists():
@@ -587,7 +625,41 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--step4-dir", type=Path, default=ROOT / "content/studio/maps/step4")
     parser.add_argument("--check-step5-freshness", action="store_true", help="Report STEP5_STALE when Step 5 manifests lag Step 0-4 (exit 0 unless --strict).")
     parser.add_argument("--strict", action="store_true", help="with --check-step5-freshness: exit 1 if anything is stale.")
+    parser.add_argument("--check-early-parity", action="store_true", help="EV-1..3: town-lock 3D plans vs Step 4 shoreline, gates, tiers, clearances.")
+    parser.add_argument("--check-underlay-drift", action="store_true", help="EV-4: --underlay PNG water vs Step 4 water for one --continent.")
+    parser.add_argument("--underlay", type=Path, help="with --check-underlay-drift: the painted underlay PNG.")
+    parser.add_argument("--out-dir", type=Path, help="diagnostic card directory (default --qa-dir; never under /tmp).")
     args = parser.parse_args(argv)
+    out_dir = args.out_dir or args.qa_dir
+
+    if args.check_underlay_drift:
+        if not args.underlay or not args.continent or len(args.continent) != 1:
+            parser.error("--check-underlay-drift needs --underlay PNG and exactly one --continent")
+        cid = args.continent[0]
+        s4 = args.step4_dir / f"{cid}-step4.json"
+        if not s4.is_file() or not args.underlay.is_file():
+            print(f"[BLOCKED] EV-4: missing {s4 if not s4.is_file() else args.underlay}", file=sys.stderr)
+            return 1
+        failures, res = emp.check_underlay_drift(cid, wtg._load_json_strict(s4), args.underlay)
+        print(json.dumps(res, sort_keys=True))
+        if failures:
+            print(f"[BLOCKED] EV-4 underlay drift ({len(failures)} blocker(s)):", file=sys.stderr)
+            for f in failures:
+                print(f"  - {f}", file=sys.stderr)
+            return 1
+        print(f"[PASS] EV-4: {args.underlay.name} water aligns with {cid} Step 4 (drift {res['drift_px']} px, IoU {res['iou_at_zero']}).")
+        return 0
+
+    if args.check_early_parity:
+        cids = args.continent or ["continent-04-verdant", "continent-01-hearthbloom-basin", "continent-02-clockwork-steppe"]
+        failures = check_early_parity_gate(cids, args.step4_dir, out_dir)
+        if failures:
+            print(f"[BLOCKED] Early map parity EV-1..3 failed ({len(failures)} blocker(s)); card(s) in {out_dir}:", file=sys.stderr)
+            for f in failures:
+                print(f"  - {f}", file=sys.stderr)
+            return 1
+        print(f"[PASS] Early map parity EV-1..3: {len(cids)} continent(s); card(s) in {out_dir}.")
+        return 0
 
     if args.check_step5_freshness:
         stale = check_step5_freshness(args.step5_dir, args.step0_3_dir, args.step4_dir)
@@ -610,7 +682,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.check_blueprints:
         cids = args.continent or ["continent-04-verdant", "continent-01-hearthbloom-basin", "continent-02-clockwork-steppe"]
-        failures = check_blueprints_preflight(args.step0_3_dir, args.step5_dir, cids)
+        failures = check_blueprints_preflight(args.step0_3_dir, args.step5_dir, cids, check_early_parity=True, step4_dir=args.step4_dir, out_dir=out_dir)
         if failures:
             print(f"[BLOCKED] Blueprint preflight failed ({len(failures)} blocker(s)):", file=sys.stderr)
             for f in failures:
