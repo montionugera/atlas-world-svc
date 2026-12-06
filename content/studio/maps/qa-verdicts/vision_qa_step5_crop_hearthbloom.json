@@ -1,0 +1,41 @@
+{
+  "verifier": "audy",
+  "tool": "audy",
+  "verifier_message_id": "28acc9a3-2fac-49f8-b445-d4f2c1e4864e",
+  "continent_id": "continent-01-hearthbloom-basin",
+  "plate_sha256": "d1a6a45418f5d034ef23dcd17829416bd10f62e189a36ca89bcc960e5d495d76",
+  "crop_sha256": "92fd7383d24566d7b6c3e90b5de2b811e693981de336c918cc6bf845b0ec241e",
+  "artifact_sha256": "92fd7383d24566d7b6c3e90b5de2b811e693981de336c918cc6bf845b0ec241e",
+  "verdict": "PASS",
+  "overall_score": 9.2,
+  "p1_count": 0,
+  "checked_references": [
+    {
+      "path": "content/studio/maps/painted/world-godscar/surface.webp",
+      "sha256": "2dfeeeffcc0df6b1e76f6aa4495f1cab3c039f4b07bb532893e15a57dcfdd826"
+    },
+    {
+      "path": "content/studio/maps/world-godscar-surface-mask.png",
+      "sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d"
+    },
+    {
+      "path": "content/studio/world-topology.json",
+      "sha256": "f9e5209c858e5749600d3da6136615060dd750e0aa8f02b3d05ec55b5d7bd587"
+    },
+    {
+      "path": "crop_hearthbloom.png",
+      "sha256": "92fd7383d24566d7b6c3e90b5de2b811e693981de336c918cc6bf845b0ec241e"
+    },
+    {
+      "path": "continent-01-hearthbloom-basin-step5.png",
+      "sha256": "d1a6a45418f5d034ef23dcd17829416bd10f62e189a36ca89bcc960e5d495d76"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "P3",
+      "location": "Hearthbloom SE farm squares toward Daro Post",
+      "issue": "Faint greenish blend shadow where the pre-move dirt curve was removed (visible only at 1:1 crop zoom, non-blocking)"
+    }
+  ]
+}

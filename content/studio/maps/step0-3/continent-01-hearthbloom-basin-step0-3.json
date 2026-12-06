@@ -6218,7 +6218,7 @@
   ],
   "lineage": {
     "surface_mask_sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d",
-    "topology_sha256": "8fa68d9776f4801f47cf288e7f3e6e2232e5ada61c3d0522c32df77261c33747",
+    "topology_sha256": "f9e5209c858e5749600d3da6136615060dd750e0aa8f02b3d05ec55b5d7bd587",
     "world_overview_sha256": "2dfeeeffcc0df6b1e76f6aa4495f1cab3c039f4b07bb532893e15a57dcfdd826"
   },
   "macro_zones": [
@@ -8122,49 +8122,62 @@
   "nodes": [
     {
       "district_id": "district-teacup-meadows",
-      "elev_m": 86.1,
+      "dry_dirs": [
+        "N",
+        "NE",
+        "E"
+      ],
+      "elev_m": 86.5,
       "id": "town-lantern-hollow",
       "in_water": false,
       "kind": "town",
       "lake_id": "hearthbloom-great-lake",
-      "lock_status": "pending_phase4",
+      "lock_status": "locked_phase4",
+      "map_tier": "capital",
       "name": "Maro Bell",
-      "placement": "lakeside_cliff",
+      "placement": "lakeside_peninsula",
       "shore_dirs": [
-        "E",
-        "SE"
+        "N",
+        "NE"
       ],
-      "shore_distance_m": 100.0,
+      "shore_distance_m": 90.3,
       "terrain_safe_gate_dirs": [
         "N",
         "E",
         "S",
         "W"
       ],
-      "x_km": 8.069,
-      "y_km": 7.481
+      "town_3d_plan": "game-client/assets/data/towns/maro_bell_v3_town.json",
+      "water_wrap_dirs": [
+        "S",
+        "SW",
+        "W",
+        "SE"
+      ],
+      "x_km": 7.8,
+      "y_km": 6.2
     },
     {
       "district_id": "district-teacup-meadows",
-      "elev_m": 70.8,
+      "elev_m": 71.0,
       "id": "hunting-area-clover-south-gate",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Clover South Gate",
       "terrain_safe_gate_dirs": null,
-      "x_km": 8.15,
-      "y_km": 6.65
+      "x_km": 8.353,
+      "y_km": 6.91
     },
     {
       "district_id": "district-teacup-meadows",
-      "elev_m": 70.5,
+      "elev_m": 70.4,
       "id": "hunting-area-kiln-east-orchard",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Kiln East Orchard",
       "terrain_safe_gate_dirs": null,
-      "x_km": 7.8,
-      "y_km": 6.25
+      "x_km": 8.0,
+      "y_km": 7.05
     },
     {
       "district_id": "district-teacup-meadows",
@@ -8190,14 +8203,14 @@
     },
     {
       "district_id": "district-teacup-meadows",
-      "elev_m": 71.2,
+      "elev_m": 71.5,
       "id": "dungeon-boss-great-bell",
       "in_water": false,
       "kind": "dungeon",
       "name": "The Great Bell Spire",
       "terrain_safe_gate_dirs": null,
-      "x_km": 8.075,
-      "y_km": 5.567
+      "x_km": 8.159,
+      "y_km": 5.375
     },
     {
       "district_id": "district-kilnfire-terraces",
@@ -8674,7 +8687,7 @@
   "schema_version": "3.1.0-step0-3-l0",
   "surface_mask_sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d",
   "title": "Hearthbloom Basin \u2014 Step 0\u20133 Deterministic Vector Map",
-  "topology_sha256": "8fa68d9776f4801f47cf288e7f3e6e2232e5ada61c3d0522c32df77261c33747",
+  "topology_sha256": "f9e5209c858e5749600d3da6136615060dd750e0aa8f02b3d05ec55b5d7bd587",
   "vector_continent_id": "continent-01-hearthbloom-basin",
   "verification": {
     "all_rivers_downhill": true,

@@ -29,6 +29,7 @@ SURFACE = "content/studio/maps/painted/world-godscar/surface.webp"
 MASK = "content/studio/maps/world-godscar-surface-mask.png"
 TOPO = "content/studio/world-topology.json"
 THREE = [VERDANT, HB, "continent-02-clockwork-steppe"]
+TOWN_PLAN = "game-client/assets/data/towns/maro_bell_v3_town.json"
 
 
 def sha(path: Path) -> str:
@@ -88,6 +89,9 @@ def studio_with(
             if p.name.startswith(drop_step03):
                 docs[f"maps/step0-3/{p.name}"] = None
     _mirror(STUDIO, studio, set(docs))
+    plan = tmp_path / TOWN_PLAN
+    plan.parent.mkdir(parents=True, exist_ok=True)
+    plan.symlink_to(ROOT / TOWN_PLAN)
     for rel, doc in docs.items():
         if doc is not None:
             (studio / rel).write_text(json.dumps(doc, indent=2), encoding="utf-8")
@@ -600,7 +604,12 @@ def test_step5_gate_needs_world_bound_falsifier_and_sha_not_mtime(
     (tmp_path / f"vision_qa_step5_{HB}.json").write_text(
         json.dumps({"overall_score": 9.5, "defects": []}), encoding="utf-8"
     )
-    text = "\n".join(qa.check_step5_gate(ROOT / "content/studio/maps/step5", tmp_path))
+    step5 = tmp_path / "step5"
+    _mirror(STUDIO / "maps" / "step5", step5, {f"{VERDANT}-underlay.png"})
+    from PIL import Image
+
+    Image.new("RGB", (1200, 1000)).save(step5 / f"{VERDANT}-underlay.png")
+    text = "\n".join(qa.check_step5_gate(step5, tmp_path))
     assert (
         f"missing SHA-256 reference for {SURFACE}" in text
         and f"missing SHA-256 reference for {MASK}" in text
@@ -637,8 +646,13 @@ def test_painterly_lock_blocks_gpt_call(
 
 
 def test_renderer_lock_blocks_rendering(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    tmp_path_factory: pytest.TempPathFactory,
 ) -> None:
+    empty_qa = tmp_path_factory.mktemp("empty-qa")
+    gate = qa.require_step0_1_gate_pass
+    monkeypatch.setattr(s5r, "require_step0_1_gate_pass", lambda *a, **k: gate(*a, **{**k, "qa_dir": empty_qa}))
     spy = Spy()
     monkeypatch.setattr(s5r, "build_stitched_terrain", spy)
     monkeypatch.setattr(s5r, "_stitch_painted_underlays", spy)

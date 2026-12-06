@@ -1,0 +1,35 @@
+{
+  "verifier": "audy",
+  "tool": "audy",
+  "verifier_message_id": "28acc9a3-2fac-49f8-b445-d4f2c1e4864e",
+  "seam_id": "continent-04-verdant--continent-01-hearthbloom-basin",
+  "canvas_sha256": "6b6d8a034a00d7ce3ef4e42c247340938821ea0255d9b0eaf10de9c67d139415",
+  "crop_sha256": "25efa94bd847b7e4f369dbf4e7300d2fcd398159db3f91d61b7365cca283d8de",
+  "artifact_sha256": "25efa94bd847b7e4f369dbf4e7300d2fcd398159db3f91d61b7365cca283d8de",
+  "verdict": "PASS",
+  "overall_score": 9.1,
+  "p1_count": 0,
+  "checked_references": [
+    {
+      "path": "content/studio/maps/painted/world-godscar/surface.webp",
+      "sha256": "2dfeeeffcc0df6b1e76f6aa4495f1cab3c039f4b07bb532893e15a57dcfdd826"
+    },
+    {
+      "path": "content/studio/maps/world-godscar-surface-mask.png",
+      "sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d"
+    },
+    {
+      "path": "content/studio/world-topology.json",
+      "sha256": "f9e5209c858e5749600d3da6136615060dd750e0aa8f02b3d05ec55b5d7bd587"
+    },
+    {
+      "path": "crop_seam_continent-04-verdant--continent-01-hearthbloom-basin.png",
+      "sha256": "25efa94bd847b7e4f369dbf4e7300d2fcd398159db3f91d61b7365cca283d8de"
+    },
+    {
+      "path": "three-continents-step5-canvas.png",
+      "sha256": "6b6d8a034a00d7ce3ef4e42c247340938821ea0255d9b0eaf10de9c67d139415"
+    }
+  ],
+  "defects": []
+}
