@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reusable Step 5 GPT Painterly Underlay Pipeline (F-293 hybrid pattern for all 9 Surface Continents).
 
-Takes any continent's exact 1:1 Step 0-3 layout guide (1200x1000, pre-roads, pre-text)
+Takes any continent's exact 1:1 Step 0-3 layout guide (frame_km at 100 px/km, pre-text)
 and its canonical Concept Art reference, then calls OpenAI `gpt-image-1` (/v1/images/edits)
 with `input_fidelity=high` to produce a text-free, 90-degree top-down 1:1 painterly underlay
 (`content/studio/maps/step5/<continent_id>-underlay.png`).
@@ -11,12 +11,16 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import json
+import math
 import os
 import sys
 import urllib.error
 import urllib.request
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 from io import BytesIO
 from pathlib import Path
 from typing import Any
@@ -30,7 +34,7 @@ if str(ROOT / "scripts") not in sys.path:
 import continent_step0_3_pipeline as s03
 import map_landform_renderer as mlr
 from compile_world_maps import refresh_studio_maps_index
-from step5_qa_gate import Step01GateError, require_step0_1_gate_pass
+from step5_qa_gate import Step01GateError, frame_px, require_step0_1_gate_pass
 
 CONCEPT_ART_BY_CONTINENT: dict[str, Path] = {
     "continent-01-hearthbloom-basin": ROOT / "content/studio/maps/painted/hearthbloom-basin/base.webp",
@@ -157,30 +161,105 @@ def call_gpt_image_edit(
 
 GPT_W = 1536
 GPT_H = 1024
-INNER_W = int(round(mlr.CONT_W * (GPT_H / mlr.CONT_H)))  # 1229 px (exact 1.200 aspect lock)
-PAD_LEFT = (GPT_W - INNER_W) // 2
 
 
-def pad_to_gpt_canvas(plate_1200x1000: Image.Image) -> Image.Image:
-    """Uniformly scale 1200x1000 -> 1229x1024 and edge-replicate into 1536x1024 (1.000 aspect lock)."""
-    inner = plate_1200x1000.convert("RGB").resize((INNER_W, GPT_H), Image.Resampling.LANCZOS)
+def _gpt_inner_box(size: tuple[int, int]) -> tuple[int, int, int, int]:
+    """Largest uniformly scaled box for a plate of `size` centred in the 1536x1024 GPT canvas."""
+    w, h = size
+    s = min(GPT_W / w, GPT_H / h)
+    iw, ih = round(w * s), round(h * s)
+    return (GPT_W - iw) // 2, (GPT_H - ih) // 2, iw, ih
+
+
+def pad_to_gpt_canvas(plate: Image.Image) -> Image.Image:
+    """Uniformly scale any plate into 1536x1024 and edge-replicate the margins (aspect lock)."""
+    x0, y0, iw, ih = _gpt_inner_box(plate.size)
+    inner = plate.convert("RGB").resize((iw, ih), Image.Resampling.LANCZOS)
     canvas = Image.new("RGB", (GPT_W, GPT_H))
-    canvas.paste(inner, (PAD_LEFT, 0))
-    left_strip = inner.crop((0, 0, 1, GPT_H)).resize((PAD_LEFT, GPT_H), Image.Resampling.NEAREST)
-    right_w = GPT_W - (PAD_LEFT + INNER_W)
-    right_strip = inner.crop((INNER_W - 1, 0, INNER_W, GPT_H)).resize((right_w, GPT_H), Image.Resampling.NEAREST)
-    canvas.paste(left_strip, (0, 0))
-    canvas.paste(right_strip, (PAD_LEFT + INNER_W, 0))
+    canvas.paste(inner, (x0, y0))
+    right_w, bottom_h = GPT_W - x0 - iw, GPT_H - y0 - ih
+    if x0:
+        canvas.paste(inner.crop((0, 0, 1, ih)).resize((x0, ih), Image.Resampling.NEAREST), (0, y0))
+    if right_w:
+        canvas.paste(inner.crop((iw - 1, 0, iw, ih)).resize((right_w, ih), Image.Resampling.NEAREST), (x0 + iw, y0))
+    if y0:
+        canvas.paste(canvas.crop((0, y0, GPT_W, y0 + 1)).resize((GPT_W, y0), Image.Resampling.NEAREST), (0, 0))
+    if bottom_h:
+        canvas.paste(canvas.crop((0, y0 + ih - 1, GPT_W, y0 + ih)).resize((GPT_W, bottom_h), Image.Resampling.NEAREST), (0, y0 + ih))
     return canvas
 
 
-def crop_from_gpt_canvas(gpt_img: Image.Image) -> Image.Image:
-    """Inverse of pad_to_gpt_canvas: crop exact 1229x1024 inner region -> 1200x1000 (0 aspect distortion)."""
+def crop_from_gpt_canvas(gpt_img: Image.Image, size: tuple[int, int]) -> Image.Image:
+    """Exact inverse of pad_to_gpt_canvas for a plate of `size`."""
     rgb = gpt_img.convert("RGB")
     if rgb.size != (GPT_W, GPT_H):
         rgb = rgb.resize((GPT_W, GPT_H), Image.Resampling.LANCZOS)
-    inner = rgb.crop((PAD_LEFT, 0, PAD_LEFT + INNER_W, GPT_H))
-    return inner.resize((mlr.CONT_W, mlr.CONT_H), Image.Resampling.LANCZOS)
+    x0, y0, iw, ih = _gpt_inner_box(size)
+    return rgb.crop((x0, y0, x0 + iw, y0 + ih)).resize(size, Image.Resampling.LANCZOS)
+
+
+@contextmanager
+def _mlr_frame(doc: dict[str, Any]) -> Iterator[None]:
+    """map_landform_renderer sizes its canvas from module globals; point them at this plate's frame_km."""
+    # shortcut: biome_field still paints a fixed 12 x 10 km colour field that mlr stretches onto the plate, so biome
+    # tints (not geometry, DEM shading or masks) drift on L0 frames; give biome_field a frame_km argument in Wave 2C.
+    w_km, h_km = doc["frame_km"]["width_km"], doc["frame_km"]["height_km"]
+    saved = (mlr.W_KM, mlr.H_KM, mlr.CONT_W, mlr.CONT_H)
+    saved_s03 = (s03.W_KM, s03.H_KM)
+    mlr.W_KM, mlr.H_KM = w_km, h_km
+    mlr.CONT_W, mlr.CONT_H = frame_px(doc["frame_km"])
+    s03.set_frame(w_km, h_km)
+    try:
+        yield
+    finally:
+        mlr.W_KM, mlr.H_KM, mlr.CONT_W, mlr.CONT_H = saved
+        s03.set_frame(*saved_s03)
+
+
+def fresh_step0_3(
+    cid: str, s4_doc: dict[str, Any], step0_3_dir: Path, all_dists: dict[str, Any], all_nodes: dict[str, Any]
+) -> tuple[dict[str, Any], list[list[float]]]:
+    """In-memory Step 0-3 (doc, dem), refused unless it is byte-identical to the on-disk doc this Step 4 was built on."""
+    s03_path = step0_3_dir / f"{cid}-step0-3.json"
+    if not s03_path.is_file():
+        raise ValueError(f"{s03_path} is missing: regenerate Step 0-3/4")
+    raw = s03_path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != s4_doc.get("step0_3_sha256"):
+        raise ValueError(f"{cid} Step 4 was built on a different Step 0-3 than {s03_path}: regenerate Step 0-3/4")
+    doc, dem, _, _ = s03.generate_continent(cid, all_dists, all_nodes)
+    if raw.decode("utf-8") != s03.canonical_json(doc):
+        raise ValueError(f"{s03_path} is stale against the current Step 0-3 generator: regenerate Step 0-3/4")
+    return doc, dem
+
+
+def _with_lake_islands(doc: dict[str, Any]) -> dict[str, Any]:
+    # mlr carves delta islands out of the water mask and paints them as land, which is what lake islands need
+    rings = [ring for h in doc["hydrology"] if h.get("kind") == "lake" for ring in (h.get("island_polygons_km") or [])]
+    return {**doc, "delta_islands_km": [*(doc.get("delta_islands_km") or []), *rings]} if rings else doc
+
+
+def plate_masks(doc: dict[str, Any]) -> tuple[Image.Image, Image.Image]:
+    """Land and water masks of one plate at frame_px, lake islands as land."""
+    with _mlr_frame(doc):
+        land, water, _ = mlr.build_land_and_water_masks([_with_lake_islands(doc)])
+    return land, water
+
+
+def render_plate_base(
+    cid: str,
+    doc: dict[str, Any],
+    dem: list[list[float]],
+    road_clear_mask: Image.Image | None = None,
+) -> tuple[Image.Image, Image.Image, Image.Image]:
+    """Deterministic Step 0-3 landform plate at frame_px: terrain, water, lake islands, chasm rifts."""
+    with _mlr_frame(doc):
+        canvas, land, water = mlr.render_base_landform_canvas([cid], [_with_lake_islands(doc)], [dem], road_clear_mask=road_clear_mask)
+    draw = ImageDraw.Draw(canvas, "RGBA")
+    for ch in doc.get("chasm_masks") or []:
+        pts = [(p[0] * mlr.PX_PER_KM, p[1] * mlr.PX_PER_KM) for p in ch["polygon_km"]]
+        if len(pts) >= 3:
+            draw.polygon(pts, fill=(58, 34, 30, 170), outline=(28, 16, 12, 230))
+    return canvas, land, water
 
 
 def render_step4_guided_blueprint(
@@ -189,10 +268,10 @@ def render_step4_guided_blueprint(
     dem: list[list[float]],
     step4_dir: Path,
 ) -> Image.Image:
-    """Render 1200x1000 1:1 blueprint with Step 4 roads, bridges, and town footprints baked in (no text/UI pins)."""
+    """Render the frame_px 1:1 blueprint with Step 4 roads, bridges, and town footprints baked in (no text/UI pins)."""
     s4_path = step4_dir / f"{cid}-step4.json"
     s4_doc = json.loads(s4_path.read_text(encoding="utf-8")) if s4_path.exists() else None
-    road_clear = Image.new("L", (mlr.CONT_W, mlr.CONT_H), 0)
+    road_clear = Image.new("L", frame_px(doc["frame_km"]), 0)
     if s4_doc is not None:
         rm_draw = ImageDraw.Draw(road_clear)
         for r in s4_doc.get("routes") or []:
@@ -204,7 +283,7 @@ def render_step4_guided_blueprint(
             rad = 28 if n["kind"] == "town" else 14
             rm_draw.ellipse((nx - rad, ny - rad, nx + rad, ny + rad), fill=255)
 
-    canvas, _, _ = mlr.render_base_landform_canvas([cid], [doc], [dem], road_clear_mask=road_clear if s4_doc else None)
+    canvas, _, _ = render_plate_base(cid, doc, dem, road_clear_mask=road_clear if s4_doc else None)
     if s4_doc is None:
         return canvas
 
@@ -234,7 +313,6 @@ def render_step4_guided_blueprint(
             best_i = min(range(len(wps)), key=lambda i: abs(wps[i][0] - float(br["x_km"])) + abs(wps[i][1] - float(br["y_km"])))
             p0 = wps[max(0, best_i - 1)]
             p1 = wps[min(len(wps) - 1, best_i + 1)]
-            import math
             ang = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
             hl, hw = max(9.0, min(16.0, float(br.get("span_m", 80.0)) * 0.09)), 5.5
             ca, sa = math.cos(ang), math.sin(ang)
@@ -259,14 +337,21 @@ def generate_underlay_for_continent(
     quality: str = "high",
     dry_run: bool = False,
     step4_dir: Path | None = None,
+    step0_3_dir: Path | None = None,
+    layout_order: list[str] | None = None,
 ) -> Path:
-    require_step0_1_gate_pass(cid)
+    require_step0_1_gate_pass(cid, layout_order=layout_order or [cid])
     concept_path = CONCEPT_ART_BY_CONTINENT.get(cid)
     if not concept_path or not concept_path.exists():
         raise FileNotFoundError(f"Missing Concept Art reference for {cid}: {concept_path}")
 
-    doc, dem, _, _ = s03.generate_continent(cid, all_dists, all_nodes)
-    layout_canvas = render_step4_guided_blueprint(cid, doc, dem, step4_dir or (ROOT / "content/studio/maps/step4"))
+    step4_dir = step4_dir or (ROOT / "content/studio/maps/step4")
+    s4_path = step4_dir / f"{cid}-step4.json"
+    if not s4_path.is_file():
+        raise FileNotFoundError(f"Missing Step 4 input: {s4_path}")
+    s4_doc = json.loads(s4_path.read_text(encoding="utf-8"))
+    doc, dem = fresh_step0_3(cid, s4_doc, step0_3_dir or step4_dir.parent / "step0-3", all_dists, all_nodes)
+    layout_canvas = render_step4_guided_blueprint(cid, doc, dem, step4_dir)
     prompt = build_painterly_prompt(cid, doc)
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -278,7 +363,6 @@ def generate_underlay_for_continent(
         print(f"[DRY-RUN] {cid}: layout={layout_path} ref={concept_path} prompt_len={len(prompt)}")
         return out_path
 
-    # Aspect-locked pad (1200x1000 -> 1229x1024 centered in 1536x1024 with edge replication)
     padded_layout = pad_to_gpt_canvas(layout_canvas)
     buf_layout = BytesIO()
     padded_layout.save(buf_layout, format="PNG")
@@ -296,7 +380,7 @@ def generate_underlay_for_continent(
         api_key=api_key,
         quality=quality,
     )
-    painted = crop_from_gpt_canvas(Image.open(BytesIO(raw_bytes)))
+    painted = crop_from_gpt_canvas(Image.open(BytesIO(raw_bytes)), layout_canvas.size)
     painted.save(out_path, format="PNG", optimize=True)
     print(f"[OK] Wrote {out_path} ({painted.size[0]}x{painted.size[1]})", flush=True)
     return out_path
@@ -319,7 +403,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        require_step0_1_gate_pass(args.continents)
+        require_step0_1_gate_pass(args.continents, layout_order=args.continents)
     except Step01GateError as exc:
         print(f"[BLOCKED] {exc}", file=sys.stderr)
         return 1
@@ -348,6 +432,7 @@ def main(argv: list[str] | None = None) -> int:
             all_nodes=all_nodes,
             quality=args.quality,
             dry_run=args.dry_run,
+            layout_order=args.continents,
         )
     return refresh_studio_maps_index(args.out_dir)
 

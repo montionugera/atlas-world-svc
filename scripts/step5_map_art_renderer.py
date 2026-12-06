@@ -5,65 +5,28 @@ import argparse
 import hashlib
 import json
 import math
-import random
 import sys
 from pathlib import Path
 from typing import Any
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import continent_step0_3_pipeline as s03
-import map_landform_renderer as mlr
+import step5_gpt_painterly_pipeline as s5g
 from compile_world_maps import refresh_studio_maps_index
-from step5_qa_gate import Step01GateError, require_step0_1_gate_pass
+from step5_qa_gate import PX_PER_KM, Step01GateError, frame_px, km_to_px, require_step0_1_gate_pass
 
-ORDERED_THREE = [
+STEP4_CONTINENTS = [
     "continent-04-verdant",
     "continent-01-hearthbloom-basin",
     "continent-02-clockwork-steppe",
 ]
+DEEP_SEA = (24, 68, 94)
 
-W_KM, H_KM = s03.W_KM, s03.H_KM
-STEP_M, STEP_KM = s03.STEP_M, s03.STEP_KM
-NX, NY = s03.NX, s03.NY
-PX_PER_KM = 100
-CONT_W = int(round(W_KM * PX_PER_KM))
-CONT_H = int(round(H_KM * PX_PER_KM))
-
-BIOME_ART_PALETTES: dict[str, dict[str, tuple[int, int, int]]] = {
-    "continent-04-verdant": {
-        "low": (74, 134, 72),
-        "mid": (106, 158, 78),
-        "high": (146, 174, 98),
-        "tree_a": (44, 98, 52),
-        "tree_b": (64, 124, 62),
-        "rock": (118, 128, 108),
-    },
-    "continent-01-hearthbloom-basin": {
-        "low": (124, 166, 94),
-        "mid": (176, 164, 102),
-        "high": (196, 124, 84),
-        "tree_a": (78, 122, 64),
-        "tree_b": (108, 142, 74),
-        "rock": (166, 114, 86),
-    },
-    "continent-02-clockwork-steppe": {
-        "low": (196, 162, 102),
-        "mid": (198, 138, 80),
-        "high": (162, 94, 64),
-        "tree_a": (132, 118, 70),
-        "tree_b": (154, 132, 78),
-        "rock": (142, 92, 66),
-    },
-}
-
-
-def lerp_rgb(a: tuple[float, float, float], b: tuple[float, float, float], t: float) -> tuple[float, float, float]:
-    t = max(0.0, min(1.0, t))
-    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t)
+Plate = tuple[int, int, int, int]
 
 
 def load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -80,96 +43,46 @@ def load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     return ImageFont.load_default()
 
 
+def cluster_layout(s03_docs: list[dict[str, Any]]) -> tuple[list[Plate], tuple[int, int], list[float]]:
+    """Plates (ox, oy, w, h) in px at their true L0 world_bbox_km offsets, the canvas size, and the cluster bbox km."""
+    boxes = [d["world_bbox_km"] for d in s03_docs]
+    x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+    x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+    plates = [
+        (km_to_px(b[0] - x0), km_to_px(b[1] - y0), *frame_px(d["frame_km"]))
+        for b, d in zip(boxes, s03_docs)
+    ]
+    return plates, (km_to_px(x1 - x0), km_to_px(y1 - y0)), [x0, y0, x1, y1]
+
+
 def build_stitched_terrain(
     cids: list[str],
+    s03_docs: list[dict[str, Any]],
     dems: list[list[list[float]]],
-    land_mask: Image.Image,
-) -> Image.Image:
-    n_cont = len(cids)
-    gw = (NX - 1) * n_cont + 1
-    gh = NY
-    full_w = n_cont * CONT_W
-    full_h = CONT_H
+    plates: list[Plate],
+    size: tuple[int, int],
+    road_clear_mask: Image.Image,
+) -> tuple[Image.Image, Image.Image, Image.Image]:
+    """Deterministic landform plates pasted at their world offsets; returns canvas, land mask, water mask."""
+    canvas = Image.new("RGB", size, DEEP_SEA)
+    land_mask = Image.new("L", size, 0)
+    water_mask = Image.new("L", size, 0)
+    for cid, doc, dem, (ox, oy, pw, ph) in zip(cids, s03_docs, dems, plates):
+        plate, land, water = s5g.render_plate_base(cid, doc, dem, road_clear_mask.crop((ox, oy, ox + pw, oy + ph)))
+        canvas.paste(plate, (ox, oy))
+        land_mask.paste(land, (ox, oy))
+        water_mask.paste(water, (ox, oy))
+    return canvas, land_mask, water_mask
 
-    stitched_dem: list[list[float]] = [[0.0] * gw for _ in range(gh)]
-    for ci, dem in enumerate(dems):
-        ox = ci * (NX - 1)
-        for iy in range(gh):
-            for ix in range(NX):
-                if ci > 0 and ix == 0:
-                    stitched_dem[iy][ox] = 0.5 * (stitched_dem[iy][ox] + dem[iy][0])
-                else:
-                    stitched_dem[iy][ox + ix] = dem[iy][ix]
 
-    # Deterministic painterly noise field at grid resolution
-    rng = random.Random(20261129)
-    noise_grid = [[rng.uniform(-1.0, 1.0) for _ in range(gw)] for _ in range(gh)]
-
-    palettes = [BIOME_ART_PALETTES[c] for c in cids]
-    max_peaks = [s03.BIOME_PROFILES[c]["max_peak_m"] for c in cids]
-
-    small = Image.new("RGB", (gw, gh))
-    px = small.load()
-    blend_km = 3.2
-
-    for iy in range(gh):
-        y_km = iy * STEP_KM
-        wave_offset = 1.05 * math.sin(y_km * 0.85 + 0.4) + 0.55 * math.cos(y_km * 1.95 - 0.7)
-        for ix in range(gw):
-            x_world = ix * STEP_KM
-            x_bio = max(0.0, min(n_cont * W_KM - 1e-4, x_world + wave_offset))
-            ci = min(n_cont - 1, int(x_bio // W_KM))
-            local_x = x_bio - ci * W_KM
-            z = stitched_dem[iy][ix]
-
-            dzx = (stitched_dem[iy][min(gw - 1, ix + 1)] - stitched_dem[iy][max(0, ix - 1)]) / (2.0 * STEP_M)
-            dzy = (stitched_dem[min(gh - 1, iy + 1)][ix] - stitched_dem[max(0, iy - 1)][ix]) / (2.0 * STEP_M)
-            shade = max(0.72, min(1.24, 1.0 - dzx * 1.45 - dzy * 1.15))
-
-            # Subtle topographic contour lines every 45m elevation
-            contour_dist = abs((z % 45.0) - 22.5)
-            contour_mul = 0.94 if (z > 40.0 and contour_dist > 20.8) else 1.0
-
-            def eval_biome(idx: int) -> tuple[float, float, float]:
-                pal = palettes[idx]
-                t = max(0.0, min(1.0, (z - 22.0) / max(120.0, max_peaks[idx] - 22.0)))
-                if t < 0.45:
-                    return lerp_rgb(pal["low"], pal["mid"], t / 0.45)
-                return lerp_rgb(pal["mid"], pal["high"], (t - 0.45) / 0.55)
-
-            col = eval_biome(ci)
-            if ci > 0 and local_x < blend_km:
-                w = 0.5 * (1.0 - math.cos(math.pi * (1.0 - local_x / blend_km))) * 0.5
-                col = lerp_rgb(col, eval_biome(ci - 1), w)
-            elif ci < n_cont - 1 and local_x > (W_KM - blend_km):
-                w = 0.5 * (1.0 - math.cos(math.pi * (1.0 - (W_KM - local_x) / blend_km))) * 0.5
-                col = lerp_rgb(col, eval_biome(ci + 1), w)
-
-            grain = 1.0 + 0.045 * noise_grid[iy][ix]
-            mul = shade * contour_mul * grain
-            px[ix, iy] = (
-                int(max(0, min(255, col[0] * mul))),
-                int(max(0, min(255, col[1] * mul))),
-                int(max(0, min(255, col[2] * mul))),
-            )
-
-    terrain_hi = small.resize((full_w, full_h), Image.Resampling.BICUBIC)
-
-    # Bathymetric ocean + turquoise shoals + white seafoam from exact vector land_mask
-    deep_sea = Image.new("RGB", (full_w, full_h), (24, 68, 94))
-    mid_sea = Image.new("RGB", (full_w, full_h), (38, 108, 128))
-    shoal_sea = Image.new("RGB", (full_w, full_h), (78, 162, 170))
-    foam_sea = Image.new("RGB", (full_w, full_h), (218, 242, 244))
-
-    blur_wide = land_mask.filter(ImageFilter.GaussianBlur(radius=42))
-    blur_mid = land_mask.filter(ImageFilter.GaussianBlur(radius=14))
-    blur_foam = land_mask.filter(ImageFilter.GaussianBlur(radius=3.5))
-
-    canvas = Image.composite(mid_sea, deep_sea, blur_wide)
-    canvas = Image.composite(shoal_sea, canvas, blur_mid)
-    canvas = Image.composite(foam_sea, canvas, blur_foam)
-    canvas = Image.composite(terrain_hi, canvas, land_mask)
-    return canvas
+def cluster_masks(s03_docs: list[dict[str, Any]], plates: list[Plate], size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
+    land_mask = Image.new("L", size, 0)
+    water_mask = Image.new("L", size, 0)
+    for doc, (ox, oy, _, _) in zip(s03_docs, plates):
+        land, water = s5g.plate_masks(doc)
+        land_mask.paste(land, (ox, oy))
+        water_mask.paste(water, (ox, oy))
+    return land_mask, water_mask
 
 
 def _seg_intersects_seg(
@@ -212,7 +125,7 @@ def _is_painted_water_rgb(rgb: tuple[int, int, int]) -> bool:
 def _nudge_clear_icon_pos(
     x: float,
     y: float,
-    ci: int,
+    plate: Plate,
     avoid_pts: list[tuple[float, float, float]],
     major_road_px: Any,
     lm_px: Any,
@@ -224,8 +137,9 @@ def _nudge_clear_icon_pos(
     water_clear_rad: int = 5,
     base_px: Any = None,
 ) -> tuple[float, float]:
-    min_x, max_x = ci * CONT_W + 18.0, (ci + 1) * CONT_W - 18.0
-    min_y, max_y = 58.0, CONT_H - 18.0
+    ox, oy, pw, ph = plate
+    min_x, max_x = ox + 18.0, ox + pw - 18.0
+    min_y, max_y = oy + 58.0, oy + ph - 18.0
 
     def is_clear(px: float, py: float, w_rad: int, r_rad: int, d_scale: float = 1.0) -> bool:
         if px < min_x or px > max_x or py < min_y or py > max_y:
@@ -395,19 +309,15 @@ def _draw_iconic_landmark_emblem(
 
 
 def _wrap_compact_label(label: str, max_chars: int = 19) -> str:
-    if len(label) <= max_chars or " " not in label:
+    """Two balanced lines, breaking at a space or after a hyphen (narrow plates need hyphenated names split)."""
+    if len(label) <= max_chars:
         return label
-    words = label.split(" ")
-    best_split = 1
-    best_diff = 999
-    for idx in range(1, len(words)):
-        l1 = " ".join(words[:idx])
-        l2 = " ".join(words[idx:])
-        diff = abs(len(l1) - len(l2)) + max(len(l1), len(l2))
-        if diff < best_diff:
-            best_diff = diff
-            best_split = idx
-    return " ".join(words[:best_split]) + "\n" + " ".join(words[best_split:])
+    splits = [(label[:i], label[i + 1 :]) for i, c in enumerate(label) if c == " "]
+    splits += [(label[: i + 1], label[i + 1 :]) for i, c in enumerate(label[:-1]) if c == "-"]
+    if not splits:
+        return label
+    l1, l2 = min(splits, key=lambda sp: abs(len(sp[0]) - len(sp[1])) + max(len(sp[0]), len(sp[1])))
+    return l1 + "\n" + l2
 
 
 def _choose_label_placement(
@@ -416,7 +326,7 @@ def _choose_label_placement(
     cy: float,
     label: str,
     font: ImageFont.FreeTypeFont | ImageFont.ImageFont,
-    ci: int,
+    plate: Plate,
     placed_boxes: list[tuple[float, float, float, float]],
     placed_leaders: list[tuple[tuple[float, float], tuple[float, float]]],
     road_px: Any,
@@ -431,10 +341,9 @@ def _choose_label_placement(
     pad_x, pad_y = 6.0, 3.0
     pw, ph = tw + 2.0 * pad_x, th + 2.0 * pad_y
 
-    min_x = ci * CONT_W + 10.0
-    max_x = (ci + 1) * CONT_W - 10.0
-    min_y = 52.0
-    max_y = CONT_H - 12.0
+    ox, oy, plate_w, plate_h = plate
+    min_x, max_x = ox + 10.0, ox + plate_w - 10.0
+    min_y, max_y = oy + 52.0, oy + plate_h - 12.0
 
     rings = [
         (15.0, 0.0, False),
@@ -465,6 +374,10 @@ def _choose_label_placement(
             (cx - pw * 0.25, cy + gap),
             (cx - pw * 0.75, cy + gap),
         ]
+        # sliding positions along each side, tried last so they only win where the fixed ones are blocked
+        for k in range(11):
+            f = k / 10.0
+            cands += [(cx + gap, cy - ph * f), (cx - gap - pw, cy - ph * f), (cx - pw * f, cy - gap - ph), (cx - pw * f, cy + gap)]
         for bx0, by0 in cands:
             bx1, by1 = bx0 + pw, by0 + ph
             if bx0 < min_x or bx1 > max_x or by0 < min_y or by1 > max_y:
@@ -562,78 +475,78 @@ def _render_placed_labels(draw: ImageDraw.ImageDraw, items: list[dict[str, Any]]
 def _stitch_painted_underlays(
     targets: list[str],
     underlay_dir: Path,
+    plates: list[Plate],
+    size: tuple[int, int],
 ) -> Image.Image | None:
     paths = [underlay_dir / f"{cid}-underlay.png" for cid in targets]
     if not all(p.exists() for p in paths):
         return None
-    n_cont = len(targets)
-    full_w, full_h = n_cont * CONT_W, CONT_H
-    canvas = Image.new("RGB", (full_w, full_h))
-    plates = []
-    for ci, p in enumerate(paths):
+    canvas = Image.new("RGB", size, DEEP_SEA)
+    for p, (ox, oy, pw, ph) in zip(paths, plates):
         im = Image.open(p).convert("RGB")
-        if im.size != (CONT_W, CONT_H):
-            im = im.resize((CONT_W, CONT_H), Image.Resampling.LANCZOS)
-        plates.append(im)
-        canvas.paste(im, (ci * CONT_W, 0))
-    # Seamless cross-continent stitching: prefer painted Seam-Bridge tiles with organic wavy feather mask,
-    # falling back to gentle wavy blend only if no seam-bridge tile exists yet.
+        if im.size != (pw, ph):
+            raise ValueError(f"{p} is {im.size[0]}x{im.size[1]}, plate frame_px is {pw}x{ph}: repaint the underlay (or --no-underlay)")
+        canvas.paste(im, (ox, oy))
+    src = canvas.copy().load()
     c_px = canvas.load()
-    for ci in range(n_cont - 1):
-        seam_x = (ci + 1) * CONT_W
-        left_cid, right_cid = targets[ci], targets[ci + 1]
-        bridge_path = underlay_dir / f"{left_cid}--{right_cid}-seam-underlay.png"
-        if bridge_path.exists():
-            bim = Image.open(bridge_path).convert("RGB")
-            if bim.size != (CONT_W, CONT_H):
-                bim = bim.resize((CONT_W, CONT_H), Image.Resampling.LANCZOS)
-            b_px = bim.load()
-            x0 = seam_x - CONT_W // 2
-            core_half = 175.0
-            fade_w = 175.0
-            for y in range(full_h):
-                wave_l = 36.0 * math.sin(y * 0.017 + ci * 1.9) + 20.0 * math.cos(y * 0.041 - ci)
-                wave_r = 36.0 * math.cos(y * 0.019 - ci * 1.3) + 20.0 * math.sin(y * 0.037 + ci)
-                for bx in range(CONT_W):
-                    gx = x0 + bx
-                    if gx < 0 or gx >= full_w:
-                        continue
-                    dx = gx - seam_x
-                    if dx < 0:
-                        dist = abs(dx) + wave_l
-                    else:
-                        dist = abs(dx) + wave_r
-                    if dist <= core_half:
-                        alpha = 1.0
-                    elif dist >= core_half + fade_w:
-                        continue
-                    else:
-                        u = (dist - core_half) / fade_w
-                        alpha = 0.5 * (1.0 + math.cos(math.pi * u))
-                    base = c_px[gx, y]
-                    bp = b_px[bx, y]
-                    c_px[gx, y] = (
-                        int(base[0] * (1.0 - alpha) + bp[0] * alpha),
-                        int(base[1] * (1.0 - alpha) + bp[1] * alpha),
-                        int(base[2] * (1.0 - alpha) + bp[2] * alpha),
-                    )
-        else:
-            seam_half = 24
-            left_im = plates[ci].load()
-            right_im = plates[ci + 1].load()
-            for dx in range(-seam_half, seam_half):
-                t = 0.5 * (1.0 - math.cos(math.pi * (dx + seam_half) / (2.0 * seam_half)))
-                lx = CONT_W - 1 if dx >= 0 else CONT_W + dx
-                rx = 0 if dx < 0 else dx
-                for y in range(full_h):
-                    p_l = left_im[lx, y]
-                    p_r = right_im[rx, y]
-                    c_px[seam_x + dx, y] = (
-                        int(p_l[0] * (1.0 - t) + p_r[0] * t),
-                        int(p_l[1] * (1.0 - t) + p_r[1] * t),
-                        int(p_l[2] * (1.0 - t) + p_r[2] * t),
-                    )
+    seam_half = 24
+    for la in plates:
+        for ra in plates:
+            seam_x = la[0] + la[2]
+            if ra[0] != seam_x:
+                continue
+            for y in range(max(la[1], ra[1]), min(la[1] + la[3], ra[1] + ra[3])):
+                for dx in range(-seam_half, seam_half):
+                    p_l = src[seam_x - 1 if dx >= 0 else seam_x + dx, y]
+                    p_r = src[seam_x if dx < 0 else seam_x + dx, y]
+                    t = 0.5 * (1.0 - math.cos(math.pi * (dx + seam_half) / (2.0 * seam_half)))
+                    c_px[seam_x + dx, y] = tuple(int(p_l[k] * (1.0 - t) + p_r[k] * t) for k in range(3))
     return canvas
+
+
+def step5_lineage(targets: list[str], docs: list[dict[str, Any]], s4_bytes: list[bytes]) -> dict[str, Any]:
+    """C3 lineage: Step 0-3 / Step 4 shas per continent plus the shared World shas the Step 4 docs were built on."""
+    lineage: dict[str, Any] = {
+        "step0_3_sha256": {cid: d["step0_3_sha256"] for cid, d in zip(targets, docs)},
+        "step4_sha256": {cid: hashlib.sha256(raw).hexdigest() for cid, raw in zip(targets, s4_bytes)},
+    }
+    for key in ("world_overview_sha256", "topology_sha256"):
+        values = {d.get(key) for d in docs}
+        if len(values) != 1 or None in values:
+            raise ValueError(f"Step 4 docs disagree on {key} (rebuild Step 4 from one World): {sorted(map(str, values))}")
+        lineage[key] = values.pop()
+    return lineage
+
+
+def _load_studio_db() -> tuple[dict[str, Any], dict[str, Any]]:
+    dist_files = list((ROOT / "content/studio/districts").rglob("*.json"))
+    node_files = list((ROOT / "content/studio/nodes").rglob("*.json"))
+    if not dist_files or not node_files:
+        raise FileNotFoundError("Missing studio districts or nodes JSON files under content/studio/")
+    all_dists = {json.loads(p.read_text(encoding="utf-8"))["id"]: json.loads(p.read_text(encoding="utf-8")) for p in dist_files}
+    all_nodes = {json.loads(p.read_text(encoding="utf-8"))["id"]: json.loads(p.read_text(encoding="utf-8")) for p in node_files}
+    return all_dists, all_nodes
+
+
+def write_layout_blueprints(targets: list[str], step4_dir: Path, out_dir: Path, step0_3_dir: Path | None = None) -> list[Path]:
+    """Text-free Step 0-4 layout blueprint per continent at exactly frame_px (the GPT paint input)."""
+    require_step0_1_gate_pass(targets, layout_order=targets)
+    all_dists, all_nodes = _load_studio_db()
+    written = []
+    for cid in targets:
+        s4_path = step4_dir / f"{cid}-step4.json"
+        if not s4_path.exists():
+            raise FileNotFoundError(f"Missing Step 4 input: {s4_path}")
+        s4_doc = json.loads(s4_path.read_text(encoding="utf-8"))
+        doc, dem = s5g.fresh_step0_3(cid, s4_doc, step0_3_dir or step4_dir.parent / "step0-3", all_dists, all_nodes)
+        bp = s5g.render_step4_guided_blueprint(cid, doc, dem, step4_dir)
+        if bp.size != frame_px(doc["frame_km"]):
+            raise ValueError(f"{cid} blueprint {bp.size} != frame_px {frame_px(doc['frame_km'])}")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        path = out_dir / f"{cid}-layout-blueprint.png"
+        bp.save(path, format="PNG", optimize=True)
+        written.append(path)
+    return written
 
 
 def render_step5_three_continents(
@@ -642,37 +555,38 @@ def render_step5_three_continents(
     cids: list[str] | None = None,
     underlay_dir: Path | None = None,
     use_underlay: bool = True,
+    step0_3_dir: Path | None = None,
 ) -> dict[str, Any]:
-    targets = cids or ORDERED_THREE
+    targets = cids or STEP4_CONTINENTS
     require_step0_1_gate_pass(targets, layout_order=targets)
-    dist_files = list((ROOT / "content/studio/districts").rglob("*.json"))
-    node_files = list((ROOT / "content/studio/nodes").rglob("*.json"))
-    if not dist_files or not node_files:
-        raise FileNotFoundError("Missing studio districts or nodes JSON files under content/studio/")
-    all_dists = {json.loads(p.read_text(encoding="utf-8"))["id"]: json.loads(p.read_text(encoding="utf-8")) for p in dist_files}
-    all_nodes = {json.loads(p.read_text(encoding="utf-8"))["id"]: json.loads(p.read_text(encoding="utf-8")) for p in node_files}
+    all_dists, all_nodes = _load_studio_db()
 
     docs: list[dict[str, Any]] = []
+    s4_bytes: list[bytes] = []
     s03_docs: list[dict[str, Any]] = []
     dems: list[list[list[float]]] = []
     for cid in targets:
         s4_path = step4_dir / f"{cid}-step4.json"
         if not s4_path.exists():
             raise FileNotFoundError(f"Missing Step 4 input: {s4_path}")
-        docs.append(json.loads(s4_path.read_text(encoding="utf-8")))
-        s03_doc, dem, _, _ = s03.generate_continent(cid, all_dists, all_nodes)
+        raw = s4_path.read_bytes()
+        s4_bytes.append(raw)
+        docs.append(json.loads(raw))
+        s03_doc, dem = s5g.fresh_step0_3(cid, docs[-1], step0_3_dir or step4_dir.parent / "step0-3", all_dists, all_nodes)
+        if docs[-1].get("world_bbox_km") != s03_doc["world_bbox_km"]:
+            raise ValueError(f"{cid}: Step 4 world_bbox_km {docs[-1].get('world_bbox_km')} != Step 0-3 {s03_doc['world_bbox_km']} (rebuild Step 4)")
         s03_docs.append(s03_doc)
         dems.append(dem)
-
-    n_cont = len(targets)
-    full_w, full_h = n_cont * CONT_W, CONT_H
+    lineage = step5_lineage(targets, docs, s4_bytes)
+    plates, (full_w, full_h), cluster_bbox_km = cluster_layout(s03_docs)
+    stem = targets[0] if len(targets) == 1 else "three-continents"
 
     # 1. Exact vector land mask & road-clearing mask (1:1 pixel registration)
     road_clear_mask = Image.new("L", (full_w, full_h), 0)
     rm_draw = ImageDraw.Draw(road_clear_mask)
 
     def to_px(ci: int, pt: list[float]) -> tuple[float, float]:
-        return (ci * CONT_W + pt[0] * PX_PER_KM, pt[1] * PX_PER_KM)
+        return (plates[ci][0] + pt[0] * PX_PER_KM, plates[ci][1] + pt[1] * PX_PER_KM)
 
     for ci, doc in enumerate(docs):
         for r in doc["routes"]:
@@ -685,15 +599,15 @@ def render_step5_three_continents(
 
     # 2. F-293 Hybrid Underlay (GPT 1:1 painted underlay if present, else deterministic landform renderer)
     ul_dir = underlay_dir or out_dir
-    painted_canvas = _stitch_painted_underlays(targets, ul_dir) if use_underlay else None
+    painted_canvas = _stitch_painted_underlays(targets, ul_dir, plates, (full_w, full_h)) if use_underlay else None
     if painted_canvas is not None:
         canvas = painted_canvas
-        land_mask, water_mask, _ = mlr.build_land_and_water_masks(s03_docs)
+        land_mask, water_mask = cluster_masks(s03_docs, plates, (full_w, full_h))
         underlay_mode = "gpt-painted-underlay"
+        underlay_lineage = {"underlay_sha256": {cid: hashlib.sha256((ul_dir / f"{cid}-underlay.png").read_bytes()).hexdigest() for cid in targets}}
     else:
-        canvas, land_mask, water_mask = mlr.render_base_landform_canvas(
-            targets, s03_docs, dems, road_clear_mask=road_clear_mask
-        )
+        underlay_lineage = {}
+        canvas, land_mask, water_mask = build_stitched_terrain(targets, s03_docs, dems, plates, (full_w, full_h), road_clear_mask)
         underlay_mode = "deterministic-landform"
 
     lm_px = land_mask.load()
@@ -842,8 +756,8 @@ def render_step5_three_continents(
         drawn_bridges_by_ci[ci_b].append((dbx, dby))
 
     # 7. 90-degree top-down landmarks (Town keeps, Iconic Landmarks, Dungeons, Hunting camps) + pill labels
-    font_town = load_font(18)
-    font_landmark = load_font(15)
+    fonts_town = (load_font(18), load_font(15))
+    fonts_landmark = (load_font(15), load_font(12))
     font_region = load_font(26)
     font_title = load_font(26)
     font_meta = load_font(21)
@@ -872,8 +786,8 @@ def render_step5_three_continents(
             town_coords[t["id"]] = (nx, ny)
             ix, iy = max(0, min(full_w - 1, int(round(nx)))), max(0, min(full_h - 1, int(round(ny))))
             towns_drawn += 1
-            rt_x = (ix - ci * CONT_W) / PX_PER_KM
-            rt_y = iy / PX_PER_KM
+            rt_x = (ix - plates[ci][0]) / PX_PER_KM
+            rt_y = (iy - plates[ci][1]) / PX_PER_KM
             max_drift_m = max(max_drift_m, math.hypot(rt_x - t["x_km"], rt_y - t["y_km"]) * 1000.0)
             on_land = any(
                 lm_px[max(0, min(full_w - 1, ix + dx)), max(0, min(full_h - 1, iy + dy))] >= 128
@@ -900,7 +814,7 @@ def render_step5_three_continents(
                 lx, ly = raw_lx, raw_ly
             else:
                 lx, ly = _nudge_clear_icon_pos(
-                    raw_lx, raw_ly, ci, avoid_pts, major_road_px, lm_px, water_px, full_w, full_h, max_shift=44.0, road_clear_rad=12, water_clear_rad=9, base_px=base_underlay_px
+                    raw_lx, raw_ly, plates[ci], avoid_pts, major_road_px, lm_px, water_px, full_w, full_h, max_shift=44.0, road_clear_rad=12, water_clear_rad=9, base_px=base_underlay_px
                 )
             _draw_iconic_landmark_emblem(draw, str(lm.get("kind", "")), lx, ly)
             placed_boxes.append((lx - 14.0, ly - 14.0, lx + 14.0, ly + 14.0))
@@ -912,7 +826,7 @@ def render_step5_three_continents(
                 continue
             raw_x, raw_y = to_px(ci, [n["x_km"], n["y_km"]])
             nx, ny = _nudge_clear_icon_pos(
-                raw_x, raw_y, ci, avoid_pts, major_road_px, lm_px, water_px, full_w, full_h, max_shift=54.0, road_clear_rad=8, water_clear_rad=6, base_px=base_underlay_px
+                raw_x, raw_y, plates[ci], avoid_pts, major_road_px, lm_px, water_px, full_w, full_h, max_shift=54.0, road_clear_rad=8, water_clear_rad=6, base_px=base_underlay_px
             )
             if n["kind"] == "dungeon":
                 pts = [(nx, ny - 7.5), (nx + 7.5, ny), (nx, ny + 7.5), (nx - 7.5, ny)]
@@ -933,12 +847,20 @@ def render_step5_three_continents(
             )
             return (-neighbors, t["id"])
 
+        def place_label(x: float, y: float, name: str, fonts: tuple[Any, ...], is_landmark: bool) -> dict[str, Any] | None:
+            # a smaller font is the fallback where narrow L0 plates leave no room at full size
+            for font in fonts:
+                choice = _choose_label_placement(
+                    draw, x, y, name, font, plates[ci], placed_boxes, placed_leaders, major_road_px, water_px, full_w, full_h, is_landmark=is_landmark
+                )
+                if choice is not None:
+                    return choice
+            return None
+
         label_draw_queue: list[dict[str, Any]] = []
         for t in sorted(towns, key=crowd_density):
             nx, ny = town_coords[t["id"]]
-            choice = _choose_label_placement(
-                draw, nx, ny, t["name"], font_town, ci, placed_boxes, placed_leaders, major_road_px, water_px, full_w, full_h, is_landmark=False
-            )
+            choice = place_label(nx, ny, t["name"], fonts_town, False)
             if choice is not None:
                 label_draw_queue.append(choice)
                 town_labels_placed += 1
@@ -950,9 +872,7 @@ def render_step5_three_continents(
             if not l_name:
                 continue
             expected_landmarks += 1
-            choice = _choose_label_placement(
-                draw, lx, ly, l_name, font_landmark, ci, placed_boxes, placed_leaders, major_road_px, water_px, full_w, full_h, is_landmark=True
-            )
+            choice = place_label(lx, ly, l_name, fonts_landmark, True)
             if choice is not None:
                 label_draw_queue.append(choice)
                 landmark_labels_placed += 1
@@ -971,19 +891,19 @@ def render_step5_three_continents(
 
     plate_paths: dict[str, str] = {}
     plate_sha256: dict[str, str] = {}
-    for ci, cid in enumerate(targets):
-        crop = canvas.crop((ci * CONT_W, 0, (ci + 1) * CONT_W, CONT_H))
+    for cid, (ox, oy, pw, ph) in zip(targets, plates):
+        crop = canvas.crop((ox, oy, ox + pw, oy + ph))
         p_out = out_dir / f"{cid}-step5.png"
         crop.save(p_out, format="PNG", optimize=True)
         plate_paths[cid] = fmt_path(p_out)
         plate_sha256[cid] = hashlib.sha256(p_out.read_bytes()).hexdigest()
 
-    canvas_path = out_dir / "three-continents-step5-canvas.png"
+    canvas_path = out_dir / f"{stem}-step5-canvas.png"
     canvas.save(canvas_path, format="PNG", optimize=True)
 
-    # Build framed Atlas presentation sheet (top title bar + 3600x1000 continuous map + bottom legend/scale bar)
+    # Framed presentation sheet: title bar + world-registered map + legend/scale bar (min width fits the legend)
     top_h, bot_h, pad = 64, 64, 24
-    sheet = Image.new("RGB", (full_w + 2 * pad, full_h + top_h + bot_h), (16, 22, 34))
+    sheet = Image.new("RGB", (max(full_w + 2 * pad, 2200), full_h + top_h + bot_h), (16, 22, 34))
     sheet.paste(canvas, (pad, top_h))
     sdraw = ImageDraw.Draw(sheet, "RGBA")
     sdraw.rectangle((pad - 2, top_h - 2, pad + full_w + 2, top_h + full_h + 2), outline=(148, 128, 92, 220), width=3)
@@ -994,17 +914,13 @@ def render_step5_three_continents(
         font=font_title,
         fill=(248, 242, 226, 255),
     )
-    region_titles = [
-        ("VERDANT (SW)", 0),
-        ("HEARTHBLOOM BASIN (CENTER)", 1),
-        ("THE CLOCKWORK STEPPE (EAST)", 2),
-    ]
-    for rname, ci in region_titles:
-        rx = pad + ci * CONT_W + CONT_W // 2
+    for s03_doc, (ox, oy, pw, _) in zip(s03_docs, plates):
+        rname = s03_doc["title"].split(" — ")[0].upper()
+        rx, ry = pad + ox + pw // 2, top_h + oy
         tb = sdraw.textbbox((0, 0), rname, font=font_region)
         tw = tb[2] - tb[0]
-        sdraw.rectangle((rx - tw // 2 - 14, top_h + 12, rx + tw // 2 + 14, top_h + 44), fill=(16, 22, 34, 175), outline=(214, 192, 146, 180))
-        sdraw.text((rx - tw // 2, top_h + 16), rname, font=font_region, fill=(248, 238, 212, 255))
+        sdraw.rectangle((rx - tw // 2 - 14, ry + 12, rx + tw // 2 + 14, ry + 44), fill=(16, 22, 34, 175), outline=(214, 192, 146, 180))
+        sdraw.text((rx - tw // 2, ry + 16), rname, font=font_region, fill=(248, 238, 212, 255))
 
     # Metric scale bar (0 - 2 - 4 km = 400 px at 100 px/km) + visual swatch Legend
     by_bar = top_h + full_h + 22
@@ -1047,11 +963,11 @@ def render_step5_three_continents(
     sdraw.polygon([(lx_cur + 9, ly_mid - 8), (lx_cur + 17, ly_mid + 7), (lx_cur + 1, ly_mid + 7)], fill=(44, 172, 108, 255), outline=(14, 38, 24, 255))
     _draw_legend_text(lx_cur + 27, "Hunting Area")
 
-    sheet_path = out_dir / "three-continents-step5.png"
+    sheet_path = out_dir / (f"{stem}-step5-sheet.png" if stem in targets else f"{stem}-step5.png")
     sheet.save(sheet_path, format="PNG", optimize=True)
 
     # Also save a crisp 1920px preview copy for vision_qa & web preview
-    preview_path = out_dir / "three-continents-step5-preview.png"
+    preview_path = out_dir / f"{stem}-step5-preview.png"
     prev_h = int(round(sheet.height * (1920.0 / sheet.width)))
     sheet.resize((1920, prev_h), Image.Resampling.LANCZOS).save(preview_path, format="PNG", optimize=True)
 
@@ -1064,7 +980,9 @@ def render_step5_three_continents(
         "underlay_mode": underlay_mode,
         "continents": targets,
         "px_per_km": PX_PER_KM,
-        "continent_plate_px": [CONT_W, CONT_H],
+        "continent_plate_px": {cid: [pw, ph] for cid, (_, _, pw, ph) in zip(targets, plates)},
+        "plate_offsets_px": {cid: [ox, oy] for cid, (ox, oy, _, _) in zip(targets, plates)},
+        "cluster_bbox_km": cluster_bbox_km,
         "supercontinent_canvas_px": [full_w, full_h],
         "framed_sheet_px": [sheet.width, sheet.height],
         "plates": plate_paths,
@@ -1075,6 +993,8 @@ def render_step5_three_continents(
         "stitched_sha256": hashlib.sha256(sheet_path.read_bytes()).hexdigest(),
         "preview_png": fmt_path(preview_path),
         "preview_sha256": hashlib.sha256(preview_path.read_bytes()).hexdigest(),
+        **lineage,
+        **underlay_lineage,
         "verification": {
             "expected_routes": expected_routes,
             "total_routes_rendered": routes_drawn,
@@ -1092,7 +1012,7 @@ def render_step5_three_continents(
             "max_registration_drift_m": round(max_drift_m, 2),
         },
     }
-    manifest_path = out_dir / "three-continents-step5-manifest.json"
+    manifest_path = out_dir / f"{stem}-step5-manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return manifest
 
@@ -1102,21 +1022,39 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--step4-dir", type=Path, default=ROOT / "content/studio/maps/step4")
     parser.add_argument("--out-dir", type=Path, default=ROOT / "content/studio/maps/step5")
     parser.add_argument("--underlay-dir", type=Path, default=None)
+    parser.add_argument("--step0-3-dir", type=Path, default=None, help="on-disk Step 0-3 docs the Step 4 docs were built on (default: <step4-dir>/../step0-3)")
     parser.add_argument("--no-underlay", action="store_true")
+    parser.add_argument("--continent", default=None, help="render one continent (e.g. continent-01-hearthbloom-basin)")
+    parser.add_argument("--layout-blueprint", action="store_true", help="write <cid>-layout-blueprint.png at frame_px per target")
     args = parser.parse_args(argv)
 
+    if args.continent and args.continent not in s03.BIOME_PROFILES:
+        print(f"ERROR: unknown continent {args.continent}", file=sys.stderr)
+        return 2
+    targets = [args.continent] if args.continent else STEP4_CONTINENTS
+    if args.continent and not args.layout_blueprint and args.out_dir.resolve() == (ROOT / "content/studio/maps/step5").resolve():
+        print("ERROR: single-continent Step 5 renders are review-only (the studio maps index has no entries for them); pass --out-dir outside content/", file=sys.stderr)
+        return 2
+
     try:
-        require_step0_1_gate_pass(ORDERED_THREE, layout_order=ORDERED_THREE)
+        require_step0_1_gate_pass(targets, layout_order=targets)
     except Step01GateError as exc:
         print(f"[BLOCKED] {exc}", file=sys.stderr)
         return 1
 
     try:
+        if args.layout_blueprint:
+            for path in write_layout_blueprints(targets, args.step4_dir, args.out_dir, args.step0_3_dir):
+                with Image.open(path) as im:
+                    print(f"[OK] {path} {im.size[0]}x{im.size[1]}")
+            return refresh_studio_maps_index(args.out_dir)
         manifest = render_step5_three_continents(
             args.step4_dir,
             args.out_dir,
+            cids=targets,
             underlay_dir=args.underlay_dir,
             use_underlay=not args.no_underlay,
+            step0_3_dir=args.step0_3_dir,
         )
     except (FileNotFoundError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

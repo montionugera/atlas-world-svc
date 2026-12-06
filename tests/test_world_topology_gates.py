@@ -28,6 +28,7 @@ MAW = "continent-11-buried-maw-underearth"
 SURFACE = "content/studio/maps/painted/world-godscar/surface.webp"
 MASK = "content/studio/maps/world-godscar-surface-mask.png"
 TOPO = "content/studio/world-topology.json"
+THREE = [VERDANT, HB, "continent-02-clockwork-steppe"]
 
 
 def sha(path: Path) -> str:
@@ -268,12 +269,18 @@ def test_hearthbloom_inbound_sea_ship_and_one_dimensional_strip_are_world_03_fai
     world = wtg.World(broken)
     inbound = wtg.inbound_link_violations(world, HB)
     assert any("sea_ship from continent-05-frostbound" in v["message"] for v in inbound)
-    seams = wtg.check_layout_bearings(world, wtg.strip_layout(s5r.ORDERED_THREE))
+    seams = wtg.check_layout_bearings(world, wtg.strip_layout(THREE))
     assert [(v["code"], v["region_id"]) for v in seams] == [("SEAM_BEARING", HB)]
     assert (
         "continent-04-verdant W" in seams[0]["message"]
         and "says SW" in seams[0]["message"]
     )
+    live = wtg.World()
+    assert not [
+        v
+        for v in wtg.check_layout_bearings(live, qa.bbox_layout(live, THREE))
+        if v["code"] == "SEAM_BEARING"
+    ]
 
 
 def test_cli_exit_codes(broken: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -600,7 +607,8 @@ def test_step5_gate_needs_world_bound_falsifier_and_sha_not_mtime(
     )
     assert "edge_parity_verified must be JSON true" in text
     assert f"vision_qa_step5_{HB}.json: checked_references must be a list" in text
-    assert "SEAM_BEARING" in text
+    assert "SEAM_BEARING" not in text
+    assert "Underlay size (1200, 1000) != (1344, 1620)" in text
 
 
 # ------------------------------------------------------------- entry-point locks
@@ -634,7 +642,22 @@ def test_renderer_lock_blocks_rendering(
     spy = Spy()
     monkeypatch.setattr(s5r, "build_stitched_terrain", spy)
     monkeypatch.setattr(s5r, "_stitch_painted_underlays", spy)
-    with pytest.raises(qa.Step01GateError, match="SEAM_BEARING"):
+    with pytest.raises(qa.Step01GateError, match="missing blind falsifier"):
+        s5r.render_step5_three_continents(ROOT / "content/studio/maps/step4", tmp_path)
+    assert s5r.main(["--out-dir", str(tmp_path)]) == 1
+    assert spy.call_count == 0
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_renderer_lock_blocks_rendering_on_broken_input(
+    broken: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    run_gates = wtg.run_gates
+    monkeypatch.setattr(qa.wtg, "run_gates", lambda *a, **k: run_gates(broken, **k))
+    spy = Spy()
+    monkeypatch.setattr(s5r, "build_stitched_terrain", spy)
+    monkeypatch.setattr(s5r, "_stitch_painted_underlays", spy)
+    with pytest.raises(qa.Step01GateError, match="sea_ship from continent-05-frostbound"):
         s5r.render_step5_three_continents(ROOT / "content/studio/maps/step4", tmp_path)
     assert s5r.main(["--out-dir", str(tmp_path)]) == 1
     assert spy.call_count == 0
@@ -788,3 +811,214 @@ def test_step0_1_gate_keeps_watershed_violations_of_other_regions(
 def test_malformed_step5_defects_block_without_traceback() -> None:
     assert qa._p1_defects({"defects": ["P1"]}) and qa._p1_defects({"defects": "x"})
     assert qa._p1_defects({"defects": [{"severity": "P2"}]}) == []
+
+
+# ------------------------------------------------------------- F-340 dynamic frame, freshness, banner
+def _hb_step03_dir(tmp_path: Path, w: float = 15.36, h: float = 12.285) -> Path:
+    d = tmp_path / "step0-3"
+    d.mkdir(exist_ok=True)
+    (d / f"{HB}-step0-3.json").write_text(
+        json.dumps({"frame_km": {"width_km": w, "height_km": h}}), encoding="utf-8"
+    )
+    return d
+
+
+def test_frame_px_scales_km_at_100_px_per_km() -> None:
+    assert qa.frame_px({"width_km": 15.36, "height_km": 12.285}) == (1536, 1229)
+
+
+def test_blueprint_preflight_uses_the_step03_frame(tmp_path: Path) -> None:
+    from PIL import Image
+
+    s03 = _hb_step03_dir(tmp_path)
+    s5 = tmp_path / "step5"
+    s5.mkdir()
+    bp = s5 / f"{HB}-layout-blueprint.png"
+    Image.new("RGB", (1536, 1229)).save(bp)
+    assert qa.check_blueprints_preflight(s03, s5, [HB]) == []
+    Image.new("RGB", (1200, 1000)).save(bp)
+    assert "(1200, 1000) != (1536, 1229)" in "\n".join(
+        qa.check_blueprints_preflight(s03, s5, [HB])
+    )
+    assert any("Missing Step 0-3 doc" in f for f in qa.check_blueprints_preflight(s03, s5, [VERDANT]))
+
+
+def _copy_live(tmp_path: Path) -> tuple[Path, Path, Path]:
+    s03, s4, s5 = tmp_path / "s03", tmp_path / "s4", tmp_path / "s5"
+    for d in (s03, s4, s5):
+        d.mkdir()
+    (s03 / f"{HB}-step0-3.json").write_bytes(
+        (STUDIO / f"maps/step0-3/{HB}-step0-3.json").read_bytes()
+    )
+    (s4 / f"{HB}-step4.json").write_bytes(
+        (STUDIO / f"maps/step4/{HB}-step4.json").read_bytes()
+    )
+    return s03, s4, s5
+
+
+def test_step5_freshness_flags_live_manifest_and_passes_matching_lineage(
+    tmp_path: Path,
+) -> None:
+    s03, s4, s5 = _copy_live(tmp_path)
+    live_manifest = STUDIO / "maps/step5/three-continents-step5-manifest.json"
+    (s5 / "three-continents-step5-manifest.json").write_bytes(live_manifest.read_bytes())
+    stale = qa.check_step5_freshness(s5, s03, s4)
+    assert stale and {f["code"] for f in stale} == {"STEP5_STALE"}
+    assert {f["continent_id"] for f in stale} == set(
+        json.loads(live_manifest.read_text())["continents"]
+    )
+    assert all(f["manifest"] == "three-continents-step5-manifest.json" and f["reason"] for f in stale)
+
+    world = wtg.World()
+    good = {
+        "continents": [HB],
+        "step0_3_sha256": {HB: sha(s03 / f"{HB}-step0-3.json")},
+        "step4_sha256": {HB: sha(s4 / f"{HB}-step4.json")},
+        "world_overview_sha256": world.sha(world.surface_overview()),
+        "topology_sha256": world.sha(world.topology_path),
+    }
+    mpath = s5 / "three-continents-step5-manifest.json"
+    mpath.write_text(json.dumps(good), encoding="utf-8")
+    assert qa.check_step5_freshness(s5, s03, s4) == []
+    (s5 / f"{HB}-underlay.png").write_bytes(b"painted-a")
+    good["underlay_sha256"] = {HB: hashlib.sha256(b"painted-a").hexdigest()}
+    mpath.write_text(json.dumps(good), encoding="utf-8")
+    assert qa.check_step5_freshness(s5, s03, s4) == []
+    (s5 / f"{HB}-underlay.png").write_bytes(b"repainted-b")
+    assert [f["reason"] for f in qa.check_step5_freshness(s5, s03, s4)] == [f"underlay_sha256 for {HB} does not match {HB}-underlay.png on disk"]
+    del good["underlay_sha256"]
+    good["step4_sha256"][HB] = "0" * 64
+    mpath.write_text(json.dumps(good), encoding="utf-8")
+    assert [f["continent_id"] for f in qa.check_step5_freshness(s5, s03, s4)] == [HB]
+
+
+def test_single_continent_render_refuses_the_indexed_content_dir() -> None:
+    assert s5r.main(["--continent", HB]) == 2
+
+
+def test_step5_freshness_cli_strict_exit_codes(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    s03, s4, s5 = _copy_live(tmp_path)
+    (s5 / "x-manifest.json").write_text(json.dumps({"continents": [HB]}), encoding="utf-8")
+    args = ["--check-step5-freshness", "--step5-dir", str(s5), "--step0-3-dir", str(s03), "--step4-dir", str(s4)]
+    assert qa.main(args) == 0
+    assert f"STEP5_STALE {HB} x-manifest.json" in capsys.readouterr().out
+    assert qa.main([*args, "--strict"]) == 1
+    (s5 / "x-manifest.json").unlink()
+    assert qa.main([*args, "--strict"]) == 0
+    assert "nothing stale" in capsys.readouterr().out
+
+
+def test_compare_panel_has_header_banner() -> None:
+    from io import BytesIO
+
+    from PIL import Image
+
+    world = wtg.World()
+    wtg.check_integrity(world)
+    with Image.open(BytesIO(qa.render_step0_1_compare_panel(world, HB))) as im:
+        sheet = im.convert("RGB")
+    assert sheet.size == (qa.PANEL_W * 3, qa.PANEL_H + qa.BANNER_H)
+    for i in range(3):
+        band = sheet.crop((i * qa.PANEL_W, 0, (i + 1) * qa.PANEL_W, qa.BANNER_H))
+        assert len(set(band.getdata())) > 1
+
+
+def test_bbox_layout_flags_a_region_moved_to_the_wrong_side() -> None:
+    world = wtg.World()
+    world.regions = copy.deepcopy(world.regions)
+    vx0, vy0, vx1, vy1 = world.regions[VERDANT]["world_bbox_km"]
+    w, h = vx1 - vx0, vy1 - vy0
+    world.regions[HB]["world_bbox_km"] = [vx0 - 2 * w, vy0 + 2 * h, vx0 - w, vy0 + 3 * h]
+    seams = wtg.check_layout_bearings(world, qa.bbox_layout(world, THREE))
+    assert HB in {v["region_id"] for v in seams if v["code"] == "SEAM_BEARING"}
+
+
+def test_step5_freshness_flags_unrecorded_continent_and_empty_continents(tmp_path: Path) -> None:
+    s03, s4, s5 = _copy_live(tmp_path)
+    world = wtg.World()
+    lineage = {
+        "step0_3_sha256": {},
+        "step4_sha256": {},
+        "world_overview_sha256": world.sha(world.surface_overview()),
+        "topology_sha256": world.sha(world.topology_path),
+    }
+    mpath = s5 / "x-manifest.json"
+    mpath.write_text(json.dumps({"continents": [HB], **lineage}), encoding="utf-8")
+    stale = qa.check_step5_freshness(s5, s03, s4)
+    assert [f["continent_id"] for f in stale] == [HB, HB]
+    for empty in ({**lineage}, {"continents": [], **lineage}, []):
+        mpath.write_text(json.dumps(empty), encoding="utf-8")
+        assert [f["code"] for f in qa.check_step5_freshness(s5, s03, s4)] == ["STEP5_STALE"]
+
+
+def test_step5_delivery_gate_blocks_on_stale_lineage(tmp_path: Path) -> None:
+    s03, s4, s5 = _copy_live(tmp_path)
+    (s5 / "three-continents-step5-manifest.json").write_text(
+        json.dumps({"continents": [HB], "verification": {}}), encoding="utf-8"
+    )
+    qa_dir = tmp_path / "verdicts"
+    qa_dir.mkdir()
+    text = "\n".join(qa.check_step5_gate(s5, qa_dir, step0_3_dir=s03, step4_dir=s4))
+    assert f"STEP5_STALE [{HB}]" in text
+
+
+def test_seam_underlay_size_has_a_lower_bound(tmp_path: Path) -> None:
+    from PIL import Image
+
+    s03 = _hb_step03_dir(tmp_path)
+    (s03 / f"{VERDANT}-step0-3.json").write_text(
+        json.dumps({"frame_km": {"width_km": 13.44, "height_km": 16.2}}), encoding="utf-8"
+    )
+    s5 = tmp_path / "s5"
+    s5.mkdir()
+    (s5 / "three-continents-step5-manifest.json").write_text(
+        json.dumps({"continents": [VERDANT, HB], "underlay_mode": "gpt-painted-underlay", "verification": {}}),
+        encoding="utf-8",
+    )
+    seam = s5 / f"{VERDANT}--{HB}-seam-underlay.png"
+    Image.new("RGB", (100, 100)).save(seam)
+    qa_dir = tmp_path / "verdicts"
+    qa_dir.mkdir()
+    text = "\n".join(qa.check_step5_gate(s5, qa_dir, step0_3_dir=s03, step4_dir=tmp_path))
+    assert "Seam underlay size (100, 100) below the smaller adjoining plate (1344, 1229)" in text
+
+
+def test_fresh_step03_refuses_sha_mismatch_and_stale_regen(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    doc = {"frame_km": {"width_km": 1.0, "height_km": 1.0}}
+    (tmp_path / f"{HB}-step0-3.json").write_text(
+        s5g.s03.canonical_json(doc), encoding="utf-8"
+    )
+    good = {"step0_3_sha256": sha(tmp_path / f"{HB}-step0-3.json")}
+    monkeypatch.setattr(s5g.s03, "generate_continent", lambda *a: (doc, [[0.0]], None, None))
+    assert s5g.fresh_step0_3(HB, good, tmp_path, {}, {}) == (doc, [[0.0]])
+    with pytest.raises(ValueError, match="regenerate Step 0-3/4"):
+        s5g.fresh_step0_3(HB, {"step0_3_sha256": "0" * 64}, tmp_path, {}, {})
+    with pytest.raises(ValueError, match="regenerate Step 0-3/4"):
+        s5g.fresh_step0_3(HB, good, tmp_path / "missing", {}, {})
+    monkeypatch.setattr(
+        s5g.s03, "generate_continent", lambda *a: ({**doc, "extra": 1}, [[0.0]], None, None)
+    )
+    with pytest.raises(ValueError, match="stale against the current Step 0-3 generator"):
+        s5g.fresh_step0_3(HB, good, tmp_path, {}, {})
+
+
+def test_mlr_frame_restores_the_step03_frame() -> None:
+    before = (s5g.s03.W_KM, s5g.s03.H_KM, s5g.mlr.CONT_W)
+    with s5g._mlr_frame({"frame_km": {"width_km": 15.36, "height_km": 12.285}}):
+        assert (s5g.s03.W_KM, s5g.mlr.CONT_W) == (15.36, 1536)
+    assert (s5g.s03.W_KM, s5g.s03.H_KM, s5g.mlr.CONT_W) == before
+
+
+def test_painterly_refuses_a_missing_step4_doc(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    seen = {}
+    monkeypatch.setattr(s5g, "require_step0_1_gate_pass", lambda *a, **k: seen.update(k))
+    with pytest.raises(FileNotFoundError, match="Missing Step 4 input"):
+        s5g.generate_underlay_for_continent(HB, tmp_path, "", {}, {}, dry_run=True, step4_dir=tmp_path, layout_order=THREE)
+    assert seen == {"layout_order": THREE}
+    assert list(tmp_path.iterdir()) == []
