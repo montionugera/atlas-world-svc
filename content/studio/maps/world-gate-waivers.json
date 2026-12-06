@@ -2,7 +2,7 @@
   "baseline_inputs": {
     "measured_on_commit": "109c1bc1628ece619bd2a7930fca0d1cf4a4f09c",
     "surface_mask_sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d",
-    "world_topology_sha256": "8fa68d9776f4801f47cf288e7f3e6e2232e5ada61c3d0522c32df77261c33747"
+    "world_topology_sha256": "f9e5209c858e5749600d3da6136615060dd750e0aa8f02b3d05ec55b5d7bd587"
   },
   "metric_definitions": {
     "false_sea_edge_pct": {

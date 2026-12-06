@@ -8,6 +8,13 @@ Single source of truth for verifying every Surface Continent (`1 unit = 1 metre`
 
 Never invoke GPT/ChatGPT image painting for a continent until **Stages 1–5** below pass both automated checks AND owner review in the infinite-zoom Step 4 SVG Vector Viewer.
 
+## Contract-First 6-Stage Map Plan
+
+Every continent or map wave starts from [`content/studio/maps/PLAN_TEMPLATE.md`](../content/studio/maps/PLAN_TEMPLATE.md): Stage 0 World Lock & Town Tier Density Table → Stage 1 3D↔2D Town Contract Card (`town_locks`) → Stage 2 Step 0–3 + Blind Step 0–1 Falsifier → Stage 3 Step 4 Vector + Early Parity + Owner Sign-Off → Stage 4 Step 5 Paint + Auto-Drift → Stage 5 Independent Visual QA + ship. Two gates are mandatory:
+
+- [ ] **Stage 3 Early Parity:** `python3 scripts/step5_qa_gate.py --check-early-parity --continent <cid> --out-dir <review-dir>` exits `0` (EV-1 shoreline bearings vs `water_wrap_dirs`/`dry_dirs`, EV-2 tier/gate fit, EV-3 sibling clearance `>= 0.85 km` for capitals), and the `_early_parity_<cid>.png` card is reviewed BEFORE any paint spend.
+- [ ] **Stage 4 Auto-Drift:** `python3 scripts/step5_qa_gate.py --check-underlay-drift --continent <cid> --underlay <painted.png>` (EV-4) shows painted art drift `<= 6 px` from the Step 4 underlay with calibrated IoU.
+
 ---
 
 ## 1. Landmass & Coastline (Step 0–1)

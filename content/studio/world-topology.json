@@ -1265,16 +1265,29 @@
   "town_locks": [
     {
       "district_id": "district-teacup-meadows",
+      "dry_dirs": [
+        "N",
+        "NE",
+        "E"
+      ],
       "lake_id": "hearthbloom-great-lake",
+      "map_tier": "capital",
       "name": "Maro Bell",
-      "placement": "lakeside_cliff",
+      "placement": "lakeside_peninsula",
       "region_id": "continent-01-hearthbloom-basin",
       "shore_dirs": [
-        "E",
-        "SE"
+        "N",
+        "NE"
       ],
-      "status": "pending_phase4",
-      "town_id": "town-lantern-hollow"
+      "status": "locked_phase4",
+      "town_3d_plan": "game-client/assets/data/towns/maro_bell_v3_town.json",
+      "town_id": "town-lantern-hollow",
+      "water_wrap_dirs": [
+        "S",
+        "SW",
+        "W",
+        "SE"
+      ]
     }
   ],
   "unit_contract": "1u = 1m",

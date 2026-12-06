@@ -2391,7 +2391,7 @@
   ],
   "lineage": {
     "surface_mask_sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d",
-    "topology_sha256": "8fa68d9776f4801f47cf288e7f3e6e2232e5ada61c3d0522c32df77261c33747",
+    "topology_sha256": "f9e5209c858e5749600d3da6136615060dd750e0aa8f02b3d05ec55b5d7bd587",
     "world_overview_sha256": "2dfeeeffcc0df6b1e76f6aa4495f1cab3c039f4b07bb532893e15a57dcfdd826"
   },
   "macro_zones": [],
@@ -2594,7 +2594,7 @@
   "schema_version": "3.1.0-step0-3-l0",
   "surface_mask_sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d",
   "title": "Frostbound \u2014 Step 0\u20133 Deterministic Vector Map",
-  "topology_sha256": "8fa68d9776f4801f47cf288e7f3e6e2232e5ada61c3d0522c32df77261c33747",
+  "topology_sha256": "f9e5209c858e5749600d3da6136615060dd750e0aa8f02b3d05ec55b5d7bd587",
   "vector_continent_id": "continent-05-frostbound",
   "verification": {
     "all_rivers_downhill": true,
