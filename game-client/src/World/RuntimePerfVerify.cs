@@ -155,7 +155,7 @@ namespace AtlasWorld.Client.World
             if (_frame <= _warmupFrames)
             {
                 _maxWarmupMs = Math.Max(_maxWarmupMs, dtMs);
-                PlaceCamera(_frame == _warmupFrames ? 0 : _frame * 4 / (_warmupFrames + 1));
+                PlaceCamera(_frame == _warmupFrames ? 0 : _frame % 4);
                 return;
             }
 
@@ -268,7 +268,7 @@ namespace AtlasWorld.Client.World
                 ["gpu_time_p95_ms"] = gpuTiming ? Pct(gpu, 95) : null,
                 ["gpu_time_max_ms"] = gpuTiming ? gpu.Max() : null,
                 ["forced_draw_p50_ms"] = forced.Count > 0 ? Pct(forced, 50) : null,
-                ["forced_draw_p95_ms"] = forced.Count > 0 ? Pct(forced, 95) : null,
+                ["forced_draw_max_ms"] = forced.Count > 0 ? forced.Max() : null,
                 ["cpu_time_p50_ms"] = Pct(_series["cpu_ms"], 50),
                 ["cpu_time_p95_ms"] = Pct(_series["cpu_ms"], 95),
                 ["frame_setup_p95_ms"] = Pct(_series["setup_ms"], 95),
@@ -302,7 +302,7 @@ namespace AtlasWorld.Client.World
             if (vramMax > _maxVramMb) reasons.Add($"vram_mb_max={vramMax:F1}>{_maxVramMb}");
 
             GD.Print(string.Create(CultureInfo.InvariantCulture,
-                $"{Tag} METRICS load_ms={_loadMs:F1} first_frame_ms={_firstFrameMs:F1} p50_ms={m["frame_time_p50_ms"]:F2} p95_ms={p95:F2} p99_ms={m["frame_time_p99_ms"]:F2} gpu_p95_ms={(gpuTiming ? ((double)m["gpu_time_p95_ms"]!).ToString("F2", CultureInfo.InvariantCulture) : "n/a")} cpu_p95_ms={m["cpu_time_p95_ms"]:F2} forced_draw_p95_ms={(forced.Count > 0 ? Pct(forced, 95).ToString("F2", CultureInfo.InvariantCulture) : "n/a")} fps_avg={m["fps_avg"]:F1} window={m["window_size"]}@{m["screen_scale"]}x draw_calls_max={drawMax:F0} vram_mb_max={vramMax:F1} gpu_active={(gpuActive ? "true" : "false")} total_ms={m["total_probe_ms"]:F0}"));
+                $"{Tag} METRICS load_ms={_loadMs:F1} first_frame_ms={_firstFrameMs:F1} p50_ms={m["frame_time_p50_ms"]:F2} p95_ms={p95:F2} p99_ms={m["frame_time_p99_ms"]:F2} gpu_p95_ms={(gpuTiming ? ((double)m["gpu_time_p95_ms"]!).ToString("F2", CultureInfo.InvariantCulture) : "n/a")} cpu_p95_ms={m["cpu_time_p95_ms"]:F2} forced_draw_max_ms={(forced.Count > 0 ? forced.Max().ToString("F2", CultureInfo.InvariantCulture) : "n/a")} fps_avg={m["fps_avg"]:F1} window={m["window_size"]}@{m["screen_scale"]}x draw_calls_max={drawMax:F0} vram_mb_max={vramMax:F1} gpu_active={(gpuActive ? "true" : "false")} total_ms={m["total_probe_ms"]:F0}"));
             Finish(reasons, m);
         }
 
