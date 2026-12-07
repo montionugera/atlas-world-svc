@@ -264,3 +264,53 @@ test("mob-types.json parsing to a JSON-falsy value (literal null) is a single ha
   assert.match(r.out, /FAIL.*mob-types.*shape-invalid/);
   assert.match(r.out, /0 nodes, 1 failures/);
 });
+
+// F-358: route-vs-obstacle gate over v3 content/maps/*.json. Route runs along
+// x=0 (centred coords), width 4 => half-width 2. Obstacles are authored in
+// [0..100], so min_x 52 is centred x=2, i.e. exactly touching the road edge.
+function routeMap({ obstacles = [], props = [], mapId = "route-test" } = {}) {
+  return JSON.stringify({
+    version: 3, mapId, width: 100, height: 100,
+    routes: [{ id: "main-road", width: 4, points: [[0, -20], [0, 20]] }],
+    staticObstacles: obstacles,
+    props,
+  });
+}
+const box = (id, minX) => ({ id, min_x: minX, min_y: 40, max_x: minX + 2, max_y: 60 });
+const prop = (x, extra = {}) => ({ id: "pillar", x, y: 0, z: 0, scale: 1, colliderHalfExtent: 1, ...extra });
+const runRoute = (doc) => runGate(fixture({ maps: { "route-test.json": doc } }));
+
+test("route gate: clean map with a +0.10 m margin passes", () => {
+  const r = runRoute(routeMap({ obstacles: [box("tight", 52.1)], props: [prop(3)] }));
+  assert.equal(r.code, 0, r.out);
+});
+
+test("route gate: obstacle penetrating the road fails naming map, route, obstacle and depth", () => {
+  const r = runRoute(routeMap({ obstacles: [box("wall", 51.8)] }));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /route "main-road" overlaps obstacle:wall — penetration 0\.200 m/);
+  assert.match(r.out, /maps\/route-test\.json/);
+});
+
+test("route gate: obstacle straddling the segment fails with clearance 0", () => {
+  const r = runRoute(routeMap({ obstacles: [{ id: "across", min_x: 40, min_y: 45, max_x: 60, max_y: 55 }] }));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /obstacle:across — penetration 2\.000 m \(clearance 0\.000 m/);
+});
+
+test("route gate: blocking prop uses the runtime 0.72 collider and fails on overlap", () => {
+  const r = runRoute(routeMap({ props: [prop(2.5)] }));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /prop:pillar — penetration 0\.220 m/);
+});
+
+test("route gate: blocksMovement:false prop on the road passes", () => {
+  const r = runRoute(routeMap({ props: [prop(0, { blocksMovement: false })] }));
+  assert.equal(r.code, 0, r.out);
+});
+
+test("route gate: a waiver that no longer reproduces fails as stale", () => {
+  const r = runRoute(routeMap({ mapId: "alderlow-head" }));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /route-obstacle waiver is stale .*alderlow-head\|alderlow_head_main_trunk_road\|/);
+});

@@ -427,6 +427,7 @@ function main() {
   const story = checkStory(opts, mobTypes);
   const sheetCount = checkCharacters(opts, story.ids);
   const mapCount = checkMaps(opts, mobTypes);
+  checkUnifiedMapRoutes(opts);
   const placementCount = checkBestiaryPlacement(opts);
   const zoneCount = checkZoneContent(opts);
   const townCount = checkTownPlan(opts);
@@ -1061,6 +1062,189 @@ function checkMaps(opts, mobTypes) {
   }
 
   return files.length;
+}
+
+// Route-vs-obstacle gate for v3 content/maps/*.json (F-358). Routes are centred
+// ([-w/2..w/2]); staticObstacles are [0..w] boxes and are recentred here. Solid
+// props use the runtime collider (UnifiedMapDocument.cs IndexPropObstacleIncremental).
+// Legacy overlaps are waived per (mapId|routeId|kind:id) row, never per file; a
+// waiver that no longer reproduces fails so the list can only shrink.
+const ROUTE_OBSTACLE_EPS = 1e-4;
+const ROUTE_OBSTACLE_WAIVERS = new Set([
+  "alderlow-head|alderlow_head_main_trunk_road|obstacle:cliff_alderlow_head_sheer_scarp_cliff",
+  "alderlow-head|alderlow_head_main_trunk_road|obstacle:landmark_brightfall_leap_pillar_w",
+  "alderlow-head|alderlow_head_main_trunk_road|obstacle:landmark_geo_between_sedgestrand_pillar_e",
+  "alderlow-head|alderlow_head_main_trunk_road|prop:landmark_brightfall_leap_pillar_w",
+  "alderlow-head|alderlow_head_main_trunk_road|prop:landmark_geo_between_sedgestrand_pillar_e",
+  "cindervast|dead_gate_grand_avenue|obstacle:landmark_dead_gate_pillar_e",
+  "cindervast|dead_gate_grand_avenue|obstacle:landmark_dead_gate_pillar_w",
+  "cindervast|dead_gate_grand_avenue|obstacle:landmark_giving_king_statue_plinth",
+  "cindervast|dead_gate_grand_avenue|prop:landmark_dead_gate_pillar_e",
+  "cindervast|dead_gate_grand_avenue|prop:landmark_dead_gate_pillar_w",
+  "cindervast|dead_gate_grand_avenue|prop:landmark_giving_king_statue_plinth",
+  "emberburn-cone|emberburn_cone_main_trunk_road|obstacle:cliff_emberburn_cone_sheer_scarp_cliff",
+  "emberburn-cone|emberburn_cone_main_trunk_road|obstacle:landmark_searflat_cleft_pillar_w",
+  "emberburn-cone|emberburn_cone_main_trunk_road|obstacle:landmark_tube_within_regspar_pillar_e",
+  "emberburn-cone|emberburn_cone_main_trunk_road|prop:landmark_searflat_cleft_pillar_w",
+  "emberburn-cone|emberburn_cone_main_trunk_road|prop:landmark_tube_within_regspar_pillar_e",
+  "emberdown|coal_adit_basket_footpath|obstacle:cliff_the_adits_coal_face_cliff",
+  "gildmark-head|gildmark_harbour_terrace_road|obstacle:landmark_harbour_ledger_pillar",
+  "gildmark-head|gildmark_harbour_terrace_road|obstacle:landmark_mirror_tower_beacon_pillar",
+  "gildmark-head|gildmark_harbour_terrace_road|prop:landmark_harbour_ledger_pillar",
+  "gildmark-head|gildmark_harbour_terrace_road|prop:landmark_mirror_tower_beacon_pillar",
+  "grykefell-stack|grykefell_stack_main_trunk_road|obstacle:landmark_karnstone_sink_pillar_w",
+  "grykefell-stack|grykefell_stack_main_trunk_road|obstacle:landmark_roads_of_slatesink_pillar_e",
+  "grykefell-stack|grykefell_stack_main_trunk_road|prop:landmark_karnstone_sink_pillar_w",
+  "grykefell-stack|grykefell_stack_main_trunk_road|prop:landmark_roads_of_slatesink_pillar_e",
+  "hollowmarch|norhollow_timber_ore_dragway|obstacle:landmark_the_tally_boards_post_e",
+  "hollowmarch|norhollow_timber_ore_dragway|obstacle:landmark_the_tally_boards_post_w",
+  "hollowmarch|norhollow_timber_ore_dragway|prop:landmark_the_tally_boards_post_e",
+  "hollowmarch|norhollow_timber_ore_dragway|prop:landmark_the_tally_boards_post_w",
+  "lagoonlobe-head|lagoonlobe_head_main_trunk_road|obstacle:cliff_lagoonlobe_head_sheer_scarp_cliff",
+  "lagoonlobe-head|lagoonlobe_head_survey_footpath|obstacle:landmark_reedfall_eyot_pillar_w",
+  "lagoonlobe-head|lagoonlobe_head_survey_footpath|prop:landmark_reedfall_eyot_pillar_w",
+  "lodereach-race|lodereach_race_main_trunk_road|obstacle:landmark_haulholt_geo_pillar_w",
+  "lodereach-race|lodereach_race_main_trunk_road|prop:landmark_haulholt_geo_pillar_w",
+  "millcross-ford|mill-lane|obstacle:cliff_west_quarry_face_cliff",
+  "millcross-ford|mill-lane|obstacle:ford-stable",
+  "millcross-ford|mill-lane|obstacle:inn",
+  "millcross-ford|mill-lane|obstacle:victual-shed",
+  "millcross-ford|mill-lane|obstacle:weapon-smithy",
+  "millcross-ford|mill-lane|obstacle:west-row-a",
+  "millcross-ford|mill-lane|obstacle:west-row-b",
+  "millcross-ford|river-road-south|obstacle:adventurer-guild",
+  "millcross-ford|river-road-south|obstacle:bakehouse",
+  "millcross-ford|river-road-south|obstacle:ferry-shed",
+  "millcross-ford|river-road-south|obstacle:ford-stable",
+  "millcross-ford|river-road-south|obstacle:ford-store",
+  "millcross-ford|river-road-south|obstacle:general-store",
+  "millcross-ford|river-road-south|obstacle:mill-house",
+  "millcross-ford|river-road-south|obstacle:terrace-row-a",
+  "millcross-ford|river-road-south|obstacle:terrace-row-c",
+  "millcross-ford|river-road-south|obstacle:victual-shed",
+  "millcross-ford|terrace-track|obstacle:adventurer-guild",
+  "millcross-ford|terrace-track|obstacle:bakehouse",
+  "millcross-ford|terrace-track|obstacle:ferry-shed",
+  "millcross-ford|terrace-track|obstacle:ford-stable",
+  "millcross-ford|terrace-track|obstacle:ford-store",
+  "millcross-ford|terrace-track|obstacle:general-store",
+  "millcross-ford|terrace-track|obstacle:herbalist",
+  "millcross-ford|terrace-track|obstacle:mill-house",
+  "millcross-ford|terrace-track|obstacle:provisioner",
+  "millcross-ford|terrace-track|obstacle:terrace-row-a",
+  "millcross-ford|terrace-track|obstacle:terrace-row-b",
+  "millcross-ford|terrace-track|obstacle:terrace-row-c",
+  "millcross-ford|terrace-track|obstacle:terrace-row-d",
+  "millcross-ford|terrace-track|obstacle:victual-shed",
+  "millcross-ford|trade-road-trunk|obstacle:adventurer-guild",
+  "millcross-ford|trade-road-trunk|obstacle:bakehouse",
+  "millcross-ford|trade-road-trunk|obstacle:ferry-shed",
+  "millcross-ford|trade-road-trunk|obstacle:ford-stable",
+  "millcross-ford|trade-road-trunk|obstacle:ford-store",
+  "millcross-ford|trade-road-trunk|obstacle:general-store",
+  "millcross-ford|trade-road-trunk|obstacle:inn",
+  "millcross-ford|trade-road-trunk|obstacle:landmark_the_cart_queue_pillar",
+  "millcross-ford|trade-road-trunk|obstacle:mill-house",
+  "millcross-ford|trade-road-trunk|obstacle:terrace-row-a",
+  "millcross-ford|trade-road-trunk|obstacle:terrace-row-c",
+  "millcross-ford|trade-road-trunk|obstacle:victual-shed",
+  "millcross-ford|trade-road-trunk|obstacle:weapon-smithy",
+  "millcross-ford|trade-road-trunk|obstacle:west-row-a",
+  "millcross-ford|trade-road-trunk|obstacle:west-row-b",
+  "millcross-ford|trade-road-trunk|prop:landmark_the_cart_queue_pillar",
+  "northern-icefield|oath_gate_sled_road|obstacle:landmark_oath_gate_pillar_e",
+  "northern-icefield|oath_gate_sled_road|obstacle:landmark_oath_gate_pillar_w",
+  "northern-icefield|oath_gate_sled_road|prop:landmark_oath_gate_pillar_e",
+  "northern-icefield|oath_gate_sled_road|prop:landmark_oath_gate_pillar_w",
+  "osierspit-head|osierspit_head_main_trunk_road|obstacle:landmark_withyshallow_saddle_pillar_w",
+  "osierspit-head|osierspit_head_main_trunk_road|prop:landmark_withyshallow_saddle_pillar_w",
+  "quillreef-atoll|quillreef_atoll_main_trunk_road|obstacle:cliff_quillreef_atoll_sheer_scarp_cliff",
+  "quillstrand-roads|quillstrand_roads_main_trunk_road|obstacle:cliff_quillstrand_roads_sheer_scarp_cliff",
+  "quillstrand-roads|quillstrand_roads_main_trunk_road|obstacle:landmark_stack_at_alderrun_pillar_e",
+  "quillstrand-roads|quillstrand_roads_main_trunk_road|prop:landmark_stack_at_alderrun_pillar_e",
+  "rimewall-cap|rimewall_cap_main_trunk_road|obstacle:cliff_rimewall_cap_sheer_scarp_cliff",
+  "rimewall-cap|rimewall_cap_main_trunk_road|obstacle:landmark_c_lm_the_ice_divide_pillar_e",
+  "rimewall-cap|rimewall_cap_main_trunk_road|prop:landmark_c_lm_the_ice_divide_pillar_e",
+  "rooktide-reach|rooktide_hull_change_causeway|obstacle:landmark_barge_crane_piling_e",
+  "rooktide-reach|rooktide_hull_change_causeway|obstacle:landmark_barge_crane_piling_w",
+  "rooktide-reach|rooktide_hull_change_causeway|prop:landmark_barge_crane_piling_e",
+  "rooktide-reach|rooktide_hull_change_causeway|prop:landmark_barge_crane_piling_w",
+  "siltrun-head|siltrun_head_main_trunk_road|obstacle:cliff_siltrun_head_sheer_scarp_cliff",
+  "siltrun-head|siltrun_head_main_trunk_road|obstacle:landmark_geo_between_lagoonmere_pillar_e",
+  "siltrun-head|siltrun_head_main_trunk_road|obstacle:landmark_marramlow_carr_pillar_w",
+  "siltrun-head|siltrun_head_main_trunk_road|prop:landmark_geo_between_lagoonmere_pillar_e",
+  "siltrun-head|siltrun_head_main_trunk_road|prop:landmark_marramlow_carr_pillar_w",
+  "thornveil|heartwood_canopy_footpath|obstacle:landmark_the_heartwood_tree",
+  "thornveil|heartwood_canopy_footpath|prop:landmark_the_heartwood_tree",
+  "withybar-roads|withybar_roads_survey_footpath|obstacle:cliff_withybar_roads_sheer_scarp_cliff",
+  "wrackeyot-geo|wrackeyot_geo_main_trunk_road|obstacle:cliff_wrackeyot_geo_sheer_scarp_cliff",
+  "yardburn-confluence|yardburn_confluence_main_trunk_road|obstacle:landmark_cindersea_pan_pillar_w",
+  "yardburn-confluence|yardburn_confluence_main_trunk_road|prop:landmark_cindersea_pan_pillar_w",
+]);
+
+function segmentBoxDistance([ax, ay], [bx, by], box) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  let t0 = 0;
+  let t1 = 1;
+  for (const [p, q] of [
+    [-dx, ax - box.minX], [dx, box.maxX - ax],
+    [-dy, ay - box.minY], [dy, box.maxY - ay],
+  ]) {
+    if (p === 0) { if (q < 0) { t0 = 2; break; } continue; }
+    const r = q / p;
+    if (p < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r);
+  }
+  if (t0 <= t1) return 0;
+  const toBox = ([x, y]) => Math.hypot(
+    Math.max(box.minX - x, 0, x - box.maxX), Math.max(box.minY - y, 0, y - box.maxY));
+  const corners = [[box.minX, box.minY], [box.maxX, box.minY], [box.minX, box.maxY], [box.maxX, box.maxY]];
+  return Math.min(toBox([ax, ay]), toBox([bx, by]),
+    ...corners.map((c) => distToSegment(c, [ax, ay], [bx, by])));
+}
+
+function checkUnifiedMapRoutes(opts) {
+  const dir = join(opts.contentRoot, "maps");
+  if (!existsSync(dir)) return;
+  let files;
+  try {
+    files = readdirSync(dir).filter((f) => f.endsWith(".json") && !f.startsWith("_")).sort();
+  } catch (e) { fail(`maps dir unreadable: ${dir}: ${e.message}`); return; }
+  const seen = new Set();
+  const scanned = new Set();
+  for (const file of files) {
+    const label = `maps/${file}`;
+    let doc;
+    try { doc = JSON.parse(readFileSync(join(dir, file), "utf8")); }
+    catch (e) { fail(`${label}: route gate cannot parse JSON: ${e.message}`); continue; }
+    if (doc?.version !== 3 || !Array.isArray(doc.routes)) continue;
+    const mapId = doc.mapId ?? basename(file, ".json");
+    scanned.add(mapId);
+    const boxes = [];
+    for (const o of doc.staticObstacles ?? [])
+      boxes.push({ ref: `obstacle:${o.id}`, minX: o.min_x - doc.width / 2, maxX: o.max_x - doc.width / 2,
+        minY: o.min_y - doc.height / 2, maxY: o.max_y - doc.height / 2 });
+    for (const p of doc.props ?? []) {
+      if (p.blocksMovement === false || !(Number.isFinite(p.colliderHalfExtent) && p.colliderHalfExtent > 0)) continue;
+      const hw = Math.max(0.25, p.colliderHalfExtent * (p.scale ?? 1) * 0.72);
+      boxes.push({ ref: `prop:${p.id}`, minX: p.x - hw, maxX: p.x + hw, minY: p.z - hw, maxY: p.z + hw });
+    }
+    for (const route of doc.routes) {
+      const half = route.width / 2;
+      for (const box of boxes) {
+        let dist = Infinity;
+        for (let i = 0; i + 1 < route.points.length; i++)
+          dist = Math.min(dist, segmentBoxDistance(route.points[i], route.points[i + 1], box));
+        if (dist >= half - ROUTE_OBSTACLE_EPS) continue;
+        const key = `${mapId}|${route.id}|${box.ref}`;
+        if (ROUTE_OBSTACLE_WAIVERS.has(key)) { seen.add(key); continue; }
+        fail(`${label}: route "${route.id}" overlaps ${box.ref} — penetration ${(half - dist).toFixed(3)} m (clearance ${dist.toFixed(3)} m < half-width ${half} m)`);
+      }
+    }
+  }
+  for (const key of ROUTE_OBSTACLE_WAIVERS)
+    if (scanned.has(key.split("|")[0]) && !seen.has(key))
+      fail(`route-obstacle waiver is stale (no longer overlaps): ${key}`);
 }
 
 // R-B (owner ruling, 2026-08-29): a bestiary placement's `zone` join to
