@@ -1,12 +1,12 @@
 {
   "verifier": "audy",
   "tool": "audy",
-  "verifier_message_id": "28acc9a3-2fac-49f8-b445-d4f2c1e4864e",
+  "verifier_message_id": "c2c5ba2d-811a-4150-a0f2-60b674210fa7",
   "continent_id": "continent-01-hearthbloom-basin",
-  "plate_sha256": "d1a6a45418f5d034ef23dcd17829416bd10f62e189a36ca89bcc960e5d495d76",
-  "artifact_sha256": "d1a6a45418f5d034ef23dcd17829416bd10f62e189a36ca89bcc960e5d495d76",
+  "plate_sha256": "b6efc46c9f137eea08d5684d4134d648589d8bf79103aaae88cce4ebf6aa3ecf",
+  "artifact_sha256": "b6efc46c9f137eea08d5684d4134d648589d8bf79103aaae88cce4ebf6aa3ecf",
   "verdict": "PASS",
-  "overall_score": 9.2,
+  "overall_score": 8.8,
   "p1_count": 0,
   "checked_references": [
     {
@@ -23,7 +23,7 @@
     },
     {
       "path": "continent-01-hearthbloom-basin-step5.png",
-      "sha256": "d1a6a45418f5d034ef23dcd17829416bd10f62e189a36ca89bcc960e5d495d76"
+      "sha256": "b6efc46c9f137eea08d5684d4134d648589d8bf79103aaae88cce4ebf6aa3ecf"
     }
   ],
   "defects": [
@@ -32,5 +32,6 @@
       "location": "Hearthbloom SE farm squares toward Daro Post",
       "issue": "Faint greenish blend shadow where the pre-move dirt curve was removed (visible only at 1:1 crop zoom, non-blocking)"
     }
-  ]
+  ],
+  "underlay_sha256": "175bdd37026879a387d96e188062b29db2a84d7d5da40fb54b9a5540c595dbc2"
 }

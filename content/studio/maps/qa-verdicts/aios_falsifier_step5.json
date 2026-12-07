@@ -1,11 +1,11 @@
 {
   "verifier": "audy",
   "tool": "audy",
-  "verifier_message_id": "28acc9a3-2fac-49f8-b445-d4f2c1e4864e",
+  "verifier_message_id": "c2c5ba2d-811a-4150-a0f2-60b674210fa7",
   "verdict": "PASS",
-  "overall_score": 9.2,
+  "overall_score": 8.7,
   "p1_count": 0,
-  "canvas_sha256": "6b6d8a034a00d7ce3ef4e42c247340938821ea0255d9b0eaf10de9c67d139415",
+  "canvas_sha256": "c3d2ee4ebff4d6e348c295db93d754b3eaed5b3870f958515d7dbab523e54485",
   "edge_parity_verified": true,
   "drainage_target_verified": true,
   "invented_ocean_detected": false,
@@ -24,26 +24,29 @@
     },
     {
       "path": "three-continents-step5-canvas.png",
-      "sha256": "6b6d8a034a00d7ce3ef4e42c247340938821ea0255d9b0eaf10de9c67d139415"
+      "sha256": "c3d2ee4ebff4d6e348c295db93d754b3eaed5b3870f958515d7dbab523e54485"
     },
     {
       "path": "three-continents-step5-preview.png",
-      "sha256": "aa3f07883671824890292e4e26cd83420e5c196a0b9333b5524c2338a713b654"
+      "sha256": "f2d4f101dcc305943095fdb20d245b7f30a3ed05c816fd2fb4a9a9170a31e7fc"
     },
     {
       "path": "continent-01-hearthbloom-basin-step5.png",
-      "sha256": "d1a6a45418f5d034ef23dcd17829416bd10f62e189a36ca89bcc960e5d495d76"
+      "sha256": "b6efc46c9f137eea08d5684d4134d648589d8bf79103aaae88cce4ebf6aa3ecf"
     },
     {
       "path": "crop_hearthbloom.png",
-      "sha256": "92fd7383d24566d7b6c3e90b5de2b811e693981de336c918cc6bf845b0ec241e"
+      "sha256": "ceec58f76c25f5c97a7d70ad03a2c84dd5783f1f26cf71fcdd5ada6b40b5a3e6"
     }
   ],
   "defects": [
     {
-      "severity": "P3",
-      "location": "Hearthbloom SE farm squares toward Daro Post",
-      "issue": "Faint greenish blend shadow where the pre-move dirt curve was removed (visible only at 1:1 crop zoom, non-blocking)"
+      "severity": "LOW",
+      "description": "Tava Fair NW creek corridor at 3x zoom reads slightly flat/uniform over sunlit tree canopy edges without recessed mossy bank shadow or mouth foam"
+    },
+    {
+      "severity": "LOW",
+      "description": "Upper NW secondary Tier-3 trail crossing ring in Step 4 overlay has no bridge icon on Step 5 overview plate while primary Tava Fair west-road wooden bridge is rendered cleanly"
     }
   ]
 }
