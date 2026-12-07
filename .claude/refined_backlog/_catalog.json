@@ -4581,5 +4581,14 @@
     "claimed_by": null,
     "status": "open",
     "release_version": null
+  },
+  {
+    "id": "F-356",
+    "title": "Clover South Gate Wave 2A: 140x140 v3 map document and studio node reconcile (content-docs)",
+    "from_idea": "I-443",
+    "created_at": "2026-12-07T10:28:28.932470+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   }
 ]
