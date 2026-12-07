@@ -652,13 +652,23 @@ def run_selftest(plan: dict, step4: dict | None = None) -> None:
     assert any("EV-3 radius breach" in x for x in p1), f"M3 failed to catch EV-3 radius breach: {p1}"
     total += 1
 
+    # M4a/M4b need a flank with no real Step 4 waterway, else a live creek (e.g. NW of Tava Fair) backs the mutation
+    dx, dy = -1.0, -1.0
+    if step4 is not None:
+        town_id = str(plan.get("town_id", ""))
+        dx, dy = next(
+            (d for d in ((0.0, -1.0), (1.0, -1.0), (1.0, 0.0), (-1.0, -1.0), (-1.0, 0.0), (0.0, 1.0))
+             if not _step4_has_inbound_waterway(step4, town_id, _compass_bearing(0.0, 0.0, *d))[0]),
+            (dx, dy),
+        )
+
     # M4a: EV-1B unbacked open inbound creek crossing outer perimeter (start) -> MUST fail
     m4 = copy.deepcopy(plan)
     m4.setdefault("water", {}).setdefault("channels", []).append({
         "id": "bad-invented-creek",
         "open": True,
         "w": 3.0,
-        "pts": [[cx - over_r, cy - over_r], [cx - 25.0, cy - 25.0]],
+        "pts": [[cx + dx * over_r, cy + dy * over_r], [cx + dx * 25.0, cy + dy * 25.0]],
     })
     p1, _ = audit(m4, step4=step4)
     assert any("EV-1B UNBACKED_INBOUND_WATERWAY" in x and "bad-invented-creek" in x for x in p1), (
@@ -672,7 +682,7 @@ def run_selftest(plan: dict, step4: dict | None = None) -> None:
         "id": "bad-reversed-culvert",
         "open": False,
         "w": 2.5,
-        "pts": [[cx - 20.0, cy - 20.0], [cx - over_r, cy - over_r]],
+        "pts": [[cx + dx * 20.0, cy + dy * 20.0], [cx + dx * over_r, cy + dy * over_r]],
     })
     p1, _ = audit(m4b, step4=step4)
     assert any("EV-1B UNBACKED_INBOUND_WATERWAY" in x and "bad-reversed-culvert" in x for x in p1), (
@@ -743,6 +753,8 @@ def main() -> None:
             i += 1
     if not paths:
         usage_error("missing <plan.json>")
+    if len(paths) != 1:
+        usage_error(f"expected one <plan.json>, got {len(paths)} paths: {' '.join(paths)}")
     plan_path = Path(paths[0])
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
     if selftest:
