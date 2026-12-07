@@ -266,6 +266,7 @@ Not touched: old kit builders and GLBs, `verify_finish_slice.gd`, slice greybox 
 
 ## Decisions (owner, date)
 
+- 2026-12-07: spec approved as recommended ("อนุมัติตามที่เสนอ"), including tiers and pavilions replacing the stair-flank houses and the wing-height A/B.
 - 2026-12-06: structure accepted as built; wing height (M2), arch form (L1), plaza fronts (C2) and skyline (C3) left open for the hero corner; aqueduct to the backdrop.
 - 2026-12-06: mont-pc may make models for simple pieces; materials glossy as in the concept.
 - 2026-12-05: concept art leads the town identity.
