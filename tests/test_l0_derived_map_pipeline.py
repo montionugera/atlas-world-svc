@@ -595,7 +595,7 @@ def test_250_step4_routes_are_bridged_graded_and_guardrail_clean(world250):
 
 def test_250_early_parity_ev1_to_ev4_pass(world250):
     maps = world250["maps"]
-    out = ROOT / ".claude" / "state" / "pytest-ev-250"
+    out = ROOT / "build" / "pytest-ev-250"
     try:
         assert qa.check_early_parity_gate(sorted(set(STEP4) | qa.lock_regions(world250["studio"])), maps / "step4", out, world250["studio"]) == []
     finally:
@@ -607,7 +607,7 @@ def test_250_early_parity_ev1_to_ev4_pass(world250):
 
 def test_250_blueprints_and_step5_freshness_gates_pass(world250):
     maps = world250["maps"]
-    out = ROOT / ".claude" / "state" / "pytest-bp-250"
+    out = ROOT / "build" / "pytest-bp-250"
     try:
         proc = _gate(world250, "--check-blueprints", "--step0-3-dir", maps / "step0-3", "--step5-dir", maps / "step5", "--step4-dir", maps / "step4", "--out-dir", out)
     finally:
