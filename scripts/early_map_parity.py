@@ -62,7 +62,7 @@ def probe_radii_km(src: dict[str, Any] | Path | int | None = None) -> tuple[floa
 
 def sibling_clearance_km(lock: dict[str, Any], px_per_km: dict[str, Any] | Path | int | None = None) -> float:
     base = CAPITAL_SIBLING_KM if lock.get("map_tier") == "capital" or lock.get("placement") == "lakeside_peninsula" else TOWN_SIBLING_KM
-    return base * km_scale(px_per_km)
+    return round(base * km_scale(px_per_km), 4)
 
 
 def tier_of(lock: dict[str, Any] | None) -> str:

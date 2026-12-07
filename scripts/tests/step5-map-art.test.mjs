@@ -25,7 +25,10 @@ sys.exit(r.main(sys.argv[1:]))
 `;
 const TARGETS = ['continent-04-verdant', 'continent-01-hearthbloom-basin', 'continent-02-clockwork-steppe'];
 const sha256 = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
-const framePx = (doc) => [Math.round(doc.frame_km.width_km * 100), Math.round(doc.frame_km.height_km * 100)];
+// frame_km px_per_km, else the L0 world-topology.json one, else 100 (step5_qa_gate.frame_px).
+const L0_PX_PER_KM = JSON.parse(readFileSync(resolve(ROOT, 'content/studio/world-topology.json'), 'utf8')).px_per_km ?? 100;
+const pxPerKm = (doc) => doc.frame_km.px_per_km ?? L0_PX_PER_KM;
+const framePx = (doc) => [Math.round(doc.frame_km.width_km * pxPerKm(doc)), Math.round(doc.frame_km.height_km * pxPerKm(doc))];
 
 // Live content now carries verdicts (F-342), so the lock reads an empty verdict dir: it must fail closed on unverified input.
 const EMPTY_VERDICTS_LOCK = `
@@ -82,7 +85,8 @@ test('Step 5 renderer places L0 plates at world_bbox_km, deterministic, register
     const boxes = TARGETS.map((cid) => docs[cid].world_bbox_km);
     const [x0, y0] = [Math.min(...boxes.map((bb) => bb[0])), Math.min(...boxes.map((bb) => bb[1]))];
     const [x1, y1] = [Math.max(...boxes.map((bb) => bb[2])), Math.max(...boxes.map((bb) => bb[3]))];
-    const canvas = [Math.round((x1 - x0) * 100), Math.round((y1 - y0) * 100)];
+    const ppk = pxPerKm(docs[TARGETS[0]]);
+    const canvas = [Math.round((x1 - x0) * ppk), Math.round((y1 - y0) * ppk)];
     assert.deepEqual(pngSize(resolve(runs[0].out, 'three-continents-step5-canvas.png')), canvas);
     assert.deepEqual(a.supercontinent_canvas_px, canvas);
     assert.ok(canvas[1] > Math.max(...TARGETS.map((cid) => framePx(docs[cid])[1])), 'plates must be offset in 2D, not a 1D strip');

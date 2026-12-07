@@ -34,7 +34,7 @@ if str(ROOT / "scripts") not in sys.path:
 import continent_step0_3_pipeline as s03
 import map_landform_renderer as mlr
 from compile_world_maps import refresh_studio_maps_index
-from step5_qa_gate import Step01GateError, frame_px, require_step0_1_gate_pass
+from step5_qa_gate import Step01GateError, frame_px, require_step0_1_gate_pass, resolve_px_per_km
 
 CONCEPT_ART_BY_CONTINENT: dict[str, Path] = {
     "continent-01-hearthbloom-basin": ROOT / "content/studio/maps/painted/hearthbloom-basin/base.webp",
@@ -204,15 +204,16 @@ def _mlr_frame(doc: dict[str, Any]) -> Iterator[None]:
     # shortcut: biome_field still paints a fixed 12 x 10 km colour field that mlr stretches onto the plate, so biome
     # tints (not geometry, DEM shading or masks) drift on L0 frames; give biome_field a frame_km argument in Wave 2C.
     w_km, h_km = doc["frame_km"]["width_km"], doc["frame_km"]["height_km"]
-    saved = (mlr.W_KM, mlr.H_KM, mlr.CONT_W, mlr.CONT_H)
+    saved = (mlr.W_KM, mlr.H_KM, mlr.CONT_W, mlr.CONT_H, mlr.PX_PER_KM)
     saved_s03 = (s03.W_KM, s03.H_KM)
     mlr.W_KM, mlr.H_KM = w_km, h_km
     mlr.CONT_W, mlr.CONT_H = frame_px(doc["frame_km"])
+    mlr.PX_PER_KM = resolve_px_per_km(doc["frame_km"])
     s03.set_frame(w_km, h_km)
     try:
         yield
     finally:
-        mlr.W_KM, mlr.H_KM, mlr.CONT_W, mlr.CONT_H = saved
+        mlr.W_KM, mlr.H_KM, mlr.CONT_W, mlr.CONT_H, mlr.PX_PER_KM = saved
         s03.set_frame(*saved_s03)
 
 

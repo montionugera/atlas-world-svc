@@ -114,7 +114,7 @@ def region_frame_km(continent_id: str) -> tuple[float, float]:
 
 # shortcut: map_landform_renderer and biome_field still size from this 12 x 10 km import-time frame (the Step 5
 # painterly pipeline swaps each plate's frame in); generate_continent sets each L0 frame. Upgrade them in Wave 2C.
-set_frame(PROFILE_W_KM, PROFILE_H_KM)
+set_frame(PROFILE_W_KM * SCALE, PROFILE_H_KM * SCALE)
 
 SURFACE_CONTINENTS = [
     "continent-01-hearthbloom-basin",

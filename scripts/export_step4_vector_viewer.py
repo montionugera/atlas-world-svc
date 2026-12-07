@@ -19,11 +19,9 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
 import continent_step0_3_pipeline as s03
-from step5_qa_gate import PX_PER_KM
+from step5_qa_gate import resolve_px_per_km
 
 HEADER_H = 72
-PX_PER_M = PX_PER_KM / 1000.0
-HTML_M_PER_PX = 1.0 / PX_PER_M
 LAND, SEA, WATER_FILL, WATER_DEEP = "#6e8b6a", "#143747", "#2aa6c0", "#1f8aa6"
 STEP4_SUFFIX = "-step4.json"
 STEP03_SUFFIX = "-step0-3.json"
@@ -144,9 +142,9 @@ def _label_key(s: str) -> str:
     return "".join(ch for ch in s.casefold() if ch.isalnum())
 
 
-def place_labels(prims: list[dict], w_m: float, h_m: float) -> dict:
+def place_labels(prims: list[dict], w_m: float, h_m: float, px_per_m: float) -> dict:
     """Greedy bbox placement in PNG pixel space (towns, then landmarks, then districts); the SVG reuses the result."""
-    W, H = w_m * PX_PER_M, h_m * PX_PER_M
+    W, H = w_m * px_per_m, h_m * px_per_m
     stats = {"placed": 0, "suppressed_duplicates": 0, "dropped_districts": 0, "forced_overlaps": 0}
     kept: list[dict] = []
     boxes: list[tuple] = []
@@ -159,7 +157,7 @@ def place_labels(prims: list[dict], w_m: float, h_m: float) -> dict:
             stats["suppressed_duplicates"] += 1
             continue
         l, t, r, b = font(p["size"]).getbbox(p["s"], anchor="mm", stroke_width=HALO_PX)
-        x, y, g = p["x"] * PX_PER_M, p["y"] * PX_PER_M, p["gap"]
+        x, y, g = p["x"] * px_per_m, p["y"] * px_per_m, p["gap"]
         options = []
         for ux, uy in ([(0, 0)] if district else []) + LABEL_DIRS:
             cx, cy = x + ux * (g + (r - l) / 2), y + uy * (g + (b - t) / 2)
@@ -175,8 +173,8 @@ def place_labels(prims: list[dict], w_m: float, h_m: float) -> dict:
             stats["forced_overlaps"] += 1
         boxes.append(box)
         kept.append(p)
-        p["cx"], p["cy"] = (box[0] - l) / PX_PER_M, (box[1] - t) / PX_PER_M
-        p["box"] = [v / PX_PER_M for v in box]
+        p["cx"], p["cy"] = (box[0] - l) / px_per_m, (box[1] - t) / px_per_m
+        p["box"] = [v / px_per_m for v in box]
         stats["placed"] += 1
     prims[:] = [q for q in prims if not q.get("drop")]
     return stats
@@ -198,6 +196,7 @@ def build_scene(step03_dir: Path, step4_dir: Path, cids: list[str]) -> dict:
     for cid in cids:
         d03, d4 = docs[cid]
         fr = d03["frame_km"]
+        ppk = resolve_px_per_km(fr)
         ox, oy = (boxes[cid][0] - X0) * 1000.0, (boxes[cid][1] - Y0) * 1000.0
         frames[cid] = {"w_km": fr["width_km"], "h_km": fr["height_km"], "ox_m": ox, "oy_m": oy}
 
@@ -228,7 +227,7 @@ def build_scene(step03_dir: Path, step4_dir: Path, cids: list[str]) -> dict:
         for m in d03.get("chasm_masks") or []:
             poly("relief", m["polygon_km"], "#9a5a7a", 0.55)
         for r in d03.get("escarpment_ridges") or []:
-            line("relief", r["pts"], _rgb_hex(r.get("color_rgb") or [150, 140, 130]), max(2.0, r.get("width_km", 0.4) * PX_PER_KM * 0.5), 0.55)
+            line("relief", r["pts"], _rgb_hex(r.get("color_rgb") or [150, 140, 130]), max(2.0, r.get("width_km", 40.0 / ppk) * ppk * 0.5), 0.55)
         for r in d03.get("ridges") or []:
             poly("relief", _ellipse(r["x_km"], r["y_km"], r["rx_km"], r["ry_km"]), "#8a7458", 0.30)
         for c in d03.get("crater_basins") or []:
@@ -301,12 +300,13 @@ def build_scene(step03_dir: Path, step4_dir: Path, cids: list[str]) -> dict:
         poly("frames", [(0, 0), (fr["width_km"], 0), (fr["width_km"], fr["height_km"]), (0, fr["height_km"])], None, 1.0, "#ff6b6b", 1.6)
 
     total_w, total_h = (X1 - X0) * 1000.0, (Y1 - Y0) * 1000.0
-    label_stats = place_labels(prims, total_w, total_h)
+    label_stats = place_labels(prims, total_w, total_h, ppk / 1000.0)
     frame_label = " + ".join(f"{f['w_km']:g}x{f['h_km']:g} km" for f in frames.values())
     return {
         "cids": cids,
         "w_m": total_w,
         "h_m": total_h,
+        "px_per_km": ppk,
         "title": " + ".join(names),
         "subtitle": f"Step 4 Vector Viewer | frame {frame_label} | {counts['nodes']} nodes | {counts['routes']} routes",
         "prims": prims,
@@ -385,7 +385,7 @@ def _legend_html() -> str:
 
 
 def render_html(scene: dict) -> str:
-    k = HTML_M_PER_PX
+    k = 1000.0 / scene["px_per_km"]
     groups = []
     toggles = []
     for lid, label, on in LAYERS:
@@ -439,14 +439,22 @@ def _hex(c: str, a: float = 1.0) -> tuple[int, int, int, int]:
     return (int(c[1:3], 16), int(c[3:5], 16), int(c[5:7], 16), round(a * 255))
 
 
+def scalebar_km(map_w_px: int, px_per_km: int) -> float:
+    """Longest of 2 / 1 / 0.5 km whose bar fits 250 px (125 px on maps under 500 px): 2 km at 100 px/km, 1 km at 250."""
+    limit = 250 if map_w_px >= 500 else 125
+    return next((km for km in (2, 1, 0.5, 0.25) if km * px_per_km <= limit), 0.25)
+
+
 def render_png(scene: dict, path: Path) -> tuple[int, int]:
     from PIL import Image, ImageDraw
 
-    mw, mh = (int(round(scene[k]) * PX_PER_KM / 1000 + 0.5) for k in ("w_m", "h_m"))
+    ppk = scene["px_per_km"]
+    px_per_m = ppk / 1000.0
+    mw, mh = (int(round(scene[k]) * ppk / 1000 + 0.5) for k in ("w_m", "h_m"))
     img = Image.new("RGB", (mw, mh + HEADER_H), _hex(SEA)[:3])
     d = ImageDraw.Draw(img, "RGBA")
     def P(pt):
-        return (pt[0] * PX_PER_M, pt[1] * PX_PER_M + HEADER_H)
+        return (pt[0] * px_per_m, pt[1] * px_per_m + HEADER_H)
 
     def halo(xy, s, size, color, anchor="lm"):
         d.text(xy, s, font=font(size), fill=_hex(color), anchor=anchor, stroke_width=HALO_PX, stroke_fill=(26, 20, 16, 255))
@@ -511,13 +519,14 @@ def render_png(scene: dict, path: Path) -> tuple[int, int]:
             d.rectangle((lx0 + 5, cy - 5, lx0 + 17, cy + 6), fill=c)
         d.text((lx0 + 30, cy), label, font=font(13), fill=(238, 243, 247, 255), anchor="lm")
 
-    bar_km = 2 if mw >= 500 else 1
+    bar_km = scalebar_km(mw, ppk)
+    bar_px = bar_km * ppk
     bx, by = 14, HEADER_H + mh - 22
-    d.rectangle((bx - 8, by - 20, bx + bar_km * PX_PER_KM + 50, by + 14), fill=(14, 24, 34, 225))
-    d.line((bx, by, bx + bar_km * PX_PER_KM, by), fill=(255, 242, 198, 255), width=3)
+    d.rectangle((bx - 8, by - 20, bx + bar_px + 50, by + 14), fill=(14, 24, 34, 225))
+    d.line((bx, by, bx + bar_px, by), fill=(255, 242, 198, 255), width=3)
     d.line((bx, by - 5, bx, by + 5), fill=(255, 242, 198, 255), width=2)
-    d.line((bx + bar_km * PX_PER_KM, by - 5, bx + bar_km * PX_PER_KM, by + 5), fill=(255, 242, 198, 255), width=2)
-    d.text((bx, by - 10), f"{bar_km} km", font=font(13), fill=(255, 242, 198, 255), anchor="lm")
+    d.line((bx + bar_px, by - 5, bx + bar_px, by + 5), fill=(255, 242, 198, 255), width=2)
+    d.text((bx, by - 10), f"{bar_km:g} km", font=font(13), fill=(255, 242, 198, 255), anchor="lm")
 
     path.parent.mkdir(parents=True, exist_ok=True)
     img.save(path, format="PNG")

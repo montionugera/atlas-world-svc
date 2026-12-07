@@ -26,7 +26,7 @@ from typing import Any
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_STUDIO_DIR = ROOT / "content" / "studio"
+DEFAULT_STUDIO_DIR = Path(os.environ.get("ATLAS_STUDIO_DIR", ROOT / "content" / "studio"))  # test seam, as in continent_step0_3_pipeline
 
 DIRS = ("E", "NE", "N", "NW", "W", "SW", "S", "SE")
 GATE_IDS = ("WORLD-01", "WORLD-02", "WORLD-03", "WORLD-04", "WORLD-05", "WORLD-06")
@@ -151,7 +151,7 @@ def resolve_px_per_km(src: dict[str, Any] | Path | None = None) -> int:
             return DEFAULT_PX_PER_KM
         src = None
     if src is None:
-        src = Path(os.environ.get("ATLAS_STUDIO_DIR", DEFAULT_STUDIO_DIR))
+        src = DEFAULT_STUDIO_DIR
     path = Path(src)
     return _topology_px_per_km(path / "world-topology.json" if path.is_dir() else path)
 
