@@ -1,9 +1,9 @@
 {
   "verifier": "audy",
   "tool": "audy",
-  "verifier_message_id": "28acc9a3-2fac-49f8-b445-d4f2c1e4864e",
+  "verifier_message_id": "c2c5ba2d-811a-4150-a0f2-60b674210fa7",
   "seam_id": "continent-01-hearthbloom-basin--continent-02-clockwork-steppe",
-  "canvas_sha256": "6b6d8a034a00d7ce3ef4e42c247340938821ea0255d9b0eaf10de9c67d139415",
+  "canvas_sha256": "c3d2ee4ebff4d6e348c295db93d754b3eaed5b3870f958515d7dbab523e54485",
   "crop_sha256": "01da714c7f975ef577f28fc5850477325f659b86b4e98292575786f02d7f4bba",
   "artifact_sha256": "01da714c7f975ef577f28fc5850477325f659b86b4e98292575786f02d7f4bba",
   "verdict": "PASS",
@@ -28,7 +28,7 @@
     },
     {
       "path": "three-continents-step5-canvas.png",
-      "sha256": "6b6d8a034a00d7ce3ef4e42c247340938821ea0255d9b0eaf10de9c67d139415"
+      "sha256": "c3d2ee4ebff4d6e348c295db93d754b3eaed5b3870f958515d7dbab523e54485"
     }
   ],
   "defects": []
