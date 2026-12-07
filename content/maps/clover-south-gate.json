@@ -9,9 +9,9 @@
   "baseGroundId": "clover_meadow",
   "chunkSizeWorld": 24,
   "activeChunkRadius": 3,
-  "terrainAmplitude": 0.0,
+  "terrainAmplitude": 0.75,
   "proceduralClutterDensity": 48,
-  "defaultTimeOfDayHours": 15.5,
+  "defaultTimeOfDayHours": 11.0,
   "autoAdvanceDayNight": true,
   "dayNightSpeedHoursPerSec": 0.1,
   "playerSpawn": {
@@ -581,42 +581,34 @@
   ],
   "heightTerraces": [
     {
-      "id": "l1_gate_rise",
+      "id": "l1_toll_arch_ridge",
       "x": 0.0,
       "z": -56.0,
       "radius": 14.0,
-      "height": 0.6,
-      "falloff": 0.8
+      "height": 0.9,
+      "falloff": 0.45
     },
     {
       "id": "l2_kiln_apron",
       "x": 22.0,
       "z": -6.0,
       "radius": 20.0,
-      "height": 0.9,
+      "height": 1.2,
       "falloff": 0.9
     },
     {
       "id": "l2_kiln_mill_plinth",
       "x": 22.0,
       "z": -6.0,
-      "radius": 6.0,
-      "height": 0.9,
-      "falloff": 0.5
+      "radius": 7.5,
+      "height": 0.8,
+      "falloff": 0.7
     },
     {
-      "id": "l3_dew_basin_depression",
-      "x": -6.0,
-      "z": 26.0,
-      "radius": 11.0,
-      "height": -0.4,
-      "falloff": 0.6
-    },
-    {
-      "id": "l4_lake_overlook_bluff",
-      "x": -46.0,
-      "z": -22.0,
-      "radius": 26.0,
+      "id": "l4_timber_overlook_terrace",
+      "x": -40.0,
+      "z": -19.0,
+      "radius": 14.0,
       "height": 1.4,
       "falloff": 0.85
     },
@@ -643,6 +635,174 @@
       "radius": 7.0,
       "height": 0.4,
       "falloff": 0.5
+    },
+    {
+      "id": "l4_nw_shoreline_shelf_01",
+      "x": -62.0,
+      "z": -38.0,
+      "radius": 9.0,
+      "height": 0.84,
+      "falloff": 0.6
+    },
+    {
+      "id": "l4_nw_shoreline_shelf_02",
+      "x": -56.0,
+      "z": -32.0,
+      "radius": 9.0,
+      "height": -0.32,
+      "falloff": 0.6
+    },
+    {
+      "id": "l4_nw_shoreline_shelf_03",
+      "x": -66.0,
+      "z": -44.0,
+      "radius": 9.0,
+      "height": 0.405,
+      "falloff": 0.6
+    },
+    {
+      "id": "l4_nw_shoreline_shelf_04",
+      "x": -58.0,
+      "z": -44.0,
+      "radius": 9.0,
+      "height": 0.022,
+      "falloff": 0.6
+    },
+    {
+      "id": "l4_nw_shoreline_shelf_05",
+      "x": -66.0,
+      "z": -32.0,
+      "radius": 9.0,
+      "height": -0.111,
+      "falloff": 0.6
+    },
+    {
+      "id": "l3_dew_basin_level_01",
+      "x": -9.5,
+      "z": 22.0,
+      "radius": 3.0,
+      "height": -0.387,
+      "falloff": 0.85
+    },
+    {
+      "id": "l3_dew_basin_level_02",
+      "x": -9.5,
+      "z": 24.0,
+      "radius": 3.0,
+      "height": -0.021,
+      "falloff": 0.85
+    },
+    {
+      "id": "l3_dew_basin_level_03",
+      "x": -9.5,
+      "z": 26.0,
+      "radius": 3.0,
+      "height": 0.196,
+      "falloff": 0.85
+    },
+    {
+      "id": "l3_dew_basin_level_04",
+      "x": -9.5,
+      "z": 28.0,
+      "radius": 3.0,
+      "height": -0.074,
+      "falloff": 0.85
+    },
+    {
+      "id": "l3_dew_basin_level_05",
+      "x": -9.5,
+      "z": 30.0,
+      "radius": 3.0,
+      "height": -0.246,
+      "falloff": 0.85
+    },
+    {
+      "id": "l3_dew_basin_level_06",
+      "x": -2.5,
+      "z": 22.0,
+      "radius": 3.0,
+      "height": -0.546,
+      "falloff": 0.85
+    },
+    {
+      "id": "l3_dew_basin_level_07",
+      "x": -2.5,
+      "z": 24.0,
+      "radius": 3.0,
+      "height": -0.019,
+      "falloff": 0.85
+    },
+    {
+      "id": "l3_dew_basin_level_08",
+      "x": -2.5,
+      "z": 26.0,
+      "radius": 3.0,
+      "height": -0.08,
+      "falloff": 0.85
+    },
+    {
+      "id": "l3_dew_basin_level_09",
+      "x": -2.5,
+      "z": 28.0,
+      "radius": 3.0,
+      "height": 0.056,
+      "falloff": 0.85
+    },
+    {
+      "id": "l3_dew_basin_level_10",
+      "x": -2.5,
+      "z": 30.0,
+      "radius": 3.0,
+      "height": -0.207,
+      "falloff": 0.85
+    },
+    {
+      "id": "l3_dew_basin_level_11",
+      "x": -12.0,
+      "z": 26.0,
+      "radius": 6.0,
+      "height": -1.083,
+      "falloff": 0.85
+    },
+    {
+      "id": "l3_dew_basin_level_12",
+      "x": 0.0,
+      "z": 26.0,
+      "radius": 6.0,
+      "height": -0.418,
+      "falloff": 0.85
+    },
+    {
+      "id": "l3_dew_basin_level_13",
+      "x": -6.0,
+      "z": 20.5,
+      "radius": 6.0,
+      "height": 0.171,
+      "falloff": 0.85
+    },
+    {
+      "id": "l2_kiln_mill_footing_e",
+      "x": 25.6,
+      "z": -4.5,
+      "radius": 4.5,
+      "height": 0.25,
+      "falloff": 0.85
+    },
+    {
+      "id": "bank_ease_01",
+      "x": -19.0,
+      "z": 39.5,
+      "radius": 6.0,
+      "height": -0.6,
+      "falloff": 0.85
+    },
+    {
+      "id": "bank_ease_02",
+      "x": -24.1,
+      "z": 37.3,
+      "radius": 2.5,
+      "height": -0.15,
+      "falloff": 0.85
     }
   ],
   "structures": [
@@ -684,28 +844,6 @@
       "colliderHalfExtent": 2.469
     },
     {
-      "id": "l1_lantern_w",
-      "assetPath": "env:maro-lantern-post",
-      "x": -4.4,
-      "y": 0.0,
-      "z": -52.4,
-      "rotY": 0.0,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
-      "id": "l1_lantern_e",
-      "assetPath": "env:maro-lantern-post",
-      "x": 4.4,
-      "y": 0.0,
-      "z": -52.4,
-      "rotY": 0.0,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
       "id": "l1_bounty_board",
       "assetPath": "env:maro-sign-board",
       "x": -5.6,
@@ -737,28 +875,6 @@
       "scale": 1.0,
       "blocksMovement": false,
       "colliderHalfExtent": 0.35
-    },
-    {
-      "id": "l1_planter_w",
-      "assetPath": "env:maro-planter-box-flowers",
-      "x": -4.7,
-      "y": 0.0,
-      "z": -59.4,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l1_planter_e",
-      "assetPath": "env:maro-planter-box-flowers",
-      "x": 4.7,
-      "y": 0.0,
-      "z": -59.4,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
     },
     {
       "id": "l2_kiln_windmill",
@@ -1027,66 +1143,44 @@
     {
       "id": "l3_aqueduct_arch_e2",
       "assetPath": "env:maro-aqueduct-arch",
-      "x": 6.35,
+      "x": 7.8,
       "y": 0.0,
       "z": 26.0,
       "rotY": 0.0,
-      "scale": 0.2556,
+      "scale": 0.3,
       "blocksMovement": true,
-      "colliderHalfExtent": 8.694
+      "colliderHalfExtent": 12.5
     },
     {
       "id": "l3_aqueduct_arch_e1",
       "assetPath": "env:maro-aqueduct-arch",
-      "x": 2.35,
+      "x": 2.4,
       "y": 0.0,
       "z": 26.0,
       "rotY": 0.0,
-      "scale": 0.189,
+      "scale": 0.3,
       "blocksMovement": true,
-      "colliderHalfExtent": 13.228
+      "colliderHalfExtent": 12.5
     },
     {
       "id": "l3_aqueduct_arch_w1",
       "assetPath": "env:maro-aqueduct-arch",
-      "x": -12.8,
+      "x": -15.5,
       "y": 0.0,
       "z": 26.0,
       "rotY": 0.0,
-      "scale": 0.155,
+      "scale": 0.3,
       "blocksMovement": true,
-      "colliderHalfExtent": 12.545
-    },
-    {
-      "id": "l3_porcelain_rib_e",
-      "assetPath": "env:maro-porcelain-rib",
-      "x": 9.9,
-      "y": 0.0,
-      "z": 28.4,
-      "rotY": 0.0,
-      "scale": 0.36,
-      "blocksMovement": true,
-      "colliderHalfExtent": 2.122
-    },
-    {
-      "id": "l3_porcelain_rib_w",
-      "assetPath": "env:maro-porcelain-rib",
-      "x": -15.4,
-      "y": 0.0,
-      "z": 24.6,
-      "rotY": 0.0,
-      "scale": 0.36,
-      "blocksMovement": true,
-      "colliderHalfExtent": 2.122
+      "colliderHalfExtent": 12.5
     },
     {
       "id": "l3_stone_arch_bridge",
       "assetPath": "env:maro-stone-arch-bridge",
       "x": -6.0,
-      "y": -1.09,
+      "y": 0.0,
       "z": 26.0,
       "rotY": 0.0,
-      "scale": 0.42,
+      "scale": 0.4,
       "blocksMovement": false,
       "colliderHalfExtent": 2.0
     },
@@ -1190,154 +1284,11 @@
       "colliderHalfExtent": 4.274
     },
     {
-      "id": "l4_rail_panel_01",
-      "assetPath": "env:maro-fence-panel",
-      "x": -52.25,
-      "y": 0.0,
-      "z": -26.58,
-      "rotY": 1.5708,
-      "scale": 0.9167,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.136
-    },
-    {
-      "id": "l4_rail_panel_02",
-      "assetPath": "env:maro-fence-panel",
-      "x": -52.25,
-      "y": 0.0,
-      "z": -24.75,
-      "rotY": 1.5708,
-      "scale": 0.9167,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.136
-    },
-    {
-      "id": "l4_rail_panel_03",
-      "assetPath": "env:maro-fence-panel",
-      "x": -52.25,
-      "y": 0.0,
-      "z": -22.92,
-      "rotY": 1.5708,
-      "scale": 0.9167,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.136
-    },
-    {
-      "id": "l4_rail_panel_04",
-      "assetPath": "env:maro-fence-panel",
-      "x": -52.25,
-      "y": 0.0,
-      "z": -21.08,
-      "rotY": 1.5708,
-      "scale": 0.9167,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.136
-    },
-    {
-      "id": "l4_rail_panel_05",
-      "assetPath": "env:maro-fence-panel",
-      "x": -52.25,
-      "y": 0.0,
-      "z": -19.25,
-      "rotY": 1.5708,
-      "scale": 0.9167,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.136
-    },
-    {
-      "id": "l4_rail_panel_06",
-      "assetPath": "env:maro-fence-panel",
-      "x": -52.25,
-      "y": 0.0,
-      "z": -17.42,
-      "rotY": 1.5708,
-      "scale": 0.9167,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.136
-    },
-    {
-      "id": "l4_rail_post_01",
-      "assetPath": "env:maro-fence-post",
-      "x": -52.25,
-      "y": 0.0,
-      "z": -27.5,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "l4_rail_post_02",
-      "assetPath": "env:maro-fence-post",
-      "x": -52.25,
-      "y": 0.0,
-      "z": -25.67,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.042
-    },
-    {
-      "id": "l4_rail_post_03",
-      "assetPath": "env:maro-fence-post",
-      "x": -52.25,
-      "y": 0.0,
-      "z": -23.83,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.042
-    },
-    {
-      "id": "l4_rail_post_04",
-      "assetPath": "env:maro-fence-post",
-      "x": -52.25,
-      "y": 0.0,
-      "z": -22.0,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.042
-    },
-    {
-      "id": "l4_rail_post_05",
-      "assetPath": "env:maro-fence-post",
-      "x": -52.25,
-      "y": 0.0,
-      "z": -20.17,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.042
-    },
-    {
-      "id": "l4_rail_post_06",
-      "assetPath": "env:maro-fence-post",
-      "x": -52.25,
-      "y": 0.0,
-      "z": -18.33,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.042
-    },
-    {
-      "id": "l4_rail_post_07",
-      "assetPath": "env:maro-fence-post",
-      "x": -52.25,
-      "y": 0.0,
-      "z": -16.5,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
       "id": "l4_lantern_beacon",
       "assetPath": "env:maro-lantern-post",
-      "x": -43.4,
+      "x": -49.0,
       "y": 0.0,
-      "z": -19.2,
+      "z": -18.6,
       "rotY": 0.0,
       "scale": 0.9,
       "blocksMovement": false,
@@ -1357,9 +1308,9 @@
     {
       "id": "l4_seat_boulder_01",
       "assetPath": "env:maro-rock-medium",
-      "x": -44.6,
+      "x": -43.4,
       "y": 0.0,
-      "z": -26.4,
+      "z": -26.9,
       "rotY": 0.6,
       "scale": 1.0,
       "blocksMovement": false,
@@ -1367,12 +1318,12 @@
     },
     {
       "id": "l4_seat_boulder_02",
-      "assetPath": "env:maro-rock-medium",
-      "x": -43.5,
+      "assetPath": "env:maro-rock-small",
+      "x": -42.4,
       "y": 0.0,
-      "z": -25.6,
-      "rotY": 2.1,
-      "scale": 0.85,
+      "z": -26.0,
+      "rotY": 4.2,
+      "scale": 0.65,
       "blocksMovement": false,
       "colliderHalfExtent": 0.4
     },
@@ -1661,39 +1612,6 @@
       "scale": 0.65,
       "blocksMovement": true,
       "colliderHalfExtent": 0.962
-    },
-    {
-      "id": "l5a_windbreak_ne_01",
-      "assetPath": "env:maro-broadleaf-tree-a",
-      "x": 47.0,
-      "y": 0.0,
-      "z": -31.0,
-      "rotY": 0.0,
-      "scale": 0.8,
-      "blocksMovement": true,
-      "colliderHalfExtent": 5.208
-    },
-    {
-      "id": "l5a_windbreak_ne_02",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": 45.3,
-      "y": 0.0,
-      "z": -32.6,
-      "rotY": 0.0,
-      "scale": 0.7,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.9
-    },
-    {
-      "id": "l5a_windbreak_ne_03",
-      "assetPath": "env:maro-broadleaf-tree-a",
-      "x": 48.8,
-      "y": 0.0,
-      "z": -29.4,
-      "rotY": 0.0,
-      "scale": 0.7,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.9
     },
     {
       "id": "l5b_trailhead_signpost",
@@ -2081,193 +1999,6 @@
       "colliderHalfExtent": 0.25
     },
     {
-      "id": "grove_nw_apricot_01",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": -20.45,
-      "y": 0.0,
-      "z": -45.63,
-      "rotY": 0.0,
-      "scale": 0.75,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.833
-    },
-    {
-      "id": "grove_nw_apricot_02",
-      "assetPath": "env:maro-apricot-tree-b",
-      "x": -25.92,
-      "y": 0.0,
-      "z": -41.59,
-      "rotY": 0.0,
-      "scale": 0.7,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.893
-    },
-    {
-      "id": "grove_nw_apricot_03",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": -24.14,
-      "y": 0.0,
-      "z": -44.9,
-      "rotY": 0.0,
-      "scale": 0.8,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.781
-    },
-    {
-      "id": "grove_se_apricot_01",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": 44.98,
-      "y": 0.0,
-      "z": 43.63,
-      "rotY": 0.0,
-      "scale": 0.75,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.833
-    },
-    {
-      "id": "grove_se_apricot_02",
-      "assetPath": "env:maro-apricot-tree-b",
-      "x": 39.1,
-      "y": 0.0,
-      "z": 43.77,
-      "rotY": 0.0,
-      "scale": 0.8,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.781
-    },
-    {
-      "id": "grove_se_apricot_03",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": 41.92,
-      "y": 0.0,
-      "z": 38.6,
-      "rotY": 0.0,
-      "scale": 0.85,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.735
-    },
-    {
-      "id": "windbreak_ne_broadleaf_01",
-      "assetPath": "env:maro-broadleaf-tree-a",
-      "x": 50.2,
-      "y": 0.0,
-      "z": -38.7,
-      "rotY": 0.0,
-      "scale": 0.74,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.845
-    },
-    {
-      "id": "windbreak_ne_broadleaf_02",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": 44.7,
-      "y": 0.0,
-      "z": -35.8,
-      "rotY": 0.0,
-      "scale": 0.78,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.801
-    },
-    {
-      "id": "windbreak_ne_broadleaf_03",
-      "assetPath": "env:maro-broadleaf-tree-a",
-      "x": 41.8,
-      "y": 0.0,
-      "z": -41.3,
-      "rotY": 0.0,
-      "scale": 0.82,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.762
-    },
-    {
-      "id": "windbreak_ne_broadleaf_04",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": 47.3,
-      "y": 0.0,
-      "z": -44.2,
-      "rotY": 0.0,
-      "scale": 0.86,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.727
-    },
-    {
-      "id": "windbreak_nw_apricot_01",
-      "assetPath": "env:maro-apricot-tree-b",
-      "x": -46.37,
-      "y": 0.0,
-      "z": -42.79,
-      "rotY": 0.0,
-      "scale": 0.76,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.822
-    },
-    {
-      "id": "windbreak_nw_apricot_02",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": -51.59,
-      "y": 0.0,
-      "z": -46.19,
-      "rotY": 0.0,
-      "scale": 0.8,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.781
-    },
-    {
-      "id": "windbreak_nw_apricot_03",
-      "assetPath": "env:maro-apricot-tree-b",
-      "x": -46.04,
-      "y": 0.0,
-      "z": -49.02,
-      "rotY": 0.0,
-      "scale": 0.84,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.744
-    },
-    {
-      "id": "grove_s_broadleaf_01",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": 4.65,
-      "y": 0.0,
-      "z": 58.73,
-      "rotY": 0.0,
-      "scale": 0.74,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.845
-    },
-    {
-      "id": "grove_s_broadleaf_02",
-      "assetPath": "env:maro-broadleaf-tree-a",
-      "x": -0.73,
-      "y": 0.0,
-      "z": 58.65,
-      "rotY": 0.0,
-      "scale": 0.78,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.801
-    },
-    {
-      "id": "grove_s_broadleaf_03",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": -0.65,
-      "y": 0.0,
-      "z": 53.27,
-      "rotY": 0.0,
-      "scale": 0.82,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.762
-    },
-    {
-      "id": "grove_s_broadleaf_04",
-      "assetPath": "env:maro-broadleaf-tree-a",
-      "x": 4.73,
-      "y": 0.0,
-      "z": 53.35,
-      "rotY": 0.0,
-      "scale": 0.86,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.727
-    },
-    {
       "id": "rocks_sw_large_01",
       "assetPath": "env:maro-rock-large",
       "x": -41.45,
@@ -2541,101 +2272,3035 @@
       "scale": 0.65,
       "blocksMovement": true,
       "colliderHalfExtent": 0.962
+    },
+    {
+      "id": "l1_flank_wall_w1",
+      "assetPath": "env:maro-wall-straight",
+      "x": -7.8,
+      "y": 0.0,
+      "z": -56.0,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": true,
+      "colliderHalfExtent": 1.389
+    },
+    {
+      "id": "l1_flank_wall_w2",
+      "assetPath": "env:maro-wall-straight",
+      "x": -9.8,
+      "y": 0.0,
+      "z": -56.0,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": true,
+      "colliderHalfExtent": 1.389
+    },
+    {
+      "id": "l1_flank_wall_w3",
+      "assetPath": "env:maro-wall-straight",
+      "x": -11.8,
+      "y": 0.0,
+      "z": -56.0,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": true,
+      "colliderHalfExtent": 1.389
+    },
+    {
+      "id": "l1_flank_wall_w_corner",
+      "assetPath": "env:maro-wall-corner",
+      "x": -13.2,
+      "y": 0.0,
+      "z": -56.0,
+      "rotY": 3.1416,
+      "scale": 1.0,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.833
+    },
+    {
+      "id": "l1_planter_w_n",
+      "assetPath": "env:maro-planter-box-flowers",
+      "x": -9.3,
+      "y": 0.0,
+      "z": -60.0,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "l1_planter_w_s",
+      "assetPath": "env:maro-planter-box-flowers",
+      "x": -9.3,
+      "y": 0.0,
+      "z": -52.0,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "l1_lantern_w_n",
+      "assetPath": "env:maro-lantern-post",
+      "x": -7.6,
+      "y": 0.0,
+      "z": -61.6,
+      "rotY": 0.0,
+      "scale": 0.9,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.3
+    },
+    {
+      "id": "l1_lantern_w_s",
+      "assetPath": "env:maro-lantern-post",
+      "x": -7.6,
+      "y": 0.0,
+      "z": -50.4,
+      "rotY": 0.0,
+      "scale": 0.9,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.3
+    },
+    {
+      "id": "l1_wall_lavender_w1",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": -8.6,
+      "y": 0.0,
+      "z": -54.6,
+      "rotY": 1.3,
+      "scale": 0.85,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "l1_wall_daisy_w1",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": -9.5,
+      "y": 0.0,
+      "z": -57.5,
+      "rotY": 2.1,
+      "scale": 0.9,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "l1_wall_lavender_w2",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": -11.4,
+      "y": 0.0,
+      "z": -54.6,
+      "rotY": 2.6,
+      "scale": 0.85,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "l1_wall_daisy_w2",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": -12.3,
+      "y": 0.0,
+      "z": -57.5,
+      "rotY": 4.2,
+      "scale": 0.9,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "l1_flank_wall_e1",
+      "assetPath": "env:maro-wall-straight",
+      "x": 7.8,
+      "y": 0.0,
+      "z": -56.0,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": true,
+      "colliderHalfExtent": 1.389
+    },
+    {
+      "id": "l1_flank_wall_e2",
+      "assetPath": "env:maro-wall-straight",
+      "x": 9.8,
+      "y": 0.0,
+      "z": -56.0,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": true,
+      "colliderHalfExtent": 1.389
+    },
+    {
+      "id": "l1_flank_wall_e3",
+      "assetPath": "env:maro-wall-straight",
+      "x": 11.8,
+      "y": 0.0,
+      "z": -56.0,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": true,
+      "colliderHalfExtent": 1.389
+    },
+    {
+      "id": "l1_flank_wall_e_corner",
+      "assetPath": "env:maro-wall-corner",
+      "x": 13.2,
+      "y": 0.0,
+      "z": -56.0,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.833
+    },
+    {
+      "id": "l1_planter_e_n",
+      "assetPath": "env:maro-planter-box-flowers",
+      "x": 9.3,
+      "y": 0.0,
+      "z": -60.0,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "l1_planter_e_s",
+      "assetPath": "env:maro-planter-box-flowers",
+      "x": 9.3,
+      "y": 0.0,
+      "z": -52.0,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "l1_lantern_e_n",
+      "assetPath": "env:maro-lantern-post",
+      "x": 7.6,
+      "y": 0.0,
+      "z": -61.6,
+      "rotY": 0.0,
+      "scale": 0.9,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.3
+    },
+    {
+      "id": "l1_lantern_e_s",
+      "assetPath": "env:maro-lantern-post",
+      "x": 7.6,
+      "y": 0.0,
+      "z": -50.4,
+      "rotY": 0.0,
+      "scale": 0.9,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.3
+    },
+    {
+      "id": "l1_wall_lavender_e1",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": 8.6,
+      "y": 0.0,
+      "z": -54.6,
+      "rotY": 1.3,
+      "scale": 0.85,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "l1_wall_daisy_e1",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": 9.5,
+      "y": 0.0,
+      "z": -57.5,
+      "rotY": 2.1,
+      "scale": 0.9,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "l1_wall_lavender_e2",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": 11.4,
+      "y": 0.0,
+      "z": -54.6,
+      "rotY": 2.6,
+      "scale": 0.85,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "l1_wall_daisy_e2",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": 12.3,
+      "y": 0.0,
+      "z": -57.5,
+      "rotY": 4.2,
+      "scale": 0.9,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "l2_terrace_wall_n1",
+      "assetPath": "env:maro-wall-straight",
+      "x": 14.5,
+      "y": 0.0,
+      "z": -12.6,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": false,
+      "colliderHalfExtent": 1.389
+    },
+    {
+      "id": "l2_terrace_wall_n2",
+      "assetPath": "env:maro-wall-straight",
+      "x": 16.5,
+      "y": 0.0,
+      "z": -12.6,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": false,
+      "colliderHalfExtent": 1.389
+    },
+    {
+      "id": "l2_terrace_wall_n3",
+      "assetPath": "env:maro-wall-straight",
+      "x": 18.5,
+      "y": 0.0,
+      "z": -12.6,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": false,
+      "colliderHalfExtent": 1.389
+    },
+    {
+      "id": "l2_terrace_wall_nw_corner",
+      "assetPath": "env:maro-wall-corner",
+      "x": 12.8,
+      "y": 0.0,
+      "z": -12.6,
+      "rotY": 3.1416,
+      "scale": 1.0,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.833
+    },
+    {
+      "id": "l2_terrace_wall_w1",
+      "assetPath": "env:maro-wall-straight",
+      "x": 12.8,
+      "y": 0.0,
+      "z": -10.8,
+      "rotY": 1.5708,
+      "scale": 1.0,
+      "blocksMovement": false,
+      "colliderHalfExtent": 1.389
+    },
+    {
+      "id": "l2_terrace_wall_w2",
+      "assetPath": "env:maro-wall-straight",
+      "x": 12.8,
+      "y": 0.0,
+      "z": -8.8,
+      "rotY": 1.5708,
+      "scale": 1.0,
+      "blocksMovement": false,
+      "colliderHalfExtent": 1.389
+    },
+    {
+      "id": "l2_ivy_terrace_n",
+      "assetPath": "env:maro-ivy-wall-vine",
+      "x": 16.5,
+      "y": 0.0,
+      "z": -12.2,
+      "rotY": 0.0,
+      "scale": 0.6,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.3
+    },
+    {
+      "id": "l2_ivy_terrace_w",
+      "assetPath": "env:maro-ivy-wall-vine",
+      "x": 13.2,
+      "y": 0.0,
+      "z": -9.8,
+      "rotY": 1.5708,
+      "scale": 0.6,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.3
+    },
+    {
+      "id": "l2_ivy_plinth_sw",
+      "assetPath": "env:maro-ivy-wall-vine",
+      "x": 20.2,
+      "y": 0.0,
+      "z": -2.3,
+      "rotY": 0.0,
+      "scale": 0.6,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.3
+    },
+    {
+      "id": "l2_east_yard_oil_jar_01",
+      "assetPath": "env:maro-oil-jar",
+      "x": 28.4,
+      "y": 0.0,
+      "z": -1.2,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.35
+    },
+    {
+      "id": "l2_east_yard_oil_jar_02",
+      "assetPath": "env:maro-oil-jar",
+      "x": 29.1,
+      "y": 0.0,
+      "z": -0.4,
+      "rotY": 0.6,
+      "scale": 0.95,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.35
+    },
+    {
+      "id": "l2_east_yard_oil_jar_03",
+      "assetPath": "env:maro-oil-jar",
+      "x": 28.0,
+      "y": 0.0,
+      "z": 0.3,
+      "rotY": 1.2,
+      "scale": 1.05,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.35
+    },
+    {
+      "id": "l2_east_yard_barrel_01",
+      "assetPath": "env:maro-barrel",
+      "x": 29.4,
+      "y": 0.0,
+      "z": -2.2,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.31
+    },
+    {
+      "id": "l2_east_yard_barrel_02",
+      "assetPath": "env:maro-barrel",
+      "x": 28.6,
+      "y": 0.0,
+      "z": -2.9,
+      "rotY": 0.9,
+      "scale": 1.0,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.31
+    },
+    {
+      "id": "l2_east_yard_crate_01",
+      "assetPath": "env:maro-crate",
+      "x": 27.6,
+      "y": 0.0,
+      "z": -2.4,
+      "rotY": 0.3,
+      "scale": 1.0,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.35
+    },
+    {
+      "id": "l2_east_yard_crate_02",
+      "assetPath": "env:maro-crate",
+      "x": 27.9,
+      "y": 0.0,
+      "z": -3.3,
+      "rotY": 1.1,
+      "scale": 0.9,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.35
+    },
+    {
+      "id": "l2_lantern_nw",
+      "assetPath": "env:maro-lantern-post",
+      "x": 17.8,
+      "y": 0.0,
+      "z": -10.6,
+      "rotY": 0.0,
+      "scale": 0.9,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.3
+    },
+    {
+      "id": "l2_lantern_se",
+      "assetPath": "env:maro-lantern-post",
+      "x": 26.4,
+      "y": 0.0,
+      "z": 0.8,
+      "rotY": 0.0,
+      "scale": 0.9,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.3
+    },
+    {
+      "id": "l2_lantern_s",
+      "assetPath": "env:maro-lantern-post",
+      "x": 19.4,
+      "y": 0.0,
+      "z": 1.8,
+      "rotY": 0.0,
+      "scale": 0.9,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.3
+    },
+    {
+      "id": "l2_planter_stairs_s",
+      "assetPath": "env:maro-planter-box-flowers",
+      "x": 23.2,
+      "y": 0.0,
+      "z": 0.4,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "l3_bank_wall_nw",
+      "assetPath": "env:maro-retaining-wall-arch",
+      "x": -10.6,
+      "y": 0.0,
+      "z": 21.2,
+      "rotY": 0.0,
+      "scale": 0.42,
+      "blocksMovement": false,
+      "colliderHalfExtent": 2.0
+    },
+    {
+      "id": "l3_bank_wall_ne",
+      "assetPath": "env:maro-retaining-wall-arch",
+      "x": -1.4,
+      "y": 0.0,
+      "z": 21.2,
+      "rotY": 0.0,
+      "scale": 0.42,
+      "blocksMovement": false,
+      "colliderHalfExtent": 2.0
+    },
+    {
+      "id": "l3_ivy_bank_nw",
+      "assetPath": "env:maro-ivy-wall-vine",
+      "x": -10.6,
+      "y": 0.0,
+      "z": 21.7,
+      "rotY": 0.0,
+      "scale": 0.6,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.3
+    },
+    {
+      "id": "l3_ivy_bank_ne",
+      "assetPath": "env:maro-ivy-wall-vine",
+      "x": -2.2,
+      "y": 0.0,
+      "z": 21.7,
+      "rotY": 0.0,
+      "scale": 0.6,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.3
+    },
+    {
+      "id": "l3_ivy_aqueduct_w1",
+      "assetPath": "env:maro-ivy-wall-vine",
+      "x": -15.5,
+      "y": 0.0,
+      "z": 26.6,
+      "rotY": 0.0,
+      "scale": 0.8,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.3
+    },
+    {
+      "id": "l3_ivy_aqueduct_e1",
+      "assetPath": "env:maro-ivy-wall-vine",
+      "x": 2.4,
+      "y": 0.0,
+      "z": 26.6,
+      "rotY": 0.0,
+      "scale": 0.8,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.3
+    },
+    {
+      "id": "l3_ivy_aqueduct_e2",
+      "assetPath": "env:maro-ivy-wall-vine",
+      "x": 7.8,
+      "y": 0.0,
+      "z": 25.4,
+      "rotY": 3.1416,
+      "scale": 0.8,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.3
+    },
+    {
+      "id": "l3_ruin_rock_large_w",
+      "assetPath": "env:maro-rock-large",
+      "x": -19.6,
+      "y": 0.0,
+      "z": 27.2,
+      "rotY": 0.8,
+      "scale": 0.9,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.694
+    },
+    {
+      "id": "l3_ruin_rock_medium_w",
+      "assetPath": "env:maro-rock-medium",
+      "x": -19.0,
+      "y": 0.0,
+      "z": 24.4,
+      "rotY": 2.1,
+      "scale": 0.95,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "l3_ruin_rock_small_w",
+      "assetPath": "env:maro-rock-small",
+      "x": -12.2,
+      "y": 0.0,
+      "z": 24.0,
+      "rotY": 3.3,
+      "scale": 0.9,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "l3_ruin_rock_large_e",
+      "assetPath": "env:maro-rock-large",
+      "x": 11.8,
+      "y": 0.0,
+      "z": 26.8,
+      "rotY": 1.7,
+      "scale": 0.85,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.735
+    },
+    {
+      "id": "l3_ruin_rock_medium_e",
+      "assetPath": "env:maro-rock-medium",
+      "x": 11.4,
+      "y": 0.0,
+      "z": 24.0,
+      "rotY": 0.4,
+      "scale": 0.85,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "l3_ruin_rock_small_e",
+      "assetPath": "env:maro-rock-small",
+      "x": 0.2,
+      "y": 0.0,
+      "z": 23.4,
+      "rotY": 2.6,
+      "scale": 1.0,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "l4_overlook_rail_post_01",
+      "assetPath": "env:maro-fence-post",
+      "x": -54.4,
+      "y": 0.0,
+      "z": -23.38,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": true,
+      "colliderHalfExtent": 1.042
+    },
+    {
+      "id": "l4_overlook_rail_post_02",
+      "assetPath": "env:maro-fence-post",
+      "x": -53.27,
+      "y": 0.0,
+      "z": -24.82,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": true,
+      "colliderHalfExtent": 1.042
+    },
+    {
+      "id": "l4_overlook_rail_post_03",
+      "assetPath": "env:maro-fence-post",
+      "x": -52.13,
+      "y": 0.0,
+      "z": -26.26,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": true,
+      "colliderHalfExtent": 1.042
+    },
+    {
+      "id": "l4_overlook_rail_post_04",
+      "assetPath": "env:maro-fence-post",
+      "x": -51.0,
+      "y": 0.0,
+      "z": -27.7,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": true,
+      "colliderHalfExtent": 1.042
+    },
+    {
+      "id": "l4_overlook_rail_post_05",
+      "assetPath": "env:maro-fence-post",
+      "x": -49.87,
+      "y": 0.0,
+      "z": -29.14,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": true,
+      "colliderHalfExtent": 1.042
+    },
+    {
+      "id": "l4_overlook_rail_post_06",
+      "assetPath": "env:maro-fence-post",
+      "x": -48.73,
+      "y": 0.0,
+      "z": -30.58,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": true,
+      "colliderHalfExtent": 1.042
+    },
+    {
+      "id": "l4_overlook_rail_post_07",
+      "assetPath": "env:maro-fence-post",
+      "x": -47.6,
+      "y": 0.0,
+      "z": -32.02,
+      "rotY": 0.0,
+      "scale": 1.0,
+      "blocksMovement": true,
+      "colliderHalfExtent": 1.042
+    },
+    {
+      "id": "l4_overlook_rail_panel_01",
+      "assetPath": "env:maro-fence-panel",
+      "x": -53.83,
+      "y": 0.0,
+      "z": -24.1,
+      "rotY": 0.905,
+      "scale": 0.92,
+      "blocksMovement": true,
+      "colliderHalfExtent": 1.136
+    },
+    {
+      "id": "l4_overlook_rail_panel_02",
+      "assetPath": "env:maro-fence-panel",
+      "x": -52.7,
+      "y": 0.0,
+      "z": -25.54,
+      "rotY": 0.905,
+      "scale": 0.92,
+      "blocksMovement": true,
+      "colliderHalfExtent": 1.136
+    },
+    {
+      "id": "l4_overlook_rail_panel_03",
+      "assetPath": "env:maro-fence-panel",
+      "x": -51.57,
+      "y": 0.0,
+      "z": -26.98,
+      "rotY": 0.905,
+      "scale": 0.92,
+      "blocksMovement": true,
+      "colliderHalfExtent": 1.136
+    },
+    {
+      "id": "l4_overlook_rail_panel_04",
+      "assetPath": "env:maro-fence-panel",
+      "x": -50.43,
+      "y": 0.0,
+      "z": -28.42,
+      "rotY": 0.905,
+      "scale": 0.92,
+      "blocksMovement": true,
+      "colliderHalfExtent": 1.136
+    },
+    {
+      "id": "l4_overlook_rail_panel_05",
+      "assetPath": "env:maro-fence-panel",
+      "x": -49.3,
+      "y": 0.0,
+      "z": -29.86,
+      "rotY": 0.905,
+      "scale": 0.92,
+      "blocksMovement": true,
+      "colliderHalfExtent": 1.136
+    },
+    {
+      "id": "l4_overlook_rail_panel_06",
+      "assetPath": "env:maro-fence-panel",
+      "x": -48.17,
+      "y": 0.0,
+      "z": -31.3,
+      "rotY": 0.905,
+      "scale": 0.92,
+      "blocksMovement": true,
+      "colliderHalfExtent": 1.136
+    },
+    {
+      "id": "l4_shrine_blossom",
+      "assetPath": "env:maro-blossom-tree-pink",
+      "x": -53.1,
+      "y": 0.0,
+      "z": -20.5,
+      "rotY": 0.4,
+      "scale": 0.92,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.679
+    },
+    {
+      "id": "l4_shrine_rock_medium_01",
+      "assetPath": "env:maro-rock-medium",
+      "x": -43.8,
+      "y": 0.0,
+      "z": -24.6,
+      "rotY": 1.2,
+      "scale": 0.9,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "l4_shrine_rock_small_01",
+      "assetPath": "env:maro-rock-small",
+      "x": -44.6,
+      "y": 0.0,
+      "z": -17.4,
+      "rotY": 2.4,
+      "scale": 0.9,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "l4_shrine_rock_small_02",
+      "assetPath": "env:maro-rock-small",
+      "x": -49.6,
+      "y": 0.0,
+      "z": -25.6,
+      "rotY": 0.7,
+      "scale": 1.0,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "l4_shrine_lavender_01",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": -46.0,
+      "y": 0.0,
+      "z": -25.8,
+      "rotY": 0.5,
+      "scale": 0.85,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "l4_shrine_lavender_02",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": -49.4,
+      "y": 0.0,
+      "z": -21.8,
+      "rotY": 1.9,
+      "scale": 0.8,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "l4_shrine_lavender_03",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": -44.6,
+      "y": 0.0,
+      "z": -24.0,
+      "rotY": 3.1,
+      "scale": 0.9,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "l4_shrine_bush_01",
+      "assetPath": "env:maro-bush-c",
+      "x": -51.8,
+      "y": 0.0,
+      "z": -18.6,
+      "rotY": 1.4,
+      "scale": 0.9,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "l4_overlook_lantern_rail",
+      "assetPath": "env:maro-lantern-post",
+      "x": -49.2,
+      "y": 0.0,
+      "z": -30.0,
+      "rotY": 0.0,
+      "scale": 0.9,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.3
+    },
+    {
+      "id": "grove_nw_tree_01",
+      "assetPath": "env:maro-apricot-tree-b",
+      "x": -29.02,
+      "y": 0.0,
+      "z": -50.47,
+      "rotY": 0.9344,
+      "scale": 0.926,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.675
+    },
+    {
+      "id": "grove_nw_tree_02",
+      "assetPath": "env:maro-apricot-tree-b",
+      "x": -24.63,
+      "y": 0.0,
+      "z": -53.93,
+      "rotY": 0.5595,
+      "scale": 1.013,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.617
+    },
+    {
+      "id": "grove_nw_tree_03",
+      "assetPath": "env:maro-cypress-pine-a",
+      "x": -21.2,
+      "y": 0.0,
+      "z": -39.66,
+      "rotY": 4.6773,
+      "scale": 0.955,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.655
+    },
+    {
+      "id": "grove_nw_tree_04",
+      "assetPath": "env:maro-apricot-tree-a",
+      "x": -16.19,
+      "y": 0.0,
+      "z": -45.91,
+      "rotY": 6.2647,
+      "scale": 1.05,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.595
+    },
+    {
+      "id": "grove_nw_tree_05",
+      "assetPath": "env:maro-apricot-tree-a",
+      "x": -23.45,
+      "y": 0.0,
+      "z": -45.23,
+      "rotY": 0.5109,
+      "scale": 1.194,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.524
+    },
+    {
+      "id": "grove_nw_tree_06",
+      "assetPath": "env:maro-cypress-pine-a",
+      "x": -18.89,
+      "y": 0.0,
+      "z": -43.35,
+      "rotY": 4.5777,
+      "scale": 0.925,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.676
+    },
+    {
+      "id": "grove_nw_under_01",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": -20.15,
+      "y": 0.0,
+      "z": -51.15,
+      "rotY": 4.5609,
+      "scale": 0.817,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "grove_nw_under_02",
+      "assetPath": "env:maro-bush-a",
+      "x": -27.65,
+      "y": 0.0,
+      "z": -42.91,
+      "rotY": 2.7646,
+      "scale": 0.839,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "grove_nw_under_03",
+      "assetPath": "env:maro-bush-b",
+      "x": -31.63,
+      "y": 0.0,
+      "z": -49.21,
+      "rotY": 0.5634,
+      "scale": 0.759,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "grove_nw_under_04",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": -23.02,
+      "y": 0.0,
+      "z": -49.09,
+      "rotY": 1.8715,
+      "scale": 0.941,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "grove_nw_under_05",
+      "assetPath": "env:maro-bush-c",
+      "x": -27.94,
+      "y": 0.0,
+      "z": -44.41,
+      "rotY": 3.7123,
+      "scale": 0.995,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "grove_nw_under_06",
+      "assetPath": "env:maro-bush-a",
+      "x": -17.94,
+      "y": 0.0,
+      "z": -49.19,
+      "rotY": 1.5889,
+      "scale": 0.923,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "windbreak_nw_tree_01",
+      "assetPath": "env:maro-cypress-pine-b",
+      "x": -43.36,
+      "y": 0.0,
+      "z": -47.91,
+      "rotY": 3.0744,
+      "scale": 1.042,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.6
+    },
+    {
+      "id": "windbreak_nw_tree_02",
+      "assetPath": "env:maro-cypress-pine-a",
+      "x": -42.83,
+      "y": 0.0,
+      "z": -53.51,
+      "rotY": 0.3506,
+      "scale": 1.175,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.532
+    },
+    {
+      "id": "windbreak_nw_tree_03",
+      "assetPath": "env:maro-cypress-pine-b",
+      "x": -52.12,
+      "y": 0.0,
+      "z": -47.28,
+      "rotY": 3.2945,
+      "scale": 1.004,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.622
+    },
+    {
+      "id": "windbreak_nw_tree_04",
+      "assetPath": "env:maro-cypress-pine-a",
+      "x": -39.03,
+      "y": 0.0,
+      "z": -52.63,
+      "rotY": 0.4741,
+      "scale": 1.21,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.517
+    },
+    {
+      "id": "windbreak_nw_tree_05",
+      "assetPath": "env:maro-apricot-tree-b",
+      "x": -40.19,
+      "y": 0.0,
+      "z": -49.34,
+      "rotY": 4.5171,
+      "scale": 0.907,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.689
+    },
+    {
+      "id": "windbreak_nw_tree_06",
+      "assetPath": "env:maro-cypress-pine-a",
+      "x": -47.73,
+      "y": 0.0,
+      "z": -49.15,
+      "rotY": 3.7069,
+      "scale": 1.275,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.49
+    },
+    {
+      "id": "windbreak_nw_under_01",
+      "assetPath": "env:maro-bush-b",
+      "x": -40.14,
+      "y": 0.0,
+      "z": -46.9,
+      "rotY": 5.6734,
+      "scale": 0.86,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "windbreak_nw_under_02",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": -51.78,
+      "y": 0.0,
+      "z": -51.91,
+      "rotY": 5.055,
+      "scale": 0.797,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "windbreak_nw_under_03",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": -42.28,
+      "y": 0.0,
+      "z": -60.86,
+      "rotY": 2.305,
+      "scale": 1.038,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "windbreak_nw_under_04",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": -39.57,
+      "y": 0.0,
+      "z": -60.42,
+      "rotY": 2.2038,
+      "scale": 0.84,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "windbreak_nw_under_05",
+      "assetPath": "env:maro-bush-c",
+      "x": -47.65,
+      "y": 0.0,
+      "z": -43.73,
+      "rotY": 3.8495,
+      "scale": 1.002,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "windbreak_nw_under_06",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": -50.15,
+      "y": 0.0,
+      "z": -50.81,
+      "rotY": 4.4563,
+      "scale": 0.99,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "windbreak_ne_tree_01",
+      "assetPath": "env:maro-broadleaf-tree-b",
+      "x": 46.69,
+      "y": 0.0,
+      "z": -42.91,
+      "rotY": 3.4581,
+      "scale": 1.093,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.572
+    },
+    {
+      "id": "windbreak_ne_tree_02",
+      "assetPath": "env:maro-broadleaf-tree-b",
+      "x": 45.69,
+      "y": 0.0,
+      "z": -46.53,
+      "rotY": 5.3296,
+      "scale": 1.139,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.549
+    },
+    {
+      "id": "windbreak_ne_tree_03",
+      "assetPath": "env:maro-broadleaf-tree-b",
+      "x": 47.5,
+      "y": 0.0,
+      "z": -35.53,
+      "rotY": 0.7521,
+      "scale": 1.063,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.588
+    },
+    {
+      "id": "windbreak_ne_tree_04",
+      "assetPath": "env:maro-broadleaf-tree-a",
+      "x": 50.07,
+      "y": 0.0,
+      "z": -31.1,
+      "rotY": 2.995,
+      "scale": 1.041,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.6
+    },
+    {
+      "id": "windbreak_ne_tree_05",
+      "assetPath": "env:maro-cypress-pine-b",
+      "x": 42.5,
+      "y": 0.0,
+      "z": -41.62,
+      "rotY": 3.0168,
+      "scale": 1.05,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.595
+    },
+    {
+      "id": "windbreak_ne_tree_06",
+      "assetPath": "env:maro-broadleaf-tree-a",
+      "x": 51.2,
+      "y": 0.0,
+      "z": -37.64,
+      "rotY": 5.6849,
+      "scale": 1.114,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.561
+    },
+    {
+      "id": "windbreak_ne_tree_07",
+      "assetPath": "env:maro-broadleaf-tree-b",
+      "x": 45.48,
+      "y": 0.0,
+      "z": -32.82,
+      "rotY": 4.3237,
+      "scale": 0.97,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.644
+    },
+    {
+      "id": "windbreak_ne_under_01",
+      "assetPath": "env:maro-bush-a",
+      "x": 45.67,
+      "y": 0.0,
+      "z": -49.89,
+      "rotY": 0.4626,
+      "scale": 0.836,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "windbreak_ne_under_02",
+      "assetPath": "env:maro-bush-b",
+      "x": 53.3,
+      "y": 0.0,
+      "z": -42.43,
+      "rotY": 0.3926,
+      "scale": 1.006,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "windbreak_ne_under_03",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": 51.79,
+      "y": 0.0,
+      "z": -32.88,
+      "rotY": 3.7714,
+      "scale": 1.019,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "windbreak_ne_under_04",
+      "assetPath": "env:maro-rock-small",
+      "x": 54.62,
+      "y": 0.0,
+      "z": -40.55,
+      "rotY": 2.5415,
+      "scale": 0.839,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "windbreak_ne_under_05",
+      "assetPath": "env:maro-bush-b",
+      "x": 39.37,
+      "y": 0.0,
+      "z": -44.44,
+      "rotY": 5.5692,
+      "scale": 0.824,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "windbreak_ne_under_06",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 56.69,
+      "y": 0.0,
+      "z": -37.58,
+      "rotY": 2.341,
+      "scale": 0.998,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "windbreak_ne_under_07",
+      "assetPath": "env:maro-rock-small",
+      "x": 43.55,
+      "y": 0.0,
+      "z": -26.82,
+      "rotY": 3.7165,
+      "scale": 0.929,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_ne_tree_01",
+      "assetPath": "env:maro-cypress-pine-a",
+      "x": 27.17,
+      "y": 0.0,
+      "z": -50.69,
+      "rotY": 0.1537,
+      "scale": 1.016,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.615
+    },
+    {
+      "id": "meadow_ne_tree_02",
+      "assetPath": "env:maro-broadleaf-tree-b",
+      "x": 22.15,
+      "y": 0.0,
+      "z": -60.28,
+      "rotY": 5.5462,
+      "scale": 0.984,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.635
+    },
+    {
+      "id": "meadow_ne_tree_03",
+      "assetPath": "env:maro-broadleaf-tree-b",
+      "x": 18.55,
+      "y": 0.0,
+      "z": -53.78,
+      "rotY": 4.6336,
+      "scale": 1.299,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.481
+    },
+    {
+      "id": "meadow_ne_tree_04",
+      "assetPath": "env:maro-cypress-pine-a",
+      "x": 29.24,
+      "y": 0.0,
+      "z": -56.43,
+      "rotY": 1.8096,
+      "scale": 1.005,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.622
+    },
+    {
+      "id": "meadow_ne_tree_05",
+      "assetPath": "env:maro-broadleaf-tree-b",
+      "x": 30.23,
+      "y": 0.0,
+      "z": -47.8,
+      "rotY": 1.9379,
+      "scale": 1.047,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.597
+    },
+    {
+      "id": "meadow_ne_under_01",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": 24.8,
+      "y": 0.0,
+      "z": -62.75,
+      "rotY": 2.783,
+      "scale": 0.876,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_ne_under_02",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": 29.77,
+      "y": 0.0,
+      "z": -53.75,
+      "rotY": 0.423,
+      "scale": 0.96,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_ne_under_03",
+      "assetPath": "env:maro-rock-small",
+      "x": 31.26,
+      "y": 0.0,
+      "z": -46.91,
+      "rotY": 3.4301,
+      "scale": 0.98,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_ne_under_04",
+      "assetPath": "env:maro-bush-b",
+      "x": 35.6,
+      "y": 0.0,
+      "z": -52.82,
+      "rotY": 5.9519,
+      "scale": 0.833,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_ne_under_05",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": 27.66,
+      "y": 0.0,
+      "z": -57.18,
+      "rotY": 2.1262,
+      "scale": 0.919,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_nw_tree_01",
+      "assetPath": "env:maro-broadleaf-tree-a",
+      "x": -26.45,
+      "y": 0.0,
+      "z": -61.97,
+      "rotY": 2.9022,
+      "scale": 1.22,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.512
+    },
+    {
+      "id": "meadow_nw_tree_02",
+      "assetPath": "env:maro-broadleaf-tree-a",
+      "x": -23.04,
+      "y": 0.0,
+      "z": -59.9,
+      "rotY": 0.7157,
+      "scale": 1.098,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.569
+    },
+    {
+      "id": "meadow_nw_tree_03",
+      "assetPath": "env:maro-cypress-pine-b",
+      "x": -28.41,
+      "y": 0.0,
+      "z": -59.05,
+      "rotY": 1.1791,
+      "scale": 1.0,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.625
+    },
+    {
+      "id": "meadow_nw_tree_04",
+      "assetPath": "env:maro-apricot-tree-a",
+      "x": -29.64,
+      "y": 0.0,
+      "z": -63.37,
+      "rotY": 5.6322,
+      "scale": 0.852,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.734
+    },
+    {
+      "id": "meadow_nw_under_01",
+      "assetPath": "env:maro-bush-c",
+      "x": -18.35,
+      "y": 0.0,
+      "z": -63.49,
+      "rotY": 4.6227,
+      "scale": 0.928,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_nw_under_02",
+      "assetPath": "env:maro-bush-b",
+      "x": -22.63,
+      "y": 0.0,
+      "z": -52.02,
+      "rotY": 1.9671,
+      "scale": 0.958,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_nw_under_03",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": -32.76,
+      "y": 0.0,
+      "z": -59.12,
+      "rotY": 3.9642,
+      "scale": 0.761,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_nw_under_04",
+      "assetPath": "env:maro-rock-small",
+      "x": -24.2,
+      "y": 0.0,
+      "z": -51.54,
+      "rotY": 2.3227,
+      "scale": 0.93,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "hedgerow_e_tree_01",
+      "assetPath": "env:maro-blossom-tree-pink",
+      "x": 60.62,
+      "y": 0.0,
+      "z": -15.83,
+      "rotY": 1.0223,
+      "scale": 0.994,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.629
+    },
+    {
+      "id": "hedgerow_e_tree_02",
+      "assetPath": "env:maro-blossom-tree-pink",
+      "x": 54.91,
+      "y": 0.0,
+      "z": -13.23,
+      "rotY": 2.9775,
+      "scale": 1.048,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.596
+    },
+    {
+      "id": "hedgerow_e_tree_03",
+      "assetPath": "env:maro-apricot-tree-a",
+      "x": 58.13,
+      "y": 0.0,
+      "z": -10.12,
+      "rotY": 2.1332,
+      "scale": 0.975,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.641
+    },
+    {
+      "id": "hedgerow_e_under_01",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": 56.86,
+      "y": 0.0,
+      "z": -17.26,
+      "rotY": 2.532,
+      "scale": 0.908,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "hedgerow_e_under_02",
+      "assetPath": "env:maro-rock-medium",
+      "x": 58.21,
+      "y": 0.0,
+      "z": -14.7,
+      "rotY": 1.6469,
+      "scale": 0.768,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "hedgerow_e_under_03",
+      "assetPath": "env:maro-rock-small",
+      "x": 62.14,
+      "y": 0.0,
+      "z": -4.82,
+      "rotY": 4.5018,
+      "scale": 1.013,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "grove_se_tree_01",
+      "assetPath": "env:maro-apricot-tree-a",
+      "x": 40.4,
+      "y": 0.0,
+      "z": 42.19,
+      "rotY": 6.0023,
+      "scale": 0.924,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.677
+    },
+    {
+      "id": "grove_se_tree_02",
+      "assetPath": "env:maro-apricot-tree-a",
+      "x": 40.29,
+      "y": 0.0,
+      "z": 46.38,
+      "rotY": 1.4364,
+      "scale": 0.989,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.632
+    },
+    {
+      "id": "grove_se_tree_03",
+      "assetPath": "env:maro-apricot-tree-a",
+      "x": 40.92,
+      "y": 0.0,
+      "z": 36.84,
+      "rotY": 4.8724,
+      "scale": 0.859,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.727
+    },
+    {
+      "id": "grove_se_tree_04",
+      "assetPath": "env:maro-apricot-tree-a",
+      "x": 47.72,
+      "y": 0.0,
+      "z": 43.44,
+      "rotY": 2.2255,
+      "scale": 1.106,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.565
+    },
+    {
+      "id": "grove_se_tree_05",
+      "assetPath": "env:maro-blossom-tree-pink",
+      "x": 45.28,
+      "y": 0.0,
+      "z": 49.42,
+      "rotY": 3.1278,
+      "scale": 1.209,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.517
+    },
+    {
+      "id": "grove_se_tree_06",
+      "assetPath": "env:maro-blossom-tree-pink",
+      "x": 36.31,
+      "y": 0.0,
+      "z": 43.73,
+      "rotY": 4.9366,
+      "scale": 1.202,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.52
+    },
+    {
+      "id": "grove_se_under_01",
+      "assetPath": "env:maro-bush-c",
+      "x": 41.73,
+      "y": 0.0,
+      "z": 51.37,
+      "rotY": 5.0592,
+      "scale": 0.85,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "grove_se_under_02",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": 36.52,
+      "y": 0.0,
+      "z": 49.93,
+      "rotY": 3.0098,
+      "scale": 1.021,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "grove_se_under_03",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": 37.53,
+      "y": 0.0,
+      "z": 51.86,
+      "rotY": 2.7781,
+      "scale": 0.804,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "grove_se_under_04",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 39.58,
+      "y": 0.0,
+      "z": 53.25,
+      "rotY": 3.3084,
+      "scale": 1.049,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "grove_se_under_05",
+      "assetPath": "env:maro-bush-a",
+      "x": 36.72,
+      "y": 0.0,
+      "z": 38.83,
+      "rotY": 0.0185,
+      "scale": 0.798,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "grove_se_under_06",
+      "assetPath": "env:maro-bush-a",
+      "x": 44.33,
+      "y": 0.0,
+      "z": 37.57,
+      "rotY": 6.1628,
+      "scale": 0.887,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "grove_s_tree_01",
+      "assetPath": "env:maro-cypress-pine-b",
+      "x": 0.89,
+      "y": 0.0,
+      "z": 49.25,
+      "rotY": 1.3782,
+      "scale": 1.059,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.59
+    },
+    {
+      "id": "grove_s_tree_02",
+      "assetPath": "env:maro-broadleaf-tree-a",
+      "x": 4.35,
+      "y": 0.0,
+      "z": 52.27,
+      "rotY": 2.1621,
+      "scale": 1.021,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.612
+    },
+    {
+      "id": "grove_s_tree_03",
+      "assetPath": "env:maro-broadleaf-tree-b",
+      "x": 6.01,
+      "y": 0.0,
+      "z": 60.21,
+      "rotY": 0.9823,
+      "scale": 1.022,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.611
+    },
+    {
+      "id": "grove_s_tree_04",
+      "assetPath": "env:maro-cypress-pine-b",
+      "x": -1.35,
+      "y": 0.0,
+      "z": 53.76,
+      "rotY": 2.2983,
+      "scale": 0.99,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.631
+    },
+    {
+      "id": "grove_s_tree_05",
+      "assetPath": "env:maro-cypress-pine-b",
+      "x": -4.65,
+      "y": 0.0,
+      "z": 54.98,
+      "rotY": 0.9832,
+      "scale": 1.015,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.615
+    },
+    {
+      "id": "grove_s_tree_06",
+      "assetPath": "env:maro-broadleaf-tree-a",
+      "x": -2.57,
+      "y": 0.0,
+      "z": 49.89,
+      "rotY": 3.5217,
+      "scale": 1.029,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.607
+    },
+    {
+      "id": "grove_s_under_01",
+      "assetPath": "env:maro-bush-a",
+      "x": 1.4,
+      "y": 0.0,
+      "z": 45.66,
+      "rotY": 1.6403,
+      "scale": 0.989,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "grove_s_under_02",
+      "assetPath": "env:maro-bush-a",
+      "x": 9.73,
+      "y": 0.0,
+      "z": 54.23,
+      "rotY": 1.5317,
+      "scale": 0.926,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "grove_s_under_03",
+      "assetPath": "env:maro-bush-b",
+      "x": 9.93,
+      "y": 0.0,
+      "z": 61.65,
+      "rotY": 5.3701,
+      "scale": 0.85,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "grove_s_under_04",
+      "assetPath": "env:maro-bush-c",
+      "x": -1.28,
+      "y": 0.0,
+      "z": 56.63,
+      "rotY": 6.1087,
+      "scale": 0.753,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "grove_s_under_05",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 9.61,
+      "y": 0.0,
+      "z": 57.03,
+      "rotY": 4.3311,
+      "scale": 0.786,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "grove_s_under_06",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 3.49,
+      "y": 0.0,
+      "z": 45.36,
+      "rotY": 3.9426,
+      "scale": 0.954,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "grove_s_east_tree_01",
+      "assetPath": "env:maro-cypress-pine-b",
+      "x": 31.98,
+      "y": 0.0,
+      "z": 57.91,
+      "rotY": 5.5244,
+      "scale": 0.969,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.645
+    },
+    {
+      "id": "grove_s_east_tree_02",
+      "assetPath": "env:maro-apricot-tree-b",
+      "x": 23.32,
+      "y": 0.0,
+      "z": 53.24,
+      "rotY": 2.2809,
+      "scale": 1.037,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.603
+    },
+    {
+      "id": "grove_s_east_tree_03",
+      "assetPath": "env:maro-broadleaf-tree-a",
+      "x": 29.94,
+      "y": 0.0,
+      "z": 62.47,
+      "rotY": 3.8066,
+      "scale": 1.248,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.501
+    },
+    {
+      "id": "grove_s_east_tree_04",
+      "assetPath": "env:maro-cypress-pine-b",
+      "x": 23.17,
+      "y": 0.0,
+      "z": 59.68,
+      "rotY": 1.3228,
+      "scale": 0.947,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.66
+    },
+    {
+      "id": "grove_s_east_under_01",
+      "assetPath": "env:maro-rock-small",
+      "x": 24.04,
+      "y": 0.0,
+      "z": 54.99,
+      "rotY": 0.4099,
+      "scale": 0.856,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "grove_s_east_under_02",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 28.9,
+      "y": 0.0,
+      "z": 59.02,
+      "rotY": 4.2456,
+      "scale": 0.809,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "grove_s_east_under_03",
+      "assetPath": "env:maro-bush-c",
+      "x": 21.6,
+      "y": 0.0,
+      "z": 54.94,
+      "rotY": 4.3133,
+      "scale": 1.024,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "grove_s_east_under_04",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 26.76,
+      "y": 0.0,
+      "z": 55.08,
+      "rotY": 4.4845,
+      "scale": 0.954,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "knoll_sw_tree_01",
+      "assetPath": "env:maro-broadleaf-tree-b",
+      "x": -46.74,
+      "y": 0.0,
+      "z": 50.05,
+      "rotY": 1.4525,
+      "scale": 1.247,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.501
+    },
+    {
+      "id": "knoll_sw_tree_02",
+      "assetPath": "env:maro-cypress-pine-a",
+      "x": -37.41,
+      "y": 0.0,
+      "z": 39.91,
+      "rotY": 5.0859,
+      "scale": 0.98,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.638
+    },
+    {
+      "id": "knoll_sw_tree_03",
+      "assetPath": "env:maro-cypress-pine-a",
+      "x": -34.17,
+      "y": 0.0,
+      "z": 41.3,
+      "rotY": 0.2801,
+      "scale": 1.208,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.518
+    },
+    {
+      "id": "knoll_sw_tree_04",
+      "assetPath": "env:maro-broadleaf-tree-b",
+      "x": -42.74,
+      "y": 0.0,
+      "z": 53.1,
+      "rotY": 0.6968,
+      "scale": 1.065,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.587
+    },
+    {
+      "id": "knoll_sw_tree_05",
+      "assetPath": "env:maro-cypress-pine-a",
+      "x": -41.34,
+      "y": 0.0,
+      "z": 38.19,
+      "rotY": 6.055,
+      "scale": 0.997,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.627
+    },
+    {
+      "id": "knoll_sw_under_01",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": -46.08,
+      "y": 0.0,
+      "z": 36.99,
+      "rotY": 5.913,
+      "scale": 0.939,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "knoll_sw_under_02",
+      "assetPath": "env:maro-bush-c",
+      "x": -37.1,
+      "y": 0.0,
+      "z": 51.89,
+      "rotY": 5.7686,
+      "scale": 0.904,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "knoll_sw_under_03",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": -38.94,
+      "y": 0.0,
+      "z": 51.59,
+      "rotY": 6.0682,
+      "scale": 0.793,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "knoll_sw_under_04",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": -39.07,
+      "y": 0.0,
+      "z": 49.42,
+      "rotY": 0.7402,
+      "scale": 1.017,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "knoll_sw_under_05",
+      "assetPath": "env:maro-bush-b",
+      "x": -36.17,
+      "y": 0.0,
+      "z": 36.86,
+      "rotY": 4.7975,
+      "scale": 0.92,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_w_tree_01",
+      "assetPath": "env:maro-broadleaf-tree-a",
+      "x": -58.5,
+      "y": 0.0,
+      "z": -1.78,
+      "rotY": 4.2926,
+      "scale": 0.919,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.68
+    },
+    {
+      "id": "meadow_w_tree_02",
+      "assetPath": "env:maro-broadleaf-tree-a",
+      "x": -55.14,
+      "y": 0.0,
+      "z": 0.19,
+      "rotY": 1.1475,
+      "scale": 1.234,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.506
+    },
+    {
+      "id": "meadow_w_tree_03",
+      "assetPath": "env:maro-broadleaf-tree-a",
+      "x": -62.61,
+      "y": 0.0,
+      "z": 1.78,
+      "rotY": 1.0894,
+      "scale": 0.972,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.643
+    },
+    {
+      "id": "meadow_w_tree_04",
+      "assetPath": "env:maro-broadleaf-tree-a",
+      "x": -58.53,
+      "y": 0.0,
+      "z": 6.0,
+      "rotY": 5.8279,
+      "scale": 1.288,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.485
+    },
+    {
+      "id": "meadow_w_tree_05",
+      "assetPath": "env:maro-broadleaf-tree-a",
+      "x": -62.97,
+      "y": 0.0,
+      "z": -3.29,
+      "rotY": 1.1573,
+      "scale": 1.191,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.525
+    },
+    {
+      "id": "meadow_w_under_01",
+      "assetPath": "env:maro-bush-c",
+      "x": -49.71,
+      "y": 0.0,
+      "z": 5.3,
+      "rotY": 3.7041,
+      "scale": 1.034,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_w_under_02",
+      "assetPath": "env:maro-rock-small",
+      "x": -54.18,
+      "y": 0.0,
+      "z": 7.29,
+      "rotY": 2.0749,
+      "scale": 0.997,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_w_under_03",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": -60.44,
+      "y": 0.0,
+      "z": 0.18,
+      "rotY": 2.8985,
+      "scale": 0.876,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_w_under_04",
+      "assetPath": "env:maro-bush-c",
+      "x": -58.08,
+      "y": 0.0,
+      "z": 9.27,
+      "rotY": 0.0556,
+      "scale": 1.049,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_w_under_05",
+      "assetPath": "env:maro-bush-b",
+      "x": -51.21,
+      "y": 0.0,
+      "z": 3.63,
+      "rotY": 0.6281,
+      "scale": 0.931,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_w_mid_tree_01",
+      "assetPath": "env:maro-apricot-tree-a",
+      "x": -41.2,
+      "y": 0.0,
+      "z": -3.51,
+      "rotY": 3.2785,
+      "scale": 0.999,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.626
+    },
+    {
+      "id": "meadow_w_mid_tree_02",
+      "assetPath": "env:maro-apricot-tree-a",
+      "x": -35.38,
+      "y": 0.0,
+      "z": -4.52,
+      "rotY": 2.8986,
+      "scale": 0.997,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.627
+    },
+    {
+      "id": "meadow_w_mid_tree_03",
+      "assetPath": "env:maro-apricot-tree-a",
+      "x": -38.32,
+      "y": 0.0,
+      "z": -5.69,
+      "rotY": 3.306,
+      "scale": 0.915,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.683
+    },
+    {
+      "id": "meadow_w_mid_under_01",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": -36.5,
+      "y": 0.0,
+      "z": -4.89,
+      "rotY": 0.185,
+      "scale": 0.81,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_w_mid_under_02",
+      "assetPath": "env:maro-bush-a",
+      "x": -39.5,
+      "y": 0.0,
+      "z": -8.69,
+      "rotY": 5.6858,
+      "scale": 0.913,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_w_mid_under_03",
+      "assetPath": "env:maro-bush-b",
+      "x": -42.81,
+      "y": 0.0,
+      "z": -5.6,
+      "rotY": 2.0032,
+      "scale": 0.932,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_e_tree_01",
+      "assetPath": "env:maro-broadleaf-tree-b",
+      "x": 39.54,
+      "y": 0.0,
+      "z": -24.78,
+      "rotY": 0.2509,
+      "scale": 0.989,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.632
+    },
+    {
+      "id": "meadow_e_tree_02",
+      "assetPath": "env:maro-cypress-pine-a",
+      "x": 32.89,
+      "y": 0.0,
+      "z": -29.16,
+      "rotY": 2.7039,
+      "scale": 0.971,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.643
+    },
+    {
+      "id": "meadow_e_tree_03",
+      "assetPath": "env:maro-broadleaf-tree-b",
+      "x": 36.12,
+      "y": 0.0,
+      "z": -31.85,
+      "rotY": 0.2552,
+      "scale": 0.866,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.722
+    },
+    {
+      "id": "meadow_e_under_01",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 37.77,
+      "y": 0.0,
+      "z": -24.53,
+      "rotY": 0.8992,
+      "scale": 0.929,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_e_under_02",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 37.07,
+      "y": 0.0,
+      "z": -22.86,
+      "rotY": 4.0012,
+      "scale": 0.759,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_e_under_03",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 28.18,
+      "y": 0.0,
+      "z": -27.22,
+      "rotY": 0.3523,
+      "scale": 0.834,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_sw_tree_01",
+      "assetPath": "env:maro-cypress-pine-b",
+      "x": -23.12,
+      "y": 0.0,
+      "z": 50.85,
+      "rotY": 0.3523,
+      "scale": 1.228,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.509
+    },
+    {
+      "id": "meadow_sw_tree_02",
+      "assetPath": "env:maro-apricot-tree-b",
+      "x": -27.46,
+      "y": 0.0,
+      "z": 56.26,
+      "rotY": 1.8675,
+      "scale": 1.255,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.498
+    },
+    {
+      "id": "meadow_sw_tree_03",
+      "assetPath": "env:maro-apricot-tree-b",
+      "x": -25.79,
+      "y": 0.0,
+      "z": 53.01,
+      "rotY": 6.1758,
+      "scale": 1.069,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.584
+    },
+    {
+      "id": "meadow_sw_tree_04",
+      "assetPath": "env:maro-apricot-tree-b",
+      "x": -19.88,
+      "y": 0.0,
+      "z": 47.76,
+      "rotY": 1.8937,
+      "scale": 0.901,
+      "blocksMovement": true,
+      "colliderHalfExtent": 0.694
+    },
+    {
+      "id": "meadow_sw_under_01",
+      "assetPath": "env:maro-bush-c",
+      "x": -19.34,
+      "y": 0.0,
+      "z": 53.65,
+      "rotY": 1.3995,
+      "scale": 1.026,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_sw_under_02",
+      "assetPath": "env:maro-bush-b",
+      "x": -27.85,
+      "y": 0.0,
+      "z": 54.26,
+      "rotY": 0.0733,
+      "scale": 0.904,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_sw_under_03",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": -25.36,
+      "y": 0.0,
+      "z": 45.7,
+      "rotY": 0.8295,
+      "scale": 0.845,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_sw_under_04",
+      "assetPath": "env:maro-bush-c",
+      "x": -32.24,
+      "y": 0.0,
+      "z": 55.43,
+      "rotY": 5.0259,
+      "scale": 0.803,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "roadside_01",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": 4.95,
+      "y": 0.0,
+      "z": -45.96,
+      "rotY": 3.251,
+      "scale": 0.966,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "roadside_02",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 4.94,
+      "y": 0.0,
+      "z": -44.76,
+      "rotY": 2.9838,
+      "scale": 0.792,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "roadside_03",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": -4.25,
+      "y": 0.0,
+      "z": -44.76,
+      "rotY": 3.4779,
+      "scale": 0.862,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "roadside_04",
+      "assetPath": "env:maro-bush-b",
+      "x": -5.7,
+      "y": 0.0,
+      "z": -24.01,
+      "rotY": 3.1553,
+      "scale": 0.758,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "roadside_05",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": 5.1,
+      "y": 0.0,
+      "z": -21.4,
+      "rotY": 4.4818,
+      "scale": 1.005,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "roadside_06",
+      "assetPath": "env:maro-rock-small",
+      "x": -4.89,
+      "y": 0.0,
+      "z": -1.75,
+      "rotY": 6.2097,
+      "scale": 0.835,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "roadside_07",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": -16.01,
+      "y": 0.0,
+      "z": 14.05,
+      "rotY": 3.4035,
+      "scale": 0.762,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "roadside_08",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": -45.66,
+      "y": 0.0,
+      "z": 12.93,
+      "rotY": 0.3084,
+      "scale": 0.793,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "roadside_09",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 7.43,
+      "y": 0.0,
+      "z": -29.01,
+      "rotY": 3.9296,
+      "scale": 0.899,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "roadside_10",
+      "assetPath": "env:maro-rock-small",
+      "x": 5.47,
+      "y": 0.0,
+      "z": -23.15,
+      "rotY": 2.5791,
+      "scale": 0.847,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "roadside_11",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 18.27,
+      "y": 0.0,
+      "z": -22.05,
+      "rotY": 1.4329,
+      "scale": 0.858,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "roadside_12",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 21.48,
+      "y": 0.0,
+      "z": -19.04,
+      "rotY": 4.3272,
+      "scale": 0.887,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "roadside_13",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 31.66,
+      "y": 0.0,
+      "z": -17.76,
+      "rotY": 4.8032,
+      "scale": 0.864,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "roadside_14",
+      "assetPath": "env:maro-rock-small",
+      "x": 29.41,
+      "y": 0.0,
+      "z": 5.24,
+      "rotY": 1.0594,
+      "scale": 0.843,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "roadside_15",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 36.56,
+      "y": 0.0,
+      "z": 14.61,
+      "rotY": 6.2188,
+      "scale": 0.934,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "roadside_16",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 24.71,
+      "y": 0.0,
+      "z": 23.41,
+      "rotY": 4.3553,
+      "scale": 1.013,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "roadside_17",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": -3.44,
+      "y": 0.0,
+      "z": 9.84,
+      "rotY": 0.8878,
+      "scale": 0.851,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "roadside_18",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 0.39,
+      "y": 0.0,
+      "z": 19.5,
+      "rotY": 5.7219,
+      "scale": 0.847,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "roadside_19",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": -8.43,
+      "y": 0.0,
+      "z": 35.27,
+      "rotY": 2.6461,
+      "scale": 0.847,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "roadside_20",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": -14.89,
+      "y": 0.0,
+      "z": 30.22,
+      "rotY": 3.8424,
+      "scale": 0.759,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "roadside_21",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": -28.97,
+      "y": 0.0,
+      "z": 23.6,
+      "rotY": 2.3158,
+      "scale": 0.834,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "roadside_22",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": -36.38,
+      "y": 0.0,
+      "z": 26.99,
+      "rotY": 4.6292,
+      "scale": 0.955,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "roadside_23",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 13.5,
+      "y": 0.0,
+      "z": 33.37,
+      "rotY": 5.9855,
+      "scale": 0.986,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "roadside_24",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 20.54,
+      "y": 0.0,
+      "z": 35.64,
+      "rotY": 4.2909,
+      "scale": 0.783,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "roadside_25",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 17.82,
+      "y": 0.0,
+      "z": 43.58,
+      "rotY": 4.9648,
+      "scale": 0.876,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "roadside_26",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": 15.3,
+      "y": 0.0,
+      "z": 43.74,
+      "rotY": 4.8364,
+      "scale": 0.919,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "roadside_27",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": 0.64,
+      "y": 0.0,
+      "z": 32.91,
+      "rotY": 1.4371,
+      "scale": 0.794,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "roadside_28",
+      "assetPath": "env:maro-bush-b",
+      "x": -10.08,
+      "y": 0.0,
+      "z": -30.94,
+      "rotY": 2.0473,
+      "scale": 0.93,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "roadside_29",
+      "assetPath": "env:maro-bush-c",
+      "x": -17.64,
+      "y": 0.0,
+      "z": -29.59,
+      "rotY": 5.3467,
+      "scale": 1.004,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "roadside_30",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": -41.82,
+      "y": 0.0,
+      "z": -24.81,
+      "rotY": 6.1559,
+      "scale": 0.957,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_pocket_01",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": 50.09,
+      "y": 0.0,
+      "z": 16.18,
+      "rotY": 2.9518,
+      "scale": 0.929,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_pocket_02",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": 43.15,
+      "y": 0.0,
+      "z": 23.29,
+      "rotY": 1.9166,
+      "scale": 1.046,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_pocket_03",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": 43.66,
+      "y": 0.0,
+      "z": 7.16,
+      "rotY": 3.8479,
+      "scale": 0.789,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_pocket_04",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": 40.15,
+      "y": 0.0,
+      "z": 23.42,
+      "rotY": 0.877,
+      "scale": 1.001,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_pocket_05",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": 49.51,
+      "y": 0.0,
+      "z": 11.64,
+      "rotY": 2.9033,
+      "scale": 1.045,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_pocket_06",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": 2.56,
+      "y": 0.0,
+      "z": 24.49,
+      "rotY": 0.0213,
+      "scale": 0.929,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_pocket_07",
+      "assetPath": "env:maro-rock-small",
+      "x": 2.99,
+      "y": 0.0,
+      "z": 32.51,
+      "rotY": 5.3821,
+      "scale": 1.002,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_pocket_08",
+      "assetPath": "env:maro-rock-small",
+      "x": -13.74,
+      "y": 0.0,
+      "z": 29.37,
+      "rotY": 1.557,
+      "scale": 0.928,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_pocket_09",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": -6.38,
+      "y": 0.0,
+      "z": 17.11,
+      "rotY": 2.0374,
+      "scale": 0.895,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_pocket_10",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": 5.31,
+      "y": 0.0,
+      "z": 29.01,
+      "rotY": 2.172,
+      "scale": 0.856,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_pocket_11",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": -5.95,
+      "y": 0.0,
+      "z": 16.19,
+      "rotY": 0.7011,
+      "scale": 0.81,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_pocket_12",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": 21.39,
+      "y": 0.0,
+      "z": -11.21,
+      "rotY": 6.2691,
+      "scale": 0.942,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_pocket_13",
+      "assetPath": "env:maro-bush-a",
+      "x": 19.36,
+      "y": 0.0,
+      "z": -10.51,
+      "rotY": 1.0029,
+      "scale": 0.961,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_pocket_14",
+      "assetPath": "env:maro-rock-small",
+      "x": 27.12,
+      "y": 0.0,
+      "z": -6.55,
+      "rotY": 4.9069,
+      "scale": 1.047,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_pocket_15",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": 27.52,
+      "y": 0.0,
+      "z": -5.43,
+      "rotY": 0.3961,
+      "scale": 1.029,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_pocket_16",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": 25.8,
+      "y": 0.0,
+      "z": 3.1,
+      "rotY": 5.9432,
+      "scale": 0.865,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_pocket_17",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": -36.11,
+      "y": 0.0,
+      "z": -36.22,
+      "rotY": 1.1574,
+      "scale": 1.005,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_pocket_18",
+      "assetPath": "env:maro-bush-b",
+      "x": -35.0,
+      "y": 0.0,
+      "z": -37.79,
+      "rotY": 5.0665,
+      "scale": 0.91,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_pocket_19",
+      "assetPath": "env:maro-bush-b",
+      "x": -38.73,
+      "y": 0.0,
+      "z": -30.76,
+      "rotY": 0.8388,
+      "scale": 1.041,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_pocket_20",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": -27.75,
+      "y": 0.0,
+      "z": -38.41,
+      "rotY": 0.9001,
+      "scale": 0.934,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_pocket_21",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": -41.73,
+      "y": 0.0,
+      "z": -13.01,
+      "rotY": 0.707,
+      "scale": 0.895,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_pocket_22",
+      "assetPath": "env:maro-bush-c",
+      "x": -46.62,
+      "y": 0.0,
+      "z": -3.77,
+      "rotY": 4.4118,
+      "scale": 0.956,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_pocket_23",
+      "assetPath": "env:maro-bush-c",
+      "x": -38.82,
+      "y": 0.0,
+      "z": -11.17,
+      "rotY": 3.6424,
+      "scale": 1.027,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_pocket_24",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 27.81,
+      "y": 0.0,
+      "z": 32.72,
+      "rotY": 4.4257,
+      "scale": 0.848,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_pocket_25",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 25.2,
+      "y": 0.0,
+      "z": 34.39,
+      "rotY": 2.1007,
+      "scale": 0.859,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_pocket_26",
+      "assetPath": "env:maro-grass-ember-daisy-clump",
+      "x": 30.24,
+      "y": 0.0,
+      "z": 31.64,
+      "rotY": 0.8244,
+      "scale": 0.998,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_pocket_27",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": -54.92,
+      "y": 0.0,
+      "z": 34.94,
+      "rotY": 6.2682,
+      "scale": 0.766,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_pocket_28",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": -54.64,
+      "y": 0.0,
+      "z": 30.79,
+      "rotY": 5.0333,
+      "scale": 0.958,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_pocket_29",
+      "assetPath": "env:maro-flower-bush-lavender",
+      "x": -44.01,
+      "y": 0.0,
+      "z": 26.97,
+      "rotY": 5.9203,
+      "scale": 1.038,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_pocket_30",
+      "assetPath": "env:maro-bush-b",
+      "x": 15.67,
+      "y": 0.0,
+      "z": -50.16,
+      "rotY": 0.8644,
+      "scale": 0.797,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.4
+    },
+    {
+      "id": "meadow_pocket_31",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 14.72,
+      "y": 0.0,
+      "z": -48.52,
+      "rotY": 4.6254,
+      "scale": 0.857,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
+    },
+    {
+      "id": "meadow_pocket_32",
+      "assetPath": "env:maro-grass-clover-clump",
+      "x": 13.55,
+      "y": 0.0,
+      "z": -48.56,
+      "rotY": 1.2256,
+      "scale": 0.893,
+      "blocksMovement": false,
+      "colliderHalfExtent": 0.25
     }
   ],
   "spawnAreas": [],
   "staticObstacles": [
-    {
-      "id": "l1_pier_w",
-      "min_x": 63.2,
-      "min_y": 11.8,
-      "max_x": 66.4,
-      "max_y": 16.2
-    },
-    {
-      "id": "l1_pier_e",
-      "min_x": 73.6,
-      "min_y": 11.8,
-      "max_x": 76.8,
-      "max_y": 16.2
-    },
-    {
-      "id": "l2_kiln_mill_core",
-      "min_x": 88.5,
-      "min_y": 60.0,
-      "max_x": 96.5,
-      "max_y": 68.0
-    },
-    {
-      "id": "l2_ash_wall_n",
-      "min_x": 95.0,
-      "min_y": 58.5,
-      "max_x": 100.0,
-      "max_y": 60.5
-    },
-    {
-      "id": "l3_aqueduct_e1",
-      "min_x": 70.5,
-      "min_y": 94.2,
-      "max_x": 74.2,
-      "max_y": 97.8
-    },
-    {
-      "id": "l3_aqueduct_e2",
-      "min_x": 74.5,
-      "min_y": 94.4,
-      "max_x": 78.2,
-      "max_y": 97.6
-    },
-    {
-      "id": "l3_aqueduct_w1",
-      "min_x": 55.8,
-      "min_y": 94.5,
-      "max_x": 58.6,
-      "max_y": 97.5
-    },
-    {
-      "id": "l4_tovin_shrine",
-      "min_x": 20.5,
-      "min_y": 44.8,
-      "max_x": 24.0,
-      "max_y": 48.0
-    },
-    {
-      "id": "l4_rail_nw",
-      "min_x": 17.0,
-      "min_y": 42.5,
-      "max_x": 18.5,
-      "max_y": 53.5
-    },
-    {
-      "id": "l5_terrace_fence_e",
-      "min_x": 124.0,
-      "min_y": 82.0,
-      "max_x": 125.2,
-      "max_y": 104.0
-    },
-    {
-      "id": "l5_windbreak_ne",
-      "min_x": 114.0,
-      "min_y": 36.0,
-      "max_x": 120.0,
-      "max_y": 42.0
-    },
-    {
-      "id": "l5b_sign_n",
-      "min_x": 12.5,
-      "min_y": 84.8,
-      "max_x": 14.8,
-      "max_y": 86.6
-    },
-    {
-      "id": "l5b_apricot_s",
-      "min_x": 13.0,
-      "min_y": 96.5,
-      "max_x": 16.0,
-      "max_y": 99.5
-    },
     {
       "id": "l3_water_west_half",
       "min_x": 59.0,
@@ -2651,256 +5316,949 @@
       "max_y": 99.5
     },
     {
-      "id": "l3_porcelain_rib_e",
-      "min_x": 79.35,
-      "min_y": 97.85,
-      "max_x": 80.45,
-      "max_y": 98.95
+      "id": "l1_gate_pier_w",
+      "min_x": 63.2,
+      "min_y": 12.4,
+      "max_x": 66.4,
+      "max_y": 15.6
     },
     {
-      "id": "l3_porcelain_rib_w",
-      "min_x": 54.05,
-      "min_y": 94.05,
-      "max_x": 55.15,
-      "max_y": 95.15
+      "id": "l1_gate_pier_e",
+      "min_x": 73.6,
+      "min_y": 12.4,
+      "max_x": 76.8,
+      "max_y": 15.6
+    },
+    {
+      "id": "l2_kiln_windmill",
+      "min_x": 88.5,
+      "min_y": 60.5,
+      "max_x": 95.5,
+      "max_y": 67.5
+    },
+    {
+      "id": "l2_ash_wall_n",
+      "min_x": 96.5,
+      "min_y": 58.5,
+      "max_x": 98.5,
+      "max_y": 60.5
+    },
+    {
+      "id": "l3_aqueduct_arch_e2",
+      "min_x": 75.1,
+      "min_y": 93.3,
+      "max_x": 80.5,
+      "max_y": 98.7
+    },
+    {
+      "id": "l3_aqueduct_arch_e1",
+      "min_x": 69.7,
+      "min_y": 93.3,
+      "max_x": 75.1,
+      "max_y": 98.7
+    },
+    {
+      "id": "l3_aqueduct_arch_w1",
+      "min_x": 51.8,
+      "min_y": 93.3,
+      "max_x": 57.2,
+      "max_y": 98.7
+    },
+    {
+      "id": "l4_tovin_shrine",
+      "min_x": 20.6,
+      "min_y": 44.8,
+      "max_x": 23.9,
+      "max_y": 48.0
     },
     {
       "id": "l4_wind_bell_apricot",
-      "min_x": 19.35,
-      "min_y": 54.95,
-      "max_x": 20.25,
-      "max_y": 55.85
+      "min_x": 19.4,
+      "min_y": 55.0,
+      "max_x": 20.2,
+      "max_y": 55.8
+    },
+    {
+      "id": "l5a_fence_panel_01",
+      "min_x": 124.0,
+      "min_y": 82.5,
+      "max_x": 125.2,
+      "max_y": 83.7
+    },
+    {
+      "id": "l5a_fence_panel_02",
+      "min_x": 124.0,
+      "min_y": 84.7,
+      "max_x": 125.2,
+      "max_y": 85.9
+    },
+    {
+      "id": "l5a_fence_panel_03",
+      "min_x": 124.0,
+      "min_y": 86.9,
+      "max_x": 125.2,
+      "max_y": 88.1
+    },
+    {
+      "id": "l5a_fence_panel_04",
+      "min_x": 124.0,
+      "min_y": 89.1,
+      "max_x": 125.2,
+      "max_y": 90.3
+    },
+    {
+      "id": "l5a_fence_panel_05",
+      "min_x": 124.0,
+      "min_y": 91.3,
+      "max_x": 125.2,
+      "max_y": 92.5
+    },
+    {
+      "id": "l5a_fence_panel_06",
+      "min_x": 124.0,
+      "min_y": 93.5,
+      "max_x": 125.2,
+      "max_y": 94.7
+    },
+    {
+      "id": "l5a_fence_panel_07",
+      "min_x": 124.0,
+      "min_y": 95.7,
+      "max_x": 125.2,
+      "max_y": 96.9
+    },
+    {
+      "id": "l5a_fence_panel_08",
+      "min_x": 124.0,
+      "min_y": 97.9,
+      "max_x": 125.2,
+      "max_y": 99.1
+    },
+    {
+      "id": "l5a_fence_panel_09",
+      "min_x": 124.0,
+      "min_y": 100.1,
+      "max_x": 125.2,
+      "max_y": 101.3
+    },
+    {
+      "id": "l5a_fence_panel_10",
+      "min_x": 124.0,
+      "min_y": 102.3,
+      "max_x": 125.2,
+      "max_y": 103.5
+    },
+    {
+      "id": "l5a_fence_post_02",
+      "min_x": 124.0,
+      "min_y": 83.6,
+      "max_x": 125.2,
+      "max_y": 84.8
+    },
+    {
+      "id": "l5a_fence_post_03",
+      "min_x": 124.0,
+      "min_y": 85.8,
+      "max_x": 125.2,
+      "max_y": 87.0
+    },
+    {
+      "id": "l5a_fence_post_04",
+      "min_x": 124.0,
+      "min_y": 88.0,
+      "max_x": 125.2,
+      "max_y": 89.2
+    },
+    {
+      "id": "l5a_fence_post_05",
+      "min_x": 124.0,
+      "min_y": 90.2,
+      "max_x": 125.2,
+      "max_y": 91.4
+    },
+    {
+      "id": "l5a_fence_post_06",
+      "min_x": 124.0,
+      "min_y": 92.4,
+      "max_x": 125.2,
+      "max_y": 93.6
+    },
+    {
+      "id": "l5a_fence_post_07",
+      "min_x": 124.0,
+      "min_y": 94.6,
+      "max_x": 125.2,
+      "max_y": 95.8
+    },
+    {
+      "id": "l5a_fence_post_08",
+      "min_x": 124.0,
+      "min_y": 96.8,
+      "max_x": 125.2,
+      "max_y": 98.0
+    },
+    {
+      "id": "l5a_fence_post_09",
+      "min_x": 124.0,
+      "min_y": 99.0,
+      "max_x": 125.2,
+      "max_y": 100.2
+    },
+    {
+      "id": "l5a_fence_post_10",
+      "min_x": 124.0,
+      "min_y": 101.2,
+      "max_x": 125.2,
+      "max_y": 102.4
     },
     {
       "id": "l5a_border_apricot_01",
-      "min_x": 128.55,
-      "min_y": 84.05,
-      "max_x": 129.45,
-      "max_y": 84.95
+      "min_x": 128.6,
+      "min_y": 84.1,
+      "max_x": 129.4,
+      "max_y": 84.9
     },
     {
       "id": "l5a_border_apricot_02",
-      "min_x": 129.55,
-      "min_y": 93.55,
-      "max_x": 130.45,
-      "max_y": 94.45
+      "min_x": 129.6,
+      "min_y": 93.6,
+      "max_x": 130.4,
+      "max_y": 94.4
     },
     {
       "id": "l5a_border_apricot_03",
-      "min_x": 128.55,
-      "min_y": 102.55,
-      "max_x": 129.45,
-      "max_y": 103.45
+      "min_x": 128.6,
+      "min_y": 102.6,
+      "max_x": 129.4,
+      "max_y": 103.4
     },
     {
       "id": "l5a_blossom_01",
-      "min_x": 116.55,
-      "min_y": 108.55,
-      "max_x": 117.45,
-      "max_y": 109.45
+      "min_x": 116.5,
+      "min_y": 108.5,
+      "max_x": 117.5,
+      "max_y": 109.5
     },
     {
       "id": "l5a_blossom_02",
-      "min_x": 105.55,
-      "min_y": 109.55,
-      "max_x": 106.45,
-      "max_y": 110.45
+      "min_x": 105.5,
+      "min_y": 109.5,
+      "max_x": 106.5,
+      "max_y": 110.5
+    },
+    {
+      "id": "l5b_trailhead_signpost",
+      "min_x": 12.5,
+      "min_y": 85.0,
+      "max_x": 14.0,
+      "max_y": 86.4
+    },
+    {
+      "id": "l5b_gate_apricot_s",
+      "min_x": 13.0,
+      "min_y": 96.5,
+      "max_x": 16.0,
+      "max_y": 99.5
     },
     {
       "id": "l5b_gate_apricot_n",
-      "min_x": 9.55,
-      "min_y": 84.55,
-      "max_x": 10.45,
-      "max_y": 85.45
+      "min_x": 9.6,
+      "min_y": 84.6,
+      "max_x": 10.4,
+      "max_y": 85.4
     },
     {
       "id": "m1_milestone_cairn",
-      "min_x": 74.05,
-      "min_y": 74.95,
-      "max_x": 74.95,
-      "max_y": 75.85
+      "min_x": 74.1,
+      "min_y": 75.0,
+      "max_x": 74.9,
+      "max_y": 75.8
     },
     {
       "id": "m3_wind_bell_apricot",
-      "min_x": 41.95,
-      "min_y": 70.75,
-      "max_x": 42.85,
-      "max_y": 71.65
+      "min_x": 41.9,
+      "min_y": 70.7,
+      "max_x": 42.9,
+      "max_y": 71.7
     },
     {
       "id": "m4_boulder_large_01",
-      "min_x": 84.35,
-      "min_y": 115.55,
-      "max_x": 85.25,
-      "max_y": 116.45
+      "min_x": 84.3,
+      "min_y": 115.5,
+      "max_x": 85.2,
+      "max_y": 116.5
     },
     {
       "id": "m4_boulder_large_02",
-      "min_x": 85.75,
-      "min_y": 116.55,
-      "max_x": 86.65,
-      "max_y": 117.45
+      "min_x": 85.8,
+      "min_y": 116.6,
+      "max_x": 86.6,
+      "max_y": 117.4
     },
     {
       "id": "m4_boulder_large_03",
-      "min_x": 83.35,
-      "min_y": 117.15,
-      "max_x": 84.25,
-      "max_y": 118.05
-    },
-    {
-      "id": "grove_nw_apricot_01",
-      "min_x": 49.1,
-      "min_y": 23.92,
-      "max_x": 50.0,
-      "max_y": 24.82
-    },
-    {
-      "id": "grove_nw_apricot_02",
-      "min_x": 43.63,
-      "min_y": 27.96,
-      "max_x": 44.53,
-      "max_y": 28.86
-    },
-    {
-      "id": "grove_nw_apricot_03",
-      "min_x": 45.41,
-      "min_y": 24.65,
-      "max_x": 46.31,
-      "max_y": 25.55
-    },
-    {
-      "id": "grove_se_apricot_01",
-      "min_x": 114.53,
-      "min_y": 113.18,
-      "max_x": 115.43,
-      "max_y": 114.08
-    },
-    {
-      "id": "grove_se_apricot_02",
-      "min_x": 108.65,
-      "min_y": 113.32,
-      "max_x": 109.55,
-      "max_y": 114.22
-    },
-    {
-      "id": "grove_se_apricot_03",
-      "min_x": 111.47,
-      "min_y": 108.15,
-      "max_x": 112.37,
-      "max_y": 109.05
-    },
-    {
-      "id": "windbreak_ne_broadleaf_01",
-      "min_x": 119.75,
-      "min_y": 30.85,
-      "max_x": 120.65,
-      "max_y": 31.75
-    },
-    {
-      "id": "windbreak_ne_broadleaf_02",
-      "min_x": 114.25,
-      "min_y": 33.75,
-      "max_x": 115.15,
-      "max_y": 34.65
-    },
-    {
-      "id": "windbreak_ne_broadleaf_03",
-      "min_x": 111.35,
-      "min_y": 28.25,
-      "max_x": 112.25,
-      "max_y": 29.15
-    },
-    {
-      "id": "windbreak_ne_broadleaf_04",
-      "min_x": 116.85,
-      "min_y": 25.35,
-      "max_x": 117.75,
-      "max_y": 26.25
-    },
-    {
-      "id": "windbreak_nw_apricot_01",
-      "min_x": 23.18,
-      "min_y": 26.76,
-      "max_x": 24.08,
-      "max_y": 27.66
-    },
-    {
-      "id": "windbreak_nw_apricot_02",
-      "min_x": 17.96,
-      "min_y": 23.36,
-      "max_x": 18.86,
-      "max_y": 24.26
-    },
-    {
-      "id": "windbreak_nw_apricot_03",
-      "min_x": 23.51,
-      "min_y": 20.53,
-      "max_x": 24.41,
-      "max_y": 21.43
-    },
-    {
-      "id": "grove_s_broadleaf_01",
-      "min_x": 74.2,
-      "min_y": 128.28,
-      "max_x": 75.1,
-      "max_y": 129.18
-    },
-    {
-      "id": "grove_s_broadleaf_02",
-      "min_x": 68.82,
-      "min_y": 128.2,
-      "max_x": 69.72,
-      "max_y": 129.1
-    },
-    {
-      "id": "grove_s_broadleaf_03",
-      "min_x": 68.9,
-      "min_y": 122.82,
-      "max_x": 69.8,
-      "max_y": 123.72
-    },
-    {
-      "id": "grove_s_broadleaf_04",
-      "min_x": 74.28,
-      "min_y": 122.9,
-      "max_x": 75.18,
-      "max_y": 123.8
+      "min_x": 83.4,
+      "min_y": 117.2,
+      "max_x": 84.2,
+      "max_y": 118.0
     },
     {
       "id": "rocks_sw_large_01",
       "min_x": 28.1,
-      "min_y": 114.07,
+      "min_y": 114.1,
       "max_x": 29.0,
-      "max_y": 114.97
+      "max_y": 115.0
     },
     {
       "id": "rocks_sw_large_02",
-      "min_x": 23.83,
+      "min_x": 23.8,
       "min_y": 115.5,
-      "max_x": 24.73,
+      "max_x": 24.7,
       "max_y": 116.4
     },
     {
       "id": "rocks_sw_large_03",
-      "min_x": 24.72,
-      "min_y": 111.08,
-      "max_x": 25.62,
-      "max_y": 111.98
+      "min_x": 24.7,
+      "min_y": 111.1,
+      "max_x": 25.6,
+      "max_y": 112.0
     },
     {
       "id": "knoll_sw_boulder",
-      "min_x": 35.55,
-      "min_y": 115.55,
-      "max_x": 36.45,
-      "max_y": 116.45
+      "min_x": 35.5,
+      "min_y": 115.5,
+      "max_x": 36.5,
+      "max_y": 116.5
     },
     {
       "id": "hedgerow_e_blossom",
-      "min_x": 124.75,
-      "min_y": 62.05,
-      "max_x": 125.65,
-      "max_y": 62.95
+      "min_x": 124.7,
+      "min_y": 62.0,
+      "max_x": 125.7,
+      "max_y": 63.0
+    },
+    {
+      "id": "l1_flank_wall_w1",
+      "min_x": 61.2,
+      "min_y": 13.0,
+      "max_x": 63.2,
+      "max_y": 15.0
+    },
+    {
+      "id": "l1_flank_wall_w2",
+      "min_x": 59.2,
+      "min_y": 13.0,
+      "max_x": 61.2,
+      "max_y": 15.0
+    },
+    {
+      "id": "l1_flank_wall_w3",
+      "min_x": 57.2,
+      "min_y": 13.0,
+      "max_x": 59.2,
+      "max_y": 15.0
+    },
+    {
+      "id": "l1_flank_wall_e1",
+      "min_x": 76.8,
+      "min_y": 13.0,
+      "max_x": 78.8,
+      "max_y": 15.0
+    },
+    {
+      "id": "l1_flank_wall_e2",
+      "min_x": 78.8,
+      "min_y": 13.0,
+      "max_x": 80.8,
+      "max_y": 15.0
+    },
+    {
+      "id": "l1_flank_wall_e3",
+      "min_x": 80.8,
+      "min_y": 13.0,
+      "max_x": 82.8,
+      "max_y": 15.0
+    },
+    {
+      "id": "l3_ruin_rock_large_w",
+      "min_x": 50.0,
+      "min_y": 96.8,
+      "max_x": 50.8,
+      "max_y": 97.6
+    },
+    {
+      "id": "l3_ruin_rock_large_e",
+      "min_x": 81.4,
+      "min_y": 96.4,
+      "max_x": 82.2,
+      "max_y": 97.2
+    },
+    {
+      "id": "l4_overlook_rail_post_01",
+      "min_x": 14.8,
+      "min_y": 45.9,
+      "max_x": 16.4,
+      "max_y": 47.4
+    },
+    {
+      "id": "l4_overlook_rail_post_02",
+      "min_x": 16.0,
+      "min_y": 44.4,
+      "max_x": 17.5,
+      "max_y": 45.9
+    },
+    {
+      "id": "l4_overlook_rail_post_03",
+      "min_x": 17.1,
+      "min_y": 43.0,
+      "max_x": 18.6,
+      "max_y": 44.5
+    },
+    {
+      "id": "l4_overlook_rail_post_04",
+      "min_x": 18.2,
+      "min_y": 41.5,
+      "max_x": 19.8,
+      "max_y": 43.1
+    },
+    {
+      "id": "l4_overlook_rail_post_05",
+      "min_x": 19.4,
+      "min_y": 40.1,
+      "max_x": 20.9,
+      "max_y": 41.6
+    },
+    {
+      "id": "l4_overlook_rail_post_06",
+      "min_x": 20.5,
+      "min_y": 38.7,
+      "max_x": 22.0,
+      "max_y": 40.2
+    },
+    {
+      "id": "l4_overlook_rail_post_07",
+      "min_x": 21.6,
+      "min_y": 37.2,
+      "max_x": 23.2,
+      "max_y": 38.7
+    },
+    {
+      "id": "l4_overlook_rail_panel_01",
+      "min_x": 15.4,
+      "min_y": 45.1,
+      "max_x": 16.9,
+      "max_y": 46.7
+    },
+    {
+      "id": "l4_overlook_rail_panel_02",
+      "min_x": 16.5,
+      "min_y": 43.7,
+      "max_x": 18.1,
+      "max_y": 45.2
+    },
+    {
+      "id": "l4_overlook_rail_panel_03",
+      "min_x": 17.7,
+      "min_y": 42.3,
+      "max_x": 19.2,
+      "max_y": 43.8
+    },
+    {
+      "id": "l4_overlook_rail_panel_04",
+      "min_x": 18.8,
+      "min_y": 40.8,
+      "max_x": 20.3,
+      "max_y": 42.3
+    },
+    {
+      "id": "l4_overlook_rail_panel_05",
+      "min_x": 19.9,
+      "min_y": 39.4,
+      "max_x": 21.5,
+      "max_y": 40.9
+    },
+    {
+      "id": "l4_overlook_rail_panel_06",
+      "min_x": 21.1,
+      "min_y": 37.9,
+      "max_x": 22.6,
+      "max_y": 39.5
+    },
+    {
+      "id": "l4_shrine_blossom",
+      "min_x": 16.5,
+      "min_y": 49.1,
+      "max_x": 17.3,
+      "max_y": 49.9
+    },
+    {
+      "id": "grove_nw_tree_01",
+      "min_x": 40.5,
+      "min_y": 19.1,
+      "max_x": 41.4,
+      "max_y": 20.0
+    },
+    {
+      "id": "grove_nw_tree_02",
+      "min_x": 44.9,
+      "min_y": 15.6,
+      "max_x": 45.8,
+      "max_y": 16.5
+    },
+    {
+      "id": "grove_nw_tree_03",
+      "min_x": 48.3,
+      "min_y": 29.9,
+      "max_x": 49.3,
+      "max_y": 30.8
+    },
+    {
+      "id": "grove_nw_tree_04",
+      "min_x": 53.4,
+      "min_y": 23.6,
+      "max_x": 54.3,
+      "max_y": 24.5
+    },
+    {
+      "id": "grove_nw_tree_05",
+      "min_x": 46.1,
+      "min_y": 24.3,
+      "max_x": 47.0,
+      "max_y": 25.2
+    },
+    {
+      "id": "grove_nw_tree_06",
+      "min_x": 50.7,
+      "min_y": 26.2,
+      "max_x": 51.6,
+      "max_y": 27.1
+    },
+    {
+      "id": "windbreak_nw_tree_01",
+      "min_x": 26.2,
+      "min_y": 21.6,
+      "max_x": 27.1,
+      "max_y": 22.5
+    },
+    {
+      "id": "windbreak_nw_tree_02",
+      "min_x": 26.7,
+      "min_y": 16.0,
+      "max_x": 27.6,
+      "max_y": 16.9
+    },
+    {
+      "id": "windbreak_nw_tree_03",
+      "min_x": 17.4,
+      "min_y": 22.3,
+      "max_x": 18.3,
+      "max_y": 23.2
+    },
+    {
+      "id": "windbreak_nw_tree_04",
+      "min_x": 30.5,
+      "min_y": 16.9,
+      "max_x": 31.4,
+      "max_y": 17.8
+    },
+    {
+      "id": "windbreak_nw_tree_05",
+      "min_x": 29.4,
+      "min_y": 20.2,
+      "max_x": 30.3,
+      "max_y": 21.1
+    },
+    {
+      "id": "windbreak_nw_tree_06",
+      "min_x": 21.8,
+      "min_y": 20.4,
+      "max_x": 22.7,
+      "max_y": 21.3
+    },
+    {
+      "id": "windbreak_ne_tree_01",
+      "min_x": 116.2,
+      "min_y": 26.6,
+      "max_x": 117.1,
+      "max_y": 27.5
+    },
+    {
+      "id": "windbreak_ne_tree_02",
+      "min_x": 115.2,
+      "min_y": 23.0,
+      "max_x": 116.1,
+      "max_y": 23.9
+    },
+    {
+      "id": "windbreak_ne_tree_03",
+      "min_x": 117.0,
+      "min_y": 34.0,
+      "max_x": 118.0,
+      "max_y": 34.9
+    },
+    {
+      "id": "windbreak_ne_tree_04",
+      "min_x": 119.6,
+      "min_y": 38.5,
+      "max_x": 120.5,
+      "max_y": 39.3
+    },
+    {
+      "id": "windbreak_ne_tree_05",
+      "min_x": 112.1,
+      "min_y": 27.9,
+      "max_x": 112.9,
+      "max_y": 28.8
+    },
+    {
+      "id": "windbreak_ne_tree_06",
+      "min_x": 120.8,
+      "min_y": 31.9,
+      "max_x": 121.6,
+      "max_y": 32.8
+    },
+    {
+      "id": "windbreak_ne_tree_07",
+      "min_x": 115.0,
+      "min_y": 36.7,
+      "max_x": 115.9,
+      "max_y": 37.6
+    },
+    {
+      "id": "meadow_ne_tree_01",
+      "min_x": 96.7,
+      "min_y": 18.9,
+      "max_x": 97.6,
+      "max_y": 19.8
+    },
+    {
+      "id": "meadow_ne_tree_02",
+      "min_x": 91.7,
+      "min_y": 9.3,
+      "max_x": 92.6,
+      "max_y": 10.2
+    },
+    {
+      "id": "meadow_ne_tree_03",
+      "min_x": 88.1,
+      "min_y": 15.8,
+      "max_x": 89.0,
+      "max_y": 16.7
+    },
+    {
+      "id": "meadow_ne_tree_04",
+      "min_x": 98.8,
+      "min_y": 13.1,
+      "max_x": 99.7,
+      "max_y": 14.0
+    },
+    {
+      "id": "meadow_ne_tree_05",
+      "min_x": 99.8,
+      "min_y": 21.7,
+      "max_x": 100.7,
+      "max_y": 22.7
+    },
+    {
+      "id": "meadow_nw_tree_01",
+      "min_x": 43.1,
+      "min_y": 7.6,
+      "max_x": 44.0,
+      "max_y": 8.5
+    },
+    {
+      "id": "meadow_nw_tree_02",
+      "min_x": 46.5,
+      "min_y": 9.7,
+      "max_x": 47.4,
+      "max_y": 10.5
+    },
+    {
+      "id": "meadow_nw_tree_03",
+      "min_x": 41.1,
+      "min_y": 10.5,
+      "max_x": 42.0,
+      "max_y": 11.4
+    },
+    {
+      "id": "meadow_nw_tree_04",
+      "min_x": 39.9,
+      "min_y": 6.2,
+      "max_x": 40.8,
+      "max_y": 7.1
+    },
+    {
+      "id": "hedgerow_e_tree_01",
+      "min_x": 130.2,
+      "min_y": 53.7,
+      "max_x": 131.1,
+      "max_y": 54.6
+    },
+    {
+      "id": "hedgerow_e_tree_02",
+      "min_x": 124.5,
+      "min_y": 56.3,
+      "max_x": 125.4,
+      "max_y": 57.2
+    },
+    {
+      "id": "hedgerow_e_tree_03",
+      "min_x": 127.7,
+      "min_y": 59.4,
+      "max_x": 128.6,
+      "max_y": 60.3
+    },
+    {
+      "id": "grove_se_tree_01",
+      "min_x": 109.9,
+      "min_y": 111.7,
+      "max_x": 110.9,
+      "max_y": 112.6
+    },
+    {
+      "id": "grove_se_tree_02",
+      "min_x": 109.8,
+      "min_y": 115.9,
+      "max_x": 110.7,
+      "max_y": 116.8
+    },
+    {
+      "id": "grove_se_tree_03",
+      "min_x": 110.5,
+      "min_y": 106.4,
+      "max_x": 111.4,
+      "max_y": 107.3
+    },
+    {
+      "id": "grove_se_tree_04",
+      "min_x": 117.3,
+      "min_y": 113.0,
+      "max_x": 118.2,
+      "max_y": 113.9
+    },
+    {
+      "id": "grove_se_tree_05",
+      "min_x": 114.8,
+      "min_y": 119.0,
+      "max_x": 115.7,
+      "max_y": 119.9
+    },
+    {
+      "id": "grove_se_tree_06",
+      "min_x": 105.9,
+      "min_y": 113.3,
+      "max_x": 106.8,
+      "max_y": 114.2
+    },
+    {
+      "id": "grove_s_tree_01",
+      "min_x": 70.4,
+      "min_y": 118.8,
+      "max_x": 71.3,
+      "max_y": 119.7
+    },
+    {
+      "id": "grove_s_tree_02",
+      "min_x": 73.9,
+      "min_y": 121.8,
+      "max_x": 74.8,
+      "max_y": 122.7
+    },
+    {
+      "id": "grove_s_tree_03",
+      "min_x": 75.6,
+      "min_y": 129.8,
+      "max_x": 76.5,
+      "max_y": 130.7
+    },
+    {
+      "id": "grove_s_tree_04",
+      "min_x": 68.2,
+      "min_y": 123.3,
+      "max_x": 69.1,
+      "max_y": 124.2
+    },
+    {
+      "id": "grove_s_tree_05",
+      "min_x": 64.9,
+      "min_y": 124.5,
+      "max_x": 65.8,
+      "max_y": 125.4
+    },
+    {
+      "id": "grove_s_tree_06",
+      "min_x": 67.0,
+      "min_y": 119.4,
+      "max_x": 67.9,
+      "max_y": 120.3
+    },
+    {
+      "id": "grove_s_east_tree_01",
+      "min_x": 101.5,
+      "min_y": 127.5,
+      "max_x": 102.4,
+      "max_y": 128.4
+    },
+    {
+      "id": "grove_s_east_tree_02",
+      "min_x": 92.9,
+      "min_y": 122.8,
+      "max_x": 93.8,
+      "max_y": 123.7
+    },
+    {
+      "id": "grove_s_east_tree_03",
+      "min_x": 99.5,
+      "min_y": 132.0,
+      "max_x": 100.4,
+      "max_y": 132.9
+    },
+    {
+      "id": "grove_s_east_tree_04",
+      "min_x": 92.7,
+      "min_y": 129.2,
+      "max_x": 93.6,
+      "max_y": 130.1
+    },
+    {
+      "id": "knoll_sw_tree_01",
+      "min_x": 22.8,
+      "min_y": 119.6,
+      "max_x": 23.7,
+      "max_y": 120.5
+    },
+    {
+      "id": "knoll_sw_tree_02",
+      "min_x": 32.1,
+      "min_y": 109.5,
+      "max_x": 33.0,
+      "max_y": 110.4
+    },
+    {
+      "id": "knoll_sw_tree_03",
+      "min_x": 35.4,
+      "min_y": 110.8,
+      "max_x": 36.3,
+      "max_y": 111.8
+    },
+    {
+      "id": "knoll_sw_tree_04",
+      "min_x": 26.8,
+      "min_y": 122.6,
+      "max_x": 27.7,
+      "max_y": 123.6
+    },
+    {
+      "id": "knoll_sw_tree_05",
+      "min_x": 28.2,
+      "min_y": 107.7,
+      "max_x": 29.1,
+      "max_y": 108.6
+    },
+    {
+      "id": "meadow_w_tree_01",
+      "min_x": 11.1,
+      "min_y": 67.8,
+      "max_x": 11.9,
+      "max_y": 68.7
+    },
+    {
+      "id": "meadow_w_tree_02",
+      "min_x": 14.4,
+      "min_y": 69.7,
+      "max_x": 15.3,
+      "max_y": 70.6
+    },
+    {
+      "id": "meadow_w_tree_03",
+      "min_x": 6.9,
+      "min_y": 71.3,
+      "max_x": 7.8,
+      "max_y": 72.2
+    },
+    {
+      "id": "meadow_w_tree_04",
+      "min_x": 11.0,
+      "min_y": 75.6,
+      "max_x": 11.9,
+      "max_y": 76.4
+    },
+    {
+      "id": "meadow_w_tree_05",
+      "min_x": 6.6,
+      "min_y": 66.3,
+      "max_x": 7.5,
+      "max_y": 67.2
+    },
+    {
+      "id": "meadow_w_mid_tree_01",
+      "min_x": 28.3,
+      "min_y": 66.0,
+      "max_x": 29.3,
+      "max_y": 66.9
+    },
+    {
+      "id": "meadow_w_mid_tree_02",
+      "min_x": 34.2,
+      "min_y": 65.0,
+      "max_x": 35.1,
+      "max_y": 65.9
+    },
+    {
+      "id": "meadow_w_mid_tree_03",
+      "min_x": 31.2,
+      "min_y": 63.9,
+      "max_x": 32.1,
+      "max_y": 64.8
+    },
+    {
+      "id": "meadow_e_tree_01",
+      "min_x": 109.1,
+      "min_y": 44.8,
+      "max_x": 110.0,
+      "max_y": 45.7
+    },
+    {
+      "id": "meadow_e_tree_02",
+      "min_x": 102.4,
+      "min_y": 40.4,
+      "max_x": 103.3,
+      "max_y": 41.3
+    },
+    {
+      "id": "meadow_e_tree_03",
+      "min_x": 105.7,
+      "min_y": 37.7,
+      "max_x": 106.6,
+      "max_y": 38.6
+    },
+    {
+      "id": "meadow_sw_tree_01",
+      "min_x": 46.4,
+      "min_y": 120.4,
+      "max_x": 47.3,
+      "max_y": 121.3
+    },
+    {
+      "id": "meadow_sw_tree_02",
+      "min_x": 42.1,
+      "min_y": 125.8,
+      "max_x": 43.0,
+      "max_y": 126.7
+    },
+    {
+      "id": "meadow_sw_tree_03",
+      "min_x": 43.8,
+      "min_y": 122.6,
+      "max_x": 44.7,
+      "max_y": 123.5
+    },
+    {
+      "id": "meadow_sw_tree_04",
+      "min_x": 49.7,
+      "min_y": 117.3,
+      "max_x": 50.6,
+      "max_y": 118.2
     }
   ],
   "worldSpineBinding": {
