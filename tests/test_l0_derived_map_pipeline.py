@@ -107,9 +107,17 @@ def _replace_link(path: Path, text: str) -> None:
 
 
 def rescaled_studio(base: Path) -> Path:
-    """tmp_studio with the 1:2.5 L0, its schema allowing px_per_km, and km-valued map inputs (creeks, seeds) / 2.5."""
+    """tmp_studio with the 1:2.5 L0, its schema allowing px_per_km, and km-valued map inputs (creeks, seeds) / 2.5.
+    A live L0 already past 100 px/km (F-350) is linked as is: rescaling it again would give 1:6.25."""
     studio = tmp_studio(base)
-    topo = rescale_topology(load(STUDIO / "world-topology.json"))
+    topo = load(STUDIO / "world-topology.json")
+    for lock in topo["town_locks"]:
+        plan = base / lock["town_3d_plan"]
+        plan.parent.mkdir(parents=True, exist_ok=True)
+        plan.symlink_to(ROOT / lock["town_3d_plan"])
+    if wtg.resolve_px_per_km(STUDIO) != wtg.DEFAULT_PX_PER_KM:
+        return studio
+    topo = rescale_topology(topo)
     _replace_link(studio / "world-topology.json", json.dumps(topo, indent=2, sort_keys=True) + "\n")
     (studio / "schemas").unlink()
     shutil.copytree(STUDIO / "schemas", studio / "schemas")
@@ -121,10 +129,6 @@ def rescaled_studio(base: Path) -> Path:
     ledger = load(STUDIO / "maps" / "world-gate-waivers.json")
     ledger["baseline_inputs"]["world_topology_sha256"] = wtg.sha256_file(studio / "world-topology.json")
     _replace_link(maps / "world-gate-waivers.json", json.dumps(ledger, indent=2) + "\n")
-    for lock in topo["town_locks"]:
-        plan = base / lock["town_3d_plan"]
-        plan.parent.mkdir(parents=True, exist_ok=True)
-        plan.symlink_to(ROOT / lock["town_3d_plan"])
     creeks = load(STUDIO / "maps" / "local-creeks.json")
     for specs in creeks["continents"].values():
         for spec in specs:
