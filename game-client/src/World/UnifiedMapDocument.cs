@@ -308,6 +308,12 @@ namespace AtlasWorld.Client.World
                 var s = Structures[i];
                 if (s.Kind == "block")
                     continue;
+                if (s.Kind == "water_basin")
+                {
+                    if (Mathf.Abs(wx - s.X) <= s.Size.X * 0.5f + 0.6f && Mathf.Abs(wz - s.Z) <= s.Size.Z * 0.5f + 0.6f)
+                        return "structure_foundation";
+                    continue;
+                }
                 if (Mathf.Abs(wx - s.X) <= s.Radius + 3.6f && Mathf.Abs(wz - s.Z) <= s.Radius + 2.2f)
                 {
                     return "structure_foundation";
@@ -982,6 +988,9 @@ namespace AtlasWorld.Client.World
                         baseY - 0.5f, baseY + s.Hover + s.Size.Y, serverCenter, serverCoordScale);
                 return;
             }
+            // shortcut: water_basin has no client collider (server blocks it via authored staticObstacles); mirror them here once the bridge gap is content-final.
+            if (s.Kind == "water_basin")
+                return;
             float r = Mathf.Max(2.5f, s.Radius);
             float wallThick = 0.55f;
 

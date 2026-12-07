@@ -416,6 +416,9 @@ namespace AtlasWorld.Client.World
             Report("TeleportToLandmark(0) returns avatar to Bell Terrace (Z < -10)", sandbox.AvatarNode.Position.Z < -10f);
 
             sandbox.ToggleMap();
+            Report("ToggleMap switches to clover-south-gate", sandbox.ActiveMapId == "clover-south-gate");
+            Report("clover-south-gate spawns no practice dummies", sandbox.Dummies.Count == 0);
+            sandbox.ToggleMap();
             Report("ToggleMap switches to freja-south-gate", sandbox.ActiveMapId == "freja-south-gate");
 
             // Automated Stair Sinking & Smooth Walking Verification on freja_west_watchtower_01 East Stair Ramp

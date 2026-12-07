@@ -161,7 +161,10 @@ namespace AtlasWorld.Client.World
         }
 
         private readonly List<SandboxDummy> _dummies = new();
-        private readonly Batch1SandboxArena _batch1Arena = new();
+        private const string CloverMapId = "clover-south-gate";
+        private static readonly Vector2 CloverArrivalXZ = new(0f, -58f);
+        private Batch1SandboxArena _batch1Arena = new();
+        private bool IsCloverMap => _mapDoc.MapId == CloverMapId;
         private Node3D? _dummiesRoot;
         private int _selectedDummyIndex = 0;
         private MeshInstance3D? _targetRing;
@@ -196,6 +199,7 @@ namespace AtlasWorld.Client.World
         public IReadOnlyList<SurfacePadOverride> SurfacePads => _surfacePads;
         public FootstepSurface ResolveSurfaceAt(Vector3 worldPos) => FootstepSurfaceResolver.Resolve(worldPos, _mapDoc, _surfacePads);
         public string ActiveMapId => _mapDoc?.MapId ?? "";
+        public MapChunkStreamer? ChunkStreamer => _chunkStreamer;
         public UnifiedMapDocument? MapDocument => _mapDoc;
         public string ActiveAvatarKey => _availableAvatarKeys.Count > 0 ? _availableAvatarKeys[_avatarIndex] : "";
         public string ActiveHairPresetName => CharacterCustomization.HairColorPresets[_hairPresetIndex].Name;
@@ -341,7 +345,10 @@ namespace AtlasWorld.Client.World
 
             SpawnTargetDummies();
             SpawnSurfaceTestPads();
-            _batch1Arena.Spawn(this, _mapDoc);
+            if (IsCloverMap)
+                ClearBatch1Arena();
+            else
+                _batch1Arena.Spawn(this, _mapDoc);
 
             Vector3 focus = _avatarContainer?.Position ?? new Vector3(0f, 0f, -15.5f);
             _chunkStreamer.UpdateStreaming(focus, forceReload: true);
@@ -387,6 +394,12 @@ namespace AtlasWorld.Client.World
                     }
                 };
                 AddChild(_targetRing);
+            }
+
+            if (IsCloverMap)
+            {
+                _targetRing.Visible = false;
+                return;
             }
 
             // Place 3 interactive combat dummies in front of the Great Bell plaza (or near origin on Freja)
@@ -478,7 +491,18 @@ namespace AtlasWorld.Client.World
             }
 
             _selectedDummyIndex = 0;
+            _targetRing.Visible = _dummies.Count > 0;
             UpdateTargetRing();
+        }
+
+        private void ClearBatch1Arena()
+        {
+            if (GetNodeOrNull("Batch1MonsterArena") is Node oldArena)
+            {
+                RemoveChild(oldArena);
+                oldArena.QueueFree();
+            }
+            _batch1Arena = new Batch1SandboxArena();
         }
 
         private void SpawnSurfaceTestPads()
@@ -492,6 +516,8 @@ namespace AtlasWorld.Client.World
 
             _surfacePadsRoot = new Node3D { Name = "SurfaceTestPads" };
             AddChild(_surfacePadsRoot);
+            if (IsCloverMap)
+                return;
 
             float z = (_mapDoc.MapId == "maro-bell") ? -8.5f : 2.5f;
             (string id, string label, float x, FootstepSurface surf, Color col)[] padDefs =
@@ -1029,13 +1055,18 @@ namespace AtlasWorld.Client.World
         {
             _landmarkIndex = ((index % MaroBellLandmarks.Length) + MaroBellLandmarks.Length) % MaroBellLandmarks.Length;
             var lm = MaroBellLandmarks[_landmarkIndex];
+            if (IsCloverMap)
+                lm = ("Clover Toll-Arch Arrival", CloverArrivalXZ.X, CloverArrivalXZ.Y, 0f);
             if (_avatarContainer != null)
             {
-                float x = _mapDoc.MapId == "maro-bell" ? lm.X : 0f;
-                float z = _mapDoc.MapId == "maro-bell" ? lm.Z : -2.5f;
+                bool authored = _mapDoc.MapId == "maro-bell" || IsCloverMap;
+                float x = authored ? lm.X : 0f;
+                float z = authored ? lm.Z : -2.5f;
                 float y = TerrainElevation.SampleHeight(x, z, _mapDoc, 0f);
                 _avatarContainer.Position = new Vector3(x, y, z);
                 _avatarContainer.Rotation = new Vector3(0f, lm.Yaw, 0f);
+                if (IsCloverMap)
+                    _cameraYaw = lm.Yaw + Mathf.Pi;
                 _smoothedFocusY = y + 0.45f;
                 _chunkStreamer?.UpdateStreaming(_avatarContainer.Position, forceReload: true);
                 SampleFootGrounding();
@@ -1047,6 +1078,11 @@ namespace AtlasWorld.Client.World
 
         public void TeleportToBatch1Arena(int familyIndex = 0)
         {
+            if (IsCloverMap)
+            {
+                RefreshUiLabels("Mob Arena is disabled on clover-south-gate (hunting zone)");
+                return;
+            }
             var pose = _batch1Arena.SetActiveFamily(familyIndex);
             _landmarkIndex = MaroBellLandmarks.Length - 1;
             if (_avatarContainer != null)
@@ -1083,7 +1119,12 @@ namespace AtlasWorld.Client.World
 
         public void ToggleMap()
         {
-            string nextMap = _mapDoc.MapId == "maro-bell" ? "freja-south-gate" : "maro-bell";
+            string nextMap = _mapDoc.MapId switch
+            {
+                "maro-bell" => CloverMapId,
+                CloverMapId => "freja-south-gate",
+                _ => "maro-bell",
+            };
             LoadMap(nextMap);
             TeleportToLandmark(0);
             RefreshUiLabels($"Map Switched -> {nextMap}");
