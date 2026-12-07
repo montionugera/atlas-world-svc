@@ -4486,5 +4486,17 @@
     "status": "claimed",
     "release_version": null,
     "claimed_at": "2026-12-07T03:39:47.441160+00:00"
+  },
+  {
+    "id": "F-348",
+    "title": "Make audit_town_plan selftest and Hearthbloom tests compatible with live local creeks",
+    "from_idea": "I-435",
+    "created_at": "2026-12-07T04:53:01.348242+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.38",
+    "claimed_at": "2026-12-07T04:53:28.517280+00:00",
+    "shipped_at": "2026-12-07T05:08:41.971984+00:00",
+    "shipped_sha": "2656e5cc856437a0dac7f3f56268568e1c6bade6"
   }
 ]
