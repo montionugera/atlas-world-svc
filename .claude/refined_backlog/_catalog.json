@@ -4512,5 +4512,14 @@
     "claimed_at": "2026-12-07T05:52:13.083607+00:00",
     "shipped_at": "2026-12-07T06:32:28.209715+00:00",
     "shipped_sha": "5fbe01a624d70f94ec80ada99bf4e152e97a2e87"
+  },
+  {
+    "id": "F-350",
+    "title": "Wave 2 content-docs 1:2.5 world rescale: L0 px_per_km 250, Step 0-4 regen, Step 5 re-composite, docs",
+    "from_idea": "I-437",
+    "created_at": "2026-12-07T06:44:50.155955+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   }
 ]
