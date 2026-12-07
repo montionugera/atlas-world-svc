@@ -832,7 +832,7 @@ def _hb_step03_dir(tmp_path: Path, w: float = 15.36, h: float = 12.285) -> Path:
     d = tmp_path / "step0-3"
     d.mkdir(exist_ok=True)
     (d / f"{HB}-step0-3.json").write_text(
-        json.dumps({"frame_km": {"width_km": w, "height_km": h}}), encoding="utf-8"
+        json.dumps({"frame_km": {"width_km": w, "height_km": h, "px_per_km": 100}}), encoding="utf-8"
     )
     return d
 
@@ -865,7 +865,9 @@ def _topology_pin_failures(tmp_path: Path, tamper) -> list[str]:
 
     schema = load(STUDIO / "schemas" / "world-topology.schema.json")
     schema["properties"]["px_per_km"] = {"type": "integer"}
-    topo = rescale_topology(load(STUDIO / "world-topology.json"))
+    topo = load(STUDIO / "world-topology.json")
+    if wtg.resolve_px_per_km(STUDIO) == wtg.DEFAULT_PX_PER_KM:
+        topo = rescale_topology(topo)
     tamper(topo)
     studio = studio_with(tmp_path, files={"schemas/world-topology.schema.json": schema, "world-topology.json": topo})
     (studio / "world-topology.json").write_text(json.dumps(topo, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -1077,7 +1079,7 @@ def test_fresh_step03_refuses_sha_mismatch_and_stale_regen(
 
 def test_mlr_frame_restores_the_step03_frame() -> None:
     before = (s5g.s03.W_KM, s5g.s03.H_KM, s5g.mlr.CONT_W)
-    with s5g._mlr_frame({"frame_km": {"width_km": 15.36, "height_km": 12.285}}):
+    with s5g._mlr_frame({"frame_km": {"width_km": 15.36, "height_km": 12.285, "px_per_km": 100}}):
         assert (s5g.s03.W_KM, s5g.mlr.CONT_W) == (15.36, 1536)
     assert (s5g.s03.W_KM, s5g.s03.H_KM, s5g.mlr.CONT_W) == before
 
