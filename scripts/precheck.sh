@@ -503,6 +503,8 @@ studio_hierarchy() {
   python3 -m pytest "$REPO_ROOT/tests/test_l0_derived_map_pipeline.py" -q -p no:cacheprovider || return 1
   # F-343: early map parity EV-1..4, WORLD-06 live locks, peninsula solver (~25s).
   python3 -m pytest "$REPO_ROOT/tests/test_early_map_parity.py" -q -p no:cacheprovider || return 1
+  # F-345: town-plan pre-build QA gate, EV-1B inbound waterway parity + --selftest (~7s).
+  python3 -m pytest "$REPO_ROOT/tests/test_audit_town_plan.py" -q -p no:cacheprovider || return 1
 }
 
 # Godot 4.7 3D import invariants (--strict-3d): locks in the 5 zero-baseline
