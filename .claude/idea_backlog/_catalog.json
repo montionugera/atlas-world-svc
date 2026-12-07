@@ -2754,5 +2754,11 @@
     "title": "Track the missing game-client/src/World/PropPbrCalibrator.gd.uid (godot-client lane; Godot regenerates it untracked on every probe run)",
     "created_at": "2026-12-07T11:03:57.930778+00:00",
     "promoted_to": null
+  },
+  {
+    "id": "I-445",
+    "title": "Route-vs-obstacle overlap gate in check_content",
+    "created_at": "2026-12-07T13:06:55.831969+00:00",
+    "promoted_to": null
   }
 ]
