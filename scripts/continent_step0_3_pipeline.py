@@ -6,6 +6,7 @@ import hashlib
 import heapq
 import json
 import math
+import os
 import random
 import subprocess
 import sys
@@ -25,6 +26,11 @@ from PIL import Image
 
 STUDIO_DIR = ROOT / "content" / "studio"
 TOPOLOGY_PATH = STUDIO_DIR / "world-topology.json"
+# Valley carving per waterway kind: (reach_km, on_channel_km, falloff_km, trench_m).
+RIVER_CARVE = (0.48, 0.095, 0.24, 4.0)
+CREEK_CARVE = (0.14, 0.03, 0.07, 1.5)
+# Hand-authored creek points already carry their bends; a river-scale meander (~0.24 km) would wander into nearby POIs.
+CREEK_MEANDER = 0.5
 STEP_M = 50.0
 STEP_KM = STEP_M / 1000.0
 # Profiles were authored on a 12x10 km sheet; their features are rescaled into each region's L0 frame.
@@ -1494,6 +1500,27 @@ def build_dem(
     return dem, sea_mask
 
 
+def load_local_creeks(continent_id: str) -> list[dict[str, Any]]:
+    """Creek specs from the optional <studio>/maps/local-creeks.json; none when the file or the continent key is absent."""
+    path = Path(os.environ.get("ATLAS_STUDIO_DIR", STUDIO_DIR)) / "maps" / "local-creeks.json"
+    if not path.exists():
+        return []
+    entries = json.loads(path.read_text(encoding="utf-8")).get("continents", {}).get(continent_id) or []
+    specs = []
+    for e in entries:
+        missing = [k for k in ("id", "name", "widths", "pts", "sink", "flows_to") if k not in e]
+        if missing:
+            raise ValueError(f"{path}: {continent_id} creek {e.get('id')!r} lacks {missing}")
+        widths = [float(w) for w in e["widths"]]
+        pts = [[float(x), float(y)] for x, y in e["pts"]]
+        if len(widths) < 2 or widths[-1] >= 120 or len(pts) < 2:
+            raise ValueError(f"{path}: {continent_id}/{e['id']} needs >= 2 widths ending under 120 m and >= 2 pts")
+        if e["sink"] not in ("lake", "ocean"):
+            raise ValueError(f"{path}: {continent_id}/{e['id']} sink must be lake or ocean, got {e['sink']!r}")
+        specs.append({"id": e["id"], "name": e["name"], "widths": widths, "pts": pts, "sink": e["sink"], "flows_to": e["flows_to"]})
+    return specs
+
+
 def build_rivers(
     continent_id: str,
     specs: list[dict[str, Any]],
@@ -1503,7 +1530,8 @@ def build_rivers(
     out = []
     for rspec in specs:
         r_seed = int(hashlib.sha256(f"{continent_id}:{rspec['id']}".encode()).hexdigest()[:8], 16) % 10000 + 1
-        for amp_scale in (1.0, 0.5, 0.0):
+        is_creek = rspec["widths"][-1] < 120
+        for amp_scale in (CREEK_MEANDER, CREEK_MEANDER / 2, 0.0) if is_creek else (1.0, 0.5, 0.0):
             cl, _ = build_banks(rspec["pts"], rspec["widths"], meander_seed=r_seed, amp_scale=amp_scale)
             if all(labels[_cell(*p)[1]][_cell(*p)[0]] == LAND for p in cl[:-3]):
                 break
@@ -1559,7 +1587,7 @@ def build_rivers(
         entry = {
             "id": rspec["id"],
             "name": rspec["name"],
-            "kind": "river" if widths[-1] >= 120 else "creek",
+            "kind": "creek" if is_creek else "river",
             "width_profile_m": widths,
             "waypoints_km": rspec["pts"],
             "centerline_smooth_km": cl,
@@ -1594,9 +1622,11 @@ def carve_rivers(
         for idx in range(1, len(z_prof)):
             z_prof[idx] = min(z_prof[idx], z_prof[0] - (z_prof[0] - z_prof[-1]) * (idx / max(1, len(z_prof) - 1)))
         rv["_z_prof"] = z_prof
-    near: dict[tuple[int, int], list[float]] = {}
-    reach = int(0.48 / STEP_KM) + 1
+    near: dict[tuple[int, int], list[Any]] = {}
     for rv in rivers:
+        carve = CREEK_CARVE if rv.get("kind") == "creek" else RIVER_CARVE
+        reach_km, channel_km = carve[0], carve[1]
+        reach = int(reach_km / STEP_KM) + 1
         for pt, zp in zip(rv["centerline_smooth_km"], rv["_z_prof"]):
             cx, cy = _cell(pt[0], pt[1])
             for iy in range(max(0, cy - reach), min(NY, cy + reach + 1)):
@@ -1604,22 +1634,22 @@ def carve_rivers(
                     if sea_mask[iy][ix]:
                         continue
                     d = math.hypot(ix * STEP_KM - pt[0], iy * STEP_KM - pt[1])
-                    if d >= 0.48:
+                    if d >= reach_km:
                         continue
-                    rec = near.setdefault((ix, iy), [1e9, 0.0, 1e9])
+                    rec = near.setdefault((ix, iy), [1e9, 0.0, 1e9, carve])
                     if d < rec[0]:
-                        rec[0], rec[1] = d, zp
-                    if d <= 0.095:
+                        rec[0], rec[1], rec[3] = d, zp, carve
+                    if d <= channel_km:
                         rec[2] = min(rec[2], zp)
-    for (ix, iy), (best_d, best_z, near_z) in near.items():
+    for (ix, iy), (best_d, best_z, near_z, carve) in near.items():
         x, y = ix * STEP_KM, iy * STEP_KM
         in_riv = best_d <= 0.2 and any(point_in_poly(x, y, rv["banks_polygon_km"]) for rv in rivers)
         if in_riv:
             water[iy][ix] = True
         ch_z = near_z if near_z < 1e9 else best_z
-        on_channel = in_riv or best_d <= 0.095
-        w_carve = 1.0 if on_channel else math.exp(-((best_d / 0.24) ** 2))
-        target_z = max(0.0, ch_z - (4.0 if on_channel else 0.0))
+        on_channel = in_riv or best_d <= carve[1]
+        w_carve = 1.0 if on_channel else math.exp(-((best_d / carve[2]) ** 2))
+        target_z = max(0.0, ch_z - (carve[3] if on_channel else 0.0))
         if target_z < dem2[iy][ix]:
             dem2[iy][ix] = round(dem2[iy][ix] * (1.0 - w_carve) + target_z * w_carve, 2)
     for iy in range(NY):
@@ -1702,7 +1732,7 @@ def generate_continent(
     lake_polys = [lk["polygon_km"] for lk in surf["lakes"]]
     anchors = town_lock_anchors(continent_id, surf, all_dists)
     dem1, sea_mask = build_dem(continent_id, prof, labels, anchors)
-    specs = plan_rivers(continent_id, cont.get("name", continent_id), surf, dem1)
+    specs = plan_rivers(continent_id, cont.get("name", continent_id), surf, dem1) + load_local_creeks(continent_id)
     river_entries = build_rivers(continent_id, specs, landmass, labels)
     dem2, water_mask = carve_rivers(dem1, sea_mask, labels, river_entries)
     for lk in surf["lakes"]:

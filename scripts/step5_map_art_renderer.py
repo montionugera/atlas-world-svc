@@ -187,6 +187,15 @@ def _nudge_clear_icon_pos(
     return (x, y)
 
 
+def _clamp_bridge_to_waterway(
+    bx: float, by: float, cand_x: float, cand_y: float, banks_px: list[tuple[float, float]]
+) -> tuple[float, float]:
+    """The town-clearance push target, or the true crossing when the push would leave the bridge's own waterway banks."""
+    if not banks_px or s03.point_in_poly(cand_x, cand_y, banks_px):
+        return cand_x, cand_y
+    return bx, by
+
+
 def _draw_bridge_icon(
     draw: ImageDraw.ImageDraw,
     bx: float,
@@ -701,7 +710,7 @@ def render_step5_three_continents(
 
     # 6. Top-down timber/stone bridges over rivers (priority-ordered, town-cleared, spatially deduplicated)
     bridge_pixel_checks: list[dict[str, Any]] = []
-    bridge_queue: list[tuple[int, int, float, float, float, float, str]] = []
+    bridge_queue: list[tuple[int, int, float, float, float, float, str, list[tuple[float, float]]]] = []
     town_pts: list[tuple[float, float]] = [
         to_px(ci, [n["x_km"], n["y_km"]])
         for ci, doc in enumerate(docs)
@@ -709,6 +718,7 @@ def render_step5_three_continents(
         if n["kind"] == "town"
     ]
     for ci, doc in enumerate(docs):
+        banks_by_id = {h["id"]: h["banks_polygon_km"] for h in doc.get("hydrology") or [] if h.get("banks_polygon_km")}
         for r in doc["routes"]:
             is_ic = bool(r.get("is_inter_continent"))
             is_main = is_ic or r.get("is_pilot") or r["route_type"] == "main_road"
@@ -720,12 +730,13 @@ def render_step5_three_continents(
                 p0 = wps[max(0, best_i - 1)]
                 p1 = wps[min(len(wps) - 1, best_i + 1)]
                 ang = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
-                bridge_queue.append((-r_tier, ci, bx, by, ang, float(br.get("span_m", 80.0)), br["id"]))
+                banks_px = [to_px(ci, p) for p in banks_by_id.get(br.get("hydrology_id"), [])]
+                bridge_queue.append((-r_tier, ci, bx, by, ang, float(br.get("span_m", 80.0)), br["id"], banks_px))
                 bridge_pixel_checks.append({"id": br["id"], "px": [round(bx, 1), round(by, 1)]})
 
     drawn_bridge_pts: list[tuple[float, float]] = []
     drawn_bridges_by_ci: list[list[tuple[float, float]]] = [[] for _ in docs]
-    for neg_tier, ci_b, bx, by, ang, span_m, _bid in sorted(bridge_queue, key=lambda item: (item[0], item[6])):
+    for neg_tier, ci_b, bx, by, ang, span_m, _bid, banks_px in sorted(bridge_queue, key=lambda item: (item[0], item[6])):
         r_tier = -neg_tier
         if r_tier == 0:
             if underlay_mode == "gpt-painted-underlay":
@@ -746,8 +757,7 @@ def render_step5_three_continents(
                 dot = (bx - ntx) * ca + (by - nty) * sa
                 sign = 1.0 if dot >= 0.0 else -1.0
                 push = min(15.0, max(0.0, 29.0 - tdist))
-                dbx = bx + sign * ca * push
-                dby = by + sign * sa * push
+                dbx, dby = _clamp_bridge_to_waterway(bx, by, bx + sign * ca * push, by + sign * sa * push, banks_px)
                 new_tdist = math.hypot(ntx - dbx, nty - dby)
                 max_hl = max(5.2, min(max_hl, new_tdist - 19.0))
 
