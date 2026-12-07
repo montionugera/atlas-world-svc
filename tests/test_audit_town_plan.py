@@ -15,6 +15,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 SCRIPT = REPO / "scripts" / "audit_town_plan.py"
 HEARTHBLOOM_STEP4 = REPO / "content" / "studio" / "maps" / "step4" / "continent-01-hearthbloom-basin-step4.json"
+LIVE_K = 100 / json.loads((REPO / "content" / "studio" / "world-topology.json").read_text(encoding="utf-8")).get("px_per_km", 100)
 
 _spec = importlib.util.spec_from_file_location("audit_town_plan", SCRIPT)
 atp = importlib.util.module_from_spec(_spec)
@@ -207,7 +208,8 @@ CINNAMON_TOWN = "town-cinnamon-mill-haven"
 CINNAMON_CREEK = {
     "id": "cinnamon-mill-creek",
     "kind": "creek",
-    "centerline_smooth_km": [[2.742, 5.477], [2.785, 5.528], [2.843, 5.571], [2.897, 5.622], [2.92, 5.689], [2.915, 5.76]],
+    # Live Hearthbloom km at 100 px/km, scaled to the live L0 (the Glaze River stays > max_dist_km at 1:2.5: 1.026 -> 0.410 km).
+    "centerline_smooth_km": [[x * LIVE_K, y * LIVE_K] for x, y in [[2.742, 5.477], [2.785, 5.528], [2.843, 5.571], [2.897, 5.622], [2.92, 5.689], [2.915, 5.76]]],
 }
 
 

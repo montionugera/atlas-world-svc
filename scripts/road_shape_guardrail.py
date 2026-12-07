@@ -6,7 +6,7 @@ import json
 import math
 import subprocess
 import sys
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -76,6 +76,17 @@ DEFAULT_POLICIES: dict[str, RoadClassPolicy] = {
         max_straight_m=None,
     ),
 }
+
+
+def scaled_policies(km_scale: float) -> dict[str, RoadClassPolicy]:
+    """DEFAULT_POLICIES with every length (m) times km_scale = 100 / px_per_km: the same shape rules on a rescaled map."""
+    if km_scale == 1.0:
+        return DEFAULT_POLICIES
+    keys = ("resample_step_m", "bend_window_m", "zigzag_window_m", "max_straight_m", "straight_max_offset_m")
+    return {
+        name: replace(pol, **{k: getattr(pol, k) * km_scale for k in keys if getattr(pol, k) is not None})
+        for name, pol in DEFAULT_POLICIES.items()
+    }
 
 
 @dataclass
@@ -625,10 +636,12 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     rclass = args.road_class or route.get("route_type") or "main_road"
+    ppk = int((doc.get("frame_km") or {}).get("px_per_km", 100))
     report = evaluate_route(
         route_id=route["id"],
         waypoints_km=route["waypoints_km"],
         road_class=rclass,
+        policies=scaled_policies(100 / ppk),
         exceptions=route.get("shape_exceptions"),
     )
 

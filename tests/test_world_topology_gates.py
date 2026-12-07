@@ -838,7 +838,50 @@ def _hb_step03_dir(tmp_path: Path, w: float = 15.36, h: float = 12.285) -> Path:
 
 
 def test_frame_px_scales_km_at_100_px_per_km() -> None:
-    assert qa.frame_px({"width_km": 15.36, "height_km": 12.285}) == (1536, 1229)
+    assert qa.frame_px({"width_km": 15.36, "height_km": 12.285}, 100) == (1536, 1229)
+    assert qa.frame_px({"width_km": 15.36, "height_km": 12.285, "px_per_km": 100}, 250) == (1536, 1229)
+
+
+def test_frame_px_keeps_plates_pixel_identical_at_250_px_per_km() -> None:
+    assert qa.frame_px({"width_km": 6.144, "height_km": 4.914, "px_per_km": 250}) == (1536, 1229)
+    assert qa.frame_px({"width_km": 3.072, "height_km": 4.158}, 250) == (768, 1040)
+    assert qa.km_to_px(5.376, 250) == 1344 and qa.km_to_px(6.48, 250) == 1620
+
+
+def test_resolve_px_per_km_reads_frame_then_topology_then_100(tmp_path: Path) -> None:
+    assert wtg.resolve_px_per_km({"width_km": 1.0, "px_per_km": 250}) == 250
+    assert wtg.resolve_px_per_km({"regions": []}) == 100
+    assert wtg.resolve_px_per_km(tmp_path) == 100
+    (tmp_path / "world-topology.json").write_text(json.dumps({"px_per_km": 250}), encoding="utf-8")
+    assert wtg.resolve_px_per_km(tmp_path) == 250
+
+
+def test_allowed_topology_pins_are_the_live_and_reviewed_rescaled_l0() -> None:
+    assert wtg.ALLOWED_TOPOLOGY_SHA256S == {wtg.TOPOLOGY_SHA256, wtg.TOPOLOGY_SHA256_RESCALED_250}
+
+
+def _topology_pin_failures(tmp_path: Path, tamper) -> list[str]:
+    from test_l0_derived_map_pipeline import rescale_topology
+
+    schema = load(STUDIO / "schemas" / "world-topology.schema.json")
+    schema["properties"]["px_per_km"] = {"type": "integer"}
+    topo = rescale_topology(load(STUDIO / "world-topology.json"))
+    tamper(topo)
+    studio = studio_with(tmp_path, files={"schemas/world-topology.schema.json": schema, "world-topology.json": topo})
+    (studio / "world-topology.json").write_text(json.dumps(topo, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    report = wtg.run_gates(studio, no_waivers=True)
+    return [v["message"] for v in report["violations"] if v["code"] == "SHA256_MISMATCH" and v["message"].startswith("world-topology.json sha256")]
+
+
+def test_reviewed_rescaled_topology_passes_the_pin(tmp_path: Path) -> None:
+    assert _topology_pin_failures(tmp_path, lambda topo: None) == []
+
+
+def test_tampered_rescaled_topology_breaks_the_pin(tmp_path: Path) -> None:
+    def nudge(topo: dict) -> None:
+        topo["border_portals"][0]["world_xy_km"][0] += 0.0001
+
+    assert len(_topology_pin_failures(tmp_path, nudge)) == 1
 
 
 def test_blueprint_preflight_uses_the_step03_frame(tmp_path: Path) -> None:

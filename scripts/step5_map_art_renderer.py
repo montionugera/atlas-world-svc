@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import continent_step0_3_pipeline as s03
 import step5_gpt_painterly_pipeline as s5g
 from compile_world_maps import refresh_studio_maps_index
-from step5_qa_gate import PX_PER_KM, Step01GateError, frame_px, km_to_px, require_step0_1_gate_pass
+from step5_qa_gate import Step01GateError, frame_px, km_to_px, require_step0_1_gate_pass, resolve_px_per_km
 
 STEP4_CONTINENTS = [
     "continent-04-verdant",
@@ -48,11 +48,12 @@ def cluster_layout(s03_docs: list[dict[str, Any]]) -> tuple[list[Plate], tuple[i
     boxes = [d["world_bbox_km"] for d in s03_docs]
     x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
     x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+    ppk = resolve_px_per_km(s03_docs[0]["frame_km"])
     plates = [
-        (km_to_px(b[0] - x0), km_to_px(b[1] - y0), *frame_px(d["frame_km"]))
+        (km_to_px(b[0] - x0, ppk), km_to_px(b[1] - y0, ppk), *frame_px(d["frame_km"], ppk))
         for b, d in zip(boxes, s03_docs)
     ]
-    return plates, (km_to_px(x1 - x0), km_to_px(y1 - y0)), [x0, y0, x1, y1]
+    return plates, (km_to_px(x1 - x0, ppk), km_to_px(y1 - y0, ppk)), [x0, y0, x1, y1]
 
 
 def build_stitched_terrain(
@@ -588,6 +589,7 @@ def render_step5_three_continents(
         dems.append(dem)
     lineage = step5_lineage(targets, docs, s4_bytes)
     plates, (full_w, full_h), cluster_bbox_km = cluster_layout(s03_docs)
+    ppk = resolve_px_per_km(s03_docs[0]["frame_km"])
     stem = targets[0] if len(targets) == 1 else "three-continents"
 
     # 1. Exact vector land mask & road-clearing mask (1:1 pixel registration)
@@ -595,7 +597,7 @@ def render_step5_three_continents(
     rm_draw = ImageDraw.Draw(road_clear_mask)
 
     def to_px(ci: int, pt: list[float]) -> tuple[float, float]:
-        return (plates[ci][0] + pt[0] * PX_PER_KM, plates[ci][1] + pt[1] * PX_PER_KM)
+        return (plates[ci][0] + pt[0] * ppk, plates[ci][1] + pt[1] * ppk)
 
     for ci, doc in enumerate(docs):
         for r in doc["routes"]:
@@ -796,8 +798,8 @@ def render_step5_three_continents(
             town_coords[t["id"]] = (nx, ny)
             ix, iy = max(0, min(full_w - 1, int(round(nx)))), max(0, min(full_h - 1, int(round(ny))))
             towns_drawn += 1
-            rt_x = (ix - plates[ci][0]) / PX_PER_KM
-            rt_y = (iy - plates[ci][1]) / PX_PER_KM
+            rt_x = (ix - plates[ci][0]) / ppk
+            rt_y = (iy - plates[ci][1]) / ppk
             max_drift_m = max(max_drift_m, math.hypot(rt_x - t["x_km"], rt_y - t["y_km"]) * 1000.0)
             on_land = any(
                 lm_px[max(0, min(full_w - 1, ix + dx)), max(0, min(full_h - 1, iy + dy))] >= 128
@@ -932,13 +934,15 @@ def render_step5_three_continents(
         sdraw.rectangle((rx - tw // 2 - 14, ry + 12, rx + tw // 2 + 14, ry + 44), fill=(16, 22, 34, 175), outline=(214, 192, 146, 180))
         sdraw.text((rx - tw // 2, ry + 16), rname, font=font_region, fill=(248, 238, 212, 255))
 
-    # Metric scale bar (0 - 2 - 4 km = 400 px at 100 px/km) + visual swatch Legend
+    # Metric scale bar, two segments of the longest 2 / 1 / 0.5 km that fits 250 px (0-2-4 km at 100 px/km, 0-1-2 km at 250)
+    seg_km = next(km for km in (2, 1, 0.5, 0.25) if km * ppk <= 250 or km == 0.25)
+    seg = round(seg_km * ppk)
     by_bar = top_h + full_h + 22
-    sdraw.rectangle((pad, by_bar, pad + 200, by_bar + 10), fill=(246, 232, 196, 255), outline=(80, 66, 46, 255))
-    sdraw.rectangle((pad + 200, by_bar, pad + 400, by_bar + 10), fill=(92, 76, 54, 255), outline=(246, 232, 196, 255))
+    sdraw.rectangle((pad, by_bar, pad + seg, by_bar + 10), fill=(246, 232, 196, 255), outline=(80, 66, 46, 255))
+    sdraw.rectangle((pad + seg, by_bar, pad + 2 * seg, by_bar + 10), fill=(92, 76, 54, 255), outline=(246, 232, 196, 255))
     sdraw.text((pad, by_bar + 14), "0 km", font=font_meta, fill=(228, 222, 208, 255))
-    sdraw.text((pad + 190, by_bar + 14), "2 km", font=font_meta, fill=(228, 222, 208, 255))
-    sdraw.text((pad + 382, by_bar + 14), "4 km (1 unit = 1m)", font=font_meta, fill=(228, 222, 208, 255))
+    sdraw.text((pad + seg - 10, by_bar + 14), f"{seg_km:g} km", font=font_meta, fill=(228, 222, 208, 255))
+    sdraw.text((pad + 2 * seg - 18, by_bar + 14), f"{2 * seg_km:g} km (1 unit = 1m)", font=font_meta, fill=(228, 222, 208, 255))
 
     lx_cur = pad + 640
     ly_mid = by_bar + 12
@@ -989,7 +993,7 @@ def render_step5_three_continents(
         "schema_version": "5.0.0-step5-map-art",
         "underlay_mode": underlay_mode,
         "continents": targets,
-        "px_per_km": PX_PER_KM,
+        "px_per_km": ppk,
         "continent_plate_px": {cid: [pw, ph] for cid, (_, _, pw, ph) in zip(targets, plates)},
         "plate_offsets_px": {cid: [ox, oy] for cid, (ox, oy, _, _) in zip(targets, plates)},
         "cluster_bbox_km": cluster_bbox_km,

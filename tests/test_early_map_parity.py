@@ -30,8 +30,16 @@ VERDANT = "continent-04-verdant"
 GATE = ROOT / "scripts" / "step5_qa_gate.py"
 TOWN = "town-lantern-hollow"
 PLAN = "game-client/assets/data/towns/maro_bell_v3_town.json"
-BROKEN_XY = (8.069, 7.481)
-PENINSULA_XY = (7.80, 6.20)
+# Live Hearthbloom km at 100 px/km, times the live L0 km scale (0.4 at 250 px/km).
+K = wtg.DEFAULT_PX_PER_KM / wtg.resolve_px_per_km(STUDIO)
+
+
+def k(v: float, nd: int = 3) -> float:
+    return v if K == 1.0 else round(v * K, nd)
+
+
+BROKEN_XY = (k(8.069), k(7.481))
+PENINSULA_XY = (k(7.80), k(6.20))
 LIVE_LOCK = json.loads((STUDIO / "world-topology.json").read_text(encoding="utf-8"))["town_locks"][0]
 PENINSULA_LOCK = {
     **LIVE_LOCK,
@@ -158,15 +166,16 @@ def _spacing_at(xy: tuple[float, float], siblings_km: dict[str, float] | None = 
 
 
 def test_ev3_flags_siblings_buried_in_the_capital_icon() -> None:
-    buried = {"hunting-area-kiln-east-orchard": 0.05, "hunting-area-clover-south-gate": 0.57, "dungeon-boss-great-bell": 0.69}
+    buried = {"hunting-area-kiln-east-orchard": k(0.05), "hunting-area-clover-south-gate": k(0.57), "dungeon-boss-great-bell": k(0.69)}
     text = _spacing_at(PENINSULA_XY, buried)
+    need = emp.sibling_clearance_km(PENINSULA_LOCK, live_step4()["frame_km"])
     for sib, d in buried.items():
-        assert f"{sib} is {d:.3f} km from locked town {TOWN} (< 0.85 km sibling clearance)" in text
+        assert f"{sib} is {d:.3f} km from locked town {TOWN} (< {need} km sibling clearance)" in text
     assert "lake island" not in text, "r_2d 58 px + 10 px clears the island 69.9 px away"
 
 
 def test_ev3_flags_a_capital_icon_on_the_lake_island() -> None:
-    assert f"{TOWN} icon r=58 px is 16 px from a lake island (< r + 10 px)" in _spacing_at((7.40, 6.60))
+    assert f"{TOWN} icon r=58 px is 16 px from a lake island (< r + 10 px)" in _spacing_at((k(7.40), k(6.60)))
 
 
 def _paint_underlay(doc: dict, size: tuple[int, int], shift_px: int, path: Path) -> None:
@@ -247,7 +256,8 @@ def test_peninsula_solver_puts_maro_bell_on_the_ne_headland(peninsula: dict) -> 
     keys = ("placement", "map_tier", "water_wrap_dirs", "dry_dirs", "town_3d_plan")
     assert {k: town[k] for k in keys} == {k: PENINSULA_LOCK[k] for k in keys}
     siblings = [n for n in peninsula["s4"]["nodes"] if n["district_id"] == LIVE_LOCK["district_id"] and n["kind"] != "town"]
-    assert siblings and all(math.hypot(n["x_km"] - 7.80, n["y_km"] - 6.20) >= emp.CAPITAL_SIBLING_KM for n in siblings)
+    need = emp.sibling_clearance_km(PENINSULA_LOCK, peninsula["s4"]["frame_km"])
+    assert siblings and all(math.hypot(n["x_km"] - PENINSULA_XY[0], n["y_km"] - PENINSULA_XY[1]) >= need for n in siblings)
 
 
 def test_peninsula_keeps_the_frozen_water_mask(peninsula: dict) -> None:
@@ -322,10 +332,11 @@ def test_world06_runs_ev1_on_locked_phase4(peninsula: dict) -> None:
 def test_blueprint_preflight_runs_early_parity_only_when_asked(tmp_path: Path, out_dir: Path) -> None:
     s03 = tmp_path / "step0-3"
     s03.mkdir()
-    (s03 / f"{HB}-step0-3.json").write_text(json.dumps({"frame_km": {"width_km": 15.36, "height_km": 12.285}}), encoding="utf-8")
+    frame = live_step4()["frame_km"]
+    (s03 / f"{HB}-step0-3.json").write_text(json.dumps({"frame_km": frame}), encoding="utf-8")
     s5 = tmp_path / "step5"
     s5.mkdir()
-    Image.new("RGB", (1536, 1229)).save(s5 / f"{HB}-layout-blueprint.png")
+    Image.new("RGB", qa.frame_px(frame)).save(s5 / f"{HB}-layout-blueprint.png")
     s4 = tmp_path / "step4"
     s4.mkdir()
     (s4 / f"{HB}-step4.json").write_text(json.dumps(broken_step4()), encoding="utf-8")

@@ -19,7 +19,8 @@ const py = (script, args) =>
     stdio: "pipe",
   });
 const HB = "continent-01-hearthbloom-basin";
-const PX_PER_KM = 100;
+// L0 map resolution (world-topology.json px_per_km, 100 when absent): the viewer PNG is frame_km x px_per_km.
+const PX_PER_KM = JSON.parse(readFileSync(resolve(ROOT, "content/studio/world-topology.json"), "utf8")).px_per_km ?? 100;
 const HEADER_H = 72;
 
 let TMP;

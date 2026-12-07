@@ -19,10 +19,17 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import compile_world_maps as cwm
+import early_map_parity as emp
 import step5_qa_gate as qa
 import world_topology_gates as wtg
 
 STUDIO = ROOT / "content" / "studio"
+# Live L0 km scale (1.0 at 100 px/km, 0.4 at 250): live-content km / m expectations below were measured at 100 px/km.
+K = wtg.DEFAULT_PX_PER_KM / wtg.resolve_px_per_km(STUDIO)
+
+
+def k(v: float, nd: int = 4) -> float:
+    return v if K == 1.0 else round(v * K, nd)
 SURFACE = [
     "continent-01-hearthbloom-basin",
     "continent-02-clockwork-steppe",
@@ -62,6 +69,82 @@ def tmp_studio(base: Path) -> Path:
             (maps / entry.name).symlink_to(entry)
     (maps / "step0-3").mkdir()
     (maps / "step4").mkdir()
+    (maps / "step4" / "seeds").symlink_to(STUDIO / "maps" / "step4" / "seeds")
+    return studio
+
+
+RESCALE = 2.5
+
+
+def _km(v: float) -> float:
+    return round(v / RESCALE, 4)
+
+
+def _z(v: float | None) -> float | None:
+    return None if v is None else round(v / RESCALE, 1)
+
+
+def rescale_topology(topo: dict) -> dict:
+    """The reviewed 1:2.5 L0: px_per_km 250; frames, bboxes, portal/anchor xy at 4 dp and z at 1 dp, all / 2.5."""
+    t = json.loads(json.dumps(topo))
+    t["px_per_km"] = 250
+    for realm in t["realms"]:
+        f = realm["world_frame_km"]
+        f["width_km"], f["height_km"] = _km(f["width_km"]), _km(f["height_km"])
+    for r in t["regions"]:
+        r["world_bbox_km"] = [_km(v) for v in r["world_bbox_km"]]
+    for p in t["border_portals"] + t["vertical_anchors"]:
+        p["world_xy_km"] = [_km(v) for v in p["world_xy_km"]]
+        p["world_z_m"] = _z(p["world_z_m"])
+    for ws in t["watersheds"]:
+        ws["inflow_z_m"], ws["outflow_z_m"] = _z(ws["inflow_z_m"]), _z(ws["outflow_z_m"])
+    return t
+
+
+def _replace_link(path: Path, text: str) -> None:
+    path.unlink()
+    path.write_text(text, encoding="utf-8")
+
+
+def rescaled_studio(base: Path) -> Path:
+    """tmp_studio with the 1:2.5 L0, its schema allowing px_per_km, and km-valued map inputs (creeks, seeds) / 2.5."""
+    studio = tmp_studio(base)
+    topo = rescale_topology(load(STUDIO / "world-topology.json"))
+    _replace_link(studio / "world-topology.json", json.dumps(topo, indent=2, sort_keys=True) + "\n")
+    (studio / "schemas").unlink()
+    shutil.copytree(STUDIO / "schemas", studio / "schemas")
+    schema_path = studio / "schemas" / "world-topology.schema.json"
+    schema = load(schema_path)
+    schema["properties"]["px_per_km"] = {"type": "integer"}
+    schema_path.write_text(json.dumps(schema, indent=2), encoding="utf-8")
+    maps = studio / "maps"
+    ledger = load(STUDIO / "maps" / "world-gate-waivers.json")
+    ledger["baseline_inputs"]["world_topology_sha256"] = wtg.sha256_file(studio / "world-topology.json")
+    _replace_link(maps / "world-gate-waivers.json", json.dumps(ledger, indent=2) + "\n")
+    for lock in topo["town_locks"]:
+        plan = base / lock["town_3d_plan"]
+        plan.parent.mkdir(parents=True, exist_ok=True)
+        plan.symlink_to(ROOT / lock["town_3d_plan"])
+    creeks = load(STUDIO / "maps" / "local-creeks.json")
+    for specs in creeks["continents"].values():
+        for spec in specs:
+            spec["pts"] = [[_km(x), _km(y)] for x, y in spec["pts"]]
+    _replace_link(maps / "local-creeks.json", json.dumps(creeks, indent=2) + "\n")
+    (maps / "step4" / "seeds").unlink()
+    (maps / "step4" / "seeds").mkdir()
+    for seed_path in sorted((STUDIO / "maps" / "step4" / "seeds").glob("*.json")):
+        seed = load(seed_path)
+        for r in seed["routes"]:
+            r["waypoints_km"] = [[_km(x), _km(y)] for x, y in r.get("waypoints_km") or []]
+            if "length_km" in r:
+                r["length_km"] = round(r["length_km"] / RESCALE, 2)
+            if "elevation_profile_m" in r:
+                r["elevation_profile_m"] = [_z(z) for z in r["elevation_profile_m"]]
+            for b in r.get("bridge_crossings") or []:
+                b["x_km"], b["y_km"] = _km(b["x_km"]), _km(b["y_km"])
+                if "span_m" in b:
+                    b["span_m"] = _z(b["span_m"])
+        (maps / "step4" / "seeds" / seed_path.name).write_text(json.dumps(seed, indent=2) + "\n", encoding="utf-8")
     return studio
 
 
@@ -130,7 +213,7 @@ def test_hearthbloom_is_landlocked_with_its_great_central_lake(world):
     assert doc["islands_km"] == [] and doc["delta_islands_km"] == []
     assert sorted(map(tuple, doc["landmass_km"])) == sorted([(0.0, 0.0), (w, 0.0), (w, h), (0.0, h)]), "no southern ocean"
     lake = next(x for x in doc["hydrology"] if x["id"] == "hearthbloom-great-lake")
-    assert lake["kind"] == "lake" and lake["name"] == "Great Central Lake" and lake["area_km2"] > 5.0
+    assert lake["kind"] == "lake" and lake["name"] == "Great Central Lake" and lake["area_km2"] > 5.0 * K * K
 
 
 def test_hearthbloom_inflow_crosses_the_nw_border_from_frostbound_into_the_nw_bay(world):
@@ -139,11 +222,11 @@ def test_hearthbloom_inflow_crosses_the_nw_border_from_frostbound_into_the_nw_ba
     inflow = next(x for x in hb["hydrology"] if x["id"] == "hearthbloom-basin-inflow")
     outflow = next(x for x in fb["hydrology"] if x["kind"] == "river" and x["flows_to"] == HB)
     sx, sy = inflow["waypoints_km"][0]
-    assert 4.5 <= sx <= 6.5 and sy <= 0.3, inflow["waypoints_km"][0]
+    assert 4.5 * K <= sx <= 6.5 * K and sy <= 0.3 * K, inflow["waypoints_km"][0]
     hb_start = (hb["world_bbox_km"][0] + sx, hb["world_bbox_km"][1] + sy)
     ex, ey = outflow["waypoints_km"][-1]
     fb_end = (fb["world_bbox_km"][0] + ex, fb["world_bbox_km"][1] + ey)
-    assert math.hypot(hb_start[0] - fb_end[0], hb_start[1] - fb_end[1]) * 1000.0 <= 100.0, (hb_start, fb_end)
+    assert math.hypot(hb_start[0] - fb_end[0], hb_start[1] - fb_end[1]) * 1000.0 <= 100.0 * K, (hb_start, fb_end)
     lake = next(x for x in hb["hydrology"] if x["id"] == "hearthbloom-great-lake")
     mx, my = inflow["waypoints_km"][-1]
     assert inflow["flows_to"] == lake["id"] and mx < lake["center_km"][0] and my < lake["center_km"][1], (mx, my)
@@ -186,7 +269,7 @@ def test_maro_bell_sits_on_the_east_shore_of_the_great_lake(world):
     lake = next(x for x in doc["hydrology"] if x["id"] == "hearthbloom-great-lake")["polygon_km"]
     p = (town["x_km"], town["y_km"])
     shore_m = 1000.0 * min(_seg_dist(p, a, b) for a, b in zip(lake, lake[1:] + lake[:1]))
-    assert shore_m < 200.0 and town["placement"] in MARO_PLACEMENTS and town["lake_id"] == "hearthbloom-great-lake"
+    assert shore_m < 200.0 * K and town["placement"] in MARO_PLACEMENTS and town["lake_id"] == "hearthbloom-great-lake"
     cx = sum(q[0] for q in lake) / len(lake)
     cy = sum(q[1] for q in lake) / len(lake)
     bearing = math.degrees(math.atan2(-(p[1] - cy), p[0] - cx))
@@ -346,7 +429,7 @@ CREEK_SPEC = {
     "id": CREEK,
     "name": "Cinnamon Mill Creek",
     "widths": [14, 18, 22, 26],
-    "pts": [[2.05, 4.35], [2.32, 4.72], [2.56, 5.10], [2.80, 5.42], [2.895, 5.590], [2.908, 5.680], [2.915, 5.760]],
+    "pts": [[k(x), k(y)] for x, y in [[2.05, 4.35], [2.32, 4.72], [2.56, 5.10], [2.80, 5.42], [2.895, 5.590], [2.908, 5.680], [2.915, 5.760]]],
     "sink": "lake",
     "flows_to": "hearthbloom-great-lake",
 }
@@ -407,7 +490,7 @@ def test_local_creek_reaches_step03_and_step4_as_a_downhill_connected_creek(cree
 def test_creek_scale_carving_spares_tava_fair_and_the_spice_kiln_cellar(world, creek_world):
     base = {n["id"]: n for n in load(world["maps"] / "step0-3" / f"{HB}-step0-3.json")["nodes"]}
     after = {n["id"]: n for n in creek_world["s03"]["nodes"]}
-    assert (after[TAVA]["x_km"], after[TAVA]["y_km"]) == (3.0, 5.65)
+    assert (after[TAVA]["x_km"], after[TAVA]["y_km"]) == (k(3.0, 3), k(5.65, 3))
     assert abs(after[TAVA]["elev_m"] - base[TAVA]["elev_m"]) <= 0.5
     assert after["dungeon-spice-kiln-cellar"] == base["dungeon-spice-kiln-cellar"]
 
@@ -419,7 +502,7 @@ def test_step4_bridges_the_creek_and_keeps_tava_fair_dry_to_the_west(creek_world
     assert s4["verification"]["unbridged_water_routes"] == []
     route = next(r for r in s4["routes"] if r["id"] == "link-ginger-steam-terraces--cinnamon-bellows-bluff")
     assert CREEK in [b.get("hydrology_id") for b in route.get("bridge_crossings") or []]
-    fr = emp.sector_fracs(3.00, 5.65, emp.Step4Water(s4).is_water)
+    fr = emp.sector_fracs(k(3.0, 3), k(5.65, 3), emp.Step4Water(s4).is_water, emp.probe_radii_km(s4["frame_km"]))
     assert fr["W"] < 0.25 and fr["NW"] < 0.25, fr
 
 
@@ -442,3 +525,102 @@ def test_bridge_clamp_keeps_a_near_town_bridge_on_its_waterway():
     river = [(80.0, 0.0), (130.0, 0.0), (130.0, 200.0), (80.0, 200.0)]
     assert r._clamp_bridge_to_waterway(bx, by, bx + push, by, river) == (bx + push, by)
     assert r._clamp_bridge_to_waterway(bx, by, bx + push, by, []) == (bx + push, by)
+
+
+# ---------------------------------------------------------------- 1:2.5 end to end (Wave 1 proof, tmp_path only)
+FRAMES_250 = {HB: (6.144, 4.914, (1536, 1229)), "continent-02-clockwork-steppe": (3.072, 4.158, (768, 1040)), "continent-04-verdant": (5.376, 6.48, (1344, 1620))}
+STUB_LOCK = "import sys; sys.path.insert(0, 'scripts'); import step5_map_art_renderer as r; r.require_step0_1_gate_pass = lambda *a, **k: None; sys.exit(r.main(sys.argv[1:]))"
+DEM_PROBE = """import sys, json; sys.path.insert(0, 'scripts'); import continent_step0_3_pipeline as s
+from pathlib import Path
+cid = sys.argv[1]; s.set_frame(*s.region_frame_km(cid)); prof = s.scale_profile(s.BIOME_PROFILES[cid]); surf = s.derive_surface(cid, prof)
+dists = {json.loads(p.read_text())['id']: json.loads(p.read_text()) for p in (s.STUDIO_DIR / 'districts').rglob('*.json')}
+dem, _ = s.build_dem(cid, prof, surf['labels'], s.town_lock_anchors(cid, surf, dists)); print(json.dumps([s.STEP_M, len(dem[0]), len(dem)]))"""
+
+
+@pytest.fixture(scope="module")
+def world250(tmp_path_factory: pytest.TempPathFactory) -> dict:
+    """The reviewed 1:2.5 L0 through Step 0-3, Step 4 and a $0 Step 5 re-composite of the live painted underlays, in tmp_path."""
+    live_before = {p: p.read_bytes() for p in (STUDIO / "maps").rglob("*") if p.is_file()}
+    studio = rescaled_studio(tmp_path_factory.mktemp("l0-250"))
+    maps = studio / "maps"
+    env = {**os.environ, "ATLAS_STUDIO_DIR": str(studio)}
+    run("scripts/continent_step0_3_pipeline.py", "--all-surface", "--out-dir", maps / "step0-3", env=env)
+    run("scripts/step4_road_pipeline.py", "--three-continents", "--step0-3-dir", maps / "step0-3", "--out-dir", maps / "step4", env=env)
+    (maps / "step5").unlink()
+    (maps / "step5").mkdir()
+    for cid in STEP4:
+        shutil.copyfile(STUDIO / "maps" / "step5" / f"{cid}-underlay.png", maps / "step5" / f"{cid}-underlay.png")
+    run("-c", STUB_LOCK, "--step4-dir", maps / "step4", "--out-dir", maps / "step5", "--underlay-dir", maps / "step5", env=env)
+    run("-c", STUB_LOCK, "--layout-blueprint", "--step4-dir", maps / "step4", "--out-dir", maps / "step5", env=env)
+    assert cwm.write_studio_maps_index(maps) == []
+    assert live_before == {p: p.read_bytes() for p in (STUDIO / "maps").rglob("*") if p.is_file()}, "the pipelines wrote into the live content tree"
+    return {"studio": studio, "maps": maps, "env": env, "report": wtg.run_gates(studio, no_waivers=True)}
+
+
+def _gate(world250: dict, *args: str | Path) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, "scripts/step5_qa_gate.py", *map(str, args)], cwd=ROOT, env=world250["env"], capture_output=True, text=True, check=False)
+
+
+def test_250_topology_is_the_reviewed_pin_with_frames_plates_and_dem(world250):
+    assert wtg.sha256_file(world250["studio"] / "world-topology.json") == wtg.TOPOLOGY_SHA256_RESCALED_250
+    for cid, (w, h, px) in FRAMES_250.items():
+        frame = load(world250["maps"] / "step0-3" / f"{cid}-step0-3.json")["frame_km"]
+        assert (frame["width_km"], frame["height_km"], frame["px_per_km"]) == (w, h, 250)
+        assert qa.frame_px(frame) == px
+        from PIL import Image
+
+        with Image.open(world250["maps"] / "step5" / f"{cid}-layout-blueprint.png") as im:
+            assert im.size == px
+    proc = subprocess.run([sys.executable, "-c", DEM_PROBE, HB], cwd=ROOT, env=world250["env"], capture_output=True, text=True, check=False)
+    assert proc.returncode == 0, proc.stderr[-2000:]
+    assert json.loads(proc.stdout) == [20.0, 308, 247]
+
+
+def test_250_world_00_to_06_have_zero_violations_without_waivers(world250):
+    assert [wtg.format_violation(v) for v in world250["report"]["violations"]] == []
+
+
+def test_250_step4_routes_are_bridged_graded_and_guardrail_clean(world250):
+    for cid in STEP4:
+        v = load(world250["maps"] / "step4" / f"{cid}-step4.json")["verification"]
+        assert v["failed_routes"] == [] and v["unbridged_water_routes"] == [] and v["broken_junctions"] == [], (cid, v)
+        assert v["lake_crossing_routes"] == [] and v["sea_crossing_routes"] == [], cid
+        assert v["guardrail_passed_count"] == v["routes_count"] > 0, cid
+        assert v["max_grade_pct"] <= 20.0, (cid, v["max_grade_pct"])
+
+
+def test_250_early_parity_ev1_to_ev4_pass(world250):
+    maps = world250["maps"]
+    out = ROOT / ".claude" / "state" / "pytest-ev-250"
+    try:
+        assert qa.check_early_parity_gate(sorted(set(STEP4) | qa.lock_regions(world250["studio"])), maps / "step4", out, world250["studio"]) == []
+    finally:
+        shutil.rmtree(out, ignore_errors=True)
+    for cid in STEP4:
+        failures, res = emp.check_underlay_drift(cid, load(maps / "step4" / f"{cid}-step4.json"), maps / "step5" / f"{cid}-underlay.png")
+        assert failures == [], (cid, res)
+
+
+def test_250_blueprints_and_step5_freshness_gates_pass(world250):
+    maps = world250["maps"]
+    out = ROOT / ".claude" / "state" / "pytest-bp-250"
+    try:
+        proc = _gate(world250, "--check-blueprints", "--step0-3-dir", maps / "step0-3", "--step5-dir", maps / "step5", "--step4-dir", maps / "step4", "--out-dir", out)
+    finally:
+        shutil.rmtree(out, ignore_errors=True)
+    assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-2000:]
+    proc = _gate(world250, "--check-step5-freshness", "--strict", "--step0-3-dir", maps / "step0-3", "--step5-dir", maps / "step5", "--step4-dir", maps / "step4")
+    assert proc.returncode == 0 and '"step5_stale": 0' in proc.stdout, proc.stdout[-2000:] + proc.stderr[-2000:]
+    manifest = load(maps / "step5" / "three-continents-step5-manifest.json")
+    assert manifest["px_per_km"] == 250 and manifest["topology_sha256"] == wtg.TOPOLOGY_SHA256_RESCALED_250
+
+
+def test_250_vector_viewer_png_is_frame_sized(world250, tmp_path):
+    maps = world250["maps"]
+    out_png = tmp_path / "hb.png"
+    proc = _py("scripts/export_step4_vector_viewer.py", "--continent", HB, "--step0-3-dir", maps / "step0-3", "--step4-dir", maps / "step4", "--out-html", tmp_path / "hb.html", "--export-png", out_png)
+    assert proc.returncode == 0, proc.stderr[-2000:]
+    from PIL import Image
+
+    with Image.open(out_png) as im:
+        assert im.width == 1536 and im.height > 1229

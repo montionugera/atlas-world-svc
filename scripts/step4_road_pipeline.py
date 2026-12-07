@@ -18,6 +18,9 @@ import road_shape_guardrail as rsg
 from compile_world_maps import refresh_studio_maps_index
 
 STEP_M, STEP_KM = s03.STEP_M, s03.STEP_KM
+# km and metre constants below were tuned at 100 px/km; SCALE (100 / L0 px_per_km) keeps every grade and pixel identical.
+SCALE = s03.SCALE
+POLICIES = rsg.scaled_policies(SCALE)
 W_KM, H_KM, NX, NY = s03.W_KM, s03.H_KM, s03.NX, s03.NY
 
 THREE_CONNECTED_CONTINENTS = [
@@ -38,8 +41,9 @@ SEAM_Z_TOL_M = 1.0
 
 def _sync_frame() -> None:
     """Grid dims follow the region s03.generate_continent just set from L0."""
-    global W_KM, H_KM, NX, NY
+    global W_KM, H_KM, NX, NY, STEP_M, STEP_KM
     W_KM, H_KM, NX, NY = s03.W_KM, s03.H_KM, s03.NX, s03.NY
+    STEP_M, STEP_KM = s03.STEP_M, s03.STEP_KM
 
 
 def _short(continent_id: str) -> str:
@@ -55,7 +59,7 @@ def inter_continent_gates(continent_id: str) -> list[dict[str, Any]]:
         peer = next(c for c in p["continents"] if c != continent_id)
         local = s03.portal_local_km(p["world_xy_km"], continent_id)
         off_m = 1000.0 * math.hypot(x0 + local[0] - p["world_xy_km"][0], y0 + local[1] - p["world_xy_km"][1])
-        if off_m > 50.0:
+        if off_m > 50.0 * SCALE:
             print(f"[step4] {continent_id}: L0 portal {p['id']} lies {off_m:.0f} m off this border; snapped onto it", file=sys.stderr)
         gates.append(
             {
@@ -190,7 +194,7 @@ def astar_dem_leg(
             near_br = b_cell is not None and math.hypot(nx - b_cell[0], ny - b_cell[1]) <= 2.5
             water_pen = 0.0
             if water_mask[ny][nx] and not (near_br or near_end):
-                water_pen = 220.0
+                water_pen = 220.0 * SCALE
             turn_pen = 0.0
             if cdir >= 0:
                 turn_pen = TURN[cdir][di]
@@ -205,7 +209,7 @@ def astar_dem_leg(
             local_slp = math.hypot(dzx, dzy)
             micro_terrain = 0.22 * (0.5 + 0.5 * math.sin(nx * 0.19 + ny * 0.13) * math.cos(nx * 0.11 - ny * 0.23))
             slope_pen = 1.0 + micro_terrain + 180.0 * (grade ** 2) + 24.0 * (local_slp ** 2) + (240.0 * ((grade - 0.08) ** 2) if grade > 0.08 else 0.0)
-            cand_g = g_score[cur] + step_dist * slope_pen + turn_pen + water_pen
+            cand_g = g_score[cur] + step_dist * slope_pen + turn_pen * SCALE + water_pen
             nxt = (nx, ny, di)
             if cand_g < g_score.get(nxt, 1e18):
                 g_score[nxt] = cand_g
@@ -242,7 +246,7 @@ def astar_dem_leg(
         pts = nxt_pts
 
     def touches_sea(poly_km: list[list[float]]) -> bool:
-        spts, _ = rsg.resample_polyline_m([(p[0] * 1000.0, p[1] * 1000.0) for p in poly_km], 5.0)
+        spts, _ = rsg.resample_polyline_m([(p[0] * 1000.0, p[1] * 1000.0) for p in poly_km], 5.0 * SCALE)
         return any(sea_mask[to_cell([xm / 1000.0, ym / 1000.0])[1]][to_cell([xm / 1000.0, ym / 1000.0])[0]] for xm, ym in spts)
 
     def exceeds_max_grade(poly_km: list[list[float]], limit: float = 0.25) -> bool:
@@ -260,8 +264,8 @@ def astar_dem_leg(
                 return True
         return False
 
-    ctrl = s03.chaikin_open(rdp_simplify(pts, eps_km=0.012), iters=2)
-    pts_m, _ = rsg.resample_polyline_m([(p[0] * 1000.0, p[1] * 1000.0) for p in ctrl], 75.0)
+    ctrl = s03.chaikin_open(rdp_simplify(pts, eps_km=0.012 * SCALE), iters=2)
+    pts_m, _ = rsg.resample_polyline_m([(p[0] * 1000.0, p[1] * 1000.0) for p in ctrl], 75.0 * SCALE)
     out = [[round(max(0.0, min(W_KM, x / 1000.0)), 4), round(max(0.0, min(H_KM, y / 1000.0)), 4)] for x, y in pts_m]
     if touches_sea(out) or exceeds_max_grade(out):
         # Grade-safe gentle smoothing fallback (avoids raw 8-neighbor staircase zigzags while keeping grade <= 25%)
@@ -280,7 +284,7 @@ def astar_dem_leg(
                 nxt_s.append(safe[i])
             nxt_s.append(safe[-1])
             safe = nxt_s
-        s_m, _ = rsg.resample_polyline_m([(p[0] * 1000.0, p[1] * 1000.0) for p in rdp_simplify(safe, eps_km=0.018)], 75.0)
+        s_m, _ = rsg.resample_polyline_m([(p[0] * 1000.0, p[1] * 1000.0) for p in rdp_simplify(safe, eps_km=0.018 * SCALE)], 75.0 * SCALE)
         cand_out = [[round(max(0.0, min(W_KM, x / 1000.0)), 4), round(max(0.0, min(H_KM, y / 1000.0)), 4)] for x, y in s_m]
         if touches_sea(cand_out) or exceeds_max_grade(cand_out):
             out = safe if (not touches_sea(safe) and not exceeds_max_grade(safe)) else raw_pts
@@ -288,16 +292,16 @@ def astar_dem_leg(
             out = cand_out
     out[0] = list(start_km)
     out[-1] = list(goal_km)
-    if len(out) >= 3 and math.hypot(out[1][0] - out[0][0], out[1][1] - out[0][1]) < 0.025:
+    if len(out) >= 3 and math.hypot(out[1][0] - out[0][0], out[1][1] - out[0][1]) < 0.025 * SCALE:
         out.pop(1)
-    if len(out) >= 3 and math.hypot(out[-2][0] - out[-1][0], out[-2][1] - out[-1][1]) < 0.025:
+    if len(out) >= 3 and math.hypot(out[-2][0] - out[-1][0], out[-2][1] - out[-1][1]) < 0.025 * SCALE:
         out.pop(-2)
 
     # Apply gentle organic landscape curvature on ruler-straight corridors (never crossing water or exceeding 23% grade)
     chord_dx = goal_km[0] - start_km[0]
     chord_dy = goal_km[1] - start_km[1]
     chord_len = math.hypot(chord_dx, chord_dy)
-    if len(out) >= 5 and chord_len >= 0.38:
+    if len(out) >= 5 and chord_len >= 0.38 * SCALE:
         ux, uy = chord_dx / chord_len, chord_dy / chord_len
         nx_v, ny_v = -uy, ux
         max_dev = max(
@@ -305,10 +309,10 @@ def astar_dem_leg(
             for p in out[1:-1]
         )
         if max_dev < 0.065 * chord_len:
-            seed_val = int(round((start_km[0] * 131 + start_km[1] * 257 + goal_km[0] * 389 + goal_km[1] * 503) * 100))
+            seed_val = int(round((start_km[0] * 131 + start_km[1] * 257 + goal_km[0] * 389 + goal_km[1] * 503) * 100 / SCALE))
             sign = 1.0 if (seed_val % 2 == 0) else -1.0
             s_bias = 0.42 if ((seed_val // 2) % 2 == 0) else -0.42
-            base_amp = min(0.24, max(0.055, 0.085 * chord_len))
+            base_amp = min(0.24 * SCALE, max(0.055 * SCALE, 0.085 * chord_len))
             orig_water_hits = sum(1 for p in out if water_mask[to_cell(p)[1]][to_cell(p)[0]])
             for scale in (1.0, 0.65, 0.40):
                 amp = base_amp * scale * sign
@@ -317,8 +321,8 @@ def astar_dem_leg(
                 for idx in range(1, len(out) - 1):
                     t = idx / (len(out) - 1)
                     off = amp * (math.sin(math.pi * t) + s_bias * math.sin(2.0 * math.pi * t))
-                    px = max(0.02, min(W_KM - 0.02, out[idx][0] + nx_v * off))
-                    py = max(0.02, min(H_KM - 0.02, out[idx][1] + ny_v * off))
+                    px = max(0.02 * SCALE, min(W_KM - 0.02 * SCALE, out[idx][0] + nx_v * off))
+                    py = max(0.02 * SCALE, min(H_KM - 0.02 * SCALE, out[idx][1] + ny_v * off))
                     c = to_cell([px, py])
                     if sea_mask[c[1]][c[0]] or lake_mask[c[1]][c[0]]:
                         bad = True
@@ -337,7 +341,7 @@ def astar_dem_leg(
     on_y = goal_km[1] in (0.0, H_KM)
     if len(out) >= 5 and (on_x or on_y):
         a, b = (0, 1) if on_x else (1, 0)
-        blend_span_km = 0.85
+        blend_span_km = 0.85 * SCALE
         cand_h: list[list[float]] = []
         ok_h = True
         for p in out:
@@ -369,13 +373,13 @@ def derive_dem_exceptions(
     dem: list[list[float]],
     bridges: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    rep = rsg.evaluate_route(route_id, waypoints_km, road_class=road_class)
-    policy = rsg.DEFAULT_POLICIES.get(road_class, rsg.DEFAULT_POLICIES["main_road"])
+    rep = rsg.evaluate_route(route_id, waypoints_km, road_class=road_class, policies=POLICIES)
+    policy = POLICIES.get(road_class, POLICIES["main_road"])
     pts_m, s_m = rsg.resample_polyline_m([(p[0] * 1000.0, p[1] * 1000.0) for p in waypoints_km], policy.resample_step_m)
 
     def near_bridge(x_km: float, y_km: float) -> bool:
         return any(
-            math.hypot(x_km - float(b["x_km"]), y_km - float(b["y_km"])) <= max(0.11, float(b.get("span_m", 80.0)) / 1000.0 * 0.75 + 0.04)
+            math.hypot(x_km - float(b["x_km"]), y_km - float(b["y_km"])) <= max(0.11 * SCALE, float(b.get("span_m", 80.0 * SCALE)) / 1000.0 * 0.75 + 0.04 * SCALE)
             for b in bridges
         )
 
@@ -408,7 +412,7 @@ def derive_dem_exceptions(
                     }
                 )
         elif f.code in ("sharp_bend", "zigzag_cluster"):
-            if (f.end_chainage_m - f.start_chainage_m) < 20.0:
+            if (f.end_chainage_m - f.start_chainage_m) < 20.0 * SCALE:
                 continue
             interior = [
                 (pts_m[k][0] / 1000.0, pts_m[k][1] / 1000.0)
@@ -436,7 +440,7 @@ def auto_place_river_bridges(
     existing_bridges: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
     bridges = [dict(b) for b in existing_bridges]
-    pts_m, _ = rsg.resample_polyline_m([(p[0] * 1000.0, p[1] * 1000.0) for p in wps], 5.0)
+    pts_m, _ = rsg.resample_polyline_m([(p[0] * 1000.0, p[1] * 1000.0) for p in wps], 5.0 * SCALE)
     k = 0
     auto_seq = 0
     while k < len(pts_m):
@@ -453,10 +457,10 @@ def auto_place_river_bridges(
             mid = (k + j) // 2
             mx, my = round(pts_m[mid][0] / 1000.0, 4), round(pts_m[mid][1] / 1000.0, 4)
             max_rad_m = max(math.hypot(pts_m[t][0] - mx * 1000.0, pts_m[t][1] - my * 1000.0) for t in range(k, j + 1))
-            span_m = round(max(60.0, 2.0 * max_rad_m + 45.0), 1)
+            span_m = round(max(60.0 * SCALE, 2.0 * max_rad_m + 45.0 * SCALE), 1)
             already = any(
                 b.get("hydrology_id") in (None, hit_rv["id"])
-                and math.hypot(mx - float(b["x_km"]), my - float(b["y_km"])) <= max(0.085, span_m / 1000.0 * 0.5)
+                and math.hypot(mx - float(b["x_km"]), my - float(b["y_km"])) <= max(0.085 * SCALE, span_m / 1000.0 * 0.5)
                 for b in bridges
             )
             if not already:
@@ -577,7 +581,7 @@ def build_feeder_and_border_routes(
         src_xy = town_by_id[src_t["id"]]
         dst_xy = s03.snap_to_dry_bank(node["x_km"], node["y_km"], dem, water_mask, river_entries, lake_polys)
         poi_xy[node["id"]] = dst_xy
-        if math.hypot(src_xy[0] - dst_xy[0], src_xy[1] - dst_xy[1]) < 0.12:
+        if math.hypot(src_xy[0] - dst_xy[0], src_xy[1] - dst_xy[1]) < 0.12 * SCALE:
             continue
         specs.append(
             {
@@ -596,7 +600,7 @@ def build_feeder_and_border_routes(
         )
 
     # Tier 3B: Inter-zone loop trails connecting nearby H# <-> H# and H# <-> D# (adaptive radius for sparse continents)
-    max_loop_km = 3.8 if len(s03_doc["districts"]) <= 3 else 1.85
+    max_loop_km = (3.8 if len(s03_doc["districts"]) <= 3 else 1.85) * SCALE
     loop_pairs: list[tuple[float, dict[str, Any], dict[str, Any]]] = []
     for i in range(len(pois)):
         for j in range(i + 1, len(pois)):
@@ -604,7 +608,7 @@ def build_feeder_and_border_routes(
             xa, ya = poi_xy[a["id"]]
             xb, yb = poi_xy[b["id"]]
             d_km = math.hypot(xa - xb, ya - yb)
-            if 0.30 <= d_km <= max_loop_km:
+            if 0.30 * SCALE <= d_km <= max_loop_km:
                 loop_pairs.append((d_km, a, b))
     loop_pairs.sort(key=lambda x: (x[0], x[1]["id"], x[2]["id"]))
     loop_deg: dict[str, int] = {}
@@ -656,13 +660,14 @@ def build_continent_step4(
     lake_mask: list[list[int]] = [[0] * NX for _ in range(NY)]
     for lp in lake_polys:
         xs, ys = [p[0] for p in lp], [p[1] for p in lp]
-        for iy in range(max(0, int((min(ys) - 0.1) / STEP_KM)), min(NY, int((max(ys) + 0.1) / STEP_KM) + 2)):
-            for ix in range(max(0, int((min(xs) - 0.1) / STEP_KM)), min(NX, int((max(xs) + 0.1) / STEP_KM) + 2)):
+        pad = 0.1 * SCALE
+        for iy in range(max(0, int((min(ys) - pad) / STEP_KM)), min(NY, int((max(ys) + pad) / STEP_KM) + 2)):
+            for ix in range(max(0, int((min(xs) - pad) / STEP_KM)), min(NX, int((max(xs) + pad) / STEP_KM) + 2)):
                 x, y = ix * STEP_KM, iy * STEP_KM
                 if lake_mask[iy][ix] != 2:
                     if s03.point_in_poly(x, y, lp):
                         lake_mask[iy][ix] = 2
-                    elif not lake_mask[iy][ix] and s03.dist_to_poly(x, y, lp, True) <= 0.085:
+                    elif not lake_mask[iy][ix] and s03.dist_to_poly(x, y, lp, True) <= 0.085 * SCALE:
                         lake_mask[iy][ix] = 1
 
     town_by_dist = {n["district_id"]: [n["x_km"], n["y_km"]] for n in s03_doc["nodes"] if n["kind"] == "town"}
@@ -670,7 +675,7 @@ def build_continent_step4(
     node_xy = {n["id"]: [n["x_km"], n["y_km"]] for n in s03_doc["nodes"]}
     dist_center = {d["id"]: d["center_km"] for d in s03_doc["districts"]}
 
-    seed_path = ROOT / "content/studio/maps/step4/seeds" / f"{continent_id}-route-specs.json"
+    seed_path = s03.STUDIO_DIR / "maps/step4/seeds" / f"{continent_id}-route-specs.json"
     if seed_path.is_file():
         all_specs = list(json.loads(seed_path.read_text(encoding="utf-8"))["routes"])
     else:
@@ -712,7 +717,7 @@ def build_continent_step4(
             b
             for b in (r.get("bridge_crossings") or [])
             if b.get("hydrology_id") in live_by_hid
-            and s03.dist_to_poly(float(b["x_km"]), float(b["y_km"]), live_by_hid[b["hydrology_id"]], closed=False) <= 0.12
+            and s03.dist_to_poly(float(b["x_km"]), float(b["y_km"]), live_by_hid[b["hydrology_id"]], closed=False) <= 0.12 * SCALE
         ]
         for key in ("from_poi_id", "to_poi_id"):
             if r.get(key) and r[key] not in node_xy:
@@ -735,7 +740,7 @@ def build_continent_step4(
 
         bridges = auto_place_river_bridges(rid, wps, river_entries, bridges)
         excs = derive_dem_exceptions(rid, wps, rclass, dem, bridges)
-        rep = rsg.evaluate_route(rid, wps, road_class=rclass, exceptions=excs)
+        rep = rsg.evaluate_route(rid, wps, road_class=rclass, policies=POLICIES, exceptions=excs)
         if not rep.passed and not is_pilot and any(f.code == "overlong_straight" for f in rep.findings):
             # Re-route steep hillside straight segments along the gentler downhill DEM contour (up to 2 contour anchors)
             anchors = [start_km, goal_km]
@@ -750,9 +755,10 @@ def build_continent_step4(
                 L = math.hypot(dx, dy) or 1.0
                 px, py = -dy / L, dx / L
                 best_choice = None
-                for off_km in (0.20, 0.34, 0.52, 0.72):
-                    cand_a = [max(0.2, min(W_KM - 0.2, mx + px * off_km)), max(0.2, min(H_KM - 0.2, my + py * off_km))]
-                    cand_b = [max(0.2, min(W_KM - 0.2, mx - px * off_km)), max(0.2, min(H_KM - 0.2, my - py * off_km))]
+                m = 0.2 * SCALE
+                for off_km in (0.20 * SCALE, 0.34 * SCALE, 0.52 * SCALE, 0.72 * SCALE):
+                    cand_a = [max(m, min(W_KM - m, mx + px * off_km)), max(m, min(H_KM - m, my + py * off_km))]
+                    cand_b = [max(m, min(W_KM - m, mx - px * off_km)), max(m, min(H_KM - m, my - py * off_km))]
                     za = s03.sample_grid(dem, cand_a[0], cand_a[1])
                     zb = s03.sample_grid(dem, cand_b[0], cand_b[1])
                     ordered_cands = [cand_a, cand_b] if za <= zb else [cand_b, cand_a]
@@ -787,7 +793,7 @@ def build_continent_step4(
                                 wps_alt = sm
                             bridges_alt = auto_place_river_bridges(rid, wps_alt, river_entries, list(r.get("bridge_crossings") or []))
                             excs_alt = derive_dem_exceptions(rid, wps_alt, rclass, dem, bridges_alt)
-                            rep_alt = rsg.evaluate_route(rid, wps_alt, road_class=rclass, exceptions=excs_alt)
+                            rep_alt = rsg.evaluate_route(rid, wps_alt, road_class=rclass, policies=POLICIES, exceptions=excs_alt)
                             if best_choice is None or len(rep_alt.findings) < len(best_choice[3].findings):
                                 best_choice = (wps_alt, bridges_alt, excs_alt, rep_alt, full_anchors)
                             if rep_alt.passed:
@@ -807,7 +813,7 @@ def build_continent_step4(
         bridge_idx_set: set[int] = set()
         for br in bridges:
             bx, by = float(br["x_km"]), float(br["y_km"])
-            rad_km = max(0.085, float(br.get("span_m", 80.0)) / 1000.0 * 0.65)
+            rad_km = max(0.085 * SCALE, float(br.get("span_m", 80.0 * SCALE)) / 1000.0 * 0.65)
             for i in range(1, len(wps) - 1):
                 if math.hypot(wps[i][0] - bx, wps[i][1] - by) <= rad_km:
                     bridge_idx_set.add(i)
@@ -827,14 +833,14 @@ def build_continent_step4(
                 for si in run:
                     t = (si - lo_i) / span_steps
                     in_riv_pt = any(s03.point_in_poly(wps[si][0], wps[si][1], rv["banks_polygon_km"]) for rv in river_entries)
-                    sloped_deck_z = z_lo * (1.0 - t) + z_hi * t + (0.5 if in_riv_pt else 0.0)
+                    sloped_deck_z = z_lo * (1.0 - t) + z_hi * t + (0.5 * SCALE if in_riv_pt else 0.0)
                     elevs[si] = round(max(elevs[si], sloped_deck_z, min(z_lo, z_hi)), 1)
 
         grades = [abs(elevs[i + 1] - elevs[i]) / max(1.0, segs_m[i]) * 100.0 for i in range(len(segs_m))]
         route_max_grade = round(max(grades, default=0.0), 1)
         max_grade_all = max(max_grade_all, route_max_grade)
 
-        pts_m, _ = rsg.resample_polyline_m([(p[0] * 1000.0, p[1] * 1000.0) for p in wps], 5.0)
+        pts_m, _ = rsg.resample_polyline_m([(p[0] * 1000.0, p[1] * 1000.0) for p in wps], 5.0 * SCALE)
         unbridged_hits = 0
         lake_hits = 0
         sea_hits = 0
@@ -850,7 +856,7 @@ def build_continent_step4(
             if hit_rvs:
                 on_bridge = any(
                     (b.get("hydrology_id") is None or b.get("hydrology_id") in hit_rvs)
-                    and math.hypot(x_km - float(b["x_km"]), y_km - float(b["y_km"])) <= max(0.095, float(b.get("span_m", 80.0)) / 1000.0 * 0.75 + 0.04)
+                    and math.hypot(x_km - float(b["x_km"]), y_km - float(b["y_km"])) <= max(0.095 * SCALE, float(b.get("span_m", 80.0 * SCALE)) / 1000.0 * 0.75 + 0.04 * SCALE)
                     for b in bridges
                 )
                 if not on_bridge:
@@ -907,7 +913,7 @@ def build_continent_step4(
             for end_a, idx_a, next_a in ((ra["waypoints_km"][0], 0, 1), (ra["waypoints_km"][-1], -1, -2)):
                 for end_b, idx_b, next_b in ((rb["waypoints_km"][0], 0, 1), (rb["waypoints_km"][-1], -1, -2)):
                     gap_m = round(math.hypot(end_a[0] - end_b[0], end_a[1] - end_b[1]) * 1000.0, 2)
-                    if gap_m <= 10.0:
+                    if gap_m <= 10.0 * SCALE:
                         dz_m = round(abs(ra["elevation_profile_m"][idx_a] - rb["elevation_profile_m"][idx_b]), 2)
                         va = (ra["waypoints_km"][next_a][0] - end_a[0], ra["waypoints_km"][next_a][1] - end_a[1])
                         vb = (rb["waypoints_km"][next_b][0] - end_b[0], rb["waypoints_km"][next_b][1] - end_b[1])
@@ -920,7 +926,7 @@ def build_continent_step4(
                                 "xy_gap_m": gap_m,
                                 "elev_gap_m": dz_m,
                                 "approach_angle_deg": ang_deg,
-                                "connected": gap_m <= 10.0 and dz_m <= 2.0,
+                                "connected": gap_m <= 10.0 * SCALE and dz_m <= 2.0 * SCALE,
                             }
                         )
     broken_junctions = [jc for jc in junction_checks if not jc["connected"]]
@@ -1014,7 +1020,7 @@ def render_three_continent_sheet(
                 dzx = (dem[iy][min(nx_g - 1, ix + 1)] - dem[iy][max(0, ix - 1)]) / (2 * STEP_M)
                 dzy = (dem[min(ny_g - 1, iy + 1)][ix] - dem[max(0, iy - 1)][ix]) / (2 * STEP_M)
                 shade = max(0.76, min(1.20, 1.0 - dzx * 1.1 - dzy * 0.9))
-                t = max(0.0, min(1.0, (z - 20.0) / max(100.0, prof["max_peak_m"] - 20.0)))
+                t = max(0.0, min(1.0, (z - 20.0 * SCALE) / max(100.0 * SCALE, prof["max_peak_m"] * SCALE - 20.0 * SCALE)))
                 br_r = lr + (hr - lr) * t
                 br_g = lg + (hg - lg) * t
                 br_b = lb + (hb - lb) * t

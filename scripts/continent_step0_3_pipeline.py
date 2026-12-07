@@ -24,27 +24,38 @@ import world_topology_gates as wtg
 from compile_world_maps import refresh_studio_maps_index
 from PIL import Image
 
-STUDIO_DIR = ROOT / "content" / "studio"
+STUDIO_DIR = Path(os.environ.get("ATLAS_STUDIO_DIR", ROOT / "content" / "studio"))
 TOPOLOGY_PATH = STUDIO_DIR / "world-topology.json"
+# L0 map resolution. Every km AND metre constant below was tuned at 100 px/km and scales by SCALE, so the DEM grid
+# (cells per frame), every slope dz/dx and every pixel stay identical at any px_per_km; SCALE 1.0 is a bit-exact no-op.
+PX_PER_KM = wtg.resolve_px_per_km(TOPOLOGY_PATH)
+SCALE = wtg.DEFAULT_PX_PER_KM / PX_PER_KM
+
+
+def scaled(v: float, nd: int = 4) -> float:
+    """An emitted km/m value at this map scale (untouched at SCALE 1.0, so live bytes never move)."""
+    return v if SCALE == 1.0 else round(v * SCALE, nd)
+
+
 # Valley carving per waterway kind: (reach_km, on_channel_km, falloff_km, trench_m).
-RIVER_CARVE = (0.48, 0.095, 0.24, 4.0)
-CREEK_CARVE = (0.14, 0.03, 0.07, 1.5)
+RIVER_CARVE = (0.48 * SCALE, 0.095 * SCALE, 0.24 * SCALE, 4.0 * SCALE)
+CREEK_CARVE = (0.14 * SCALE, 0.03 * SCALE, 0.07 * SCALE, 1.5 * SCALE)
 # Hand-authored creek points already carry their bends; a river-scale meander (~0.24 km) would wander into nearby POIs.
 CREEK_MEANDER = 0.5
-STEP_M = 50.0
+STEP_M = 50.0 * SCALE
 STEP_KM = STEP_M / 1000.0
 # Profiles were authored on a 12x10 km sheet; their features are rescaled into each region's L0 frame.
 PROFILE_W_KM, PROFILE_H_KM = 12.0, 10.0
-EDGE_FORCE_KM = 0.10
-RDP_EPS_KM = 0.02
+EDGE_FORCE_KM = 0.10 * SCALE
+RDP_EPS_KM = 0.02 * SCALE
 # Base height of interior land (22 m + 48 m coast ramp); portals without an L0 height sit on it.
-PORTAL_DEFAULT_Z_M = 70.0
-PORTAL_PAD_KM = 1.5
-RIVER_PORTAL_OFFSET_KM = 0.9
+PORTAL_DEFAULT_Z_M = 70.0 * SCALE
+PORTAL_PAD_KM = 1.5 * SCALE
+RIVER_PORTAL_OFFSET_KM = 0.9 * SCALE
 # Each side of a border crossing stops this far inside its frame, so the two river ends meet within 100 m.
-RIVER_BORDER_INSET_KM = 0.04
+RIVER_BORDER_INSET_KM = 0.04 * SCALE
 # surface.webp paints the Frostbound -> Hearthbloom river on the NW of the shared border, not beside the NE glacier pass.
-RIVER_CROSSING_WORLD_KM = {frozenset({"continent-05-frostbound", "continent-01-hearthbloom-basin"}): [19.09, 5.67]}
+RIVER_CROSSING_WORLD_KM = {frozenset({"continent-05-frostbound", "continent-01-hearthbloom-basin"}): [scaled(19.09), scaled(5.67)]}
 # Bearing sector (deg, y up) of the lake shore a basin inflow must enter: surface.webp feeds the great lake from its NW bay.
 INFLOW_MOUTH_SECTOR_DEG = {"hearthbloom-great-lake": (130.0, 160.0)}
 DIR_VEC = {
@@ -103,7 +114,7 @@ def region_frame_km(continent_id: str) -> tuple[float, float]:
 
 # shortcut: map_landform_renderer and biome_field still size from this 12 x 10 km import-time frame (the Step 5
 # painterly pipeline swaps each plate's frame in); generate_continent sets each L0 frame. Upgrade them in Wave 2C.
-set_frame(PROFILE_W_KM, PROFILE_H_KM)
+set_frame(PROFILE_W_KM * SCALE, PROFILE_H_KM * SCALE)
 
 SURFACE_CONTINENTS = [
     "continent-01-hearthbloom-basin",
@@ -417,8 +428,8 @@ def chaikin_open(pts: list[list[float]], iters: int = 2) -> list[list[float]]:
 def organicize_polygon(
     pts: list[list[float]],
     seed_key: str,
-    jitter_km: float = 0.22,
-    step_km: float = 0.55,
+    jitter_km: float = 0.22 * SCALE,
+    step_km: float = 0.55 * SCALE,
     iters: int = 2,
 ) -> list[list[float]]:
     if len(pts) < 3:
@@ -431,14 +442,15 @@ def organicize_polygon(
         x1, y1 = float(pts[(i + 1) % n][0]), float(pts[(i + 1) % n][1])
         seg_len = math.hypot(x1 - x0, y1 - y0)
         steps = max(2, int(round(seg_len / step_km)))
-        on_edge_x = (abs(x0) < 0.05 and abs(x1) < 0.05) or (abs(x0 - W_KM) < 0.05 and abs(x1 - W_KM) < 0.05)
-        on_edge_y = (abs(y0) < 0.05 and abs(y1) < 0.05) or (abs(y0 - H_KM) < 0.05 and abs(y1 - H_KM) < 0.05)
+        e = 0.05 * SCALE
+        on_edge_x = (abs(x0) < e and abs(x1) < e) or (abs(x0 - W_KM) < e and abs(x1 - W_KM) < e)
+        on_edge_y = (abs(y0) < e and abs(y1) < e) or (abs(y0 - H_KM) < e and abs(y1 - H_KM) < e)
         nx, ny = (-(y1 - y0) / (seg_len or 1.0)), ((x1 - x0) / (seg_len or 1.0))
         for s in range(steps):
             t = s / steps
             px = x0 + (x1 - x0) * t
             py = y0 + (y1 - y0) * t
-            is_border_pt = px <= 0.05 or px >= W_KM - 0.05 or py <= 0.05 or py >= H_KM - 0.05
+            is_border_pt = px <= e or px >= W_KM - e or py <= e or py >= H_KM - e
             if not on_edge_x and not on_edge_y and not is_border_pt:
                 ph = (seed % 997) * 0.13 + i * 2.17 + t * 5.3
                 disp = jitter_km * (0.62 * math.sin(ph) + 0.38 * math.cos(ph * 2.3 + 1.1))
@@ -448,8 +460,9 @@ def organicize_polygon(
     smoothed = chaikin_closed(sub, iters=iters)
     out: list[list[float]] = []
     for x, y in smoothed:
-        sx = 0.0 if x < 0.06 else (W_KM if x > W_KM - 0.06 else x)
-        sy = 0.0 if y < 0.06 else (H_KM if y > H_KM - 0.06 else y)
+        snap_km = 0.06 * SCALE
+        sx = 0.0 if x < snap_km else (W_KM if x > W_KM - snap_km else x)
+        sy = 0.0 if y < snap_km else (H_KM if y > H_KM - snap_km else y)
         out.append([round(sx, 3), round(sy, 3)])
     return out
 
@@ -517,7 +530,7 @@ def build_banks(
     chord = math.hypot(base_pts[-1][0] - base_pts[0][0], base_pts[-1][1] - base_pts[0][1]) or 1.0
     raw_sinuosity = raw_tot / chord
 
-    n_samples = max(24, min(64, int(round(raw_tot * 9.0))))
+    n_samples = max(24, min(64, int(round(raw_tot / SCALE * 9.0))))
     dense: list[list[float]] = []
     for k in range(n_samples + 1):
         target_d = raw_tot * (k / n_samples)
@@ -534,10 +547,10 @@ def build_banks(
     rng_m = random.Random(meander_seed * 6151 + 97)
     ph1 = rng_m.uniform(0.0, 2.0 * math.pi)
     ph2 = rng_m.uniform(0.0, 2.0 * math.pi)
-    n_waves = max(1.8, min(3.8, raw_tot * 0.46))
+    n_waves = max(1.8, min(3.8, raw_tot / SCALE * 0.46))
     # Guarantee organic fluvial sinuosity (>=1.20 on main stems, >=1.06 on tributaries)
     boost = 1.65 if raw_sinuosity < 1.12 else (1.15 if raw_sinuosity < 1.20 else 0.70)
-    amp = min(0.42, raw_tot * 0.088) * boost * amp_scale
+    amp = min(0.42 * SCALE, raw_tot * 0.088) * boost * amp_scale
     pts: list[list[float]] = []
     for i, (x, y) in enumerate(dense):
         u = i / max(1, len(dense) - 1)
@@ -550,7 +563,8 @@ def build_banks(
         nx, ny = -ty / L, tx / L
         env = math.sin(math.pi * u) ** 0.78
         disp = env * amp * (0.72 * math.sin(2.0 * math.pi * n_waves * u + ph1) + 0.28 * math.sin(2.0 * math.pi * (n_waves * 1.85) * u + ph2))
-        pts.append([round(max(0.05, min(W_KM - 0.05, x + nx * disp)), 3), round(max(0.05, min(H_KM - 0.05, y + ny * disp)), 3)])
+        e = 0.05 * SCALE
+        pts.append([round(max(e, min(W_KM - e, x + nx * disp)), 3), round(max(e, min(H_KM - e, y + ny * disp)), 3)])
 
     arc = [0.0]
     for i in range(1, len(pts)):
@@ -587,7 +601,8 @@ def build_organic_lake(cx: float, cy: float, rx: float, ry: float, seed: int = 1
             + 0.09 * math.cos(5.0 * ang - 0.7 * seed)
             + 0.06 * math.sin(7.0 * ang + 1.1 * seed)
         )
-        pts.append([round(max(0.2, min(W_KM - 0.2, cx + rx * mod * math.cos(ang))), 3), round(max(0.2, min(H_KM - 0.2, cy + ry * mod * math.sin(ang))), 3)])
+        e = 0.2 * SCALE
+        pts.append([round(max(e, min(W_KM - e, cx + rx * mod * math.cos(ang))), 3), round(max(e, min(H_KM - e, cy + ry * mod * math.sin(ang))), 3)])
     return pts
 
 
@@ -1040,7 +1055,7 @@ def _river_path(
             if not target and labels[g2y][g2x] != LAND:
                 continue
             rim = min(g2x * STEP_KM, W_KM - g2x * STEP_KM, g2y * STEP_KM, H_KM - g2y * STEP_KM)
-            cost = step_km * math.hypot(dx, dy) * (1.0 + dem[g2y][g2x] / 150.0 + (3.0 if rim < 0.35 and not target else 0.0))
+            cost = step_km * math.hypot(dx, dy) * (1.0 + dem[g2y][g2x] / (150.0 * SCALE) + (3.0 if rim < 0.35 * SCALE and not target else 0.0))
             cost += max(0.0, dem[g2y][g2x] - z0) * 0.004
             nd = d + cost
             if nd < dist.get((x2, y2), 1e18):
@@ -1050,7 +1065,7 @@ def _river_path(
     raise RuntimeError(f"no river path from {source}")
 
 
-def _decimate(path: list[list[float]], every_km: float = 0.5) -> list[list[float]]:
+def _decimate(path: list[list[float]], every_km: float = 0.5 * SCALE) -> list[list[float]]:
     out = [path[0]]
     acc = 0.0
     for a, b in zip(path, path[1:]):
@@ -1083,7 +1098,7 @@ def plan_rivers(
         return min(gx * STEP_KM, W_KM - gx * STEP_KM, gy * STEP_KM, H_KM - gy * STEP_KM)
 
     def ocean_target(gx: int, gy: int) -> bool:
-        if labels[gy][gx] != OCEAN or rim_km(gx, gy) < 0.3:
+        if labels[gy][gx] != OCEAN or rim_km(gx, gy) < 0.3 * SCALE:
             return False
         if not any(
             0 <= gy + dy < NY and 0 <= gx + dx < NX and labels[gy + dy][gx + dx] == LAND
@@ -1093,7 +1108,7 @@ def plan_rivers(
         x, y = gx * STEP_KM, gy * STEP_KM
         return all(
             edge_types[wtg.dir_bin(min(W_KM, max(0.0, x + ox)), min(H_KM, max(0.0, y + oy)), W_KM, H_KM)] == "ocean"
-            for ox, oy in ((0, 0), (0.6, 0), (-0.6, 0), (0, 0.6), (0, -0.6))
+            for ox, oy in ((0, 0), (0.6 * SCALE, 0), (-0.6 * SCALE, 0), (0, 0.6 * SCALE), (0, -0.6 * SCALE))
         )
 
     def lake_target(lake: dict[str, Any], sector: tuple[float, float] = (-180.0, 180.0)) -> Any:
@@ -1115,13 +1130,13 @@ def plan_rivers(
         best = None
         for iy in range(0, NY, 2):
             for ix in range(0, NX, 2):
-                if labels[iy][ix] != LAND or rim_km(ix, iy) < 0.6:
+                if labels[iy][ix] != LAND or rim_km(ix, iy) < 0.6 * SCALE:
                     continue
                 x, y = ix * STEP_KM, iy * STEP_KM
-                if any(math.hypot(x - ax, y - ay) < 1.5 for ax, ay in avoid):
+                if any(math.hypot(x - ax, y - ay) < 1.5 * SCALE for ax, ay in avoid):
                     continue
                 # A source at least 1 km from any shore beats a higher one on the coast (no 100 m rivers on islands).
-                key = (min(inland_km[iy][ix], 1.0), dem[iy][ix], -iy, -ix)
+                key = (min(inland_km[iy][ix], 1.0 * SCALE), dem[iy][ix], -iy, -ix)
                 if best is None or key > best[0]:
                     best = (key, [round(x, 4), round(y, 4)])
         if best is None:
@@ -1132,12 +1147,12 @@ def plan_rivers(
         best = None
         for iy in range(1, NY - 1):
             for ix in range(1, NX - 1):
-                if labels[iy][ix] != LAND or rim_km(ix, iy) < 0.6:
+                if labels[iy][ix] != LAND or rim_km(ix, iy) < 0.6 * SCALE:
                     continue
                 if not any(labels[iy + dy][ix + dx] == LAKE for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
                     continue
                 x, y = ix * STEP_KM, iy * STEP_KM
-                if dist_to_poly(x, y, lake["polygon_km"]) > 0.12:
+                if dist_to_poly(x, y, lake["polygon_km"]) > 0.12 * SCALE:
                     continue
                 d = math.hypot(x - toward[0], y - toward[1])
                 if best is None or d < best[0]:
@@ -1231,7 +1246,8 @@ def snap_to_dry_bank(
         return land_grid is None or land_grid[iy][ix] == LAND
 
     def has_safe_gate(cx: float, cy: float) -> bool:
-        for dx_g, dy_g in ((0.0, -0.07), (0.07, 0.0), (0.0, 0.07), (-0.07, 0.0)):
+        g = 0.07 * SCALE
+        for dx_g, dy_g in ((0.0, -g), (g, 0.0), (0.0, g), (-g, 0.0)):
             gx, gy = max(0.0, min(W_KM, cx + dx_g)), max(0.0, min(H_KM, cy + dy_g))
             if not is_point_in_water(gx, gy, wmask, river_entries, lake_polys) and slope_pct_at(grid, gx, gy) <= 24.0:
                 return True
@@ -1297,13 +1313,14 @@ def scale_profile(prof: dict[str, Any]) -> dict[str, Any]:
         return [round(p[0] * sx, 3), round(p[1] * sy, 3)]
 
     out = dict(prof)
-    out["ridges"] = [{**r, "x_km": round(r["x_km"] * sx, 3), "y_km": round(r["y_km"] * sy, 3), "rx_km": round(r["rx_km"] * sx, 3), "ry_km": round(r["ry_km"] * sy, 3)} for r in prof.get("ridges") or []]
-    out["escarpment_ridges"] = [{**e, "pts": [pt(p) for p in e["pts"]], "width_km": round(e["width_km"] * s, 3)} for e in prof.get("escarpment_ridges") or []]
+    out["max_peak_m"] = scaled(prof["max_peak_m"], 2)
+    out["ridges"] = [{**r, "x_km": round(r["x_km"] * sx, 3), "y_km": round(r["y_km"] * sy, 3), "rx_km": round(r["rx_km"] * sx, 3), "ry_km": round(r["ry_km"] * sy, 3), "amp_m": scaled(r["amp_m"], 2)} for r in prof.get("ridges") or []]
+    out["escarpment_ridges"] = [{**e, "pts": [pt(p) for p in e["pts"]], "width_km": round(e["width_km"] * s, 3), "amp_m": scaled(e["amp_m"], 2)} for e in prof.get("escarpment_ridges") or []]
     out["crater_basins"] = [
-        {**c, "center_km": pt(c["center_km"]), "inner_rx_km": round(c["inner_rx_km"] * sx, 3), "inner_ry_km": round(c["inner_ry_km"] * sy, 3), "rim_width_km": round(c["rim_width_km"] * s, 3)}
+        {**c, "center_km": pt(c["center_km"]), "inner_rx_km": round(c["inner_rx_km"] * sx, 3), "inner_ry_km": round(c["inner_ry_km"] * sy, 3), "rim_width_km": round(c["rim_width_km"] * s, 3), "rim_amp_m": scaled(c["rim_amp_m"], 2)}
         for c in prof.get("crater_basins") or []
     ]
-    out["canyon_gorges"] = [{**g, "pts": [pt(p) for p in g["pts"]], "half_width_km": round(g["half_width_km"] * s, 3)} for g in prof.get("canyon_gorges") or []]
+    out["canyon_gorges"] = [{**g, "pts": [pt(p) for p in g["pts"]], "half_width_km": round(g["half_width_km"] * s, 3), "depth_m": scaled(g["depth_m"], 2)} for g in prof.get("canyon_gorges") or []]
     for key in ("macro_zones", "plateau_terraces"):
         out[key] = [{**z, "poly_km": [pt(p) for p in z["poly_km"]]} for z in prof.get(key) or []]
     out["iconic_landmarks"] = [{**lm, "x_km": round(lm["x_km"] * sx, 3), "y_km": round(lm["y_km"] * sy, 3), "radius_km": round(lm["radius_km"] * s, 3)} for lm in prof.get("iconic_landmarks") or []]
@@ -1330,8 +1347,8 @@ def _nearest_cell(x_km: float, y_km: float, pred: Any) -> list[float]:
     raise RuntimeError(f"no cell near ({x_km}, {y_km})")
 
 
-PENINSULA_SEARCH_KM = 1.0
-PENINSULA_SHORE_KM = (0.08, 0.25)
+PENINSULA_SEARCH_KM = 1.0 * SCALE
+PENINSULA_SHORE_KM = (0.08 * SCALE, 0.25 * SCALE)
 LOCK_KEYS = ("map_tier", "water_wrap_dirs", "dry_dirs", "town_3d_plan")
 
 
@@ -1339,7 +1356,8 @@ def _map_position_km(d: dict[str, Any]) -> list[float] | None:
     mp = (d.get("geography") or {}).get("map_position")
     if not mp or "x" not in mp or "y" not in mp:
         return None
-    return [max(1.0, min(W_KM - 1.0, float(mp["x"]) / 100.0 * W_KM)), max(1.0, min(H_KM - 1.0, float(mp["y"]) / 100.0 * H_KM))]
+    m = 1.0 * SCALE
+    return [max(m, min(W_KM - m, float(mp["x"]) / 100.0 * W_KM)), max(m, min(H_KM - m, float(mp["y"]) / 100.0 * H_KM))]
 
 
 def _peninsula_xy(lock: dict[str, Any], lake: dict[str, Any], surf: dict[str, Any], center: list[float]) -> tuple[float, float]:
@@ -1355,6 +1373,7 @@ def _peninsula_xy(lock: dict[str, Any], lake: dict[str, Any], surf: dict[str, An
         return labels[iy][ix] in (OCEAN, LAKE)
 
     best = None
+    probe = emp.probe_radii_km(PX_PER_KM)
     for iy in range(NY):
         for ix in range(NX):
             x, y = ix * STEP_KM, iy * STEP_KM
@@ -1363,7 +1382,7 @@ def _peninsula_xy(lock: dict[str, Any], lake: dict[str, Any], surf: dict[str, An
                 continue
             if not PENINSULA_SHORE_KM[0] <= dist_to_poly(x, y, outer) <= PENINSULA_SHORE_KM[1]:
                 continue
-            fr = emp.sector_fracs(x, y, wet)
+            fr = emp.sector_fracs(x, y, wet, probe)
             sat = sum(fr[d] >= emp.WATER_FRAC_MIN for d in want_water) + sum(fr[d] <= emp.WATER_FRAC_MIN for d in want_dry)
             key = (-sat, -round(min(fr[d] for d in want_water), 2), round(max((fr[d] for d in want_dry), default=0.0), 2), round(prox, 4), ix, iy)
             best = min(best, key) if best else key
@@ -1394,9 +1413,9 @@ def town_lock_anchors(continent_id: str, surf: dict[str, Any], all_dists: dict[s
             cx, cy = lake["center_km"]
             sx, sy = max(poly, key=lambda p: (p[0] - cx) * ux + (p[1] - cy) * uy)
             for k in range(1, 40):
-                px, py = sx + ux * 0.02 * k, sy + uy * 0.02 * k
+                px, py = sx + ux * 0.02 * SCALE * k, sy + uy * 0.02 * SCALE * k
                 ix, iy = _cell(px, py)
-                if surf["labels"][iy][ix] == LAND and not point_in_poly(px, py, poly) and dist_to_poly(px, py, poly) >= 0.09:
+                if surf["labels"][iy][ix] == LAND and not point_in_poly(px, py, poly) and dist_to_poly(px, py, poly) >= 0.09 * SCALE:
                     break
             else:
                 raise RuntimeError(f"{continent_id}: no dry shore for {lock['town_id']} on the {lock['shore_dirs']} side of {lock['lake_id']}")
@@ -1420,11 +1439,12 @@ def _clear_of_locks(px: float, py: float, a: float, locked: list[tuple[float, fl
         return px, py
     tx, ty, need = min(locked, key=lambda t: math.hypot(px - t[0], py - t[1]) - t[2])
     base = math.atan2(py - ty, px - tx) if math.hypot(px - tx, py - ty) > 1e-9 else a
-    for extra in (0.05, 0.15, 0.3):
+    m = 0.85 * SCALE
+    for extra in (0.05 * SCALE, 0.15 * SCALE, 0.3 * SCALE):
         for k in range(16):
             ang = base + (k + 1) // 2 * (math.pi / 8.0) * (1 if k % 2 else -1)
-            cx = max(0.85, min(W_KM - 0.85, tx + (need + extra) * math.cos(ang)))
-            cy = max(0.85, min(H_KM - 0.85, ty + (need + extra) * math.sin(ang)))
+            cx = max(m, min(W_KM - m, tx + (need + extra) * math.cos(ang)))
+            cy = max(m, min(H_KM - m, ty + (need + extra) * math.sin(ang)))
             sx, sy = snap(cx, cy)
             if all(math.hypot(sx - ox, sy - oy) >= n for ox, oy, n in locked):
                 return sx, sy
@@ -1468,32 +1488,32 @@ def build_dem(
                 row.append(0.0)
                 continue
             if lab == ISLAND:
-                row.append(14.0)
+                row.append(14.0 * SCALE)
                 continue
-            z = 22.0 + 48.0 * smoothstep(0.0, 0.85, coast_d[iy][ix])
+            z = 22.0 * SCALE + 48.0 * SCALE * smoothstep(0.0, 0.85 * SCALE, coast_d[iy][ix])
             for rg in prof["ridges"]:
                 d = math.hypot((x - rg["x_km"]) / rg["rx_km"], (y - rg["y_km"]) / rg["ry_km"])
                 z += rg["amp_m"] * math.exp(-d * d)
             for er in prof["escarpment_ridges"]:
                 d = dist_to_poly(x, y, er["pts"], closed=False)
-                z += min(85.0, float(er["amp_m"]) * 0.55) * math.exp(-((d / max(0.95, float(er["width_km"]) * 1.6)) ** 2))
+                z += min(85.0 * SCALE, float(er["amp_m"]) * 0.55) * math.exp(-((d / max(0.95 * SCALE, float(er["width_km"]) * 1.6)) ** 2))
             for cb in prof["crater_basins"]:
                 cx, cy = cb["center_km"]
                 rn = math.hypot((x - cx) / cb["inner_rx_km"], (y - cy) / cb["inner_ry_km"])
-                z += min(105.0, float(cb["rim_amp_m"]) * 0.45) * math.exp(-(((rn - 1.22) / max(0.75, float(cb["rim_width_km"]) * 1.35)) ** 2))
+                z += min(105.0 * SCALE, float(cb["rim_amp_m"]) * 0.45) * math.exp(-(((rn - 1.22) / (max(0.75 * SCALE, float(cb["rim_width_km"]) * 1.35) / SCALE)) ** 2))
                 if rn < 0.95:
-                    z = max(24.0, z - 22.0 * (1.0 - rn))
+                    z = max(24.0 * SCALE, z - 22.0 * SCALE * (1.0 - rn))
             for cg in prof["canyon_gorges"]:
                 d = dist_to_poly(x, y, cg["pts"], closed=False)
-                hw = max(0.55, float(cg["half_width_km"]))
-                z = max(14.0, z - min(46.0, float(cg["depth_m"]) * 0.42) * (1.0 - smoothstep(hw * 0.35, hw * 2.1, d)))
+                hw = max(0.55 * SCALE, float(cg["half_width_km"]))
+                z = max(14.0 * SCALE, z - min(46.0 * SCALE, float(cg["depth_m"]) * 0.42) * (1.0 - smoothstep(hw * 0.35, hw * 2.1, d)))
             for a in anchors.values():
-                z += 16.0 * math.exp(-((math.hypot(x - a["x_km"], y - a["y_km"]) / 0.3) ** 2))
+                z += 16.0 * SCALE * math.exp(-((math.hypot(x - a["x_km"], y - a["y_km"]) / (0.3 * SCALE)) ** 2))
             z = min(prof["max_peak_m"], z)
             for (px, py), pz in pads:
                 d = math.hypot(x - px, y - py)
                 if d < PORTAL_PAD_KM:
-                    w = 1.0 if d <= 0.12 else smoothstep(PORTAL_PAD_KM, 0.12, d)
+                    w = 1.0 if d <= 0.12 * SCALE else smoothstep(PORTAL_PAD_KM, 0.12 * SCALE, d)
                     z = z * (1.0 - w) + pz * w
             row.append(round(z, 2))
         dem.append(row)
@@ -1530,7 +1550,7 @@ def build_rivers(
     out = []
     for rspec in specs:
         r_seed = int(hashlib.sha256(f"{continent_id}:{rspec['id']}".encode()).hexdigest()[:8], 16) % 10000 + 1
-        is_creek = rspec["widths"][-1] < 120
+        is_creek = rspec["widths"][-1] < 120 * SCALE
         for amp_scale in (CREEK_MEANDER, CREEK_MEANDER / 2, 0.0) if is_creek else (1.0, 0.5, 0.0):
             cl, _ = build_banks(rspec["pts"], rspec["widths"], meander_seed=r_seed, amp_scale=amp_scale)
             if all(labels[_cell(*p)[1]][_cell(*p)[0]] == LAND for p in cl[:-3]):
@@ -1551,7 +1571,7 @@ def build_rivers(
                     else:
                         hi = mid
                 edge_pt = [round(p_in[0] + (pt[0] - p_in[0]) * lo, 3), round(p_in[1] + (pt[1] - p_in[1]) * lo, 3)]
-                if math.hypot(edge_pt[0] - p_in[0], edge_pt[1] - p_in[1]) > 0.002:
+                if math.hypot(edge_pt[0] - p_in[0], edge_pt[1] - p_in[1]) > 0.002 * SCALE:
                     clipped.append(edge_pt)
                 break
         if len(clipped) < 2:
@@ -1617,8 +1637,8 @@ def carve_rivers(
         for pt in cl:
             running = min(running, sample_grid(dem2, pt[0], pt[1]))
             z_prof.append(running)
-        if z_prof[0] <= z_prof[-1] + 5.0:
-            z_prof[0] = z_prof[-1] + 25.0
+        if z_prof[0] <= z_prof[-1] + 5.0 * SCALE:
+            z_prof[0] = z_prof[-1] + 25.0 * SCALE
         for idx in range(1, len(z_prof)):
             z_prof[idx] = min(z_prof[idx], z_prof[0] - (z_prof[0] - z_prof[-1]) * (idx / max(1, len(z_prof) - 1)))
         rv["_z_prof"] = z_prof
@@ -1643,7 +1663,7 @@ def carve_rivers(
                         rec[2] = min(rec[2], zp)
     for (ix, iy), (best_d, best_z, near_z, carve) in near.items():
         x, y = ix * STEP_KM, iy * STEP_KM
-        in_riv = best_d <= 0.2 and any(point_in_poly(x, y, rv["banks_polygon_km"]) for rv in rivers)
+        in_riv = best_d <= 0.2 * SCALE and any(point_in_poly(x, y, rv["banks_polygon_km"]) for rv in rivers)
         if in_riv:
             water[iy][ix] = True
         ch_z = near_z if near_z < 1e9 else best_z
@@ -1655,7 +1675,7 @@ def carve_rivers(
     for iy in range(NY):
         for ix in range(NX):
             if labels[iy][ix] == LAKE and (ix, iy) not in near:
-                dem2[iy][ix] = round(max(2.0, dem2[iy][ix] - 8.0), 2)
+                dem2[iy][ix] = round(max(2.0 * SCALE, dem2[iy][ix] - 8.0 * SCALE), 2)
     for _pass in range(3):
         for rv in rivers:
             cl = rv["centerline_smooth_km"]
@@ -1733,6 +1753,8 @@ def generate_continent(
     anchors = town_lock_anchors(continent_id, surf, all_dists)
     dem1, sea_mask = build_dem(continent_id, prof, labels, anchors)
     specs = plan_rivers(continent_id, cont.get("name", continent_id), surf, dem1) + load_local_creeks(continent_id)
+    for spec in specs:
+        spec["widths"] = [scaled(w, 2) for w in spec["widths"]]
     river_entries = build_rivers(continent_id, specs, landmass, labels)
     dem2, water_mask = carve_rivers(dem1, sea_mask, labels, river_entries)
     for lk in surf["lakes"]:
@@ -1754,7 +1776,7 @@ def generate_continent(
             for dx in (-2, -1, 0, 1, 2) for dy in (-2, -1, 0, 1, 2)
         )
         in_lake = labels[miy][mix] == LAKE or any(point_in_poly(mx, my, lp) for lp in lake_polys)
-        at_portal = rv["sink"] == "portal" and math.hypot(mx - rv["sink_xy_km"][0], my - rv["sink_xy_km"][1]) <= 0.15
+        at_portal = rv["sink"] == "portal" and math.hypot(mx - rv["sink_xy_km"][0], my - rv["sink_xy_km"][1]) <= 0.15 * SCALE
         connected = {"ocean": in_sea, "lake": in_lake, "portal": at_portal}[rv["sink"]]
         arc_len = sum(math.hypot(cl[i + 1][0] - cl[i][0], cl[i + 1][1] - cl[i][1]) for i in range(len(cl) - 1))
         chord_len = math.hypot(cl[-1][0] - cl[0][0], cl[-1][1] - cl[0][1]) or 1.0
@@ -1767,7 +1789,7 @@ def generate_continent(
                 "mouth_elev_m": round(zm, 1),
                 "max_uphill_step_m": round(max(0.0, max_uphill), 2),
                 "sinuosity": round(arc_len / chord_len, 3),
-                "flows_downhill": (zh > zm) and (max_uphill <= 0.05),
+                "flows_downhill": (zh > zm) and (max_uphill <= 0.05 * SCALE),
                 "mouth_connected": connected,
             }
         )
@@ -1778,7 +1800,8 @@ def generate_continent(
         raise ValueError(f"{continent_id}: empty district_ids")
     districts_out = []
     nodes_out = []
-    dirs4 = [("N", 0.0, -0.07), ("E", 0.07, 0.0), ("S", 0.0, 0.07), ("W", -0.07, 0.0)]
+    g = 0.07 * SCALE
+    dirs4 = [("N", 0.0, -g), ("E", g, 0.0), ("S", 0.0, g), ("W", -g, 0.0)]
 
     def halton(index: int, base: int) -> float:
         f, r, i = 1.0, 0.0, index
@@ -1801,6 +1824,7 @@ def generate_continent(
 
     biome_cat = bf.load_biome_catalog()
     sparse_scale = min(3.2, math.sqrt(11.0 / max(1, len(d_ids))))
+    edge_m = 0.85 * SCALE
     global_node_seq = 0
     for idx, did in enumerate(d_ids):
         if did not in all_dists:
@@ -1815,8 +1839,8 @@ def generate_continent(
         else:
             ang = 2.39996 * (idx + 1) + seed * 0.2
             rad = 0.12 * min(W_KM, H_KM) + 0.28 * min(W_KM, H_KM) * math.sqrt((idx + 0.5) / max(1, len(d_ids)))
-            cx_km = max(1.2, min(W_KM - 1.2, W_KM / 2 + rad * math.cos(ang)))
-            cy_km = max(1.2, min(H_KM - 1.2, H_KM / 2 + rad * 0.78 * math.sin(ang)))
+            cx_km = max(1.2 * SCALE, min(W_KM - 1.2 * SCALE, W_KM / 2 + rad * math.cos(ang)))
+            cy_km = max(1.2 * SCALE, min(H_KM - 1.2 * SCALE, H_KM / 2 + rad * 0.78 * math.sin(ang)))
         safe_c = snap(cx_km, cy_km)
         districts_out.append({"id": did, "name": d.get("name", did), "center_km": safe_c, "biome_id": bf.resolve_district_biome_id(d, continent_id, biome_cat)})
 
@@ -1827,7 +1851,7 @@ def generate_continent(
             return (all_nodes.get(nid) or {}).get("node_type") or gn.get("node_type") or ("town" if str(nid).startswith("town-") else "hunting_area")
 
         n_dist_towns = sum(1 for gn in gns if node_type(gn) == "town")
-        locked = [(a["x_km"], a["y_km"], emp.sibling_clearance_km(a)) for a in anchors.values() if a["district_id"] == did]
+        locked = [(a["x_km"], a["y_km"], emp.sibling_clearance_km(a, PX_PER_KM)) for a in anchors.values() if a["district_id"] == did]
         dist_town_seen = 0
         placed_dist_towns: list[tuple[float, float]] = []
         for g_idx, gn in enumerate(gns):
@@ -1850,25 +1874,25 @@ def generate_continent(
                     px_km, py_km = safe_c[0], safe_c[1]
                 else:
                     ang_t = 2.0 * math.pi * (t_rank - 1) / max(1, n_dist_towns - 1) + 0.42
-                    rad_t = 0.96 * min(1.35, sparse_scale)
-                    px_km = max(0.85, min(W_KM - 0.85, safe_c[0] + rad_t * math.cos(ang_t)))
-                    py_km = max(0.85, min(H_KM - 0.85, safe_c[1] + rad_t * 0.78 * math.sin(ang_t)))
+                    rad_t = 0.96 * SCALE * min(1.35, sparse_scale)
+                    px_km = max(edge_m, min(W_KM - edge_m, safe_c[0] + rad_t * math.cos(ang_t)))
+                    py_km = max(edge_m, min(H_KM - edge_m, safe_c[1] + rad_t * 0.78 * math.sin(ang_t)))
             else:
                 a = 2.0 * math.pi * g_idx / max(1, len(gns)) + idx * 0.85
-                r = 0.0 if kind == "town" and g_idx == 0 else (0.55 * min(1.5, sparse_scale) if kind == "town" else 0.75 * min(1.5, sparse_scale))
-                px_km = max(0.85, min(W_KM - 0.85, safe_c[0] + r * math.cos(a)))
-                py_km = max(0.85, min(H_KM - 0.85, safe_c[1] + r * 0.82 * math.sin(a)))
+                r = 0.0 if kind == "town" and g_idx == 0 else (0.55 * SCALE * min(1.5, sparse_scale) if kind == "town" else 0.75 * SCALE * min(1.5, sparse_scale))
+                px_km = max(edge_m, min(W_KM - edge_m, safe_c[0] + r * math.cos(a)))
+                py_km = max(edge_m, min(H_KM - edge_m, safe_c[1] + r * 0.82 * math.sin(a)))
             if nid not in anchors:
                 px_km, py_km = snap(px_km, py_km)
-                if kind == "town" and n_dist_towns > 1 and any(math.hypot(px_km - ox, py_km - oy) < 0.78 for ox, oy in placed_dist_towns):
-                    for push_r in (0.95, 1.15, 1.35):
+                if kind == "town" and n_dist_towns > 1 and any(math.hypot(px_km - ox, py_km - oy) < 0.78 * SCALE for ox, oy in placed_dist_towns):
+                    for push_r in (0.95 * SCALE, 1.15 * SCALE, 1.35 * SCALE):
                         found_sep = False
                         for step_k in range(16):
                             ang_s = step_k * (math.pi / 8.0)
-                            cx_s = max(0.85, min(W_KM - 0.85, safe_c[0] + push_r * math.cos(ang_s)))
-                            cy_s = max(0.85, min(H_KM - 0.85, safe_c[1] + push_r * 0.80 * math.sin(ang_s)))
+                            cx_s = max(edge_m, min(W_KM - edge_m, safe_c[0] + push_r * math.cos(ang_s)))
+                            cy_s = max(edge_m, min(H_KM - edge_m, safe_c[1] + push_r * 0.80 * math.sin(ang_s)))
                             sx_s, sy_s = snap(cx_s, cy_s)
-                            if all(math.hypot(sx_s - ox, sy_s - oy) >= 0.78 for ox, oy in placed_dist_towns):
+                            if all(math.hypot(sx_s - ox, sy_s - oy) >= 0.78 * SCALE for ox, oy in placed_dist_towns):
                                 px_km, py_km = sx_s, sy_s
                                 found_sep = True
                                 break
@@ -1926,7 +1950,7 @@ def generate_continent(
         "schema_version": "3.1.0-step0-3-l0",
         "vector_continent_id": continent_id,
         "title": f"{cont.get('name', continent_id)} — Step 0–3 Deterministic Vector Map",
-        "frame_km": {"width_km": W_KM, "height_km": H_KM, "origin": "NW", "units": "km", "unit_contract": "1 unit = 1 metre"},
+        "frame_km": {"width_km": W_KM, "height_km": H_KM, "origin": "NW", "units": "km", "unit_contract": "1 unit = 1 metre", **({} if PX_PER_KM == wtg.DEFAULT_PX_PER_KM else {"px_per_km": PX_PER_KM})},
         "world_bbox_km": region["world_bbox_km"],
         "clip_to_frame": True,
         **lineage,
@@ -1937,14 +1961,14 @@ def generate_continent(
         "chasm_masks": surf["chasms"],
         "ridges": prof["ridges"],
         "plateau_terraces": [
-            {**pt, "poly_km": organicize_polygon(pt["poly_km"], f"{continent_id}:{pt['id']}", jitter_km=0.20, step_km=0.55, iters=2)}
+            {**pt, "poly_km": organicize_polygon(pt["poly_km"], f"{continent_id}:{pt['id']}", jitter_km=0.20 * SCALE, step_km=0.55 * SCALE, iters=2)}
             for pt in prof.get("plateau_terraces") or []
         ],
         "escarpment_ridges": prof["escarpment_ridges"],
         "crater_basins": prof["crater_basins"],
         "canyon_gorges": prof["canyon_gorges"],
         "macro_zones": [
-            {**z, "poly_km": organicize_polygon(z["poly_km"], f"{continent_id}:{z['id']}", jitter_km=0.26, step_km=0.65, iters=2)}
+            {**z, "poly_km": organicize_polygon(z["poly_km"], f"{continent_id}:{z['id']}", jitter_km=0.26 * SCALE, step_km=0.65 * SCALE, iters=2)}
             for z in prof.get("macro_zones") or []
         ],
         "iconic_landmarks": iconic_landmarks_out,
