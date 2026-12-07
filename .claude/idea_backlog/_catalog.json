@@ -2699,6 +2699,6 @@
     "id": "I-435",
     "title": "Make audit_town_plan selftest and Hearthbloom tests compatible with live local creeks",
     "created_at": "2026-12-07T04:52:46.728321+00:00",
-    "promoted_to": null
+    "promoted_to": "F-348"
   }
 ]
