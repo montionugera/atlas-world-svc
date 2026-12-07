@@ -2723,6 +2723,6 @@
     "id": "I-439",
     "title": "Fix 3 red CI Node tests: Node 18 import.meta.dirname, in_progress=false work-index, clean-HOME validate_org",
     "created_at": "2026-12-07T08:23:48.067721+00:00",
-    "promoted_to": null
+    "promoted_to": "F-352"
   }
 ]
