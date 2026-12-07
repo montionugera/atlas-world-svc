@@ -43,8 +43,8 @@ def load(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def run(*args: str | Path) -> None:
-    proc = subprocess.run([sys.executable, *map(str, args)], cwd=ROOT, capture_output=True, text=True, check=False)
+def run(*args: str | Path, env: dict[str, str] | None = None) -> None:
+    proc = subprocess.run([sys.executable, *map(str, args)], cwd=ROOT, capture_output=True, text=True, check=False, env=env)
     assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-2000:]
 
 
@@ -338,3 +338,107 @@ def test_step5_freshness_flags_live_plates_and_passes_a_matching_manifest(world,
     (tmp_path / "three-continents-step5-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     stale = qa.check_step5_freshness(tmp_path, maps / "step0-3", maps / "step4", world["studio"])
     assert {f["continent_id"] for f in stale} == set(STEP4) and all(f["code"] == "STEP5_STALE" for f in stale)
+
+
+CREEK = "cinnamon-mill-creek"
+TAVA = "town-cinnamon-mill-haven"
+CREEK_SPEC = {
+    "id": CREEK,
+    "name": "Cinnamon Mill Creek",
+    "widths": [14, 18, 22, 26],
+    "pts": [[2.05, 4.35], [2.32, 4.72], [2.56, 5.10], [2.80, 5.42], [2.895, 5.590], [2.908, 5.680], [2.915, 5.760]],
+    "sink": "lake",
+    "flows_to": "hearthbloom-great-lake",
+}
+
+
+@pytest.fixture(scope="module")
+def creek_world(tmp_path_factory: pytest.TempPathFactory) -> dict:
+    """Hearthbloom Step 0-3 and Step 4 built from a tmp studio whose maps/local-creeks.json adds Cinnamon Mill Creek."""
+    studio = tmp_studio(tmp_path_factory.mktemp("creek"))
+    maps = studio / "maps"
+    (maps / "local-creeks.json").unlink(missing_ok=True)
+    (maps / "local-creeks.json").write_text(json.dumps({"continents": {HB: [CREEK_SPEC]}}), encoding="utf-8")
+    env = {**os.environ, "ATLAS_STUDIO_DIR": str(studio)}
+    run("scripts/continent_step0_3_pipeline.py", "--continent", HB, "--out-dir", maps / "step0-3", env=env)
+    run("scripts/step4_road_pipeline.py", "--continent", HB, "--step0-3-dir", maps / "step0-3", "--out-dir", maps / "step4", env=env)
+    return {"s03": load(maps / "step0-3" / f"{HB}-step0-3.json"), "s4": load(maps / "step4" / f"{HB}-step4.json")}
+
+
+def test_step03_matches_the_live_committed_bytes_on_every_continent(world):
+    for cid in SURFACE:
+        assert (world["maps"] / "step0-3" / f"{cid}-step0-3.json").read_bytes() == (STUDIO / "maps" / "step0-3" / f"{cid}-step0-3.json").read_bytes(), cid
+
+
+def test_local_creeks_loader_is_a_no_op_without_the_file_or_continent_key(tmp_path, monkeypatch):
+    import continent_step0_3_pipeline as s03
+
+    monkeypatch.setenv("ATLAS_STUDIO_DIR", str(tmp_path))
+    assert s03.load_local_creeks(HB) == []
+    (tmp_path / "maps").mkdir()
+    (tmp_path / "maps" / "local-creeks.json").write_text(json.dumps({"continents": {"continent-04-verdant": [CREEK_SPEC]}}), encoding="utf-8")
+    assert s03.load_local_creeks(HB) == []
+    assert [c["id"] for c in s03.load_local_creeks("continent-04-verdant")] == [CREEK]
+
+
+@pytest.mark.parametrize("bad", [{"widths": [14, 130]}, {"pts": [[2.0, 4.0]]}, {"sink": "portal"}, {"flows_to": None}])
+def test_local_creeks_loader_rejects_malformed_entries(tmp_path, monkeypatch, bad):
+    import continent_step0_3_pipeline as s03
+
+    entry = {k: v for k, v in {**CREEK_SPEC, **bad}.items() if v is not None}
+    (tmp_path / "maps").mkdir()
+    (tmp_path / "maps" / "local-creeks.json").write_text(json.dumps({"continents": {HB: [entry]}}), encoding="utf-8")
+    monkeypatch.setenv("ATLAS_STUDIO_DIR", str(tmp_path))
+    with pytest.raises(ValueError):
+        s03.load_local_creeks(HB)
+
+
+def test_local_creek_reaches_step03_and_step4_as_a_downhill_connected_creek(creek_world):
+    for doc in (creek_world["s03"], creek_world["s4"]):
+        creek = next(h for h in doc["hydrology"] if h["id"] == CREEK)
+        assert creek["kind"] == "creek" and creek["flows_to"] == "hearthbloom-great-lake"
+    v = creek_world["s03"]["verification"]
+    check = next(c for c in v["hydrology_checks"] if c["id"] == CREEK)
+    assert check["sinuosity"] >= 1.03 and check["flows_downhill"] and check["mouth_connected"]
+    assert v["all_rivers_downhill"] is True
+    assert (v["disconnected_river_mouths"], v["submerged_towns"], v["towns_without_safe_gate"]) == ([], [], [])
+
+
+def test_creek_scale_carving_spares_tava_fair_and_the_spice_kiln_cellar(world, creek_world):
+    base = {n["id"]: n for n in load(world["maps"] / "step0-3" / f"{HB}-step0-3.json")["nodes"]}
+    after = {n["id"]: n for n in creek_world["s03"]["nodes"]}
+    assert (after[TAVA]["x_km"], after[TAVA]["y_km"]) == (3.0, 5.65)
+    assert abs(after[TAVA]["elev_m"] - base[TAVA]["elev_m"]) <= 0.5
+    assert after["dungeon-spice-kiln-cellar"] == base["dungeon-spice-kiln-cellar"]
+
+
+def test_step4_bridges_the_creek_and_keeps_tava_fair_dry_to_the_west(creek_world):
+    import early_map_parity as emp
+
+    s4 = creek_world["s4"]
+    assert s4["verification"]["unbridged_water_routes"] == []
+    route = next(r for r in s4["routes"] if r["id"] == "link-ginger-steam-terraces--cinnamon-bellows-bluff")
+    assert CREEK in [b.get("hydrology_id") for b in route.get("bridge_crossings") or []]
+    fr = emp.sector_fracs(3.00, 5.65, emp.Step4Water(s4).is_water)
+    assert fr["W"] < 0.25 and fr["NW"] < 0.25, fr
+
+
+def test_town_plan_backed_by_the_step4_creek_audits_clean(creek_world):
+    from test_audit_town_plan import atp, base_plan, west_creek, with_channel
+
+    plan = with_channel(base_plan(), west_creek(source="step4_hydrology", step4_hydrology_id=CREEK))
+    plan["town_id"] = TAVA
+    assert atp.audit(plan, step4=creek_world["s4"]) == ([], [])
+
+
+def test_bridge_clamp_keeps_a_near_town_bridge_on_its_waterway():
+    import step5_map_art_renderer as r
+
+    creek = [(95.0, 0.0), (105.0, 0.0), (105.0, 200.0), (95.0, 200.0)]
+    town_x, bx, by = 92.0, 100.0, 100.0
+    push = min(15.0, max(0.0, 29.0 - (bx - town_x)))
+    assert push == 15.0
+    assert r._clamp_bridge_to_waterway(bx, by, bx + push, by, creek) == (bx, by)
+    river = [(80.0, 0.0), (130.0, 0.0), (130.0, 200.0), (80.0, 200.0)]
+    assert r._clamp_bridge_to_waterway(bx, by, bx + push, by, river) == (bx + push, by)
+    assert r._clamp_bridge_to_waterway(bx, by, bx + push, by, []) == (bx + push, by)

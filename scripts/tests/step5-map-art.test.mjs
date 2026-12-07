@@ -8,7 +8,6 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-const RENDERER = resolve(ROOT, 'scripts/step5_map_art_renderer.py');
 const STEP5_DIR = resolve(ROOT, 'content/studio/maps/step5');
 
 function pngSize(filePath) {
@@ -28,12 +27,22 @@ const TARGETS = ['continent-04-verdant', 'continent-01-hearthbloom-basin', 'cont
 const sha256 = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
 const framePx = (doc) => [Math.round(doc.frame_km.width_km * 100), Math.round(doc.frame_km.height_km * 100)];
 
-// Live content has no blind falsifier verdicts, so the lock must fail closed on that unverified input.
+// Live content now carries verdicts (F-342), so the lock reads an empty verdict dir: it must fail closed on unverified input.
+const EMPTY_VERDICTS_LOCK = `
+import sys
+from pathlib import Path
+sys.path.insert(0, "scripts")
+import step5_map_art_renderer as r
+lock, qa_dir = r.require_step0_1_gate_pass, Path(sys.argv.pop(1))
+r.require_step0_1_gate_pass = lambda *a, **k: lock(*a, qa_dir=qa_dir, **k)
+sys.exit(r.main(sys.argv[1:]))
+`;
 test('Step 5 renderer refuses to render while the Step 0-1 world gate fails (F-326, no bypass)', () => {
   const tmp = mkdtempSync(join(tmpdir(), 'step5-art-'));
+  const noVerdicts = mkdtempSync(join(tmpdir(), 'step5-noqa-'));
   try {
     for (const extra of [[], ['--layout-blueprint', '--continent', 'continent-01-hearthbloom-basin']]) {
-      const res = spawnSync('python3', [RENDERER, '--out-dir', tmp, '--underlay-dir', STEP5_DIR, ...extra], { cwd: ROOT, encoding: 'utf8' });
+      const res = spawnSync('python3', ['-c', EMPTY_VERDICTS_LOCK, noVerdicts, '--out-dir', tmp, '--underlay-dir', STEP5_DIR, ...extra], { cwd: ROOT, encoding: 'utf8' });
       assert.equal(res.status, 1, res.stderr);
       assert.match(res.stderr, /\[BLOCKED\]/);
       assert.match(res.stderr, /missing blind falsifier/);
@@ -42,6 +51,7 @@ test('Step 5 renderer refuses to render while the Step 0-1 world gate fails (F-3
     }
   } finally {
     rmSync(tmp, { recursive: true, force: true });
+    rmSync(noVerdicts, { recursive: true, force: true });
   }
 });
 
