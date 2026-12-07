@@ -8,8 +8,8 @@
     {
       "biome_id": "astral_crystal",
       "center_km": [
-        2.869,
-        2.955
+        1.148,
+        1.182
       ],
       "id": "district-starfall-anchorage",
       "name": "Starfall Anchorage"
@@ -17,8 +17,8 @@
     {
       "biome_id": "astral_crystal",
       "center_km": [
-        2.99,
-        1.414
+        1.196,
+        0.566
       ],
       "id": "district-eclipse-observatory",
       "name": "The Eclipse Observatory"
@@ -26,8 +26,8 @@
     {
       "biome_id": "astral_crystal",
       "center_km": [
-        4.637,
-        2.814
+        1.855,
+        1.126
       ],
       "id": "district-nebula-undertide",
       "name": "Nebula Undertide"
@@ -35,8 +35,8 @@
     {
       "biome_id": "astral_crystal",
       "center_km": [
-        1.761,
-        2.493
+        0.704,
+        0.997
       ],
       "id": "district-zenith-crown",
       "name": "The Zenith Crown"
@@ -44,8 +44,8 @@
     {
       "biome_id": "astral_crystal",
       "center_km": [
-        4.402,
-        1.337
+        1.761,
+        0.535
       ],
       "id": "district-perigee-abyss",
       "name": "Perigee Abyss"
@@ -53,8 +53,8 @@
     {
       "biome_id": "astral_crystal",
       "center_km": [
-        3.548,
-        3.528
+        1.419,
+        1.411
       ],
       "id": "district-aphelion-halo-rim",
       "name": "Aphelion Halo Rim"
@@ -62,8 +62,8 @@
     {
       "biome_id": "astral_crystal",
       "center_km": [
-        1.95,
-        1.5
+        0.78,
+        0.6
       ],
       "id": "district-libration-mirror-shoals",
       "name": "Libration Mirror Shoals"
@@ -71,8 +71,8 @@
     {
       "biome_id": "astral_crystal",
       "center_km": [
-        5.383,
-        2.26
+        2.153,
+        0.904
       ],
       "id": "district-umbrage-prism-atoll",
       "name": "Umbrage Prism Atoll"
@@ -80,8 +80,8 @@
     {
       "biome_id": "astral_crystal",
       "center_km": [
-        1.85,
-        3.15
+        0.74,
+        1.26
       ],
       "id": "district-aurora-chime-atoll",
       "name": "Aurora Chime Atoll"
@@ -89,8 +89,8 @@
     {
       "biome_id": "astral_crystal",
       "center_km": [
-        3.515,
-        1.0
+        1.406,
+        0.4
       ],
       "id": "district-penumbra-prism-reef",
       "name": "Penumbra Prism Reef"
@@ -98,8 +98,8 @@
     {
       "biome_id": "astral_crystal",
       "center_km": [
-        4.758,
-        3.48
+        1.903,
+        1.392
       ],
       "id": "district-celestial-astrolabe-atoll",
       "name": "Celestial Astrolabe Atoll"
@@ -107,8 +107,8 @@
     {
       "biome_id": "astral_crystal",
       "center_km": [
-        1.068,
-        2.036
+        0.427,
+        0.815
       ],
       "id": "district-solstice-pendulum-atoll",
       "name": "Solstice Pendulum Atoll"
@@ -116,316 +116,317 @@
   ],
   "escarpment_ridges": [],
   "frame_km": {
-    "height_km": 4.86,
+    "height_km": 1.944,
     "origin": "NW",
+    "px_per_km": 250,
     "unit_contract": "1 unit = 1 metre",
     "units": "km",
-    "width_km": 6.72
+    "width_km": 2.688
   },
   "hydrology": [
     {
       "banks_polygon_km": [
         [
-          1.496,
-          1.115
+          0.598,
+          0.446
         ],
         [
-          1.581,
-          1.137
+          0.632,
+          0.455
         ],
         [
-          1.658,
-          1.161
+          0.663,
+          0.464
         ],
         [
-          1.703,
-          1.205
+          0.681,
+          0.482
         ],
         [
-          1.713,
-          1.289
+          0.686,
+          0.516
         ],
         [
-          1.698,
-          1.406
+          0.68,
+          0.562
         ],
         [
-          1.69,
-          1.523
+          0.676,
+          0.609
         ],
         [
-          1.725,
-          1.615
+          0.69,
+          0.645
         ],
         [
-          1.809,
-          1.658
+          0.724,
+          0.663
         ],
         [
-          1.908,
-          1.672
+          0.763,
+          0.668
         ],
         [
-          1.996,
-          1.688
+          0.799,
+          0.675
         ],
         [
-          2.067,
-          1.717
+          0.826,
+          0.687
         ],
         [
-          2.14,
-          1.753
+          0.856,
+          0.701
         ],
         [
-          2.231,
-          1.774
+          0.893,
+          0.71
         ],
         [
-          2.328,
-          1.774
+          0.931,
+          0.71
         ],
         [
-          2.405,
-          1.772
+          0.961,
+          0.709
         ],
         [
-          2.436,
-          1.79
+          0.974,
+          0.716
         ],
         [
-          2.453,
-          1.861
+          0.981,
+          0.744
         ],
         [
-          2.457,
-          1.988
+          0.983,
+          0.795
         ],
         [
-          2.476,
-          2.124
+          0.991,
+          0.849
         ],
         [
-          2.539,
-          2.228
+          1.015,
+          0.891
         ],
         [
-          2.645,
-          2.26
+          1.058,
+          0.905
         ],
         [
-          2.745,
-          2.248
+          1.098,
+          0.899
         ],
         [
-          2.822,
-          2.241
+          1.129,
+          0.896
         ],
         [
-          2.884,
-          2.26
+          1.154,
+          0.904
         ],
         [
-          2.916,
-          2.14
+          1.166,
+          0.856
         ],
         [
-          2.83,
-          2.119
+          1.131,
+          0.848
         ],
         [
-          2.731,
-          2.132
+          1.092,
+          0.853
         ],
         [
-          2.649,
-          2.146
+          1.06,
+          0.859
         ],
         [
-          2.607,
-          2.142
+          1.043,
+          0.857
         ],
         [
-          2.576,
-          2.092
+          1.031,
+          0.837
         ],
         [
-          2.557,
-          1.978
+          1.023,
+          0.791
         ],
         [
-          2.545,
-          1.847
+          1.019,
+          0.738
         ],
         [
-          2.51,
-          1.74
+          1.004,
+          0.696
         ],
         [
-          2.423,
-          1.688
+          0.969,
+          0.675
         ],
         [
-          2.326,
-          1.692
+          0.931,
+          0.676
         ],
         [
-          2.237,
-          1.696
+          0.895,
+          0.678
         ],
         [
-          2.164,
-          1.683
+          0.866,
+          0.673
         ],
         [
-          2.095,
-          1.651
+          0.838,
+          0.661
         ],
         [
-          2.012,
-          1.622
+          0.805,
+          0.649
         ],
         [
-          1.916,
-          1.61
+          0.767,
+          0.644
         ],
         [
-          1.825,
-          1.602
+          0.73,
+          0.641
         ],
         [
-          1.765,
-          1.577
+          0.706,
+          0.631
         ],
         [
-          1.74,
-          1.517
+          0.696,
+          0.607
         ],
         [
-          1.744,
-          1.41
+          0.698,
+          0.564
         ],
         [
-          1.755,
-          1.289
+          0.702,
+          0.516
         ],
         [
-          1.739,
-          1.189
+          0.695,
+          0.476
         ],
         [
-          1.676,
-          1.129
+          0.671,
+          0.452
         ],
         [
-          1.589,
-          1.105
+          0.636,
+          0.443
         ],
         [
-          1.504,
-          1.085
+          0.602,
+          0.434
         ]
       ],
       "centerline_smooth_km": [
         [
-          1.5,
-          1.1
+          0.6,
+          0.44
         ],
         [
-          1.585,
-          1.121
+          0.634,
+          0.449
         ],
         [
-          1.667,
-          1.145
+          0.667,
+          0.458
         ],
         [
-          1.721,
-          1.197
+          0.688,
+          0.479
         ],
         [
-          1.734,
-          1.289
+          0.694,
+          0.516
         ],
         [
-          1.721,
-          1.408
+          0.689,
+          0.563
         ],
         [
-          1.715,
-          1.52
+          0.686,
+          0.608
         ],
         [
-          1.745,
-          1.596
+          0.698,
+          0.638
         ],
         [
-          1.817,
-          1.63
+          0.727,
+          0.652
         ],
         [
-          1.912,
-          1.641
+          0.765,
+          0.656
         ],
         [
-          2.004,
-          1.655
+          0.802,
+          0.662
         ],
         [
-          2.081,
-          1.684
+          0.832,
+          0.674
         ],
         [
-          2.152,
-          1.718
+          0.861,
+          0.687
         ],
         [
-          2.234,
-          1.735
+          0.894,
+          0.694
         ],
         [
-          2.327,
-          1.733
+          0.931,
+          0.693
         ],
         [
-          2.414,
-          1.73
+          0.965,
+          0.692
         ],
         [
-          2.473,
-          1.765
+          0.989,
+          0.706
         ],
         [
-          2.499,
-          1.854
+          1.0,
+          0.741
         ],
         [
-          2.507,
-          1.983
+          1.003,
+          0.793
         ],
         [
-          2.526,
-          2.108
+          1.011,
+          0.843
         ],
         [
-          2.573,
-          2.185
+          1.029,
+          0.874
         ],
         [
-          2.647,
-          2.203
+          1.059,
+          0.882
         ],
         [
-          2.738,
-          2.19
+          1.095,
+          0.876
         ],
         [
-          2.826,
-          2.18
+          1.13,
+          0.872
         ],
         [
-          2.9,
-          2.2
+          1.16,
+          0.88
         ]
       ],
       "flows_to": "halo-lagoon",
@@ -435,34 +436,34 @@
       "sink": "lake",
       "waypoints_km": [
         [
-          1.5,
-          1.1
+          0.6,
+          0.44
         ],
         [
-          1.9,
-          1.5
+          0.76,
+          0.6
         ],
         [
-          2.3,
-          1.9
+          0.92,
+          0.76
         ],
         [
-          2.9,
-          2.2
+          1.16,
+          0.88
         ]
       ],
       "width_profile_m": [
-        30,
-        50,
-        75,
-        100,
-        125
+        12.0,
+        20.0,
+        30.0,
+        40.0,
+        50.0
       ]
     },
     {
       "center_km": [
-        3.36,
-        2.43
+        1.344,
+        0.972
       ],
       "id": "halo-lagoon",
       "island_polygons_km": [],
@@ -472,457 +473,457 @@
       "name": "Prism Inner Sound",
       "outer_polygon_km": [
         [
-          4.059,
-          2.43
+          1.624,
+          0.972
         ],
         [
-          4.09,
-          2.483
+          1.636,
+          0.993
         ],
         [
-          4.07,
-          2.534
+          1.628,
+          1.014
         ],
         [
-          4.01,
-          2.577
+          1.604,
+          1.031
         ],
         [
-          3.934,
-          2.608
+          1.573,
+          1.043
         ],
         [
-          3.864,
-          2.634
+          1.545,
+          1.054
         ],
         [
-          3.808,
-          2.66
+          1.523,
+          1.064
         ],
         [
-          3.763,
-          2.69
+          1.505,
+          1.076
         ],
         [
-          3.717,
-          2.719
+          1.487,
+          1.088
         ],
         [
-          3.664,
-          2.742
+          1.466,
+          1.097
         ],
         [
-          3.603,
-          2.755
+          1.441,
+          1.102
         ],
         [
-          3.539,
-          2.76
+          1.415,
+          1.104
         ],
         [
-          3.477,
-          2.761
+          1.391,
+          1.105
         ],
         [
-          3.419,
-          2.765
+          1.367,
+          1.107
         ],
         [
-          3.36,
-          2.774
+          1.344,
+          1.11
         ],
         [
-          3.298,
-          2.783
+          1.319,
+          1.114
         ],
         [
-          3.234,
-          2.786
+          1.294,
+          1.115
         ],
         [
-          3.171,
-          2.778
+          1.268,
+          1.112
         ],
         [
-          3.111,
-          2.763
+          1.245,
+          1.106
         ],
         [
-          3.052,
-          2.746
+          1.221,
+          1.099
         ],
         [
-          2.986,
-          2.732
+          1.195,
+          1.093
         ],
         [
-          2.909,
-          2.721
+          1.164,
+          1.089
         ],
         [
-          2.824,
-          2.706
+          1.13,
+          1.083
         ],
         [
-          2.746,
-          2.678
+          1.099,
+          1.072
         ],
         [
-          2.7,
-          2.635
+          1.08,
+          1.054
         ],
         [
-          2.699,
-          2.579
+          1.08,
+          1.032
         ],
         [
-          2.744,
-          2.521
+          1.098,
+          1.008
         ],
         [
-          2.816,
-          2.47
+          1.127,
+          0.988
         ],
         [
-          2.883,
-          2.43
+          1.154,
+          0.972
         ],
         [
-          2.922,
-          2.398
+          1.169,
+          0.959
         ],
         [
-          2.923,
-          2.366
+          1.17,
+          0.946
         ],
         [
-          2.9,
-          2.326
+          1.16,
+          0.93
         ],
         [
-          2.875,
-          2.279
+          1.15,
+          0.912
         ],
         [
-          2.868,
-          2.231
+          1.147,
+          0.892
         ],
         [
-          2.888,
-          2.188
+          1.156,
+          0.875
         ],
         [
-          2.931,
-          2.154
+          1.173,
+          0.861
         ],
         [
-          2.984,
-          2.126
+          1.194,
+          0.85
         ],
         [
-          3.038,
-          2.1
+          1.215,
+          0.84
         ],
         [
-          3.093,
-          2.072
+          1.237,
+          0.828
         ],
         [
-          3.15,
-          2.044
+          1.26,
+          0.817
         ],
         [
-          3.216,
-          2.022
+          1.286,
+          0.808
         ],
         [
-          3.287,
-          2.012
+          1.315,
+          0.804
         ],
         [
-          3.36,
-          2.016
+          1.344,
+          0.806
         ],
         [
-          3.43,
-          2.03
+          1.372,
+          0.811
         ],
         [
-          3.496,
-          2.047
+          1.398,
+          0.818
         ],
         [
-          3.559,
-          2.063
+          1.424,
+          0.825
         ],
         [
-          3.621,
-          2.08
+          1.448,
+          0.832
         ],
         [
-          3.678,
-          2.104
+          1.471,
+          0.841
         ],
         [
-          3.72,
-          2.139
+          1.488,
+          0.855
         ],
         [
-          3.74,
-          2.185
+          1.496,
+          0.874
         ],
         [
-          3.743,
-          2.233
+          1.497,
+          0.893
         ],
         [
-          3.742,
-          2.275
+          1.497,
+          0.91
         ],
         [
-          3.759,
-          2.306
+          1.504,
+          0.922
         ],
         [
-          3.809,
-          2.329
+          1.524,
+          0.931
         ],
         [
-          3.891,
-          2.352
+          1.556,
+          0.941
         ],
         [
-          3.984,
-          2.385
+          1.594,
+          0.954
         ]
       ],
       "polygon_km": [
         [
-          4.059,
-          2.43
+          1.624,
+          0.972
         ],
         [
-          4.09,
-          2.483
+          1.636,
+          0.993
         ],
         [
-          4.07,
-          2.534
+          1.628,
+          1.014
         ],
         [
-          4.01,
-          2.577
+          1.604,
+          1.031
         ],
         [
-          3.934,
-          2.608
+          1.573,
+          1.043
         ],
         [
-          3.864,
-          2.634
+          1.545,
+          1.054
         ],
         [
-          3.808,
-          2.66
+          1.523,
+          1.064
         ],
         [
-          3.763,
-          2.69
+          1.505,
+          1.076
         ],
         [
-          3.717,
-          2.719
+          1.487,
+          1.088
         ],
         [
-          3.664,
-          2.742
+          1.466,
+          1.097
         ],
         [
-          3.603,
-          2.755
+          1.441,
+          1.102
         ],
         [
-          3.539,
-          2.76
+          1.415,
+          1.104
         ],
         [
-          3.477,
-          2.761
+          1.391,
+          1.105
         ],
         [
-          3.419,
-          2.765
+          1.367,
+          1.107
         ],
         [
-          3.36,
-          2.774
+          1.344,
+          1.11
         ],
         [
-          3.298,
-          2.783
+          1.319,
+          1.114
         ],
         [
-          3.234,
-          2.786
+          1.294,
+          1.115
         ],
         [
-          3.171,
-          2.778
+          1.268,
+          1.112
         ],
         [
-          3.111,
-          2.763
+          1.245,
+          1.106
         ],
         [
-          3.052,
-          2.746
+          1.221,
+          1.099
         ],
         [
-          2.986,
-          2.732
+          1.195,
+          1.093
         ],
         [
-          2.909,
-          2.721
+          1.164,
+          1.089
         ],
         [
-          2.824,
-          2.706
+          1.13,
+          1.083
         ],
         [
-          2.746,
-          2.678
+          1.099,
+          1.072
         ],
         [
-          2.7,
-          2.635
+          1.08,
+          1.054
         ],
         [
-          2.699,
-          2.579
+          1.08,
+          1.032
         ],
         [
-          2.744,
-          2.521
+          1.098,
+          1.008
         ],
         [
-          2.816,
-          2.47
+          1.127,
+          0.988
         ],
         [
-          2.883,
-          2.43
+          1.154,
+          0.972
         ],
         [
-          2.922,
-          2.398
+          1.169,
+          0.959
         ],
         [
-          2.923,
-          2.366
+          1.17,
+          0.946
         ],
         [
-          2.9,
-          2.326
+          1.16,
+          0.93
         ],
         [
-          2.875,
-          2.279
+          1.15,
+          0.912
         ],
         [
-          2.868,
-          2.231
+          1.147,
+          0.892
         ],
         [
-          2.888,
-          2.188
+          1.156,
+          0.875
         ],
         [
-          2.931,
-          2.154
+          1.173,
+          0.861
         ],
         [
-          2.984,
-          2.126
+          1.194,
+          0.85
         ],
         [
-          3.038,
-          2.1
+          1.215,
+          0.84
         ],
         [
-          3.093,
-          2.072
+          1.237,
+          0.828
         ],
         [
-          3.15,
-          2.044
+          1.26,
+          0.817
         ],
         [
-          3.216,
-          2.022
+          1.286,
+          0.808
         ],
         [
-          3.287,
-          2.012
+          1.315,
+          0.804
         ],
         [
-          3.36,
-          2.016
+          1.344,
+          0.806
         ],
         [
-          3.43,
-          2.03
+          1.372,
+          0.811
         ],
         [
-          3.496,
-          2.047
+          1.398,
+          0.818
         ],
         [
-          3.559,
-          2.063
+          1.424,
+          0.825
         ],
         [
-          3.621,
-          2.08
+          1.448,
+          0.832
         ],
         [
-          3.678,
-          2.104
+          1.471,
+          0.841
         ],
         [
-          3.72,
-          2.139
+          1.488,
+          0.855
         ],
         [
-          3.74,
-          2.185
+          1.496,
+          0.874
         ],
         [
-          3.743,
-          2.233
+          1.497,
+          0.893
         ],
         [
-          3.742,
-          2.275
+          1.497,
+          0.91
         ],
         [
-          3.759,
-          2.306
+          1.504,
+          0.922
         ],
         [
-          3.809,
-          2.329
+          1.524,
+          0.931
         ],
         [
-          3.891,
-          2.352
+          1.556,
+          0.941
         ],
         [
-          3.984,
-          2.385
+          1.594,
+          0.954
         ]
       ],
-      "surface_z_m": 62.0,
+      "surface_z_m": 24.8,
       "water_body": "sky_tarn"
     }
   ],
@@ -934,39 +935,39 @@
       0.0
     ],
     [
-      6.72,
+      2.688,
       0.0
     ],
     [
-      6.72,
-      4.86
+      2.688,
+      1.944
     ],
     [
       0.0,
-      4.86
+      1.944
     ]
   ],
   "lineage": {
     "surface_mask_sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d",
-    "topology_sha256": "f9e5209c858e5749600d3da6136615060dd750e0aa8f02b3d05ec55b5d7bd587",
+    "topology_sha256": "7ba1a5f850da0d6a0c6d4094b3655b4803a18921c5fcfbd6fb3970bc8c4f162d",
     "world_overview_sha256": "2dfeeeffcc0df6b1e76f6aa4495f1cab3c039f4b07bb532893e15a57dcfdd826"
   },
   "macro_zones": [],
   "nodes": [
     {
       "district_id": "district-starfall-anchorage",
-      "elev_m": 70.1,
+      "elev_m": 28.0,
       "id": "hunting-area-tether-causeway",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Tether Causeway",
       "terrain_safe_gate_dirs": null,
-      "x_km": 3.587,
-      "y_km": 2.955
+      "x_km": 1.435,
+      "y_km": 1.182
     },
     {
       "district_id": "district-starfall-anchorage",
-      "elev_m": 80.9,
+      "elev_m": 32.3,
       "id": "town-starfall-haven",
       "in_water": false,
       "kind": "town",
@@ -977,45 +978,45 @@
         "S",
         "W"
       ],
-      "x_km": 2.869,
-      "y_km": 3.387
+      "x_km": 1.148,
+      "y_km": 1.355
     },
     {
       "district_id": "district-starfall-anchorage",
-      "elev_m": 87.5,
+      "elev_m": 35.1,
       "id": "dungeon-inverted-belfry",
       "in_water": false,
       "kind": "dungeon",
       "name": "The Inverted Belfry",
       "terrain_safe_gate_dirs": null,
-      "x_km": 2.151,
-      "y_km": 2.955
+      "x_km": 0.861,
+      "y_km": 1.182
     },
     {
       "district_id": "district-starfall-anchorage",
-      "elev_m": 70.2,
+      "elev_m": 28.1,
       "id": "hunting-area-mirror-cascade",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Mirror Cascade Basin",
       "terrain_safe_gate_dirs": null,
-      "x_km": 2.8,
-      "y_km": 2.35
+      "x_km": 1.12,
+      "y_km": 0.94
     },
     {
       "district_id": "district-eclipse-observatory",
-      "elev_m": 70.7,
+      "elev_m": 28.3,
       "id": "hunting-area-orrery-bridge",
       "in_water": false,
       "kind": "hunting_area",
       "name": "The Orrery Bridge",
       "terrain_safe_gate_dirs": null,
-      "x_km": 3.464,
-      "y_km": 1.856
+      "x_km": 1.386,
+      "y_km": 0.743
     },
     {
       "district_id": "district-eclipse-observatory",
-      "elev_m": 79.7,
+      "elev_m": 31.9,
       "id": "town-prism-zenith",
       "in_water": false,
       "kind": "town",
@@ -1026,45 +1027,45 @@
         "S",
         "W"
       ],
-      "x_km": 2.594,
-      "y_km": 1.699
+      "x_km": 1.038,
+      "y_km": 0.68
     },
     {
       "district_id": "district-eclipse-observatory",
-      "elev_m": 101.9,
+      "elev_m": 40.8,
       "id": "dungeon-pendulum-sanctum",
       "in_water": false,
       "kind": "dungeon",
       "name": "The Pendulum Sanctum",
       "terrain_safe_gate_dirs": null,
-      "x_km": 2.516,
-      "y_km": 0.972
+      "x_km": 1.006,
+      "y_km": 0.389
     },
     {
       "district_id": "district-eclipse-observatory",
-      "elev_m": 72.1,
+      "elev_m": 28.9,
       "id": "hunting-area-apogee-spire",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Apogee Lens Spire",
       "terrain_safe_gate_dirs": null,
-      "x_km": 3.529,
-      "y_km": 1.025
+      "x_km": 1.412,
+      "y_km": 0.411
     },
     {
       "district_id": "district-nebula-undertide",
-      "elev_m": 70.0,
+      "elev_m": 28.0,
       "id": "hunting-area-kelp-spiral-reef",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Kelp Spiral Reef",
       "terrain_safe_gate_dirs": null,
-      "x_km": 4.544,
-      "y_km": 3.398
+      "x_km": 1.818,
+      "y_km": 1.36
     },
     {
       "district_id": "district-nebula-undertide",
-      "elev_m": 70.1,
+      "elev_m": 28.0,
       "id": "town-undertide-sanctuary",
       "in_water": false,
       "kind": "town",
@@ -1075,45 +1076,45 @@
         "S",
         "W"
       ],
-      "x_km": 4.115,
-      "y_km": 2.758
+      "x_km": 1.646,
+      "y_km": 1.104
     },
     {
       "district_id": "district-nebula-undertide",
-      "elev_m": 84.3,
+      "elev_m": 33.7,
       "id": "dungeon-vesper-cradle",
       "in_water": false,
       "kind": "dungeon",
       "name": "Vesper's Cradle Vault",
       "terrain_safe_gate_dirs": null,
-      "x_km": 4.73,
-      "y_km": 2.23
+      "x_km": 1.892,
+      "y_km": 0.892
     },
     {
       "district_id": "district-nebula-undertide",
-      "elev_m": 70.2,
+      "elev_m": 28.1,
       "id": "hunting-area-abyssal-barometer",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Abyssal Barometer Ridge",
       "terrain_safe_gate_dirs": null,
-      "x_km": 5.349,
-      "y_km": 2.89
+      "x_km": 2.14,
+      "y_km": 1.156
     },
     {
       "district_id": "district-zenith-crown",
-      "elev_m": 80.4,
+      "elev_m": 32.2,
       "id": "hunting-area-aurora-tether",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Aurora Tether Span",
       "terrain_safe_gate_dirs": null,
-      "x_km": 1.165,
-      "y_km": 2.821
+      "x_km": 0.466,
+      "y_km": 1.128
     },
     {
       "district_id": "district-zenith-crown",
-      "elev_m": 79.7,
+      "elev_m": 31.9,
       "id": "town-crown-beacon-citadel",
       "in_water": false,
       "kind": "town",
@@ -1124,45 +1125,45 @@
         "S",
         "W"
       ],
-      "x_km": 1.467,
-      "y_km": 2.135
+      "x_km": 0.587,
+      "y_km": 0.854
     },
     {
       "district_id": "district-zenith-crown",
-      "elev_m": 71.9,
+      "elev_m": 28.8,
       "id": "dungeon-star-heart-nave",
       "in_water": false,
       "kind": "dungeon",
       "name": "Star-Heart Nave",
       "terrain_safe_gate_dirs": null,
-      "x_km": 2.357,
-      "y_km": 2.165
+      "x_km": 0.942,
+      "y_km": 0.866
     },
     {
       "district_id": "district-zenith-crown",
-      "elev_m": 89.7,
+      "elev_m": 36.0,
       "id": "hunting-area-solstice-anchor",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Solstice Anchor Chain",
       "terrain_safe_gate_dirs": null,
-      "x_km": 2.161,
-      "y_km": 2.982
+      "x_km": 0.864,
+      "y_km": 1.193
     },
     {
       "district_id": "district-perigee-abyss",
-      "elev_m": 76.0,
+      "elev_m": 30.4,
       "id": "hunting-area-stalactite-plunge",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Stalactite Plunge Causeway",
       "terrain_safe_gate_dirs": null,
-      "x_km": 3.708,
-      "y_km": 1.187
+      "x_km": 1.483,
+      "y_km": 0.475
     },
     {
       "district_id": "district-perigee-abyss",
-      "elev_m": 138.5,
+      "elev_m": 55.3,
       "id": "town-perigee-diving-station",
       "in_water": false,
       "kind": "town",
@@ -1173,45 +1174,45 @@
         "S",
         "W"
       ],
-      "x_km": 4.55,
-      "y_km": 0.85
+      "x_km": 1.82,
+      "y_km": 0.34
     },
     {
       "district_id": "district-perigee-abyss",
-      "elev_m": 253.7,
+      "elev_m": 101.4,
       "id": "dungeon-submerged-orrery-keel",
       "in_water": false,
       "kind": "dungeon",
       "name": "Submerged Orrery Keel B1",
       "terrain_safe_gate_dirs": null,
-      "x_km": 5.096,
-      "y_km": 1.487
+      "x_km": 2.039,
+      "y_km": 0.595
     },
     {
       "district_id": "district-perigee-abyss",
-      "elev_m": 87.5,
+      "elev_m": 34.9,
       "id": "hunting-area-maelstrom-eye-lip",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Maelstrom Eye Lip",
       "terrain_safe_gate_dirs": null,
-      "x_km": 4.219,
-      "y_km": 1.906
+      "x_km": 1.688,
+      "y_km": 0.763
     },
     {
       "district_id": "district-aphelion-halo-rim",
-      "elev_m": 70.6,
+      "elev_m": 28.2,
       "id": "hunting-area-comet-tether-span",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Comet-Tether Span",
       "terrain_safe_gate_dirs": null,
-      "x_km": 3.228,
-      "y_km": 3.001
+      "x_km": 1.291,
+      "y_km": 1.2
     },
     {
       "district_id": "district-aphelion-halo-rim",
-      "elev_m": 70.0,
+      "elev_m": 28.0,
       "id": "town-aphelion-buoy-haven",
       "in_water": false,
       "kind": "town",
@@ -1222,45 +1223,45 @@
         "S",
         "W"
       ],
-      "x_km": 4.019,
-      "y_km": 3.335
+      "x_km": 1.608,
+      "y_km": 1.334
     },
     {
       "district_id": "district-aphelion-halo-rim",
-      "elev_m": 70.1,
+      "elev_m": 28.0,
       "id": "dungeon-comet-core-geode",
       "in_water": false,
       "kind": "dungeon",
       "name": "Comet-Core Geode B1",
       "terrain_safe_gate_dirs": null,
-      "x_km": 3.868,
-      "y_km": 4.01
+      "x_km": 1.547,
+      "y_km": 1.604
     },
     {
       "district_id": "district-aphelion-halo-rim",
-      "elev_m": 83.2,
+      "elev_m": 33.3,
       "id": "hunting-area-outer-orbit-drift",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Outer Orbit Drift",
       "terrain_safe_gate_dirs": null,
-      "x_km": 2.905,
-      "y_km": 3.791
+      "x_km": 1.162,
+      "y_km": 1.516
     },
     {
       "district_id": "district-libration-mirror-shoals",
-      "elev_m": 141.6,
+      "elev_m": 56.6,
       "id": "hunting-area-silver-tide-causeway",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Silver-Tide Causeway",
       "terrain_safe_gate_dirs": null,
-      "x_km": 2.25,
-      "y_km": 0.95
+      "x_km": 0.9,
+      "y_km": 0.38
     },
     {
       "district_id": "district-libration-mirror-shoals",
-      "elev_m": 88.1,
+      "elev_m": 35.3,
       "id": "town-libration-balance-haven",
       "in_water": false,
       "kind": "town",
@@ -1271,45 +1272,45 @@
         "S",
         "W"
       ],
-      "x_km": 2.45,
-      "y_km": 1.6
+      "x_km": 0.98,
+      "y_km": 0.64
     },
     {
       "district_id": "district-libration-mirror-shoals",
-      "elev_m": 85.5,
+      "elev_m": 34.3,
       "id": "dungeon-sunken-syzygy-dome",
       "in_water": false,
       "kind": "dungeon",
       "name": "Sunken Syzygy Dome B1",
       "terrain_safe_gate_dirs": null,
-      "x_km": 1.679,
-      "y_km": 2.045
+      "x_km": 0.671,
+      "y_km": 0.818
     },
     {
       "district_id": "district-libration-mirror-shoals",
-      "elev_m": 267.5,
+      "elev_m": 107.0,
       "id": "hunting-area-crescent-reflector-reef",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Crescent Reflector Reef",
       "terrain_safe_gate_dirs": null,
-      "x_km": 1.285,
-      "y_km": 1.277
+      "x_km": 0.514,
+      "y_km": 0.511
     },
     {
       "district_id": "district-umbrage-prism-atoll",
-      "elev_m": 85.1,
+      "elev_m": 34.0,
       "id": "hunting-area-violet-spectrum-span",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Violet Spectrum Span",
       "terrain_safe_gate_dirs": null,
-      "x_km": 5.87,
-      "y_km": 2.067
+      "x_km": 2.348,
+      "y_km": 0.827
     },
     {
       "district_id": "district-umbrage-prism-atoll",
-      "elev_m": 70.9,
+      "elev_m": 28.3,
       "id": "town-umbrage-focal-sanctum",
       "in_water": false,
       "kind": "town",
@@ -1320,45 +1321,45 @@
         "S",
         "W"
       ],
-      "x_km": 5.555,
-      "y_km": 2.668
+      "x_km": 2.222,
+      "y_km": 1.067
     },
     {
       "district_id": "district-umbrage-prism-atoll",
-      "elev_m": 73.8,
+      "elev_m": 29.5,
       "id": "dungeon-shadow-refraction-crypt",
       "in_water": false,
       "kind": "dungeon",
       "name": "Shadow Refraction Crypt",
       "terrain_safe_gate_dirs": null,
-      "x_km": 4.704,
-      "y_km": 2.453
+      "x_km": 1.882,
+      "y_km": 0.981
     },
     {
       "district_id": "district-umbrage-prism-atoll",
-      "elev_m": 251.3,
+      "elev_m": 100.5,
       "id": "hunting-area-indigo-caustic-arch",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Indigo Caustic Arch",
       "terrain_safe_gate_dirs": null,
-      "x_km": 5.15,
-      "y_km": 1.5
+      "x_km": 2.06,
+      "y_km": 0.6
     },
     {
       "district_id": "district-aurora-chime-atoll",
-      "elev_m": 113.8,
+      "elev_m": 45.4,
       "id": "hunting-area-resonance-tether-causeway",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Resonance Tether Causeway",
       "terrain_safe_gate_dirs": null,
-      "x_km": 2.474,
-      "y_km": 3.441
+      "x_km": 0.99,
+      "y_km": 1.376
     },
     {
       "district_id": "district-aurora-chime-atoll",
-      "elev_m": 229.4,
+      "elev_m": 91.8,
       "id": "town-aurora-bell-sanctuary",
       "in_water": false,
       "kind": "town",
@@ -1369,45 +1370,45 @@
         "S",
         "W"
       ],
-      "x_km": 1.59,
-      "y_km": 3.525
+      "x_km": 0.636,
+      "y_km": 1.41
     },
     {
       "district_id": "district-aurora-chime-atoll",
-      "elev_m": 83.9,
+      "elev_m": 33.6,
       "id": "dungeon-stalactite-carillon-nave",
       "in_water": false,
       "kind": "dungeon",
       "name": "Stalactite Carillon Nave",
       "terrain_safe_gate_dirs": null,
-      "x_km": 1.226,
-      "y_km": 2.859
+      "x_km": 0.49,
+      "y_km": 1.144
     },
     {
       "district_id": "district-aurora-chime-atoll",
-      "elev_m": 72.5,
+      "elev_m": 29.0,
       "id": "hunting-area-magnetosphere-ribbon-arch",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Magnetosphere Ribbon Arch",
       "terrain_safe_gate_dirs": null,
-      "x_km": 2.205,
-      "y_km": 2.638
+      "x_km": 0.882,
+      "y_km": 1.055
     },
     {
       "district_id": "district-penumbra-prism-reef",
-      "elev_m": 73.9,
+      "elev_m": 29.5,
       "id": "hunting-area-penumbra-refraction-causeway",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Penumbra Refraction Causeway",
       "terrain_safe_gate_dirs": null,
-      "x_km": 3.66,
-      "y_km": 1.577
+      "x_km": 1.464,
+      "y_km": 0.631
     },
     {
       "district_id": "district-penumbra-prism-reef",
-      "elev_m": 74.1,
+      "elev_m": 29.6,
       "id": "town-penumbra-prism-haven",
       "in_water": false,
       "kind": "town",
@@ -1418,45 +1419,45 @@
         "S",
         "W"
       ],
-      "x_km": 2.999,
-      "y_km": 1.087
+      "x_km": 1.2,
+      "y_km": 0.435
     },
     {
       "district_id": "district-penumbra-prism-reef",
-      "elev_m": 70.9,
+      "elev_m": 28.4,
       "id": "dungeon-twilight-coral-crypt",
       "in_water": false,
       "kind": "dungeon",
       "name": "Twilight Coral Crypt",
       "terrain_safe_gate_dirs": null,
-      "x_km": 3.37,
-      "y_km": 0.85
+      "x_km": 1.348,
+      "y_km": 0.34
     },
     {
       "district_id": "district-penumbra-prism-reef",
-      "elev_m": 101.2,
+      "elev_m": 40.4,
       "id": "hunting-area-corona-flare-arch",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Corona-Flare Arch",
       "terrain_safe_gate_dirs": null,
-      "x_km": 4.218,
-      "y_km": 0.881
+      "x_km": 1.687,
+      "y_km": 0.352
     },
     {
       "district_id": "district-celestial-astrolabe-atoll",
-      "elev_m": 70.0,
+      "elev_m": 28.0,
       "id": "hunting-area-armillary-ring-causeway",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Armillary Ring Causeway",
       "terrain_safe_gate_dirs": null,
-      "x_km": 4.326,
-      "y_km": 3.95
+      "x_km": 1.73,
+      "y_km": 1.58
     },
     {
       "district_id": "district-celestial-astrolabe-atoll",
-      "elev_m": 70.0,
+      "elev_m": 28.0,
       "id": "town-celestial-astrolabe-sanctuary",
       "in_water": false,
       "kind": "town",
@@ -1467,74 +1468,74 @@
         "S",
         "W"
       ],
-      "x_km": 4.338,
-      "y_km": 3.22
+      "x_km": 1.735,
+      "y_km": 1.288
     },
     {
       "district_id": "district-celestial-astrolabe-atoll",
-      "elev_m": 70.1,
+      "elev_m": 28.0,
       "id": "dungeon-starlight-orrery-nave",
       "in_water": false,
       "kind": "dungeon",
       "name": "Starlight Orrery Nave",
       "terrain_safe_gate_dirs": null,
-      "x_km": 5.19,
-      "y_km": 3.01
+      "x_km": 2.076,
+      "y_km": 1.204
     },
     {
       "district_id": "district-celestial-astrolabe-atoll",
-      "elev_m": 70.0,
+      "elev_m": 28.0,
       "id": "hunting-area-equinox-zenith-arch",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Equinox-Zenith Arch",
       "terrain_safe_gate_dirs": null,
-      "x_km": 5.331,
-      "y_km": 3.834
+      "x_km": 2.132,
+      "y_km": 1.534
     },
     {
       "district_id": "district-solstice-pendulum-atoll",
-      "elev_m": 76.7,
+      "elev_m": 30.7,
       "id": "hunting-area-solstice-chain-causeway",
       "in_water": false,
       "kind": "hunting_area",
       "name": "Solstice-Chain Causeway",
       "terrain_safe_gate_dirs": null,
-      "x_km": 0.85,
-      "y_km": 2.08
+      "x_km": 0.34,
+      "y_km": 0.833
     }
   ],
   "plateau_terraces": [],
   "ridges": [
     {
-      "amp_m": 225.0,
+      "amp_m": 90.0,
       "id": "halo-nw-arc",
-      "rx_km": 0.756,
-      "ry_km": 0.559,
-      "x_km": 1.484,
-      "y_km": 1.142
+      "rx_km": 0.302,
+      "ry_km": 0.224,
+      "x_km": 0.594,
+      "y_km": 0.457
     },
     {
-      "amp_m": 205.0,
+      "amp_m": 82.0,
       "id": "halo-ne-arc",
-      "rx_km": 0.756,
-      "ry_km": 0.608,
-      "x_km": 5.124,
-      "y_km": 1.288
+      "rx_km": 0.302,
+      "ry_km": 0.243,
+      "x_km": 2.05,
+      "y_km": 0.515
     },
     {
-      "amp_m": 180.0,
+      "amp_m": 72.0,
       "id": "halo-sw-arc",
-      "rx_km": 0.812,
-      "ry_km": 0.559,
-      "x_km": 1.596,
-      "y_km": 3.718
+      "rx_km": 0.325,
+      "ry_km": 0.224,
+      "x_km": 0.638,
+      "y_km": 1.487
     }
   ],
   "schema_version": "3.1.0-step0-3-l0",
   "surface_mask_sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d",
   "title": "The Shattered Halo \u2014 Step 0\u20133 Deterministic Vector Map",
-  "topology_sha256": "f9e5209c858e5749600d3da6136615060dd750e0aa8f02b3d05ec55b5d7bd587",
+  "topology_sha256": "7ba1a5f850da0d6a0c6d4094b3655b4803a18921c5fcfbd6fb3970bc8c4f162d",
   "vector_continent_id": "continent-03-shattered-halo",
   "verification": {
     "all_rivers_downhill": true,
@@ -1543,12 +1544,12 @@
     "hydrology_checks": [
       {
         "flows_downhill": true,
-        "head_elev_m": 280.3,
+        "head_elev_m": 112.1,
         "id": "shattered-halo-highland-river",
         "max_uphill_step_m": 0.0,
         "mouth_connected": true,
-        "mouth_elev_m": 66.2,
-        "sinuosity": 1.229
+        "mouth_elev_m": 26.5,
+        "sinuosity": 1.228
       }
     ],
     "l0_derivation": {
@@ -1569,10 +1570,10 @@
     }
   },
   "world_bbox_km": [
-    23.04,
-    4.86,
-    29.76,
-    9.72
+    9.216,
+    1.944,
+    11.904,
+    3.888
   ],
   "world_overview_sha256": "2dfeeeffcc0df6b1e76f6aa4495f1cab3c039f4b07bb532893e15a57dcfdd826"
 }

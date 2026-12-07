@@ -8,10 +8,10 @@
       "id": "kettle-whistle-viaduct",
       "travel_mode": "root_train",
       "world_xy_km": [
-        26.88,
-        12.42
+        10.752,
+        4.968
       ],
-      "world_z_m": 85.1,
+      "world_z_m": 34.0,
       "xy_source": "world-godscar-atlas.json world-overview route waypoint [56,46]",
       "z_source": "content/studio/maps/step4/continent-01-hearthbloom-basin-step4.json routes[id=highway-hearthbloom-se--clockwork-sw].elevation_profile_m[-1] (border end)"
     },
@@ -23,10 +23,10 @@
       "id": "canopy-causeway-crossing",
       "travel_mode": "overland_road",
       "world_xy_km": [
-        13.44,
-        16.02
+        5.376,
+        6.408
       ],
-      "world_z_m": 84.4,
+      "world_z_m": 33.8,
       "xy_source": "world-godscar-atlas.json world-overview route [38,46]->[17,74] crossing the shared bbox edge",
       "z_source": "content/studio/maps/step4/continent-01-hearthbloom-basin-step4.json routes[id=highway-hearthbloom-sw--verdant-se].elevation_profile_m[-1] (border end)"
     },
@@ -38,8 +38,8 @@
       "id": "frostbound-glacier-pass",
       "travel_mode": "mountain_pass",
       "world_xy_km": [
-        22.122,
-        5.67
+        8.8488,
+        2.268
       ],
       "world_z_m": null,
       "xy_source": "world-godscar-atlas.json world-overview route [38,46]->[49,12] crossing the shared bbox edge",
@@ -53,8 +53,8 @@
       "id": "umbral-moor-road",
       "travel_mode": "overland_road",
       "world_xy_km": [
-        13.44,
-        8.898
+        5.376,
+        3.5592
       ],
       "world_z_m": null,
       "xy_source": "world-godscar-atlas.json world-overview route [38,46]->[15,16] crossing the shared bbox edge",
@@ -68,8 +68,8 @@
       "id": "clockwork-ember-road",
       "travel_mode": "overland_road",
       "world_xy_km": [
-        36.48,
-        11.129
+        14.592,
+        4.4516
       ],
       "world_z_m": null,
       "xy_source": "world-godscar-atlas.json world-overview route [67,42]->[90,40] crossing the shared bbox edge",
@@ -83,8 +83,8 @@
       "id": "clockwork-astral-road",
       "travel_mode": "overland_road",
       "world_xy_km": [
-        35.52,
-        7.56
+        14.208,
+        3.024
       ],
       "world_z_m": null,
       "xy_source": "world-godscar-atlas.json world-overview route [67,42]->[81,14] crossing the shared bbox edge",
@@ -98,8 +98,8 @@
       "id": "clockwork-stormtide-ferry",
       "travel_mode": "port_ferry",
       "world_xy_km": [
-        34.326,
-        17.955
+        13.7304,
+        7.182
       ],
       "world_z_m": null,
       "xy_source": "world-godscar-atlas.json world-overview route [67,42]->[74,80] crossing the shared bbox edge",
@@ -338,6 +338,7 @@
       "evidence": "continent-10 travel_link ancient_bridge (Abyssal Siphon Lock)"
     }
   ],
+  "px_per_km": 250,
   "realms": [
     {
       "id": "surface",
@@ -526,9 +527,9 @@
         "width_px": 1672
       },
       "world_frame_km": {
-        "height_km": 27.0,
+        "height_km": 10.8,
         "origin": "NW",
-        "width_km": 48.0
+        "width_km": 19.2
       }
     },
     {
@@ -558,9 +559,9 @@
       ],
       "reference_mask_status": "pending_phase2",
       "world_frame_km": {
-        "height_km": 27.0,
+        "height_km": 10.8,
         "origin": "NW",
-        "width_km": 48.0
+        "width_km": 19.2
       }
     },
     {
@@ -590,9 +591,9 @@
       ],
       "reference_mask_status": "pending_phase2",
       "world_frame_km": {
-        "height_km": 27.0,
+        "height_km": 10.8,
         "origin": "NW",
-        "width_km": 48.0
+        "width_km": 19.2
       }
     },
     {
@@ -622,9 +623,9 @@
       ],
       "reference_mask_status": "pending_phase2",
       "world_frame_km": {
-        "height_km": 27.0,
+        "height_km": 10.8,
         "origin": "NW",
-        "width_km": 48.0
+        "width_km": 19.2
       }
     },
     {
@@ -654,9 +655,9 @@
       ],
       "reference_mask_status": "pending_phase2",
       "world_frame_km": {
-        "height_km": 27.0,
+        "height_km": 10.8,
         "origin": "NW",
-        "width_km": 48.0
+        "width_km": 19.2
       }
     }
   ],
@@ -710,10 +711,10 @@
       "realm_id": "surface",
       "sea_edges": [],
       "world_bbox_km": [
-        13.44,
-        5.67,
-        28.8,
-        17.955
+        5.376,
+        2.268,
+        11.52,
+        7.182
       ]
     },
     {
@@ -768,10 +769,10 @@
         "S"
       ],
       "world_bbox_km": [
-        28.8,
-        7.56,
-        36.48,
-        17.955
+        11.52,
+        3.024,
+        14.592,
+        7.182
       ]
     },
     {
@@ -795,10 +796,10 @@
       "realm_id": "surface",
       "sea_edges": [],
       "world_bbox_km": [
-        23.04,
-        4.86,
-        29.76,
-        9.72
+        9.216,
+        1.944,
+        11.904,
+        3.888
       ]
     },
     {
@@ -853,9 +854,9 @@
       ],
       "world_bbox_km": [
         0.0,
-        10.8,
-        13.44,
-        27.0
+        4.32,
+        5.376,
+        10.8
       ]
     },
     {
@@ -907,10 +908,10 @@
       "realm_id": "surface",
       "sea_edges": [],
       "world_bbox_km": [
-        13.44,
+        5.376,
         0.0,
-        30.72,
-        5.67
+        12.288,
+        2.268
       ]
     },
     {
@@ -968,10 +969,10 @@
         "SW"
       ],
       "world_bbox_km": [
-        36.48,
-        7.56,
-        48.0,
-        17.955
+        14.592,
+        3.024,
+        19.2,
+        7.182
       ]
     },
     {
@@ -1032,10 +1033,10 @@
         "NW"
       ],
       "world_bbox_km": [
-        26.88,
-        17.955,
-        48.0,
-        27.0
+        10.752,
+        7.182,
+        19.2,
+        10.8
       ]
     },
     {
@@ -1089,8 +1090,8 @@
       "world_bbox_km": [
         0.0,
         0.0,
-        13.44,
-        10.8
+        5.376,
+        4.32
       ]
     },
     {
@@ -1146,10 +1147,10 @@
         "SE"
       ],
       "world_bbox_km": [
-        30.72,
+        12.288,
         0.0,
-        48.0,
-        7.56
+        19.2,
+        3.024
       ]
     },
     {
@@ -1175,8 +1176,8 @@
       "world_bbox_km": [
         0.0,
         0.0,
-        48.0,
-        27.0
+        19.2,
+        10.8
       ]
     },
     {
@@ -1202,8 +1203,8 @@
       "world_bbox_km": [
         0.0,
         0.0,
-        48.0,
-        27.0
+        19.2,
+        10.8
       ]
     },
     {
@@ -1229,8 +1230,8 @@
       "world_bbox_km": [
         0.0,
         0.0,
-        48.0,
-        27.0
+        19.2,
+        10.8
       ]
     },
     {
@@ -1256,8 +1257,8 @@
       "world_bbox_km": [
         0.0,
         0.0,
-        48.0,
-        27.0
+        19.2,
+        10.8
       ]
     }
   ],
@@ -1301,8 +1302,8 @@
         "airship"
       ],
       "world_xy_km": [
-        25.92,
-        7.56
+        10.368,
+        3.024
       ],
       "world_z_m": null,
       "xy_source": "world-godscar-atlas.json world-overview marker continent:continent-03-shattered-halo [54,28]",
@@ -1318,8 +1319,8 @@
         "sea_stair_descent"
       ],
       "world_xy_km": [
-        44.64,
-        24.57
+        17.856,
+        9.828
       ],
       "world_z_m": null,
       "xy_source": "world-godscar-atlas.json world-overview marker Thalassor's Trench Stairs [93,91]",
@@ -1334,8 +1335,8 @@
         "chasm_descent"
       ],
       "world_xy_km": [
-        22.56,
-        20.25
+        9.024,
+        8.1
       ],
       "world_z_m": null,
       "xy_source": "world-godscar-atlas.json world-overview marker The Buried Maw Descent [47,75]",
@@ -1351,8 +1352,8 @@
         "spiral_sky_stairs"
       ],
       "world_xy_km": [
-        44.64,
-        4.05
+        17.856,
+        1.62
       ],
       "world_z_m": null,
       "xy_source": "world-godscar-atlas.json world-overview marker Astral Sky-Spire & Airships [93,15]",
@@ -1368,8 +1369,8 @@
         "bridge_return"
       ],
       "world_xy_km": [
-        1.92,
-        9.72
+        0.768,
+        3.888
       ],
       "world_z_m": null,
       "xy_source": "world-godscar-atlas.json world-overview marker Pale Crossing Mist-Bridge [4,36]",
@@ -1383,10 +1384,10 @@
       ],
       "id": "central-godscar-drainage",
       "inflow_region": "continent-05-frostbound",
-      "inflow_z_m": 134.9,
+      "inflow_z_m": 54.0,
       "ocean_mouth_region": "continent-04-verdant",
       "outflow_region": "continent-04-verdant",
-      "outflow_z_m": 8.0,
+      "outflow_z_m": 3.2,
       "z_sources": {
         "inflow_z_m": "content/studio/maps/step0-3/continent-01-hearthbloom-basin-step0-3.json verification.hydrology_checks[id=glaze-river].head_elev_m",
         "outflow_z_m": "content/studio/maps/step0-3/continent-04-verdant-step0-3.json verification.hydrology_checks[id=verdant-main].mouth_elev_m"

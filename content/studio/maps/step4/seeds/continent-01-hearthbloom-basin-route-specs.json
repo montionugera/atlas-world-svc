@@ -9,22 +9,22 @@
       "gateway_type": "road",
       "route_type": "main_road",
       "priority": "built",
-      "walk_minutes": 10,
-      "computed_walk_minutes": 8.9,
-      "length_km": 1.6,
+      "walk_minutes": 4,
+      "computed_walk_minutes": 3.6,
+      "length_km": 0.64,
       "transition": "The clover gives way to pale clay and the creek warms slightly; the road climbs a little as white domes appear above the rim.",
       "waypoints_km": [
         [
-          6.0,
-          5.0
+          2.4,
+          2.0
         ],
         [
-          5.69,
-          4.27
+          2.276,
+          1.708
         ],
         [
-          5.04,
-          3.8
+          2.016,
+          1.52
         ]
       ]
     },
@@ -36,38 +36,38 @@
       "gateway_type": "stairs",
       "route_type": "main_road",
       "priority": "built",
-      "walk_minutes": 15,
-      "computed_walk_minutes": 13.6,
-      "length_km": 2.44,
+      "walk_minutes": 6,
+      "computed_walk_minutes": 5.4,
+      "length_km": 0.98,
       "transition": "Brick steps climb from warm clover into cooler, drier air, and the creek sounds drop away behind you as kiln updrafts begin.",
       "waypoints_km": [
         [
-          6.06,
-          4.92
+          2.424,
+          1.968
         ],
         [
-          6.25,
-          4.88
+          2.5,
+          1.952
         ],
         [
-          6.48,
-          4.58
+          2.592,
+          1.832
         ],
         [
-          6.32,
-          4.15
+          2.528,
+          1.66
         ],
         [
-          6.68,
-          3.68
+          2.672,
+          1.472
         ],
         [
-          6.74,
-          3.22
+          2.696,
+          1.288
         ],
         [
-          6.62,
-          2.89
+          2.648,
+          1.156
         ]
       ],
       "is_pilot": true,
@@ -77,13 +77,13 @@
       "to_entrance_id": "gate-kilnwatch-south",
       "bridge_crossings": [],
       "elevation_profile_m": [
-        55,
-        58,
-        75,
-        120,
-        185,
-        240,
-        275
+        22.0,
+        23.2,
+        30.0,
+        48.0,
+        74.0,
+        96.0,
+        110.0
       ]
     },
     {
@@ -94,22 +94,22 @@
       "gateway_type": "bridge",
       "route_type": "main_road",
       "priority": "P0",
-      "walk_minutes": 13,
-      "computed_walk_minutes": 15.5,
-      "length_km": 2.79,
+      "walk_minutes": 5,
+      "computed_walk_minutes": 6.2,
+      "length_km": 1.12,
       "transition": "A bridge crosses the Glaze River just below where the meadow creeks join it, and the road climbs west into steam from the mineral pools.",
       "waypoints_km": [
         [
-          6.0,
-          5.0
+          2.4,
+          2.0
         ],
         [
-          4.63,
-          5.26
+          1.852,
+          2.104
         ],
         [
-          3.6,
-          6.2
+          1.44,
+          2.48
         ]
       ]
     },
@@ -121,22 +121,22 @@
       "gateway_type": "road",
       "route_type": "wilderness_trail",
       "priority": "P1",
-      "walk_minutes": 22,
-      "computed_walk_minutes": 19.8,
-      "length_km": 3.57,
+      "walk_minutes": 9,
+      "computed_walk_minutes": 7.9,
+      "length_km": 1.43,
       "transition": "The trail leaves the orchard east of Maro Bell and enters damp shade as the first banyan roots cross the path.",
       "waypoints_km": [
         [
-          6.0,
-          5.0
+          2.4,
+          2.0
         ],
         [
-          7.58,
-          4.18
+          3.032,
+          1.672
         ],
         [
-          9.36,
-          4.0
+          3.744,
+          1.6
         ]
       ]
     },
@@ -148,22 +148,22 @@
       "gateway_type": "ford",
       "route_type": "main_road",
       "priority": "P0",
-      "walk_minutes": 12,
-      "computed_walk_minutes": 12.4,
-      "length_km": 2.24,
+      "walk_minutes": 5,
+      "computed_walk_minutes": 5.0,
+      "length_km": 0.9,
       "transition": "The terraces end at the aqueduct spill, and the ford leads down into wet warm channels and fog.",
       "waypoints_km": [
         [
-          7.44,
-          7.8
+          2.976,
+          3.12
         ],
         [
-          6.32,
-          7.86
+          2.528,
+          3.144
         ],
         [
-          5.4,
-          8.5
+          2.16,
+          3.4
         ]
       ]
     },
@@ -175,22 +175,22 @@
       "gateway_type": "pass",
       "route_type": "main_road",
       "priority": "P0",
-      "walk_minutes": 14,
-      "computed_walk_minutes": 11.6,
-      "length_km": 2.09,
+      "walk_minutes": 6,
+      "computed_walk_minutes": 4.6,
+      "length_km": 0.84,
       "transition": "A pass over the dry ridge, with the orchards behind you and the trench ahead showing grey ash slopes.",
       "waypoints_km": [
         [
-          7.44,
-          7.8
+          2.976,
+          3.12
         ],
         [
-          8.06,
-          6.96
+          3.224,
+          2.784
         ],
         [
-          9.0,
-          6.5
+          3.6,
+          2.6
         ]
       ]
     },
@@ -202,22 +202,22 @@
       "gateway_type": "tunnel",
       "route_type": "main_road",
       "priority": "built",
-      "walk_minutes": 15,
-      "computed_walk_minutes": 14.6,
-      "length_km": 2.62,
+      "walk_minutes": 6,
+      "computed_walk_minutes": 5.8,
+      "length_km": 1.05,
       "transition": "A firebrick tunnel leads from the dry trench into a wetter place where the walls turn from ash to resin and roots.",
       "waypoints_km": [
         [
-          9.0,
-          6.5
+          3.6,
+          2.6
         ],
         [
-          9.53,
-          5.3
+          3.812,
+          2.12
         ],
         [
-          9.36,
-          4.0
+          3.744,
+          1.6
         ]
       ]
     },
@@ -229,22 +229,22 @@
       "gateway_type": "road",
       "route_type": "main_road",
       "priority": "P0",
-      "walk_minutes": 16,
-      "computed_walk_minutes": 17.1,
-      "length_km": 3.08,
+      "walk_minutes": 6,
+      "computed_walk_minutes": 6.8,
+      "length_km": 1.23,
       "transition": "The road climbs from damp root shade into dry stone, and the air becomes cooler and windier.",
       "waypoints_km": [
         [
-          9.36,
-          4.0
+          3.744,
+          1.6
         ],
         [
-          7.85,
-          3.71
+          3.14,
+          1.484
         ],
         [
-          6.6,
-          2.8
+          2.64,
+          1.12
         ]
       ]
     },
@@ -256,22 +256,22 @@
       "gateway_type": "stairs",
       "route_type": "ancient_route",
       "priority": "built",
-      "walk_minutes": 14,
-      "computed_walk_minutes": 10.7,
-      "length_km": 1.92,
+      "walk_minutes": 6,
+      "computed_walk_minutes": 4.3,
+      "length_km": 0.77,
       "transition": "An old stair climbs from the lake rim to the kiln terraces, and the white clay turns to dry stone as the air cools.",
       "waypoints_km": [
         [
-          5.04,
-          3.8
+          2.016,
+          1.52
         ],
         [
-          5.96,
-          3.52
+          2.384,
+          1.408
         ],
         [
-          6.6,
-          2.8
+          2.64,
+          1.12
         ]
       ]
     },
@@ -283,22 +283,22 @@
       "gateway_type": "bridge",
       "route_type": "wilderness_trail",
       "priority": "P1",
-      "walk_minutes": 12,
-      "computed_walk_minutes": 16.0,
-      "length_km": 2.88,
+      "walk_minutes": 5,
+      "computed_walk_minutes": 6.4,
+      "length_km": 1.15,
       "transition": "A footbridge crosses a warm creek on a rough path, and steam from the Ginger terraces appears in the trees to the south-west.",
       "waypoints_km": [
         [
-          5.04,
-          3.8
+          2.016,
+          1.52
         ],
         [
-          4.61,
-          5.17
+          1.844,
+          2.068
         ],
         [
-          3.6,
-          6.2
+          1.44,
+          2.48
         ]
       ]
     },
@@ -310,22 +310,22 @@
       "gateway_type": "road",
       "route_type": "main_road",
       "priority": "built",
-      "walk_minutes": 12,
-      "computed_walk_minutes": 11.3,
-      "length_km": 2.03,
+      "walk_minutes": 5,
+      "computed_walk_minutes": 4.5,
+      "length_km": 0.81,
       "transition": "The road leaves the steam, climbs through trees to a breezier bluff, and cinnamon bark windbreaks replace the ginger fields.",
       "waypoints_km": [
         [
-          3.6,
-          6.2
+          1.44,
+          2.48
         ],
         [
-          3.36,
-          5.22
+          1.344,
+          2.088
         ],
         [
-          2.64,
-          4.5
+          1.056,
+          1.8
         ]
       ]
     },
@@ -337,22 +337,22 @@
       "gateway_type": "stairs",
       "route_type": "wilderness_trail",
       "priority": "P1",
-      "walk_minutes": 24,
-      "computed_walk_minutes": 16.7,
-      "length_km": 3.0,
+      "walk_minutes": 10,
+      "computed_walk_minutes": 6.7,
+      "length_km": 1.2,
       "transition": "Steps follow the run-off from the travertine pools beside the Glaze River down to the delta, ending in fog and braided channels.",
       "waypoints_km": [
         [
-          3.6,
-          6.2
+          1.44,
+          2.48
         ],
         [
-          4.76,
-          7.14
+          1.904,
+          2.856
         ],
         [
-          5.4,
-          8.5
+          2.16,
+          3.4
         ]
       ]
     },
@@ -364,22 +364,22 @@
       "gateway_type": "pass",
       "route_type": "main_road",
       "priority": "P0",
-      "walk_minutes": 20,
-      "computed_walk_minutes": 13.4,
-      "length_km": 2.42,
+      "walk_minutes": 8,
+      "computed_walk_minutes": 5.4,
+      "length_km": 0.97,
       "transition": "The pass climbs from the forest edge through old trees onto bare ground and strong dry wind, and the first ceramic pipes can be heard well before the arches are seen.",
       "waypoints_km": [
         [
-          2.64,
-          4.5
+          1.056,
+          1.8
         ],
         [
-          2.32,
-          3.33
+          0.928,
+          1.332
         ],
         [
-          1.44,
-          2.5
+          0.576,
+          1.0
         ]
       ]
     },
@@ -391,22 +391,22 @@
       "gateway_type": "road",
       "route_type": "wilderness_trail",
       "priority": "P2",
-      "walk_minutes": 15,
-      "computed_walk_minutes": 16.3,
-      "length_km": 2.94,
+      "walk_minutes": 6,
+      "computed_walk_minutes": 6.5,
+      "length_km": 1.18,
       "transition": "A trail climbs north from the bluff through old forest beside the Glaze River into wetter air, ending at the caldera rim with mist below.",
       "waypoints_km": [
         [
-          2.64,
-          4.5
-        ],
-        [
-          2.8,
-          3.04
-        ],
-        [
-          3.6,
+          1.056,
           1.8
+        ],
+        [
+          1.12,
+          1.216
+        ],
+        [
+          1.44,
+          0.72
         ]
       ]
     },
@@ -418,22 +418,22 @@
       "gateway_type": "tunnel",
       "route_type": "ancient_route",
       "priority": "P2",
-      "walk_minutes": 18,
-      "computed_walk_minutes": 13.1,
-      "length_km": 2.36,
+      "walk_minutes": 7,
+      "computed_walk_minutes": 5.2,
+      "length_km": 0.94,
       "transition": "An old tunnel runs from the wet caldera under the ridge, and you leave the mist for bare, dry wind at the far end, above a deep forested valley.",
       "waypoints_km": [
         [
-          3.6,
-          1.8
-        ],
-        [
-          2.42,
-          1.85
-        ],
-        [
           1.44,
-          2.5
+          0.72
+        ],
+        [
+          0.968,
+          0.74
+        ],
+        [
+          0.576,
+          1.0
         ]
       ]
     },
@@ -445,22 +445,22 @@
       "gateway_type": "bridge",
       "route_type": "ancient_route",
       "priority": "P2",
-      "walk_minutes": 20,
-      "computed_walk_minutes": 17.9,
-      "length_km": 3.23,
+      "walk_minutes": 8,
+      "computed_walk_minutes": 7.2,
+      "length_km": 1.29,
       "transition": "An old bridge crosses a gap between the caldera and the kiln terraces; the mist stays behind you and the stone gets drier.",
       "waypoints_km": [
         [
-          3.6,
-          1.8
+          1.44,
+          0.72
         ],
         [
-          5.21,
-          1.98
+          2.084,
+          0.792
         ],
         [
-          6.6,
-          2.8
+          2.64,
+          1.12
         ]
       ]
     },
@@ -472,22 +472,22 @@
       "gateway_type": "road",
       "route_type": "main_road",
       "priority": "P0",
-      "walk_minutes": 22,
-      "computed_walk_minutes": 19.2,
-      "length_km": 3.45,
+      "walk_minutes": 9,
+      "computed_walk_minutes": 7.7,
+      "length_km": 1.38,
       "transition": "The road leaves the clover and runs south-east, narrowing into the choke point guarded by Daro Post before it opens onto the grey ash slopes of the trench.",
       "waypoints_km": [
         [
-          6.0,
-          5.0
+          2.4,
+          2.0
         ],
         [
-          7.32,
-          6.1
+          2.928,
+          2.44
         ],
         [
-          9.0,
-          6.5
+          3.6,
+          2.6
         ]
       ]
     },
@@ -499,22 +499,22 @@
       "gateway_type": "road",
       "route_type": "wilderness_trail",
       "priority": "P1",
-      "walk_minutes": 16,
-      "computed_walk_minutes": 14.3,
-      "length_km": 2.57,
+      "walk_minutes": 6,
+      "computed_walk_minutes": 5.7,
+      "length_km": 1.03,
       "transition": "The trail leaves the forest edge of the bluff, drops east-north-east through open woodland and ends at the pale clay rim of the Porcelain Cradle.",
       "waypoints_km": [
         [
-          2.64,
-          4.5
+          1.056,
+          1.8
         ],
         [
-          3.76,
-          3.86
+          1.504,
+          1.544
         ],
         [
-          5.04,
-          3.8
+          2.016,
+          1.52
         ]
       ]
     }

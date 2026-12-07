@@ -21,6 +21,7 @@
     "schema_version": { "const": "1.0.0" },
     "world_id": { "const": "world-history-cradle-of-embers" },
     "unit_contract": { "const": "1u = 1m" },
+    "px_per_km": { "type": "integer", "minimum": 1 },
     "realms": {
       "type": "array",
       "minItems": 5,
