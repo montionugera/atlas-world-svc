@@ -4506,8 +4506,9 @@
     "title": "Wave 1 scale-aware map tooling: L0 px_per_km drives Step 0-5 + 1:2.5 tmp_path proof",
     "from_idea": "I-436",
     "created_at": "2026-12-07T05:51:48.125959+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-07T05:52:13.083607+00:00"
   }
 ]
