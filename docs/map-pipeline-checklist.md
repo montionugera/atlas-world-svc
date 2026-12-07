@@ -1,6 +1,6 @@
 # Atlas World — Master Map Pipeline Checklist (Step 0 -> Step 5)
 
-Single source of truth for verifying every Surface Continent (`1 unit = 1 metre`, `12 km x 10 km` per continent) BEFORE advancing from Step 4 (Vector/Playable Truth) to Step 5 (Painted Map Art).
+Single source of truth for verifying every Surface Continent (`1 unit = 1 metre`; each continent frame is its L0 `world_bbox_km` in `content/studio/world-topology.json`, drawn at `px_per_km = 250` with Step 0-3 `STEP_M = 20 m`, e.g. Hearthbloom `6.144 x 4.914 km` = 1536x1229 px) BEFORE advancing from Step 4 (Vector/Playable Truth) to Step 5 (Painted Map Art).
 
 ---
 
@@ -62,7 +62,7 @@ Every continent or map wave starts from [`content/studio/maps/PLAN_TEMPLATE.md`]
 
 ## 7. Painted World Map & Visual QA Gate (Step 5 — ONLY AFTER Step 4 Sign-Off)
 - [ ] Strictly **90-degree vertical top-down orthographic** perspective (Blueprint-only prompt, NEVER attach oblique 3/4 Concept Art as Image 2).
-- [ ] Unique SHA-256 per continent underlay (`1200x1000`, `1.000` pad-crop aspect lock, `max_registration_drift_m <= 8.0m`, `town_registration_failures == []`).
+- [ ] Unique SHA-256 per continent underlay (frame px = `world_bbox_km x px_per_km`, e.g. `1536x1229` / `768x1040` / `1344x1620`, `1.000` pad-crop aspect lock, `max_registration_drift_m <= 8.0m`, `town_registration_failures == []`).
 - [ ] Full-plate `vision_qa` >= `7.0` with **`0` open `P1` defects** for every continent.
 - [ ] Per-continent **1:1 zoomed-crop `vision_qa`** >= `7.0` with **`0` open `P1` defects**.
 - [ ] Independent **AIOS Review Chain + Falsifier** stamp (`verdict == "PASS"`, matching exact `canvas_sha256`).

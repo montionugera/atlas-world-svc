@@ -1,11 +1,11 @@
 {
   "verifier": "audy",
-  "verifier_message_id": "bd0f0eca-8989-4d52-a268-f8c775251446",
+  "verifier_message_id": "659343dc-4be1-4446-a671-0591d9f94eb8",
   "verdict": "PASS",
   "edge_parity_verified": true,
   "drainage_target_verified": true,
   "invented_ocean_detected": false,
-  "world_crop_iou": 0.9972,
+  "world_crop_iou": 0.9974,
   "checked_references": [
     {
       "path": "content/studio/maps/painted/world-godscar/surface.webp",
@@ -17,15 +17,15 @@
     },
     {
       "path": "content/studio/world-topology.json",
-      "sha256": "f9e5209c858e5749600d3da6136615060dd750e0aa8f02b3d05ec55b5d7bd587"
+      "sha256": "7ba1a5f850da0d6a0c6d4094b3655b4803a18921c5fcfbd6fb3970bc8c4f162d"
     },
     {
       "path": "content/studio/maps/step0-3/continent-01-hearthbloom-basin-step0-3.json",
-      "sha256": "99865692b77cfeb00d43332d255e0c0c08c9718c64f769293bab0eaa18df50ac"
+      "sha256": "bab859d2f46b5e36c7161c65c1d157b4c0a428293e0a596ff5c06f8a1b538fa4"
     },
     {
       "path": "step0_1_compare_continent-01-hearthbloom-basin.png",
-      "sha256": "c4026414b62815744757a954029c22116805603fad1098f1906018e39cf0c01f"
+      "sha256": "2814735f837e1ea57d99ca43ebaae8c7ebbe4054aec74f32cb67a5e62f2c3c49"
     }
   ],
   "defects": []
