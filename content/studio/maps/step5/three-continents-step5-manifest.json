@@ -50,44 +50,44 @@
     2261
   ],
   "plates": {
-    "continent-04-verdant": "continent-04-verdant-step5.png",
-    "continent-01-hearthbloom-basin": "continent-01-hearthbloom-basin-step5.png",
-    "continent-02-clockwork-steppe": "continent-02-clockwork-steppe-step5.png"
+    "continent-04-verdant": "content/studio/maps/step5/continent-04-verdant-step5.png",
+    "continent-01-hearthbloom-basin": "content/studio/maps/step5/continent-01-hearthbloom-basin-step5.png",
+    "continent-02-clockwork-steppe": "content/studio/maps/step5/continent-02-clockwork-steppe-step5.png"
   },
   "plate_sha256": {
     "continent-04-verdant": "1fe2355a1c71c6dc86623a7f39e59c26bc1d5f2d7faf42c9513054d85b2df17b",
-    "continent-01-hearthbloom-basin": "d1a6a45418f5d034ef23dcd17829416bd10f62e189a36ca89bcc960e5d495d76",
+    "continent-01-hearthbloom-basin": "b6efc46c9f137eea08d5684d4134d648589d8bf79103aaae88cce4ebf6aa3ecf",
     "continent-02-clockwork-steppe": "e33e613ba90697a7676bde6249bfd06f97ecd7f081d4fa5360b6659b92f43d76"
   },
-  "stitched_canvas": "three-continents-step5-canvas.png",
-  "canvas_sha256": "6b6d8a034a00d7ce3ef4e42c247340938821ea0255d9b0eaf10de9c67d139415",
-  "stitched_sheet": "three-continents-step5.png",
-  "stitched_sha256": "e6a945515ee005dbb58c6c7f2466a06bb43ae7e79c07ecde8ad4377c28b3f271",
-  "preview_png": "three-continents-step5-preview.png",
-  "preview_sha256": "aa3f07883671824890292e4e26cd83420e5c196a0b9333b5524c2338a713b654",
+  "stitched_canvas": "content/studio/maps/step5/three-continents-step5-canvas.png",
+  "canvas_sha256": "c3d2ee4ebff4d6e348c295db93d754b3eaed5b3870f958515d7dbab523e54485",
+  "stitched_sheet": "content/studio/maps/step5/three-continents-step5.png",
+  "stitched_sha256": "ce9523ec93028a6892f4c9e323aa5aea340a8784bdfacbe4944a2d0762355229",
+  "preview_png": "content/studio/maps/step5/three-continents-step5-preview.png",
+  "preview_sha256": "f2d4f101dcc305943095fdb20d245b7f30a3ed05c816fd2fb4a9a9170a31e7fc",
   "step0_3_sha256": {
     "continent-04-verdant": "ac6b006abf4ae2344a59995f7931ced29731e25149beebf8ded42f9e442e9e5f",
-    "continent-01-hearthbloom-basin": "56686918ce8a5eed240b374e5ba77f514b609762ad725a72c6d3e925252e7a19",
+    "continent-01-hearthbloom-basin": "99865692b77cfeb00d43332d255e0c0c08c9718c64f769293bab0eaa18df50ac",
     "continent-02-clockwork-steppe": "9daad5cddf1ccddf814b02ca3cd30ad1f89fdfc9cfa92db84b4c50610004b37e"
   },
   "step4_sha256": {
     "continent-04-verdant": "7980cd9153ca0f5e468e8e0281ca9bb85678c44d2d05bcbb037449ffdd3509a3",
-    "continent-01-hearthbloom-basin": "3b3d0619618d486ecec48f3aaa6e86233b97a46321f61d9e021be96565168d53",
+    "continent-01-hearthbloom-basin": "f7718354020d4ee5235473332c631a5e6d53de87acdc8b976d84f163dce5c0aa",
     "continent-02-clockwork-steppe": "83aad1935772587c0d912e762e4fabf15b2f77edbf98cc4af4eef019f7bd0e07"
   },
   "world_overview_sha256": "2dfeeeffcc0df6b1e76f6aa4495f1cab3c039f4b07bb532893e15a57dcfdd826",
   "topology_sha256": "f9e5209c858e5749600d3da6136615060dd750e0aa8f02b3d05ec55b5d7bd587",
   "underlay_sha256": {
     "continent-04-verdant": "fd3a12fe517faf546ffe9094ce3b29336b67cdab59dba6182a2294087a02db89",
-    "continent-01-hearthbloom-basin": "2ab8fdc1a283e3b6e11d5a18bb54ddfe88e32438b57cbda2e8277ade41af5d79",
+    "continent-01-hearthbloom-basin": "175bdd37026879a387d96e188062b29db2a84d7d5da40fb54b9a5540c595dbc2",
     "continent-02-clockwork-steppe": "0623caa739663abf697266468420a091c3247443041e9ebe19b1c7351c1c9c82"
   },
   "verification": {
     "expected_routes": 230,
     "total_routes_rendered": 230,
-    "expected_bridges": 18,
-    "total_bridges_rendered": 18,
-    "unique_bridges_drawn": 6,
+    "expected_bridges": 23,
+    "total_bridges_rendered": 23,
+    "unique_bridges_drawn": 7,
     "expected_towns": 31,
     "total_towns_verified": 31,
     "town_labels_placed": 31,
