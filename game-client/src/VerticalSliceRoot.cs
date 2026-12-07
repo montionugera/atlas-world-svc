@@ -133,6 +133,21 @@ namespace AtlasWorld.Client
         public override void _Ready()
         {
             WindowBadge.Apply(sandbox: false);
+
+            // F-353 perf probe: drop this whole scene first so only the probe's target scene is measured.
+            if (OS.GetEnvironment("ATLAS_VERIFY_RUNTIME_PERF") == "1")
+            {
+                SetProcess(false);
+                SetPhysicsProcess(false);
+                SetProcessInput(false);
+                SetProcessUnhandledInput(false);
+                if (MainCamera != null) MainCamera.Current = false;
+                Visible = false;
+                GetTree().Root.CallDeferred(Node.MethodName.AddChild, new RuntimePerfVerify { Name = "RuntimePerfVerify" });
+                QueueFree();
+                return;
+            }
+
             // 0. Load Unified MMORPG Growth & Quest Board Catalogs (contracts/content/*.json)
             _growth.LoadCatalogs();
 
