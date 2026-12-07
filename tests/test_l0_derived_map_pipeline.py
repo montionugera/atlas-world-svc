@@ -62,6 +62,75 @@ def tmp_studio(base: Path) -> Path:
             (maps / entry.name).symlink_to(entry)
     (maps / "step0-3").mkdir()
     (maps / "step4").mkdir()
+    (maps / "step4" / "seeds").symlink_to(STUDIO / "maps" / "step4" / "seeds")
+    return studio
+
+
+RESCALE = 2.5
+
+
+def _km(v: float) -> float:
+    return round(v / RESCALE, 4)
+
+
+def _z(v: float | None) -> float | None:
+    return None if v is None else round(v / RESCALE, 1)
+
+
+def rescale_topology(topo: dict) -> dict:
+    """The reviewed 1:2.5 L0: px_per_km 250; frames, bboxes, portal/anchor xy at 4 dp and z at 1 dp, all / 2.5."""
+    t = json.loads(json.dumps(topo))
+    t["px_per_km"] = 250
+    for realm in t["realms"]:
+        f = realm["world_frame_km"]
+        f["width_km"], f["height_km"] = _km(f["width_km"]), _km(f["height_km"])
+    for r in t["regions"]:
+        r["world_bbox_km"] = [_km(v) for v in r["world_bbox_km"]]
+    for p in t["border_portals"] + t["vertical_anchors"]:
+        p["world_xy_km"] = [_km(v) for v in p["world_xy_km"]]
+        p["world_z_m"] = _z(p["world_z_m"])
+    for ws in t["watersheds"]:
+        ws["inflow_z_m"], ws["outflow_z_m"] = _z(ws["inflow_z_m"]), _z(ws["outflow_z_m"])
+    return t
+
+
+def _replace_link(path: Path, text: str) -> None:
+    path.unlink()
+    path.write_text(text, encoding="utf-8")
+
+
+def rescaled_studio(base: Path) -> Path:
+    """tmp_studio with the 1:2.5 L0, its schema allowing px_per_km, and km-valued map inputs (creeks, seeds) / 2.5."""
+    studio = tmp_studio(base)
+    topo = rescale_topology(load(STUDIO / "world-topology.json"))
+    _replace_link(studio / "world-topology.json", json.dumps(topo, indent=2, sort_keys=True) + "\n")
+    (studio / "schemas").unlink()
+    shutil.copytree(STUDIO / "schemas", studio / "schemas")
+    schema_path = studio / "schemas" / "world-topology.schema.json"
+    schema = load(schema_path)
+    schema["properties"]["px_per_km"] = {"type": "integer"}
+    schema_path.write_text(json.dumps(schema, indent=2), encoding="utf-8")
+    maps = studio / "maps"
+    creeks = load(STUDIO / "maps" / "local-creeks.json")
+    for specs in creeks["continents"].values():
+        for spec in specs:
+            spec["pts"] = [[_km(x), _km(y)] for x, y in spec["pts"]]
+    _replace_link(maps / "local-creeks.json", json.dumps(creeks, indent=2) + "\n")
+    (maps / "step4" / "seeds").unlink()
+    (maps / "step4" / "seeds").mkdir()
+    for seed_path in sorted((STUDIO / "maps" / "step4" / "seeds").glob("*.json")):
+        seed = load(seed_path)
+        for r in seed["routes"]:
+            r["waypoints_km"] = [[_km(x), _km(y)] for x, y in r.get("waypoints_km") or []]
+            if "length_km" in r:
+                r["length_km"] = round(r["length_km"] / RESCALE, 2)
+            if "elevation_profile_m" in r:
+                r["elevation_profile_m"] = [_z(z) for z in r["elevation_profile_m"]]
+            for b in r.get("bridge_crossings") or []:
+                b["x_km"], b["y_km"] = _km(b["x_km"]), _km(b["y_km"])
+                if "span_m" in b:
+                    b["span_m"] = _z(b["span_m"])
+        (maps / "step4" / "seeds" / seed_path.name).write_text(json.dumps(seed, indent=2) + "\n", encoding="utf-8")
     return studio
 
 

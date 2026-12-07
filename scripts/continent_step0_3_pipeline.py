@@ -1500,7 +1500,7 @@ def build_dem(
             for cb in prof["crater_basins"]:
                 cx, cy = cb["center_km"]
                 rn = math.hypot((x - cx) / cb["inner_rx_km"], (y - cy) / cb["inner_ry_km"])
-                z += min(105.0 * SCALE, float(cb["rim_amp_m"]) * 0.45) * math.exp(-(((rn - 1.22) / max(0.75 * SCALE, float(cb["rim_width_km"]) * 1.35)) ** 2))
+                z += min(105.0 * SCALE, float(cb["rim_amp_m"]) * 0.45) * math.exp(-(((rn - 1.22) / (max(0.75 * SCALE, float(cb["rim_width_km"]) * 1.35) / SCALE)) ** 2))
                 if rn < 0.95:
                     z = max(24.0 * SCALE, z - 22.0 * SCALE * (1.0 - rn))
             for cg in prof["canyon_gorges"]:
