@@ -2748,5 +2748,11 @@
     "title": "Clover South Gate Wave 2A: 140x140 v3 map document and studio node reconcile (content-docs)",
     "created_at": "2026-12-07T10:27:25.436701+00:00",
     "promoted_to": "F-356"
+  },
+  {
+    "id": "I-444",
+    "title": "Track the missing game-client/src/World/PropPbrCalibrator.gd.uid (godot-client lane; Godot regenerates it untracked on every probe run)",
+    "created_at": "2026-12-07T11:03:57.930778+00:00",
+    "promoted_to": null
   }
 ]
