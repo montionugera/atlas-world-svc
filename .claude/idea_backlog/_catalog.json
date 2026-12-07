@@ -2760,5 +2760,11 @@
     "title": "Route-vs-obstacle overlap gate in check_content",
     "created_at": "2026-12-07T13:06:55.831969+00:00",
     "promoted_to": "F-358"
+  },
+  {
+    "id": "I-446",
+    "title": "Clover South Gate Wave 2B: water_basin builder, map cycle, 5-cam Forward+ verify probe",
+    "created_at": "2026-12-07T13:40:08.217970+00:00",
+    "promoted_to": null
   }
 ]
