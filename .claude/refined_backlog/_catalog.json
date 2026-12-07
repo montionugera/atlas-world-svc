@@ -4542,8 +4542,9 @@
     "title": "Fix 3 red CI Node tests: Node 18 import.meta.dirname, in_progress=false work-index, clean-HOME validate_org",
     "from_idea": "I-439",
     "created_at": "2026-12-07T08:24:34.612191+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-07T08:24:51.146764+00:00"
   }
 ]
