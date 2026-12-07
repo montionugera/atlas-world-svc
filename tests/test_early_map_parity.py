@@ -123,7 +123,7 @@ def _two_capitals(tmp_path: Path, radius_m: float, gap_km: float) -> list[str]:
     ]
     (studio / "world-topology.json").write_text(json.dumps({"town_locks": locks}), encoding="utf-8")
     doc = {
-        "frame_km": {"width_km": 4.0, "height_km": 4.0},
+        "frame_km": {"width_km": 4.0, "height_km": 4.0, "px_per_km": 100},
         "landmass_km": [[0, 0], [4, 0], [4, 4], [0, 4]],
         "hydrology": [],
         "routes": [],
