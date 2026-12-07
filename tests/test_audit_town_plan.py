@@ -314,3 +314,21 @@ def test_spawn_needs_person_clearance(x, blocked):
     plan["spawn"] = [x, 91]
     p1, _ = atp.audit(plan)
     assert any("spawn cell blocked" in m for m in p1) is blocked
+
+
+@pytest.mark.parametrize(
+    "argv,expect",
+    [
+        (["--step4"], "--step4 needs a <step4.json> path"),
+        (["--step4", "--selftest"], "--step4 needs a <step4.json> path"),
+        (["--setftest"], "unknown flag --setftest"),
+    ],
+    ids=["step4-last", "step4-then-flag", "typo-flag"],
+)
+def test_cli_rejects_bad_flags(tmp_path, argv, expect):
+    plan_path = tmp_path / "plan.json"
+    plan_path.write_text(json.dumps(base_plan()), encoding="utf-8")
+    res = subprocess.run([sys.executable, str(SCRIPT), str(plan_path), *argv], capture_output=True, text=True, timeout=60)
+    assert res.returncode == 2
+    assert expect in res.stderr and "Usage: audit_town_plan.py" in res.stderr
+    assert "audit_town_plan: P1=" not in res.stdout

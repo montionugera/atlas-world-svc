@@ -712,27 +712,37 @@ def run_selftest(plan: dict, step4: dict | None = None) -> None:
     print(f"audit_town_plan selftest: OK ({total}/{total} mutations caught, incl. EV-1B inbound waterway + {len(orig_bridges)} independent bridge deletions)")
 
 
+USAGE = "Usage: audit_town_plan.py <plan.json> [--step4 <step4.json>] [--selftest]"
+
+
+def usage_error(msg: str) -> None:
+    print(f"audit_town_plan: error: {msg}\n{USAGE}", file=sys.stderr)
+    raise SystemExit(2)
+
+
 def main() -> None:
     args = sys.argv[1:]
-    selftest = "--selftest" in args
+    selftest = False
     step4_data = None
     paths = []
     i = 0
     while i < len(args):
         a = args[i]
         if a == "--selftest":
+            selftest = True
             i += 1
-        elif a == "--step4" and i + 1 < len(args):
+        elif a == "--step4":
+            if i + 1 >= len(args) or args[i + 1].startswith("--"):
+                usage_error("--step4 needs a <step4.json> path")
             step4_data = json.loads(Path(args[i + 1]).read_text(encoding="utf-8"))
             i += 2
         elif a.startswith("--"):
-            i += 1
+            usage_error(f"unknown flag {a}")
         else:
             paths.append(a)
             i += 1
     if not paths:
-        print("Usage: audit_town_plan.py <plan.json> [--step4 <step4.json>] [--selftest]")
-        raise SystemExit(2)
+        usage_error("missing <plan.json>")
     plan_path = Path(paths[0])
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
     if selftest:
