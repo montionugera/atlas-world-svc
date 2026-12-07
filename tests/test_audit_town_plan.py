@@ -203,17 +203,35 @@ def test_step4_matcher_samples_long_segments():
     assert not ok
 
 
+CINNAMON_TOWN = "town-cinnamon-mill-haven"
+CINNAMON_CREEK = {
+    "id": "cinnamon-mill-creek",
+    "kind": "creek",
+    "centerline_smooth_km": [[2.742, 5.477], [2.785, 5.528], [2.843, 5.571], [2.897, 5.622], [2.92, 5.689], [2.915, 5.76]],
+}
+
+
 @pytest.mark.skipif(not HEARTHBLOOM_STEP4.exists(), reason="Hearthbloom Step 4 JSON not in checkout")
 class TestHearthbloomStep4:
     s4 = staticmethod(lambda: json.loads(HEARTHBLOOM_STEP4.read_text(encoding="utf-8")))
 
+    def s4_without_creek(self) -> dict:
+        doc = self.s4()
+        doc["hydrology"] = [h for h in doc.get("hydrology") or [] if h.get("id") != CINNAMON_CREEK["id"]]
+        return doc
+
+    def s4_with_creek(self) -> dict:
+        doc = self.s4_without_creek()
+        doc["hydrology"].append(copy.deepcopy(CINNAMON_CREEK))
+        return doc
+
     def plan(self, ch: dict) -> dict:
         plan = with_channel(base_plan(), ch)
-        plan["town_id"] = "town-cinnamon-mill-haven"
+        plan["town_id"] = CINNAMON_TOWN
         return plan
 
     def test_unbacked_creek_is_p1(self):
-        p1, _ = atp.audit(self.plan(west_creek()), step4=self.s4())
+        p1, _ = atp.audit(self.plan(west_creek()), step4=self.s4_without_creek())
         assert any("UNBACKED_INBOUND_WATERWAY (west-in start)" in m for m in p1)
 
     def test_glaze_river_is_too_far_to_back_entry(self):
@@ -223,7 +241,7 @@ class TestHearthbloomStep4:
 
     def test_request_is_p2(self):
         ch = west_creek(source="step4_hydrology_request", hydrology_request_note=NOTE)
-        p1, p2 = atp.audit(self.plan(ch), step4=self.s4())
+        p1, p2 = atp.audit(self.plan(ch), step4=self.s4_without_creek())
         assert p1 == [] and len(p2) == 1 and "STEP4_HYDROLOGY_REQUEST" in p2[0]
 
     def test_selftest_cli_catches_all_mutations(self, tmp_path):
@@ -231,6 +249,21 @@ class TestHearthbloomStep4:
         plan_path.write_text(json.dumps(base_plan()), encoding="utf-8")
         res = subprocess.run(
             [sys.executable, str(SCRIPT), str(plan_path), "--step4", str(HEARTHBLOOM_STEP4), "--selftest"],
+            capture_output=True, text=True, timeout=300,
+        )
+        assert res.returncode == 0, res.stdout + res.stderr
+        assert "OK (8/8 mutations caught" in res.stdout
+        assert "audit_town_plan: P1=0 P2=0" in res.stdout
+
+    def test_selftest_cli_with_live_nw_creek(self, tmp_path):
+        s4 = self.s4_with_creek()
+        assert atp._step4_has_inbound_waterway(s4, CINNAMON_TOWN, entry_bearing=315.0)[0]
+        s4_path = tmp_path / "step4.json"
+        s4_path.write_text(json.dumps(s4), encoding="utf-8")
+        plan_path = tmp_path / "plan.json"
+        plan_path.write_text(json.dumps({**base_plan(), "town_id": CINNAMON_TOWN}), encoding="utf-8")
+        res = subprocess.run(
+            [sys.executable, str(SCRIPT), str(plan_path), "--step4", str(s4_path), "--selftest"],
             capture_output=True, text=True, timeout=300,
         )
         assert res.returncode == 0, res.stdout + res.stderr
@@ -331,4 +364,15 @@ def test_cli_rejects_bad_flags(tmp_path, argv, expect):
     res = subprocess.run([sys.executable, str(SCRIPT), str(plan_path), *argv], capture_output=True, text=True, timeout=60)
     assert res.returncode == 2
     assert expect in res.stderr and "Usage: audit_town_plan.py" in res.stderr
+    assert "audit_town_plan: P1=" not in res.stdout
+
+
+def test_cli_rejects_second_positional_path(tmp_path):
+    plan_path = tmp_path / "plan.json"
+    plan_path.write_text(json.dumps(base_plan()), encoding="utf-8")
+    extra = tmp_path / "extra.json"
+    extra.write_text(json.dumps(step4(WEST_S4)), encoding="utf-8")
+    res = subprocess.run([sys.executable, str(SCRIPT), str(plan_path), str(extra)], capture_output=True, text=True, timeout=60)
+    assert res.returncode == 2
+    assert "expected one <plan.json>, got 2 paths" in res.stderr and "Usage: audit_town_plan.py" in res.stderr
     assert "audit_town_plan: P1=" not in res.stdout
