@@ -13,9 +13,11 @@ from __future__ import annotations
 import argparse
 import bisect
 import copy
+import functools
 import hashlib
 import json
 import math
+import os
 import re
 import sys
 from pathlib import Path
@@ -44,6 +46,10 @@ METRIC_DEFINITIONS_SHA256 = (
 )
 # Frozen L0 inputs (F-325). Changing them is a reviewed tooling change, not a ledger edit.
 TOPOLOGY_SHA256 = "f9e5209c858e5749600d3da6136615060dd750e0aa8f02b3d05ec55b5d7bd587"
+# The reviewed 1:2.5 L0 (px_per_km 250; frames, bboxes, portals, anchors /2.5 at 4 dp, z /2.5 at 1 dp).
+TOPOLOGY_SHA256_RESCALED_250 = "7ba1a5f850da0d6a0c6d4094b3655b4803a18921c5fcfbd6fb3970bc8c4f162d"
+ALLOWED_TOPOLOGY_SHA256S = frozenset({TOPOLOGY_SHA256, TOPOLOGY_SHA256_RESCALED_250})
+DEFAULT_PX_PER_KM = 100
 SURFACE_MASK_SHA256 = "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d"
 # Regions whose step0-3 map must exist: deleting one would zero its metrics.
 REQUIRED_STEP03 = tuple(
@@ -116,9 +122,38 @@ MASK_EDGE_BAND = 0.94
 MASK_EDGE_FALSE_OCEAN_MAX = 0.05
 BBOX_MIN_SIDE_KM = 1.0
 BBOX_ASPECT_RANGE = (0.25, 4.0)
+# Geometry constants at 100 px/km; Step03.km_scale shrinks them with the map (100 / px_per_km).
 COAST_KM = 0.5
 SAMPLE_STEP_KM = 0.1
 SAMPLE_INSET_KM = 0.05
+
+
+def _topology_px_per_km(path: Path) -> int:
+    try:
+        st = path.stat()
+    except OSError:
+        return DEFAULT_PX_PER_KM
+    return _read_px_per_km(str(path), st.st_mtime_ns)
+
+
+@functools.lru_cache(maxsize=32)
+def _read_px_per_km(path: str, _mtime_ns: int) -> int:
+    return int(json.loads(Path(path).read_text(encoding="utf-8")).get("px_per_km", DEFAULT_PX_PER_KM))
+
+
+def resolve_px_per_km(src: dict[str, Any] | Path | None = None) -> int:
+    """L0 map resolution: a frame_km's px_per_km, else a topology dict's, else <studio>/world-topology.json
+    (src dir or file, else $ATLAS_STUDIO_DIR, else the live studio), else 100."""
+    if isinstance(src, dict):
+        if "px_per_km" in src:
+            return int(src["px_per_km"])
+        if "regions" in src:
+            return DEFAULT_PX_PER_KM
+        src = None
+    if src is None:
+        src = Path(os.environ.get("ATLAS_STUDIO_DIR", DEFAULT_STUDIO_DIR))
+    path = Path(src)
+    return _topology_px_per_km(path / "world-topology.json" if path.is_dir() else path)
 
 
 def _v(gate_id: str, region_id: str | None, code: str, message: str) -> dict[str, Any]:
@@ -369,6 +404,7 @@ class Step03:
         frame = doc["frame_km"]
         self.w = float(frame["width_km"])
         self.h = float(frame["height_km"])
+        self.km_scale = DEFAULT_PX_PER_KM / resolve_px_per_km(frame)
         self.landmass = _ring(doc.get("landmass_km") or [])
         self.islands = [_ring(p) for p in doc.get("islands_km") or []]
         self.deltas = [_ring(p) for p in doc.get("delta_islands_km") or []]
@@ -386,14 +422,15 @@ class Step03:
 # ---------------------------------------------------------------- metrics
 def false_sea_edge_pct(s: Step03, edge_types: dict[str, str]) -> float:
     w, h = s.w, s.h
-    nx, ny = round(w / SAMPLE_STEP_KM), round(h / SAMPLE_STEP_KM)
+    step, inset = SAMPLE_STEP_KM * s.km_scale, SAMPLE_INSET_KM * s.km_scale
+    nx, ny = round(w / step), round(h / step)
     samples = []
     for i in range(nx):
         x = (i + 0.5) * w / nx
-        samples += [(x, SAMPLE_INSET_KM), (x, h - SAMPLE_INSET_KM)]
+        samples += [(x, inset), (x, h - inset)]
     for j in range(ny):
         y = (j + 0.5) * h / ny
-        samples += [(SAMPLE_INSET_KM, y), (w - SAMPLE_INSET_KM, y)]
+        samples += [(inset, y), (w - inset, y)]
     false_sea = sum(
         1
         for x, y in samples
@@ -507,7 +544,7 @@ def watershed_drainage_errors(
             continue
         mx, my = float(line[-1][0]), float(line[-1][1])
         to_sea = not point_in_polygon(mx, my, ring) or any(
-            _seg_dist(mx, my, a, b) <= COAST_KM for a, b in coast
+            _seg_dist(mx, my, a, b) <= COAST_KM * s.km_scale for a, b in coast
         )
         d = dir_bin(mx, my, w, h)
         if to_sea and edge_types[d] != "ocean":
@@ -701,16 +738,16 @@ def check_integrity(world: World) -> list[dict[str, Any]]:
         )
     world.mask, world.mask_size = data, MASK_SIZE
     for label, path, pinned in (
-        ("world-topology.json", world.topology_path, TOPOLOGY_SHA256),
-        ("surface mask", mask_path, SURFACE_MASK_SHA256),
+        ("world-topology.json", world.topology_path, ALLOWED_TOPOLOGY_SHA256S),
+        ("surface mask", mask_path, frozenset({SURFACE_MASK_SHA256})),
     ):
-        if world.sha(path) != pinned:
+        if world.sha(path) not in pinned:
             out.append(
                 _v(
                     "WORLD-00",
                     None,
                     "SHA256_MISMATCH",
-                    f"{label} sha256 {world.sha(path)[:12]} != frozen L0 pin {pinned[:12]}",
+                    f"{label} sha256 {world.sha(path)[:12]} not in frozen L0 pins {sorted(p[:12] for p in pinned)}",
                 )
             )
     for rid, r in world.regions.items():

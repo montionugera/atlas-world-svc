@@ -29,7 +29,7 @@ PLAN_STEP_M = 5.0
 GATE_ROUTE_CONE_DEG = 60.0
 ROUTE_TOUCH_KM = 0.05
 ROUTE_HEADING_KM = 0.15
-PX_PER_KM = 100
+PX_PER_KM = wtg.DEFAULT_PX_PER_KM  # legacy constant; checks take px_per_km from the doc's frame_km / L0
 TIER_BUDGETS = {"capital": (110.0, 60), "major": (65.0, 40), "default": (40.0, 25)}
 # shortcut: icon radius is the walled town drawn at 6x true scale (0.1 px/m); upgrade when the renderer owns tiered icons.
 ICON_PX_PER_M = 0.6
@@ -49,8 +49,20 @@ IOU_RATIO_MIN = 0.90
 COARSE, COARSE_RANGE_PX, FINE_RANGE_PX = 4, 48, 4
 
 
-def sibling_clearance_km(lock: dict[str, Any]) -> float:
-    return CAPITAL_SIBLING_KM if lock.get("map_tier") == "capital" or lock.get("placement") == "lakeside_peninsula" else TOWN_SIBLING_KM
+def km_scale(src: dict[str, Any] | Path | int | None = None) -> float:
+    """100 / px_per_km: the km constants above were tuned at 100 px/km and shrink with the map."""
+    ppk = src if isinstance(src, int) else wtg.resolve_px_per_km(src)
+    return wtg.DEFAULT_PX_PER_KM / ppk
+
+
+def probe_radii_km(src: dict[str, Any] | Path | int | None = None) -> tuple[float, ...]:
+    k = km_scale(src)
+    return tuple(r * k for r in PROBE_RADII_KM)
+
+
+def sibling_clearance_km(lock: dict[str, Any], px_per_km: dict[str, Any] | Path | int | None = None) -> float:
+    base = CAPITAL_SIBLING_KM if lock.get("map_tier") == "capital" or lock.get("placement") == "lakeside_peninsula" else TOWN_SIBLING_KM
+    return base * km_scale(px_per_km)
 
 
 def tier_of(lock: dict[str, Any] | None) -> str:
@@ -206,15 +218,16 @@ def plan_sector_fracs(plan: dict[str, Any]) -> dict[str, float]:
 # ---------------------------------------------------------------- EV-1 / EV-2 / EV-3
 def _routes_at(doc: dict[str, Any], x: float, y: float, water: Step4Water) -> list[dict[str, Any]]:
     out = []
+    k = km_scale(doc["frame_km"])
     lake_cross = set((doc.get("verification") or {}).get("lake_crossing_routes") or [])
     for rt in doc.get("routes") or []:
         pts = [(float(p[0]), float(p[1])) for p in rt.get("waypoints_km") or []]
         if len(pts) < 2:
             continue
         for path in (pts, pts[::-1]):
-            if math.hypot(path[0][0] - x, path[0][1] - y) > ROUTE_TOUCH_KM:
+            if math.hypot(path[0][0] - x, path[0][1] - y) > ROUTE_TOUCH_KM * k:
                 continue
-            head = next((p for p in path if math.hypot(p[0] - x, p[1] - y) >= ROUTE_HEADING_KM), path[-1])
+            head = next((p for p in path if math.hypot(p[0] - x, p[1] - y) >= ROUTE_HEADING_KM * k), path[-1])
             crosses = rt.get("id") in lake_cross or any(water.is_lake(px, py) for px, py in pts)
             out.append({"id": rt.get("id"), "bearing": bearing_deg(head[0] - x, head[1] - y), "lake_crossing": crosses})
             break
@@ -227,7 +240,8 @@ def check_town(
     """EV-1 shoreline sectors + EV-2 gates for one locked town. Returns (failures, details for the diagnostic card)."""
     water = Step4Water(doc)
     x, y = float(node["x_km"]), float(node["y_km"])
-    fr2 = sector_fracs(x, y, water.is_water)
+    probe = probe_radii_km(doc["frame_km"])
+    fr2 = sector_fracs(x, y, water.is_water, probe)
     fr3 = plan_sector_fracs(plan) if plan else {}
     failures: list[str] = []
     declared = "water_wrap_dirs" in lock or "dry_dirs" in lock
@@ -263,7 +277,7 @@ def check_town(
             gn = nodes[g["node"]]
             b = bearing_deg(float(gn["x"]), float(gn["z"]))
             facing_water = wedge_frac(0.0, 0.0, b, radii, w3) >= PLAN_WATER_MIN
-            f2 = wedge_frac(x, y, b, PROBE_RADII_KM, water.is_water)
+            f2 = wedge_frac(x, y, b, probe, water.is_water)
             ok_routes = [r["id"] for r in routes if angle_gap(r["bearing"], b) <= GATE_ROUTE_CONE_DEG and not r["lake_crossing"]]
             if facing_water:
                 ok = f2 >= WATER_FRAC_MIN
@@ -280,6 +294,7 @@ def check_town(
 def check_spacing(doc: dict[str, Any], locks: dict[str, dict[str, Any]], plans: dict[str, dict[str, Any] | None], label: str) -> tuple[list[str], dict[str, Any]]:
     """EV-3: tier budgets, town pair 3D/2D clearance, locked-town island and sibling clearance."""
     failures: list[str] = []
+    ppk = wtg.resolve_px_per_km(doc["frame_km"])
     towns = [n for n in doc.get("nodes") or [] if n.get("kind") == "town"]
     info: dict[str, dict[str, Any]] = {}
     for t in towns:
@@ -299,8 +314,8 @@ def check_spacing(doc: dict[str, Any], locks: dict[str, dict[str, Any]], plans: 
             d_km = math.hypot(A["x"] - B["x"], A["y"] - B["y"])
             if d_km * 1000.0 < (A["r3"] + B["r3"]) * SPACING_3D_FACTOR:
                 failures.append(f"{label} EV-3: towns {a} / {b} are {d_km * 1000:.0f} m apart < 3D clearance {(A['r3'] + B['r3']) * SPACING_3D_FACTOR:.0f} m")
-            if A["r2"] + B["r2"] + ICON_GAP_PX > d_km * PX_PER_KM:
-                failures.append(f"{label} EV-3: town icons {a} / {b} overlap ({d_km * PX_PER_KM:.0f} px < {A['r2']} + {B['r2']} + {ICON_GAP_PX} px)")
+            if A["r2"] + B["r2"] + ICON_GAP_PX > d_km * ppk:
+                failures.append(f"{label} EV-3: town icons {a} / {b} overlap ({d_km * ppk:.0f} px < {A['r2']} + {B['r2']} + {ICON_GAP_PX} px)")
     water = Step4Water(doc)
     siblings = []
     for tid, lock in locks.items():
@@ -309,10 +324,10 @@ def check_spacing(doc: dict[str, Any], locks: dict[str, dict[str, Any]], plans: 
         T = info[tid]
         for ring in water.islands():
             inside = wtg.point_in_polygon(T["x"], T["y"], ring)
-            d_px = dist_to_ring(T["x"], T["y"], ring) * PX_PER_KM
+            d_px = dist_to_ring(T["x"], T["y"], ring) * ppk
             if inside or d_px < T["r2"] + ISLAND_MARGIN_PX:
                 failures.append(f"{label} EV-3: {tid} icon r={T['r2']} px is {d_px:.0f} px from a lake island (< r + {ISLAND_MARGIN_PX} px)")
-        need = sibling_clearance_km(lock)
+        need = sibling_clearance_km(lock, ppk)
         did = lock.get("district_id")
         for n in doc.get("nodes") or []:
             if n.get("kind") == "town" or n.get("district_id") != did:
@@ -368,6 +383,7 @@ def render_card(cid: str, doc: dict[str, Any], details: dict[str, Any], failures
     d.text((8, 6), f"{cid} early parity: {'PASS' if not failures else f'FAIL ({len(failures)})'}", fill=(255, 255, 255) if not failures else (255, 120, 110), font=font)
     water = Step4Water(doc)
     spacing = details["spacing"]
+    ppk = wtg.resolve_px_per_km(doc["frame_km"])
     for row, (tid, t) in enumerate(sorted(towns.items())):
         oy = 24 + row * CARD
         plan = t.get("plan_doc")
@@ -390,7 +406,7 @@ def render_card(cid: str, doc: dict[str, Any], details: dict[str, Any], failures
                 d.line((c, (gx, gy)), fill=(90, 220, 120) if g["ok"] else (240, 80, 70), width=2)
                 d.text((gx + 3, gy), str(g["id"]), fill=(255, 255, 255), font=font)
         d.text((6, oy + 4), f"3D plan {t.get('plan') or '(none)'}", fill=(200, 200, 200), font=font)
-        span = 0.9
+        span = 0.9 * km_scale(ppk)
         kx = CARD / (2 * span)
         x0, y0 = t["x"] - span, t["y"] - span
         crop = Image.new("RGB", (CARD, CARD), (150, 170, 100))
@@ -402,13 +418,13 @@ def render_card(cid: str, doc: dict[str, Any], details: dict[str, Any], failures
         cx = cy = CARD / 2
         for i, (name, s) in enumerate(t["sectors"].items()):
             col = (170, 170, 170) if s["role"] == "free" else (90, 220, 120) if s["ok"] else (240, 80, 70)
-            r = PROBE_RADII_KM[-1] * kx
+            r = probe_radii_km(ppk)[-1] * kx
             cd.pieslice((cx - r, cy - r, cx + r, cy + r), i * 45 - 90 - 22.5, i * 45 - 90 + 22.5, outline=col, width=2)
             lx, ly = cx + (r + 14) * math.sin(math.radians(i * 45)), cy - (r + 14) * math.cos(math.radians(i * 45))
             cd.text((lx - 10, ly - 5), f"{name} {s['frac2d']:.2f}", fill=col, font=font)
         town = spacing["towns"].get(tid)
         if town:
-            r2 = town["r2"] / PX_PER_KM * kx
+            r2 = town["r2"] / ppk * kx
             for k in range(0, 360, 12):
                 cd.arc((cx - r2, cy - r2, cx + r2, cy + r2), k, k + 6, fill=(255, 230, 120), width=2)
         for s in spacing["siblings"]:
@@ -531,7 +547,8 @@ def check_underlay_drift(cid: str, doc: dict[str, Any], underlay: Path) -> tuple
     res.update(drift_px=round(math.hypot(res["dx"], res["dy"]), 3), ref_water_pct=round(ref_pct, 3), iou_min=iou_min, ratio=round(ratio, 4))
     label = f"[{cid}] EV-4 {underlay.name}"
     frame = doc["frame_km"]
-    want = (math.floor(frame["width_km"] * PX_PER_KM + 0.5 + 1e-9), math.floor(frame["height_km"] * PX_PER_KM + 0.5 + 1e-9))
+    ppk = wtg.resolve_px_per_km(frame)
+    want = (math.floor(frame["width_km"] * ppk + 0.5 + 1e-9), math.floor(frame["height_km"] * ppk + 0.5 + 1e-9))
     failures = [] if size == want else [f"{label}: size {size} != Step 4 frame {want} px (stale underlay)"]
     if res["drift_px"] > DRIFT_MAX_PX:
         failures.append(f"{label}: underlay water is shifted ({res['dx']}, {res['dy']}) px = {res['drift_px']} px > {DRIFT_MAX_PX} px from Step 4")

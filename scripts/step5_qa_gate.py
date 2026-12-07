@@ -51,18 +51,22 @@ IOU_CLAIM_TOLERANCE = 0.01
 PANEL_W, PANEL_H = 480, 400
 BANNER_H = 28
 PANEL_TITLES = ("1. Reference + Mask", "2. Step 0-1 Generated", "3. Reference (surface.webp)")
-PX_PER_KM = 100
+DEFAULT_PX_PER_KM = wtg.DEFAULT_PX_PER_KM
+PX_PER_KM = DEFAULT_PX_PER_KM  # legacy constant; live code resolves px_per_km from frame_km / L0
+resolve_px_per_km = wtg.resolve_px_per_km
 LINEAGE_KEYS = ("step0_3_sha256", "step4_sha256", "world_overview_sha256", "topology_sha256")
 MASK_RGBA = {0: (20, 70, 160, 150), 1: (0, 0, 0, 0), 2: (60, 200, 230, 170), 3: (110, 20, 20, 170)}
 
 
-def km_to_px(km: float) -> int:
-    return math.floor(km * PX_PER_KM + 0.5 + 1e-9)  # round-half-up, float-noise safe
+def km_to_px(km: float, px_per_km: int | None = None) -> int:
+    ppk = resolve_px_per_km() if px_per_km is None else px_per_km
+    return math.floor(km * ppk + 0.5 + 1e-9)  # round-half-up, float-noise safe
 
 
-def frame_px(frame_km: dict[str, float]) -> tuple[int, int]:
-    """Plate/blueprint pixel size for a continent's Step 0-3 `frame_km` at PX_PER_KM."""
-    return km_to_px(frame_km["width_km"]), km_to_px(frame_km["height_km"])
+def frame_px(frame_km: dict[str, Any], px_per_km: int | None = None) -> tuple[int, int]:
+    """Plate/blueprint pixel size for a continent's Step 0-3 `frame_km`: its own px_per_km, else the given one, else L0."""
+    ppk = int(frame_km["px_per_km"]) if "px_per_km" in frame_km else px_per_km if px_per_km is not None else resolve_px_per_km()
+    return km_to_px(frame_km["width_km"], ppk), km_to_px(frame_km["height_km"], ppk)
 
 
 def bbox_layout(world: wtg.World, cids: list[str]) -> dict[str, tuple[float, float]]:
@@ -78,6 +82,7 @@ def seam_pairs(world: wtg.World, cids: list[str], eps: float = 1e-6) -> list[dic
     """Plates that share an edge in L0 `world_bbox_km`, with the shared segment as canvas pixels (x0, y0, x1, y1)."""
     boxes = {c: world.regions[c]["world_bbox_km"] for c in cids}
     gx, gy = min(b[0] for b in boxes.values()), min(b[1] for b in boxes.values())
+    ppk = resolve_px_per_km(world.topology or world.studio)
     out = []
     for i, a in enumerate(cids):
         for b in cids[i + 1 :]:
@@ -90,7 +95,7 @@ def seam_pairs(world: wtg.World, cids: list[str], eps: float = 1e-6) -> list[dic
                 if (abs(y - by0) < eps or abs(y - by1) < eps) and min(ax1, bx1) - max(ax0, bx0) > eps:
                     seg = (max(ax0, bx0), y, min(ax1, bx1), y)
             if seg:
-                out.append({"a": a, "b": b, "box_px": (km_to_px(seg[0] - gx), km_to_px(seg[1] - gy), km_to_px(seg[2] - gx), km_to_px(seg[3] - gy))})
+                out.append({"a": a, "b": b, "box_px": tuple(km_to_px(v, ppk) for v in (seg[0] - gx, seg[1] - gy, seg[2] - gx, seg[3] - gy))})
     return out
 
 
