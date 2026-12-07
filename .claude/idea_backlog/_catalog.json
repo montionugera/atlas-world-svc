@@ -2717,6 +2717,6 @@
     "id": "I-438",
     "title": "Scale-aware tests: rescaled_studio, topology pin and synthetic frames work at live 100 or 250 px/km",
     "created_at": "2026-12-07T07:14:56.519328+00:00",
-    "promoted_to": null
+    "promoted_to": "F-351"
   }
 ]
