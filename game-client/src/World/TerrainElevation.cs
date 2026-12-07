@@ -212,10 +212,33 @@ namespace AtlasWorld.Client.World
                         totalY = Mathf.Lerp(centerH, totalY, blend);
                     }
                 }
+
+                for (int i = 0; i < doc.Structures.Count; i++)
+                {
+                    var s = doc.Structures[i];
+                    if (s.Kind != "water_basin")
+                        continue;
+                    float margin = Mathf.Max(1f, ActiveMeshCellSize) * (s.RotY == 0f ? 1f : 1.42f);
+                    float reach = (s.Size.X + s.Size.Z) * 0.5f + margin + BasinSkirtWidth;
+                    if (Mathf.Abs(wx - s.X) > reach || Mathf.Abs(wz - s.Z) > reach)
+                        continue;
+                    Vector3 local = new Basis(Vector3.Up, -s.RotY) * new Vector3(wx - s.X, 0f, wz - s.Z);
+                    // Flat margin of one mesh cell keeps every triangle touching the footprint level for SampleBaseTerrainHeight.
+                    float ex = Mathf.Max(0f, Mathf.Abs(local.X) - s.Size.X * 0.5f - margin);
+                    float ez = Mathf.Max(0f, Mathf.Abs(local.Z) - s.Size.Z * 0.5f - margin);
+                    float edgeDist = Mathf.Sqrt(ex * ex + ez * ez);
+                    if (edgeDist < BasinSkirtWidth)
+                    {
+                        float centerH = SampleRawUnflattenedHeight(s.X, s.Z, amp, doc);
+                        totalY = Mathf.Lerp(centerH, totalY, SmoothStep(0f, BasinSkirtWidth, edgeDist));
+                    }
+                }
             }
 
             return totalY;
         }
+
+        private const float BasinSkirtWidth = 2.0f;
 
         private static float SampleRawUnflattenedHeight(float wx, float wz, float amp, UnifiedMapDocument? doc)
         {

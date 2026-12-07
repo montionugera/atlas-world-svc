@@ -88,6 +88,8 @@ namespace AtlasWorld.Client.World
             _chunksRoot = chunksRoot;
             _doc = doc;
             _occluder = occluder;
+            if (doc.MapId == "clover-south-gate")
+                chunksRoot.AddChild(CreateCloverGreatLake());
             RebuildIndex();
         }
 
@@ -856,6 +858,9 @@ namespace AtlasWorld.Client.World
 
         private bool IsInsideWaterBasin(float wx, float wz)
         {
+            if (_doc.MapId == "clover-south-gate" && wx <= CloverLakeShoreX && wz <= CloverLakeShoreZ &&
+                TerrainElevation.SampleBaseTerrainHeight(wx, wz, _doc) < CloverLakeY)
+                return true;
             foreach (var s in _doc.Structures)
             {
                 if (s.Kind != "water_basin")
@@ -865,6 +870,108 @@ namespace AtlasWorld.Client.World
                     return true;
             }
             return false;
+        }
+
+        private static readonly Color[] BasinCourseColors =
+        {
+            new(0.72f, 0.38f, 0.24f), new(0.80f, 0.50f, 0.32f), new(0.64f, 0.34f, 0.22f), new(0.70f, 0.62f, 0.52f),
+        };
+        private static readonly Color[] BasinCopingColors = { new(0.84f, 0.80f, 0.70f), new(0.74f, 0.72f, 0.66f), new(0.80f, 0.74f, 0.62f) };
+        private static StandardMaterial3D[]? _basinCourseMats;
+        private static StandardMaterial3D[]? _basinCopingMats;
+
+        private static StandardMaterial3D CreateBasinWaterMaterial(Vector3 uv1Scale) => new()
+        {
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            AlbedoColor = new Color(0.12f, 0.80f, 0.78f, 0.82f),
+            Roughness = 0.12f,
+            MetallicSpecular = 0.75f,
+            EmissionEnabled = true,
+            Emission = new Color(1.0f, 0.82f, 0.55f),
+            EmissionEnergyMultiplier = 0.06f,
+            NormalEnabled = true,
+            NormalScale = 0.35f,
+            NormalTexture = new NoiseTexture2D
+            {
+                Width = 256,
+                Height = 256,
+                Seamless = true,
+                AsNormalMap = true,
+                BumpStrength = 4f,
+                Noise = new FastNoiseLite { Frequency = 0.04f, Seed = 7 },
+            },
+            Uv1Scale = uv1Scale,
+        };
+
+        /// <summary>
+        /// Rimless clover-south-gate Great Lake: one water sheet strictly inside x &lt;= -48, z &lt;= -24 (the NW cove plus a
+        /// rounded outer horizon apron). Alpha fades in from a wavy inland shoreline and dissolves into the horizon past the map edge.
+        /// </summary>
+        private const float CloverLakeShoreX = -48f, CloverLakeShoreZ = -24f, CloverLakeY = -0.35f;
+
+        public static Node3D CreateCloverGreatLake()
+        {
+            const float shoreX = CloverLakeShoreX, shoreZ = CloverLakeShoreZ, outer = -130f, mapEdge = -70f, step = 2f;
+            int nx = (int)((shoreX - outer) / step) + 1, nz = (int)((shoreZ - outer) / step) + 1;
+            var vertices = new Vector3[nx * nz];
+            var normals = new Vector3[nx * nz];
+            var uvs = new Vector2[nx * nz];
+            var colors = new Color[nx * nz];
+            for (int iz = 0; iz < nz; iz++)
+            {
+                for (int ix = 0; ix < nx; ix++)
+                {
+                    float x = Mathf.Min(shoreX, outer + ix * step), z = Mathf.Min(shoreZ, outer + iz * step);
+                    float wobble = 2.5f * Mathf.Sin(x * 0.21f + z * 0.07f) + 1.5f * Mathf.Sin(z * 0.17f - x * 0.11f);
+                    // wobble <= 4 keeps alpha at exactly 0 on the x=-48 / z=-24 bounds, so the lake never leaks inland.
+                    float inland = Mathf.Min(shoreX - x, shoreZ - z);
+                    float shoreA = Mathf.Clamp((inland - 4f + wobble) / 6f, 0f, 1f);
+                    float beyond = new Vector2(Mathf.Max(0f, mapEdge - x), Mathf.Max(0f, mapEdge - z)).Length();
+                    float horizonA = 1f - Mathf.SmoothStep(8f, 44f + wobble * 2f, beyond);
+                    int i = iz * nx + ix;
+                    vertices[i] = new Vector3(x, 0f, z);
+                    normals[i] = Vector3.Up;
+                    uvs[i] = new Vector2(x, z) * 0.25f;
+                    colors[i] = new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, shoreA) * horizonA);
+                }
+            }
+            var indices = new int[(nx - 1) * (nz - 1) * 6];
+            int idx = 0;
+            for (int iz = 0; iz < nz - 1; iz++)
+            {
+                for (int ix = 0; ix < nx - 1; ix++)
+                {
+                    int v00 = iz * nx + ix, v10 = v00 + 1, v01 = v00 + nx, v11 = v01 + 1;
+                    indices[idx++] = v00;
+                    indices[idx++] = v10;
+                    indices[idx++] = v01;
+                    indices[idx++] = v10;
+                    indices[idx++] = v11;
+                    indices[idx++] = v01;
+                }
+            }
+            var arrays = new Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = vertices;
+            arrays[(int)Mesh.ArrayType.Normal] = normals;
+            arrays[(int)Mesh.ArrayType.TexUV] = uvs;
+            arrays[(int)Mesh.ArrayType.Color] = colors;
+            arrays[(int)Mesh.ArrayType.Index] = indices;
+            var waterMesh = new ArrayMesh();
+            waterMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+
+            var waterMat = CreateBasinWaterMaterial(Vector3.One);
+            waterMat.VertexColorUseAsAlbedo = true;
+
+            var lake = new Node3D { Name = "CloverGreatLake", Position = new Vector3(0f, CloverLakeY, 0f) };
+            lake.AddChild(new MeshInstance3D
+            {
+                Name = "GreatLakeWater",
+                Mesh = waterMesh,
+                MaterialOverride = waterMat,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+            return lake;
         }
 
         /// <summary>Glossy turquoise water basin framed by a ground-hugging terracotta-and-stone curb with skirts below the terrain.</summary>
@@ -888,28 +995,7 @@ namespace AtlasWorld.Client.World
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             });
 
-            var waterMat = new StandardMaterial3D
-            {
-                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-                AlbedoColor = new Color(0.12f, 0.80f, 0.78f, 0.82f),
-                Roughness = 0.12f,
-                MetallicSpecular = 0.75f,
-                EmissionEnabled = true,
-                Emission = new Color(1.0f, 0.82f, 0.55f),
-                EmissionEnergyMultiplier = 0.06f,
-                NormalEnabled = true,
-                NormalScale = 0.35f,
-                NormalTexture = new NoiseTexture2D
-                {
-                    Width = 256,
-                    Height = 256,
-                    Seamless = true,
-                    AsNormalMap = true,
-                    BumpStrength = 4f,
-                    Noise = new FastNoiseLite { Frequency = 0.04f, Seed = 7 },
-                },
-                Uv1Scale = new Vector3(hx * 0.5f, hz * 0.5f, 1f),
-            };
+            var waterMat = CreateBasinWaterMaterial(new Vector3(hx * 0.5f, hz * 0.5f, 1f));
             root.AddChild(new MeshInstance3D
             {
                 Name = "WaterSurface",
@@ -922,11 +1008,8 @@ namespace AtlasWorld.Client.World
 
             var rim = new Node3D { Name = "BasinRim" };
             root.AddChild(rim);
-            Color[] courseColors =
-            {
-                new(0.72f, 0.38f, 0.24f), new(0.80f, 0.50f, 0.32f), new(0.64f, 0.34f, 0.22f), new(0.70f, 0.62f, 0.52f),
-            };
-            Color[] copingColors = { new(0.84f, 0.80f, 0.70f), new(0.74f, 0.72f, 0.66f), new(0.80f, 0.74f, 0.62f) };
+            _basinCourseMats ??= Array.ConvertAll(BasinCourseColors, c => new StandardMaterial3D { AlbedoColor = c, Roughness = 0.42f, MetallicSpecular = 0.6f });
+            _basinCopingMats ??= Array.ConvertAll(BasinCopingColors, c => new StandardMaterial3D { AlbedoColor = c, Roughness = 0.30f, MetallicSpecular = 0.65f });
             var moss = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.50f, 0.22f), Roughness = 0.8f };
             var rng = new Random(unchecked((int)HashChunkItem(s.Id.Length, (int)(s.X * 10f), (int)(s.Z * 10f), 1)));
 
@@ -969,14 +1052,14 @@ namespace AtlasWorld.Client.World
                     {
                         Name = "Course",
                         Mesh = new BoxMesh { Size = new Vector3(len, courseH, w) },
-                        MaterialOverride = new StandardMaterial3D { AlbedoColor = courseColors[rng.Next(courseColors.Length)], Roughness = 0.42f, MetallicSpecular = 0.6f },
+                        MaterialOverride = _basinCourseMats[rng.Next(_basinCourseMats.Length)],
                         Position = new Vector3(0f, bottom + courseH * 0.5f, 0f),
                     });
                     piece.AddChild(new MeshInstance3D
                     {
                         Name = "Coping",
                         Mesh = new BoxMesh { Size = new Vector3(len + 0.02f, copingH, w + 0.06f) },
-                        MaterialOverride = new StandardMaterial3D { AlbedoColor = copingColors[rng.Next(copingColors.Length)], Roughness = 0.30f, MetallicSpecular = 0.65f },
+                        MaterialOverride = _basinCopingMats[rng.Next(_basinCopingMats.Length)],
                         Position = new Vector3(0f, top - copingH * 0.5f, 0f),
                     });
                     if (rng.NextDouble() < 0.35)
