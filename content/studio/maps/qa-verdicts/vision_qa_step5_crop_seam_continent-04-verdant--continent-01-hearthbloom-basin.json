@@ -1,11 +1,11 @@
 {
   "verifier": "audy",
   "tool": "audy",
-  "verifier_message_id": "c2c5ba2d-811a-4150-a0f2-60b674210fa7",
+  "verifier_message_id": "d883e815-06d5-425a-837b-7318f0e6b1cf",
   "seam_id": "continent-04-verdant--continent-01-hearthbloom-basin",
-  "canvas_sha256": "c3d2ee4ebff4d6e348c295db93d754b3eaed5b3870f958515d7dbab523e54485",
-  "crop_sha256": "25efa94bd847b7e4f369dbf4e7300d2fcd398159db3f91d61b7365cca283d8de",
-  "artifact_sha256": "25efa94bd847b7e4f369dbf4e7300d2fcd398159db3f91d61b7365cca283d8de",
+  "canvas_sha256": "62829a201f12d0fe708e935312929a0e440a35f38340f3920255032d141ff583",
+  "crop_sha256": "178fd51c8271cd60da40d1174a16b57f27fb8706515ed26e793182fe0555b517",
+  "artifact_sha256": "178fd51c8271cd60da40d1174a16b57f27fb8706515ed26e793182fe0555b517",
   "verdict": "PASS",
   "overall_score": 9.0,
   "p1_count": 0,
@@ -20,15 +20,15 @@
     },
     {
       "path": "content/studio/world-topology.json",
-      "sha256": "f9e5209c858e5749600d3da6136615060dd750e0aa8f02b3d05ec55b5d7bd587"
+      "sha256": "7ba1a5f850da0d6a0c6d4094b3655b4803a18921c5fcfbd6fb3970bc8c4f162d"
     },
     {
-      "path": "crop_seam_continent-04-verdant--continent-01-hearthbloom-basin.png",
-      "sha256": "25efa94bd847b7e4f369dbf4e7300d2fcd398159db3f91d61b7365cca283d8de"
+      "path": "crop_seam_vd_hb_1to2p5.png",
+      "sha256": "178fd51c8271cd60da40d1174a16b57f27fb8706515ed26e793182fe0555b517"
     },
     {
       "path": "three-continents-step5-canvas.png",
-      "sha256": "c3d2ee4ebff4d6e348c295db93d754b3eaed5b3870f958515d7dbab523e54485"
+      "sha256": "62829a201f12d0fe708e935312929a0e440a35f38340f3920255032d141ff583"
     }
   ],
   "defects": []

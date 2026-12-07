@@ -1,13 +1,13 @@
 {
   "verifier": "audy",
   "tool": "audy",
-  "verifier_message_id": "c2c5ba2d-811a-4150-a0f2-60b674210fa7",
+  "verifier_message_id": "d883e815-06d5-425a-837b-7318f0e6b1cf",
   "continent_id": "continent-01-hearthbloom-basin",
-  "plate_sha256": "b6efc46c9f137eea08d5684d4134d648589d8bf79103aaae88cce4ebf6aa3ecf",
-  "crop_sha256": "ceec58f76c25f5c97a7d70ad03a2c84dd5783f1f26cf71fcdd5ada6b40b5a3e6",
-  "artifact_sha256": "ceec58f76c25f5c97a7d70ad03a2c84dd5783f1f26cf71fcdd5ada6b40b5a3e6",
+  "plate_sha256": "7f21a1c84bcccd1e6c0fd426368bb3156f3965419236cd03b83f8da5a80271c2",
+  "crop_sha256": "002a1c4b4682473a40b50b1c30bef23aa31685d97d42296c5d24a5c297d0fd40",
+  "artifact_sha256": "002a1c4b4682473a40b50b1c30bef23aa31685d97d42296c5d24a5c297d0fd40",
   "verdict": "PASS",
-  "overall_score": 8.5,
+  "overall_score": 8.8,
   "p1_count": 0,
   "checked_references": [
     {
@@ -20,22 +20,22 @@
     },
     {
       "path": "content/studio/world-topology.json",
-      "sha256": "f9e5209c858e5749600d3da6136615060dd750e0aa8f02b3d05ec55b5d7bd587"
+      "sha256": "7ba1a5f850da0d6a0c6d4094b3655b4803a18921c5fcfbd6fb3970bc8c4f162d"
     },
     {
-      "path": "crop_hearthbloom.png",
-      "sha256": "ceec58f76c25f5c97a7d70ad03a2c84dd5783f1f26cf71fcdd5ada6b40b5a3e6"
+      "path": "crop_hearthbloom_1to2p5.png",
+      "sha256": "002a1c4b4682473a40b50b1c30bef23aa31685d97d42296c5d24a5c297d0fd40"
     },
     {
       "path": "continent-01-hearthbloom-basin-step5.png",
-      "sha256": "b6efc46c9f137eea08d5684d4134d648589d8bf79103aaae88cce4ebf6aa3ecf"
+      "sha256": "7f21a1c84bcccd1e6c0fd426368bb3156f3965419236cd03b83f8da5a80271c2"
     }
   ],
   "defects": [
     {
       "severity": "P3",
-      "location": "Hearthbloom SE farm squares toward Daro Post",
-      "issue": "Faint greenish blend shadow where the pre-move dirt curve was removed (visible only at 1:1 crop zoom, non-blocking)"
+      "location": "continent-01-hearthbloom-basin",
+      "issue": "Pre-existing faint SE farmland blend shadow"
     }
   ]
 }
