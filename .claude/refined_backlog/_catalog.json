@@ -4518,8 +4518,9 @@
     "title": "Wave 2 content-docs 1:2.5 world rescale: L0 px_per_km 250, Step 0-4 regen, Step 5 re-composite, docs",
     "from_idea": "I-437",
     "created_at": "2026-12-07T06:44:50.155955+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-07T06:45:07.542148+00:00"
   }
 ]
