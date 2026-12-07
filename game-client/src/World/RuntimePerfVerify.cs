@@ -51,6 +51,7 @@ namespace AtlasWorld.Client.World
         public override void _Ready()
         {
             _total.Start();
+            ProcessMode = ProcessModeEnum.Always;
             try
             {
                 string repoRoot = Path.GetFullPath(ProjectSettings.GlobalizePath("res://..")).TrimEnd('/', '\\');
@@ -136,7 +137,8 @@ namespace AtlasWorld.Client.World
             }
             if (_scene == null)
             {
-                LoadScene();
+                // Deferred AddChild runs before the delete queue: wait until VerticalSlice is really gone.
+                if (GetTree().CurrentScene == null) LoadScene();
                 return;
             }
 
@@ -153,6 +155,7 @@ namespace AtlasWorld.Client.World
             if (_frame <= _warmupFrames)
             {
                 _maxWarmupMs = Math.Max(_maxWarmupMs, dtMs);
+                PlaceCamera(_frame == _warmupFrames ? 0 : _frame * 4 / (_warmupFrames + 1));
                 return;
             }
 
@@ -229,7 +232,9 @@ namespace AtlasWorld.Client.World
 
         private void Evaluate()
         {
+            List<double> forced = MeasureForcedDraws();
             string displayServer = DisplayServer.GetName();
+            string renderingMethod = RenderingServer.GetCurrentRenderingMethod();
             var dt = _series["dt_ms"];
             var gpu = _series["gpu_ms"];
             // Metal on macOS reports 0 for every viewport GPU timestamp: emit null, never a fake 0 ms.
@@ -238,8 +243,13 @@ namespace AtlasWorld.Client.World
             {
                 ["scene_path"] = _scenePath,
                 ["display_server"] = displayServer,
-                ["rendering_driver"] = RenderingServer.GetVideoAdapterName(),
+                ["rendering_method"] = renderingMethod,
+                ["rendering_driver"] = RenderingServer.GetCurrentRenderingDriverName(),
+                ["video_adapter"] = RenderingServer.GetVideoAdapterName(),
                 ["os"] = OS.GetName(),
+                ["window_size"] = $"{GetTree().Root.Size.X}x{GetTree().Root.Size.Y}",
+                ["screen_scale"] = DisplayServer.ScreenGetScale(),
+                ["screen_refresh_hz"] = DisplayServer.ScreenGetRefreshRate(),
                 ["warmup_frames"] = _warmupFrames,
                 ["sample_frames"] = _sampleFrames,
                 ["load_time_ms"] = _loadMs,
@@ -257,6 +267,8 @@ namespace AtlasWorld.Client.World
                 ["gpu_time_p50_ms"] = gpuTiming ? Pct(gpu, 50) : null,
                 ["gpu_time_p95_ms"] = gpuTiming ? Pct(gpu, 95) : null,
                 ["gpu_time_max_ms"] = gpuTiming ? gpu.Max() : null,
+                ["forced_draw_p50_ms"] = forced.Count > 0 ? Pct(forced, 50) : null,
+                ["forced_draw_p95_ms"] = forced.Count > 0 ? Pct(forced, 95) : null,
                 ["cpu_time_p50_ms"] = Pct(_series["cpu_ms"], 50),
                 ["cpu_time_p95_ms"] = Pct(_series["cpu_ms"], 95),
                 ["frame_setup_p95_ms"] = Pct(_series["setup_ms"], 95),
@@ -283,14 +295,32 @@ namespace AtlasWorld.Client.World
             var reasons = new List<string>();
             if (_requireGpu && !gpuActive)
                 reasons.Add($"dummy_renderer display_server={displayServer} draw_calls_max={drawMax:F0} vram_mb_max={vramMax:F1}");
+            if (_requireGpu && renderingMethod != "forward_plus") reasons.Add($"not_forward_plus rendering_method={renderingMethod}");
             if (p95 > _maxP95Ms) reasons.Add($"frame_time_p95_ms={p95:F2}>{_maxP95Ms}");
             if (drawMax > _maxDrawCalls) reasons.Add($"draw_calls_max={drawMax:F0}>{_maxDrawCalls}");
             if (_loadMs > _maxLoadMs) reasons.Add($"load_time_ms={_loadMs:F1}>{_maxLoadMs}");
             if (vramMax > _maxVramMb) reasons.Add($"vram_mb_max={vramMax:F1}>{_maxVramMb}");
 
             GD.Print(string.Create(CultureInfo.InvariantCulture,
-                $"{Tag} METRICS load_ms={_loadMs:F1} first_frame_ms={_firstFrameMs:F1} p50_ms={m["frame_time_p50_ms"]:F2} p95_ms={p95:F2} p99_ms={m["frame_time_p99_ms"]:F2} gpu_p95_ms={(gpuTiming ? ((double)m["gpu_time_p95_ms"]!).ToString("F2", CultureInfo.InvariantCulture) : "n/a")} cpu_p95_ms={m["cpu_time_p95_ms"]:F2} fps_avg={m["fps_avg"]:F1} draw_calls_max={drawMax:F0} vram_mb_max={vramMax:F1} gpu_active={(gpuActive ? "true" : "false")} total_ms={m["total_probe_ms"]:F0}"));
+                $"{Tag} METRICS load_ms={_loadMs:F1} first_frame_ms={_firstFrameMs:F1} p50_ms={m["frame_time_p50_ms"]:F2} p95_ms={p95:F2} p99_ms={m["frame_time_p99_ms"]:F2} gpu_p95_ms={(gpuTiming ? ((double)m["gpu_time_p95_ms"]!).ToString("F2", CultureInfo.InvariantCulture) : "n/a")} cpu_p95_ms={m["cpu_time_p95_ms"]:F2} forced_draw_p95_ms={(forced.Count > 0 ? Pct(forced, 95).ToString("F2", CultureInfo.InvariantCulture) : "n/a")} fps_avg={m["fps_avg"]:F1} window={m["window_size"]}@{m["screen_scale"]}x draw_calls_max={drawMax:F0} vram_mb_max={vramMax:F1} gpu_active={(gpuActive ? "true" : "false")} total_ms={m["total_probe_ms"]:F0}"));
             Finish(reasons, m);
+        }
+
+        // Report-only: unpresented draw+sync wall time is render cost without WindowServer pacing (Metal has no GPU timestamps).
+        private List<double> MeasureForcedDraws()
+        {
+            var costs = new List<double>();
+            if (DisplayServer.GetName() == "headless") return costs;
+            var sw = new Stopwatch();
+            for (int i = 0; i < 16; i++)
+            {
+                PlaceCamera(i / 4);
+                sw.Restart();
+                RenderingServer.ForceDraw(false);
+                RenderingServer.ForceSync();
+                if (i % 4 != 0) costs.Add(sw.Elapsed.TotalMilliseconds);
+            }
+            return costs;
         }
 
         private void FailException(Exception ex) =>
@@ -322,8 +352,8 @@ namespace AtlasWorld.Client.World
             Console.Error.Flush();
             if (!OS.HasFeature("windows"))
             {
-                PosixExit(exitCode);
-                return;
+                try { PosixExit(exitCode); }
+                catch (Exception ex) { GD.PrintErr($"{Tag} _exit unavailable ({ex.GetType().Name}), using Quit"); }
             }
             GetTree().Quit(exitCode);
         }
