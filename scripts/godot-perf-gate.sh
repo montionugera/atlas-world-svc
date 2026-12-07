@@ -39,8 +39,77 @@ if [ "${ATLAS_PERF_SKIP_BUILD:-0}" != 1 ]; then
   if timed_out "$rc"; then echo "❌ dotnet build timed out after ${BUILD_SECS}s"; exit 1; fi
   [ "$rc" -eq 0 ] || { echo "❌ dotnet build failed"; exit 1; }
 fi
-if [ ! -d "$PROJECT/.godot/imported" ]; then
-  echo "▶ godot --import (fresh worktree)"
+# Ported from godot-verify.sh: a partial/stale .godot/imported must re-import, or the probe measures a degraded scene and goes falsely green.
+needs_import=0
+[ -d "$PROJECT/.godot/imported" ] || needs_import=1
+for g in "$PROJECT"/studio-cache/*.glb; do
+  if [ -e "$g" ]; then
+    if [ ! -e "$g.import" ]; then
+      needs_import=1
+    else
+      scn=$(grep -m1 '^path="res://\.godot/imported/' "$g.import" 2>/dev/null | cut -d'"' -f2 | sed 's|^res://||')
+      if [ -z "$scn" ] || [ ! -e "$PROJECT/$scn" ]; then needs_import=1; fi
+      base="${g%.glb}"
+      # Godot gltf/embedded_image_handling=1 extracts embedded textures to <sha>_*.jpg on first import.
+      # If the .glb.import was cloned without those extracted textures or their .ctex files, force re-import.
+      shopt -s nullglob
+      extracted=("${base}"_*.jpg "${base}"_*.png)
+      shopt -u nullglob
+      if [ "${#extracted[@]}" -eq 0 ]; then
+        rm -f "$g.import"
+        needs_import=1
+      else
+        for tex in "${extracted[@]}"; do
+          if [ ! -e "$tex.import" ]; then
+            needs_import=1
+          else
+            ctex=$(grep -m1 '^path="res://\.godot/imported/' "$tex.import" 2>/dev/null | cut -d'"' -f2 | sed 's|^res://||')
+            if [ -z "$ctex" ] || [ ! -e "$PROJECT/$ctex" ]; then needs_import=1; fi
+          fi
+        done
+      fi
+    fi
+  fi
+done
+for ogg in "$PROJECT"/assets/audio/*.ogg; do
+  if [ -e "$ogg" ]; then
+    if [ ! -e "$ogg.import" ]; then
+      needs_import=1
+    else
+      str=$(grep -m1 '^path="res://\.godot/imported/' "$ogg.import" 2>/dev/null | cut -d'"' -f2 | sed 's|^res://||')
+      if [ -z "$str" ] || [ ! -e "$PROJECT/$str" ] || [ "$ogg" -nt "$PROJECT/$str" ]; then needs_import=1; fi
+    fi
+  fi
+done
+# F-234 P2b.5: a texture-only fix round must not render the old imported maps.
+for png in "$PROJECT"/assets/models/env/maro-bell/m6-kit/textures/*.png; do
+  if [ -e "$png" ]; then
+    if [ ! -e "$png.import" ]; then
+      needs_import=1
+    else
+      ctex=$(grep -m1 '^path="res://\.godot/imported/' "$png.import" 2>/dev/null | cut -d'"' -f2 | sed 's|^res://||')
+      if [ -z "$ctex" ] || [ ! -e "$PROJECT/$ctex" ] || [ "$png" -nt "$PROJECT/$ctex" ]; then needs_import=1; fi
+    fi
+  fi
+done
+# Check procedural environment / asset .glb files under assets/ for missing or stale imports / .scn files
+if [ "$needs_import" = 0 ] && [ -d "$PROJECT/assets" ]; then
+  while IFS= read -r -d '' g; do
+    if [ ! -e "$g.import" ]; then
+      needs_import=1
+      break
+    fi
+    # importer="skip" (F-234 M6 kit GLBs: gates-only / loaded raw by GltfDocument): Godot never imports it, no .scn to check
+    grep -q '^importer="skip"' "$g.import" && continue
+    scn=$(grep -m1 '^path="res://\.godot/imported/' "$g.import" 2>/dev/null | cut -d'"' -f2 | sed 's|^res://||')
+    if [ -z "$scn" ] || [ ! -e "$PROJECT/$scn" ] || [ "$g" -nt "$PROJECT/$scn" ]; then
+      needs_import=1
+      break
+    fi
+  done < <(find "$PROJECT/assets" -name '*.glb' -print0 2>/dev/null)
+fi
+if [ "$needs_import" = 1 ]; then
+  echo "▶ godot --import (fresh worktree or new pull)"
   attempt=1; rc=1
   while [ "$attempt" -le 3 ]; do
     imp=$(bounded "$IMPORT_SECS" "$GODOT" --headless --path "$PROJECT" --import 2>&1); rc=$?

@@ -2,7 +2,7 @@
 // JSON report from a real Forward+ GPU run, and it must never hang.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, rmdirSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, rmdirSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -157,3 +157,43 @@ for (const [name, over] of [["NaN as null", { frame_time_p95_ms: null }], ["a st
     assert.equal(run(pass(goodReport(over))).status, 1);
   });
 }
+
+// An existing .godot/imported dir is not proof of a complete import (a partial one silently measures a degraded scene).
+function glbProject(dir, { sidecar, target }) {
+  const proj = project();
+  mkdirSync(join(proj, dir), { recursive: true });
+  writeFileSync(join(proj, dir, "x.glb"), "glb");
+  const scn = ".godot/imported/x.glb-abc.scn";
+  if (sidecar) writeFileSync(join(proj, dir, "x.glb.import"), `[remap]\npath="res://${scn}"\n`);
+  if (target) writeFileSync(join(proj, scn), "scn");
+  return proj;
+}
+for (const dir of ["assets/models", "studio-cache"]) {
+  test(`a missing .import sidecar under ${dir} imports first even when .godot/imported exists`, () => {
+    const r = run(pass(), { proj: glbProject(dir, { sidecar: false, target: false }) });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.godotCalls[0], /--headless --path \S+ --import/);
+    assert.doesNotMatch(r.godotCalls[1], /--import/);
+  });
+}
+test("a sidecar whose imported .scn target is missing (partial import) imports first", () => {
+  const r = run(pass(), { proj: glbProject("assets/models", { sidecar: true, target: false }) });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.godotCalls[0], /--headless --path \S+ --import/);
+});
+test("a complete, fresh import is not re-imported", () => {
+  const proj = glbProject("assets/models", { sidecar: true, target: true });
+  const t = new Date(Date.now() + 5000);
+  utimesSync(join(proj, ".godot/imported/x.glb-abc.scn"), t, t);
+  const r = run(pass(), { proj });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(r.godotCalls.length, 1);
+  assert.doesNotMatch(r.godotCalls[0], /--import/);
+});
+test("an imported .scn older than its .glb (stale import) imports first", () => {
+  const proj = glbProject("assets/models", { sidecar: true, target: true });
+  const old = new Date(Date.now() - 60000);
+  utimesSync(join(proj, ".godot/imported/x.glb-abc.scn"), old, old);
+  const r = run(pass(), { proj });
+  assert.match(r.godotCalls[0], /--import/);
+});
