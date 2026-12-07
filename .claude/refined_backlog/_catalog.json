@@ -4548,5 +4548,14 @@
     "claimed_at": "2026-12-07T08:24:51.146764+00:00",
     "shipped_at": "2026-12-07T08:44:45.626761+00:00",
     "shipped_sha": "bd362dbb5e16448fa60a30c33d2ae5b9596d1264"
+  },
+  {
+    "id": "F-353",
+    "title": "Godot Forward+ runtime perf probe (RuntimePerfVerify, wave 1 godot-client lane)",
+    "from_idea": "I-440",
+    "created_at": "2026-12-07T09:01:41.157144+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   }
 ]
