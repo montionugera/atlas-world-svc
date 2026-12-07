@@ -2766,5 +2766,11 @@
     "title": "Clover South Gate Wave 2B: water_basin builder, map cycle, 5-cam Forward+ verify probe",
     "created_at": "2026-12-07T13:40:08.217970+00:00",
     "promoted_to": "F-359"
+  },
+  {
+    "id": "I-447",
+    "title": "Clover South Gate Wave 2C-1A: rolling terrain relief, bridge Y fix, concept-aligned landmarks, lush foliage",
+    "created_at": "2026-12-07T14:30:52.740425+00:00",
+    "promoted_to": null
   }
 ]
