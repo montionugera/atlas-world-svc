@@ -39,7 +39,8 @@ sys.exit(r.main(sys.argv[1:]))
 `;
 test('Step 5 renderer refuses to render while the Step 0-1 world gate fails (F-326, no bypass)', () => {
   const tmp = mkdtempSync(join(tmpdir(), 'step5-art-'));
-  const noVerdicts = mkdtempSync(join(tmpdir(), 'step5-noqa-'));
+  const noVerdicts = resolve(ROOT, 'build', `step5-noqa-${process.pid}-${Date.now()}`);
+  mkdirSync(noVerdicts, { recursive: true });
   try {
     for (const extra of [[], ['--layout-blueprint', '--continent', 'continent-01-hearthbloom-basin']]) {
       const res = spawnSync('python3', ['-c', EMPTY_VERDICTS_LOCK, noVerdicts, '--out-dir', tmp, '--underlay-dir', STEP5_DIR, ...extra], { cwd: ROOT, encoding: 'utf8' });
