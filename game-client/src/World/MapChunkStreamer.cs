@@ -814,6 +814,190 @@ namespace AtlasWorld.Client.World
                     new Rect2(s.X - r, s.Z - r, r * 2.0f, r * 2.0f),
                     baseY + ceilH);
             }
+            else if (s.Kind == "water_basin")
+            {
+                SpawnWaterBasin(s, root, baseY);
+            }
+        }
+
+        private const float BasinWaterAboveGround = 0.06f;
+        private const float BasinRimAboveWater = 0.20f;
+        private const float BasinSkirtBelowGround = 0.45f;
+        private const float BasinRimWidth = 0.45f;
+
+        private static Vector2 BasinLocalToWorld(UnifiedMapStructureVolume s, float lx, float lz)
+        {
+            Vector3 w = new Basis(Vector3.Up, s.RotY) * new Vector3(lx, 0f, lz);
+            return new Vector2(s.X + w.X, s.Z + w.Z);
+        }
+
+        private float SampleBasinGround(UnifiedMapStructureVolume s, float lx, float lz)
+        {
+            Vector2 w = BasinLocalToWorld(s, lx, lz);
+            return TerrainElevation.SampleBaseTerrainHeight(w.X, w.Y, _doc);
+        }
+
+        private (float Min, float Max) SampleBasinGroundRange(UnifiedMapStructureVolume s, float x0, float x1, float z0, float z1)
+        {
+            float min = float.MaxValue, max = float.MinValue;
+            int nx = Mathf.Max(2, Mathf.CeilToInt((x1 - x0) / 0.25f) + 1);
+            int nz = Mathf.Max(2, Mathf.CeilToInt((z1 - z0) / 0.25f) + 1);
+            for (int iz = 0; iz < nz; iz++)
+            {
+                for (int ix = 0; ix < nx; ix++)
+                {
+                    float h = SampleBasinGround(s, Mathf.Lerp(x0, x1, ix / (float)(nx - 1)), Mathf.Lerp(z0, z1, iz / (float)(nz - 1)));
+                    min = Mathf.Min(min, h);
+                    max = Mathf.Max(max, h);
+                }
+            }
+            return (min, max);
+        }
+
+        private bool IsInsideWaterBasin(float wx, float wz)
+        {
+            foreach (var s in _doc.Structures)
+            {
+                if (s.Kind != "water_basin")
+                    continue;
+                Vector3 local = new Basis(Vector3.Up, -s.RotY) * new Vector3(wx - s.X, 0f, wz - s.Z);
+                if (Mathf.Abs(local.X) <= s.Size.X * 0.5f + BasinRimWidth && Mathf.Abs(local.Z) <= s.Size.Z * 0.5f + BasinRimWidth)
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>Glossy turquoise water basin framed by a ground-hugging terracotta-and-stone curb with skirts below the terrain.</summary>
+        private void SpawnWaterBasin(UnifiedMapStructureVolume s, Node3D root, float baseY)
+        {
+            root.Rotation = new Vector3(0f, s.RotY, 0f);
+            float hx = Mathf.Max(1f, s.Size.X) * 0.5f;
+            float hz = Mathf.Max(1f, s.Size.Z) * 0.5f;
+            var (innerMin, innerMax) = SampleBasinGroundRange(s, -hx, hx, -hz, hz);
+            float waterY = innerMax + BasinWaterAboveGround - baseY;
+
+            var floorMat = new StandardMaterial3D { AlbedoColor = new Color(0.05f, 0.20f, 0.22f), Roughness = 0.55f };
+            float floorTop = waterY - 0.045f;
+            float floorBottom = innerMin - BasinSkirtBelowGround - baseY;
+            root.AddChild(new MeshInstance3D
+            {
+                Name = "BasinFloor",
+                Mesh = new BoxMesh { Size = new Vector3(hx * 2f + 0.2f, floorTop - floorBottom, hz * 2f + 0.2f) },
+                MaterialOverride = floorMat,
+                Position = new Vector3(0f, (floorTop + floorBottom) * 0.5f, 0f),
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+
+            var waterMat = new StandardMaterial3D
+            {
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                AlbedoColor = new Color(0.12f, 0.80f, 0.78f, 0.82f),
+                Roughness = 0.12f,
+                MetallicSpecular = 0.75f,
+                EmissionEnabled = true,
+                Emission = new Color(1.0f, 0.82f, 0.55f),
+                EmissionEnergyMultiplier = 0.06f,
+                NormalEnabled = true,
+                NormalScale = 0.35f,
+                NormalTexture = new NoiseTexture2D
+                {
+                    Width = 256,
+                    Height = 256,
+                    Seamless = true,
+                    AsNormalMap = true,
+                    BumpStrength = 4f,
+                    Noise = new FastNoiseLite { Frequency = 0.04f, Seed = 7 },
+                },
+                Uv1Scale = new Vector3(hx * 0.5f, hz * 0.5f, 1f),
+            };
+            root.AddChild(new MeshInstance3D
+            {
+                Name = "WaterSurface",
+                Mesh = new PlaneMesh { Size = new Vector2(hx * 2f + 0.2f, hz * 2f + 0.2f) },
+                MaterialOverride = waterMat,
+                Position = new Vector3(0f, waterY, 0f),
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                Visible = true,
+            });
+
+            var rim = new Node3D { Name = "BasinRim" };
+            root.AddChild(rim);
+            Color[] courseColors =
+            {
+                new(0.72f, 0.38f, 0.24f), new(0.80f, 0.50f, 0.32f), new(0.64f, 0.34f, 0.22f), new(0.70f, 0.62f, 0.52f),
+            };
+            Color[] copingColors = { new(0.84f, 0.80f, 0.70f), new(0.74f, 0.72f, 0.66f), new(0.80f, 0.74f, 0.62f) };
+            var moss = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.50f, 0.22f), Roughness = 0.8f };
+            var rng = new Random(unchecked((int)HashChunkItem(s.Id.Length, (int)(s.X * 10f), (int)(s.Z * 10f), 1)));
+
+            float w = BasinRimWidth;
+            var sides = new (float Cx, float Cz, float Len, bool AlongX)[]
+            {
+                (0f, -hz - w * 0.5f + 0.1f, hx * 2f + w * 2f - 0.2f, true),
+                (0f, hz + w * 0.5f - 0.1f, hx * 2f + w * 2f - 0.2f, true),
+                (-hx - w * 0.5f + 0.1f, 0f, hz * 2f - 0.2f, false),
+                (hx + w * 0.5f - 0.1f, 0f, hz * 2f - 0.2f, false),
+            };
+            int pieceIdx = 0;
+            foreach (var side in sides)
+            {
+                int count = Mathf.Max(1, Mathf.RoundToInt(side.Len / 1.1f));
+                float segLen = side.Len / count;
+                for (int i = 0; i < count; i++)
+                {
+                    float along = -side.Len * 0.5f + (i + 0.5f) * segLen;
+                    float px = side.AlongX ? side.Cx + along : side.Cx;
+                    float pz = side.AlongX ? side.Cz : side.Cz + along;
+                    float halfL = segLen * 0.5f, halfW = w * 0.5f;
+                    var (gMin, _) = side.AlongX
+                        ? SampleBasinGroundRange(s, px - halfL, px + halfL, pz - halfW, pz + halfW)
+                        : SampleBasinGroundRange(s, px - halfW, px + halfW, pz - halfL, pz + halfL);
+
+                    float top = waterY + BasinRimAboveWater + (float)(rng.NextDouble() - 0.5) * 0.05f;
+                    float bottom = gMin - BasinSkirtBelowGround - baseY;
+                    const float copingH = 0.07f;
+                    float courseH = top - copingH - bottom;
+                    float len = segLen - 0.03f;
+                    var piece = new Node3D
+                    {
+                        Name = $"RimPiece_{pieceIdx}",
+                        Position = new Vector3(px, 0f, pz),
+                        Rotation = new Vector3(0f, (side.AlongX ? 0f : Mathf.Pi * 0.5f) + (float)(rng.NextDouble() - 0.5) * 0.03f, 0f),
+                    };
+                    rim.AddChild(piece);
+                    piece.AddChild(new MeshInstance3D
+                    {
+                        Name = "Course",
+                        Mesh = new BoxMesh { Size = new Vector3(len, courseH, w) },
+                        MaterialOverride = new StandardMaterial3D { AlbedoColor = courseColors[rng.Next(courseColors.Length)], Roughness = 0.42f, MetallicSpecular = 0.6f },
+                        Position = new Vector3(0f, bottom + courseH * 0.5f, 0f),
+                    });
+                    piece.AddChild(new MeshInstance3D
+                    {
+                        Name = "Coping",
+                        Mesh = new BoxMesh { Size = new Vector3(len + 0.02f, copingH, w + 0.06f) },
+                        MaterialOverride = new StandardMaterial3D { AlbedoColor = copingColors[rng.Next(copingColors.Length)], Roughness = 0.30f, MetallicSpecular = 0.65f },
+                        Position = new Vector3(0f, top - copingH * 0.5f, 0f),
+                    });
+                    if (rng.NextDouble() < 0.35)
+                    {
+                        float mossLen = len * (0.3f + (float)rng.NextDouble() * 0.4f);
+                        piece.AddChild(new MeshInstance3D
+                        {
+                            Name = "Moss",
+                            Mesh = new BoxMesh { Size = new Vector3(mossLen, 0.02f, w * 0.7f) },
+                            MaterialOverride = moss,
+                            Position = new Vector3((float)(rng.NextDouble() - 0.5) * (len - mossLen), top + 0.005f, 0f),
+                        });
+                    }
+                    pieceIdx++;
+                }
+            }
+
+            root.SetMeta("water_level_y", baseY + waterY);
+            root.SetMeta("rim_top_y", baseY + waterY + BasinRimAboveWater);
+            root.SetMeta("ground_min_y", innerMin);
+            root.SetMeta("ground_max_y", innerMax);
         }
 
         private PackedScene? ResolveAssetScene(string assetPath)
@@ -923,7 +1107,7 @@ namespace AtlasWorld.Client.World
                     float wx = rect.Position.X + (gx + uJit) * cellW;
                     float wz = rect.Position.Y + (gz + vJit) * cellH;
 
-                    if (Mathf.Abs(wx) > halfW || Mathf.Abs(wz) > halfH)
+                    if (Mathf.Abs(wx) > halfW || Mathf.Abs(wz) > halfH || IsInsideWaterBasin(wx, wz))
                         continue;
 
                     string groundId = _doc.ResolveGroundIdAt(wx, wz, out _, out float minRouteEdgeDist);
@@ -988,7 +1172,7 @@ namespace AtlasWorld.Client.World
                     float wx = rect.Position.X + (tx + uJit) * macroCellW;
                     float wz = rect.Position.Y + (tz + vJit) * macroCellH;
 
-                    if (Mathf.Abs(wx) > halfW || Mathf.Abs(wz) > halfH)
+                    if (Mathf.Abs(wx) > halfW || Mathf.Abs(wz) > halfH || IsInsideWaterBasin(wx, wz))
                         continue;
 
                     string groundId = _doc.ResolveGroundIdAt(wx, wz, out bool inRouteClearance, out _);

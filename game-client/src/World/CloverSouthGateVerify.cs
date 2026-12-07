@@ -1,0 +1,415 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using AtlasWorld.Client.Content;
+using Godot;
+
+namespace AtlasWorld.Client.World
+{
+    /// <summary>
+    /// ATLAS_VERIFY_CLOVER_SOUTH_GATE=1 probe (F-359): loads the real PlaytestSandbox on clover-south-gate,
+    /// renders 5 fixed Forward+ cameras to labeled 1280x720 PNGs, and fails closed on asset, debug-clutter,
+    /// water_basin, ground-contact and renderer checks.
+    /// </summary>
+    public sealed partial class CloverSouthGateVerify : Node
+    {
+        private const string Tag = "[CloverSouthGateVerify]";
+        private const string MapId = "clover-south-gate";
+        private const string SandboxScene = "res://scenes/PlaytestSandbox.tscn";
+        private const string DefaultShotDir = "/Users/pasitnusso/OpenBot/Shared/reviews/hunting-zone-clover-south-gate/wave2-godot";
+        private const double WatchdogMs = 240_000;
+        private const int SettleFrames = 6;
+        private const int FirstShotFrames = 120;
+        private const int ShotFrames = 45;
+        private const float MaxGroundDelta = 0.1f;
+        private const double MinLumaStdDev = 0.02;
+        private const int ShotW = 1280;
+        private const int ShotH = 720;
+
+        [DllImport("libc", EntryPoint = "_exit")]
+        private static extern void PosixExit(int status);
+
+        private sealed record Shot(string File, string Label, Vector2 Focus, Vector3 Eye, Vector3 Target, float Fov, bool EyeIsGroundRelative);
+
+        // +Z south, -Z north, +X east. Eye/Target Y are metres above sampled ground when EyeIsGroundRelative.
+        private static readonly Shot[] Shots =
+        {
+            new("01-godot-aerial-se-nw.png", "01 Aerial SE->NW", new Vector2(0f, -10f),
+                new Vector3(60f, 40f, 46f), new Vector3(-8f, 0f, -20f), 55f, false),
+            new("02-godot-l1-arrival-eye.png", "02 L1 Toll-Arch arrival, eye 1.5 m, looking S", new Vector2(0f, -40f),
+                new Vector3(0f, 1.5f, -69f), new Vector3(0f, 1.2f, -20f), 62f, true),
+            new("03-godot-l2-kiln-mill.png", "03 L2 Hearth-Kiln Mill + terraces", new Vector2(22f, -6f),
+                new Vector3(9f, 7f, 12f), new Vector3(22f, 2.5f, -5f), 55f, true),
+            new("04-godot-l3-aqueduct-basin.png", "04 L3 Aqueduct + water basin + bridge", new Vector2(-6f, 26f),
+                new Vector3(3f, 5.5f, 37f), new Vector3(-5f, 0.8f, 25.5f), 55f, true),
+            new("05-godot-l4-lake-overlook.png", "05 L4 Overlook + Tovin Shrine, eye 1.5 m, facing NW", new Vector2(-46f, -22f),
+                new Vector3(-40f, 1.5f, -19f), new Vector3(-54f, 1.2f, -30f), 60f, true),
+        };
+
+        private readonly Stopwatch _total = new();
+        private readonly List<string> _reasons = new();
+        private readonly List<string> _pngs = new();
+        private readonly Dictionary<string, (float Min, float Max)> _groundDeltas = new();
+        private readonly Dictionary<string, float> _authoredYDeltas = new();
+        private Dictionary<string, float>? _fileYs;
+
+        private string _shotDir = DefaultShotDir;
+        private PlaytestSandboxRoot? _sandbox;
+        private Camera3D? _cam;
+        private Label? _label;
+        private int _phaseFrames;
+        private int _shot = -1;
+        private int _nodePropsExpected;
+        private int _gpuPropsExpected;
+        private bool _waterRendered;
+        private bool _finished;
+
+        public override void _Ready()
+        {
+            _total.Start();
+            ProcessMode = ProcessModeEnum.Always;
+            string dir = OS.GetEnvironment("ATLAS_CLOVER_SHOT_DIR");
+            if (dir != "") _shotDir = dir;
+            DisplayServer.WindowSetSize(new Vector2I(ShotW, ShotH));
+            GD.Print($"{Tag} BEGIN map={MapId} shot_dir={_shotDir}");
+        }
+
+        public override void _Process(double delta)
+        {
+            if (_finished) return;
+            try
+            {
+                Step();
+            }
+            catch (Exception ex)
+            {
+                Finish($"exception {ex.GetType().Name}: {ex.Message}");
+            }
+        }
+
+        private void Step()
+        {
+            if (_total.Elapsed.TotalMilliseconds > WatchdogMs)
+            {
+                Finish($"timeout total_ms>{WatchdogMs}");
+                return;
+            }
+            if (_sandbox == null)
+            {
+                // Deferred AddChild runs before the delete queue: wait until VerticalSlice is really gone.
+                if (GetTree().CurrentScene == null) LoadSandbox();
+                return;
+            }
+
+            _phaseFrames++;
+            if (_shot < 0)
+            {
+                if (_phaseFrames < SettleFrames) return;
+                if (!Setup()) return;
+                BeginShot(0);
+                return;
+            }
+
+            if (_phaseFrames < (_shot == 0 ? FirstShotFrames : ShotFrames)) return;
+            CaptureShot();
+            if (_finished) return;
+            if (_shot + 1 < Shots.Length) BeginShot(_shot + 1);
+            else Evaluate();
+        }
+
+        private void LoadSandbox()
+        {
+            OS.SetEnvironment("ATLAS_MAP_ID", MapId);
+            var packed = ResourceLoader.Load<PackedScene>(SandboxScene);
+            if (packed?.Instantiate() is not PlaytestSandboxRoot sandbox)
+            {
+                Finish($"sandbox_load_failed {SandboxScene}");
+                return;
+            }
+            _sandbox = sandbox;
+            AddChild(_sandbox);
+            _phaseFrames = 0;
+        }
+
+        private bool Setup()
+        {
+            var sandbox = _sandbox!;
+            UnifiedMapDocument? doc = sandbox.MapDocument;
+            _fileYs = LoadFilePropYs();
+            int fileProps = _fileYs?.Count ?? -1;
+            int docProps = doc?.Props.Count ?? -1;
+            GD.Print($"{Tag} map active={sandbox.ActiveMapId} doc_props={docProps} file_props={fileProps}");
+            if (sandbox.ActiveMapId != MapId)
+            {
+                Finish($"active_map={sandbox.ActiveMapId}!={MapId}");
+                return false;
+            }
+            if (doc == null || fileProps <= 0 || docProps != fileProps)
+            {
+                Finish($"map_doc_not_real_file doc_props={docProps} file_props={fileProps}");
+                return false;
+            }
+            if (sandbox.ChunkStreamer == null)
+            {
+                Finish("chunk_streamer_missing");
+                return false;
+            }
+
+            Freeze(sandbox);
+            HideNonWorld();
+            _cam = new Camera3D { Name = "CloverProbeCamera", Near = 0.1f, Far = 900f };
+            AddChild(_cam);
+            _cam.MakeCurrent();
+            var layer = new CanvasLayer { Name = "CloverProbeLabel", Layer = 100 };
+            AddChild(layer);
+            _label = new Label { Position = new Vector2(14f, 10f) };
+            _label.AddThemeFontSizeOverride("font_size", 18);
+            _label.AddThemeColorOverride("font_color", Colors.White);
+            _label.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0.85f));
+            _label.AddThemeConstantOverride("outline_size", 6);
+            layer.AddChild(_label);
+
+            CheckAssets(doc);
+            CheckDebugClutter(sandbox);
+            CheckRenderer();
+            _nodePropsExpected = doc.Props.Count(p => !MapChunkStreamer.IsGpuInstancedClutterAsset(p));
+            _gpuPropsExpected = doc.Props.Count - _nodePropsExpected;
+            return true;
+        }
+
+        // The streamer overwrites doc prop.Y with sampled ground, so the authored Y must come from the file.
+        private static Dictionary<string, float>? LoadFilePropYs()
+        {
+            string path = UnifiedMapDocument.ResolveMapFilePath(MapId);
+            if (!File.Exists(path)) return null;
+            using var json = JsonDocument.Parse(File.ReadAllText(path));
+            if (!json.RootElement.TryGetProperty("props", out var props) || props.ValueKind != JsonValueKind.Array) return null;
+            var ys = new Dictionary<string, float>();
+            foreach (JsonElement p in props.EnumerateArray())
+                ys[p.GetProperty("id").GetString() ?? ""] = p.TryGetProperty("y", out var y) ? y.GetSingle() : 0f;
+            return ys.Count == props.GetArrayLength() ? ys : null;
+        }
+
+        private static void Freeze(Node node)
+        {
+            node.SetProcess(false);
+            node.SetPhysicsProcess(false);
+            node.SetProcessInput(false);
+            node.SetProcessUnhandledInput(false);
+            if (node is Camera3D cam) cam.Current = false;
+            foreach (Node child in node.GetChildren()) Freeze(child);
+        }
+
+        private void HideNonWorld()
+        {
+            var sandbox = _sandbox!;
+            if (sandbox.AvatarNode != null) sandbox.AvatarNode.Visible = false;
+            foreach (Node n in Descendants(sandbox))
+            {
+                if (n is CanvasLayer cl) cl.Visible = false;
+                else if (n is Control c) c.Visible = false;
+                else if (n is Node3D n3 && n.Name == "TargetRing") n3.Visible = false;
+            }
+        }
+
+        private void CheckAssets(UnifiedMapDocument doc)
+        {
+            var keys = doc.Props.Select(p => p.AssetPath).Where(k => k.StartsWith("env:maro-", StringComparison.Ordinal)).Distinct().OrderBy(k => k).ToList();
+            if (AssetRegistry.Instance == null)
+            {
+                _reasons.Add("asset_registry_missing");
+                return;
+            }
+            var misses = new List<string>();
+            int bespoke = 0, seed = 0;
+            foreach (string key in keys)
+            {
+                AssetRegistry.Instance.Resolve(key, out ResolveTier tier);
+                if (tier == ResolveTier.Capsule) misses.Add(key);
+                else if (tier == ResolveTier.Bespoke) bespoke++;
+                else seed++;
+            }
+            GD.Print($"{Tag} assets distinct_env_maro_keys={keys.Count} bespoke={bespoke} seed={seed} capsule_misses={misses.Count}{(misses.Count > 0 ? " missing=" + string.Join(",", misses) : "")}");
+            if (keys.Count == 0) _reasons.Add("no_env_maro_keys");
+            if (misses.Count > 0) _reasons.Add($"capsule_misses={misses.Count}");
+        }
+
+        private void CheckDebugClutter(PlaytestSandboxRoot sandbox)
+        {
+            int pads = ChildCountOf(sandbox, "SurfaceTestPads");
+            int arena = ChildCountOf(sandbox, "Batch1MonsterArena");
+            GD.Print($"{Tag} debug dummies={sandbox.Dummies.Count} surface_test_pads={pads} batch1_arena_children={arena}");
+            if (sandbox.Dummies.Count != 0) _reasons.Add($"dummies={sandbox.Dummies.Count}");
+            if (pads > 0) _reasons.Add($"surface_test_pads={pads}");
+            if (arena > 0) _reasons.Add($"batch1_arena_children={arena}");
+        }
+
+        private static int ChildCountOf(Node root, string name) =>
+            Descendants(root).Where(n => n.Name == name && !n.IsQueuedForDeletion()).Sum(n => n.GetChildCount());
+
+        private void CheckRenderer()
+        {
+            string method = RenderingServer.GetCurrentRenderingMethod();
+            string display = DisplayServer.GetName();
+            GD.Print($"{Tag} renderer method={method} driver={RenderingServer.GetCurrentRenderingDriverName()} display={display} adapter={RenderingServer.GetVideoAdapterName()}");
+            if (method != "forward_plus") _reasons.Add($"not_forward_plus method={method}");
+            if (display == "headless") _reasons.Add("headless_display");
+        }
+
+        private void BeginShot(int index)
+        {
+            _shot = index;
+            _phaseFrames = 0;
+            Shot s = Shots[index];
+            UnifiedMapDocument doc = _sandbox!.MapDocument!;
+            _sandbox.ChunkStreamer!.UpdateStreaming(new Vector3(s.Focus.X, 0f, s.Focus.Y), forceReload: true);
+            Vector3 eye = s.Eye, target = s.Target;
+            if (s.EyeIsGroundRelative)
+            {
+                eye.Y += TerrainElevation.SampleHeight(eye.X, eye.Z, doc);
+                target.Y += TerrainElevation.SampleHeight(target.X, target.Z, doc);
+            }
+            _cam!.Fov = s.Fov;
+            _cam.GlobalPosition = eye;
+            _cam.LookAt(target, Vector3.Up);
+            _cam.MakeCurrent();
+            _label!.Text = $"{s.Label} | {MapId} | Godot {Engine.GetVersionInfo()["string"]} Forward+";
+        }
+
+        private void CaptureShot()
+        {
+            HideNonWorld();
+            MeasureGround();
+            if (FindWaterSurface()) _waterRendered = true;
+
+            Shot s = Shots[_shot];
+            Image img = GetViewport().GetTexture().GetImage();
+            if (img.GetWidth() != ShotW || img.GetHeight() != ShotH)
+                img.Resize(ShotW, ShotH, Image.Interpolation.Lanczos);
+            Directory.CreateDirectory(_shotDir);
+            string path = Path.Combine(_shotDir, s.File);
+            Error err = img.SavePng(path);
+            double std = LumaStdDev(img);
+            long bytes = File.Exists(path) ? new FileInfo(path).Length : 0;
+            GD.Print(string.Create(CultureInfo.InvariantCulture,
+                $"{Tag} png {path} {img.GetWidth()}x{img.GetHeight()} bytes={bytes} luma_std={std:F3} cam={_cam!.GlobalPosition}"));
+            if (err != Error.Ok || bytes == 0) _reasons.Add($"png_write_failed {s.File} {err}");
+            if (std < MinLumaStdDev) _reasons.Add($"blank_png {s.File} luma_std={std:F3}");
+            _pngs.Add(path);
+        }
+
+        private static double LumaStdDev(Image img)
+        {
+            double sum = 0, sumSq = 0;
+            int n = 0;
+            for (int y = 40; y < img.GetHeight(); y += 4)
+            {
+                for (int x = 0; x < img.GetWidth(); x += 4)
+                {
+                    Color c = img.GetPixel(x, y);
+                    double l = 0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B;
+                    sum += l;
+                    sumSq += l * l;
+                    n++;
+                }
+            }
+            double mean = sum / n;
+            return Math.Sqrt(Math.Max(0, sumSq / n - mean * mean));
+        }
+
+        private Node? MapChunksRoot() => _sandbox!.EnvironmentProps?.GetNodeOrNull("MapChunks");
+
+        private void MeasureGround()
+        {
+            Node? chunks = MapChunksRoot();
+            if (chunks == null) return;
+            UnifiedMapDocument doc = _sandbox!.MapDocument!;
+            var propsById = doc.Props.GroupBy(p => p.Id).ToDictionary(g => g.Key, g => g.First());
+            foreach (Node chunk in chunks.GetChildren())
+            {
+                if (chunk.IsQueuedForDeletion()) continue;
+                foreach (Node child in chunk.GetChildren())
+                {
+                    if (child is not Node3D n || child.IsQueuedForDeletion() || !propsById.ContainsKey(n.Name)) continue;
+                    Vector3 p = n.GlobalPosition;
+                    float d = p.Y - TerrainElevation.SampleHeight(p.X, p.Z, doc);
+                    string id = n.Name;
+                    // Content-authored Y is the map's intent (content lane), not a streamer grounding fault: report it apart.
+                    if (Math.Abs(_fileYs![id]) > 0.001f && Math.Abs(d) > MaxGroundDelta)
+                    {
+                        _authoredYDeltas[id] = d;
+                        continue;
+                    }
+                    _groundDeltas[id] = _groundDeltas.TryGetValue(id, out var mm) ? (Math.Min(mm.Min, d), Math.Max(mm.Max, d)) : (d, d);
+                }
+            }
+        }
+
+        private bool FindWaterSurface()
+        {
+            foreach (Node n in Descendants(_sandbox!))
+            {
+                if (n.Name != "Structure_l3_dew_basin_water" || n.IsQueuedForDeletion()) continue;
+                if (n.FindChild("WaterSurface", true, false) is Node3D w && w.IsVisibleInTree()) return true;
+            }
+            return false;
+        }
+
+        private static IEnumerable<Node> Descendants(Node root)
+        {
+            var stack = new Stack<Node>();
+            stack.Push(root);
+            while (stack.Count > 0)
+            {
+                Node n = stack.Pop();
+                yield return n;
+                foreach (Node c in n.GetChildren()) stack.Push(c);
+            }
+        }
+
+        private void Evaluate()
+        {
+            int spawned = _groundDeltas.Count + _authoredYDeltas.Count;
+            float min = _groundDeltas.Count > 0 ? _groundDeltas.Values.Min(v => v.Min) : float.NaN;
+            float max = _groundDeltas.Count > 0 ? _groundDeltas.Values.Max(v => v.Max) : float.NaN;
+            var offenders = _groundDeltas.Where(kv => Math.Abs(kv.Value.Min) > MaxGroundDelta || Math.Abs(kv.Value.Max) > MaxGroundDelta)
+                .Select(kv => kv.Key).OrderBy(k => k).ToList();
+            GD.Print($"{Tag} props total={_sandbox!.MapDocument!.Props.Count} node_props_expected={_nodePropsExpected} node_props_spawned={spawned} gpu_instanced={_gpuPropsExpected}");
+            GD.Print($"{Tag} water_basin rendered = {(_waterRendered ? "true" : "false")}");
+            GD.Print(string.Create(CultureInfo.InvariantCulture,
+                $"{Tag} min/max ground delta = {min:F3} / {max:F3} m over {_groundDeltas.Count} ground-snapped props (limit {MaxGroundDelta}){(offenders.Count > 0 ? " offenders=" + string.Join(",", offenders.Take(12)) : "")}"));
+            GD.Print(string.Create(CultureInfo.InvariantCulture,
+                $"{Tag} WARN content_authored_y_offenders={_authoredYDeltas.Count}{string.Concat(_authoredYDeltas.OrderBy(kv => kv.Key).Select(kv => $" {kv.Key}:{kv.Value:F3}m"))} (content lane)"));
+            GD.Print($"{Tag} pngs={_pngs.Count} {string.Join(" ", _pngs.Select(Path.GetFileName))}");
+
+            if (spawned < _nodePropsExpected) _reasons.Add($"props_not_spawned={_nodePropsExpected - spawned}");
+            if (!_waterRendered) _reasons.Add("water_basin_not_rendered");
+            if (offenders.Count > 0) _reasons.Add($"ground_delta_offenders={offenders.Count}");
+            if (_pngs.Count != Shots.Length) _reasons.Add($"pngs={_pngs.Count}!={Shots.Length}");
+            Finish(null);
+        }
+
+        private void Finish(string? reason)
+        {
+            if (_finished) return;
+            _finished = true;
+            if (reason != null) _reasons.Add(reason);
+            bool pass = _reasons.Count == 0;
+            GD.Print(pass ? $"{Tag} VERDICT PASS" : $"{Tag} VERDICT FAIL: {string.Join(", ", _reasons)}");
+            int exitCode = pass ? 0 : 1;
+            Console.Out.Flush();
+            Console.Error.Flush();
+            if (!OS.HasFeature("windows"))
+            {
+                try { PosixExit(exitCode); }
+                catch (Exception ex) { GD.PrintErr($"{Tag} _exit unavailable ({ex.GetType().Name}), using Quit"); }
+            }
+            GetTree().Quit(exitCode);
+        }
+    }
+}
