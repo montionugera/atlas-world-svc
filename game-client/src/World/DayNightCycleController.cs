@@ -53,6 +53,12 @@ namespace AtlasWorld.Client.World
         private StandardMaterial3D? _fireflyMat;
         private float _flickerClock = 0f;
         private float _lastAppliedSkyHour = float.NaN;
+        private string? _mapId;
+        private string? _skyPreset;
+        private float? _baseFogAerialPerspective;
+        private float? _baseFogSkyAffect;
+
+        private bool IsCloverAlpineSky => _mapId == "clover-south-gate" && _skyPreset == "golden_alpine_meadow";
 
         private readonly struct AtmosphereKeyframe
         {
@@ -243,6 +249,17 @@ namespace AtlasWorld.Client.World
                     _environment.Sky = (Sky)_environment.Sky.Duplicate();
                     _environment.Sky.SkyMaterial = _skyMat;
                 }
+            }
+
+            _mapId = mapDoc?.MapId;
+            _skyPreset = mapDoc?.Concept?.SkyPreset;
+            if (_environment != null)
+            {
+                _baseFogAerialPerspective ??= _environment.FogAerialPerspective;
+                _baseFogSkyAffect ??= _environment.FogSkyAffect;
+                _environment.FogAerialPerspective = IsCloverAlpineSky ? 0.65f : _baseFogAerialPerspective.Value;
+                // Full sky fog paints the whole dome in pale fog colour; let the cerulean SkyTop through on clover.
+                _environment.FogSkyAffect = IsCloverAlpineSky ? 0.2f : _baseFogSkyAffect.Value;
             }
 
             if (mapDoc != null)
@@ -451,6 +468,20 @@ namespace AtlasWorld.Client.World
             Color fogColor = k0.FogColor.Lerp(k1.FogColor, t);
             float fogDensity = Mathf.Lerp(k0.FogDensity, k1.FogDensity, t);
             float glowIntensity = Mathf.Lerp(k0.GlowIntensity, k1.GlowIntensity, t);
+
+            if (IsCloverAlpineSky)
+            {
+                float w = Mathf.SmoothStep(7f, 8f, h) * (1f - Mathf.SmoothStep(16f, 17f, h));
+                skyTop = skyTop.Lerp(new Color(0.18f, 0.48f, 0.92f), w);
+                skyHorizon = skyHorizon.Lerp(new Color(0.76f, 0.89f, 0.99f), w);
+                // With FogSkyAffect lowered the sky's ground hemisphere shows past the map edge; keep it hazy horizon, not dark green.
+                groundHorizon = groundHorizon.Lerp(new Color(0.76f, 0.89f, 0.99f), w);
+                groundBottom = groundBottom.Lerp(new Color(0.70f, 0.85f, 0.97f), w);
+                fogColor = fogColor.Lerp(new Color(0.74f, 0.88f, 0.98f), w);
+                fogDensity = Mathf.Lerp(fogDensity, 0.0007f, w);
+                lightColor = lightColor.Lerp(new Color(1.0f, 0.90f, 0.70f), w);
+                lightEnergy = Mathf.Lerp(lightEnergy, 0.88f, w);
+            }
 
             // Compute NightFactor (0 during 07:30..17:00, ramps to 1.0 during 19:30..05:30)
             if (h >= 7.5f && h <= 17.0f)

@@ -21,12 +21,12 @@ namespace AtlasWorld.Client.World
         private const string Tag = "[CloverSouthGateVerify]";
         private const string MapId = "clover-south-gate";
         private const string SandboxScene = "res://scenes/PlaytestSandbox.tscn";
-        private const string DefaultShotDir = "/Users/pasitnusso/OpenBot/Shared/reviews/hunting-zone-clover-south-gate/wave2-godot";
         private const double WatchdogMs = 240_000;
         private const int SettleFrames = 6;
         private const int FirstShotFrames = 120;
         private const int ShotFrames = 45;
         private const float MaxGroundDelta = 0.1f;
+        private const float MaxAuthoredYDelta = 0.25f;
         private const double MinLumaStdDev = 0.02;
         private const int ShotW = 1280;
         private const int ShotH = 720;
@@ -58,7 +58,7 @@ namespace AtlasWorld.Client.World
         private readonly Dictionary<string, float> _authoredYDeltas = new();
         private Dictionary<string, float>? _fileYs;
 
-        private string _shotDir = DefaultShotDir;
+        private string _shotDir = "";
         private PlaytestSandboxRoot? _sandbox;
         private Camera3D? _cam;
         private Label? _label;
@@ -73,8 +73,9 @@ namespace AtlasWorld.Client.World
         {
             _total.Start();
             ProcessMode = ProcessModeEnum.Always;
-            string dir = OS.GetEnvironment("ATLAS_CLOVER_SHOT_DIR");
-            if (dir != "") _shotDir = dir;
+            _shotDir = OS.GetEnvironment("ATLAS_CLOVER_SHOT_DIR");
+            if (_shotDir == "") _shotDir = OS.GetEnvironment("ATLAS_VERIFY_OUT_DIR");
+            if (_shotDir == "") _shotDir = Path.Combine(Path.GetTempPath(), "clover-south-gate-verify");
             DisplayServer.WindowSetSize(new Vector2I(ShotW, ShotH));
             GD.Print($"{Tag} BEGIN map={MapId} shot_dir={_shotDir}");
         }
@@ -340,9 +341,9 @@ namespace AtlasWorld.Client.World
                     float d = p.Y - TerrainElevation.SampleHeight(p.X, p.Z, doc);
                     string id = n.Name;
                     // Content-authored Y is the map's intent (content lane), not a streamer grounding fault: report it apart.
-                    if (Math.Abs(_fileYs![id]) > 0.001f && Math.Abs(d) > MaxGroundDelta)
+                    if (Math.Abs(_fileYs![id]) > 0.001f)
                     {
-                        _authoredYDeltas[id] = d;
+                        if (Math.Abs(d) > MaxAuthoredYDelta) _authoredYDeltas[id] = d;
                         continue;
                     }
                     _groundDeltas[id] = _groundDeltas.TryGetValue(id, out var mm) ? (Math.Min(mm.Min, d), Math.Max(mm.Max, d)) : (d, d);
@@ -358,6 +359,68 @@ namespace AtlasWorld.Client.World
                 if (n.FindChild("WaterSurface", true, false) is Node3D w && w.IsVisibleInTree()) return true;
             }
             return false;
+        }
+
+        private void CheckBasins()
+        {
+            UnifiedMapDocument doc = _sandbox!.MapDocument!;
+            foreach (UnifiedMapStructureVolume s in doc.Structures.Where(x => x.Kind == "water_basin"))
+            {
+                float hx = s.Size.X * 0.5f, hz = s.Size.Z * 0.5f;
+                int nx = Math.Max(2, (int)Math.Ceiling(s.Size.X / 0.25f) + 1), nz = Math.Max(2, (int)Math.Ceiling(s.Size.Z / 0.25f) + 1);
+                var rot = new Basis(Vector3.Up, s.RotY); // inverse of the -RotY world->local used by MapChunkStreamer.IsInsideWaterBasin
+                float min = float.MaxValue, max = float.MinValue;
+                for (int iz = 0; iz < nz; iz++)
+                {
+                    for (int ix = 0; ix < nx; ix++)
+                    {
+                        Vector3 w = rot * new Vector3(Mathf.Lerp(-hx, hx, ix / (float)(nx - 1)), 0f, Mathf.Lerp(-hz, hz, iz / (float)(nz - 1)));
+                        float h = TerrainElevation.SampleHeight(s.X + w.X, s.Z + w.Z, doc);
+                        min = Math.Min(min, h);
+                        max = Math.Max(max, h);
+                    }
+                }
+                float delta = max - min;
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"{Tag} basin_delta={delta:F3}m id={s.Id}"));
+                if (!(delta <= 0.10f)) _reasons.Add($"basin_delta={delta:F3}m id={s.Id}");
+            }
+        }
+
+        private void CheckLake()
+        {
+            Node? lake = _sandbox!.FindChild("CloverGreatLake", true, false);
+            var meshes = lake == null ? new List<MeshInstance3D>() : Descendants(lake).OfType<MeshInstance3D>().ToList();
+            if (lake == null || meshes.Count == 0)
+            {
+                GD.Print($"{Tag} lake_present=0");
+                _reasons.Add("lake_missing");
+                return;
+            }
+            Aabb box = meshes[0].GlobalTransform * meshes[0].GetAabb();
+            foreach (MeshInstance3D m in meshes.Skip(1)) box = box.Merge(m.GlobalTransform * m.GetAabb());
+            float maxX = box.End.X, maxZ = box.End.Z;
+            GD.Print(string.Create(CultureInfo.InvariantCulture,
+                $"{Tag} lake_present=1 lake_aabb_max_x={maxX:F3} lake_aabb_max_z={maxZ:F3} lake_y={(lake is Node3D l3 ? l3.GlobalPosition.Y : box.Position.Y):F3}"));
+            if (maxX > -47.9f || maxZ > -23.9f) _reasons.Add($"lake_out_of_bounds max_x={maxX:F2} max_z={maxZ:F2}");
+            if (lake is not Node3D lakeNode || Math.Abs(lakeNode.GlobalPosition.Y + 0.35f) > 0.01f) _reasons.Add("lake_y_not_-0.35");
+        }
+
+        private void CheckSky()
+        {
+            Godot.Environment? env = Descendants(_sandbox!).OfType<WorldEnvironment>().FirstOrDefault()?.Environment;
+            if (env == null)
+            {
+                GD.Print($"{Tag} fog_density=NA");
+                _reasons.Add("world_environment_missing");
+                return;
+            }
+            string skyTop = env.Sky?.SkyMaterial is ProceduralSkyMaterial psm ? psm.SkyTopColor.ToHtml(false) : "NA";
+            GD.Print(string.Create(CultureInfo.InvariantCulture,
+                $"{Tag} fog_density={env.FogDensity:F5} fog_aerial={env.FogAerialPerspective:F3} sky_top={skyTop}"));
+            string t = OS.GetEnvironment("ATLAS_TIME_OF_DAY");
+            float hour = float.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out float h) ? h : 11f;
+            if (hour >= 8f && hour <= 16f && env.FogDensity > 0.0008f) _reasons.Add($"fog_density={env.FogDensity:F5}>0.0008");
+            if (Math.Abs(env.FogAerialPerspective - 0.65f) > 0.001f) _reasons.Add($"fog_aerial={env.FogAerialPerspective:F3}!=0.65");
         }
 
         private static IEnumerable<Node> Descendants(Node root)
@@ -384,11 +447,15 @@ namespace AtlasWorld.Client.World
             GD.Print(string.Create(CultureInfo.InvariantCulture,
                 $"{Tag} min/max ground delta = {min:F3} / {max:F3} m over {_groundDeltas.Count} ground-snapped props (limit {MaxGroundDelta}){(offenders.Count > 0 ? " offenders=" + string.Join(",", offenders.Take(12)) : "")}"));
             GD.Print(string.Create(CultureInfo.InvariantCulture,
-                $"{Tag} WARN content_authored_y_offenders={_authoredYDeltas.Count}{string.Concat(_authoredYDeltas.OrderBy(kv => kv.Key).Select(kv => $" {kv.Key}:{kv.Value:F3}m"))} (content lane)"));
+                $"{Tag} authored_y_failures={_authoredYDeltas.Count}{string.Concat(_authoredYDeltas.OrderBy(kv => kv.Key).Select(kv => $" {kv.Key}:{kv.Value:F3}m"))}"));
+            CheckBasins();
+            CheckLake();
+            CheckSky();
             GD.Print($"{Tag} pngs={_pngs.Count} {string.Join(" ", _pngs.Select(Path.GetFileName))}");
 
             if (spawned < _nodePropsExpected) _reasons.Add($"props_not_spawned={_nodePropsExpected - spawned}");
             if (!_waterRendered) _reasons.Add("water_basin_not_rendered");
+            if (_authoredYDeltas.Count > 0) _reasons.Add($"authored_y_failures={_authoredYDeltas.Count}");
             if (offenders.Count > 0) _reasons.Add($"ground_delta_offenders={offenders.Count}");
             if (_pngs.Count != Shots.Length) _reasons.Add($"pngs={_pngs.Count}!={Shots.Length}");
             Finish(null);
