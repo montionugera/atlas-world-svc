@@ -1,0 +1,300 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+
+namespace AtlasWorld.Client.World
+{
+    /// <summary>
+    /// Runtime shared-skeleton outfit/hair assembler (character pipeline v2, F-376).
+    /// <list type="bullet">
+    /// <item><b>Outfits</b> (<c>outfitPart</c>): every skinned mesh moves under the master <see cref="Skeleton3D"/>;
+    /// its <see cref="Skin"/> is duplicated and each bind is resolved by name onto the master bone index, keeping the
+    /// inverse bind matrices. Fails closed on an unknown bone or a rest-pose delta above <see cref="RestParityToleranceM"/>.</item>
+    /// <item><b>Accessories</b> (<c>hairPart</c>, <c>sec_cape_*</c>): mounted on a <see cref="BoneAttachment3D"/> keeping
+    /// their own slot skeleton, driven by a 2-arg <see cref="SecondarySpringPhysics"/> that collides with the master body.</item>
+    /// <item><b>Body masks</b>: the five <c>Body*Mesh</c> region nodes toggle <see cref="Node3D.Visible"/>, so hidden
+    /// regions draw nothing (no toon outline pass either). A region stays hidden while any slot hides it.</item>
+    /// </list>
+    /// The master skeleton is never mutated (no bones added).
+    /// </summary>
+    public partial class ModularAvatarAssembler : Node
+    {
+        public const string NodeName = "ModularAvatarAssembler";
+        public const string SlotNodePrefix = "ModularSlot_";
+        public const float RestParityToleranceM = 0.001f;
+
+        private static readonly Dictionary<string, string> RegionNodeByName = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["torso"] = "BodyTorsoMesh",
+            ["arms"] = "BodyArmsMesh",
+            ["legs"] = "BodyLegsMesh",
+            ["hands"] = "BodyHandsMesh",
+            ["feet"] = "BodyFeetMesh",
+            ["BodyTorsoMesh"] = "BodyTorsoMesh",
+            ["BodyArmsMesh"] = "BodyArmsMesh",
+            ["BodyLegsMesh"] = "BodyLegsMesh",
+            ["BodyHandsMesh"] = "BodyHandsMesh",
+            ["BodyFeetMesh"] = "BodyFeetMesh",
+        };
+
+        public static readonly IReadOnlyList<string> BodyRegionMeshNames = new[]
+        {
+            "BodyTorsoMesh", "BodyArmsMesh", "BodyLegsMesh", "BodyHandsMesh", "BodyFeetMesh",
+        };
+
+        private sealed class Slot
+        {
+            public Node3D Root = null!;
+            public string[] HiddenRegions = Array.Empty<string>();
+            public SecondarySpringPhysics? Springs;
+        }
+
+        private readonly Dictionary<string, Slot> _slots = new(StringComparer.Ordinal);
+
+        public Skeleton3D MasterSkeleton { get; private set; } = null!;
+        public string LastError { get; private set; } = "";
+        public IReadOnlyCollection<string> EquippedSlots => _slots.Keys;
+
+        /// <summary>Gets (or creates) the assembler child of <paramref name="avatarRoot"/>; null when it has no skeleton.</summary>
+        public static ModularAvatarAssembler? For(Node3D avatarRoot)
+        {
+            if (avatarRoot.GetNodeOrNull<ModularAvatarAssembler>(NodeName) is { } existing)
+            {
+                if (IsInstanceValid(existing.MasterSkeleton))
+                    return existing;
+                avatarRoot.RemoveChild(existing);
+                existing.QueueFree();
+            }
+
+            Skeleton3D? master = FindSkeleton(avatarRoot);
+            if (master == null)
+                return null;
+            var assembler = new ModularAvatarAssembler { Name = NodeName, MasterSkeleton = master, ProcessPriority = 100 };
+            avatarRoot.AddChild(assembler);
+            return assembler;
+        }
+
+        public SecondarySpringPhysics? GetSlotSprings(string slot) => _slots.TryGetValue(slot, out Slot? s) ? s.Springs : null;
+
+        public Node3D? GetSlotRoot(string slot) => _slots.TryGetValue(slot, out Slot? s) ? s.Root : null;
+
+        public bool IsRegionHidden(string region) =>
+            RegionNodeByName.TryGetValue(region, out string? node) && HiddenRegionSet().Contains(node);
+
+        public bool EquipOutfit(string slot, PackedScene scene, IReadOnlyList<string> hideBodyRegions)
+        {
+            LastError = "";
+            if (!TryResolveRegions(hideBodyRegions, out string[] regions))
+                return false;
+            if (scene.Instantiate() is not Node3D partRoot)
+                return Fail($"outfit '{scene.ResourcePath}' did not instance a Node3D");
+
+            Skeleton3D? partSkeleton = FindSkeleton(partRoot);
+            var meshes = new List<MeshInstance3D>();
+            CollectSkinnedMeshes(partRoot, meshes);
+            if (partSkeleton == null || meshes.Count == 0)
+            {
+                partRoot.Free();
+                return Fail($"outfit '{scene.ResourcePath}' has no skinned mesh bound to a Skeleton3D");
+            }
+
+            var rebound = new Skin[meshes.Count];
+            var localToSkeleton = new Transform3D[meshes.Count];
+            for (int i = 0; i < meshes.Count; i++)
+            {
+                Skin? skin = RebindSkin(meshes[i].Skin, partSkeleton, MasterSkeleton, out string error);
+                if (skin == null)
+                {
+                    string message = $"outfit '{scene.ResourcePath}' mesh '{meshes[i].Name}': {error}";
+                    partRoot.Free();
+                    return Fail(message);
+                }
+                rebound[i] = skin;
+                localToSkeleton[i] = RelativeTransform(meshes[i], partSkeleton);
+            }
+
+            Unequip(slot);
+            var container = new Node3D { Name = SlotNodePrefix + slot };
+            MasterSkeleton.AddChild(container);
+            for (int i = 0; i < meshes.Count; i++)
+            {
+                MeshInstance3D mesh = meshes[i];
+                mesh.GetParent().RemoveChild(mesh);
+                mesh.Owner = null;
+                container.AddChild(mesh);
+                mesh.Transform = localToSkeleton[i];
+                mesh.Skin = rebound[i];
+                mesh.Skeleton = mesh.GetPathTo(MasterSkeleton);
+            }
+            partRoot.Free();
+
+            _slots[slot] = new Slot { Root = container, HiddenRegions = regions };
+            RefreshBodyMasks();
+            return true;
+        }
+
+        public bool EquipAccessory(string slot, PackedScene scene, string attachBone, IReadOnlyList<string>? hideBodyRegions = null)
+        {
+            LastError = "";
+            if (!TryResolveRegions(hideBodyRegions ?? Array.Empty<string>(), out string[] regions))
+                return false;
+            int boneIdx = MasterSkeleton.FindBone(attachBone);
+            if (boneIdx < 0)
+                return Fail($"attach bone '{attachBone}' is not on the master skeleton");
+            if (scene.Instantiate() is not Node3D partRoot)
+                return Fail($"accessory '{scene.ResourcePath}' did not instance a Node3D");
+
+            Unequip(slot);
+            var attachment = new BoneAttachment3D { Name = SlotNodePrefix + slot, BoneName = attachBone };
+            MasterSkeleton.AddChild(attachment);
+            // Parts are authored in model space (W1 hairPart: X/Z-centred, free Y), so undo the bone's rest offset.
+            partRoot.Transform = MasterSkeleton.GetBoneGlobalRest(boneIdx).AffineInverse();
+            attachment.AddChild(partRoot);
+
+            SecondarySpringPhysics? springs = null;
+            Skeleton3D? slotSkeleton = FindSkeleton(partRoot);
+            if (slotSkeleton != null)
+            {
+                var candidate = new SecondarySpringPhysics(slotSkeleton, MasterSkeleton);
+                if (candidate.ActiveLinkCount > 0)
+                    springs = candidate;
+            }
+
+            _slots[slot] = new Slot { Root = attachment, HiddenRegions = regions, Springs = springs };
+            RefreshBodyMasks();
+            return true;
+        }
+
+        public void Unequip(string slot)
+        {
+            if (!_slots.Remove(slot, out Slot? state))
+                return;
+            if (IsInstanceValid(state.Root))
+            {
+                state.Root.GetParent()?.RemoveChild(state.Root);
+                state.Root.QueueFree();
+            }
+            RefreshBodyMasks();
+        }
+
+        public override void _Process(double delta)
+        {
+            foreach (Slot slot in _slots.Values)
+                slot.Springs?.Step(delta);
+        }
+
+        private HashSet<string> HiddenRegionSet()
+        {
+            var hidden = new HashSet<string>(StringComparer.Ordinal);
+            foreach (Slot slot in _slots.Values)
+                hidden.UnionWith(slot.HiddenRegions);
+            return hidden;
+        }
+
+        private void RefreshBodyMasks()
+        {
+            if (!IsInstanceValid(MasterSkeleton))
+                return;
+            HashSet<string> hidden = HiddenRegionSet();
+            foreach (string name in BodyRegionMeshNames)
+            {
+                if (MasterSkeleton.FindChild(name, recursive: true, owned: false) is Node3D region)
+                    region.Visible = !hidden.Contains(name);
+            }
+        }
+
+        private bool TryResolveRegions(IReadOnlyList<string> regions, out string[] nodes)
+        {
+            nodes = new string[regions.Count];
+            for (int i = 0; i < regions.Count; i++)
+            {
+                if (!RegionNodeByName.TryGetValue(regions[i], out string? node))
+                {
+                    Fail($"unknown body region '{regions[i]}' (expected torso/arms/legs/hands/feet or Body*Mesh)");
+                    return false;
+                }
+                nodes[i] = node;
+            }
+            return true;
+        }
+
+        private bool Fail(string message)
+        {
+            LastError = message;
+            GD.PushWarning($"ModularAvatarAssembler: {message}");
+            return false;
+        }
+
+        /// <summary>
+        /// Duplicates <paramref name="source"/> with every bind resolved by name onto <paramref name="master"/>.
+        /// Returns null (with <paramref name="error"/>) on an unknown bone or a rest-pose delta above 1 mm.
+        /// </summary>
+        public static Skin? RebindSkin(Skin? source, Skeleton3D partSkeleton, Skeleton3D master, out string error)
+        {
+            error = "";
+            if (source == null)
+            {
+                error = "mesh has no Skin";
+                return null;
+            }
+            var skin = (Skin)source.Duplicate();
+            for (int i = 0; i < skin.GetBindCount(); i++)
+            {
+                string name = skin.GetBindName(i);
+                int partBone = string.IsNullOrEmpty(name) ? skin.GetBindBone(i) : partSkeleton.FindBone(name);
+                if (string.IsNullOrEmpty(name) && partBone >= 0 && partBone < partSkeleton.GetBoneCount())
+                    name = partSkeleton.GetBoneName(partBone);
+                int masterBone = string.IsNullOrEmpty(name) ? -1 : master.FindBone(name);
+                if (masterBone < 0 || partBone < 0)
+                {
+                    error = $"bind {i} ('{name}') is missing from the {(masterBone < 0 ? "master" : "part")} skeleton";
+                    return null;
+                }
+                float delta = partSkeleton.GetBoneGlobalRest(partBone).Origin
+                    .DistanceTo(master.GetBoneGlobalRest(masterBone).Origin);
+                if (!(delta <= RestParityToleranceM))
+                {
+                    error = $"bone '{name}' rest pose differs from master by {delta * 1000f:F2} mm (> 1.0 mm)";
+                    return null;
+                }
+                skin.SetBindName(i, name);
+                skin.SetBindBone(i, masterBone);
+            }
+            return skin;
+        }
+
+        private static Transform3D RelativeTransform(Node3D node, Node ancestor)
+        {
+            Transform3D xf = Transform3D.Identity;
+            for (Node? n = node; n != null && n != ancestor; n = n.GetParent())
+            {
+                if (n is Node3D n3)
+                    xf = n3.Transform * xf;
+            }
+            return xf;
+        }
+
+        private static void CollectSkinnedMeshes(Node node, List<MeshInstance3D> into)
+        {
+            if (node is MeshInstance3D mesh && mesh.Mesh != null && mesh.Skin != null)
+                into.Add(mesh);
+            foreach (Node child in node.GetChildren())
+                CollectSkinnedMeshes(child, into);
+        }
+
+        private static Skeleton3D? FindSkeleton(Node node)
+        {
+            if (node is Skeleton3D s)
+                return s;
+            foreach (Node child in node.GetChildren())
+            {
+                if (child.Name.ToString().StartsWith(SlotNodePrefix, StringComparison.Ordinal))
+                    continue;
+                Skeleton3D? hit = FindSkeleton(child);
+                if (hit != null)
+                    return hit;
+            }
+            return null;
+        }
+    }
+}
