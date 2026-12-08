@@ -41,10 +41,12 @@ set -uo pipefail
 # tree and untracked files. An unavailable base, diff, or include scan runs
 # the section to fail closed.
 #
-# PIPELINE CHARACTERS (F-174): the "pipeline char" section (manifest clip gate, pull-only
-# asset checks, asset-forge suite, Godot probes on the pinned mono build) runs only when a
-# game-client/, atelier/asset-forge/ or manifest-gate path changed (PIPELINE_CHAR_PATHS;
-# PRECHECK_FULL=1 forces it). Asset Studio runs on this machine, so it never skips the
+# PIPELINE CHARACTERS (F-174, split by F-320): three "pipeline char" sub-gates, each run only
+# when one of its own paths changed (PRECHECK_FULL=1 forces all three):
+#   manifest_hygiene_gate  manifest clip gate, pull-only asset checks, asset-forge suite
+#   godot_char_env_probes  the four Godot probes on the pinned mono build
+#   town_v3_slice_gate     town v3 bake --verify + town-v3-slice-check.sh
+# --print-sub-gates (stdin paths) shows the routing. Asset Studio runs on this machine, so it never skips the
 # studio: cold cache + unreachable studio, a refused token, or ATLAS_SKIP_STUDIO=1 all FAIL.
 # Only ci.yml sets the skip, with a ::warning:: line. ATLAS_GODOT_MONO overrides the binary.
 #
@@ -96,7 +98,7 @@ crate = root / 'server-rs'
 try:
     paths = set()
     # every .rs in the crate (src, tests, benches, examples, build.rs), never build output
-    sources = [p for p in crate.rglob('*.rs') if 'target' not in p.relative_to(crate).parts[:1]]
+    sources = [p for p in crate.rglob('*.rs') if not p.relative_to(crate).parts[0].startswith('target')]
     if not sources:
         raise ValueError('no Rust sources')
     macro = re.compile(r'\binclude_(?:str|bytes)!\s*([({\[])')
@@ -128,7 +130,7 @@ import pathlib, posixpath, re, sys
 root = pathlib.Path(sys.argv[1]).resolve()
 crate = root / 'server-rs'
 try:
-    sources = [p for p in crate.rglob('*.rs') if 'target' not in p.relative_to(crate).parts[:1]]
+    sources = [p for p in crate.rglob('*.rs') if not p.relative_to(crate).parts[0].startswith('target')]
     if not sources:
         raise ValueError('no Rust sources')
     token = re.compile(r'[^\s"\'`(){},;<>|]*content/[^\s"\'`(){},;<>|]*')
@@ -162,7 +164,7 @@ rust_paths_relevant() {
   embedded=$(rust_embedded_paths) || return 0
   prefixes=$(rust_runtime_prefixes) || return 0
   while IFS= read -r path; do
-    case "$path" in server-rs/*|scripts/precheck.sh) return 0 ;; esac
+    case "$path" in server-rs/*|.dockerignore|scripts/precheck.sh|scripts/tests/server-rs-docker-context.test.mjs) return 0 ;; esac
     if printf '%s\n' "$embedded" | grep -Fx -- "$path" >/dev/null; then return 0; fi
     while IFS= read -r prefix; do
       [ -n "$prefix" ] || continue
@@ -189,13 +191,50 @@ if [ "${1:-}" = "--print-rust-selector" ]; then
   exit 0
 fi
 
-# F-174: the pipeline-character section runs only when one of these paths changed.
-PIPELINE_CHAR_PATHS='^(game-client/|tools/town_pipeline_v3/|scripts/town-v3-[a-z-]+\.sh$|atelier/asset-forge/|\.gitignore$|\.github/workflows/ci\.yml$|content/asset-taxonomy\.json$|content/generated/asset-keys\.json$|art-source/LICENSES\.md$|scripts/check_asset_manifest\.mjs$|scripts/bake_thumbnails\.mjs$|scripts/lib/(anim-clips|pull-entry|studio-pull|studio-token|license-policy|thumbkey)\.mjs$|scripts/studio-pull\.mjs$|scripts/godot-verify\.sh$|scripts/precheck\.sh$|content/maps/maro-bell\.json$|scripts/tests/maro-bell\.test\.mjs$|scripts/tests/(studio-pull|pull-entry|godot-verify|anim-clips|precheck-pipeline-char|precheck-docs-fastpath|bake-thumbnails-pull)\.test\.mjs$|scripts/tests/fixtures/studio/)'
-if [ "${1:-}" = "--print-pipeline-char-selector" ]; then
-  paths=$(cat) || exit 1
-  if grep -qE "$PIPELINE_CHAR_PATHS" <<<"$paths"; then echo RUN; else echo SKIP; fi
-  exit 0
-fi
+# F-174 / F-320: the pipeline-character work runs as three sub-gates, each only when one of its paths changed.
+MANIFEST_HYGIENE_PATHS='^(game-client/|atelier/asset-forge/|\.gitignore$|\.github/workflows/ci\.yml$|content/asset-taxonomy\.json$|content/generated/asset-keys\.json$|art-source/LICENSES\.md$|scripts/check_asset_manifest\.mjs$|scripts/bake_thumbnails\.mjs$|scripts/lib/(anim-clips|pull-entry|studio-pull|studio-token|license-policy|thumbkey)\.mjs$|scripts/studio-pull\.mjs$|scripts/precheck\.sh$|scripts/tests/(studio-pull|pull-entry|anim-clips|precheck-pipeline-char|precheck-docs-fastpath|bake-thumbnails-pull)\.test\.mjs$|scripts/tests/fixtures/studio/)'
+GODOT_CHAR_ENV_PATHS='^(game-client/|atelier/asset-forge/|\.github/workflows/ci\.yml$|scripts/godot-verify\.sh$|scripts/precheck\.sh$|content/maps/maro-bell\.json$|scripts/tests/(maro-bell|godot-verify|anim-clips)\.test\.mjs$)'
+# Matched case-insensitively: towns spell v3 as _v3, -v3 or _V3.
+TOWN_V3_PATHS='^(tools/town_pipeline_v3/|scripts/town[-_]v3[-_][a-z0-9_-]+\.(sh|py|mjs)$|game-client/assets/data/towns/.*[-_]v3|game-client/scenes/(towns|verify)/.*[-_]v3|game-client/src/World/.*(town|v3).*\.(cs|gd)$|game-client/src/World/EntityView\.cs$|game-client/(GameClient\.csproj|project\.godot|Directory\.Build\.)|scripts/precheck\.sh$|\.github/workflows/ci\.yml$)'
+TOWN_V3_DATA='^game-client/assets/data/towns/.*[-_]v3'
+PIPELINE_SUB_GATES="manifest_hygiene_gate godot_char_env_probes town_v3_slice_gate"
+
+# sub_gate_selected <sub-gate> <paths>: path routing only (PRECHECK_FULL is the caller's job).
+# No `grep -v | grep -q` pipes: under pipefail an early grep -q exit can SIGPIPE the filter and read as SKIP.
+sub_gate_selected() {
+  local kept
+  case "$1" in
+    manifest_hygiene_gate)
+      # All of game-client/: check (W) scans the whole tree for studio-cache leaks.
+      # Only v3 town plan JSON leaves it; any tracked studio-cache/ file is a leak whatever its extension.
+      grep -qE '^game-client/studio-cache/' <<<"$2" && return 0
+      kept=$(grep -viE "${TOWN_V3_DATA}.*\.json$|^game-client/.*\.md$" <<<"$2"); grep -qE "$MANIFEST_HYGIENE_PATHS" <<<"$kept" ;;
+    godot_char_env_probes)
+      kept=$(grep -viE "${TOWN_V3_DATA}.*\.(json|md)$|\.md$" <<<"$2"); grep -qE "$GODOT_CHAR_ENV_PATHS" <<<"$kept" ;;
+    town_v3_slice_gate)
+      kept=$(grep -viE '\.md$' <<<"$2"); grep -qiE "$TOWN_V3_PATHS" <<<"$kept" ;;
+    *) echo "❌ unknown sub-gate: $1" >&2; return 2 ;;
+  esac
+}
+case "${1:-}" in
+  --print-manifest-hygiene-selector|--print-godot-char-env-selector|--print-town-v3-selector|--print-pipeline-char-selector)
+    paths=$(cat) || exit 1
+    case "$1" in
+      --print-manifest-hygiene-selector) gates=manifest_hygiene_gate ;;
+      --print-godot-char-env-selector) gates=godot_char_env_probes ;;
+      --print-town-v3-selector) gates=town_v3_slice_gate ;;
+      *) gates=$PIPELINE_SUB_GATES ;;
+    esac
+    for g in $gates; do if sub_gate_selected "$g" "$paths"; then echo RUN; exit 0; fi; done
+    echo SKIP; exit 0 ;;
+  --print-sub-gates)
+    # Routing as Gate 1 applies it, PRECHECK_FULL included: one "<sub-gate>=YES|NO" line each.
+    paths=$(cat) || exit 1
+    for g in $PIPELINE_SUB_GATES; do
+      if [ "${PRECHECK_FULL:-0}" = "1" ] || sub_gate_selected "$g" "$paths"; then echo "$g=YES"; else echo "$g=NO"; fi
+    done
+    exit 0 ;;
+esac
 
 # F-310: fail-closed docs/config-only fast path selector.
 # Eligible only when at least one path is present, EVERY path is .gitignore,
@@ -369,27 +408,6 @@ contracts_build() { (cd "$REPO_ROOT/contracts" && npm run build); }
 contracts_tests() { (cd "$REPO_ROOT/contracts" && npx jest --maxWorkers="$ATLAS_MAX_WORKERS"); }
 
 
-# server-rs embeds content/**/*.json (outside the crate) with include_str!, and
-# cargo records those in dep-info as ABSOLUTE paths of whichever checkout built
-# last. A target that was shared or cloned can therefore hold a server-rs
-# fingerprint that watches ANOTHER worktree's JSON, and cargo reuses the test
-# binary after this worktree's JSON changed. Drop every server-rs fingerprint
-# whose dep-info names a /server-rs/ path not under this checkout, so cargo
-# rebuilds it. A byte count, not a parse: the encoded dep-info is binary.
-scrub_foreign_server_rs_depinfo() {
-  local f d all own dropped=0
-  # One grep over all dep-info files narrows to those naming any /server-rs/ path.
-  while IFS= read -r f; do
-    d="$(dirname "$f")"
-    [ -d "$d" ] || continue
-    all=$(LC_ALL=C grep -aoF "/server-rs/" "$f" | wc -l)
-    own=$(LC_ALL=C grep -aoF "$REPO_ROOT/server-rs/" "$f" | wc -l)
-    if [ "$all" -ne "$own" ]; then rm -rf "$d"; dropped=$((dropped + 1)); fi
-  done < <(find "$1"/*/.fingerprint -maxdepth 2 -path '*/server-rs-*/dep-*' -type f -print0 2>/dev/null | LC_ALL=C xargs -0 grep -laF "/server-rs/" 2>/dev/null)
-  [ "$dropped" -gt 0 ] && echo "🧹 dropped $dropped server-rs fingerprint(s) recording another checkout's paths — server-rs will rebuild"
-  return 0
-}
-
 # Rust server-rs quality gate (fmt, clippy, unit tests)
 rust_gates() {
   if [ ! -d "$REPO_ROOT/server-rs" ]; then
@@ -397,41 +415,20 @@ rust_gates() {
     return 0
   fi
   export PATH="$HOME/.cargo/bin:$PATH"
-  # Each worktree builds into its OWN server-rs/target (gitignored). A target
-  # shared with the primary checkout made worktrees evict each other's
-  # incremental cache (touch rebuild 12-16s same path vs 111s after another
-  # path built). A new worktree's target is seeded once by APFS clone (cp -c,
-  # copy-on-write, ~68s) from the primary's; if cloning fails it starts empty
-  # (slow, still correct). Under 50GB free it falls back to the shared target;
-  # the dep-info scrub below keeps either choice sound. In that low-disk
-  # fallback, worktrees sharing the target drop each other's server-rs
-  # fingerprints (server-rs rebuilds every run), and a scrub racing another
-  # worktree's live cargo build can fail that build (re-run it).
-  if [ -z "${CARGO_TARGET_DIR:-}" ]; then
-    local own="$REPO_ROOT/server-rs/target" main="$MAIN_ROOT/server-rs/target" free_gb
-    if [ -n "$MAIN_ROOT" ] && [ "$REPO_ROOT" != "$MAIN_ROOT" ] && [ ! -d "$own" ] && [ -d "$main" ]; then
-      free_gb=$(df -Pk "$REPO_ROOT" | awk 'NR==2{print int($4/1048576)}')
-      if [ "${free_gb:-0}" -lt 50 ]; then
-        echo "⚠️  only ${free_gb:-?}GB free — using the shared target $main"
-        own="$main"
-      elif [ "$(uname)" = Darwin ] && cp -c -R "$main" "$own.seed.$$" 2>/dev/null; then
-        # A concurrent first gate may have seeded it meanwhile; BSD mv has no -T
-        # and would nest the clone inside the existing target.
-        if [ -d "$own" ]; then rm -rf "$own.seed.$$"; else mv "$own.seed.$$" "$own" && echo "🌱 seeded $own from $main (APFS clone)"; fi
-      else
-        rm -rf "$own.seed.$$"
-        echo "⚠️  could not clone $main — building $own from scratch"
-      fi
-    fi
-    export CARGO_TARGET_DIR="$own"
-  fi
-  scrub_foreign_server_rs_depinfo "$CARGO_TARGET_DIR"
-  echo "🦀 Checking Rust server-rs formatting, lints, and tests (target: ${CARGO_TARGET_DIR:-default}, jobs: $ATLAS_CARGO_JOBS)..."
-  # cargo test, not nextest: measured on F-170 (research.md) nextest was no
-  # faster here (12.3 s vs 11.0 s at 2 jobs), and one runner keeps Gate 1 the
-  # same on every machine.
-  (cd "$REPO_ROOT/server-rs" && cargo fmt --check && cargo clippy --jobs "$ATLAS_CARGO_JOBS" --all-targets -- -D warnings &&
-    cargo test --jobs "$ATLAS_CARGO_JOBS" -- --test-threads="$ATLAS_CARGO_JOBS")
+  # One target for the primary checkout and every worktree (F-316); see
+  # scripts/lib/cargo-target-dir.sh for the lock and the dep-info scrub.
+  # shellcheck source=scripts/lib/cargo-target-dir.sh
+  source "$REPO_ROOT/scripts/lib/cargo-target-dir.sh"
+  (
+    atlas_cargo_prepare "$REPO_ROOT" || exit 1
+    echo "🦀 Checking Rust server-rs formatting, lints, and tests (target: $CARGO_TARGET_DIR, jobs: $ATLAS_CARGO_JOBS)..."
+    # cargo test, not nextest: measured on F-170 (research.md) nextest was no
+    # faster here (12.3 s vs 11.0 s at 2 jobs), and one runner keeps Gate 1 the
+    # same on every machine.
+    cd "$REPO_ROOT/server-rs" && cargo fmt --check && cargo clippy --jobs "$ATLAS_CARGO_JOBS" --all-targets -- -D warnings &&
+      cargo test --jobs "$ATLAS_CARGO_JOBS" -- --test-threads="$ATLAS_CARGO_JOBS"
+  ) || return
+  (cd "$REPO_ROOT" && node --test scripts/tests/server-rs-docker-context.test.mjs)
 }
 
 # Selective wrapper: SKIP (rc 77) when no changed path can reach server-rs.
@@ -494,22 +491,29 @@ world_digest() { node "$REPO_ROOT/scripts/check_world_digest.mjs" --check; }
 # F-002: World-First L0-L4 Map Compiler invariant (44 playable maps across all
 # 13 continents, 40 surveyed zones, 10 story regions, and 116 bestiary creatures).
 world_map_compiler() {
-  if [ ! -f "$REPO_ROOT/scripts/compile_world_maps.py" ]; then
-    return 0
-  fi
   python3 "$REPO_ROOT/scripts/compile_world_maps.py" --check
 }
 
-# Studio hierarchy, 5-pillar completeness, and scale clamps (INV-01..07)
+# Studio hierarchy, 5-pillar completeness, and scale clamps (INV-01..07), plus the
+# WORLD-01..06 topology gates and their fail-closed proof suite (F-326, <5s).
 studio_hierarchy() {
-  python3 "$REPO_ROOT/scripts/validate_studio_hierarchy.py" --check
+  python3 "$REPO_ROOT/scripts/validate_studio_hierarchy.py" --check || return 1
+  python3 -m pytest "$REPO_ROOT/tests/test_world_topology_gates.py" -q -p no:cacheprovider || return 1
+  # F-329: L0-derived Step 0-3 + Step 4 regenerated in a tmp studio pass WORLD-01..05 with no waivers (~60s).
+  python3 -m pytest "$REPO_ROOT/tests/test_l0_derived_map_pipeline.py" -q -p no:cacheprovider || return 1
+  # F-343: early map parity EV-1..4, WORLD-06 live locks, peninsula solver (~25s).
+  python3 -m pytest "$REPO_ROOT/tests/test_early_map_parity.py" -q -p no:cacheprovider || return 1
+  # F-345: town-plan pre-build QA gate, EV-1B inbound waterway parity + --selftest (~7s).
+  python3 -m pytest "$REPO_ROOT/tests/test_audit_town_plan.py" -q -p no:cacheprovider || return 1
 }
 
 # Godot 4.7 3D import invariants (--strict-3d): locks in the 5 zero-baseline
 # 3D import checks (3D VRAM compress/mode=2, 3D mipmaps, 3D/.glb .import
-# sidecars, GLB import params, 3D PNG <= maxTextureSize) plus audit unit tests.
+# sidecars, GLB import params, 3D PNG <= maxTextureSize) plus audit unit tests,
+# including the prop PBR suite (F-322).
 godot_import_audit() {
   python3 "$REPO_ROOT/.agents/skills/godot-asset-integration/scripts/test_audit_godot_imports.py" || return 1
+  python3 -m pytest "$REPO_ROOT/tests/test_audit_godot_imports_pbr.py" -q || return 1
   python3 "$REPO_ROOT/.agents/skills/godot-asset-integration/scripts/audit_godot_imports.py" --strict-3d
 }
 
@@ -522,6 +526,12 @@ godot_import_audit() {
 # (rsvg-convert) is reported but never fails the gate, matching the tests'
 # own self-skip behavior.
 system_deps_check() { node "$REPO_ROOT/scripts/check-system-deps.mjs"; }
+raw_blob_guard() {
+  local base revs=HEAD
+  if base=$(cd "$REPO_ROOT" && gate_base); then revs="$base..HEAD"; else echo "no gate base — scanning all of HEAD's history"; fi
+  python3 "$REPO_ROOT/scripts/lint_file_size.py" --binary-guard --repo "$REPO_ROOT" --range "$revs"
+}
+disk_hygiene_tests() { ( cd "$REPO_ROOT" && node --test scripts/tests/disk-hygiene.test.mjs ) }
 
 art_forge_tests() {
   # F-053: the suite must leave the committed run ledgers byte-identical —
@@ -576,7 +586,9 @@ studio_maps_contract() {
 
 atlas_web_tests() {
   # I-246: read-only guard, hidden controls, image contents, routing, the verify script.
-  ( cd "$REPO_ROOT/scripts" && node --test --test-concurrency="$ATLAS_MAX_WORKERS" tests/atlas-web-*.test.mjs tests/catalog-records.test.mjs )
+  ( cd "$REPO_ROOT/scripts" && node --test --test-concurrency="$ATLAS_MAX_WORKERS" tests/atlas-web-*.test.mjs tests/catalog-records.test.mjs ) || return 1
+  # F-314: every Game DB path (views, vector items, towns, all catalog rows, map directory) re-hashed; fails closed.
+  ( cd "$REPO_ROOT" && env -u NODE_TEST_CONTEXT node --test scripts/tests/atlas-gamedb-evidence-coverage.test.mjs )
 }
 
 # F-174 pull-only assets: fill game-client/studio-cache/ from Asset Studio (sha256-verified).
@@ -589,35 +601,53 @@ studio_pull_required() {
   return 1
 }
 
-# F-174: manifest clip gate (V), the pull-only rules, the asset-forge suite, and the Godot probes
-# on the pinned mono build. Requires the "[PipelineCharVerify] VERDICT PASS" line; an exit code
-# alone is never accepted (PATH godot exits 0 on C# failure). Fails closed if the mono build is absent.
-pipeline_char_section() {
-  # Binding (F-174 rev 3): only ci.yml may skip the studio, and it says so with ::warning::.
-  # Checked before the path gate, so a stray export can never ride along on any run.
+# pipeline_sub_gate_guard <sub-gate>: 0 = run, $SKIP_RC = skip, 1 = fail.
+# Binding (F-174 rev 3): only ci.yml may skip the studio, and it says so with ::warning::.
+# Checked before the path gate, so a stray export can never ride along on any run.
+pipeline_sub_gate_guard() {
   if [ "${ATLAS_SKIP_STUDIO:-}" = "1" ]; then
     echo "❌ studio skip not allowed in Gate 1 (unset ATLAS_SKIP_STUDIO; Asset Studio runs on this machine)"
     return 1
   fi
-  if [ "${PRECHECK_FULL:-0}" != "1" ]; then
-    local changed
-    if changed=$(changed_paths) && ! grep -qE "$PIPELINE_CHAR_PATHS" <<<"$changed"; then
-      SKIP_REASON="no game-client/, asset-forge or manifest-gate path changed; PRECHECK_FULL=1 to force"
-      return "$SKIP_RC"
-    fi
+  [ "${PRECHECK_FULL:-0}" = "1" ] && return 0
+  local changed
+  if changed=$(changed_paths) && ! sub_gate_selected "$1" "$changed"; then
+    SKIP_REASON="no $1 path changed; PRECHECK_FULL=1 to force"
+    return "$SKIP_RC"
   fi
+  return 0
+}
+
+# F-174 / F-320: manifest clip gate (V), the pull-only rules, and the asset-forge suite. No Godot.
+manifest_hygiene_gate() {
+  pipeline_sub_gate_guard manifest_hygiene_gate || return
   studio_pull_required || return 1
   node "$REPO_ROOT/scripts/check_asset_manifest.mjs" || return 1
-  ( cd "$REPO_ROOT" && node --test scripts/tests/anim-clips.test.mjs scripts/tests/godot-verify.test.mjs \
+  ( cd "$REPO_ROOT" && node --test scripts/tests/anim-clips.test.mjs \
       scripts/tests/precheck-pipeline-char.test.mjs scripts/tests/precheck-docs-fastpath.test.mjs \
       scripts/tests/studio-pull.test.mjs scripts/tests/pull-entry.test.mjs \
-      scripts/tests/bake-thumbnails-pull.test.mjs scripts/tests/maro-bell.test.mjs ) || return 1
+      scripts/tests/bake-thumbnails-pull.test.mjs ) || return 1
   ( cd "$REPO_ROOT/atelier/asset-forge" && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && npm test ) || return 1
-  node "$REPO_ROOT/atelier/asset-forge/validate.mjs" --manifest "$REPO_ROOT/game-client/assets/manifest.json" || return 1
+  node "$REPO_ROOT/atelier/asset-forge/validate.mjs" --manifest "$REPO_ROOT/game-client/assets/manifest.json"
+}
+
+# F-174 / F-320: the Godot char/env probes on the pinned mono build. Requires each VERDICT/RESULT
+# line; an exit code alone is never accepted (PATH godot exits 0 on C# failure). Fails closed if
+# the mono build is absent. Pulls first: the probes load studio-cache assets.
+godot_char_env_probes() {
+  pipeline_sub_gate_guard godot_char_env_probes || return
+  studio_pull_required || return 1
+  ( cd "$REPO_ROOT" && node --test scripts/tests/anim-clips.test.mjs scripts/tests/godot-verify.test.mjs \
+      scripts/tests/maro-bell.test.mjs ) || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_ANIM '^\[AnimationVerify\] RESULT: PASS' || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_MARO_BELL '^\[MaroBellVerify\] VERDICT PASS$' || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_PIPELINE_CHAR '^\[PipelineCharVerify\] VERDICT PASS$' || return 1
-  "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_PLAYTEST_SANDBOX '^\[PlaytestSandboxVerify\] VERDICT PASS$' || return 1
+  "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_PLAYTEST_SANDBOX '^\[PlaytestSandboxVerify\] VERDICT PASS$'
+}
+
+# F-320: town v3 bake verification + the headless slice check.
+town_v3_slice_gate() {
+  pipeline_sub_gate_guard town_v3_slice_gate || return
   local town="$REPO_ROOT/game-client/assets/data/towns/maro_bell_v3_town"
   python3 "$REPO_ROOT/tools/town_pipeline_v3/town_v3.py" bake "$town.json" "$town.baked.json" --verify || return 1
   "$REPO_ROOT/scripts/town-v3-slice-check.sh"
@@ -762,6 +792,7 @@ GROUP_rust=(
 )
 GROUP_node=(
   "system deps: binary check (scripts/system-deps.json)|system_deps_check"
+  "disk hygiene: raw-blob guard + cargo target tests (F-316)|disk_hygiene_tests"
   "art-forge: node --test suite|art_forge_tests"
   "map-builder: node --test suite|map_builder_tests"
   "env camera parity (F-232)|env_cam_parity_tests"
@@ -778,11 +809,13 @@ GROUP_explorer=(
 )
 GROUP_py=(
   "world-first map compiler (L0-L4 44 maps)|world_map_compiler"
-  "studio hierarchy & scale clamps (INV-01..07)|studio_hierarchy"
+  "studio hierarchy, scale clamps + WORLD-01..06 gates|studio_hierarchy"
   "godot 3D imports: --strict-3d audit + unit tests|godot_import_audit"
 )
 GROUP_godot=(
-  "pipeline char: manifest clips + asset-forge + Godot probes (F-174)|pipeline_char_section"
+  "pipeline char: manifest hygiene + asset-forge (F-174/F-320)|manifest_hygiene_gate"
+  "pipeline char: Godot char/env probes (F-174/F-320)|godot_char_env_probes"
+  "pipeline char: town v3 bake + slice check (F-320)|town_v3_slice_gate"
 )
 # The exact old serial order (every entry of every group, once).
 SERIAL_PLAN=(
@@ -790,6 +823,7 @@ SERIAL_PLAN=(
   "server-rs: cargo clippy & test|rust_section"
   "client: react-client suite|client_tests"
   "system deps: binary check (scripts/system-deps.json)|system_deps_check"
+  "disk hygiene: raw-blob guard + cargo target tests (F-316)|disk_hygiene_tests"
   "art-forge: node --test suite|art_forge_tests"
   "atlas-world-panels: node --test suite|storybook_tests"
   "map-builder: node --test suite|map_builder_tests"
@@ -802,9 +836,11 @@ SERIAL_PLAN=(
   "content: spine gates (--only=spine)|content_spine"
   "world digest (G-WORLD-DIGEST)|world_digest"
   "world-first map compiler (L0-L4 44 maps)|world_map_compiler"
-  "studio hierarchy & scale clamps (INV-01..07)|studio_hierarchy"
+  "studio hierarchy, scale clamps + WORLD-01..06 gates|studio_hierarchy"
   "godot 3D imports: --strict-3d audit + unit tests|godot_import_audit"
-  "pipeline char: manifest clips + asset-forge + Godot probes (F-174)|pipeline_char_section"
+  "pipeline char: manifest hygiene + asset-forge (F-174/F-320)|manifest_hygiene_gate"
+  "pipeline char: Godot char/env probes (F-174/F-320)|godot_char_env_probes"
+  "pipeline char: town v3 bake + slice check (F-320)|town_v3_slice_gate"
 )
 # Test seam (scripts/tests/precheck-parallel.test.mjs): with ATLAS_PRECHECK_TEST_MODE=1 the
 # plan, groups and section functions come from ATLAS_PRECHECK_TEST_PLAN and the heavy
@@ -973,6 +1009,8 @@ if [ "$TEST_MODE" -eq 0 ]; then
     echo "RESULT: GATE 1 FAILURES ABOVE ☝ — do not ship"
     exit 1
   fi
+  # Before the fast path: a 6 MB .md is docs-only yet still a raw blob forever.
+  run_section "git: no non-LFS blob above 5 MB (F-316)" raw_blob_guard
   if [ "${PRECHECK_FULL:-0}" != "1" ] && FASTPATH_PATHS="$(changed_paths)" && docs_fastpath_paths_eligible "$FASTPATH_PATHS"; then
     run_docs_fastpath "$FASTPATH_PATHS"
     exit $?

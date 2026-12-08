@@ -91,7 +91,7 @@ Follow the milestone-gated progression (`M1 → M2 → M3 → M4 → M5 → M6 �
 
 | Dimension | Budget / Limit | Source / Notes |
 |---|---|---|
-| **Triangles** | Modular building `<= 8,000 tris` target (M6 kit avg `~8.1k`, max `11.3k`); hero landmark per-recipe; small env prop `<= 800 tris` | `.claude/agents/technical-artist-pipeline-dcc.md`, `RECIPE.contract.md`, M6 checklist |
+| **Triangles (Size-Tiered, Owner 2026-12-03)** | **Small `< 5,000`** (small props, lamps, fences, bare trunk) · **Med `< 20,000`** (1F cottages, wall modules, bastion towers, faceted cliffs, hero trees) · **Large `< 40,000`** (2F townhouses, market shops, guild/inn halls) · **XLarge `< 60,000`** (monumental hero landmarks e.g. Maro Bell Sanctuary). Keep every GLB `<= 2.8 MiB` (`< 3 MiB` strict audit ceiling). | Owner standing rule `2026-12-03` (supersedes flat `<10K` cap for medium/large/hero pieces) + `audit_godot_imports.py --strict-3d` |
 | **Materials / Draw Calls** | `<= 2` materials per modular piece; hero house `<= 6` primitives/draw calls | `env_gate.py:227`, M6 P2 |
 | **Textures & Tiling** | `512–1024 px` max edge; seamless tiling edge-diff `<= 0.04` (`SEAM_LIMIT`); external PNGs should use VRAM compression (`compress/mode=2` in `.png.import`, not lossless `mode=0`) | `env_gate.py:18,234,302`, audit report |
 | **glTF Extensions (Godot 4.7.2)** | **FORBIDDEN:** `KHR_mesh_quantization`, `EXT_meshopt_compression`, Draco, and `gltf-transform webp` (causes sparse-accessor errors and drops extensions). Export plain glTF 2.0 binary from Blender `>= 4.5` (`export_apply=True`, `export_yup=True`). | Verified in `atlas-3d-plan` KB & `atelier/asset-forge/bake_export.py` |

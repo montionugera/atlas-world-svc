@@ -1,0 +1,17 @@
+{
+ "api": "https://openapi.tripo3d.ai/v3",
+ "request": {
+  "model": "v3.1-20260211",
+  "texture": true,
+  "pbr": false,
+  "texture_quality": "standard",
+  "orientation": "align_image",
+  "texture_alignment": "original_image",
+  "face_limit": 15000
+ },
+ "image": "/tmp/maro-v3-hero-raw/crops/h2_cottage_1f.png",
+ "balance_before": 6630.0,
+ "task_id": "3cd239b4-30e4-4778-9057-85bf2918d9df",
+ "status": "success",
+ "balance_after": 6510.0
+}

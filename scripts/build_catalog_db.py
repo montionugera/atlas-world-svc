@@ -122,10 +122,16 @@ def _build(db_path: Path) -> int:
     castles = load_json(CONTENT_DIR / "castles.json")
     elements = load_json(CONTENT_DIR / "elements.json")
 
+    src: dict[str, dict[str, str]] = {k: {} for k in ("map", "legacy_continent", "place", "zone", "dungeon", "spine_node", "story")}
+
+    def rel(path: Path) -> str:
+        return Path(os.path.relpath(path, ROOT)).as_posix()
+
     maps = []
     if MAPS_DIR.exists():
         for mp in sorted(MAPS_DIR.glob("[!_]*.json")):
             data = load_json(mp)
+            src["map"][data.get("mapId") or mp.stem] = rel(mp)
             wsb = data.get("worldSpineBinding") or {}
             concept = data.get("concept") or {}
             rec_lvl = concept.get("recommendedLevelRange") or [1, 15]
@@ -161,6 +167,7 @@ def _build(db_path: Path) -> int:
         for pf in sorted(premises_dir.glob("continent-*.json")):
             p = load_json(pf)
             cid = p["id"]
+            src["legacy_continent"][cid] = rel(pf)
             fab = fabric_by_cid.get(cid, {})
             lvl = p.get("levelBand") or [1, 1]
             world_continents.append(
@@ -195,6 +202,7 @@ def _build(db_path: Path) -> int:
         for pf in sorted(pinned_dir.glob("*.json")):
             d = load_json(pf)
             pid = d["id"]
+            src["place"][pid] = rel(pf)
             rost = roster_by_id.get(pid, {})
             pin = d.get("pin") or {}
             at = pin.get("at") or rost.get("at") or [None, None]
@@ -221,6 +229,7 @@ def _build(db_path: Path) -> int:
     if bound_dir.exists():
         for bf in sorted(bound_dir.glob("*.json")):
             d = load_json(bf)
+            src["place"][d["id"]] = rel(bf)
             bind = d.get("bind") or {}
             handle = bind.get("handle") or ""
             cid = handle.split("/")[0] if "/" in handle else ""
@@ -250,6 +259,7 @@ def _build(db_path: Path) -> int:
         for zf in sorted(ZONES_DIR.glob("*.json")):
             d = load_json(zf)
             zid = d.get("zone") or zf.stem
+            src["zone"][zid] = rel(zf)
             world_zones.append(
                 {
                     "id": zid,
@@ -267,6 +277,7 @@ def _build(db_path: Path) -> int:
     world_dungeons = []
     if COMPILED_DUNGEONS_PATH.exists():
         for cd in load_json(COMPILED_DUNGEONS_PATH):
+            src["dungeon"][cd.get("id")] = rel(COMPILED_DUNGEONS_PATH)
             cid = cd.get("regionId", "").split("/")[0] if "/" in cd.get("regionId", "") else "c02"
             world_dungeons.append(
                 {
@@ -298,6 +309,7 @@ def _build(db_path: Path) -> int:
             if df.name.startswith("_"):
                 continue
             d = load_json(df)
+            src["dungeon"][d.get("id") or df.stem] = rel(df)
             bind = d.get("bind") or {}
             handle = bind.get("handle") or ""
             cid = handle.split("/")[0] if "/" in handle else ""
@@ -428,6 +440,7 @@ def _build(db_path: Path) -> int:
     if spine_nodes_dir.exists():
         for sf in sorted(spine_nodes_dir.glob("*.json")):
             d = load_json(sf)
+            src["spine_node"][d["id"]] = rel(sf)
             anchor = d.get("absoluteAnchor") or (d.get("placement") or {}).get("anchor") or [None, None]
             seed_obj = d.get("seed") or {}
             lore_obj = d.get("lore") or {}
@@ -470,6 +483,7 @@ def _build(db_path: Path) -> int:
             continue
         rows = load_json(fpath)
         for r in rows:
+            src["story"][r["id"]] = rel(fpath)
             story_nodes.append(
                 {
                     "id": r["id"],
@@ -1290,7 +1304,14 @@ def _build(db_path: Path) -> int:
 
     conn.commit()
 
-    catalog_index.build_index(conn, ROOT, STUDIO_DIR, MAPS_DIR / "_manifest.runtime.json", TAGS_PATH)
+    sources = {
+        **src,
+        **{k: rel(CONTENT_DIR / f) for k, f in (("mob", "mobs.json"), ("item", "items.json"), ("card", "cards.json"),
+                                                ("job", "jobs.json"), ("skill", "skills.json"), ("quest", "quest_board.json"))},
+        "race": rel(CANON_PATH), "canon": rel(CANON_PATH), "decision": rel(DECISIONS_PATH),
+        "concept_art": rel(CONCEPT_ART_PATH), "bestiary": rel(BESTIARY_PATH),
+    }
+    catalog_index.build_index(conn, ROOT, STUDIO_DIR, MAPS_DIR / "_manifest.runtime.json", TAGS_PATH, sources)
     conn.commit()
 
     asset_entries = [

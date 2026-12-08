@@ -153,6 +153,15 @@ def _record(handler, path: str, *, head: bool = False) -> None:
     _send_json(handler, {"ok": True, **found}, head=head)
 
 
+def _evidence_index(handler, path: str, *, head: bool = False) -> None:
+    try:
+        data = records.evidence_index(_query(handler).get("kind", ""))
+    except sqlite3.Error as exc:
+        _send_json(handler, {"ok": False, "error": f"Evidence index is unavailable: {exc}"}, 503, head=head)
+        return
+    _send_json(handler, {"ok": True, **data}, head=head)
+
+
 def _record_counts(handler, path: str, *, head: bool = False) -> None:
     try:
         counts = records.counts()
@@ -228,6 +237,7 @@ ROUTES = {
         ("/api/search", _search),
         ("/api/record", _record),
         ("/api/record-counts", _record_counts),
+        ("/api/evidence-index", _evidence_index),
         ("/api/work-index", _work_index),
         ("/api/assets/provenance", _asset_provenance),
         ("/api/town-maps", _town_maps_list),

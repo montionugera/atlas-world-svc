@@ -14,6 +14,8 @@ const load = () => {
   const copied = [];
   const ctx = {
     escapeHtml: (s) => String(s),
+    renderEvidenceBlock: () => "",
+    evidenceForRef: () => ({}),
     navigator: { clipboard: { writeText: async (t) => copied.push(t) } },
     document: {
       getElementById: () => null,

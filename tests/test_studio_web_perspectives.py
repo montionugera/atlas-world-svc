@@ -41,8 +41,10 @@ class TestStudioWebPerspectives(unittest.TestCase):
         self.assertTrue(ok, f"Expected all 5 pillars verified on WHC, failed: {failed}")
 
         self.assertEqual(len(bundle["continents"]), 13, "continent count follows content/studio/continents")
-        self.assertEqual(len(bundle["districts"]), 58, "district count follows content/studio/districts")
-        self.assertEqual(len(bundle["nodes"]), 298, "node count follows content/studio/nodes")
+        districts_on_disk = len(list((ROOT / "content" / "studio" / "districts").rglob("*.json")))
+        self.assertEqual(len(bundle["districts"]), districts_on_disk, "district count follows content/studio/districts")
+        nodes_on_disk = len(list((ROOT / "content" / "studio" / "nodes").rglob("*.json")))
+        self.assertEqual(len(bundle["nodes"]), nodes_on_disk, "node count follows content/studio/nodes")
 
         gov_rep = bundle["governanceReport"]
         self.assertTrue(gov_rep["ok"], f"Governance errors: {gov_rep.get('errors')}")

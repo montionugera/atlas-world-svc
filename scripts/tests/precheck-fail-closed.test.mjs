@@ -57,11 +57,13 @@ test("every .rs under server-rs counts (tests/, benches/), but not server-rs/tar
     "server-rs/benches/b.rs": 'const B: &[u8] = include_bytes!("../../content/from-benches.bin");\n',
     // build output: a non-literal include here must neither count nor poison the scan
     "server-rs/target/debug/build/x/out.rs": 'const Z: &str = include_str!(concat!(env!("OUT_DIR"), "/z.rs"));\nconst Y: &str = include_str!("../../../../../content/from-target.json");\n',
+    "server-rs/target-agy/debug/build/x/out.rs": 'const W: &str = include_str!(concat!(env!("OUT_DIR"), "/w.rs"));\nconst V: &str = include_str!("../../../../../content/from-shared-target.json");\n',
   });
   assert.equal(f.select("content/from-tests.json"), "RUN");
   assert.equal(f.select("content/from-benches.bin"), "RUN");
   assert.equal(f.select("content/embedded.json"), "RUN");
   assert.equal(f.select("content/from-target.json"), "SKIP");
+  assert.equal(f.select("content/from-shared-target.json"), "SKIP");
   assert.equal(f.select("docs/x.md"), "SKIP");
 });
 

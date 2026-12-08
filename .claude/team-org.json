@@ -40,7 +40,7 @@
     {
       "id": "tooling-tests",
       "role": "Scripts, Blender Tools, Atelier & Test Suite Specialist",
-      "owns": ["scripts/**", "tools/**", "atelier/**", "tests/**"],
+      "owns": ["scripts/**", "tools/**", "atelier/**", "tests/**", ".agents/skills/godot-asset-integration/scripts/**"],
       "forbidden": ["pnpm-workspace.yaml", "pnpm-lock.yaml", "README.md", "CLAUDE.md", "k8s/**", ".github/**", ".claude/team-org.json", ".gitignore"],
       "verify_cmd": "python3 -m pytest tests -q",
       "model_tier": "standard"
@@ -48,7 +48,7 @@
   ],
   "integrator": {
     "role": "Integrator",
-    "owns": ["pnpm-workspace.yaml", "pnpm-lock.yaml", "README.md", "CLAUDE.md", "k8s/**", ".github/**", ".claude/team-org.json", ".gitignore"],
+    "owns": ["pnpm-workspace.yaml", "pnpm-lock.yaml", "README.md", "CLAUDE.md", "k8s/**", ".github/**", ".claude/team-org.json", ".gitignore", "art-source/LICENSES.md"],
     "build_cmd": "./scripts/precheck.sh --no-install"
   },
   "falsifiers": [

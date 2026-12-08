@@ -3,11 +3,14 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
-const ROOT = resolve(import.meta.dirname, '../..');
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const src = readFileSync(resolve(ROOT, 'scripts/atlas_world_web/frontend/02c_records_search.js'), 'utf8');
-const index = JSON.parse(readFileSync(resolve(ROOT, 'content/studio/maps/index.json'), 'utf8'));
+// ATLAS_STUDIO_DIR (as records.py reads it) lets this suite run on a generated studio tree, not only the live one.
+const STUDIO = process.env.ATLAS_STUDIO_DIR || resolve(ROOT, 'content/studio');
+const index = JSON.parse(readFileSync(resolve(STUDIO, 'maps/index.json'), 'utf8'));
 
 function surfaceViews() {
   const code = 'import json; from scripts.atlas_world_web import records;'

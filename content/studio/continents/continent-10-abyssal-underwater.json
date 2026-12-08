@@ -43,13 +43,6 @@
       "unlock_rationale": "Ascends physically up Thalassor's Trench Stairs from Floor A1 Reef-Gate Save Camp into Stormtide's eastern Trench Rim Camp."
     },
     {
-      "target_continent_id": "continent-05-frostbound",
-      "travel_mode": "port_ferry",
-      "hub_name": "Glazed Dome Bell-Pier",
-      "status": "locked_by_mystery",
-      "unlock_rationale": "Pressurized brass diving-bell ferry anchored beneath Floor A2, charting deep polar thermal currents north toward Frostbound's sapphire fjords."
-    },
-    {
       "target_continent_id": "continent-11-buried-maw-underearth",
       "travel_mode": "ancient_bridge",
       "hub_name": "Abyssal Siphon Lock",

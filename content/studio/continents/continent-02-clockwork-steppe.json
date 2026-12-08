@@ -44,6 +44,13 @@
       "hub_name": "The Astrolabe Gate",
       "status": "open",
       "unlock_rationale": "Stabilized after calibrating the Star-Pendulum key between Astrolabe Rift Promontory and Tether Causeway on Continent 03."
+    },
+    {
+      "target_continent_id": "continent-11-buried-maw-underearth",
+      "travel_mode": "root_train",
+      "hub_name": "Sunken Gear-Shaft Hoist",
+      "status": "locked_by_mystery",
+      "unlock_rationale": "Dormant rail-shaft descending from the Clockwork Steppe into Floor U2's Sunken Clockwork Gear Yards once its brass mainspring is unpinned."
     }
   ],
   "district_ids": [

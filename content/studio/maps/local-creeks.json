@@ -1,0 +1,22 @@
+{
+  "continents": {
+    "continent-01-hearthbloom-basin": [
+      {
+        "id": "cinnamon-mill-creek",
+        "name": "Cinnamon Mill Creek",
+        "widths": [14, 18, 22, 26],
+        "pts": [
+          [0.82, 1.74],
+          [0.928, 1.888],
+          [1.024, 2.04],
+          [1.12, 2.168],
+          [1.158, 2.236],
+          [1.1632, 2.272],
+          [1.166, 2.304]
+        ],
+        "sink": "lake",
+        "flows_to": "hearthbloom-great-lake"
+      }
+    ]
+  }
+}

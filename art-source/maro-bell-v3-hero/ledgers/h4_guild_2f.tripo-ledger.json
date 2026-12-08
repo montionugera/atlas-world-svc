@@ -1,0 +1,17 @@
+{
+ "api": "https://openapi.tripo3d.ai/v3",
+ "request": {
+  "model": "v3.1-20260211",
+  "texture": true,
+  "pbr": false,
+  "texture_quality": "standard",
+  "orientation": "align_image",
+  "texture_alignment": "original_image",
+  "face_limit": 30000
+ },
+ "image": "/tmp/maro-v3-hero-raw/crops/h4_guild_2f.png",
+ "balance_before": 6630.0,
+ "task_id": "f72a4da4-36b1-4222-a834-b670ff9d8230",
+ "status": "success",
+ "balance_after": 6510.0
+}

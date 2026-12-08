@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, copyFileSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = resolve(import.meta.dirname, '../..');
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const MAPS = join(ROOT, 'content/studio/maps');
 
 function py(code, mapsDir) {
@@ -21,7 +22,7 @@ const write = (maps) => py('from compile_world_maps import write_studio_maps_ind
 function scratchMaps() {
   const tmp = mkdtempSync(join(tmpdir(), 'f312-index-'));
   const maps = join(tmp, 'content/studio/maps');
-  for (const sub of ['step0-3', 'step4', 'step5']) cpSync(join(MAPS, sub), join(maps, sub), { recursive: true });
+  for (const sub of ['step0-3', 'step4', 'step5', 'painted']) cpSync(join(MAPS, sub), join(maps, sub), { recursive: true });
   for (const f of ['world-godscar-atlas.json', 'index.json']) copyFileSync(join(MAPS, f), join(maps, f));
   return { tmp, maps };
 }
@@ -44,7 +45,9 @@ test('F-312: --check fails on an edited, missing, stale or shadowed index, and w
   try {
     const index = join(maps, 'index.json');
     const indexBytes = readFileSync(index);
-    expectFail(() => writeFileSync(index, indexBytes.toString().replace('"routes": 85', '"routes": 84')), () => writeFileSync(index, indexBytes), /stale .*index\.json/);
+    const staleIndex = indexBytes.toString().replace(/"routes":\s*(\d+)/, (m, n) => m.replace(n, String(Number(n) - 1)));
+    assert.notEqual(staleIndex, indexBytes.toString(), 'stale-index mutation must change index.json');
+    expectFail(() => writeFileSync(index, staleIndex), () => writeFileSync(index, indexBytes), /stale .*index\.json/);
     expectFail(() => rmSync(index), () => writeFileSync(index, indexBytes), /missing index\.json/);
     const stray = join(maps, 'step5/stray.png');
     expectFail(() => writeFileSync(stray, 'x'), () => rmSync(stray), /orphan map file.*step5\/stray\.png/);

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://ccloversouthgateverify1"]
+
+[ext_resource type="Script" path="res://src/World/CloverSouthGateVerify.cs" id="1_verify"]
+
+[node name="CloverSouthGateVerify" type="Node"]
+script = ExtResource("1_verify")

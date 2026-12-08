@@ -31,7 +31,7 @@ STEP_KM = s03.STEP_KM
 STEP_M = s03.STEP_M
 NX = s03.NX
 NY = s03.NY
-PX_PER_KM = 100
+PX_PER_KM = s03.PX_PER_KM  # L0 map resolution; step5_gpt_painterly_pipeline._mlr_frame sets it per plate
 CONT_W = int(W_KM * PX_PER_KM)
 CONT_H = int(H_KM * PX_PER_KM)
 
@@ -575,8 +575,8 @@ def render_base_landform_canvas(
         mzones = doc.get("macro_zones") or []
         base_samples = 4200 if cid == "continent-04-verdant" else (3600 if cid == "continent-01-hearthbloom-basin" else 1400)
         for _ in range(base_samples):
-            lx = rng.uniform(0.10, W_KM - 0.10)
-            ly = rng.uniform(0.10, H_KM - 0.10)
+            lx = rng.uniform(0.10 * s03.SCALE, W_KM - 0.10 * s03.SCALE)
+            ly = rng.uniform(0.10 * s03.SCALE, H_KM - 0.10 * s03.SCALE)
             px_x = int(ci * CONT_W + lx * PX_PER_KM)
             px_y = int(ly * PX_PER_KM)
             if lm_px[px_x, px_y] < 200 or wm_px[px_x, px_y] > 30:
@@ -596,7 +596,7 @@ def render_base_landform_canvas(
                     z_kind = mz["kind"]
                     break
 
-            if z > 255.0:
+            if z > 255.0 * s03.SCALE:
                 if rng.random() > 0.18:
                     continue
                 r = rng.uniform(4.0, 8.2)

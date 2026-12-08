@@ -82,6 +82,11 @@ static func _river_spine(kit: Dictionary) -> Array[Dictionary]:
 			hw_n = float(item.get("hw_n", item.get("hw", hw_n)))
 			hw_s = float(item.get("hw_s", item.get("hw", hw_s)))
 		pts.append({"pt": pt, "hw_n": hw_n, "hw_s": hw_s})
+	if not pts.is_empty():
+		var last_pt: Vector2 = pts[pts.size() - 1].pt as Vector2
+		if last_pt.x < 420.0:
+			pts.append({"pt": Vector2(375.0, 46.0), "hw_n": 25.0, "hw_s": 25.0})
+			pts.append({"pt": Vector2(455.0, 30.0), "hw_n": 26.0, "hw_s": 26.0})
 	return pts
 
 static func _waterfall_entries(kit: Dictionary) -> Array[Dictionary]:
@@ -242,6 +247,8 @@ static func valley_height(x: float, z: float, kit: Dictionary, baked: Dictionary
 		var wf_pool := 1.0 - smoothstep(4.5, 14.0, Vector2(x, z).distance_to(plunge_xz))
 		pool_t = maxf(pool_t, wf_pool)
 
+	var east_close := smoothstep(435.0, 485.0, x)
+	pool_t *= (1.0 - east_close)
 	h = lerpf(h, -2.4, clampf(pool_t, 0.0, 1.0))
 
 	var stub_fill := _south_stub_fill(x, z, river_t)
@@ -343,6 +350,88 @@ static func _bind_mesh_materials(mesh: Mesh, mat_map: Dictionary) -> void:
 		if sm != null and mat_map.has(sm.resource_name):
 			mesh.surface_set_material(si, mat_map[sm.resource_name] as Material)
 
+static func _first_mesh_from_scene(scene_path: String, scenes: Dictionary) -> Mesh:
+	var psc := _load_scene(scene_path, scenes)
+	if psc == null:
+		return null
+	var tmp: Node = psc.instantiate()
+	var found: Mesh = null
+	var stack: Array[Node] = [tmp]
+	while not stack.is_empty():
+		var cur: Node = stack.pop_back()
+		if cur is MeshInstance3D and (cur as MeshInstance3D).mesh != null:
+			found = (cur as MeshInstance3D).mesh.duplicate() as Mesh
+			break
+		for ch in cur.get_children():
+			stack.append(ch)
+	tmp.free()
+	return found
+
+static func _extract_albedo_tex(sm: Material, fallback_glb_path := "") -> Texture2D:
+	var tex: Texture2D = null
+	if sm is BaseMaterial3D:
+		tex = (sm as BaseMaterial3D).albedo_texture
+	if tex == null and fallback_glb_path.ends_with(".glb"):
+		var fb_path := fallback_glb_path.replace(".glb", "_albedo.png")
+		if ResourceLoader.exists(fb_path):
+			tex = load(fb_path) as Texture2D
+	return tex
+
+static func _make_hero_cel_mat(
+	tex: Texture2D,
+	cel_shader: Shader,
+	cache: Dictionary,
+	roughness := 0.88,
+	specular := 0.10,
+	saturation := 0.86,
+	shadow_tint := Color(0.52, 0.56, 0.76, 1.0),
+	albedo_tint := Color.WHITE,
+	wrap_amount := 0.24
+) -> ShaderMaterial:
+	var tex_id := tex.get_rid().get_id() if tex != null else 0
+	var key := "hero_fade_%d_%.2f_%.2f_%.2f_%.2f" % [tex_id, roughness, saturation, albedo_tint.r, wrap_amount]
+	if cache.has(key):
+		return cache[key] as ShaderMaterial
+	var smat := ShaderMaterial.new()
+	smat.shader = cel_shader
+	if tex != null:
+		smat.set_shader_parameter("albedo_texture", tex)
+	smat.set_shader_parameter("roughness_val", roughness)
+	smat.set_shader_parameter("specular_val", specular)
+	smat.set_shader_parameter("albedo_saturation", saturation)
+	smat.set_shader_parameter("albedo_tint", albedo_tint)
+	smat.set_shader_parameter("shadow_tint", shadow_tint)
+	smat.set_shader_parameter("sun_tint", Color(1.03, 0.96, 0.88, 1.0))
+	smat.set_shader_parameter("wrap_amount", wrap_amount)
+	cache[key] = smat
+	return smat
+
+static func _bind_mesh_materials_with_hero(
+	mesh: Mesh,
+	mat_map: Dictionary,
+	cel_shader: Shader,
+	hero_cache: Dictionary,
+	fallback_glb_path := ""
+) -> void:
+	for si in range(mesh.get_surface_count()):
+		var sm := mesh.surface_get_material(si)
+		if sm != null and mat_map.has(sm.resource_name):
+			mesh.surface_set_material(si, mat_map[sm.resource_name] as Material)
+		elif cel_shader != null:
+			var tex := _extract_albedo_tex(sm, fallback_glb_path)
+			if tex != null:
+				mesh.surface_set_material(si, _make_hero_cel_mat(tex, cel_shader, hero_cache))
+
+static func _extract_surface_mesh(src: Mesh, surface_idx: int, mat: Material) -> ArrayMesh:
+	var am := ArrayMesh.new()
+	if src == null or surface_idx < 0 or surface_idx >= src.get_surface_count():
+		return am
+	var arrays := src.surface_get_arrays(surface_idx)
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	if mat != null:
+		am.surface_set_material(0, mat)
+	return am
+
 static func _make_valley_terrain_mi(kit: Dictionary, baked: Dictionary, terrain_mat: Material) -> MeshInstance3D:
 	var g: Dictionary = baked.get("ground", {})
 	var gx0 := float(g.get("x0", -112.0))
@@ -354,9 +443,9 @@ static func _make_valley_terrain_mi(kit: Dictionary, baked: Dictionary, terrain_
 
 	var b := _interior_bounds(kit, baked)
 	var x_far_min := minf(b[0] - 180.0, -280.0)
-	var x_far_max := maxf(b[2] + 180.0, 260.0)
-	var z_far_min := minf(b[1] - 180.0, -240.0)
-	var z_far_max := maxf(b[3] + 180.0, 280.0)
+	var x_far_max := maxf(b[2] + 440.0, 520.0)
+	var z_far_min := minf(b[1] - 220.0, -280.0)
+	var z_far_max := maxf(b[3] + 220.0, 320.0)
 
 	var xs := _build_axis_samples(x_far_min, b[0] - 32.0, b[2] + 32.0, x_far_max)
 	var zs := _build_axis_samples(z_far_min, b[1] - 32.0, b[3] + 32.0, z_far_max)
@@ -494,7 +583,7 @@ static func _build_axis_samples(v_min: float, inner_lo: float, inner_hi: float, 
 	var mid_hi := inner_hi + 24.0
 	while v < mid_lo:
 		out.append(v)
-		v += 16.0
+		v += 32.0 if v < -250.0 else 16.0
 	v = mid_lo
 	while v < inner_lo:
 		out.append(v)
@@ -510,7 +599,7 @@ static func _build_axis_samples(v_min: float, inner_lo: float, inner_hi: float, 
 	v = mid_hi
 	while v <= v_max + 0.1:
 		out.append(v)
-		v += 16.0
+		v += 32.0 if v >= 250.0 else 16.0
 	return out
 
 static func _make_river_mat(kit: Dictionary, base_river_mat: Material, deps: Dictionary) -> Material:
@@ -816,32 +905,36 @@ static func _add_scenic_curtain_wall_ring(
 	mat_map: Dictionary,
 	scenes: Dictionary,
 	ashlar_mat: Material,
-	coping_mat: Material
+	coping_mat: Material,
+	cel_shader: Shader = null,
+	hero_cache: Dictionary = {}
 ) -> void:
 	var bd_cfg: Dictionary = kit.get("backdrop", {})
 	var wall_arcs: Array = bd_cfg.get("scenic_curtain_walls", [])
 	if wall_arcs.is_empty():
 		return
 	var gk: Dictionary = kit.get("gate_kit", {})
-	var psc := _load_scene(str(gk.get("curtain_wall", "")), scenes)
-	if psc == null:
+	var cw_path := str(gk.get("curtain_wall", ""))
+	var cw_mesh := _first_mesh_from_scene(cw_path, scenes)
+	if cw_mesh == null:
 		return
-	var cw_tmp: Node = psc.instantiate()
-	var cw_mi: MeshInstance3D = null
-	var stack: Array[Node] = [cw_tmp]
-	while not stack.is_empty():
-		var cur: Node = stack.pop_back()
-		if cur is MeshInstance3D and (cur as MeshInstance3D).mesh != null:
-			cw_mi = cur as MeshInstance3D
-			break
-		for ch in cur.get_children():
-			stack.append(ch)
-	if cw_mi == null:
-		cw_tmp.free()
-		return
-	var cw_mesh := cw_mi.mesh.duplicate() as Mesh
-	_bind_mesh_materials(cw_mesh, mat_map)
-	cw_tmp.free()
+	_bind_mesh_materials_with_hero(cw_mesh, mat_map, cel_shader, hero_cache, cw_path)
+
+	var cw_sz: Array = gk.get("curtain_wall_size", [10.0, 7.0, 1.6])
+	var cw_len := maxf(float(gk.get("curtain_wall_len", cw_sz[0] if cw_sz.size() >= 1 else 10.0)), 0.1)
+	var cw_h := maxf(float(cw_sz[1]) if cw_sz.size() >= 2 else 7.0, 0.1)
+	var cw_d := maxf(float(cw_sz[2]) if cw_sz.size() >= 3 else 1.6, 0.1)
+	var is_hero_cw := cw_path.contains("hero_curtain_wall")
+	var cw_y_sc := 7.0 / cw_h
+	var cw_z_sc := (1.85 / cw_d) if is_hero_cw else 1.0
+
+	var tower_path := str(gk.get("tower", ""))
+	var is_hero_tower := tower_path.contains("hero_bastion_tower")
+	var tower_mesh: Mesh = null
+	if is_hero_tower:
+		tower_mesh = _first_mesh_from_scene(tower_path, scenes)
+		if tower_mesh != null:
+			_bind_mesh_materials_with_hero(tower_mesh, mat_map, cel_shader, hero_cache, tower_path)
 
 	var wall_centers_xz: Array[Vector2] = []
 	for s in baked.get("solids", []):
@@ -854,6 +947,7 @@ static func _add_scenic_curtain_wall_ring(
 
 	var xfs: Array[Transform3D] = []
 	var seg_ends: Array[Dictionary] = []
+	var raw_vertices: Array[Vector3] = []
 	var skirt_boxes: Array[Dictionary] = []
 	var bastion_ashlar: Array[Dictionary] = []
 	var bastion_coping: Array[Dictionary] = []
@@ -871,60 +965,100 @@ static func _add_scenic_curtain_wall_ring(
 			elif seg.has("pos"):
 				var pos := _parse_vec3(seg["pos"])
 				var yaw := deg_to_rad(float(seg.get("yaw_deg", 0.0)))
-				var half_l := float(seg.get("length", 10.0)) * 0.5
+				var half_l := float(seg.get("length", cw_len)) * 0.5
 				var dir := Vector3(cos(yaw), 0.0, sin(yaw))
 				a = pos - dir * half_l
 				b = pos + dir * half_l
-		var mid := (a + b) * 0.5
 		var d := Vector3(b.x - a.x, 0.0, b.z - a.z)
 		var w := d.length()
 		if w < 0.2:
 			continue
 		var bx := d / w
 		var bz := bx.cross(Vector3.UP).normalized()
-		var basis := Basis(bx * ((w + 0.5) / 10.0), Vector3.UP, bz)
-		xfs.append(Transform3D(basis, mid))
-		var vh_a := valley_height(a.x, a.z, kit, baked)
-		var vh_mid := valley_height(mid.x, mid.z, kit, baked)
-		var vh_b := valley_height(b.x, b.z, kit, baked)
-		var skirt_bot := minf(minf(vh_a, minf(vh_mid, vh_b)), minf(a.y, b.y)) - 4.5
-		var skirt_top := mid.y + 0.35
-		var skirt_h := maxf(skirt_top - skirt_bot, 4.8)
-		skirt_boxes.append({
-			"size": Vector3(w + 0.65, skirt_h, 1.75),
-			"tf": Transform3D(Basis(bx, Vector3.UP, bz), Vector3(mid.x, skirt_top - skirt_h * 0.5, mid.z)),
-		})
+		raw_vertices.append(a)
+		raw_vertices.append(b)
+		var n_sub := maxi(1, roundi(w / cw_len)) if (is_hero_cw and w > cw_len * 1.25) else 1
+		for si in range(n_sub):
+			var t0 := float(si) / float(n_sub)
+			var t1 := float(si + 1) / float(n_sub)
+			var sa := a.lerp(b, t0)
+			var sb := a.lerp(b, t1)
+			var smid := (sa + sb) * 0.5
+			var sw := Vector3(sb.x - sa.x, 0.0, sb.z - sa.z).length()
+			var basis := Basis(bx * ((sw + 0.5) / cw_len), Vector3.UP * cw_y_sc, bz * cw_z_sc)
+			xfs.append(Transform3D(basis, smid))
+			var vh_a := valley_height(sa.x, sa.z, kit, baked)
+			var vh_mid := valley_height(smid.x, smid.z, kit, baked)
+			var vh_b := valley_height(sb.x, sb.z, kit, baked)
+			var skirt_bot := minf(minf(vh_a, minf(vh_mid, vh_b)), minf(sa.y, sb.y)) - 4.5
+			var skirt_top := smid.y + 0.35
+			var skirt_h := maxf(skirt_top - skirt_bot, 4.8)
+			skirt_boxes.append({
+				"size": Vector3(sw + 0.65, skirt_h, 1.95 if is_hero_cw else 1.75),
+				"tf": Transform3D(Basis(bx, Vector3.UP, bz), Vector3(smid.x, skirt_top - skirt_h * 0.5, smid.z)),
+			})
 		seg_ends.append({"pos": a, "dir": bx})
 		seg_ends.append({"pos": b, "dir": bx})
 
-	for i in range(seg_ends.size()):
-		var ep: Vector3 = seg_ends[i].pos as Vector3
-		var ep2 := Vector2(ep.x, ep.z)
-		var connected := false
-		for j in range(seg_ends.size()):
-			if i == j:
-				continue
-			var other: Vector3 = seg_ends[j].pos as Vector3
-			if ep2.distance_to(Vector2(other.x, other.z)) < 1.8:
-				connected = true
-				break
-		if not connected:
-			for wc in wall_centers_xz:
-				if ep2.distance_to(wc) < 3.4:
+	if tower_mesh != null:
+		var unique_pts: Array[Vector3] = []
+		for rv in raw_vertices:
+			var rv2 := Vector2(rv.x, rv.z)
+			var dup := false
+			for uv in unique_pts:
+				if rv2.distance_to(Vector2(uv.x, uv.z)) < 3.0:
+					dup = true
+					break
+			if not dup:
+				unique_pts.append(rv)
+		var bastion_xfs: Array[Transform3D] = []
+		var b_sc := 0.84
+		for ep in unique_pts:
+			var vh_ep := valley_height(ep.x, ep.z, kit, baked)
+			var tower_y := ep.y - 0.15
+			var out_v := Vector3(ep.x, 0.0, ep.z - 5.0)
+			var out_dir := out_v.normalized() if out_v.length_squared() > 1e-4 else Vector3.FORWARD
+			var bbz := -out_dir
+			var bbx := Vector3.UP.cross(bbz).normalized()
+			bastion_xfs.append(Transform3D(Basis(bbx * b_sc, Vector3.UP * b_sc, bbz * b_sc), Vector3(ep.x, tower_y, ep.z)))
+			var plinth_bot := minf(vh_ep, tower_y) - 4.5
+			var plinth_top := tower_y + 0.04
+			var plinth_h := maxf(plinth_top - plinth_bot, 4.5)
+			bastion_ashlar.append({
+				"size": Vector3(6.0, plinth_h, 6.0),
+				"tf": Transform3D(Basis(bbx, Vector3.UP, bbz), Vector3(ep.x, plinth_top - plinth_h * 0.5, ep.z)),
+			})
+		if not bastion_xfs.is_empty():
+			bd.add_child(_make_multimesh(tower_mesh, bastion_xfs, "ScenicCurtainBastionsMM", false))
+	else:
+		for i in range(seg_ends.size()):
+			var ep: Vector3 = seg_ends[i].pos as Vector3
+			var ep2 := Vector2(ep.x, ep.z)
+			var connected := false
+			for j in range(seg_ends.size()):
+				if i == j:
+					continue
+				var other: Vector3 = seg_ends[j].pos as Vector3
+				if ep2.distance_to(Vector2(other.x, other.z)) < 1.8:
 					connected = true
 					break
-		if not connected:
-			var edir: Vector3 = seg_ends[i].dir as Vector3
-			var eperp := edir.cross(Vector3.UP).normalized()
-			var eb := Basis(edir, Vector3.UP, eperp)
-			var vh_ep := valley_height(ep.x, ep.z, kit, baked)
-			var b_bot := minf(vh_ep, ep.y) - 5.2
-			var b_top := ep.y + 9.2
-			var b_h := maxf(b_top - b_bot, 10.0)
-			bastion_ashlar.append({"size": Vector3(3.4, b_h, 3.4), "tf": Transform3D(eb, Vector3(ep.x, b_top - b_h * 0.5, ep.z))})
-			bastion_coping.append({"size": Vector3(3.95, 0.36, 3.95), "tf": Transform3D(eb, Vector3(ep.x, b_top + 0.14, ep.z))})
-			bastion_ashlar.append({"size": Vector3(3.55, 0.72, 3.55), "tf": Transform3D(eb, Vector3(ep.x, b_top + 0.68, ep.z))})
-			bastion_coping.append({"size": Vector3(3.75, 0.20, 3.75), "tf": Transform3D(eb, Vector3(ep.x, b_top + 1.12, ep.z))})
+			if not connected:
+				for wc in wall_centers_xz:
+					if ep2.distance_to(wc) < 3.4:
+						connected = true
+						break
+			if not connected:
+				var edir: Vector3 = seg_ends[i].dir as Vector3
+				var eperp := edir.cross(Vector3.UP).normalized()
+				var eb := Basis(edir, Vector3.UP, eperp)
+				var vh_ep := valley_height(ep.x, ep.z, kit, baked)
+				var b_bot := minf(vh_ep, ep.y) - 5.2
+				var b_top := ep.y + 9.2
+				var b_h := maxf(b_top - b_bot, 10.0)
+				bastion_ashlar.append({"size": Vector3(3.4, b_h, 3.4), "tf": Transform3D(eb, Vector3(ep.x, b_top - b_h * 0.5, ep.z))})
+				bastion_coping.append({"size": Vector3(3.95, 0.36, 3.95), "tf": Transform3D(eb, Vector3(ep.x, b_top + 0.14, ep.z))})
+				bastion_ashlar.append({"size": Vector3(3.55, 0.72, 3.55), "tf": Transform3D(eb, Vector3(ep.x, b_top + 0.68, ep.z))})
+				bastion_coping.append({"size": Vector3(3.75, 0.20, 3.75), "tf": Transform3D(eb, Vector3(ep.x, b_top + 1.12, ep.z))})
 
 	if not xfs.is_empty():
 		bd.add_child(_make_multimesh(cw_mesh, xfs, "ScenicCurtainWallRingMM", false))
@@ -939,6 +1073,85 @@ static func _add_scenic_curtain_wall_ring(
 		bc_mi.name = "ScenicCurtainBastionCoping"
 		bc_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		bd.add_child(bc_mi)
+
+static func _add_sanctuary_flanking_wings(
+	bd: Node3D,
+	kit: Dictionary,
+	baked: Dictionary,
+	mat_map: Dictionary,
+	scenes: Dictionary,
+	cel_shader: Shader = null,
+	hero_cache: Dictionary = {}
+) -> void:
+	var gk: Dictionary = kit.get("gate_kit", {})
+	var cw_path := str(gk.get("curtain_wall", ""))
+	if cw_path == "":
+		return
+	var cw_mesh := _first_mesh_from_scene(cw_path, scenes)
+	if cw_mesh == null:
+		return
+	_bind_mesh_materials_with_hero(cw_mesh, mat_map, cel_shader, hero_cache, cw_path)
+
+	var sanc_top: Array = []
+	var court_center := Vector2(17.65, -43.67)
+	var terrace_y := 12.4
+	for s in baked.get("solids", []):
+		var spid := str(s.get("plan_id", ""))
+		var skind := str(s.get("kind", ""))
+		if spid == "Lot_Sanctuary_Cathedral" and skind == "mass":
+			sanc_top = s.get("top", [])
+		elif spid == "sanctuary_court" and skind == "walk":
+			var ct: Array = s.get("top", [])
+			if ct.size() >= 3:
+				terrace_y = float(ct[0][1])
+				var cx_s := 0.0
+				var cz_s := 0.0
+				for p in ct:
+					cx_s += float(p[0])
+					cz_s += float(p[2])
+				court_center = Vector2(cx_s / float(ct.size()), cz_s / float(ct.size()))
+	if sanc_top.size() != 4:
+		return
+
+	var sc := Vector2.ZERO
+	for p in sanc_top:
+		sc += Vector2(float(p[0]), float(p[2]))
+	sc /= 4.0
+
+	var best_mid := sc
+	var best_d := INF
+	for i in range(4):
+		var pa := Vector2(float(sanc_top[i][0]), float(sanc_top[i][2]))
+		var pb := Vector2(float(sanc_top[(i + 1) % 4][0]), float(sanc_top[(i + 1) % 4][2]))
+		var mid := (pa + pb) * 0.5
+		var dist := mid.distance_to(court_center)
+		if dist < best_d:
+			best_d = dist
+			best_mid = mid
+
+	var front2 := (best_mid - sc).normalized()
+	var front_dir := Vector3(front2.x, 0.0, front2.y)
+	var right_dir := Vector3.UP.cross(front_dir).normalized()
+	var wing_bz := -front_dir
+	var wing_bx := Vector3.UP.cross(wing_bz).normalized()
+
+	var cw_sz: Array = gk.get("curtain_wall_size", [10.0, 7.5, 2.4])
+	var cw_len := maxf(float(gk.get("curtain_wall_len", cw_sz[0] if cw_sz.size() >= 1 else 10.0)), 0.1)
+	var cw_h := maxf(float(cw_sz[1]) if cw_sz.size() >= 2 else 7.5, 0.1)
+	var cw_d := maxf(float(cw_sz[2]) if cw_sz.size() >= 3 else 2.4, 0.1)
+
+	var wing_basis := Basis(
+		wing_bx * (4.4 / cw_len),
+		Vector3.UP * (8.4 / cw_h),
+		wing_bz * (1.72 / cw_d)
+	)
+	var wing_y := terrace_y - 0.15
+	var center_pos := Vector3(sc.x, wing_y, sc.y) + front_dir * 2.2
+	var wing_xfs: Array[Transform3D] = [
+		Transform3D(wing_basis, center_pos - right_dir * 7.70),
+		Transform3D(wing_basis, center_pos + right_dir * 7.70),
+	]
+	bd.add_child(_make_multimesh(cw_mesh, wing_xfs, "SanctuaryFlankingWingsMM", false))
 
 static func _add_terrace_retaining_tiers(bd: Node3D, kit: Dictionary, ashlar_mat: Material, coping_mat: Material) -> void:
 	var tiers: Array = kit.get("backdrop", {}).get("terrace_retaining_tiers", [])
@@ -1140,11 +1353,22 @@ static func _add_outer_exit_barriers(bd: Node3D, baked: Dictionary, mats: Dictio
 		return
 
 	var walk_y_by_id: Dictionary = {}
+	var walk_center_by_id: Dictionary = {}
+	var lintel_bot_by_id: Dictionary = {}
 	for s in baked.get("solids", []):
-		if str(s.get("kind", "")) == "walk":
-			var top: Array = s.get("top", [])
-			if not top.is_empty():
-				walk_y_by_id[str(s.get("plan_id", ""))] = float(top[0][1])
+		var sk := str(s.get("kind", ""))
+		var spid := str(s.get("plan_id", ""))
+		var stop: Array = s.get("top", [])
+		if sk == "walk" and not stop.is_empty():
+			walk_y_by_id[spid] = float(stop[0][1])
+			var wx := 0.0
+			var wz := 0.0
+			for p in stop:
+				wx += float(p[0])
+				wz += float(p[2])
+			walk_center_by_id[spid] = Vector2(wx / float(stop.size()), wz / float(stop.size()))
+		elif sk == "mass" and str(s.get("id", "")).contains("__lintel"):
+			lintel_bot_by_id[spid] = float(s.get("bottom_y", 7.7 if spid == "Gate_South_Outer" else 9.7))
 
 	var oak_boxes: Array[Dictionary] = []
 	var iron_boxes: Array[Dictionary] = []
@@ -1180,28 +1404,35 @@ static func _add_outer_exit_barriers(bd: Node3D, baked: Dictionary, mats: Dictio
 				cz += float(p[2])
 			cx /= float(top.size())
 			cz /= float(top.size())
+			var gate_center: Vector2 = walk_center_by_id.get(pid, Vector2(cx, cz))
 			var floor_y := float(walk_y_by_id.get(pid, 3.2 if pid == "Gate_South_Outer" else 5.2))
+			var lintel_bot_y := float(lintel_bot_by_id.get(pid, floor_y + 4.50))
+			var arch_crown_h := maxf(lintel_bot_y - floor_y, 3.60)
 			var along := Vector3(best_b.x - best_a.x, 0.0, best_b.z - best_a.z).normalized()
 			var fwd := Vector3.UP.cross(along).normalized()
 			var b := Basis(along, Vector3.UP, fwd)
-			var gate_w := minf(best_len - 1.1, 7.0)
+			var gate_w := minf(best_len - 1.2, 6.7)
 			var half_w := gate_w * 0.5
-			var origin := Vector3(cx, floor_y, cz)
+			var post_h := arch_crown_h - 0.94
+			var origin := Vector3(gate_center.x, floor_y, gate_center.y)
 
 			for side: float in [-1.0, 1.0]:
-				oak_boxes.append({"size": Vector3(0.28, 3.28, 0.28), "tf": Transform3D(b, origin + along * (side * (half_w - 0.14)) + Vector3(0.0, 1.64, 0.0))})
+				oak_boxes.append({"size": Vector3(0.28, post_h, 0.28), "tf": Transform3D(b, origin + along * (side * (half_w - 0.14)) + Vector3(0.0, post_h * 0.5, 0.0))})
 				iron_boxes.append({"size": Vector3(0.32, 0.14, 0.32), "tf": Transform3D(b, origin + along * (side * (half_w - 0.14)) + Vector3(0.0, 0.10, 0.0))})
-				iron_boxes.append({"size": Vector3(0.32, 0.14, 0.32), "tf": Transform3D(b, origin + along * (side * (half_w - 0.14)) + Vector3(0.0, 3.20, 0.0))})
-			for rail_y: float in [0.92, 2.08, 3.12]:
+				iron_boxes.append({"size": Vector3(0.32, 0.14, 0.32), "tf": Transform3D(b, origin + along * (side * (half_w - 0.14)) + Vector3(0.0, post_h - 0.08, 0.0))})
+			for rail_y: float in [0.92, 2.10, 3.24]:
 				oak_boxes.append({"size": Vector3(gate_w, 0.18, 0.22), "tf": Transform3D(b, origin + Vector3(0.0, rail_y, 0.0))})
-			for bar_y: float in [0.58, 2.58]:
+			for bar_y: float in [0.54, 2.72, 3.44]:
 				iron_boxes.append({"size": Vector3(gate_w - 0.24, 0.07, 0.14), "tf": Transform3D(b, origin + Vector3(0.0, bar_y, 0.0))})
 			var n_spears := 13
 			for si in range(n_spears):
 				var frac := (float(si) / float(n_spears - 1)) * 2.0 - 1.0
-				var sx := frac * (half_w - 0.44)
-				iron_boxes.append({"size": Vector3(0.08, 2.96, 0.08), "tf": Transform3D(b, origin + along * sx + Vector3(0.0, 1.66, 0.0))})
-				iron_boxes.append({"size": Vector3(0.11, 0.14, 0.11), "tf": Transform3D(b, origin + along * sx + Vector3(0.0, 0.16, 0.0))})
+				var sx := frac * (half_w - 0.38)
+				var spear_bot := 0.16
+				var spear_top := (arch_crown_h - 0.12) - 0.72 * (frac * frac)
+				var spear_h := maxf(spear_top - spear_bot, 2.8)
+				iron_boxes.append({"size": Vector3(0.08, spear_h, 0.08), "tf": Transform3D(b, origin + along * sx + Vector3(0.0, spear_bot + spear_h * 0.5, 0.0))})
+				iron_boxes.append({"size": Vector3(0.11, 0.14, 0.11), "tf": Transform3D(b, origin + along * sx + Vector3(0.0, spear_bot, 0.0))})
 
 		elif pid == "ground" and not seen_gates.has("WestBridgeCauseway"):
 			var min_x := INF
@@ -1679,6 +1910,13 @@ static func build_town_backdrop(parent: Node3D, kit: Dictionary, baked: Dictiona
 	var plinth_mat: Material = mats.get("stone_plinth", null)
 	var wf_chute_mat: Material = deps.get("wf_chute_mat", mats.get("waterfall", null))
 	var wf_foam_mat: Material = deps.get("wf_foam_mat", null)
+	var cel_shader: Shader = deps.get("house_fade_shader", null) as Shader
+	if cel_shader == null:
+		var fade_shd_path := str(kit.get("shaders", {}).get("house_fade", ""))
+		if fade_shd_path != "":
+			cel_shader = load(fade_shd_path) as Shader
+	var hero_cache: Dictionary = {}
+	var hero_assets: Dictionary = kit.get("hero_assets", {})
 
 	var mat_map: Dictionary = {}
 	if deps.has("house_material_map") and deps["house_material_map"] is Dictionary:
@@ -1702,7 +1940,8 @@ static func build_town_backdrop(parent: Node3D, kit: Dictionary, baked: Dictiona
 	bd.add_child(_make_valley_terrain_mi(kit, baked, terrain_mat))
 	var river_mat := _make_river_mat(kit, mats.get("river_water", null), deps)
 	bd.add_child(_make_river_canyon_water_mi(kit, river_mat))
-	_add_scenic_curtain_wall_ring(bd, kit, baked, mat_map, scenes, ashlar_mat, coping_mat)
+	_add_scenic_curtain_wall_ring(bd, kit, baked, mat_map, scenes, ashlar_mat, coping_mat, cel_shader, hero_cache)
+	_add_sanctuary_flanking_wings(bd, kit, baked, mat_map, scenes, cel_shader, hero_cache)
 	_add_terrace_retaining_tiers(bd, kit, ashlar_mat, coping_mat)
 	_add_outer_gate_causeways(bd, kit, baked, mats, ashlar_mat, coping_mat)
 	_add_outer_exit_barriers(bd, baked, mats)
@@ -1711,6 +1950,15 @@ static func build_town_backdrop(parent: Node3D, kit: Dictionary, baked: Dictiona
 	var cliff_mesh_b: Mesh = deps.get("cliff_mesh_b", null)
 	var cliff_a_xfs: Array[Transform3D] = []
 	var cliff_b_xfs: Array[Transform3D] = []
+	var hero_cliff_path := str(hero_assets.get("cliff_faceted", ""))
+	var hero_cliff_mesh: Mesh = null
+	if hero_cliff_path != "":
+		hero_cliff_mesh = _first_mesh_from_scene(hero_cliff_path, scenes)
+		if hero_cliff_mesh != null and cel_shader != null:
+			var hc_tex := _extract_albedo_tex(hero_cliff_mesh.surface_get_material(0), hero_cliff_path)
+			if hc_tex != null:
+				hero_cliff_mesh.surface_set_material(0, _make_hero_cel_mat(hc_tex, cel_shader, hero_cache, 0.92, 0.06, 0.84, Color(0.54, 0.59, 0.76, 1.0)))
+	var hero_cliff_xfs: Array[Transform3D] = []
 	var cliff_avoid_spheres: Array[Dictionary] = []
 	for wf in _waterfall_entries(kit):
 		var wpos: Vector3 = wf.pos
@@ -1718,7 +1966,19 @@ static func build_town_backdrop(parent: Node3D, kit: Dictionary, baked: Dictiona
 		var wf_name: String = wf.name
 		var wf_w := float(wf.width)
 		var wf_h := float(wf.height)
-		_spawn_waterfall_cliff(bd, kit, str(wf.cliff_name), wpos, wfwd, wf.cliff_scale as Vector3, cliff_mat, scenes)
+		var wf_cs := wf.cliff_scale as Vector3
+		var wright := Vector3.UP.cross(wfwd).normalized()
+		var wf_yaw := atan2(wfwd.x, wfwd.z)
+		if hero_cliff_mesh != null:
+			var wf_bz := -wfwd.normalized()
+			var wf_bx := Vector3.UP.cross(wf_bz).normalized()
+			var wf_sx := (36.0 * wf_cs.x) / 14.0
+			var wf_sy := (wf_h + 6.6) / 12.0
+			var wf_sz := (22.0 * wf_cs.z) / 10.0
+			var wf_origin := Vector3(wpos.x, -3.4, wpos.z) - wfwd * 3.6
+			hero_cliff_xfs.append(Transform3D(Basis(wf_bx * wf_sx, Vector3.UP * wf_sy, wf_bz * wf_sz), wf_origin))
+		else:
+			_spawn_waterfall_cliff(bd, kit, str(wf.cliff_name), wpos, wfwd, wf_cs, cliff_mat, scenes)
 		bd.add_child(_make_waterfall_cluster(
 			wf_name,
 			Vector3(wpos.x, wf_h, wpos.z) + wfwd * 3.6,
@@ -1729,8 +1989,6 @@ static func build_town_backdrop(parent: Node3D, kit: Dictionary, baked: Dictiona
 			wf_foam_mat
 		))
 		cliff_avoid_spheres.append({"xz": Vector2(wpos.x, wpos.z), "r": 14.0})
-		var wright := Vector3.UP.cross(wfwd).normalized()
-		var wf_yaw := atan2(wfwd.x, wfwd.z)
 		var stepped_specs := [
 			[-1.0, 0.94, -1.2, 0.36, Vector3(0.68, 0.74, 0.68), 0, 0.45],
 			[1.0, 0.94, -1.2, 0.32, Vector3(0.72, 0.78, 0.70), 1, -0.55],
@@ -1746,11 +2004,16 @@ static func build_town_backdrop(parent: Node3D, kit: Dictionary, baked: Dictiona
 			var h_frac := float(ss[3])
 			var sc_v := ss[4] as Vector3
 			var rp := Vector3(wpos.x, maxf(wf_h * h_frac, -0.35), wpos.z) + wright * (side_s * wf_w * r_mul) + wfwd * f_off
-			var rxf := Transform3D(Basis(Vector3.UP, wf_yaw + float(ss[6])).scaled(sc_v), rp)
-			if int(ss[5]) == 0:
-				cliff_a_xfs.append(rxf)
+			if hero_cliff_mesh != null:
+				var h_rp := Vector3(rp.x, rp.y - 3.2 * sc_v.y, rp.z)
+				var h_sc := Vector3(sc_v.x * 1.22, sc_v.y, sc_v.z * 1.25)
+				hero_cliff_xfs.append(Transform3D(Basis(Vector3.UP, wf_yaw + PI + float(ss[6])).scaled(h_sc), h_rp))
 			else:
-				cliff_b_xfs.append(rxf)
+				var rxf := Transform3D(Basis(Vector3.UP, wf_yaw + float(ss[6])).scaled(sc_v), rp)
+				if int(ss[5]) == 0:
+					cliff_a_xfs.append(rxf)
+				else:
+					cliff_b_xfs.append(rxf)
 			cliff_avoid_spheres.append({"xz": Vector2(rp.x, rp.z), "r": maxf(5.5, 6.8 * maxf(sc_v.x, sc_v.z))})
 
 	var ib := _interior_bounds(kit, baked)
@@ -1788,12 +2051,24 @@ static func build_town_backdrop(parent: Node3D, kit: Dictionary, baked: Dictiona
 				for oz: float in [-r_fp, 0.0, r_fp]:
 					min_vh = minf(min_vh, valley_height(cp.x + ox, cp.z + oz, kit, baked))
 			cp.y = minf(vh_c - 3.2, min_vh + 3.2 * scl.y - 2.0)
-		var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(scl), cp)
-		if variant == 0:
-			cliff_a_xfs.append(xf)
+		var is_major_cliff := scl.y >= 0.45 or cp.y > 0.5
+		if hero_cliff_mesh != null and is_major_cliff:
+			var to_town := Vector3(-cp.x, 0.0, 20.0 - cp.z)
+			var fwd_t := to_town.normalized() if to_town.length_squared() > 1e-4 else Vector3.BACK
+			var bz_t := -fwd_t
+			var bx_t := Vector3.UP.cross(bz_t).normalized()
+			var h_scl := Vector3(scl.x * 1.22, scl.y, scl.z * 1.25)
+			var h_pos := Vector3(cp.x, cp.y - 3.2 * scl.y, cp.z)
+			hero_cliff_xfs.append(Transform3D(Basis(bx_t * h_scl.x, Vector3.UP * h_scl.y, bz_t * h_scl.z), h_pos))
 		else:
-			cliff_b_xfs.append(xf)
+			var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(scl), cp)
+			if variant == 0:
+				cliff_a_xfs.append(xf)
+			else:
+				cliff_b_xfs.append(xf)
 		cliff_avoid_spheres.append({"xz": Vector2(cp.x, cp.z), "r": maxf(5.5, 7.2 * maxf(scl.x, scl.z))})
+	if hero_cliff_mesh != null and not hero_cliff_xfs.is_empty():
+		bd.add_child(_make_multimesh(hero_cliff_mesh, hero_cliff_xfs, "ScenicHeroCliffsMM", false))
 	if cliff_mesh_a != null and not cliff_a_xfs.is_empty():
 		bd.add_child(_make_multimesh(cliff_mesh_a, cliff_a_xfs, "ScenicCliffsA", false))
 	if cliff_mesh_b != null and not cliff_b_xfs.is_empty():
@@ -1987,6 +2262,18 @@ static func build_town_backdrop(parent: Node3D, kit: Dictionary, baked: Dictiona
 		"ApricotGolden", "Emerald", "CypressSpire", "BirchSlender", "Emerald",
 	]
 	var inner_pts_raw: Array = bd_cfg.get("inner_grove_pts", [])
+	var hero_tree_path := str(hero_assets.get("tree_broadleaf", ""))
+	var canopy_mats: Dictionary = deps.get("tree_canopy_mats", {})
+	var hero_tree_src: Mesh = null
+	if hero_tree_path != "" and not canopy_mats.is_empty():
+		hero_tree_src = _first_mesh_from_scene(hero_tree_path, scenes)
+	var use_hero_inner_trees := hero_tree_src != null and hero_tree_src.get_surface_count() >= 2
+	var inner_hero_trunk_xfs: Array[Transform3D] = []
+	var inner_hero_canopy_xfs := {
+		"Emerald": [],
+		"ApricotGolden": [],
+		"Blossom": [],
+	}
 	for idx in range(inner_pts_raw.size()):
 		var entry = inner_pts_raw[idx]
 		var pt := _parse_vec3(entry)
@@ -2011,11 +2298,18 @@ static func build_town_backdrop(parent: Node3D, kit: Dictionary, baked: Dictiona
 				ig_min_vy = minf(ig_min_vy, valley_height(pt.x + ox, pt.z + oz, kit, baked))
 		if ig_bg == null and (ig_min_vy <= 2.4 or ig_grad > 0.62):
 			continue
-		pt.y = (float(ig_bg) - 0.16) if ig_bg != null else (ig_min_vy - (1.80 + ig_grad * 1.75))
-		var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc, sc, sc)), pt)
-		if not grove_by_arch.has(arch):
-			grove_by_arch[arch] = []
-		(grove_by_arch[arch] as Array).append(xf)
+		if use_hero_inner_trees:
+			pt.y = (float(ig_bg) - 0.16) if ig_bg != null else (ig_min_vy - (0.35 + ig_grad * 1.25))
+			var hxf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc, sc, sc)), pt)
+			inner_hero_trunk_xfs.append(hxf)
+			var pal := "Blossom" if arch == "Blossom" else ("ApricotGolden" if (arch == "ApricotGolden" or arch == "BirchSlender") else "Emerald")
+			(inner_hero_canopy_xfs[pal] as Array).append(hxf)
+		else:
+			pt.y = (float(ig_bg) - 0.16) if ig_bg != null else (ig_min_vy - (1.80 + ig_grad * 1.75))
+			var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc, sc, sc)), pt)
+			if not grove_by_arch.has(arch):
+				grove_by_arch[arch] = []
+			(grove_by_arch[arch] as Array).append(xf)
 
 	var copse_rng := RandomNumberGenerator.new()
 	copse_rng.seed = 311054
@@ -2170,7 +2464,22 @@ static func build_town_backdrop(parent: Node3D, kit: Dictionary, baked: Dictiona
 			bd.add_child(_make_multimesh(tree_meshes[kk] as Mesh, xfs, "Grove%sCoreMM" % arch_key, false))
 		if tree_meshes.has(ck):
 			bd.add_child(_make_multimesh(tree_meshes[ck] as Mesh, xfs, "Grove%sLeafMM" % arch_key, false))
+	if use_hero_inner_trees and not inner_hero_trunk_xfs.is_empty():
+		var h_trunk_tex := _extract_albedo_tex(hero_tree_src.surface_get_material(0), hero_tree_path)
+		var h_trunk_mat := _make_hero_cel_mat(h_trunk_tex, cel_shader, hero_cache, 0.90, 0.08, 0.86, Color(0.54, 0.46, 0.42, 1.0), Color(1.24, 1.12, 1.00, 1.0), 0.38) if (cel_shader != null and h_trunk_tex != null) else hero_tree_src.surface_get_material(0)
+		var h_trunk_mesh := _extract_surface_mesh(hero_tree_src, 0, h_trunk_mat)
+		bd.add_child(_make_multimesh(h_trunk_mesh, inner_hero_trunk_xfs, "InnerGroveHeroTrunkMM", false))
+		for pal_key: String in ["Emerald", "ApricotGolden", "Blossom"]:
+			var pxfs: Array = inner_hero_canopy_xfs[pal_key] as Array
+			if pxfs.is_empty():
+				continue
+			var pmat := canopy_mats.get(pal_key, null) as Material
+			var pmesh := _extract_surface_mesh(hero_tree_src, 1, pmat)
+			bd.add_child(_make_multimesh(pmesh, pxfs, "InnerGroveHeroCanopy%sMM" % pal_key, false))
+
 	var all_tree_xz: Array[Vector2] = []
+	for hxf: Transform3D in inner_hero_trunk_xfs:
+		all_tree_xz.append(Vector2(hxf.origin.x, hxf.origin.z))
 	for s in baked.get("solids", []):
 		if str(s.get("kind", "")) == "tree":
 			var ttop: Array = s.get("top", [])

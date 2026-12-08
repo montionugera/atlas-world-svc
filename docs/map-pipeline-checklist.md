@@ -1,12 +1,19 @@
 # Atlas World — Master Map Pipeline Checklist (Step 0 -> Step 5)
 
-Single source of truth for verifying every Surface Continent (`1 unit = 1 metre`, `12 km x 10 km` per continent) BEFORE advancing from Step 4 (Vector/Playable Truth) to Step 5 (Painted Map Art).
+Single source of truth for verifying every Surface Continent (`1 unit = 1 metre`; each continent frame is its L0 `world_bbox_km` in `content/studio/world-topology.json`, drawn at `px_per_km = 250` with Step 0-3 `STEP_M = 20 m`, e.g. Hearthbloom `6.144 x 4.914 km` = 1536x1229 px) BEFORE advancing from Step 4 (Vector/Playable Truth) to Step 5 (Painted Map Art).
 
 ---
 
 ## Gate Rule: Step 4 Must Pass 100% BEFORE Painting Step 5
 
 Never invoke GPT/ChatGPT image painting for a continent until **Stages 1–5** below pass both automated checks AND owner review in the infinite-zoom Step 4 SVG Vector Viewer.
+
+## Contract-First 6-Stage Map Plan
+
+Every continent or map wave starts from [`content/studio/maps/PLAN_TEMPLATE.md`](../content/studio/maps/PLAN_TEMPLATE.md): Stage 0 World Lock & Town Tier Density Table → Stage 1 3D↔2D Town Contract Card (`town_locks`) → Stage 2 Step 0–3 + Blind Step 0–1 Falsifier → Stage 3 Step 4 Vector + Early Parity + Owner Sign-Off → Stage 4 Step 5 Paint + Auto-Drift → Stage 5 Independent Visual QA + ship. Two gates are mandatory:
+
+- [ ] **Stage 3 Early Parity:** `python3 scripts/step5_qa_gate.py --check-early-parity --continent <cid> --out-dir <review-dir>` exits `0` (EV-1 shoreline bearings vs `water_wrap_dirs`/`dry_dirs`, EV-2 tier/gate fit, EV-3 sibling clearance `>= 0.85 km` for capitals), and the `_early_parity_<cid>.png` card is reviewed BEFORE any paint spend.
+- [ ] **Stage 4 Auto-Drift:** `python3 scripts/step5_qa_gate.py --check-underlay-drift --continent <cid> --underlay <painted.png>` (EV-4) shows painted art drift `<= 6 px` from the Step 4 underlay with calibrated IoU.
 
 ---
 
@@ -55,7 +62,7 @@ Never invoke GPT/ChatGPT image painting for a continent until **Stages 1–5** b
 
 ## 7. Painted World Map & Visual QA Gate (Step 5 — ONLY AFTER Step 4 Sign-Off)
 - [ ] Strictly **90-degree vertical top-down orthographic** perspective (Blueprint-only prompt, NEVER attach oblique 3/4 Concept Art as Image 2).
-- [ ] Unique SHA-256 per continent underlay (`1200x1000`, `1.000` pad-crop aspect lock, `max_registration_drift_m <= 8.0m`, `town_registration_failures == []`).
+- [ ] Unique SHA-256 per continent underlay (frame px = `world_bbox_km x px_per_km`, e.g. `1536x1229` / `768x1040` / `1344x1620`, `1.000` pad-crop aspect lock, `max_registration_drift_m <= 8.0m`, `town_registration_failures == []`).
 - [ ] Full-plate `vision_qa` >= `7.0` with **`0` open `P1` defects** for every continent.
 - [ ] Per-continent **1:1 zoomed-crop `vision_qa`** >= `7.0` with **`0` open `P1` defects**.
 - [ ] Independent **AIOS Review Chain + Falsifier** stamp (`verdict == "PASS"`, matching exact `canvas_sha256`).

@@ -8,7 +8,7 @@
   "parent_continent_id": "continent-01-hearthbloom-basin",
   "node_type": "hunting_area",
   "status": "canon",
-  "core_rationale": "Gentle sunlit clover terrace immediately south of Maro Bell where new Level 1 to 10 Sprouts learn basic combat against passive Soot-Puffs and Dew-Beetles along a wide 14-meter cobble road.",
+  "core_rationale": "Gentle sunlit clover terrace immediately south of Maro Bell where new Level 1 to 10 Sprouts learn basic combat against passive Soot-Puffs and Dew-Beetles. A cobble highway runs from the north toll-arch to an open west-south-west trailhead (bearing 248.9 degrees, 0.15 km) that leads to Kiln East Orchard.",
   "is_starter_town": false,
   "grid_coordinates": [
     1,
@@ -19,14 +19,14 @@
     10
   ],
   "terrain_tile": {
-    "preview_thumbnail": "/thumbs/nature/pine_tree_1.webp",
+    "preview_thumbnail": "/content/concept-art/thumbs/clover-south-gate-master-aerial.webp",
     "dimensions_meters": {
-      "width": 400.0,
-      "height": 400.0
+      "width": 140.0,
+      "height": 140.0
     },
     "biome_palette": "hearthbloom_clover_meadow",
     "max_terrace_step_meters": 0.18,
-    "water_feature": "Shallow warm creek ford on the southern meadow apron"
+    "water_feature": "Interior warm mineral dew-basin (10 x 7 m) fed by a ruined ceramic aqueduct from an in-zone spring; no creek crosses the zone perimeter (EV-1B clean)"
   },
   "portals": {
     "North": {
@@ -37,14 +37,14 @@
       "target_direction": "South",
       "gate_state": "open",
       "trigger_box_meters": {
-        "x": 200.0,
-        "y": 16.0,
+        "x": 70.0,
+        "y": 4.0,
         "width": 2.4,
         "height": 1.2
       },
       "arrival_point_meters": {
-        "x": 200.0,
-        "y": 20.0
+        "x": 70.0,
+        "y": 12.0
       }
     },
     "South": null,
@@ -158,8 +158,42 @@
     "main_road_width_meters": 14.0,
     "footpath_width_meters": 4.2,
     "three_dimensional_assets": [
-      "res://assets/nature/pine_tree_1.glb",
-      "res://assets/nature/rock_medium_1.glb"
+      "env:maro-apricot-tree-a",
+      "env:maro-apricot-tree-b",
+      "env:maro-aqueduct-arch",
+      "env:maro-barrel",
+      "env:maro-bench",
+      "env:maro-blossom-tree-pink",
+      "env:maro-broadleaf-tree-a",
+      "env:maro-broadleaf-tree-b",
+      "env:maro-bush-a",
+      "env:maro-bush-b",
+      "env:maro-bush-c",
+      "env:maro-crate",
+      "env:maro-curb-straight",
+      "env:maro-fence-panel",
+      "env:maro-fence-post",
+      "env:maro-flower-bush-lavender",
+      "env:maro-gate-tower",
+      "env:maro-grass-clover-clump",
+      "env:maro-grass-clump-a",
+      "env:maro-grass-clump-b",
+      "env:maro-grass-ember-daisy-clump",
+      "env:maro-ivy-wall-vine",
+      "env:maro-lantern-post",
+      "env:maro-oil-jar",
+      "env:maro-old-lantern",
+      "env:maro-planter-box-flowers",
+      "env:maro-porcelain-rib",
+      "env:maro-retaining-wall-arch",
+      "env:maro-rock-large",
+      "env:maro-rock-medium",
+      "env:maro-rock-small",
+      "env:maro-sign-board",
+      "env:maro-stone-arch-bridge",
+      "env:maro-terrace-stairs",
+      "env:maro-tovin-shrine",
+      "env:maro-windmill"
     ]
   },
   "quality_checklist": {
@@ -173,11 +207,11 @@
     },
     "character_scale_consistency": {
       "verified": true,
-      "evidence": "Grass capped at 0.28m, bushes at 0.58m, terrace steps at 0.18m, and highway width at 14.0m for 1.05m characters."
+      "evidence": "Grass capped at 0.28m, bushes at 0.58m and terrace steps at 0.18m for 1.05m characters; content/maps/clover-south-gate.json carries the 1:2.5 runtime routes (6.0m highway, 3.2 to 3.4m loops)."
     },
     "spatial_and_ecological_consistency": {
       "verified": true,
-      "evidence": "Symmetric North portal back to town-lantern-hollow and Level 2 to 5 spirit/insect fauna matching District families."
+      "evidence": "Symmetric North portal back to town-lantern-hollow, an open west-south-west trailhead on Step 4 road loop-01-hunting-area-clover-south-gate--hunting-area-kiln-east-orchard, and Level 2 to 8 spirit/insect fauna matching District families."
     },
     "intentional_mystery_discipline": {
       "verified": true,

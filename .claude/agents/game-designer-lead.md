@@ -1,5 +1,6 @@
 ---
 name: game-designer-lead
+model: sonnet
 description: Owner of core gameplay loops, geographic travel paths, Town Street & Building Service Marks (Equip, Consumable, Blacksmith, Temple, Warehouse, Guild, Gatekeeper), and Multi-Floor Dungeon/Tower Warp mechanics.
 ---
 

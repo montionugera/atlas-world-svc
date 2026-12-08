@@ -46,6 +46,7 @@ namespace AtlasWorld.Client.World
         private DirectionalLight3D? _sunMoonLight;
         private Godot.Environment? _environment;
         private ProceduralSkyMaterial? _skyMat;
+        private ShaderMaterial? _cloverSkyShaderMat;
 
         private readonly List<OmniLight3D> _sanctuaryLanterns = new();
         private Node3D? _firefliesRoot;
@@ -53,6 +54,35 @@ namespace AtlasWorld.Client.World
         private StandardMaterial3D? _fireflyMat;
         private float _flickerClock = 0f;
         private float _lastAppliedSkyHour = float.NaN;
+        private string? _mapId;
+        private bool _hasCapturedBaseState;
+        private float _baseFogAerialPerspective;
+        private float _baseFogSkyAffect;
+        private Godot.Environment.ToneMapper _baseTonemapMode;
+        private float _baseTonemapExposure;
+        private float _baseTonemapWhite;
+        private bool _baseSsaoEnabled;
+        private float _baseSsaoRadius;
+        private float _baseSsaoIntensity;
+        private float _baseSsaoDetail;
+        private float _baseGlowBloom;
+        private float _baseGlowHdrThreshold;
+        private float _baseGlowStrength;
+        private bool _baseAdjustmentEnabled;
+        private float _baseAdjustmentBrightness;
+        private float _baseAdjustmentContrast;
+        private float _baseAdjustmentSaturation;
+        private Godot.Environment.AmbientSource _baseAmbientLightSource;
+        private float _baseAmbientLightSkyContribution;
+        private DirectionalLight3D.ShadowMode _baseSunShadowMode;
+        private float _baseSunShadowMaxDistance;
+        private float _baseSunShadowBias;
+        private float _baseSunShadowNormalBias;
+        private float _baseSunShadowBlur;
+        private float _baseSunAngularDistance;
+
+        private bool IsCloverV3Sky => HuntingZoneV3Lookdev.IsCloverSouthGate(_mapId);
+        public ShaderMaterial? ActiveCloverSkyMaterial => IsCloverV3Sky ? _cloverSkyShaderMat : null;
 
         private readonly struct AtmosphereKeyframe
         {
@@ -232,9 +262,9 @@ namespace AtlasWorld.Client.World
         {
             _sunMoonLight = root.GetNodeOrNull<DirectionalLight3D>("DirectionalLight3D");
             var worldEnv = root.GetNodeOrNull<WorldEnvironment>("WorldEnvironment");
-            if (worldEnv?.Environment != null)
+            if (_environment == null && worldEnv?.Environment != null)
             {
-                // Duplicate so runtime tweaks don't dirty shared scene resources unexpectedly
+                // Duplicate once on initial boot so runtime tweaks don't dirty shared scene resources
                 _environment = (Godot.Environment)worldEnv.Environment.Duplicate();
                 worldEnv.Environment = _environment;
                 if (_environment.Sky?.SkyMaterial is ProceduralSkyMaterial pSky)
@@ -242,6 +272,121 @@ namespace AtlasWorld.Client.World
                     _skyMat = (ProceduralSkyMaterial)pSky.Duplicate();
                     _environment.Sky = (Sky)_environment.Sky.Duplicate();
                     _environment.Sky.SkyMaterial = _skyMat;
+                }
+            }
+
+            if (!_hasCapturedBaseState && _environment != null)
+            {
+                _hasCapturedBaseState = true;
+                _baseFogAerialPerspective = _environment.FogAerialPerspective;
+                _baseFogSkyAffect = _environment.FogSkyAffect;
+                _baseTonemapMode = _environment.TonemapMode;
+                _baseTonemapExposure = _environment.TonemapExposure;
+                _baseTonemapWhite = _environment.TonemapWhite;
+                _baseSsaoEnabled = _environment.SsaoEnabled;
+                _baseSsaoRadius = _environment.SsaoRadius;
+                _baseSsaoIntensity = _environment.SsaoIntensity;
+                _baseSsaoDetail = _environment.SsaoDetail;
+                _baseGlowBloom = _environment.GlowBloom;
+                _baseGlowHdrThreshold = _environment.GlowHdrThreshold;
+                _baseGlowStrength = _environment.GlowStrength;
+                _baseAdjustmentEnabled = _environment.AdjustmentEnabled;
+                _baseAdjustmentBrightness = _environment.AdjustmentBrightness;
+                _baseAdjustmentContrast = _environment.AdjustmentContrast;
+                _baseAdjustmentSaturation = _environment.AdjustmentSaturation;
+                _baseAmbientLightSource = _environment.AmbientLightSource;
+                _baseAmbientLightSkyContribution = _environment.AmbientLightSkyContribution;
+                if (_sunMoonLight != null)
+                {
+                    _baseSunShadowMode = _sunMoonLight.DirectionalShadowMode;
+                    _baseSunShadowMaxDistance = _sunMoonLight.DirectionalShadowMaxDistance;
+                    _baseSunShadowBias = _sunMoonLight.ShadowBias;
+                    _baseSunShadowNormalBias = _sunMoonLight.ShadowNormalBias;
+                    _baseSunShadowBlur = _sunMoonLight.ShadowBlur;
+                    _baseSunAngularDistance = _sunMoonLight.LightAngularDistance;
+                }
+            }
+
+            _mapId = mapDoc?.MapId;
+            if (_environment != null)
+            {
+                if (IsCloverV3Sky)
+                {
+                    if (_cloverSkyShaderMat == null && ResourceLoader.Exists(HuntingZoneV3Lookdev.SkyCloudsShaderRes))
+                    {
+                        Shader? skyShader = GD.Load<Shader>(HuntingZoneV3Lookdev.SkyCloudsShaderRes);
+                        if (skyShader != null)
+                            _cloverSkyShaderMat = new ShaderMaterial { Shader = skyShader };
+                    }
+                    if (_environment.Sky != null && _cloverSkyShaderMat != null)
+                        _environment.Sky.SkyMaterial = _cloverSkyShaderMat;
+
+                    _environment.AmbientLightSource = Godot.Environment.AmbientSource.Sky;
+                    _environment.AmbientLightSkyContribution = 0.52f;
+                    _environment.TonemapMode = Godot.Environment.ToneMapper.Aces;
+                    _environment.TonemapExposure = 0.96f;
+                    _environment.TonemapWhite = 5.8f;
+                    _environment.SsaoEnabled = true;
+                    _environment.SsaoRadius = 1.6f;
+                    _environment.SsaoIntensity = 1.35f;
+                    _environment.SsaoDetail = 0.35f;
+                    _environment.GlowBloom = 0.05f;
+                    _environment.GlowHdrThreshold = 1.18f;
+                    _environment.GlowStrength = 0.65f;
+                    _environment.AdjustmentEnabled = true;
+                    _environment.AdjustmentBrightness = 1.01f;
+                    _environment.AdjustmentContrast = 1.06f;
+                    _environment.AdjustmentSaturation = 1.02f;
+                    _environment.FogAerialPerspective = 0.65f;
+                    _environment.FogSkyAffect = 0.08f;
+
+                    if (_sunMoonLight != null)
+                    {
+                        RenderingServer.DirectionalShadowAtlasSetSize(4096, true);
+                        RenderingServer.DirectionalSoftShadowFilterSetQuality(RenderingServer.ShadowQuality.SoftHigh);
+                        _sunMoonLight.DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel2Splits;
+                        _sunMoonLight.DirectionalShadowMaxDistance = 96.0f;
+                        _sunMoonLight.DirectionalShadowSplit1 = 0.28f;
+                        _sunMoonLight.DirectionalShadowBlendSplits = true;
+                        _sunMoonLight.ShadowBias = 0.03f;
+                        _sunMoonLight.ShadowNormalBias = 0.42f;
+                        _sunMoonLight.ShadowBlur = 2.2f;
+                        _sunMoonLight.LightAngularDistance = 0.25f;
+                    }
+                }
+                else if (_hasCapturedBaseState)
+                {
+                    if (_environment.Sky != null && _skyMat != null)
+                        _environment.Sky.SkyMaterial = _skyMat;
+
+                    _environment.AmbientLightSource = _baseAmbientLightSource;
+                    _environment.AmbientLightSkyContribution = _baseAmbientLightSkyContribution;
+                    _environment.TonemapMode = _baseTonemapMode;
+                    _environment.TonemapExposure = _baseTonemapExposure;
+                    _environment.TonemapWhite = _baseTonemapWhite;
+                    _environment.SsaoEnabled = _baseSsaoEnabled;
+                    _environment.SsaoRadius = _baseSsaoRadius;
+                    _environment.SsaoIntensity = _baseSsaoIntensity;
+                    _environment.SsaoDetail = _baseSsaoDetail;
+                    _environment.GlowBloom = _baseGlowBloom;
+                    _environment.GlowHdrThreshold = _baseGlowHdrThreshold;
+                    _environment.GlowStrength = _baseGlowStrength;
+                    _environment.AdjustmentEnabled = _baseAdjustmentEnabled;
+                    _environment.AdjustmentBrightness = _baseAdjustmentBrightness;
+                    _environment.AdjustmentContrast = _baseAdjustmentContrast;
+                    _environment.AdjustmentSaturation = _baseAdjustmentSaturation;
+                    _environment.FogAerialPerspective = _baseFogAerialPerspective;
+                    _environment.FogSkyAffect = _baseFogSkyAffect;
+
+                    if (_sunMoonLight != null)
+                    {
+                        _sunMoonLight.DirectionalShadowMode = _baseSunShadowMode;
+                        _sunMoonLight.DirectionalShadowMaxDistance = _baseSunShadowMaxDistance;
+                        _sunMoonLight.ShadowBias = _baseSunShadowBias;
+                        _sunMoonLight.ShadowNormalBias = _baseSunShadowNormalBias;
+                        _sunMoonLight.ShadowBlur = _baseSunShadowBlur;
+                        _sunMoonLight.LightAngularDistance = _baseSunAngularDistance;
+                    }
                 }
             }
 
@@ -272,6 +417,16 @@ namespace AtlasWorld.Client.World
         private void SetupSanctuaryLanternsAndFireflies(Node3D root, UnifiedMapDocument? mapDoc)
         {
             _sanctuaryLanterns.Clear();
+            if (root.GetNodeOrNull<Node>("DayNightLanterns") is Node oldLanterns)
+            {
+                root.RemoveChild(oldLanterns);
+                oldLanterns.QueueFree();
+            }
+            if (root.GetNodeOrNull<Node>("NightFireflies") is Node oldFireflies)
+            {
+                root.RemoveChild(oldFireflies);
+                oldFireflies.QueueFree();
+            }
 
             // Attach warm point lights to Torch1 & Torch2 plus the North Sanctuary Pillars
             Vector3[] lanternPositions =
@@ -452,6 +607,22 @@ namespace AtlasWorld.Client.World
             float fogDensity = Mathf.Lerp(k0.FogDensity, k1.FogDensity, t);
             float glowIntensity = Mathf.Lerp(k0.GlowIntensity, k1.GlowIntensity, t);
 
+            if (IsCloverV3Sky)
+            {
+                float w = Mathf.SmoothStep(7f, 8f, h) * (1f - Mathf.SmoothStep(16f, 17f, h));
+                skyTop = skyTop.Lerp(new Color(0.06f, 0.34f, 0.88f), w);
+                skyHorizon = skyHorizon.Lerp(new Color(0.68f, 0.88f, 0.99f), w);
+                groundHorizon = groundHorizon.Lerp(new Color(0.62f, 0.82f, 0.96f), w);
+                groundBottom = groundBottom.Lerp(new Color(0.36f, 0.58f, 0.84f), w);
+                fogColor = fogColor.Lerp(new Color(0.72f, 0.87f, 0.98f), w);
+                fogDensity = Mathf.Lerp(fogDensity, 0.00065f, w);
+                lightColor = lightColor.Lerp(new Color(1.0f, 0.94f, 0.80f), w);
+                lightEnergy = Mathf.Lerp(lightEnergy, 1.30f, w);
+                ambientColor = ambientColor.Lerp(new Color(0.68f, 0.78f, 0.88f), w);
+                ambientEnergy = Mathf.Lerp(ambientEnergy, 0.56f, w);
+                glowIntensity = Mathf.Lerp(glowIntensity, 0.20f, w);
+            }
+
             // Compute NightFactor (0 during 07:30..17:00, ramps to 1.0 during 19:30..05:30)
             if (h >= 7.5f && h <= 17.0f)
                 NightFactor = 0f;
@@ -471,7 +642,25 @@ namespace AtlasWorld.Client.World
                 _lastAppliedSkyHour = h;
 
                 // 2. Apply Sky & WorldEnvironment parameters
-                if (_skyMat != null)
+                if (IsCloverV3Sky && _cloverSkyShaderMat != null)
+                {
+                    Color midSky = skyTop.Lerp(skyHorizon, 0.38f);
+                    Color cloudLit = new Color(0.99f, 0.98f, 0.94f).Lerp(new Color(0.32f, 0.38f, 0.56f), NightFactor);
+                    Color cloudShd = new Color(0.52f, 0.68f, 0.90f).Lerp(new Color(0.14f, 0.20f, 0.36f), NightFactor);
+                    _cloverSkyShaderMat.SetShaderParameter("sky_top_color", skyTop);
+                    _cloverSkyShaderMat.SetShaderParameter("sky_mid_color", midSky);
+                    _cloverSkyShaderMat.SetShaderParameter("horizon_color", skyHorizon);
+                    _cloverSkyShaderMat.SetShaderParameter("ground_color", groundBottom);
+                    _cloverSkyShaderMat.SetShaderParameter("cloud_lit_color", cloudLit);
+                    _cloverSkyShaderMat.SetShaderParameter("cloud_shadow_color", cloudShd);
+                    _cloverSkyShaderMat.SetShaderParameter("sun_color", lightColor);
+                    _cloverSkyShaderMat.SetShaderParameter("cloud_coverage", 0.42f);
+                    _cloverSkyShaderMat.SetShaderParameter("cloud_softness", 0.28f);
+                    _cloverSkyShaderMat.SetShaderParameter("cloud_speed", 0.005f);
+                    _cloverSkyShaderMat.SetShaderParameter("time_offset", 1600.0f);
+                    _cloverSkyShaderMat.SetShaderParameter("sun_halo_strength", Mathf.Lerp(0.38f, 0.08f, NightFactor));
+                }
+                else if (_skyMat != null)
                 {
                     _skyMat.SkyTopColor = skyTop;
                     _skyMat.SkyHorizonColor = skyHorizon;

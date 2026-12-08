@@ -7,6 +7,7 @@
 !docs/superpowers/specs/**
 !docs/story/undertow/**
 !game-client/assets/**
+!tools/town_pipeline_v2/maro_block1_spec.json
 !atelier/atlas-world-panels/**
 !atelier/mapforge/lib/**
 !atelier/art-forge/runs/**
