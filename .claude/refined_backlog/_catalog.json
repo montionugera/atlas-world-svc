@@ -4924,8 +4924,9 @@
     "title": "art-forge: sandbox env-graph test out dir + deterministic magick PNGs",
     "from_idea": "I-467",
     "created_at": "2026-12-08T19:42:20.851478+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-08T19:42:41.748606+00:00"
   }
 ]
