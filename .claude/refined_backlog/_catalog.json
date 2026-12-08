@@ -4846,5 +4846,14 @@
     "status": "claimed",
     "release_version": null,
     "claimed_at": "2026-12-08T15:04:42.021901+00:00"
+  },
+  {
+    "id": "F-374",
+    "title": "Hearthbloom Meadow Biome Kit and Clover South Gate scene-first proof",
+    "from_idea": "I-461",
+    "created_at": "2026-12-08T15:07:31.765186+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   }
 ]
