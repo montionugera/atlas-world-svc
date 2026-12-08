@@ -131,6 +131,8 @@ export async function renderDepthPng({ brief, width, height, outPath }) {
       "sRGB",
       "-depth",
       "8",
+      "-define",
+      "png:exclude-chunk=date,time",
       outPath,
     ]);
   } catch (err) {
@@ -291,6 +293,8 @@ export async function renderSegmentPng({ brief, width, height, outPath }) {
       "sRGB",
       "-depth",
       "8",
+      "-define",
+      "png:exclude-chunk=date,time",
       outPath,
     ]);
   } catch (err) {
@@ -403,6 +407,8 @@ export async function renderColourPng({ brief, width, height, outPath }) {
       "sRGB",
       "-depth",
       "8",
+      "-define",
+      "png:exclude-chunk=date,time",
       outPath,
     ]);
   } catch (err) {

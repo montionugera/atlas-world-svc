@@ -1113,6 +1113,8 @@ export async function generateEnv(
           String(anchorCfg.grainAttenuate),
           "+noise",
           "Gaussian",
+          "-define",
+          "png:exclude-chunk=date,time",
           grainedPath,
         ]).then(() => {
           console.error(`[art-forge] anchor: grained colour block-in -> ${grainedPath}`);
