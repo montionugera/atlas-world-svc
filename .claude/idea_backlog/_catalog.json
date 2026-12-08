@@ -2490,5 +2490,299 @@
     "title": "Maro Bell v3 Concept-Art Overhaul: Plate 4 Hero Kit (Tripo + Meshy Web)",
     "created_at": "2026-12-03T00:05:07.879710+00:00",
     "promoted_to": "F-315"
+  },
+  {
+    "id": "I-401",
+    "title": "Gate 1: >5 MB non-LFS binary guard + shared cargo target",
+    "created_at": "2026-12-03T03:23:35.160775+00:00",
+    "promoted_to": "F-316"
+  },
+  {
+    "id": "I-402",
+    "title": "Town visual gate blocks on FAIL: stamp from check output, eye-level crops, ownership fix",
+    "created_at": "2026-12-03T17:24:47.390113+00:00",
+    "promoted_to": "F-317"
+  },
+  {
+    "id": "I-403",
+    "title": "Context diet: move 3D env M1-M7 rules out of CLAUDE.md",
+    "created_at": "2026-12-04T02:19:51.048444+00:00",
+    "promoted_to": "F-318"
+  },
+  {
+    "id": "I-404",
+    "title": "Concept inventory gate for towns: type-by-type list from concept first, checked by script",
+    "created_at": "2026-12-04T07:12:40.435102+00:00",
+    "promoted_to": null
+  },
+  {
+    "id": "I-405",
+    "title": "Register 81 Cala Knight town props as F-174 studio-private pull-only catalog entries",
+    "created_at": "2026-12-04T07:17:02.542107+00:00",
+    "promoted_to": "F-319"
+  },
+  {
+    "id": "I-406",
+    "title": "Split precheck pipeline_char into 3 orthogonal sub-gates (manifest hygiene, godot char/env, town v3)",
+    "created_at": "2026-12-04T12:25:21.573132+00:00",
+    "promoted_to": "F-320"
+  },
+  {
+    "id": "I-407",
+    "title": "server-rs Dockerfile: stub benches so the dependency cache layer builds without || true",
+    "created_at": "2026-12-04T13:55:40.819199+00:00",
+    "promoted_to": "F-321"
+  },
+  {
+    "id": "I-408",
+    "title": "IMP-2026-W49-game_world-03 prop PBR audit gate + runtime calibrator",
+    "created_at": "2026-12-04T15:52:29.135934+00:00",
+    "promoted_to": "F-322"
+  },
+  {
+    "id": "I-409",
+    "title": "Wire server-rs docker-context test into the Rust gate",
+    "created_at": "2026-12-04T18:52:52.122846+00:00",
+    "promoted_to": "F-323"
+  },
+  {
+    "id": "I-410",
+    "title": "Gate 1: run godot PBR audit pytest fail-closed in godot_import_audit (F-322 follow-up)",
+    "created_at": "2026-12-04T22:22:34.769354+00:00",
+    "promoted_to": "F-324"
+  },
+  {
+    "id": "I-411",
+    "title": "L0 world topology contract, frozen surface mask and per-row waiver ledger",
+    "created_at": "2026-12-05T01:54:49.948178+00:00",
+    "promoted_to": "F-325"
+  },
+  {
+    "id": "I-412",
+    "title": "Fail-closed WORLD-01..06 topology gates, anti-gaming step5 QA and entrypoint locks",
+    "created_at": "2026-12-05T02:34:36.847673+00:00",
+    "promoted_to": "F-326"
+  },
+  {
+    "id": "I-413",
+    "title": "World map Phase 2A: WORLD-03 travel-link reconcile, 9 waiver burn-down, Hearthbloom inland-lake lore, spatial bundle schema",
+    "created_at": "2026-12-05T03:25:50.308175+00:00",
+    "promoted_to": "F-327"
+  },
+  {
+    "id": "I-414",
+    "title": "World map Phase 2 prep: burn-down-safe tests/test_world_topology_gates.py via synthetic broken-Hearthbloom fixture",
+    "created_at": "2026-12-05T03:45:13.490821+00:00",
+    "promoted_to": "F-328"
+  },
+  {
+    "id": "I-415",
+    "title": "World map Phase 2B: L0-derived Step 0-4 pipeline and spatial bundle compiler",
+    "created_at": "2026-12-05T04:34:05.880496+00:00",
+    "promoted_to": "F-329"
+  },
+  {
+    "id": "I-416",
+    "title": "World map Phase 2C: regenerate L0-derived Step 0-4 maps, spatial bundle, waivers 36 to 0",
+    "created_at": "2026-12-05T06:29:31.122113+00:00",
+    "promoted_to": "F-330"
+  },
+  {
+    "id": "I-417",
+    "title": "Map tests read live content counts, schema and frame instead of legacy 12x10 literals",
+    "created_at": "2026-12-05T06:52:57.071279+00:00",
+    "promoted_to": "F-331"
+  },
+  {
+    "id": "I-418",
+    "title": "Register h1Vrm and humanoidMob kinds in asset taxonomy (E-014 slice 3 prep A)",
+    "created_at": "2026-12-05T08:01:24.945503+00:00",
+    "promoted_to": "F-332"
+  },
+  {
+    "id": "I-419",
+    "title": "asset-forge rigMode wiring: humanoidMob kind default + validateManifest forwarding",
+    "created_at": "2026-12-05T08:19:00.087280+00:00",
+    "promoted_to": "F-333"
+  },
+  {
+    "id": "I-420",
+    "title": "E-014 Slice 3 pilot keys: studio-private pull-only LICENSES.md provenance rows",
+    "created_at": "2026-12-05T08:47:16.929494+00:00",
+    "promoted_to": "F-334"
+  },
+  {
+    "id": "I-421",
+    "title": "E-014 Slice 3 Wave 1: pin 7 pilot GLBs as Asset Studio pull-only manifest entries + EntityView true scale for h1Vrm/humanoidMob",
+    "created_at": "2026-12-05T09:05:12.579396+00:00",
+    "promoted_to": "F-335"
+  },
+  {
+    "id": "I-422",
+    "title": "assets-kinds test: character:mob checks taxonomy section, not literal kind",
+    "created_at": "2026-12-05T09:22:37.929090+00:00",
+    "promoted_to": "F-336"
+  },
+  {
+    "id": "I-423",
+    "title": "E-014 Slice 3 Wave 2: live check_e014 assertions in epic-check.sh for the 7 pinned pilot entries",
+    "created_at": "2026-12-05T10:06:50.184295+00:00",
+    "promoted_to": "F-337"
+  },
+  {
+    "id": "I-424",
+    "title": "Restore npc:maro_folk_girl manifest sha256 to reviewed 44d527b7 (1.35 regression)",
+    "created_at": "2026-12-05T10:53:33.209098+00:00",
+    "promoted_to": "F-338"
+  },
+  {
+    "id": "I-425",
+    "title": "Sync LICENSES.md maro_folk_girl prose to F-338 Asset Studio record",
+    "created_at": "2026-12-05T11:52:56.975632+00:00",
+    "promoted_to": "F-339"
+  },
+  {
+    "id": "I-426",
+    "title": "Map 5-step catch-up wave 1: dynamic-frame Step 4/5 tooling, NW river, STEP5_STALE gate",
+    "created_at": "2026-12-06T00:34:44.621095+00:00",
+    "promoted_to": "F-340"
+  },
+  {
+    "id": "I-427",
+    "title": "Map 5-step catch-up wave 2: regenerate 9 surface step0-3, step4 01/02/04, bundle, index; Step 4 review pack",
+    "created_at": "2026-12-06T04:25:59.404769+00:00",
+    "promoted_to": "F-341"
+  },
+  {
+    "id": "I-428",
+    "title": "Maro Bell hero corner: plaza, grand stair and bell arch clean kit sized to plan v3",
+    "created_at": "2026-12-06T05:17:08.190271+00:00",
+    "promoted_to": "F-357"
+  },
+  {
+    "id": "I-429",
+    "title": "map 5-step catch-up wave 3: verified 3-continent step5 art, Maro Bell v3",
+    "created_at": "2026-12-06T08:20:50.557358+00:00",
+    "promoted_to": "F-342"
+  },
+  {
+    "id": "I-430",
+    "title": "wave A early map parity QA gate: WORLD-06 live, EV-1..4, peninsula solver, loader fix",
+    "created_at": "2026-12-06T09:35:49.381365+00:00",
+    "promoted_to": "F-343"
+  },
+  {
+    "id": "I-431",
+    "title": "Wave A2: forward-compat tests for lakeside_peninsula (L0 bearing + EV-1/EV-3 self-contained)",
+    "created_at": "2026-12-06T11:07:20.516498+00:00",
+    "promoted_to": "F-344"
+  },
+  {
+    "id": "I-432",
+    "title": "Promote audit_town_plan.py with EV-1B inbound waterway parity gate",
+    "created_at": "2026-12-07T02:14:32.190930+00:00",
+    "promoted_to": "F-345"
+  },
+  {
+    "id": "I-433",
+    "title": "Wave 1B: optional local-creeks.json loader, creek-scaled carving, bridge-on-waterway clamp",
+    "created_at": "2026-12-07T03:02:32.066026+00:00",
+    "promoted_to": "F-346"
+  },
+  {
+    "id": "I-434",
+    "title": "Add cinnamon-mill-creek to Hearthbloom Step 0-4 and Step 5",
+    "created_at": "2026-12-07T03:39:14.341066+00:00",
+    "promoted_to": "F-347"
+  },
+  {
+    "id": "I-435",
+    "title": "Make audit_town_plan selftest and Hearthbloom tests compatible with live local creeks",
+    "created_at": "2026-12-07T04:52:46.728321+00:00",
+    "promoted_to": "F-348"
+  },
+  {
+    "id": "I-436",
+    "title": "Wave 1 scale-aware map tooling: L0 px_per_km drives Step 0-5 + 1:2.5 tmp_path proof",
+    "created_at": "2026-12-07T05:51:32.784647+00:00",
+    "promoted_to": "F-349"
+  },
+  {
+    "id": "I-437",
+    "title": "Wave 2 content-docs 1:2.5 world rescale: L0 px_per_km 250, Step 0-4 regen, Step 5 re-composite, docs",
+    "created_at": "2026-12-07T06:44:36.382082+00:00",
+    "promoted_to": "F-350"
+  },
+  {
+    "id": "I-438",
+    "title": "Scale-aware tests: rescaled_studio, topology pin and synthetic frames work at live 100 or 250 px/km",
+    "created_at": "2026-12-07T07:14:56.519328+00:00",
+    "promoted_to": "F-351"
+  },
+  {
+    "id": "I-439",
+    "title": "Fix 3 red CI Node tests: Node 18 import.meta.dirname, in_progress=false work-index, clean-HOME validate_org",
+    "created_at": "2026-12-07T08:23:48.067721+00:00",
+    "promoted_to": "F-352"
+  },
+  {
+    "id": "I-440",
+    "title": "Godot Forward+ runtime perf probe (RuntimePerfVerify, wave 1 godot-client lane)",
+    "created_at": "2026-12-07T09:01:24.781629+00:00",
+    "promoted_to": "F-353"
+  },
+  {
+    "id": "I-441",
+    "title": "Move 250-px map pipeline pytest temp dirs from .claude/state to build",
+    "created_at": "2026-12-07T09:34:40.190110+00:00",
+    "promoted_to": "F-354"
+  },
+  {
+    "id": "I-442",
+    "title": "Standalone Godot Forward+ runtime perf gate runner and tests (scripts/godot-perf-gate.sh)",
+    "created_at": "2026-12-07T09:34:57.473398+00:00",
+    "promoted_to": "F-355"
+  },
+  {
+    "id": "I-443",
+    "title": "Clover South Gate Wave 2A: 140x140 v3 map document and studio node reconcile (content-docs)",
+    "created_at": "2026-12-07T10:27:25.436701+00:00",
+    "promoted_to": "F-356"
+  },
+  {
+    "id": "I-444",
+    "title": "Track the missing game-client/src/World/PropPbrCalibrator.gd.uid (godot-client lane; Godot regenerates it untracked on every probe run)",
+    "created_at": "2026-12-07T11:03:57.930778+00:00",
+    "promoted_to": null
+  },
+  {
+    "id": "I-445",
+    "title": "Route-vs-obstacle overlap gate in check_content",
+    "created_at": "2026-12-07T13:06:55.831969+00:00",
+    "promoted_to": "F-358"
+  },
+  {
+    "id": "I-446",
+    "title": "Clover South Gate Wave 2B: water_basin builder, map cycle, 5-cam Forward+ verify probe",
+    "created_at": "2026-12-07T13:40:08.217970+00:00",
+    "promoted_to": "F-359"
+  },
+  {
+    "id": "I-447",
+    "title": "Clover South Gate Wave 2C-1A: rolling terrain relief, bridge Y fix, concept-aligned landmarks, lush foliage",
+    "created_at": "2026-12-07T14:30:52.740425+00:00",
+    "promoted_to": "F-360"
+  },
+  {
+    "id": "I-448",
+    "title": "Clover South Gate Wave 2C-1B: golden_alpine_meadow sky/fog, water_basin ground-flatten, bounded NW Great Lake, F-359 code fixes",
+    "created_at": "2026-12-07T15:29:02.388968+00:00",
+    "promoted_to": "F-361"
+  },
+  {
+    "id": "I-449",
+    "title": "Clover South Gate Wave 2D: Maro Bell v3 Genshin renderer overhaul",
+    "created_at": "2026-12-07T23:47:20.290496+00:00",
+    "promoted_to": "F-362"
   }
 ]

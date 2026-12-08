@@ -1330,6 +1330,13 @@ def validate_studio_directory(studio_dir: Path) -> list[str]:
     if mobs_path.exists():
         _validate_mobs_scale_clamps(mobs_path, errors)
 
+    # F-326: world-topology.json / world-gate-waivers.json schemas + WORLD-01, -03, -04, -06 (per-row waivers)
+    try:
+        from scripts.world_topology_gates import gate_errors
+    except ImportError:
+        from world_topology_gates import gate_errors  # type: ignore
+    errors.extend(gate_errors(studio_dir, ("WORLD-01", "WORLD-03", "WORLD-04", "WORLD-06")))
+
     return errors
 
 

@@ -208,6 +208,9 @@ namespace AtlasWorld.Client.World
         public const float ObstacleCellSizeWorld = 8.0f;
 
         [JsonIgnore]
+        private List<UnifiedMapStaticObstacle>? _authoredStaticObstacles;
+
+        [JsonIgnore]
         public int SpatialObstacleCellCount => _spatialObstacleGrid.Count;
 
         [JsonIgnore]
@@ -308,6 +311,13 @@ namespace AtlasWorld.Client.World
                 var s = Structures[i];
                 if (s.Kind == "block")
                     continue;
+                if (s.Kind == "water_basin")
+                {
+                    Vector3 local = new Basis(Vector3.Up, -s.RotY) * new Vector3(wx - s.X, 0f, wz - s.Z);
+                    if (Mathf.Abs(local.X) <= s.Size.X * 0.5f + 0.6f && Mathf.Abs(local.Z) <= s.Size.Z * 0.5f + 0.6f)
+                        return "structure_foundation";
+                    continue;
+                }
                 if (Mathf.Abs(wx - s.X) <= s.Radius + 3.6f && Mathf.Abs(wz - s.Z) <= s.Radius + 2.2f)
                 {
                     return "structure_foundation";
@@ -868,6 +878,8 @@ namespace AtlasWorld.Client.World
         /// </summary>
         public void RebuildStaticObstacles(Vector2 serverCenter, float serverCoordScale)
         {
+            // Snapshot hand-authored entries (e.g. l3_water_*_half) at first load; Clear() would otherwise drop them from SaveToDisk.
+            _authoredStaticObstacles ??= StaticObstacles.FindAll(o => !IsDerivedObstacleId(o.Id));
             StaticObstacles.Clear();
             _spatialObstacleGrid.Clear();
 
@@ -900,6 +912,12 @@ namespace AtlasWorld.Client.World
                         MaxY = Mathf.Round(syMax * 10f) / 10f,
                     });
                 }
+            }
+
+            foreach (var o in _authoredStaticObstacles)
+            {
+                if (!StaticObstacles.Exists(e => e.Id == o.Id))
+                    StaticObstacles.Add(o);
             }
         }
 
@@ -982,6 +1000,13 @@ namespace AtlasWorld.Client.World
                         baseY - 0.5f, baseY + s.Hover + s.Size.Y, serverCenter, serverCoordScale);
                 return;
             }
+            if (s.Kind == "water_basin")
+            {
+                Rect2 footprint = BasinWorldAabb(s);
+                if (s.Solid && !AuthoredObstacleOverlaps(s.Id, footprint, serverCenter, serverCoordScale) && !RouteCrossesBasin(s))
+                    AddWorldRectObstacle(s.Id, footprint, baseY - 0.5f, baseY + s.Size.Y + 0.5f, serverCenter, serverCoordScale);
+                return;
+            }
             float r = Mathf.Max(2.5f, s.Radius);
             float wallThick = 0.55f;
 
@@ -1009,6 +1034,53 @@ namespace AtlasWorld.Client.World
                 AddWorldRectObstacle($"{s.Id}_pillar_sw", new Rect2(s.X - pOff - halfPillar, s.Z + pOff - halfPillar, halfPillar * 2f, halfPillar * 2f), minY, maxY, serverCenter, serverCoordScale);
                 AddWorldRectObstacle($"{s.Id}_pillar_se", new Rect2(s.X + pOff - halfPillar, s.Z + pOff - halfPillar, halfPillar * 2f, halfPillar * 2f), minY, maxY, serverCenter, serverCoordScale);
             }
+        }
+
+        private static Rect2 BasinWorldAabb(UnifiedMapStructureVolume s)
+        {
+            float c = Mathf.Abs(Mathf.Cos(s.RotY)), n = Mathf.Abs(Mathf.Sin(s.RotY));
+            float hx = (s.Size.X * c + s.Size.Z * n) * 0.5f;
+            float hz = (s.Size.X * n + s.Size.Z * c) * 0.5f;
+            return new Rect2(s.X - hx, s.Z - hz, hx * 2f, hz * 2f);
+        }
+
+        private bool AuthoredObstacleOverlaps(string basinId, Rect2 footprint, Vector2 serverCenter, float serverCoordScale)
+        {
+            foreach (var o in _authoredStaticObstacles ?? StaticObstacles)
+            {
+                if (o.Id == basinId || IsDerivedObstacleId(o.Id))
+                    continue;
+                var world = new Rect2(
+                    (o.MinX - serverCenter.X) * serverCoordScale,
+                    (o.MinY - serverCenter.Y) * serverCoordScale,
+                    (o.MaxX - o.MinX) * serverCoordScale,
+                    (o.MaxY - o.MinY) * serverCoordScale);
+                if (world.Intersects(footprint))
+                    return true;
+            }
+            return false;
+        }
+
+        private bool IsDerivedObstacleId(string id) =>
+            id.StartsWith("cliff_", StringComparison.Ordinal) ||
+            Props.Exists(p => p.Id == id || id.StartsWith(p.Id + "_", StringComparison.Ordinal)) ||
+            Structures.Exists(st => st.Id == id || id.StartsWith(st.Id + "_", StringComparison.Ordinal));
+
+        private bool RouteCrossesBasin(UnifiedMapStructureVolume s)
+        {
+            var rot = new Basis(Vector3.Up, s.RotY);
+            float hx = s.Size.X * 0.5f, hz = s.Size.Z * 0.5f;
+            int nx = Mathf.Max(2, Mathf.CeilToInt(s.Size.X / 0.5f) + 1), nz = Mathf.Max(2, Mathf.CeilToInt(s.Size.Z / 0.5f) + 1);
+            for (int iz = 0; iz < nz; iz++)
+            {
+                for (int ix = 0; ix < nx; ix++)
+                {
+                    Vector3 w = rot * new Vector3(Mathf.Lerp(-hx, hx, ix / (float)(nx - 1)), 0f, Mathf.Lerp(-hz, hz, iz / (float)(nz - 1)));
+                    if (SampleMinRouteDistance(s.X + w.X, s.Z + w.Z, out float halfW, out _, out _) <= halfW)
+                        return true;
+                }
+            }
+            return false;
         }
 
         private void AddWorldRectObstacle(

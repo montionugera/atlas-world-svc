@@ -1,0 +1,41 @@
+{
+  "verifier": "audy",
+  "tool": "audy",
+  "verifier_message_id": "d883e815-06d5-425a-837b-7318f0e6b1cf",
+  "continent_id": "continent-04-verdant",
+  "plate_sha256": "c23ef4da9fef245fc987759a3ed41e1c69a1d72fd1dda8d1bc26ada746b2d181",
+  "crop_sha256": "2b2415d82688134e53b5c05879a9a6613d7c8692546986a44639976295de040e",
+  "artifact_sha256": "2b2415d82688134e53b5c05879a9a6613d7c8692546986a44639976295de040e",
+  "verdict": "PASS",
+  "overall_score": 8.8,
+  "p1_count": 0,
+  "checked_references": [
+    {
+      "path": "content/studio/maps/painted/world-godscar/surface.webp",
+      "sha256": "2dfeeeffcc0df6b1e76f6aa4495f1cab3c039f4b07bb532893e15a57dcfdd826"
+    },
+    {
+      "path": "content/studio/maps/world-godscar-surface-mask.png",
+      "sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d"
+    },
+    {
+      "path": "content/studio/world-topology.json",
+      "sha256": "7ba1a5f850da0d6a0c6d4094b3655b4803a18921c5fcfbd6fb3970bc8c4f162d"
+    },
+    {
+      "path": "crop_verdant_1to2p5.png",
+      "sha256": "2b2415d82688134e53b5c05879a9a6613d7c8692546986a44639976295de040e"
+    },
+    {
+      "path": "continent-04-verdant-step5.png",
+      "sha256": "c23ef4da9fef245fc987759a3ed41e1c69a1d72fd1dda8d1bc26ada746b2d181"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "P3",
+      "location": "continent-04-verdant",
+      "issue": "Pre-existing faint painted trail offset west of Bamboo Ferry-Lagoon Crossing vector curve"
+    }
+  ]
+}

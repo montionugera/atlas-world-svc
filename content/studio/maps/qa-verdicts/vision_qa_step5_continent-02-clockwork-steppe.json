@@ -1,0 +1,36 @@
+{
+  "verifier": "audy",
+  "tool": "audy",
+  "verifier_message_id": "d883e815-06d5-425a-837b-7318f0e6b1cf",
+  "continent_id": "continent-02-clockwork-steppe",
+  "plate_sha256": "2b99e103b14339aa85d84dfe7d48f36be03270c1183d5f7454c35da405effc35",
+  "artifact_sha256": "2b99e103b14339aa85d84dfe7d48f36be03270c1183d5f7454c35da405effc35",
+  "verdict": "PASS",
+  "overall_score": 8.5,
+  "p1_count": 0,
+  "checked_references": [
+    {
+      "path": "content/studio/maps/painted/world-godscar/surface.webp",
+      "sha256": "2dfeeeffcc0df6b1e76f6aa4495f1cab3c039f4b07bb532893e15a57dcfdd826"
+    },
+    {
+      "path": "content/studio/maps/world-godscar-surface-mask.png",
+      "sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d"
+    },
+    {
+      "path": "content/studio/world-topology.json",
+      "sha256": "7ba1a5f850da0d6a0c6d4094b3655b4803a18921c5fcfbd6fb3970bc8c4f162d"
+    },
+    {
+      "path": "continent-02-clockwork-steppe-step5.png",
+      "sha256": "2b99e103b14339aa85d84dfe7d48f36be03270c1183d5f7454c35da405effc35"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "P3",
+      "location": "continent-02-clockwork-steppe",
+      "issue": "Pre-existing painted underlay bridge sits ~15-20px upstream of vector bridge icon at central & southern river crossings"
+    }
+  ]
+}

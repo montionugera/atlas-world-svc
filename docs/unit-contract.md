@@ -40,3 +40,21 @@ idempotent). Already-metre fields (routes, groundZones, heightTerraces, structur
 `chunkSizeWorld`, `safeZoneRadiusMeters`) were never in server units and are untouched.
 `content/towns/town-millcross.json` stays in its own 0.1 m design frame (atelier tools read it);
 server-rs and `compile_world_maps.py` multiply its footprints by 0.1.
+
+## World & Town Scale Contract (Unified 1:2.5 Overworld / 1:1 Towns)
+
+F-349 made the 2D map tooling read `px_per_km` from L0; F-350 set the live L0 to the 1:2.5 world.
+
+- `1u = 1m` and `coord_scale = 1.0` everywhere. The rescale changed map content, never the unit.
+- Source of truth: `content/studio/world-topology.json` `px_per_km = 250` (sha256 pin
+  `TOPOLOGY_SHA256_RESCALED_250` in `scripts/world_topology_gates.py`). Without the key it is 100.
+- Surface world frame `19.2 x 10.8 km` (~207 km²), down from `48.0 x 27.0 km`.
+- Connected continents (`world_bbox_km` at 250 px/km → plate px):
+  Hearthbloom `6.144 x 4.914 km` (~30.2 km², 1536x1229), Clockwork `3.072 x 4.158 km` (768x1040),
+  Verdant `5.376 x 6.480 km` (1344x1620). Plate pixel sizes are unchanged, so the painted Step 5
+  underlays are reused byte-for-byte.
+- Step 0-3 DEM cell `STEP_M = 20 m` (was 50 m); Hearthbloom DEM stays 308x247 cells.
+- Vertical relief (portal/anchor `world_z_m`, watershed inflow/outflow z, seed elevation profiles)
+  is scaled 1:2.5 with the horizontal, so road grades stay within the 20% cap.
+- Hearthbloom main roads between towns: median 1.25 km, ~7 min computed walk (range 0.97-2.33 km).
+- 3D towns stay 1:1 (`game-client/assets/data/towns/*.json`, `1u = 1m`); only the overworld shrinks.

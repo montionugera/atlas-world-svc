@@ -2106,6 +2106,141 @@ def check_studio_maps_index(maps_dir: Path = STUDIO_MAPS_DIR) -> list[str]:
                      + ("; ".join(detail) or "fields differ")]
 
 
+SPATIAL_BUNDLE_PATH = CONTENT_DIR / "generated" / "world-spatial-bundle.json"
+SPATIAL_BUNDLE_SCHEMA_VERSION = "1.0.0"
+
+
+def _slug(value: str) -> str:
+    return re.sub(r"-{2,}", "-", re.sub(r"[^a-z0-9-]+", "-", value.lower())).strip("-")
+
+
+def build_spatial_bundle(studio_dir: Path = CONTENT_DIR / "studio") -> dict[str, Any]:
+    """content/generated/world-spatial-bundle.json (content/schemas/world-spatial-bundle.schema.json), top-down from L0 + Step 0-4."""
+    topo_path = studio_dir / "world-topology.json"
+    topo = load_json(topo_path)
+    root = studio_dir.parents[1]
+    surface = next(r for r in topo["realms"] if r["id"] == "surface")
+    overview = root / next(v["image"] for v in surface["overview_views"] if v["view_id"] == "world-overview")
+    maps_dir = studio_dir / "maps"
+    regions = []
+    for r in topo["regions"]:
+        rid = r["id"]
+        x0, y0, x1, y1 = r["world_bbox_km"]
+        s03_path = maps_dir / "step0-3" / f"{rid}-step0-3.json"
+        s4_path = maps_dir / "step4" / f"{rid}-step4.json"
+        if r["realm_id"] == "surface" and not s03_path.is_file():
+            raise ValueError(f"{rid}: surface region has no {s03_path.name}; run continent_step0_3_pipeline.py first")
+        s03 = load_json(s03_path) if s03_path.is_file() else {}
+        s4 = load_json(s4_path) if s4_path.is_file() else {}
+        frame = s03.get("frame_km") or {"width_km": round(x1 - x0, 4), "height_km": round(y1 - y0, 4)}
+        unsunk = [h["id"] for h in s03.get("hydrology") or [] if h.get("kind") in ("river", "creek") and not h.get("flows_to")]
+        if unsunk:
+            raise ValueError(f"{rid}: rivers {unsunk} name no flows_to sink")
+        s03_rel = s03_path.relative_to(root).as_posix()
+        hydro = s03.get("hydrology") or []
+
+        def world(pts: list[list[float]], ox: float = x0, oy: float = y0) -> list[list[float]]:
+            """Step 0-4 geometry is region-local; the bundle shares one world frame with towns, portals and anchors."""
+            return [[round(ox + x, 4), round(oy + y, 4)] for x, y in pts]
+
+        towns = []
+        for n in s03.get("nodes") or []:
+            if n.get("kind") != "town":
+                continue
+            town = {
+                "town_id": n["id"],
+                "name": n["name"],
+                "district_id": n["district_id"],
+                "world_xy_km": [round(x0 + n["x_km"], 4), round(y0 + n["y_km"], 4)],
+                # Only L0 town_locks carry a placement until Phase 4 locks every town; the rest are unlocked inland towns.
+                "placement": n.get("placement") or "inland",
+            }
+            for key in ("lake_id", "shore_dirs", "lock_status", "map_tier", "water_wrap_dirs", "dry_dirs", "town_3d_plan"):
+                if n.get(key) is not None:
+                    town[key] = n[key]
+            towns.append(town)
+        routes = [
+            {
+                "id": _slug(rt["id"]),
+                "from": _slug(rt["from_district"]),
+                "to": _slug(rt["to_district"]),
+                "travel_mode": rt.get("travel_mode") or "overland_road",
+                "polyline_km": world(rt["waypoints_km"]),
+            }
+            for rt in s4.get("routes") or []
+        ]
+        if len({rt["id"] for rt in routes}) != len(routes):
+            raise ValueError(f"{rid}: route ids collide after slugging")
+        regions.append(
+            {
+                "id": rid,
+                "realm_id": r["realm_id"],
+                "world_bbox_km": r["world_bbox_km"],
+                "frame_km": {"width_km": frame["width_km"], "height_km": frame["height_km"]},
+                "landform_class": r["landform_class"],
+                "sea_edges": sorted((d for d, t in r["edge_types"].items() if t == "ocean"), key=["N", "NE", "E", "SE", "S", "SW", "W", "NW"].index),
+                "lakes": [
+                    {
+                        "id": h["id"],
+                        "name": h["name"],
+                        "polygon_km": world(h["polygon_km"]),
+                        "surface_z_m": h.get("surface_z_m"),
+                        "z_source": f"{s03_rel} hydrology[id={h['id']}].surface_z_m (lowest Step 0-3 DEM cell in the lake)",
+                    }
+                    for h in hydro
+                    if h.get("kind") == "lake"
+                ],
+                "rivers": [
+                    {"id": h["id"], "name": h["name"], "polyline_km": world(h["centerline_smooth_km"]), "flows_to": h["flows_to"]}
+                    for h in hydro
+                    if h.get("kind") in ("river", "creek")
+                ],
+                "chasm_masks": [{**c, "polygon_km": world(c["polygon_km"])} for c in s03.get("chasm_masks") or []],
+                "border_portals": [
+                    {k: p[k] for k in ("id", "continents", "world_xy_km", "world_z_m", "z_source", "travel_mode")}
+                    for p in topo["border_portals"]
+                    if rid in p["continents"]
+                ],
+                "vertical_anchors": [
+                    {k: a[k] for k in ("id", "surface_region", "target_region", "direction", "world_xy_km", "world_z_m", "z_source", "travel_modes")}
+                    for a in topo["vertical_anchors"]
+                    if a["surface_region"] == rid
+                ],
+                "towns": towns,
+                "routes": routes,
+            }
+        )
+    return {
+        "schema_version": SPATIAL_BUNDLE_SCHEMA_VERSION,
+        "world_id": topo["world_id"],
+        "unit_contract": topo["unit_contract"],
+        "lineage": {
+            "world_overview_sha256": _sha256(overview),
+            "surface_mask_sha256": _sha256(root / surface["reference_mask"]["path"]),
+            "topology_sha256": _sha256(topo_path),
+        },
+        "realms": [
+            {"id": r["id"], "world_frame_km": {k: r["world_frame_km"][k] for k in ("width_km", "height_km", "origin")}}
+            for r in topo["realms"]
+        ],
+        "regions": regions,
+        "tile_manifest_ref": "content/studio/maps/index.json",
+    }
+
+
+def spatial_bundle_text(studio_dir: Path = CONTENT_DIR / "studio") -> str:
+    return json.dumps(build_spatial_bundle(studio_dir), indent=2, sort_keys=True) + "\n"
+
+
+def check_spatial_bundle(path: Path = SPATIAL_BUNDLE_PATH) -> list[str]:
+    """Backward compatible until Wave 2C writes the bundle: absent is fine, present must match a fresh compile byte for byte."""
+    if not path.is_file():
+        return []
+    if path.read_text(encoding="utf-8") != spatial_bundle_text():
+        return [f"stale {path.relative_to(ROOT).as_posix()} (run python3 scripts/compile_world_maps.py --emit-spatial-bundle)"]
+    return []
+
+
 def verify_compiled_maps(
     compiled_docs: list[dict[str, Any]],
     bestiary: list[dict[str, Any]],
@@ -2192,7 +2327,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Compile L1-L3 World Spine into playable v3 Unified Map Documents.")
     parser.add_argument("--check", action="store_true", help="Verify all 44 maps are up-to-date and 100%% bound without writing.")
     parser.add_argument("--studio-index", action="store_true", help="Only rebuild content/studio/maps/index.json.")
+    parser.add_argument("--emit-spatial-bundle", action="store_true", help="Only write the cross-engine world-spatial-bundle.json.")
+    parser.add_argument("--studio-dir", type=Path, default=CONTENT_DIR / "studio", help="Studio tree the spatial bundle is compiled from.")
+    parser.add_argument("--bundle-out", type=Path, default=SPATIAL_BUNDLE_PATH)
     args = parser.parse_args()
+
+    if args.emit_spatial_bundle:
+        args.bundle_out.parent.mkdir(parents=True, exist_ok=True)
+        args.bundle_out.write_text(spatial_bundle_text(args.studio_dir), encoding="utf-8")
+        print(f"[compile_world_maps] wrote {args.bundle_out}")
+        return 0
 
     if args.studio_index:
         index_errors = write_studio_maps_index()
@@ -2359,6 +2503,11 @@ def main() -> int:
                     f"Missing compiled studio runtime manifest on disk: {runtime_manifest_path.relative_to(ROOT)}"
                 )
     errors.extend(check_studio_maps_index() if args.check else write_studio_maps_index())
+    if args.check:
+        errors.extend(check_spatial_bundle())
+    from world_topology_gates import gate_errors
+
+    errors.extend(gate_errors(CONTENT_DIR / "studio", ("WORLD-02", "WORLD-05")))
 
     for doc in compiled:
         mid = doc["mapId"]

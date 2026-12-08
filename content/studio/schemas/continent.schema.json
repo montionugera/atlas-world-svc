@@ -160,11 +160,23 @@
           "travel_mode": {
             "type": "string",
             "enum": [
-              "port_ferry",
               "airship",
-              "dimensional_rift",
               "ancient_bridge",
-              "root_train"
+              "bridge_crossing",
+              "bridge_return",
+              "chasm_descent",
+              "dimensional_rift",
+              "ferry_river",
+              "mountain_pass",
+              "overland_road",
+              "port_ferry",
+              "river_barge",
+              "root_train",
+              "sea_ship",
+              "sea_stair_ascent",
+              "sea_stair_descent",
+              "spiral_sky_descent",
+              "spiral_sky_stairs"
             ]
           },
           "hub_name": {

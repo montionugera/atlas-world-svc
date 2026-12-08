@@ -45,6 +45,7 @@ function makeFixtureRepo(t) {
   copyFileSync(SCRIPT, join(dir, "scripts/precheck.sh"));
   copyFileSync(join(ROOT, "scripts/tests/studio-pull.test.mjs"), join(dir, "scripts/tests/studio-pull.test.mjs"));
   copyFileSync(join(ROOT, "scripts/studio-pull.mjs"), join(dir, "scripts/studio-pull.mjs"));
+  copyFileSync(join(ROOT, "scripts/lint_file_size.py"), join(dir, "scripts/lint_file_size.py"));
   symlinkSync(join(ROOT, "scripts/lib"), join(dir, "scripts/lib"));
   symlinkSync(join(ROOT, "scripts/tests/fixtures"), join(dir, "scripts/tests/fixtures"));
 
@@ -292,17 +293,50 @@ test("e2e: art-source/LICENSES.md edit does NOT take fast path", (t) => {
   assert.match(r.stdout, /contracts: tsc build/);
 });
 
+const DEAD_GLOB_VALIDATOR = `import fnmatch, json, os, sys
+args = sys.argv[1:]
+assert args[0] == "validate" and args[1] == "--repo-root", args
+root, org_path = args[2], args[3]
+files = []
+for d, dirs, names in os.walk(root):
+    dirs[:] = [x for x in dirs if x != ".git"]
+    files += [os.path.relpath(os.path.join(d, n), root) for n in names]
+org = json.load(open(org_path))
+owners = [(f"lanes[{i}]", lane["owns"]) for i, lane in enumerate(org["lanes"])]
+owners.append(("integrator", org["integrator"]["owns"]))
+dead = [f"dead glob in {label}.owns: {p!r} matches 0 files" for label, pats in owners for p in pats
+        if not any(fnmatch.fnmatch(f, p) for f in files)]
+print("\\n".join(dead) or "ok")
+sys.exit(1 if dead else 0)
+`;
+
+function homeWithValidator(t) {
+  const home = mkdtempSync(join(tmpdir(), "precheck-validator-home-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const dir = join(home, ".claude/skills/wave-team/scripts");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "validate_org.py"), DEAD_GLOB_VALIDATOR);
+  return { home, validator: join(dir, "validate_org.py") };
+}
+
 test("e2e: semantic invalid .claude/team-org.json fails fast path via validate_org.py", (t) => {
   const { dir, baseSha } = makeFixtureRepo(t);
-  const org = JSON.parse(readFileSync(join(dir, ".claude/team-org.json"), "utf8"));
+  const { home, validator } = homeWithValidator(t);
+  const orgPath = join(dir, ".claude/team-org.json");
+  const valid = spawnSync("python3", [validator, "validate", "--repo-root", dir, orgPath], { encoding: "utf8" });
+  assert.equal(valid.status, 0, valid.stdout + valid.stderr);
+
+  const org = JSON.parse(readFileSync(orgPath, "utf8"));
   org.lanes[0].owns.push("nonexistent-dir/**");
-  writeFileSync(join(dir, ".claude/team-org.json"), JSON.stringify(org, null, 2) + "\n");
+  writeFileSync(orgPath, JSON.stringify(org, null, 2) + "\n");
   git(dir, ["add", ".claude/team-org.json"]);
   git(dir, ["commit", "-q", "-m", "dead glob in team-org"]);
 
-  const r = runPrecheck(dir, baseSha);
+  const r = runPrecheck(dir, baseSha, ["--no-install"], { HOME: home });
   assert.equal(r.error, undefined, String(r.error));
   assert.notEqual(r.status, 0, r.stdout);
+  assert.doesNotMatch(r.stdout, /validate_org\.py unavailable/);
+  assert.match(r.stdout + r.stderr, /dead glob in lanes\[0\]\.owns: 'nonexistent-dir\/\*\*'/);
   assert.match(r.stdout, /fastpath: \.claude\/team-org\.json validation — FAIL/);
 });
 

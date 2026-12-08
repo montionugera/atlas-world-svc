@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -219,4 +219,69 @@ test("isCached never touches a path built from a non-hex sha; the CLI reports ba
   });
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout, /bad record/);
+});
+
+function defaultManifestSandbox() {
+  const root = tmp();
+  cpSync(join(ROOT, "scripts/lib"), join(root, "scripts/lib"), {
+    recursive: true,
+  });
+  cpSync(
+    join(ROOT, "scripts/studio-pull.mjs"),
+    join(root, "scripts/studio-pull.mjs"),
+  );
+  const assets = join(root, "game-client/assets");
+  mkdirSync(assets, { recursive: true });
+  const cacheDir = join(root, "cache");
+  mkdirSync(cacheDir);
+  const shas = ["alpha bytes", "beta bytes", "gamma bytes"].map((b) => {
+    writeFileSync(join(cacheDir, `${sha(b)}.glb`), b);
+    return sha(b);
+  });
+  const entries = (...ids) => ({
+    entries: Object.fromEntries(
+      ids.map(([id, s]) => [
+        id,
+        { pull: { assetStudioAsset: id, tag: "t", sha256: s } },
+      ]),
+    ),
+  });
+  writeFileSync(
+    join(assets, "manifest.json"),
+    JSON.stringify(entries(["a", shas[0]], ["shared", shas[1]])),
+  );
+  writeFileSync(
+    join(assets, "catalog-manifest.json"),
+    JSON.stringify(entries(["b", shas[2]], ["shared-dup", shas[1]])),
+  );
+  const run = (...args) =>
+    spawnSync(
+      "node",
+      [join(root, "scripts/studio-pull.mjs"), ...args, "--cache-dir", cacheDir],
+      {
+        cwd: root,
+        encoding: "utf8",
+        timeout: 20000,
+        env: { ...process.env, ATLAS_STUDIO_URL: "http://127.0.0.1:9" },
+      },
+    );
+  return { assets, run };
+}
+
+test("CLI default (no --manifest) pulls from manifest.json and catalog-manifest.json, deduped by sha256", () => {
+  const r = defaultManifestSandbox().run();
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /✅ a:/);
+  assert.match(r.stdout, /✅ b:/);
+  assert.match(r.stdout, /✅ shared:/);
+  assert.doesNotMatch(r.stdout, /shared-dup/);
+  assert.match(r.stdout, /studio-pull: 3 pull-only entries/);
+});
+
+test("CLI --manifest reads only that file, not the defaults", () => {
+  const { assets, run } = defaultManifestSandbox();
+  const r = run("--manifest", join(assets, "catalog-manifest.json"));
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /studio-pull: 2 pull-only entries/);
+  assert.doesNotMatch(r.stdout, /✅ a:/);
 });

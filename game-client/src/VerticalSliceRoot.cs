@@ -133,6 +133,36 @@ namespace AtlasWorld.Client
         public override void _Ready()
         {
             WindowBadge.Apply(sandbox: false);
+
+            // F-353 perf probe: drop this whole scene first so only the probe's target scene is measured.
+            if (OS.GetEnvironment("ATLAS_VERIFY_RUNTIME_PERF") == "1")
+            {
+                SetProcess(false);
+                SetPhysicsProcess(false);
+                SetProcessInput(false);
+                SetProcessUnhandledInput(false);
+                if (MainCamera != null) MainCamera.Current = false;
+                Visible = false;
+                GetTree().Root.CallDeferred(Node.MethodName.AddChild, new RuntimePerfVerify { Name = "RuntimePerfVerify" });
+                QueueFree();
+                return;
+            }
+
+            // F-359 Clover South Gate probe: same isolation as the perf probe, then render the real sandbox map.
+            if (OS.GetEnvironment("ATLAS_VERIFY_CLOVER_SOUTH_GATE") == "1")
+            {
+                SetProcess(false);
+                SetPhysicsProcess(false);
+                SetProcessInput(false);
+                SetProcessUnhandledInput(false);
+                if (MainCamera != null) MainCamera.Current = false;
+                Visible = false;
+                var probe = GD.Load<PackedScene>("res://scenes/verify/clover_south_gate_verify.tscn").Instantiate();
+                GetTree().Root.CallDeferred(Node.MethodName.AddChild, probe);
+                QueueFree();
+                return;
+            }
+
             // 0. Load Unified MMORPG Growth & Quest Board Catalogs (contracts/content/*.json)
             _growth.LoadCatalogs();
 

@@ -95,7 +95,9 @@ test('GET /api/work-index exposes active release and filters F-* features', asyn
     assert.ok(['open', 'claimed', 'shipped'].includes(f.status), `unexpected status: ${f.status}`);
   }
 
-  const expectedInCurrent = catalog.filter((f) => f.release_version === releaseJson.version).length;
+  const expectedInCurrent = releaseJson.in_progress
+    ? catalog.filter((f) => f.release_version === releaseJson.version).length
+    : 0;
   const current = await get(srv, '/api/work-index?release=current&limit=5');
   assert.equal(current.status, 200);
   assert.equal(current.body.features.length, Math.min(expectedInCurrent, 5));
@@ -107,6 +109,41 @@ test('GET /api/work-index exposes active release and filters F-* features', asyn
   const byQuery = await get(srv, '/api/work-index?q=F-239');
   assert.equal(byQuery.status, 200);
   assert.ok(byQuery.body.features.some((f) => f.id === 'F-239'));
+});
+
+test('GET /api/work-index?release=current follows .release.json in_progress (in-flight vs promoted)', async (t) => {
+  const fixture = mkdtempSync(path.join(tmp, 'release-fixture-'));
+  const catalogFile = path.join(fixture, '_catalog.json');
+  writeFileSync(catalogFile, JSON.stringify([
+    { id: 'F-901', title: 'shipped in 9.9', status: 'shipped', release_version: '9.9' },
+    { id: 'F-902', title: 'claimed in 9.9', status: 'claimed', release_version: '9.9' },
+    { id: 'F-903', title: 'promoted in 9.8', status: 'promoted', release_version: '9.8' },
+  ]));
+
+  for (const inProgress of [true, false]) {
+    const releaseFile = path.join(fixture, `release-${inProgress}.json`);
+    writeFileSync(releaseFile, JSON.stringify({ version: '9.9', in_progress: inProgress }));
+    const srv = await startServer({
+      ATLAS_RELEASE_FILE: releaseFile,
+      ATLAS_BACKLOG_CATALOG: catalogFile,
+      ATLAS_CATALOG_DB: path.join(fixture, `catalog-${inProgress}.sqlite`),
+    });
+    t.after(() => srv.stop());
+
+    const current = await get(srv, '/api/work-index?release=current');
+    assert.equal(current.status, 200);
+    assert.equal(current.body.release.inProgress, inProgress);
+    assert.equal(current.body.counts.total, 3);
+    if (inProgress) {
+      assert.deepEqual(current.body.features.map((f) => f.id).sort(), ['F-901', 'F-902']);
+      for (const f of current.body.features) assert.equal(f.inActiveRelease, true);
+      assert.equal(current.body.counts.activeRelease.version, '9.9');
+    } else {
+      assert.deepEqual(current.body.features, []);
+      assert.equal(current.body.counts.activeRelease.version, null);
+      assert.equal(current.body.counts.activeRelease.total, 0);
+    }
+  }
 });
 
 test('GET /api/assets/provenance maps on-disk .glb files to manifest, source, and budgets', async (t) => {

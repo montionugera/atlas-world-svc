@@ -80,7 +80,7 @@ namespace AtlasWorld.Client.World
             // The chibi factors were tuned for legacy 1.6-2.0 u Kenney/KayKit bodies and would distort
             // true-scale characters and 5-tier monster ladders.
             string? assetKind = AssetRegistry.Instance?.ResolveKind(typeId);
-            _visualScale = assetKind is "pipelineCharacter" or "creature"
+            _visualScale = assetKind is "pipelineCharacter" or "creature" or "h1Vrm" or "humanoidMob"
                 ? 1.0f
                 : ResolveChibiScaleFactor(kind, typeId);
             _root = BuildVisualRoot(kind, typeId);

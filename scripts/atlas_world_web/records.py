@@ -66,6 +66,11 @@ def _load_all(folder: Path) -> list[dict]:
     return out
 
 
+def _is_painted_cfg(c: object) -> bool:
+    """Only painted-map configs carry a numeric width/height; qa-verdicts and other maps/ JSON name continents too."""
+    return isinstance(c, dict) and all(isinstance(c.get(k), (int, float)) and not isinstance(c.get(k), bool) for k in ("width", "height"))
+
+
 def _atlas_json(studio: Path) -> dict | None:
     p = studio / "maps" / "world-godscar-atlas.json"
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
@@ -162,7 +167,7 @@ def build_map(kind: str, id_: str) -> dict | None:
         for n in nodes:
             if n.get("node_type") == "town":
                 towns.setdefault(n.get("parent_district_id"), n.get("name"))
-        painted = next((c for c in _load_all(studio / "maps") if isinstance(c, dict) and c.get("continent_id") == id_), None)  # F-240
+        painted = next((c for c in _load_all(studio / "maps") if _is_painted_cfg(c) and c.get("continent_id") == id_), None)  # F-240
         if not painted:
             cfg = _world_atlas_cfg(studio)
             focused = record_map.focused_world_map(cfg, kind, id_) if cfg else None

@@ -1,0 +1,49 @@
+{
+  "verifier": "audy",
+  "tool": "audy",
+  "verifier_message_id": "d883e815-06d5-425a-837b-7318f0e6b1cf",
+  "verdict": "PASS",
+  "overall_score": 8.7,
+  "p1_count": 0,
+  "canvas_sha256": "62829a201f12d0fe708e935312929a0e440a35f38340f3920255032d141ff583",
+  "edge_parity_verified": true,
+  "drainage_target_verified": true,
+  "invented_ocean_detected": false,
+  "checked_references": [
+    {
+      "path": "content/studio/maps/painted/world-godscar/surface.webp",
+      "sha256": "2dfeeeffcc0df6b1e76f6aa4495f1cab3c039f4b07bb532893e15a57dcfdd826"
+    },
+    {
+      "path": "content/studio/maps/world-godscar-surface-mask.png",
+      "sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d"
+    },
+    {
+      "path": "content/studio/world-topology.json",
+      "sha256": "7ba1a5f850da0d6a0c6d4094b3655b4803a18921c5fcfbd6fb3970bc8c4f162d"
+    },
+    {
+      "path": "three-continents-step5-canvas.png",
+      "sha256": "62829a201f12d0fe708e935312929a0e440a35f38340f3920255032d141ff583"
+    },
+    {
+      "path": "three-continents-step5-preview.png",
+      "sha256": "14a92fbd8c3925773f2da9ff88c91d2fd8cd32462be680cfd47007e5e421464b"
+    },
+    {
+      "path": "continent-01-hearthbloom-basin-step5.png",
+      "sha256": "7f21a1c84bcccd1e6c0fd426368bb3156f3965419236cd03b83f8da5a80271c2"
+    },
+    {
+      "path": "crop_hearthbloom_1to2p5.png",
+      "sha256": "002a1c4b4682473a40b50b1c30bef23aa31685d97d42296c5d24a5c297d0fd40"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "LOW",
+      "description": "Pre-existing frozen-underlay track/bridge offsets on HB-CW chasm crossing & Clockwork bridges; zero regressions vs 100 px/km, crisp 0-1-2 km scalebar & 231 routes/22 bridges header"
+    }
+  ],
+  "preview_sha256": "14a92fbd8c3925773f2da9ff88c91d2fd8cd32462be680cfd47007e5e421464b"
+}

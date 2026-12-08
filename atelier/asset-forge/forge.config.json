@@ -61,6 +61,7 @@
     },
     "humanoidMob": {
       "heightRange": [0.75, 3.00],
+      "rigMode": "humanoid",
       "maxTriangles": 15000,
       "maxBytes": 3145728,
       "maxTextureSize": 1024,

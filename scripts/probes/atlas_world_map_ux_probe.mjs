@@ -1,8 +1,9 @@
 // F-313: World Map-First UX Redesign layout, geometry, overlap, LOD, a11y, and screenshot probe.
 // usage: node scripts/probes/atlas_world_map_ux_probe.mjs [--url http://127.0.0.1:8788/] [--screenshots-dir /abs/dir]
 // Exit: 0 pass, 1 assertion failed, 2 setup error, 3 Chrome missing.
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { launch, waitFor, settle, tap, chromeAvailable } from './atlas_audit_lib.mjs';
 
 const argv = process.argv.slice(2);
@@ -14,6 +15,15 @@ const BASE = (arg('--url') || 'http://127.0.0.1:8788/').replace(/\/?(\?.*)?$/, '
 const SHOT_DIR = arg('--screenshots-dir') || '';
 if (!chromeAvailable()) { console.error('SKIP: Chrome not found (set CHROME_BIN)'); process.exit(3); }
 if (SHOT_DIR) mkdirSync(SHOT_DIR, { recursive: true });
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const readRepoJson = (rel) => JSON.parse(readFileSync(join(ROOT, rel), 'utf8'));
+const hearthbloom = readRepoJson('content/studio/maps/index.json').continents['continent-01-hearthbloom-basin'];
+const expectedRoutes = hearthbloom.layer_counts.routes;
+if (!(expectedRoutes > 0)) { console.error(`SETUP: Hearthbloom layer_counts.routes must be > 0, got ${expectedRoutes}`); process.exit(2); }
+const hbFrame = readRepoJson(hearthbloom.step0_3).frame_km;
+// Same integer-rounded stage height as 02c_records_search.js (rh = round(h/w*1200), ar = 1200/rh).
+const expectedAr = (1200 / Math.round((hbFrame.height_km / hbFrame.width_km) * 1200)).toFixed(4);
 
 const rows = [];
 const ck = (name, ok, detail = '') => { rows.push(!!ok); console.log(`${ok ? 'PASS' : 'FAIL'} ${name} | ${detail}`); };
@@ -155,7 +165,7 @@ const CONTRAST_EXPR = `(()=>{
     })()`);
     ck('F-313 desktop Hearthbloom Layers popover: Terrain/Network/Gameplay + live counts + Transports (0) disabled',
       JSON.stringify(layerState.groups) === JSON.stringify(['Terrain', 'Network', 'Gameplay']) &&
-      layerState.roadsText === 'Roads (85)' &&
+      layerState.roadsText === `Roads (${expectedRoutes})` &&
       layerState.transportsText === 'Transports (0)' &&
       layerState.transportsDisabled &&
       layerState.transportsState === 'None' &&
@@ -189,7 +199,7 @@ const CONTRAST_EXPR = `(()=>{
       townsText: (document.querySelector('#worldAtlas [data-wa-layers-popover] [data-wa-vlayer="nodes"] .wa-layer-row__main')?.textContent || '').trim(),
     })`);
     ck('F-313 desktop Step 5 Aerial Art: 1200x1000 step5 PNG + active-only Layers (no dead Routes/Zones)',
-      /\/step5\/.*-step5\.png$/.test(aerialCheck.src) && aerialCheck.ar === '1.2000' && !aerialCheck.hasDeadRoutes && !aerialCheck.hasDeadZones && aerialCheck.townsText === 'Towns (10)',
+      /\/step5\/.*-step5\.png$/.test(aerialCheck.src) && aerialCheck.ar === expectedAr && !aerialCheck.hasDeadRoutes && !aerialCheck.hasDeadZones && aerialCheck.townsText === 'Towns (10)',
       JSON.stringify(aerialCheck));
 
     // Esc dismisses Layers popover and returns focus to trigger

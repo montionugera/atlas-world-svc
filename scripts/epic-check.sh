@@ -5,7 +5,10 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 export PATH="$HOME/.nvm/versions/node/v22.22.1/bin:$HOME/.local/share/fnm/aliases/default/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
-export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-/Users/pasitnusso/workspace/repos/atlas-world-svc/server-rs/target-agy}"
+# shellcheck source=scripts/lib/cargo-target-dir.sh
+source "$ROOT_DIR/scripts/lib/cargo-target-dir.sh"
+# Each cargo call holds the shared-target lock only while it runs.
+cargo() ( atlas_cargo_prepare "$ROOT_DIR" && command cargo "$@" )
 
 check_e011() {
   echo "[epic-check] Verifying E-011 (First 10 Minutes POC — The First Light of Maro Bell)"
@@ -14,19 +17,67 @@ check_e011() {
   ./scripts/godot-verify.sh ATLAS_VERIFY_POC_MARO_10M '^\[PocMaro10mVerify\] VERDICT PASS$'
 }
 
+# E-014 Slice 3 pilot set (F-335): each key must stay a pinned F-174 pull-only studio-private entry.
+check_e014_manifest() {
+  node --input-type=module - "${1:-$ROOT_DIR/game-client/assets/manifest.json}" <<'JS'
+import { readFileSync } from "node:fs";
+const path = process.argv[2];
+const entries = JSON.parse(readFileSync(path, "utf8")).entries ?? {};
+const expected = {
+  "npc:vivi_h1": "h1Vrm",
+  "mob:hobgoblin_h3": "humanoidMob",
+  "mob:frost_wolf_mvp": "creature",
+  "mob:frost_wolf_raid": "creature",
+  "mob:frost_wolf_elite": "creature",
+  "mob:frost_wolf_normal": "creature",
+  "mob:frost_wolf_minion": "creature",
+};
+const errors = [];
+const shas = new Map();
+for (const [key, kind] of Object.entries(expected)) {
+  const e = entries[key];
+  if (!e) { errors.push(`${key}: missing from ${path}`); continue; }
+  const sha = e.pull?.sha256;
+  if (e.kind !== kind) errors.push(`${key}: kind ${e.kind} != ${kind}`);
+  if (e.render !== "model3d") errors.push(`${key}: render ${e.render} != model3d`);
+  if (e.license !== "studio-private") errors.push(`${key}: license ${e.license} != studio-private`);
+  if (e.pull?.from !== "asset-studio" || !e.pull?.assetStudioAsset) errors.push(`${key}: pull is not an asset-studio record`);
+  if (!/^[0-9a-f]{64}$/.test(sha ?? "")) { errors.push(`${key}: pull.sha256 ${sha} is not 64 lowercase hex`); continue; }
+  if (e.scene !== `res://studio-cache/${sha}.glb`) errors.push(`${key}: scene ${e.scene} != res://studio-cache/${sha}.glb`);
+  if (shas.has(sha)) errors.push(`${key}: pull.sha256 collides with ${shas.get(sha)}`);
+  shas.set(sha, key);
+}
+for (const err of errors) console.error(`[epic-check] E-014 manifest: ${err}`);
+if (errors.length) process.exit(1);
+console.log(`[epic-check] E-014 manifest: ${Object.keys(expected).length} pilot entries pinned pull-only`);
+JS
+}
+
 check_e014() {
   echo "[epic-check] Verifying E-014 (Upgrade Modeling V2: Zero-Credit Humanoid & Creature 3D Pipeline + Godot QA Hardening)"
-  ( cd "$ROOT_DIR/atelier/asset-forge" && npm test )
+  if [ "${ATLAS_SKIP_STUDIO:-}" = "1" ]; then
+    echo "[epic-check] FAIL: unset ATLAS_SKIP_STUDIO; E-014 never skips pull-only checks" >&2
+    return 1
+  fi
+  node --test "$ROOT_DIR/scripts/tests/epic-check-e014.test.mjs"
+  check_e014_manifest
+  node "$ROOT_DIR/scripts/studio-pull.mjs"
+  node "$ROOT_DIR/scripts/check_asset_manifest.mjs"
+  ( cd "$ROOT_DIR/atelier/asset-forge" && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && npm test )
   node "$ROOT_DIR/atelier/asset-forge/validate.mjs" --manifest "$ROOT_DIR/game-client/assets/manifest.json"
   python3 "$ROOT_DIR/.agents/skills/godot-asset-integration/scripts/audit_godot_imports.py" --strict-3d
   "$ROOT_DIR/scripts/godot-verify.sh" ATLAS_VERIFY_PIPELINE_CHAR '^\[PipelineCharVerify\] VERDICT PASS$'
-  echo "[epic-check] FAIL (fail-closed): E-014 Slice 3 pilot asset promotion (5-tier frost_wolf + H1/H3 pair in game-client/assets/) has not shipped yet." >&2
-  return 1
 }
+
+if [[ "${1:-}" == "E-014-manifest" ]]; then
+  check_e014_manifest "${2:-}"
+  exit $?
+fi
 
 if [[ "${PSRW_EPIC_ID:-}" == "E-014" || "${1:-}" == "E-014" ]]; then
   check_e014
-  exit $?
+  echo "[epic-check] PASS — E-014 Slice 3 pilot promotion assertions verified."
+  exit 0
 fi
 
 if [[ "${PSRW_EPIC_ID:-}" == "E-011" || "${1:-}" == "E-011" ]]; then

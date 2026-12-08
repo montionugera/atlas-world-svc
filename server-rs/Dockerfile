@@ -6,12 +6,13 @@ WORKDIR /usr/src/server-rs
 # Copy manifests
 COPY server-rs/Cargo.toml server-rs/Cargo.lock ./
 
-# Create dummy source to build dependencies
-RUN mkdir src \
+# Stub every explicit Cargo target ([[bench]] sim_scale too) or cargo cannot load the manifest
+RUN mkdir -p src benches \
     && echo "fn main() {}" > src/main.rs \
     && echo "" > src/lib.rs \
-    && cargo build --release --locked || true \
-    && rm -rf src
+    && echo "fn main() {}" > benches/sim_scale.rs \
+    && cargo build --release --locked --bin server-rs \
+    && rm -rf src benches
 
 # Copy real sources and embedded content
 COPY schemas /usr/src/schemas
