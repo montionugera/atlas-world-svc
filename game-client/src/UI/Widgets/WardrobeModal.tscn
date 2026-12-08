@@ -1,7 +1,6 @@
-[gd_scene load_steps=5 format=3 uid="uid://cwardrobemodal001"]
+[gd_scene load_steps=4 format=3 uid="uid://cwardrobemodal001"]
 
 [ext_resource type="Script" path="res://src/UI/Widgets/WardrobeModal.cs" id="1_wardrobe"]
-[ext_resource type="PackedScene" uid="uid://do4hbjbmcsjmp" path="res://assets/characters/player_knight.glb" id="2_knight"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_pedestal"]
 top_radius = 0.9
@@ -119,8 +118,6 @@ surface_material_override/0 = SubResource("StandardMaterial3D_pedestal")
 
 [node name="PreviewAvatar" type="Node3D" parent="ModalFrame/VBoxRoot/Body/LeftPanel/ViewportContainer/SubViewport"]
 transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, 0.1, 0)
-
-[node name="player_knight" parent="ModalFrame/VBoxRoot/Body/LeftPanel/ViewportContainer/SubViewport/PreviewAvatar" instance=ExtResource("2_knight")]
 
 [node name="HintLabel" type="Label" parent="ModalFrame/VBoxRoot/Body/LeftPanel"]
 layout_mode = 2

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using AtlasWorld.Client.Meta;
+using AtlasWorld.Client.World;
 
 namespace AtlasWorld.Client.UI.Widgets
 {
@@ -47,16 +48,23 @@ namespace AtlasWorld.Client.UI.Widgets
 
         public event Action<string>? GrowthActionTriggered;
 
-        public record WardrobeItem(string Id, string Name, string Slot, int Rarity, string Stats, Color ColorTint, string? AssetPath = null);
+        public record WardrobeItem(string Id, string Name, string Slot, int Rarity, string Stats, Color ColorTint, string? AssetPath = null,
+            string? AttachBone = null, string[]? HideBodyRegions = null);
 
-        public static readonly Dictionary<string, string> WeaponAssetPaths = new()
+        /// <summary>Pull-only female-elf pilot base (W2A); tracked scenes never reference studio-cache (Guard W).</summary>
+        public const string PilotBaseScenePath = "res://studio-cache/char_elf_f_base.glb";
+        public const string FallbackBaseScenePath = "res://assets/characters/player_knight.glb";
+        public const string PreviewModelName = "PreviewModel";
+
+        /// <summary>Wardrobe weapon item id → <see cref="WeaponSocket"/> catalog key (hand socket + calibrated scale).</summary>
+        public static readonly Dictionary<string, string> WeaponKeys = new()
         {
-            ["wpn_sword_01"] = "res://assets/weapons/kk_sword_a.glb",
-            ["wpn_sword_02"] = "res://assets/weapons/claymore.glb",
-            ["wpn_staff_01"] = "res://assets/weapons/kk_staff_a.glb",
-            ["wpn_staff_02"] = "res://assets/weapons/kk_staff_b.glb",
-            ["wpn_bow_01"]   = "res://assets/weapons/kk_bow_a.glb",
-            ["wpn_spear_01"] = "res://assets/weapons/kk_halberd.glb",
+            ["wpn_sword_01"] = "kk_sword_a",
+            ["wpn_sword_02"] = "claymore",
+            ["wpn_staff_01"] = "kk_staff_a",
+            ["wpn_staff_02"] = "kk_staff_b",
+            ["wpn_bow_01"]   = "kk_bow_a",
+            ["wpn_spear_01"] = "kk_halberd",
         };
 
         private static readonly Dictionary<string, List<WardrobeItem>> CatalogItems = new()
@@ -76,12 +84,18 @@ namespace AtlasWorld.Client.UI.Widgets
                 new("arm_plate_01", "Silver Iron Plate [เกราะเหล็กเงิน]", "armor", 2, "P.DEF +58 | VIT +5 | HP +800", Design.Palette.Success),
                 new("arm_robe_01", "Mage's Silk Robe [เสื้อคลุมผ้าไหม]", "armor", 3, "M.DEF +75 | MAX SP +350 | INT +8", Design.Palette.Info),
                 new("arm_sailor_01", "Sailor Uniform [ชุดกลาสี]", "armor", 4, "ALL STATS +5 | MOVEMENT +15%", Design.Palette.Bronze400),
+                new("arm_elf_hearthbloom_scout", "Hearthbloom Explorer [ชุดนักสำรวจฮาร์ธบลูม]", "armor", 3, "P.DEF +40 | AGI +6 | MOVEMENT +5%", Design.Palette.Success,
+                    "res://studio-cache/outfit_elf_hearthbloom_scout.glb", HideBodyRegions: new[] { "BodyTorsoMesh", "BodyLegsMesh", "BodyFeetMesh" }),
+                new("arm_elf_cala_knight", "Cala-Pattern Light Brigandine [เกราะเบาลายคาล่า]", "armor", 4, "P.DEF +85 | VIT +6 | HP +900", Design.Palette.Info,
+                    "res://studio-cache/outfit_elf_cala_knight.glb", HideBodyRegions: new[] { "BodyTorsoMesh", "BodyArmsMesh", "BodyLegsMesh", "BodyFeetMesh" }),
             },
             ["hair"] = new()
             {
                 new("hair_adventurer", "Adventurer Cut [ผมสั้นนักผจญภัย]", "hair", 1, "FASHION +10", Design.Palette.Sand200),
                 new("hair_twintail", "Sailor Twintail [ทวินเทลสีส้ม]", "hair", 3, "FASHION +50 | CHARM +8", Design.Palette.Gold400),
                 new("hair_ponytail", "Knight's Ponytail [หางม้าอัศวิน]", "hair", 2, "FASHION +30 | AGI +2", Design.Palette.Bronze400),
+                new("hair_elf_long_wave", "Elf Long Wave [ผมยาวลอนเอลฟ์]", "hair", 3, "FASHION +45 | CHARM +6", Design.Palette.Gold400,
+                    "res://studio-cache/hair_elf_long_wave.glb", AttachBone: "Head"),
             },
             ["sets"] = new()
             {
@@ -101,6 +115,7 @@ namespace AtlasWorld.Client.UI.Widgets
         public override void _Ready()
         {
             SetVisible(false);
+            EnsurePreviewModel();
 
             if (CloseButton != null)
             {
@@ -168,6 +183,21 @@ namespace AtlasWorld.Client.UI.Widgets
 
             // Initial category
             SelectCategory("weapons");
+        }
+
+        /// <summary>Instances the preview character at runtime: the pulled elf pilot base when present, else the tracked knight.</summary>
+        private void EnsurePreviewModel()
+        {
+            if (PreviewAvatar == null || PreviewAvatar.GetNodeOrNull(PreviewModelName) != null)
+                return;
+            string path = ResourceLoader.Exists(PilotBaseScenePath) ? PilotBaseScenePath : FallbackBaseScenePath;
+            if (ResourceLoader.Load<PackedScene>(path)?.Instantiate() is not Node3D model)
+            {
+                GD.PushWarning($"[Wardrobe] preview character '{path}' did not instance a Node3D.");
+                return;
+            }
+            model.Name = PreviewModelName;
+            PreviewAvatar.AddChild(model);
         }
 
         private void EnsureRefineAndCardControls()
@@ -407,36 +437,61 @@ namespace AtlasWorld.Client.UI.Widgets
         }
 
         /// <summary>
-        /// Attaches a real 3D weapon GLB model (or applies an armor/set shader tint) to the target avatar node.
-        /// Works identically on both the SubViewport PreviewAvatar and the live World PlayerAvatar.
+        /// Equips a wardrobe item on the target avatar: weapons go to the right-hand <see cref="WeaponSocket"/>;
+        /// armor/hair items with a modular part scene go through <see cref="ModularAvatarAssembler"/> (outfit skin rebind
+        /// or <c>BoneAttachment3D</c> accessory). Tint-only items change nothing. Works identically on both the
+        /// SubViewport PreviewAvatar and the live World PlayerAvatar.
         /// </summary>
         public static void AttachEquipmentToAvatar(Node3D avatarRoot, string itemId)
         {
             if (avatarRoot == null || !GodotObject.IsInstanceValid(avatarRoot))
                 return;
 
-            if (WeaponAssetPaths.TryGetValue(itemId, out string? resPath) && !string.IsNullOrEmpty(resPath))
+            if (WeaponKeys.TryGetValue(itemId, out string? weaponKey))
             {
-                var existingMount = avatarRoot.GetNodeOrNull<Node3D>("EquippedWeaponMount");
-                existingMount?.QueueFree();
-
-                if (ResourceLoader.Exists(resPath))
-                {
-                    var packed = GD.Load<PackedScene>(resPath);
-                    if (packed != null && packed.Instantiate() is Node3D weaponNode)
-                    {
-                        var mount = new Node3D
-                        {
-                            Name = "EquippedWeaponMount",
-                            Position = new Vector3(-0.48f, 0.85f, 0.35f),
-                            Rotation = new Vector3(Mathf.DegToRad(-25f), 0f, Mathf.DegToRad(15f)),
-                            Scale = new Vector3(1.1f, 1.1f, 1.1f)
-                        };
-                        mount.AddChild(weaponNode);
-                        avatarRoot.AddChild(mount);
-                    }
-                }
+                new WeaponSocket(avatarRoot).EquipByKey(weaponKey);
+                return;
             }
+
+            WardrobeItem? item = FindItem(itemId);
+            if (item == null)
+                return;
+            if (item.AssetPath is not { Length: > 0 } partPath)
+            {
+                avatarRoot.GetNodeOrNull<ModularAvatarAssembler>(ModularAvatarAssembler.NodeName)?.Unequip(item.Slot);
+                return;
+            }
+            if (!ResourceLoader.Exists(partPath))
+            {
+                GD.Print($"[Wardrobe] modular part '{partPath}' is not pulled yet (node scripts/studio-pull.mjs); {item.Name} stays tint-only.");
+                return;
+            }
+
+            ModularAvatarAssembler? assembler = ModularAvatarAssembler.For(avatarRoot);
+            PackedScene? part = ResourceLoader.Load<PackedScene>(partPath);
+            if (assembler == null || part == null)
+            {
+                GD.PushWarning($"[Wardrobe] cannot equip '{itemId}': {(assembler == null ? "avatar has no Skeleton3D" : $"'{partPath}' is not a scene")}.");
+                return;
+            }
+
+            string[] hide = item.HideBodyRegions ?? Array.Empty<string>();
+            bool equipped = item.AttachBone != null
+                ? assembler.EquipAccessory(item.Slot, part, item.AttachBone, hide)
+                : assembler.EquipOutfit(item.Slot, part, hide);
+            if (!equipped)
+                GD.PushWarning($"[Wardrobe] '{itemId}' rejected: {assembler.LastError}");
+        }
+
+        private static WardrobeItem? FindItem(string itemId)
+        {
+            foreach (List<WardrobeItem> items in CatalogItems.Values)
+            {
+                WardrobeItem? hit = items.Find(i => i.Id == itemId);
+                if (hit != null)
+                    return hit;
+            }
+            return null;
         }
 
         private static string GetRarityStars(int rarity) => rarity switch

@@ -246,7 +246,10 @@ namespace AtlasWorld.Client.World
                 ? GD.Load<Shader>("res://assets/shaders/outline.gdshader")
                 : null;
 
-            bool hasModularHeadMesh = root.FindChild("HeadMesh", recursive: true, owned: false) != null;
+            // F-376: a modular v2 avatar (Body*Mesh regions) names its head FaceMesh; legacy VRoid FaceMesh rigs keep the old tint.
+            bool hasModularHeadMesh = root.FindChild("HeadMesh", recursive: true, owned: false) != null ||
+                (root.FindChild("FaceMesh", recursive: true, owned: false) != null &&
+                 root.FindChild("BodyTorsoMesh", recursive: true, owned: false) != null);
             ApplyAnimeToonShadingRecursive(root, kind, outlineShader, hasModularHeadMesh, includeOutline);
         }
 
@@ -278,7 +281,8 @@ namespace AtlasWorld.Client.World
                         bool isFaceSkin =
                             matName.Contains("face") ||
                             matName.Contains("skin") ||
-                            matName == "head";
+                            matName == "head" ||
+                            (hasModularHeadMesh && !isHair && meshInst.Name.ToString() is "FaceMesh" or "HeadMesh");
 
                         if (isEyeCatchlight)
                         {

@@ -27,6 +27,15 @@ namespace AtlasWorld.Client.World
             ["axe"] = "res://assets/weapons/axe.glb",
         };
 
+        /// <summary>Two-handed and ranged looks (F-376 wardrobe): staffs, bow and halberd on the same right-hand socket.</summary>
+        public static readonly IReadOnlyDictionary<string, string> MultiWeaponCatalog = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["kk_staff_a"] = "res://assets/weapons/kk_staff_a.glb",
+            ["kk_staff_b"] = "res://assets/weapons/kk_staff_b.glb",
+            ["kk_bow_a"] = "res://assets/weapons/kk_bow_a.glb",
+            ["kk_halberd"] = "res://assets/weapons/kk_halberd.glb",
+        };
+
         public static readonly IReadOnlyList<string> SwordVariantKeys = new[]
         {
             "sword", "kk_sword_a", "kk_sword_b", "claymore",
@@ -35,6 +44,8 @@ namespace AtlasWorld.Client.World
         /// <summary>
         /// Proportional scale factors normalizing raw Quaternius (100x FBX root scale) and KayKit (1.8m)
         /// weapon meshes to fit 0.90–1.20 m humanoid characters (~0.55–0.72 m blade length).
+        /// Staff/bow/halberd target ~0.95 m / ~0.75 m / ~1.15 m from measured raw lengths
+        /// (kk_staff_a 2.149, kk_staff_b 2.316, kk_bow_a 1.957, kk_halberd 2.747).
         /// </summary>
         private static readonly IReadOnlyDictionary<string, float> CatalogScaleFactor = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase)
         {
@@ -43,6 +54,10 @@ namespace AtlasWorld.Client.World
             ["kk_sword_b"] = 0.34f,
             ["claymore"] = 0.11f,
             ["axe"] = 0.68f,
+            ["kk_staff_a"] = 0.44f,
+            ["kk_staff_b"] = 0.41f,
+            ["kk_bow_a"] = 0.38f,
+            ["kk_halberd"] = 0.42f,
         };
 
         private readonly Node3D _modelRoot;
@@ -58,7 +73,7 @@ namespace AtlasWorld.Client.World
             if (string.IsNullOrWhiteSpace(weaponKeyOrPath))
                 return null;
             string key = weaponKeyOrPath.Trim();
-            string path = SwordCatalog.TryGetValue(key, out string? mapped)
+            string path = SwordCatalog.TryGetValue(key, out string? mapped) || MultiWeaponCatalog.TryGetValue(key, out mapped)
                 ? mapped
                 : key;
             if (!ResourceLoader.Exists(path))
