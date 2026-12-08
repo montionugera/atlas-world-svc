@@ -52,6 +52,10 @@ namespace AtlasWorld.Client.World
             if (material is not ShaderMaterial shaderMat || doc == null)
                 return;
 
+            // Clover South Gate mounts maro_v3_terrain_splat.gdshader driven by baked RGBA vertex splats.
+            if (HuntingZoneV3Lookdev.IsCloverSouthGate(doc))
+                return;
+
             var segArray = new Godot.Collections.Array<Vector4>();
             var widthList = new List<float>();
             int segCount = 0;
@@ -312,6 +316,8 @@ namespace AtlasWorld.Client.World
             var vertices = new Vector3[vertexCount];
             var normals = new Vector3[vertexCount];
             var uvs = new Vector2[vertexCount];
+            bool bakeCloverSplat = HuntingZoneV3Lookdev.IsCloverSouthGate(doc);
+            Color[]? splatColors = bakeCloverSplat ? new Color[vertexCount] : null;
 
             // 1. Sample vertex elevations on the exact integer*step grid centered at (0, 0)
             for (int iz = 0; iz < vertsZ; iz++)
@@ -349,36 +355,49 @@ namespace AtlasWorld.Client.World
                     float hD = vertices[rowD + ix].Y;
                     float hU = vertices[rowU + ix].Y;
 
-                    normals[rowOffset + ix] = new Vector3(hL - hR, twoStep, hD - hU).Normalized();
+                    Vector3 n = new Vector3(hL - hR, twoStep, hD - hU).Normalized();
+                    normals[rowOffset + ix] = n;
+
+                    if (splatColors != null)
+                    {
+                        Vector3 vp = vertices[rowOffset + ix];
+                        splatColors[rowOffset + ix] = EvaluateCloverTerrainSplat(vp.X, vp.Y, vp.Z, n, doc!);
+                    }
                 }
             }
 
             // 3. Emit clockwise front-facing triangles matching SampleBaseTerrainHeight's (u + v <= 1) split:
             //    Triangle 1: V00 -> V10 -> V01
             //    Triangle 2: V10 -> V11 -> V01
-            int indexCount = cellsX * cellsZ * 6;
-            var indices = new int[indexCount];
-            int idx = 0;
+            var indices = new List<int>(cellsX * cellsZ * 6);
             for (int iz = 0; iz < cellsZ; iz++)
             {
                 int row0 = iz * vertsX;
                 int row1 = (iz + 1) * vertsX;
+                float cellCenterZ = (iz - halfCellsZ + 0.5f) * step;
                 for (int ix = 0; ix < cellsX; ix++)
                 {
+                    if (bakeCloverSplat)
+                    {
+                        float cellCenterX = (ix - halfCellsX + 0.5f) * step;
+                        if (IsInsideCloverBasinCutout(cellCenterX, cellCenterZ, doc!))
+                            continue;
+                    }
+
                     int v00 = row0 + ix;
                     int v10 = row0 + ix + 1;
                     int v01 = row1 + ix;
                     int v11 = row1 + ix + 1;
 
                     // Triangle 1 (u + v <= 1)
-                    indices[idx++] = v00;
-                    indices[idx++] = v10;
-                    indices[idx++] = v01;
+                    indices.Add(v00);
+                    indices.Add(v10);
+                    indices.Add(v01);
 
                     // Triangle 2 (u + v > 1)
-                    indices[idx++] = v10;
-                    indices[idx++] = v11;
-                    indices[idx++] = v01;
+                    indices.Add(v10);
+                    indices.Add(v11);
+                    indices.Add(v01);
                 }
             }
 
@@ -387,11 +406,95 @@ namespace AtlasWorld.Client.World
             arrays[(int)Mesh.ArrayType.Vertex] = vertices;
             arrays[(int)Mesh.ArrayType.Normal] = normals;
             arrays[(int)Mesh.ArrayType.TexUV] = uvs;
-            arrays[(int)Mesh.ArrayType.Index] = indices;
+            if (splatColors != null)
+                arrays[(int)Mesh.ArrayType.Color] = splatColors;
+            arrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
 
             var mesh = new ArrayMesh();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
             return mesh;
+        }
+
+        private static bool IsInsideCloverBasinCutout(float wx, float wz, UnifiedMapDocument doc)
+        {
+            for (int i = 0; i < doc.Structures.Count; i++)
+            {
+                var s = doc.Structures[i];
+                if (s.Kind != "water_basin")
+                    continue;
+                Vector3 local = new Basis(Vector3.Up, -s.RotY) * new Vector3(wx - s.X, 0f, wz - s.Z);
+                if (Mathf.Abs(local.X) < s.Size.X * 0.5f - 0.15f && Mathf.Abs(local.Z) < s.Size.Z * 0.5f - 0.15f)
+                    return true;
+            }
+            return false;
+        }
+
+        private static Color EvaluateCloverTerrainSplat(float wx, float wy, float wz, Vector3 normal, UnifiedMapDocument doc)
+        {
+            // Organic multi-frequency jitter for feathered path/bank transitions (zero boxy grid seams)
+            float jitter =
+                0.42f * Mathf.Sin(wx * 0.37f + wz * 0.29f) +
+                0.26f * Mathf.Cos(wx * 0.71f - wz * 0.53f) +
+                0.14f * Mathf.Sin(wx * 1.23f + wz * 1.11f);
+
+            // Channel R: Warm sunlit cobblestone highway & softer feathered gravel loop trails
+            float r = 0f;
+            float routeDist = doc.SampleMinRouteDistance(wx, wz, out float halfW, out _, out string matchedGroundId);
+            float effHalfW = matchedGroundId == "cobble_road" ? halfW * 0.92f : halfW * 0.72f;
+            if (routeDist < effHalfW + 2.4f)
+            {
+                float isCobble = matchedGroundId == "cobble_road" ? 0.94f : 0.72f;
+                float edge = routeDist + jitter * 0.55f;
+                float roadMask = 1.0f - SmoothStep(effHalfW - 0.35f, effHalfW + 1.45f, edge);
+                r = Mathf.Max(r, roadMask * isCobble);
+            }
+
+            // L2 kiln ash workyard around (22, -6) gets warm stone/packed earth blend
+            float kilnDx = Mathf.Abs(wx - 22f);
+            float kilnDz = Mathf.Abs(wz + 6f);
+            if (kilnDx < 10.5f && kilnDz < 9.5f)
+            {
+                float kx = 1.0f - SmoothStep(6.0f, 10.2f, kilnDx + jitter * 0.6f);
+                float kz = 1.0f - SmoothStep(5.2f, 9.2f, kilnDz + jitter * 0.6f);
+                r = Mathf.Max(r, kx * kz * 0.68f);
+            }
+
+            // Channel B: Stratified sandstone / mossy hillside rock outcrop on steep slopes (> 20 deg)
+            float slopeDeg = Mathf.RadToDeg(Mathf.Acos(Mathf.Clamp(normal.Y, -1.0f, 1.0f)));
+            float b = SmoothStep(17.5f, 30.0f, slopeDeg + jitter * 1.8f) * 0.90f;
+
+            // Channel A: Wet riverbank pebbles & golden sand shore around water_basin & NW Great Lake shoreline
+            float a = 0f;
+            for (int i = 0; i < doc.Structures.Count; i++)
+            {
+                var s = doc.Structures[i];
+                if (s.Kind != "water_basin")
+                    continue;
+                Vector3 loc = new Basis(Vector3.Up, -s.RotY) * new Vector3(wx - s.X, 0f, wz - s.Z);
+                float ex = Mathf.Max(0f, Mathf.Abs(loc.X) - s.Size.X * 0.5f);
+                float ez = Mathf.Max(0f, Mathf.Abs(loc.Z) - s.Size.Z * 0.5f);
+                float rimDist = Mathf.Sqrt(ex * ex + ez * ez);
+                if (rimDist < 3.4f)
+                {
+                    float bankMask = 1.0f - SmoothStep(0.35f, 2.95f, rimDist + jitter * 0.35f);
+                    a = Mathf.Max(a, bankMask * 0.86f);
+                }
+            }
+
+            // NW Great Lake shoreline (x <= -32, z <= -10 near water elevation CloverLakeY = -0.35m)
+            if (wx <= -32f && wz <= -10f)
+            {
+                float zoneMask = SmoothStep(-32f, -44f, wx) * SmoothStep(-10f, -20f, wz);
+                float shoreMask = 1.0f - SmoothStep(HuntingZoneV3Lookdev.CloverLakeY - 0.10f,
+                    HuntingZoneV3Lookdev.CloverLakeY + 1.25f, wy + jitter * 0.22f);
+                a = Mathf.Max(a, zoneMask * shoreMask * 0.95f);
+            }
+
+            // Channel G: Lush Genshin olive-gold meadow grass (dominant default)
+            float g = Mathf.Max(0.06f, 1.0f - Mathf.Clamp(r * 0.92f + b * 0.80f + a * 0.85f, 0f, 0.94f));
+
+            float sum = Mathf.Max(0.0001f, r + g + b + a);
+            return new Color(r / sum, g / sum, b / sum, a / sum);
         }
 
         /// <summary>

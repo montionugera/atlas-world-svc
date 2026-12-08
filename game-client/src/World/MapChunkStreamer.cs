@@ -911,43 +911,36 @@ namespace AtlasWorld.Client.World
 
         public static Node3D CreateCloverGreatLake()
         {
-            const float shoreX = CloverLakeShoreX, shoreZ = CloverLakeShoreZ, outer = -130f, mapEdge = -70f, step = 2f;
-            int nx = (int)((shoreX - outer) / step) + 1, nz = (int)((shoreZ - outer) / step) + 1;
+            const float shoreX = CloverLakeShoreX, shoreZ = CloverLakeShoreZ, outer = -235f, step = 3f;
+            int nx = Mathf.CeilToInt((shoreX - outer) / step) + 1;
+            int nz = Mathf.CeilToInt((shoreZ - outer) / step) + 1;
             var vertices = new Vector3[nx * nz];
             var normals = new Vector3[nx * nz];
             var uvs = new Vector2[nx * nz];
-            var colors = new Color[nx * nz];
             for (int iz = 0; iz < nz; iz++)
             {
                 for (int ix = 0; ix < nx; ix++)
                 {
-                    float x = Mathf.Min(shoreX, outer + ix * step), z = Mathf.Min(shoreZ, outer + iz * step);
-                    float wobble = 2.5f * Mathf.Sin(x * 0.21f + z * 0.07f) + 1.5f * Mathf.Sin(z * 0.17f - x * 0.11f);
-                    // wobble <= 4 keeps alpha at exactly 0 on the x=-48 / z=-24 bounds, so the lake never leaks inland.
-                    float inland = Mathf.Min(shoreX - x, shoreZ - z);
-                    float shoreA = Mathf.Clamp((inland - 4f + wobble) / 6f, 0f, 1f);
-                    float beyond = new Vector2(Mathf.Max(0f, mapEdge - x), Mathf.Max(0f, mapEdge - z)).Length();
-                    float horizonA = 1f - Mathf.SmoothStep(8f, 44f + wobble * 2f, beyond);
+                    float x = Mathf.Min(shoreX, outer + ix * step);
+                    float z = Mathf.Min(shoreZ, outer + iz * step);
                     int i = iz * nx + ix;
                     vertices[i] = new Vector3(x, 0f, z);
                     normals[i] = Vector3.Up;
-                    uvs[i] = new Vector2(x, z) * 0.25f;
-                    colors[i] = new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, shoreA) * horizonA);
+                    uvs[i] = new Vector2(x, z) * 0.12f;
                 }
             }
-            var indices = new int[(nx - 1) * (nz - 1) * 6];
-            int idx = 0;
+            var indices = new List<int>((nx - 1) * (nz - 1) * 6);
             for (int iz = 0; iz < nz - 1; iz++)
             {
                 for (int ix = 0; ix < nx - 1; ix++)
                 {
                     int v00 = iz * nx + ix, v10 = v00 + 1, v01 = v00 + nx, v11 = v01 + 1;
-                    indices[idx++] = v00;
-                    indices[idx++] = v10;
-                    indices[idx++] = v01;
-                    indices[idx++] = v10;
-                    indices[idx++] = v11;
-                    indices[idx++] = v01;
+                    indices.Add(v00);
+                    indices.Add(v10);
+                    indices.Add(v01);
+                    indices.Add(v10);
+                    indices.Add(v11);
+                    indices.Add(v01);
                 }
             }
             var arrays = new Godot.Collections.Array();
@@ -955,13 +948,12 @@ namespace AtlasWorld.Client.World
             arrays[(int)Mesh.ArrayType.Vertex] = vertices;
             arrays[(int)Mesh.ArrayType.Normal] = normals;
             arrays[(int)Mesh.ArrayType.TexUV] = uvs;
-            arrays[(int)Mesh.ArrayType.Color] = colors;
-            arrays[(int)Mesh.ArrayType.Index] = indices;
+            arrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
             var waterMesh = new ArrayMesh();
             waterMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
 
-            var waterMat = CreateBasinWaterMaterial(Vector3.One);
-            waterMat.VertexColorUseAsAlbedo = true;
+            Material waterMat = (Material?)HuntingZoneV3Lookdev.CreateCloverWaterMaterial(isBasin: false)
+                ?? CreateBasinWaterMaterial(Vector3.One);
 
             var lake = new Node3D { Name = "CloverGreatLake", Position = new Vector3(0f, CloverLakeY, 0f) };
             lake.AddChild(new MeshInstance3D
@@ -982,6 +974,12 @@ namespace AtlasWorld.Client.World
             float hz = Mathf.Max(1f, s.Size.Z) * 0.5f;
             var (innerMin, innerMax) = SampleBasinGroundRange(s, -hx, hx, -hz, hz);
             float waterY = innerMax + BasinWaterAboveGround - baseY;
+
+            if (HuntingZoneV3Lookdev.IsCloverSouthGate(_doc))
+            {
+                SpawnCloverV3WaterBasin(s, root, baseY, hx, hz, innerMin, innerMax, waterY);
+                return;
+            }
 
             var floorMat = new StandardMaterial3D { AlbedoColor = new Color(0.05f, 0.20f, 0.22f), Roughness = 0.55f };
             float floorTop = waterY - 0.045f;
@@ -1076,6 +1074,218 @@ namespace AtlasWorld.Client.World
                     pieceIdx++;
                 }
             }
+
+            root.SetMeta("water_level_y", baseY + waterY);
+            root.SetMeta("rim_top_y", baseY + waterY + BasinRimAboveWater);
+            root.SetMeta("ground_min_y", innerMin);
+            root.SetMeta("ground_max_y", innerMax);
+        }
+
+        /// <summary>
+        /// Clover South Gate V3 Dew Basin: concave pebble bowl visually recessed 0.72–0.84m below
+        /// <c>WaterSurface</c> (driven by <c>maro_v3_river.gdshader</c> with <c>foam_depth_m=0.14</c>,
+        /// <c>deep_depth_m=1.60</c>), framed by beveled limestone ashlar masonry, mossy boulders, and reeds.
+        /// </summary>
+        private void SpawnCloverV3WaterBasin(
+            UnifiedMapStructureVolume s,
+            Node3D root,
+            float baseY,
+            float hx,
+            float hz,
+            float innerMin,
+            float innerMax,
+            float waterY)
+        {
+            // 1. Concave pebbled basin floor bowl: 0.14m deep along the stone rim -> 0.84m deep at center
+            const int gx = 20, gz = 16;
+            float padX = hx + 0.35f;
+            float padZ = hz + 0.35f;
+            var verts = new Vector3[(gx + 1) * (gz + 1)];
+            var norms = new Vector3[(gx + 1) * (gz + 1)];
+            var uvs = new Vector2[(gx + 1) * (gz + 1)];
+            for (int iz = 0; iz <= gz; iz++)
+            {
+                float vz = iz / (float)gz;
+                float lz = Mathf.Lerp(-padZ, padZ, vz);
+                for (int ix = 0; ix <= gx; ix++)
+                {
+                    float vx = ix / (float)gx;
+                    float lx = Mathf.Lerp(-padX, padX, vx);
+                    float nx = Mathf.Clamp(Mathf.Abs(lx) / Mathf.Max(0.1f, hx), 0f, 1.15f);
+                    float nz = Mathf.Clamp(Mathf.Abs(lz) / Mathf.Max(0.1f, hz), 0f, 1.15f);
+                    float edgeT = Mathf.Clamp(Mathf.Max(nx, nz), 0f, 1.0f);
+                    // Smooth bowl profile: deep 1.12m center tapering up to 0.12m shallow shelf right against rim
+                    float bowlDepth = Mathf.Lerp(1.12f, 0.12f, Mathf.SmoothStep(0.28f, 1.0f, edgeT));
+                    float pebbleRipple = 0.03f * Mathf.Sin(lx * 1.9f) * Mathf.Cos(lz * 2.1f);
+                    int i = iz * (gx + 1) + ix;
+                    verts[i] = new Vector3(lx, waterY - bowlDepth + pebbleRipple, lz);
+                    norms[i] = Vector3.Up;
+                    uvs[i] = new Vector2(vx, vz);
+                }
+            }
+            for (int iz = 0; iz <= gz; iz++)
+            {
+                int iz0 = Math.Max(0, iz - 1), iz1 = Math.Min(gz, iz + 1);
+                for (int ix = 0; ix <= gx; ix++)
+                {
+                    int ix0 = Math.Max(0, ix - 1), ix1 = Math.Min(gx, ix + 1);
+                    Vector3 dx = verts[iz * (gx + 1) + ix1] - verts[iz * (gx + 1) + ix0];
+                    Vector3 dz = verts[iz1 * (gx + 1) + ix] - verts[iz0 * (gx + 1) + ix];
+                    Vector3 n = dz.Cross(dx).Normalized();
+                    if (n.Y < 0f) n = -n;
+                    norms[iz * (gx + 1) + ix] = n.LengthSquared() > 0.001f ? n : Vector3.Up;
+                }
+            }
+            var idxList = new int[gx * gz * 6];
+            int k = 0;
+            for (int iz = 0; iz < gz; iz++)
+            {
+                for (int ix = 0; ix < gx; ix++)
+                {
+                    int v00 = iz * (gx + 1) + ix;
+                    int v10 = v00 + 1;
+                    int v01 = v00 + (gx + 1);
+                    int v11 = v01 + 1;
+                    idxList[k++] = v00;
+                    idxList[k++] = v10;
+                    idxList[k++] = v01;
+                    idxList[k++] = v10;
+                    idxList[k++] = v11;
+                    idxList[k++] = v01;
+                }
+            }
+            var bowlArrays = new Godot.Collections.Array();
+            bowlArrays.Resize((int)Mesh.ArrayType.Max);
+            bowlArrays[(int)Mesh.ArrayType.Vertex] = verts;
+            bowlArrays[(int)Mesh.ArrayType.Normal] = norms;
+            bowlArrays[(int)Mesh.ArrayType.TexUV] = uvs;
+            bowlArrays[(int)Mesh.ArrayType.Index] = idxList;
+            var bowlMesh = new ArrayMesh();
+            bowlMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, bowlArrays);
+
+            Material floorMat = new StandardMaterial3D
+            {
+                AlbedoColor = new Color(0.08f, 0.24f, 0.24f),
+                Roughness = 0.78f,
+            };
+
+            root.AddChild(new MeshInstance3D
+            {
+                Name = "BasinFloor",
+                Mesh = bowlMesh,
+                MaterialOverride = floorMat,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+
+            // 2. Real translucent depth-ramped Genshin water surface (maro_v3_river.gdshader)
+            Material waterMat = (Material?)HuntingZoneV3Lookdev.CreateCloverWaterMaterial(isBasin: true)
+                ?? CreateBasinWaterMaterial(new Vector3(hx * 0.5f, hz * 0.5f, 1f));
+            root.AddChild(new MeshInstance3D
+            {
+                Name = "WaterSurface",
+                Mesh = new PlaneMesh { Size = new Vector2(hx * 2f + 0.35f, hz * 2f + 0.35f), SubdivideWidth = 12, SubdivideDepth = 8 },
+                MaterialOverride = waterMat,
+                Position = new Vector3(0f, waterY, 0f),
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                Visible = true,
+            });
+
+            // 3. Organic mossy boulders, warm sandstone curb, and lakeside reeds breaking up the basin perimeter
+            var rim = new Node3D { Name = "BasinRim" };
+            root.AddChild(rim);
+            Material ashlarMat = new StandardMaterial3D { AlbedoColor = new Color(0.80f, 0.73f, 0.58f), Roughness = 0.84f };
+            Material copingMat = new StandardMaterial3D { AlbedoColor = new Color(0.88f, 0.81f, 0.66f), Roughness = 0.78f };
+            Mesh? sculptedRockMesh = HuntingZoneV3Lookdev.LoadSculptedRockPrototype(large: false);
+            var reedMat = new StandardMaterial3D
+            {
+                AlbedoColor = new Color(0.34f, 0.58f, 0.24f),
+                Roughness = 0.88f,
+                CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+            };
+
+            var rng = new Random(unchecked((int)HashChunkItem(s.Id.Length, (int)(s.X * 10f), (int)(s.Z * 10f), 9)));
+            float w = BasinRimWidth;
+            var sides = new (float Cx, float Cz, float Len, bool AlongX)[]
+            {
+                (0f, -hz - w * 0.5f + 0.1f, hx * 2f + w * 2f - 0.2f, true),
+                (0f, hz + w * 0.5f - 0.1f, hx * 2f + w * 2f - 0.2f, true),
+                (-hx - w * 0.5f + 0.1f, 0f, hz * 2f - 0.2f, false),
+                (hx + w * 0.5f - 0.1f, 0f, hz * 2f - 0.2f, false),
+            };
+            var courseXfs = new List<Transform3D>();
+            var copingXfs = new List<Transform3D>();
+            foreach (var side in sides)
+            {
+                int count = Mathf.Max(1, Mathf.RoundToInt(side.Len / 1.35f));
+                float segLen = side.Len / count;
+                for (int i = 0; i < count; i++)
+                {
+                    float along = -side.Len * 0.5f + (i + 0.5f) * segLen;
+                    float px = side.AlongX ? side.Cx + along : side.Cx;
+                    float pz = side.AlongX ? side.Cz : side.Cz + along;
+                    bool bridgeMouth = side.AlongX && Mathf.Abs(px) < 2.1f;
+                    float top = waterY + (bridgeMouth ? 0.08f : (0.16f + (float)(rng.NextDouble() - 0.5) * 0.07f));
+                    float bottom = waterY - 0.52f;
+                    float courseH = Mathf.Max(0.18f, top - 0.06f - bottom);
+                    float len = segLen * (0.94f + (float)rng.NextDouble() * 0.08f);
+                    float stoneW = w * (0.88f + (float)rng.NextDouble() * 0.28f);
+                    float yaw = (side.AlongX ? 0f : Mathf.Pi * 0.5f) + (float)(rng.NextDouble() - 0.5) * 0.05f;
+                    var rot = Basis.FromEuler(new Vector3(0f, yaw, 0f));
+
+                    courseXfs.Add(new Transform3D(rot.ScaledLocal(new Vector3(len, courseH, stoneW)), new Vector3(px, bottom + courseH * 0.5f, pz)));
+                    copingXfs.Add(new Transform3D(rot.ScaledLocal(new Vector3(len + 0.04f, 0.06f, stoneW + 0.08f)), new Vector3(px, top - 0.03f, pz)));
+                }
+            }
+
+            static void AddBatchedMesh(Node3D target, string name, Mesh mesh, List<Transform3D> xfs)
+            {
+                if (xfs.Count == 0) return;
+                var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = xfs.Count };
+                for (int i = 0; i < xfs.Count; i++) mm.SetInstanceTransform(i, xfs[i]);
+                target.AddChild(new MultiMeshInstance3D { Name = name, Multimesh = mm, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+            }
+
+            AddBatchedMesh(rim, "MM_BasinCourses", new BoxMesh { Size = Vector3.One, Material = ashlarMat }, courseXfs);
+            AddBatchedMesh(rim, "MM_BasinCopings", new PrismMesh { Size = Vector3.One, LeftToRight = 0.5f, Material = copingMat }, copingXfs);
+
+            var cornerRocks = new (float X, float Z, float Rx, float Ry, float Rz, bool HasReeds)[]
+            {
+                (-hx - 0.25f, -hz - 0.15f, 1.15f, 0.68f, 1.05f, true),
+                ( hx + 0.25f, -hz - 0.15f, 1.08f, 0.62f, 0.98f, true),
+                (-hx - 0.25f,  hz + 0.15f, 1.20f, 0.70f, 1.08f, true),
+                ( hx + 0.25f,  hz + 0.15f, 1.10f, 0.64f, 1.02f, true),
+                (-hx - 0.15f,  0.40f,      0.95f, 0.56f, 1.25f, true),
+                ( hx + 0.18f, -0.55f,      0.98f, 0.58f, 1.18f, true),
+                (-hx + 0.10f, -1.85f,      0.86f, 0.48f, 0.92f, true),
+                ( hx - 0.08f,  1.75f,      0.90f, 0.52f, 0.96f, true),
+                (-3.3f,       -hz - 0.18f, 0.95f, 0.52f, 0.88f, false),
+                ( 3.2f,       -hz - 0.16f, 0.92f, 0.48f, 0.84f, false),
+                (-3.4f,        hz + 0.20f, 0.98f, 0.54f, 0.90f, true),
+                ( 3.4f,        hz + 0.20f, 0.94f, 0.50f, 0.86f, true),
+            };
+            var boulderXfs = new List<Transform3D>();
+            var reedXfs = new List<Transform3D>();
+            for (int rIdx = 0; rIdx < cornerRocks.Length; rIdx++)
+            {
+                var cr = cornerRocks[rIdx];
+                var bBasis = Basis.FromEuler(new Vector3(0.06f, rIdx * 1.1f, -0.05f)).ScaledLocal(new Vector3(cr.Rx * 1.35f, cr.Ry * 1.45f, cr.Rz * 1.35f));
+                boulderXfs.Add(new Transform3D(bBasis, new Vector3(cr.X, waterY - 0.14f, cr.Z)));
+
+                if (cr.HasReeds)
+                {
+                    for (int t = 0; t < 4; t++)
+                    {
+                        float ang = t * 1.55f + rIdx * 0.7f;
+                        float rH = 0.55f + (float)rng.NextDouble() * 0.35f;
+                        var rBasis = Basis.FromEuler(new Vector3((float)(rng.NextDouble() - 0.5) * 0.28f, ang, (float)(rng.NextDouble() - 0.5) * 0.28f))
+                            .ScaledLocal(new Vector3(1f, rH, 1f));
+                        reedXfs.Add(new Transform3D(rBasis, new Vector3(cr.X + Mathf.Cos(ang) * 0.55f, waterY + rH * 0.42f, cr.Z + Mathf.Sin(ang) * 0.55f)));
+                    }
+                }
+            }
+            if (sculptedRockMesh != null)
+                AddBatchedMesh(rim, "MM_BasinBoulders", sculptedRockMesh, boulderXfs);
+            AddBatchedMesh(rim, "MM_BasinReeds", new CylinderMesh { TopRadius = 0.008f, BottomRadius = 0.025f, Height = 1.0f, RadialSegments = 5, Material = reedMat }, reedXfs);
 
             root.SetMeta("water_level_y", baseY + waterY);
             root.SetMeta("rim_top_y", baseY + waterY + BasinRimAboveWater);
@@ -1218,6 +1428,13 @@ namespace AtlasWorld.Client.World
                             continue;
 
                         string assetPath = enabledAssets[(int)((hRoll >> 16) % (uint)enabledAssets.Count)];
+                        // Clover South Gate renders a 16,000+ curved 3D Genshin grass carpet via HuntingZoneV3Lookdev;
+                        // suppress legacy flat grass-clump procedural cards so they never clash or add draw calls.
+                        if (HuntingZoneV3Lookdev.IsCloverSouthGate(_doc) &&
+                            assetPath.Contains("grass", StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
                         float minS = rule.ScaleRange != null && rule.ScaleRange.Length >= 1 ? rule.ScaleRange[0] : 0.65f;
                         float maxS = rule.ScaleRange != null && rule.ScaleRange.Length >= 2 ? rule.ScaleRange[1] : 0.95f;
                         float sLerp = ((hRoll >> 8) & 0xFFu) / 255.0f;
@@ -1281,6 +1498,13 @@ namespace AtlasWorld.Client.World
                             continue;
 
                         string assetPath = enabledAssets[(int)((hRoll >> 16) % (uint)enabledAssets.Count)];
+                        // Clover South Gate renders a 16,000+ curved 3D Genshin grass carpet via HuntingZoneV3Lookdev;
+                        // suppress legacy flat grass-clump procedural cards so they never clash or add draw calls.
+                        if (HuntingZoneV3Lookdev.IsCloverSouthGate(_doc) &&
+                            assetPath.Contains("grass", StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
                         float minS = rule.ScaleRange != null && rule.ScaleRange.Length >= 1 ? rule.ScaleRange[0] : 1.05f;
                         float maxS = rule.ScaleRange != null && rule.ScaleRange.Length >= 2 ? rule.ScaleRange[1] : 1.45f;
                         float sLerp = ((hRoll >> 8) & 0xFFu) / 255.0f;
@@ -1388,6 +1612,35 @@ namespace AtlasWorld.Client.World
 
         private bool SpawnSinglePropIntoChunk(UnifiedMapProp prop, Node3D chunkNode, float groundY)
         {
+            if (HuntingZoneV3Lookdev.IsCloverSouthGate(_doc))
+            {
+                // Trees & bushes are GPU-instanced in HuntingZoneV3Lookdev.BuildBatchedCloverFlora (6 MultiMesh draw calls);
+                // keep the lightweight Node3D marker in the chunk so prop IDs & ground-delta probes stay 100% intact.
+                if (HuntingZoneV3Lookdev.IsBatchedV3FloraProp(prop.AssetPath))
+                {
+                    var marker = new Node3D
+                    {
+                        Name = prop.Id,
+                        Position = new Vector3(prop.X, groundY, prop.Z),
+                        Rotation = new Vector3(0f, prop.RotY, 0f),
+                    };
+                    chunkNode.AddChild(marker);
+                    return true;
+                }
+
+                Node3D? v3Instance = HuntingZoneV3Lookdev.TryCreateV3PropVisual(prop);
+                if (v3Instance != null)
+                {
+                    v3Instance.Name = prop.Id;
+                    v3Instance.Position = new Vector3(prop.X, groundY, prop.Z);
+                    v3Instance.Rotation = new Vector3(0f, prop.RotY, 0f);
+                    v3Instance.Scale = Vector3.One;
+                    chunkNode.AddChild(v3Instance);
+                    _occluder?.RegisterPropRoot(v3Instance, prop.ColliderHalfExtent, prop.Scale);
+                    return true;
+                }
+            }
+
             PackedScene? scene = ResolveAssetScene(prop.AssetPath);
 
             if (scene?.Instantiate() is Node3D instance)
@@ -1397,12 +1650,33 @@ namespace AtlasWorld.Client.World
                 instance.Rotation = new Vector3(0f, prop.RotY, 0f);
                 instance.Scale = Vector3.One * prop.Scale;
                 EntityView.ApplyAnimeToonShading(instance, EntityKind.Npc, includeOutline: false);
+                if (HuntingZoneV3Lookdev.IsCloverSouthGate(_doc) && IsLowShadowClutter(prop.AssetPath))
+                {
+                    DisableShadowsRecursive(instance);
+                }
                 chunkNode.AddChild(instance);
 
                 _occluder?.RegisterPropRoot(instance, prop.ColliderHalfExtent, prop.Scale);
                 return true;
             }
             return false;
+        }
+
+        private static bool IsLowShadowClutter(string assetPath) => assetPath is
+            "env:maro-rock-small" or "env:maro-rock-medium" or "env:maro-rock-large" or
+            "env:maro-fence-post" or "env:maro-fence-panel" or
+            "env:maro-curb-straight" or "env:maro-ivy-wall-vine" or
+            "env:maro-barrel" or "env:maro-crate" or "env:maro-oil-jar" or
+            "env:maro-planter-box-flowers" or "env:maro-bench" or
+            "env:maro-lantern-post" or "env:maro-old-lantern" or
+            "env:maro-sign-board" or "env:maro-terrace-stairs";
+
+        private static void DisableShadowsRecursive(Node node)
+        {
+            if (node is GeometryInstance3D gi)
+                gi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+            foreach (Node ch in node.GetChildren())
+                DisableShadowsRecursive(ch);
         }
     }
 }
