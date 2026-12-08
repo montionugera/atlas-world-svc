@@ -423,6 +423,26 @@ def test_route_smoothness_collapses_duplicate_corner_vertex():
         route_check([[0, 0], [math.nan, 0], [1, 1]])
 
 
+def test_malformed_route_or_manifest_entry_fails_closed_not_crash(zone):
+    root, doc = zone
+    set_map(root, {**doc, "routes": ["bad"]})
+    assert "route_smoothness" in failed(verify(root))
+    set_map(root, doc)
+    write(root, "game-client/assets/manifest.json", json.dumps({"entries": {"env:maro-bush-a": "x"}}))
+    assert "legacy_foliage_ban" in failed(verify(root))
+
+
+def test_legacy_key_as_tres_string_fails(zone):
+    root, doc = zone
+    write(root, "game-client/assets/biomes/meadow/biome_meadow.tres",
+          'ScatterAssetIds = PackedStringArray("env:maro-grass", "env:maro-bush-a")\n'
+          'FoliageManifestPrefixes = PackedStringArray("env:maro-bush")\n')
+    set_map(root, {**doc, "biomeId": "biome_meadow"})
+    report = verify(root)
+    assert failed(report) == {"legacy_foliage_ban"}
+    assert "biome_meadow.tres string env:maro-bush-a" in detail(report, "legacy_foliage_ban")
+
+
 def test_route_smoothness_runs_in_verify_zone(zone):
     root, doc = zone
     route = {"id": "zig", "groundId": "road", "width": 4.0, "points": [[0.0, 0.0], [0.0, 15.0], [12.0, 15.0]]}
@@ -461,6 +481,9 @@ def test_off_grid_unsnapped_backdrop_is_skipped_but_in_grid_stays_strict(zone):
     assert "distant_backdrops=1" in detail(report, "anchor_grounding")
     append_zone(root, anchor("FarSnapped", ".", (400, 0, 0), offset=-0.9))
     assert "FarSnapped" in detail(verify(root), "anchor_grounding")
+    write(root, "game-client/scenes/zone.tscn", f'{ANCHOR_SCRIPT}\n\n[node name="Zone" type="Node3D"]\n\n'
+          + anchor("Backdrop", ".", (400, 30, 0), snap=False))
+    assert "0 in-grid anchors" in detail(verify(root), "anchor_grounding")
 
 
 def test_walk_through_portal_is_exempt_but_retaining_wall_arch_occludes(zone):
@@ -474,7 +497,10 @@ def test_walk_through_portal_is_exempt_but_retaining_wall_arch_occludes(zone):
     zone_tscn.write_text(zone_tscn.read_text().replace("env:hearthbloom-toll-arch", "env:maro-retaining-wall-arch"))
     assert "zone.tscn:Arch" in detail(verify(root), "sightline_occlusion")
     zone_tscn.write_text(zone_tscn.read_text().replace('TerrainOffsetY = 0.0\n\n', 'TerrainOffsetY = 0.0\nWalkThrough = true\n\n'))
-    assert verify(root)["ok"]
+    assert "zone.tscn:Arch" in detail(verify(root), "sightline_occlusion")
+    for mid, portal in [("env:maro-gate-tower", False), ("res://k/portal-kit/tower.glb#Pillar", False),
+                        ("res://k/stone_archway.glb#A", True), ("env:north-gate", True), ("env:wall-gate", False)]:
+        assert s1.is_walk_through(mid) is portal, mid
 
 
 def test_nav_fails_on_off_grid_target(zone):  # L109 M1a
@@ -508,6 +534,13 @@ def test_position_vector3_is_parsed_without_transform(zone):  # L109 M2b
     assert s1.parse_transform("Vector3(1, 2, 3)") == (s1.IDENTITY[0], (1.0, 2.0, 3.0))
     with pytest.raises(s1.CheckFail):
         s1.parse_transform("Vector3(1, nan, 3)")
+
+
+def test_gpu_report_missing_zone_entry_fails_closed(zone, tmp_path):
+    root, _ = zone
+    rp = tmp_path / "gpu.json"
+    rp.write_text(json.dumps({"draw_calls": 10, "zones": {"other": {"draw_calls": 10}}}))
+    assert "no integer draw_calls" in detail(verify(root, gpu_report=rp, skip_gpu=False), "gpu_draw_calls")
 
 
 @pytest.mark.parametrize("zones", [None, [], "x"])

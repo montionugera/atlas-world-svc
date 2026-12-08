@@ -51,7 +51,7 @@ LEGACY_FOLIAGE = ("env:maro-broadleaf-tree-a", "env:maro-broadleaf-tree-b", "env
                   "env:maro-bush-c")
 V3_FOLIAGE = "res://assets/models/env/maro-bell-v3/kit/{maro_hero_tree_emerald,maro_hero_tree_meshy," \
              "maro_hero_tree_blossom,maro_v3_volumetric_bushes}.glb"
-PORTAL_TOKENS = ("toll-arch", "archway", "gate", "portal")
+PORTAL_RE = re.compile(r"(?:^|[-_:/])(?:toll-arch|archway|gate|portal)$")  # id must END in a portal noun
 ROUTE_DEDUP_M = 1e-3
 ROUTE_TURN_RULES = ((35.0, 10.0), (55.0, 5.0))  # (max turn deg, longest adjacent segment m) before a corner fails
 
@@ -353,6 +353,8 @@ def check_anchor_grounding(grid: Grid, anchors: list) -> str:
             bad.append(f"buried {a['scene']}:{a['node']} dy={dy:+.2f}")
     if bad:
         raise CheckFail("; ".join(bad))
+    if distant == len(anchors):
+        raise CheckFail(f"0 in-grid anchors ({distant} distant backdrops only)")
     return f"{len(anchors) - distant} anchors grounded distant_backdrops={distant}"
 
 
@@ -483,12 +485,11 @@ def ray_hit_t(o, d, lo, hi):
     return max(tmin, 0.0) if tmin <= tmax and tmax >= 0 else None
 
 
-def is_walk_through(props: dict, manifest_id: str) -> bool:
-    """Only explicit walk-through portals; a bare "arch" is not enough (env:maro-retaining-wall-arch is solid)."""
-    if props.get("WalkThrough", "false").strip().lower() == "true":
-        return True
-    mid = manifest_id.lower()
-    return any(t in mid for t in PORTAL_TOKENS) and "wall" not in mid
+def is_walk_through(manifest_id: str) -> bool:
+    """Only ids ending in a walk-through portal noun: env:maro-retaining-wall-arch and env:maro-gate-tower stay solid."""
+    # shortcut: no WalkThrough export exists on ZoneAssetAnchor.cs; honour one here only once Godot reads it too.
+    stem = manifest_id.split("#")[0].rsplit("/", 1)[-1].removesuffix(".glb").lower()
+    return bool(PORTAL_RE.search(stem)) and "wall" not in stem
 
 
 def check_sightline(grid: Grid, doc: dict, anchors: list, repo: Path, manifest: dict) -> str:
@@ -499,7 +500,7 @@ def check_sightline(grid: Grid, doc: dict, anchors: list, repo: Path, manifest: 
     proxies = portals = 0
     for a in anchors:
         snap, off, scale, mid = anchor_props(a["props"])
-        if is_walk_through(a["props"], mid):
+        if is_walk_through(mid):
             portals += 1
             continue
         (lo, hi), kind = anchor_local_aabb(repo, manifest, mid)
@@ -544,10 +545,12 @@ def check_gpu(report_path: Path | None, map_id: str) -> str:
         report = json.loads(report_path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
         raise CheckFail(f"gpu report unreadable: {e}") from e
-    zones = report.get("zones", {}) if isinstance(report, dict) else {}
-    if not isinstance(zones, dict):
+    if not isinstance(report, dict):
+        raise CheckFail("gpu report is not a JSON object")
+    zones = report.get("zones")
+    if "zones" in report and not isinstance(zones, dict):
         raise CheckFail(f"gpu report zones={zones!r} is not an object")
-    entry = zones.get(map_id, report) if isinstance(report, dict) else {}
+    entry = report if zones is None else zones.get(map_id)
     dc = entry.get("draw_calls") if isinstance(entry, dict) else None
     if isinstance(dc, bool) or not isinstance(dc, int):
         raise CheckFail(f"gpu report has no integer draw_calls for {map_id}")
@@ -564,6 +567,8 @@ def check_legacy_foliage_ban(anchors: list, files: set, manifest: dict) -> str:
             if (mid := anchor_props(a["props"])[3]) in banned or mid.split("#")[0] in banned]
     for path in sorted(files):
         hits += [f"{path} ext_resource {r}" for r in parse_tscn(path)[0].values() if r.split("#")[0] in banned]
+        text = path.read_text(encoding="utf-8")
+        hits += [f"{path} string {k}" for k in LEGACY_FOLIAGE if f'"{k}"' in text]
     if hits:
         raise CheckFail(f"{len(hits)} legacy pre-v3 foliage refs: " + "; ".join(hits[:12]) + f"; replace with {V3_FOLIAGE}")
     return f"{len(anchors)} anchors, {len(files)} files free of {len(banned)} legacy foliage keys/paths"
@@ -614,7 +619,7 @@ def run_check(out: dict, name: str, fn, *args):
         out[name] = {"ok": True, "detail": fn(*args)}
     except CheckFail as e:
         out[name] = {"ok": False, "detail": str(e)}
-    except (OSError, KeyError, TypeError, ValueError, IndexError, struct.error) as e:
+    except (OSError, KeyError, TypeError, ValueError, IndexError, AttributeError, struct.error) as e:
         out[name] = {"ok": False, "detail": f"{type(e).__name__}: {e}"}
 
 
@@ -642,7 +647,7 @@ def verify_zone(repo: Path, map_id: str, doc: dict, manifest: dict, gpu_report, 
     walk = SceneWalk()
     def scene_parse():
         root = walk_scene(repo, doc["visualScene"], IDENTITY, None, {}, walk)
-        if biome := doc.get("biomeId"):
+        if biome := str(doc.get("biomeId") or "").strip().removeprefix("biome_"):  # BiomeKit.ResourcePathFor
             walk_tres(repo, f"res://assets/biomes/{biome}/biome_{biome}.tres", walk)
         return f"root={root[1]}"
 
