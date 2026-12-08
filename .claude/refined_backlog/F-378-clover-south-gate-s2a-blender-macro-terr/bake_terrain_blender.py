@@ -92,10 +92,10 @@ H = np.where(q < 1.0, -2.6 + 3.1 * ss(0.45, 1.0, q), np.where(q < 1.6, lerp(0.5,
 
 # S2C: outer rim sinks under the lake past the outermost kit (|x|,|z| <= 68) so the +-72 m chunk edge reads
 # as a shore, not a square shelf; the highway keeps a land neck where it leaves north.
-rx = X + 1.6 * np.sin(Z * 0.083 + 0.9) + 0.8 * np.sin(Z * 0.21 + 2.3)
-rz = Z + 1.6 * np.sin(X * 0.077 + 0.2) + 0.8 * np.sin(X * 0.19 + 1.1)
+rx = X + 0.8 * np.sin(Z * 0.083 + 0.9) + 0.4 * np.sin(Z * 0.21 + 2.3)
+rz = Z + 0.8 * np.sin(X * 0.077 + 0.2) + 0.4 * np.sin(X * 0.19 + 1.1)
 rim_r = (np.abs(rx) ** 8 + np.abs(rz) ** 8) ** 0.125
-rim_w = ss(66.5, 72.0, rim_r) * (1.0 - ss(12.0, 7.0, np.abs(X)) * ss(-40.0, -55.0, Z))
+rim_w = ss(67.5, 72.5, rim_r) * (1.0 - ss(12.0, 7.0, np.abs(X)) * ss(-40.0, -55.0, Z))
 H = lerp(H, np.minimum(H, -2.6), rim_w)
 
 # ---- Blender: build the grid mesh, soften with a Z-only Smooth modifier, read back -----------
@@ -119,22 +119,15 @@ H = co.reshape(-1, 3)[:, 2].reshape(N, N).copy()
 H[:, 0], H[:, -1], H[0, :], H[-1, :] = H[:, 1], H[:, -2], H[1, :], H[-2, :]
 
 # S2C: L3_AqueductTriple (S2B anchor (-2, 16.5), yaw 15, scale 0.9, arches face local +Z).
-# Applied after the smooth pass so the 1 m pads and pools keep their edges. Plunge pools under arches 1-2; arch 3 is the highway arch and stays dry. Pier pads keep the feet grounded.
+# Applied after the smooth pass. Only pier 1 (over the basin) gets a footing pad, kept inside its own feet so the
+# arch-1 fall keeps its S2B landing. No pools: the anchor origin sits in arch 2 and arch 3 carries the highway.
 AQ_O, AQ_C, AQ_S, AQ_Y = (-2.0, 16.5), math.cos(math.radians(15.0)), math.sin(math.radians(15.0)), 0.287
 alx = (X - AQ_O[0]) * AQ_C - (Z - AQ_O[1]) * AQ_S
 alz = (X - AQ_O[0]) * AQ_S + (Z - AQ_O[1]) * AQ_C
 AQ_PIERS = [(-5.58, -4.32), (-2.79, -1.53), (0.36, 1.89), (3.96, 5.58)]  # local x of the GLB pier feet x0.9
 AQ_PIER_HZ = 0.86
-AQ_POOL_ARCHES = (-3.55, -0.585)
-pool_w = np.zeros_like(H)
-for ac in AQ_POOL_ARCHES:
-    e = np.hypot((alx - ac) / 1.0, (alz - 2.6) / 1.7)
-    pool_w = np.maximum(pool_w, ss(1.4, 0.7, e))
-H = np.minimum(H, lerp(H, -2.4, pool_w))
-for p0, p1 in AQ_PIERS:
-    d = np.hypot(np.maximum(np.maximum(p0 - alx, alx - p1), 0.0), np.maximum(np.abs(alz) - AQ_PIER_HZ, 0.0))
-    H = np.maximum(H, lerp(H, AQ_Y + 0.013, ss(1.3, 0.5, d)))
-
+pad = (alx >= AQ_PIERS[0][0] - 0.6) & (alx <= AQ_PIERS[0][1]) & (np.abs(alz) <= AQ_PIER_HZ + 0.6)
+H = np.where(pad, np.maximum(H, AQ_Y + 0.013), H)
 
 # ---- routes ----------------------------------------------------------------------------------
 def catmull(p0, p1, p2, p3, t):
@@ -222,7 +215,7 @@ def on_bridge(p):
 
 GRADE = 0.07  # carve target; the 10 % ramp rule is checked on the baked grid below
 STAIR = {"l2_kiln_stair_branch": (4.0, 16.0, 0.5)}  # (from m, to m, max grade) SW stair flight
-basin_inside = (q < 1.05) | (pool_w > 0.0)
+basin_inside = q < 1.05
 SHOULDER = {"l4_overlook_branch": 14.0}  # wide blend: the branch climbs a natural spur
 locked = np.zeros_like(H, dtype=bool)  # full-width cells of an earlier route; later routes leave them alone
 
@@ -289,8 +282,6 @@ def trim_end(points, m):
         if seg > m:
             (ax, az), (bx, bz), t = pts[-2], pts[-1], (seg - m) / seg
             pts[-1] = (round(ax + (bx - ax) * t, 2), round(az + (bz - az) * t, 2))
-            if math.dist(pts[-2], pts[-1]) < 1.5:
-                del pts[-2]
             return pts
         m -= seg
         pts.pop()
@@ -356,6 +347,8 @@ metrics = dict(
     l1_north_at_z_minus_85=round(alhg_sample(G, 20.0, -85.0), 2),
     cove_bed_min=round(float(G[dd < -4].min()), 2), cove_bed_mean=round(float(G[dd < -4].mean()), 2),
     water_level_basin_area_m2=int(((q < 1.0) & (G < -1.4)).sum()),
+    aqueduct_fall_base_y={k: round(alhg_sample(G, *p), 2) for k, p in
+                          (("arch1", (-5.27, 17.74)), ("arch2", (-2.34, 16.95)), ("arch3_road", (0.87, 16.09)))},
     aqueduct_plunge_y={k: round(alhg_sample(G, *p), 2) for k, p in
                        (("arch1", (-4.87, 19.24)), ("arch2", (-1.94, 18.45)), ("arch3_road", (1.27, 17.59)))},
     aqueduct_pier_foot_dy=[round(max(AQ_Y - alhg_sample(G, AQ_O[0] + lx * AQ_C + lz * AQ_S, AQ_O[1] - lx * AQ_S + lz * AQ_C)

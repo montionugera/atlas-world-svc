@@ -522,6 +522,10 @@
      -24.38
     ],
     [
+     -39.0,
+     -23.0
+    ],
+    [
      -40.07,
      -22.75
     ]
@@ -745,14 +749,14 @@
    "min_x": 94.4,
    "min_y": 53.4,
    "max_x": 101.6,
-   "max_y": 60.6
+   "max_y": 60.9
   },
   {
    "id": "l2_lattice_windmill",
-   "min_x": 101.75,
-   "min_y": 49.75,
-   "max_x": 105.25,
-   "max_y": 53.25
+   "min_x": 101.4,
+   "min_y": 49.4,
+   "max_x": 105.6,
+   "max_y": 53.6
   },
   {
    "id": "l3_aqueduct_pier_1",
@@ -785,79 +789,86 @@
   {
    "id": "lake_nw_shore_01",
    "min_x": 0.0,
+   "min_y": 4.0,
+   "max_x": 1.0,
+   "max_y": 8.0
+  },
+  {
+   "id": "lake_nw_shore_02",
+   "min_x": 0.0,
+   "min_y": 8.0,
+   "max_x": 1.0,
+   "max_y": 12.0
+  },
+  {
+   "id": "lake_nw_shore_03",
+   "min_x": 0.0,
    "min_y": 12.0,
    "max_x": 2.0,
    "max_y": 16.0
   },
   {
-   "id": "lake_nw_shore_02",
+   "id": "lake_nw_shore_04",
    "min_x": 0.0,
    "min_y": 16.0,
    "max_x": 6.0,
    "max_y": 20.0
   },
   {
-   "id": "lake_nw_shore_03",
+   "id": "lake_nw_shore_05",
    "min_x": 0.0,
    "min_y": 20.0,
    "max_x": 8.0,
    "max_y": 24.0
   },
   {
-   "id": "lake_nw_shore_04",
+   "id": "lake_nw_shore_06",
    "min_x": 0.0,
    "min_y": 24.0,
    "max_x": 9.0,
    "max_y": 28.0
   },
   {
-   "id": "lake_nw_shore_05",
+   "id": "lake_nw_shore_07",
    "min_x": 0.0,
    "min_y": 28.0,
    "max_x": 9.0,
    "max_y": 32.0
   },
   {
-   "id": "lake_nw_shore_06",
+   "id": "lake_nw_shore_08",
    "min_x": 0.0,
    "min_y": 32.0,
    "max_x": 7.0,
    "max_y": 36.0
   },
   {
-   "id": "lake_nw_shore_07",
+   "id": "lake_nw_shore_09",
    "min_x": 0.0,
    "min_y": 36.0,
    "max_x": 5.0,
    "max_y": 40.0
   },
   {
-   "id": "lake_nw_shore_08",
-   "min_x": 0.0,
-   "min_y": 40.0,
-   "max_x": 3.0,
-   "max_y": 44.0
-  },
-  {
-   "id": "lake_nw_shore_09",
-   "min_x": 0.0,
-   "min_y": 44.0,
-   "max_x": 3.0,
-   "max_y": 48.0
-  },
-  {
    "id": "lake_nw_shore_10",
    "min_x": 0.0,
-   "min_y": 48.0,
+   "min_y": 40.0,
    "max_x": 2.0,
-   "max_y": 52.0
+   "max_y": 44.0
   },
   {
    "id": "lake_nw_shore_11",
    "min_x": 0.0,
-   "min_y": 52.0,
+   "min_y": 44.0,
    "max_x": 2.0,
-   "max_y": 56.0
+   "max_y": 48.0
+  },
+  {
+   "id": "lake_nw_shore_12",
+   "min_x": 0.0,
+   "min_y": 48.0,
+   "max_x": 1.0,
+   "max_y": 52.0
   },
   {
    "id": "l4_overlook_fence_01",
