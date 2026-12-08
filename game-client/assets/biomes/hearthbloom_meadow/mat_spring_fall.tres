@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_v3_waterfall.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "mat_spring_fall"
+shader = ExtResource("1_shader")
+shader_parameter/deep_water_color = Color(0.08, 0.46, 0.6, 1)
+shader_parameter/mid_water_color = Color(0.26, 0.74, 0.78, 1)
+shader_parameter/foam_color = Color(0.95, 0.99, 1, 1)
+shader_parameter/haze_color = Color(0.56, 0.76, 0.95, 1)
+shader_parameter/fall_speed = 1.1
+shader_parameter/is_plunge_foam = false
+shader_parameter/use_uv_space = true

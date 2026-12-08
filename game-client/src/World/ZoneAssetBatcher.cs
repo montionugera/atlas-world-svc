@@ -42,6 +42,18 @@ namespace AtlasWorld.Client.World
             return scale * group.Bounds;
         }
 
+        /// <summary>Queues one collider-less copy at <paramref name="local"/> (zone-root space), e.g. biome scatter.</summary>
+        public void AddTransform(string assetId, PackedScene scene, Transform3D local)
+        {
+            if (!_groups.TryGetValue(assetId, out Group? group))
+            {
+                group = BuildGroup(scene, assetId);
+                _groups[assetId] = group;
+            }
+            group.Instances.Add((local, Colors.White));
+            InstanceCount++;
+        }
+
         public int Flush(Node3D zoneRoot)
         {
             int batches = 0;

@@ -290,7 +290,7 @@ namespace AtlasWorld.Client.World
         }
 
         private const int RouteSmoothPasses = 2;
-        private const float RouteJunctionBlend = 2.5f;
+        private const float RouteJunctionBlend = 3.5f;
         private (Vector2[] Points, float HalfWidth)[]? _smoothRoutes;
 
         /// <summary>
