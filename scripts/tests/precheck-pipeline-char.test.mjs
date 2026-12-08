@@ -117,6 +117,15 @@ test("PRECHECK_FULL=0 (#78): new gate scripts route to their own sub-gate", () =
   routes([".github/workflows/ci.yml"], Y, Y, Y);
 });
 
+test("PRECHECK_FULL=0 (F-373): map JSON, ALHG heightgrids and the Stage-1 oracle run the Godot probes only", () => {
+  for (const p of [
+    "content/maps/clover-south-gate.json", "content/maps/maro-bell.json",
+    "content/maps/clover-south-gate.height.bin", "scripts/verify_hunting_zone_stage1.py",
+  ]) routes([p], N, Y, N);
+  routes(["content/maps/atlas-frontier.md"], N, N, N);
+  routes(["content/maps/notes.txt"], N, N, N);
+});
+
 test("PRECHECK_FULL=0: town v3 runtime scenes, scripts and build files", () => {
   routes(["game-client/scenes/towns/linde_glaze_v3_slice_greybox.tscn"], Y, Y, Y);
   routes(["game-client/src/World/LindeGlazeV3Verify.cs"], Y, Y, Y);
