@@ -143,6 +143,15 @@ namespace AtlasWorld.Client.World
         {
             var sandbox = _sandbox!;
             UnifiedMapDocument? doc = sandbox.MapDocument;
+            if (doc?.IsSceneFirst == true && sandbox.ActiveMapId == MapId)
+            {
+                // Scene-first maps carry no file props, chunk lake or basin structures: the generic capture owns their checks.
+                GD.Print($"{Tag} scene-first map: handing over to ZoneShowcaseCapture");
+                _finished = true;
+                Freeze(sandbox);
+                AddChild(new ZoneShowcaseCapture(sandbox, _shotDir) { Name = "ZoneShowcaseCapture" });
+                return false;
+            }
             _fileYs = LoadFilePropYs();
             int fileProps = _fileYs?.Count ?? -1;
             int docProps = doc?.Props.Count ?? -1;

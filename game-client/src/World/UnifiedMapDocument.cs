@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Godot;
@@ -286,6 +287,69 @@ namespace AtlasWorld.Client.World
             }
 
             return bestDist;
+        }
+
+        private const int RouteSmoothPasses = 2;
+        private const float RouteJunctionBlend = 2.5f;
+        private (Vector2[] Points, float HalfWidth)[]? _smoothRoutes;
+
+        /// <summary>
+        /// Signed distance (m) to the nearest painted road edge, negative on the road: routes are Chaikin-smoothed with
+        /// every route endpoint pinned (gates, bridgeheads and junctions stay exact) and joined by a smooth minimum, so
+        /// corners read as curves and junctions as filleted forks. Scene-first painting only; nav keeps the raw polylines.
+        /// </summary>
+        public float SampleRouteEdgeDistance(float wx, float wz)
+        {
+            _smoothRoutes ??= BuildSmoothRoutes();
+            var p = new Vector2(wx, wz);
+            float field = float.MaxValue;
+            foreach (var (pts, halfW) in _smoothRoutes)
+            {
+                float d = float.MaxValue;
+                for (int i = 0; i < pts.Length - 1; i++)
+                    d = Mathf.Min(d, DistanceToSegment2D(p, pts[i], pts[i + 1]));
+                field = SmoothMin(field, d - halfW, RouteJunctionBlend);
+            }
+            return field;
+        }
+
+        private (Vector2[] Points, float HalfWidth)[] BuildSmoothRoutes()
+        {
+            var routes = (Routes ?? new List<UnifiedMapRouteSpline>())
+                .Where(r => r.Points is { Count: >= 2 } && r.Points.All(pt => pt is { Length: >= 2 }))
+                .Select(r => (Points: r.Points.Select(pt => new Vector2(pt[0], pt[1])).ToArray(), HalfWidth: Mathf.Max(0.8f, r.Width * 0.5f)))
+                .ToArray();
+            var pins = new HashSet<Vector2>(routes.SelectMany(r => new[] { r.Points[0], r.Points[^1] }));
+            return routes.Select(r => (ChaikinPinned(r.Points, pins, RouteSmoothPasses), r.HalfWidth)).ToArray();
+        }
+
+        /// <summary>Chaikin corner cutting that keeps the first, last and any pinned vertex exactly in place.</summary>
+        internal static Vector2[] ChaikinPinned(Vector2[] points, ISet<Vector2> pins, int passes)
+        {
+            var pts = points;
+            for (int pass = 0; pass < passes; pass++)
+            {
+                var next = new List<Vector2>(pts.Length * 2) { pts[0] };
+                for (int i = 0; i < pts.Length - 1; i++)
+                {
+                    Vector2 a = pts[i], b = pts[i + 1];
+                    bool aFixed = i == 0 || pins.Contains(a);
+                    bool bFixed = i + 1 == pts.Length - 1 || pins.Contains(b);
+                    if (!aFixed)
+                        next.Add(a.Lerp(b, 0.25f));
+                    next.Add(bFixed ? b : a.Lerp(b, 0.75f));
+                }
+                pts = next.ToArray();
+            }
+            return pts;
+        }
+
+        private static float SmoothMin(float a, float b, float k)
+        {
+            if (a == float.MaxValue)
+                return b;
+            float h = Mathf.Max(k - Mathf.Abs(a - b), 0f) / k;
+            return Mathf.Min(a, b) - h * h * k * 0.25f;
         }
 
         private static float DistanceToSegment2D(Vector2 p, Vector2 a, Vector2 b)
@@ -857,12 +921,13 @@ namespace AtlasWorld.Client.World
 
         public static UnifiedMapDocument LoadOrDefault(string mapId = "freja-south-gate")
         {
+            string raw = "";
             try
             {
                 string path = ResolveMapFilePath(mapId);
                 if (File.Exists(path))
                 {
-                    string raw = File.ReadAllText(path);
+                    raw = File.ReadAllText(path);
                     var doc = JsonSerializer.Deserialize<UnifiedMapDocument>(raw);
                     if (doc != null)
                     {
@@ -876,6 +941,11 @@ namespace AtlasWorld.Client.World
                     }
                 }
             }
+            catch (JsonException ex) when (DeclaresSceneFirst(raw))
+            {
+                // Mirrors server-rs map.rs: a scene-first map with broken JSON must not fall back to the default meadow.
+                throw new HeightGridLoadException($"map '{mapId}' declares heightmap/visualScene but its JSON is invalid: {ex.Message}", ex);
+            }
             catch (Exception ex) when (ex is not HeightGridLoadException)
             {
                 GD.Print($"[UnifiedMapDocument] Load fallback ({ex.Message})");
@@ -886,6 +956,9 @@ namespace AtlasWorld.Client.World
             fallback.RebuildStaticObstacles(fallback.ServerCenter, 1.0f);
             return fallback;
         }
+
+        internal static bool DeclaresSceneFirst(string raw) =>
+            raw.Contains("\"heightmap\"", StringComparison.Ordinal) || raw.Contains("\"visualScene\"", StringComparison.Ordinal);
 
         public void LoadDeclaredHeightGrid()
         {

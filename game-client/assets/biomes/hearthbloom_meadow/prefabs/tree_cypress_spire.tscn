@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/World/ZoneAssetAnchor.cs" id="1_anchor"]
+
+[node name="tree_cypress_spire" type="Node3D"]
+
+[node name="maro_hero_tree_emerald_0" type="Marker3D" parent="."]
+transform = Transform3D(0.52, 0, -0, 0, 1.2, 0, 0, 0, 0.42, 0, 0, 0)
+script = ExtResource("1_anchor")
+ManifestId = "res://assets/models/env/maro-bell-v3/kit/maro_hero_tree_emerald.glb"
+Tint = Color(0.5, 0.68, 0.6, 1)
+TerrainOffsetY = -0.42
+Batch = true

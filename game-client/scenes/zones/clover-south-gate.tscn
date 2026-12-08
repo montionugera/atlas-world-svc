@@ -1,0 +1,589 @@
+[gd_scene load_steps=25 format=3]
+
+[ext_resource type="Script" path="res://src/World/ZoneAssetAnchor.cs" id="1_anchor"]
+[ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/kit_beveled_stairs_3m.tscn" id="p0"]
+[ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/kit_crossroads_milestone.tscn" id="p1"]
+[ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/kit_overlook_timber_fence.tscn" id="p2"]
+[ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/kit_road_curb_segment.tscn" id="p3"]
+[ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/kit_shoreline_boulder_arc.tscn" id="p4"]
+[ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/kit_terrace_wall_4m.tscn" id="p5"]
+[ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/kit_terrace_wall_straight_4m.tscn" id="p6"]
+[ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/kit_waystation_cluster.tscn" id="p7"]
+[ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/shrub_meadow_cluster.tscn" id="p8"]
+[ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/skirt_masonry_corner.tscn" id="p9"]
+[ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/skirt_shoreline_cluster.tscn" id="p10"]
+[ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/skirt_terrace_seam.tscn" id="p11"]
+[ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/skirt_tree_root_ring.tscn" id="p12"]
+[ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/tree_apricot_golden.tscn" id="p13"]
+[ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/tree_blossom_accent.tscn" id="p14"]
+[ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/tree_cypress_spire.tscn" id="p15"]
+[ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/tree_cypress_spire_b.tscn" id="p16"]
+[ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/tree_emerald_broadleaf.tscn" id="p17"]
+[ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/tree_emerald_broadleaf_b.tscn" id="p18"]
+[ext_resource type="Material" path="res://assets/biomes/hearthbloom_meadow/mat_water_basin.tres" id="m_water_basin"]
+[ext_resource type="Material" path="res://assets/biomes/hearthbloom_meadow/mat_water_lake.tres" id="m_water_lake"]
+
+[sub_resource type="PlaneMesh" id="Mesh_basin"]
+size = Vector2(22, 16)
+
+[sub_resource type="PlaneMesh" id="Mesh_lake"]
+size = Vector2(1400, 1400)
+subdivide_width = 8
+subdivide_depth = 8
+
+[node name="CloverSouthGate" type="Node3D"]
+
+[node name="Landmarks" type="Node3D" parent="."]
+
+[node name="Kit" type="Node3D" parent="."]
+
+[node name="Water" type="Node3D" parent="."]
+
+[node name="ShowcaseCameras" type="Node3D" parent="."]
+
+[node name="L1_TollArch" type="Marker3D" parent="Landmarks"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0, 0, -56)
+script = ExtResource("1_anchor")
+ManifestId = "env:hearthbloom-toll-arch"
+TerrainOffsetY = -0.25
+
+[node name="L2_KilnMill" type="Marker3D" parent="Landmarks"]
+transform = Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, 20, 0, -4)
+script = ExtResource("1_anchor")
+ManifestId = "env:hearthbloom-kiln-mill"
+UniformScale = 0.81
+TerrainOffsetY = -0.2
+
+[node name="L3_AqueductTriple" type="Marker3D" parent="Landmarks"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 1.5, -0.65, 26)
+script = ExtResource("1_anchor")
+ManifestId = "env:hearthbloom-aqueduct-triple"
+UniformScale = 0.9
+SnapToTerrain = false
+
+[node name="L3_StoneBridge" type="Marker3D" parent="Landmarks"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -6, -0.55, 26)
+script = ExtResource("1_anchor")
+ManifestId = "env:hearthbloom-stone-bridge"
+SnapToTerrain = false
+
+[node name="L4_TovinShrine" type="Marker3D" parent="Landmarks"]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, -48, 0, -21.5)
+script = ExtResource("1_anchor")
+ManifestId = "env:hearthbloom-tovin-shrine"
+TerrainOffsetY = -0.15
+
+[node name="L4_WindbellApricot" type="Marker3D" parent="Landmarks"]
+transform = Transform3D(-0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866025, -43, 0, -26.5)
+script = ExtResource("1_anchor")
+ManifestId = "env:hearthbloom-windbell-apricot"
+UniformScale = 0.9
+TerrainOffsetY = -0.15
+
+[node name="Backdrop_MaroCitadel" type="Marker3D" parent="Landmarks"]
+transform = Transform3D(0.766044, 0, -0.642788, 0, 1, 0, 0.642788, 0, 0.766044, -190, -3, -170)
+script = ExtResource("1_anchor")
+ManifestId = "env:hearthbloom-distant-maro-citadel"
+SnapToTerrain = false
+
+[node name="skirt_masonry_corner_01" parent="Kit" instance=ExtResource("p9")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -8.9, 0, -58.4)
+
+[node name="skirt_masonry_corner_02" parent="Kit" instance=ExtResource("p9")]
+transform = Transform3D(-1.83697e-16, 0, 1, 0, 1, 0, -1, 0, -1.83697e-16, -8.9, 0, -53.6)
+
+[node name="kit_road_curb_segment_01" parent="Kit" instance=ExtResource("p3")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -3.7, 0, -63.5)
+
+[node name="kit_road_curb_segment_02" parent="Kit" instance=ExtResource("p3")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -3.7, 0, -49)
+
+[node name="skirt_masonry_corner_03" parent="Kit" instance=ExtResource("p9")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 8.9, 0, -58.4)
+
+[node name="skirt_masonry_corner_04" parent="Kit" instance=ExtResource("p9")]
+transform = Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, 8.9, 0, -53.6)
+
+[node name="kit_road_curb_segment_03" parent="Kit" instance=ExtResource("p3")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 3.7, 0, -63.5)
+
+[node name="kit_road_curb_segment_04" parent="Kit" instance=ExtResource("p3")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 3.7, 0, -49)
+
+[node name="kit_waystation_cluster_01" parent="Kit" instance=ExtResource("p7")]
+transform = Transform3D(-0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.939693, -11.5, 0, -50.5)
+
+[node name="kit_crossroads_milestone_01" parent="Kit" instance=ExtResource("p1")]
+transform = Transform3D(-0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.939693, 5.2, 0, -62)
+
+[node name="shrub_meadow_cluster_01" parent="Kit" instance=ExtResource("p8")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -12.5, 0, -58.5)
+
+[node name="shrub_meadow_cluster_02" parent="Kit" instance=ExtResource("p8")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 12.8, 0, -58)
+
+[node name="kit_terrace_wall_4m_01" parent="Kit" instance=ExtResource("p5")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 9.3, 0.37, -12)
+
+[node name="kit_terrace_wall_4m_02" parent="Kit" instance=ExtResource("p5")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 9.3, 0.46, -4)
+
+[node name="kit_terrace_wall_4m_03" parent="Kit" instance=ExtResource("p5")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 9.3, 0.46, 0)
+
+[node name="kit_terrace_wall_4m_04" parent="Kit" instance=ExtResource("p5")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 9.3, 0.46, 3)
+
+[node name="kit_terrace_wall_4m_05" parent="Kit" instance=ExtResource("p5")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 12, 0.47, 4.7)
+
+[node name="kit_terrace_wall_4m_06" parent="Kit" instance=ExtResource("p5")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 16, 0.49, 4.7)
+
+[node name="kit_terrace_wall_4m_07" parent="Kit" instance=ExtResource("p5")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 20, 0.49, 4.7)
+
+[node name="kit_terrace_wall_4m_08" parent="Kit" instance=ExtResource("p5")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 24, 0.45, 4.7)
+
+[node name="kit_terrace_wall_4m_09" parent="Kit" instance=ExtResource("p5")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 28, 0.37, 4.7)
+
+[node name="skirt_masonry_corner_05" parent="Kit" instance=ExtResource("p9")]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, 8.6, 0, 5.4)
+
+[node name="kit_beveled_stairs_3m_01" parent="Kit" instance=ExtResource("p0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 8, 0.45, -8)
+
+[node name="skirt_terrace_seam_01" parent="Kit" instance=ExtResource("p11")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 8.2, 0, -1.6)
+
+[node name="skirt_terrace_seam_02" parent="Kit" instance=ExtResource("p11")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 8.2, 0, -14)
+
+[node name="skirt_terrace_seam_03" parent="Kit" instance=ExtResource("p11")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 18, 0, 5.6)
+
+[node name="skirt_terrace_seam_04" parent="Kit" instance=ExtResource("p11")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 25, 0, 5.6)
+
+[node name="skirt_terrace_seam_05" parent="Kit" instance=ExtResource("p11")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 7.2, 0, -10.4)
+
+[node name="skirt_terrace_seam_06" parent="Kit" instance=ExtResource("p11")]
+transform = Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, 7.2, 0, -5.6)
+
+[node name="skirt_masonry_corner_06" parent="Kit" instance=ExtResource("p9")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 14.6, 0, -8.4)
+
+[node name="skirt_masonry_corner_07" parent="Kit" instance=ExtResource("p9")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 25.4, 0, -8.4)
+
+[node name="skirt_masonry_corner_08" parent="Kit" instance=ExtResource("p9")]
+transform = Transform3D(-1.83697e-16, 0, 1, 0, 1, 0, -1, 0, -1.83697e-16, 14.6, 0, 0.4)
+
+[node name="skirt_masonry_corner_09" parent="Kit" instance=ExtResource("p9")]
+transform = Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, 25.4, 0, 0.4)
+
+[node name="kit_waystation_cluster_02" parent="Kit" instance=ExtResource("p7")]
+transform = Transform3D(-1.83697e-16, 0, 1, 0, 1, 0, -1, 0, -1.83697e-16, 27.5, 0, -1)
+
+[node name="kit_crossroads_milestone_02" parent="Kit" instance=ExtResource("p1")]
+transform = Transform3D(-0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.939693, 4.6, 0, 6)
+
+[node name="shrub_meadow_cluster_03" parent="Kit" instance=ExtResource("p8")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 7.5, 0, 1.5)
+
+[node name="skirt_shoreline_cluster_01" parent="Kit" instance=ExtResource("p10")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -9.4, 0, 21.6)
+
+[node name="skirt_shoreline_cluster_02" parent="Kit" instance=ExtResource("p10")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -2.6, 0, 21.6)
+
+[node name="skirt_shoreline_cluster_03" parent="Kit" instance=ExtResource("p10")]
+transform = Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, -9.4, 0, 30.4)
+
+[node name="skirt_shoreline_cluster_04" parent="Kit" instance=ExtResource("p10")]
+transform = Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, -2.6, 0, 30.4)
+
+[node name="skirt_shoreline_cluster_05" parent="Kit" instance=ExtResource("p10")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -12.8, 0, 25.8)
+
+[node name="kit_shoreline_boulder_arc_01" parent="Kit" instance=ExtResource("p4")]
+transform = Transform3D(-0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.939693, -10.5, 0, 30.6)
+
+[node name="kit_shoreline_boulder_arc_02" parent="Kit" instance=ExtResource("p4")]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, -11, 0, 22.4)
+
+[node name="kit_shoreline_boulder_arc_03" parent="Kit" instance=ExtResource("p4")]
+transform = Transform3D(-0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.939693, 4.2, 0, 31.4)
+
+[node name="kit_shoreline_boulder_arc_04" parent="Kit" instance=ExtResource("p4")]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 4, 0, 20.8)
+
+[node name="tree_blossom_accent_01" parent="Kit" instance=ExtResource("p14")]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 6.5, 0, 33.5)
+
+[node name="skirt_tree_root_ring_01" parent="Kit" instance=ExtResource("p12")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 6.5, 0, 33.5)
+
+[node name="skirt_masonry_corner_10" parent="Kit" instance=ExtResource("p9")]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -49.9, 0, -23.2)
+
+[node name="skirt_masonry_corner_11" parent="Kit" instance=ExtResource("p9")]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -46.1, 0, -19.8)
+
+[node name="skirt_tree_root_ring_02" parent="Kit" instance=ExtResource("p12")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -43, 0, -26.5)
+
+[node name="skirt_tree_root_ring_03" parent="Kit" instance=ExtResource("p12")]
+transform = Transform3D(-0.5, 0, -0.866025, 0, 1, 0, 0.866025, 0, -0.5, -42, 0, -25.2)
+
+[node name="kit_overlook_timber_fence_01" parent="Kit" instance=ExtResource("p2")]
+transform = Transform3D(-0.34202, 0, -0.939693, 0, 1, 0, 0.939693, 0, -0.34202, -54.5778, 0, -19.1059)
+
+[node name="kit_overlook_timber_fence_02" parent="Kit" instance=ExtResource("p2")]
+transform = Transform3D(0.0697565, 0, -0.997564, 0, 1, 0, 0.997564, 0, 0.0697565, -54.9829, 0, -21.9883)
+
+[node name="kit_overlook_timber_fence_03" parent="Kit" instance=ExtResource("p2")]
+transform = Transform3D(0.469472, 0, -0.882948, 0, 1, 0, 0.882948, 0, 0.469472, -54.1806, 0, -24.7863)
+
+[node name="kit_overlook_timber_fence_04" parent="Kit" instance=ExtResource("p2")]
+transform = Transform3D(0.788011, 0, -0.615661, 0, 1, 0, 0.615661, 0, 0.788011, -52.3096, 0, -27.0161)
+
+[node name="kit_overlook_timber_fence_05" parent="Kit" instance=ExtResource("p2")]
+transform = Transform3D(0.970296, 0, -0.241922, 0, 1, 0, 0.241922, 0, 0.970296, -49.6935, 0, -28.2921)
+
+[node name="tree_blossom_accent_02" parent="Kit" instance=ExtResource("p14")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -55, 0, -16.5)
+
+[node name="shrub_meadow_cluster_04" parent="Kit" instance=ExtResource("p8")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -44.5, 0, -17)
+
+[node name="kit_terrace_wall_straight_4m_01" parent="Kit" instance=ExtResource("p6")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 36.75, 0.2, 12)
+
+[node name="kit_terrace_wall_straight_4m_02" parent="Kit" instance=ExtResource("p6")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 36.75, 0.2, 16)
+
+[node name="kit_terrace_wall_straight_4m_03" parent="Kit" instance=ExtResource("p6")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 36.75, 0.2, 20)
+
+[node name="kit_terrace_wall_straight_4m_04" parent="Kit" instance=ExtResource("p6")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 36.75, 0.2, 28)
+
+[node name="kit_terrace_wall_straight_4m_05" parent="Kit" instance=ExtResource("p6")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 36.75, 0.2, 32)
+
+[node name="kit_terrace_wall_straight_4m_06" parent="Kit" instance=ExtResource("p6")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 36.75, 0.2, 36)
+
+[node name="skirt_terrace_seam_07" parent="Kit" instance=ExtResource("p11")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 35.75, 0, 14)
+
+[node name="skirt_terrace_seam_08" parent="Kit" instance=ExtResource("p11")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 35.75, 0, 30)
+
+[node name="kit_terrace_wall_straight_4m_07" parent="Kit" instance=ExtResource("p6")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 43.75, 0.45, 12)
+
+[node name="kit_terrace_wall_straight_4m_08" parent="Kit" instance=ExtResource("p6")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 43.75, 0.45, 16)
+
+[node name="kit_terrace_wall_straight_4m_09" parent="Kit" instance=ExtResource("p6")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 43.75, 0.45, 20)
+
+[node name="kit_terrace_wall_straight_4m_10" parent="Kit" instance=ExtResource("p6")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 43.75, 0.45, 28)
+
+[node name="kit_terrace_wall_straight_4m_11" parent="Kit" instance=ExtResource("p6")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 43.75, 0.45, 32)
+
+[node name="kit_terrace_wall_straight_4m_12" parent="Kit" instance=ExtResource("p6")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 43.75, 0.45, 36)
+
+[node name="skirt_terrace_seam_09" parent="Kit" instance=ExtResource("p11")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 42.75, 0, 14)
+
+[node name="skirt_terrace_seam_10" parent="Kit" instance=ExtResource("p11")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 42.75, 0, 30)
+
+[node name="kit_terrace_wall_straight_4m_13" parent="Kit" instance=ExtResource("p6")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 50.75, 1.05, 12)
+
+[node name="kit_terrace_wall_straight_4m_14" parent="Kit" instance=ExtResource("p6")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 50.75, 1.05, 16)
+
+[node name="kit_terrace_wall_straight_4m_15" parent="Kit" instance=ExtResource("p6")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 50.75, 1.05, 20)
+
+[node name="kit_terrace_wall_straight_4m_16" parent="Kit" instance=ExtResource("p6")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 50.75, 1.05, 28)
+
+[node name="kit_terrace_wall_straight_4m_17" parent="Kit" instance=ExtResource("p6")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 50.75, 1.05, 32)
+
+[node name="kit_terrace_wall_straight_4m_18" parent="Kit" instance=ExtResource("p6")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 50.75, 1.05, 36)
+
+[node name="skirt_terrace_seam_11" parent="Kit" instance=ExtResource("p11")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 49.75, 0, 14)
+
+[node name="skirt_terrace_seam_12" parent="Kit" instance=ExtResource("p11")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 49.75, 0, 30)
+
+[node name="tree_apricot_golden_01" parent="Kit" instance=ExtResource("p13")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -59, 0, 15)
+
+[node name="tree_apricot_golden_02" parent="Kit" instance=ExtResource("p13")]
+transform = Transform3D(-0.5, 0, -0.866025, 0, 1, 0, 0.866025, 0, -0.5, -55.5, 0, 28)
+
+[node name="skirt_tree_root_ring_04" parent="Kit" instance=ExtResource("p12")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -59, 0, 15)
+
+[node name="skirt_tree_root_ring_05" parent="Kit" instance=ExtResource("p12")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -55.5, 0, 28)
+
+[node name="kit_crossroads_milestone_03" parent="Kit" instance=ExtResource("p1")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -56.8, 0, 16.2)
+
+[node name="tree_apricot_golden_03" parent="Kit" instance=ExtResource("p13")]
+transform = Transform3D(0.766044, 0, -0.642788, 0, 1, 0, 0.642788, 0, 0.766044, -27.6, 0, 1.2)
+
+[node name="skirt_tree_root_ring_06" parent="Kit" instance=ExtResource("p12")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -27.6, 0, 1.2)
+
+[node name="kit_waystation_cluster_03" parent="Kit" instance=ExtResource("p7")]
+transform = Transform3D(-0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.939693, -24.5, 0, 3)
+
+[node name="tree_emerald_broadleaf_01" parent="Kit" instance=ExtResource("p17")]
+transform = Transform3D(-0.932993, 0, -0.114557, 0, 0.94, 0, 0.114557, 0, -0.932993, -25, 0, -54)
+
+[node name="tree_emerald_broadleaf_02" parent="Kit" instance=ExtResource("p17")]
+transform = Transform3D(-0.479282, 0, 0.73803, 0, 0.88, 0, -0.73803, 0, -0.479282, -29, 0, -50)
+
+[node name="tree_emerald_broadleaf_03" parent="Kit" instance=ExtResource("p17")]
+transform = Transform3D(1.06944, 0, -0.49869, 0, 1.18, 0, 0.49869, 0, 1.06944, -21, 0, -46)
+
+[node name="tree_emerald_broadleaf_04" parent="Kit" instance=ExtResource("p17")]
+transform = Transform3D(-0.67559, 0, -0.737277, 0, 1, 0, 0.737277, 0, -0.67559, -17.5, 0, -60)
+
+[node name="tree_emerald_broadleaf_05" parent="Kit" instance=ExtResource("p17")]
+transform = Transform3D(1.1712, 0, 0.143806, 0, 1.18, 0, -0.143806, 0, 1.1712, -31, 0, -60)
+
+[node name="tree_emerald_broadleaf_b_01" parent="Kit" instance=ExtResource("p18")]
+transform = Transform3D(-1.00665, 0, -0.490976, 0, 1.12, 0, 0.490976, 0, -1.00665, 22, 0, -60)
+
+[node name="tree_emerald_broadleaf_b_02" parent="Kit" instance=ExtResource("p18")]
+transform = Transform3D(-0.117072, 0, -1.11386, 0, 1.12, 0, 1.11386, 0, -0.117072, 27, 0, -51)
+
+[node name="tree_emerald_broadleaf_b_03" parent="Kit" instance=ExtResource("p18")]
+transform = Transform3D(-0.0436194, 0, 0.999048, 0, 1, 0, -0.999048, 0, -0.0436194, 30.5, 0, -57)
+
+[node name="tree_emerald_broadleaf_b_04" parent="Kit" instance=ExtResource("p18")]
+transform = Transform3D(1.04695, 0, -0.165821, 0, 1.06, 0, 0.165821, 0, 1.04695, 18.5, 0, -53.5)
+
+[node name="tree_cypress_spire_01" parent="Kit" instance=ExtResource("p15")]
+transform = Transform3D(-0.894472, 0, -0.674033, 0, 1.12, 0, 0.674033, 0, -0.894472, 46, 0, -43)
+
+[node name="tree_cypress_spire_02" parent="Kit" instance=ExtResource("p15")]
+transform = Transform3D(-0.756661, 0, 0.825751, 0, 1.12, 0, -0.825751, 0, -0.756661, 45, 0, -47.5)
+
+[node name="tree_cypress_spire_03" parent="Kit" instance=ExtResource("p15")]
+transform = Transform3D(-0.818134, 0, 0.462878, 0, 0.94, 0, -0.462878, 0, -0.818134, 47.5, 0, -36)
+
+[node name="tree_cypress_spire_04" parent="Kit" instance=ExtResource("p15")]
+transform = Transform3D(-1.05139, 0, 0.535709, 0, 1.18, 0, -0.535709, 0, -1.05139, 50, 0, -31)
+
+[node name="tree_cypress_spire_05" parent="Kit" instance=ExtResource("p15")]
+transform = Transform3D(-0.841238, 0, 0.419426, 0, 0.94, 0, -0.419426, 0, -0.841238, 51, 0, -38.5)
+
+[node name="tree_cypress_spire_b_01" parent="Kit" instance=ExtResource("p16")]
+transform = Transform3D(-0.936423, 0, 0.0819264, 0, 0.94, 0, -0.0819264, 0, -0.936423, -43, 0, -48)
+
+[node name="tree_cypress_spire_b_02" parent="Kit" instance=ExtResource("p16")]
+transform = Transform3D(0.419559, 0, -1.03845, 0, 1.12, 0, 1.03845, 0, 0.419559, -39, 0, -53)
+
+[node name="tree_cypress_spire_b_03" parent="Kit" instance=ExtResource("p16")]
+transform = Transform3D(-0.95882, 0, -0.284015, 0, 1, 0, 0.284015, 0, -0.95882, -36, 0, -46.5)
+
+[node name="tree_cypress_spire_b_04" parent="Kit" instance=ExtResource("p16")]
+transform = Transform3D(-0.0655711, 0, -0.93771, 0, 0.94, 0, 0.93771, 0, -0.0655711, -34, 0, -56)
+
+[node name="tree_emerald_broadleaf_06" parent="Kit" instance=ExtResource("p17")]
+transform = Transform3D(-0.742598, 0, 0.917032, 0, 1.18, 0, -0.917032, 0, -0.742598, -59, 0, -2)
+
+[node name="tree_emerald_broadleaf_07" parent="Kit" instance=ExtResource("p17")]
+transform = Transform3D(-0.681998, 0, -0.731354, 0, 1, 0, 0.731354, 0, -0.681998, -55.5, 0, 0.5)
+
+[node name="tree_emerald_broadleaf_08" parent="Kit" instance=ExtResource("p17")]
+transform = Transform3D(0.186627, 0, 1.16515, 0, 1.18, 0, -1.16515, 0, 0.186627, -63, 0, 1.7)
+
+[node name="tree_emerald_broadleaf_09" parent="Kit" instance=ExtResource("p17")]
+transform = Transform3D(0.422618, 0, 0.906308, 0, 1, 0, -0.906308, 0, 0.422618, -59, 0, 6)
+
+[node name="tree_emerald_broadleaf_b_05" parent="Kit" instance=ExtResource("p18")]
+transform = Transform3D(-1.15832, 0, 0.225155, 0, 1.18, 0, -0.225155, 0, -1.15832, -47, 0, 50)
+
+[node name="tree_emerald_broadleaf_b_06" parent="Kit" instance=ExtResource("p18")]
+transform = Transform3D(0.976296, 0, -0.21644, 0, 1, 0, 0.21644, 0, 0.976296, -37.5, 0, 40)
+
+[node name="tree_emerald_broadleaf_b_07" parent="Kit" instance=ExtResource("p18")]
+transform = Transform3D(-0.787734, 0, -0.709278, 0, 1.06, 0, 0.709278, 0, -0.787734, -43, 0, 53)
+
+[node name="tree_emerald_broadleaf_b_08" parent="Kit" instance=ExtResource("p18")]
+transform = Transform3D(-0.731354, 0, -0.681998, 0, 1, 0, 0.681998, 0, -0.731354, -41, 0, 38)
+
+[node name="tree_cypress_spire_06" parent="Kit" instance=ExtResource("p15")]
+transform = Transform3D(1.04907, 0, -0.392232, 0, 1.12, 0, 0.392232, 0, 1.04907, -34, 0, 44.5)
+
+[node name="tree_cypress_spire_07" parent="Kit" instance=ExtResource("p15")]
+transform = Transform3D(0.934851, 0, 0.0982568, 0, 0.94, 0, -0.0982568, 0, 0.934851, -30, 0, 48)
+
+[node name="tree_emerald_broadleaf_10" parent="Kit" instance=ExtResource("p17")]
+transform = Transform3D(-0.741358, 0, 0.474118, 0, 0.88, 0, -0.474118, 0, -0.741358, 0.8, 0, 51)
+
+[node name="tree_emerald_broadleaf_11" parent="Kit" instance=ExtResource("p17")]
+transform = Transform3D(-0.918327, 0, -0.740996, 0, 1.18, 0, 0.740996, 0, -0.918327, 4.3, 0, 54)
+
+[node name="tree_emerald_broadleaf_12" parent="Kit" instance=ExtResource("p17")]
+transform = Transform3D(-0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, -0.951057, 6, 0, 60)
+
+[node name="tree_emerald_broadleaf_13" parent="Kit" instance=ExtResource("p17")]
+transform = Transform3D(0.903796, 0, -0.661478, 0, 1.12, 0, 0.661478, 0, 0.903796, -1.4, 0, 56)
+
+[node name="tree_emerald_broadleaf_14" parent="Kit" instance=ExtResource("p17")]
+transform = Transform3D(0.872922, 0, 0.48786, 0, 1, 0, -0.48786, 0, 0.872922, -4.6, 0, 57)
+
+[node name="tree_emerald_broadleaf_b_09" parent="Kit" instance=ExtResource("p18")]
+transform = Transform3D(0.242561, 0, 0.84591, 0, 0.88, 0, -0.84591, 0, 0.242561, 42, 0, 44)
+
+[node name="tree_emerald_broadleaf_b_10" parent="Kit" instance=ExtResource("p18")]
+transform = Transform3D(0.517278, 0, -1.06058, 0, 1.18, 0, 1.06058, 0, 0.517278, 40, 0, 48)
+
+[node name="tree_emerald_broadleaf_b_11" parent="Kit" instance=ExtResource("p18")]
+transform = Transform3D(-0.327658, 0, -0.881045, 0, 0.94, 0, 0.881045, 0, -0.327658, 47.7, 0, 43.5)
+
+[node name="tree_emerald_broadleaf_b_12" parent="Kit" instance=ExtResource("p18")]
+transform = Transform3D(0.750323, 0, 0.459799, 0, 0.88, 0, -0.459799, 0, 0.750323, 45, 0, 49.5)
+
+[node name="tree_emerald_broadleaf_b_13" parent="Kit" instance=ExtResource("p18")]
+transform = Transform3D(-1.10298, 0, -0.194486, 0, 1.12, 0, 0.194486, 0, -1.10298, 36, 0, 46)
+
+[node name="tree_emerald_broadleaf_15" parent="Kit" instance=ExtResource("p17")]
+transform = Transform3D(0.613505, 0, 0.630881, 0, 0.88, 0, -0.630881, 0, 0.613505, 60.6, 0, -16)
+
+[node name="tree_emerald_broadleaf_16" parent="Kit" instance=ExtResource("p17")]
+transform = Transform3D(-0.0697565, 0, 0.997564, 0, 1, 0, -0.997564, 0, -0.0697565, 55, 0, -13)
+
+[node name="tree_emerald_broadleaf_17" parent="Kit" instance=ExtResource("p17")]
+transform = Transform3D(-0.877856, 0, -0.0613857, 0, 0.88, 0, 0.0613857, 0, -0.877856, 58, 0, -10)
+
+[node name="tree_emerald_broadleaf_b_14" parent="Kit" instance=ExtResource("p18")]
+transform = Transform3D(-0.768897, 0, -0.729656, 0, 1.06, 0, 0.729656, 0, -0.768897, 39.5, 0, -25)
+
+[node name="tree_emerald_broadleaf_b_15" parent="Kit" instance=ExtResource("p18")]
+transform = Transform3D(0.93771, 0, 0.0655711, 0, 0.94, 0, -0.0655711, 0, 0.93771, 36, 0, -32)
+
+[node name="tree_emerald_broadleaf_b_16" parent="Kit" instance=ExtResource("p18")]
+transform = Transform3D(0.545861, 0, 0.765269, 0, 0.94, 0, -0.765269, 0, 0.545861, 41.5, 0, -30)
+
+[node name="tree_emerald_broadleaf_18" parent="Kit" instance=ExtResource("p17")]
+transform = Transform3D(-0.154021, 0, -1.1699, 0, 1.18, 0, 1.1699, 0, -0.154021, -41, 0, -3.5)
+
+[node name="tree_emerald_broadleaf_19" parent="Kit" instance=ExtResource("p17")]
+transform = Transform3D(-0.829525, 0, -0.29375, 0, 0.88, 0, 0.29375, 0, -0.829525, -35, 0, -6.5)
+
+[node name="tree_emerald_broadleaf_20" parent="Kit" instance=ExtResource("p17")]
+transform = Transform3D(-0.805661, 0, 0.778017, 0, 1.12, 0, -0.778017, 0, -0.805661, -38, 0, -10)
+
+[node name="tree_cypress_spire_b_05" parent="Kit" instance=ExtResource("p16")]
+transform = Transform3D(-0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, -0.5, 62, 0, 2)
+
+[node name="tree_cypress_spire_b_06" parent="Kit" instance=ExtResource("p16")]
+transform = Transform3D(-0.642406, 0, 0.91745, 0, 1.12, 0, -0.91745, 0, -0.642406, 63, 0, 8)
+
+[node name="tree_cypress_spire_b_07" parent="Kit" instance=ExtResource("p16")]
+transform = Transform3D(0.577317, 0, -0.888991, 0, 1.06, 0, 0.888991, 0, 0.577317, 61, 0, 40)
+
+[node name="tree_cypress_spire_b_08" parent="Kit" instance=ExtResource("p16")]
+transform = Transform3D(0.726481, 0, -0.929853, 0, 1.18, 0, 0.929853, 0, 0.726481, 62, 0, 46)
+
+[node name="skirt_tree_root_ring_07" parent="Kit" instance=ExtResource("p12")]
+transform = Transform3D(-0.976296, 0, -0.21644, 0, 1, 0, 0.21644, 0, -0.976296, -17.1, 0, -60.3)
+
+[node name="skirt_tree_root_ring_08" parent="Kit" instance=ExtResource("p12")]
+transform = Transform3D(-0.91706, 0, 0.398749, 0, 1, 0, -0.398749, 0, -0.91706, 18.9, 0, -53.8)
+
+[node name="skirt_tree_root_ring_09" parent="Kit" instance=ExtResource("p12")]
+transform = Transform3D(0.325568, 0, -0.945519, 0, 1, 0, 0.945519, 0, 0.325568, -58.6, 0, 5.7)
+
+[node name="skirt_tree_root_ring_10" parent="Kit" instance=ExtResource("p12")]
+transform = Transform3D(0.988228, 0, -0.152986, 0, 1, 0, 0.152986, 0, 0.988228, 1.2, 0, 50.7)
+
+[node name="skirt_tree_root_ring_11" parent="Kit" instance=ExtResource("p12")]
+transform = Transform3D(0.809017, 0, -0.587785, 0, 1, 0, 0.587785, 0, 0.809017, 36.4, 0, 45.7)
+
+[node name="skirt_tree_root_ring_12" parent="Kit" instance=ExtResource("p12")]
+transform = Transform3D(-0.422618, 0, 0.906308, 0, 1, 0, -0.906308, 0, -0.422618, 55.4, 0, -13.3)
+
+[node name="shrub_meadow_cluster_05" parent="Kit" instance=ExtResource("p8")]
+transform = Transform3D(-0.406737, 0, 0.913545, 0, 1, 0, -0.913545, 0, -0.406737, -20, 0, 38)
+
+[node name="shrub_meadow_cluster_06" parent="Kit" instance=ExtResource("p8")]
+transform = Transform3D(0.997564, 0, -0.0697565, 0, 1, 0, 0.0697565, 0, 0.997564, 14, 0, 14)
+
+[node name="shrub_meadow_cluster_07" parent="Kit" instance=ExtResource("p8")]
+transform = Transform3D(0.913545, 0, -0.406737, 0, 1, 0, 0.406737, 0, 0.913545, -30, 0, -18)
+
+[node name="shrub_meadow_cluster_08" parent="Kit" instance=ExtResource("p8")]
+transform = Transform3D(0.743145, 0, 0.669131, 0, 1, 0, -0.669131, 0, 0.743145, 30, 0, -36)
+
+[node name="shrub_meadow_cluster_09" parent="Kit" instance=ExtResource("p8")]
+transform = Transform3D(-0.809017, 0, 0.587785, 0, 1, 0, -0.587785, 0, -0.809017, -14, 0, -34)
+
+[node name="shrub_meadow_cluster_10" parent="Kit" instance=ExtResource("p8")]
+transform = Transform3D(-0.809017, 0, -0.587785, 0, 1, 0, 0.587785, 0, -0.809017, 44, 0, 4)
+
+[node name="shrub_meadow_cluster_11" parent="Kit" instance=ExtResource("p8")]
+transform = Transform3D(-0.241922, 0, 0.970296, 0, 1, 0, -0.970296, 0, -0.241922, -66, 0, 10)
+
+[node name="shrub_meadow_cluster_12" parent="Kit" instance=ExtResource("p8")]
+transform = Transform3D(-0.615661, 0, -0.788011, 0, 1, 0, 0.788011, 0, -0.615661, 24, 0, 56)
+
+[node name="BasinWater" type="MeshInstance3D" parent="Water"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -3, -0.18, 26)
+cast_shadow = 0
+mesh = SubResource("Mesh_basin")
+surface_material_override/0 = ExtResource("m_water_basin")
+
+[node name="GreatLake" type="MeshInstance3D" parent="Water"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -720, -0.42, -700)
+cast_shadow = 0
+mesh = SubResource("Mesh_lake")
+surface_material_override/0 = ExtResource("m_water_lake")
+
+[node name="01_eye_arrival_toll_arch" type="Marker3D" parent="ShowcaseCameras"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0, 2.43426, -64.5)
+metadata/look_target = Vector3(2.5, 3.045, -46)
+metadata/fov = 58
+
+[node name="02_eye_crossroads_kiln_terrace" type="Marker3D" parent="ShowcaseCameras"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 3, 2.18337, -23)
+metadata/look_target = Vector3(22, 4.800, -6)
+metadata/fov = 56
+
+[node name="03_eye_dew_basin_bridge" type="Marker3D" parent="ShowcaseCameras"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -14, 2.11941, 36)
+metadata/look_target = Vector3(-5, 1.920, 23)
+metadata/fov = 58
+
+[node name="04_eye_tovin_overlook_citadel" type="Marker3D" parent="ShowcaseCameras"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -36.5, 2.80634, -14.5)
+metadata/look_target = Vector3(-56, 3.800, -34)
+metadata/fov = 60
+
+[node name="05_wide_meadow_establishing" type="Marker3D" parent="ShowcaseCameras"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -16, 14.9711, 52)
+metadata/look_target = Vector3(4, 2.000, -14)
+metadata/fov = 52

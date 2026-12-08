@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="BiomeKit" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://src/World/BiomeKit.cs" id="1_kit"]
+[ext_resource type="Shader" path="res://assets/shaders/maro_sky_clouds.gdshader" id="2_sky"]
+[ext_resource type="Material" path="res://assets/biomes/hearthbloom_meadow/mat_terrain_splat.tres" id="3_terrain"]
+[ext_resource type="Material" path="res://assets/biomes/hearthbloom_meadow/mat_grass.tres" id="4_grass"]
+[ext_resource type="Material" path="res://assets/biomes/hearthbloom_meadow/mat_foliage.tres" id="5_foliage"]
+
+[ext_resource type="Material" path="res://assets/biomes/hearthbloom_meadow/mat_tree_canopy.tres" id="20_mat_tree_canopy"]
+[ext_resource type="Material" path="res://assets/biomes/hearthbloom_meadow/mat_tree_blossom.tres" id="21_mat_tree_blossom"]
+[ext_resource type="Material" path="res://assets/biomes/hearthbloom_meadow/mat_bush.tres" id="22_mat_bush"]
+[ext_resource type="Material" path="res://assets/biomes/hearthbloom_meadow/mat_bush_lavender.tres" id="23_mat_bush_lavender"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("2_sky")
+shader_parameter/sky_top_color = Color(0.06, 0.34, 0.84, 1)
+shader_parameter/sky_mid_color = Color(0.16, 0.52, 0.94, 1)
+shader_parameter/horizon_color = Color(0.62, 0.84, 0.98, 1)
+shader_parameter/ground_color = Color(0.3, 0.56, 0.78, 1)
+shader_parameter/cloud_lit_color = Color(1, 0.99, 0.95, 1)
+shader_parameter/cloud_shadow_color = Color(0.45, 0.6, 0.84, 1)
+shader_parameter/sun_color = Color(1, 0.95, 0.8, 1)
+shader_parameter/cloud_coverage = 0.36
+shader_parameter/cloud_softness = 0.07
+shader_parameter/cloud_speed = 0.005
+
+[sub_resource type="Sky" id="Sky_meadow"]
+sky_material = SubResource("ShaderMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_meadow"]
+background_mode = 2
+sky = SubResource("Sky_meadow")
+ambient_light_source = 2
+ambient_light_color = Color(0.682, 0.796, 0.918, 1)
+ambient_light_energy = 0.44
+tonemap_mode = 3
+tonemap_exposure = 0.98
+ssao_enabled = true
+ssao_radius = 0.85
+ssao_intensity = 0.9
+ssao_light_affect = 0.25
+glow_enabled = true
+glow_intensity = 0.16
+glow_bloom = 0.08
+glow_hdr_threshold = 1.15
+fog_enabled = true
+fog_mode = 0
+fog_light_color = Color(0.64, 0.82, 0.96, 1)
+fog_density = 0.00045
+fog_aerial_perspective = 0.42
+fog_sky_affect = 0.04
+
+[resource]
+script = ExtResource("1_kit")
+Environment = SubResource("Environment_meadow")
+SunRotationDegrees = Vector3(-32, 44, 0)
+SunColor = Color(1, 0.949, 0.835, 1)
+SunEnergy = 1.28
+SunShadowOpacity = 0.78
+SunShadowBlur = 1.35
+SunShadowMaxDistance = 110.0
+TerrainMaterial = ExtResource("3_terrain")
+GrassMaterial = ExtResource("4_grass")
+FoliageMaterial = ExtResource("5_foliage")
+FoliageMaterialsById = Dictionary[String, ShaderMaterial]({
+"res://assets/models/env/maro-bell-v3/kit/maro_hero_tree_emerald.glb": ExtResource("20_mat_tree_canopy"),
+"res://assets/models/env/maro-bell-v3/kit/maro_hero_tree_meshy.glb": ExtResource("20_mat_tree_canopy"),
+"res://assets/models/env/maro-bell-v3/kit/maro_hero_tree_blossom.glb": ExtResource("21_mat_tree_blossom"),
+"res://assets/models/env/maro-bell-v3/kit/maro_v3_volumetric_bushes.glb": ExtResource("22_mat_bush"),
+"res://assets/models/env/maro-bell-v3/kit/maro_v3_volumetric_bushes.glb#MaroV3_VolBush_Lavender": ExtResource("23_mat_bush_lavender")
+})
+FoliageManifestPrefixes = PackedStringArray("env:maro-broadleaf", "env:maro-cypress", "env:maro-apricot", "env:maro-blossom", "env:maro-bush", "env:maro-flower-bush")
+GrassTuftsPerSquareMetre = 1.1
+GrassCarpetHalfExtent = 72.0
