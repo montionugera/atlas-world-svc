@@ -183,10 +183,10 @@ namespace AtlasWorld.Client.World
                 BackgroundColor = new Color(0.36f, 0.39f, 0.43f),
                 AmbientLightSource = Godot.Environment.AmbientSource.Color,
                 AmbientLightColor = new Color(0.85f, 0.85f, 0.9f),
-                AmbientLightEnergy = 0.6f,
+                AmbientLightEnergy = 0.4f,
             };
             _vp.AddChild(new WorldEnvironment { Environment = env });
-            var sun = new DirectionalLight3D { LightEnergy = 1.2f };
+            var sun = new DirectionalLight3D { LightEnergy = 0.8f };
             _vp.AddChild(sun);
             sun.RotationDegrees = new Vector3(-50f, 30f, 0f);
             _camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Current = true };
@@ -242,7 +242,8 @@ namespace AtlasWorld.Client.World
             if (root != null)
                 CollectMeshes(root, meshes);
             int outline = 0;
-            int raw = root == null ? -1 : CountRawMaterials(root, out outline);
+            var bare = new List<string>();
+            int raw = root == null ? -1 : CountRawMaterials(root, out outline, bare);
             Metric($"{label}_meshes", meshes.Count.ToString());
             Metric($"{label}_raw_std_materials", raw.ToString());
             Report($"{label}: mesh mounted with toon materials (meshes={meshes.Count}, raw StandardMaterial3D={raw})",
@@ -250,8 +251,8 @@ namespace AtlasWorld.Client.World
             int doubleSidedHair = root == null ? 0 : CountDoubleSidedHair(root);
             Metric($"{label}_outline_surfaces", outline.ToString());
             // EntityView skips the outline hull on double-sided hair (it would shell the strands), so those surfaces are exempt.
-            Report($"{label}: outline ShaderMaterial on every surface but double-sided hair (outlined={outline}, double-sided hair={doubleSidedHair})",
-                outline > 0 || (doubleSidedHair > 0 && outline + doubleSidedHair >= SurfaceCount(root!)));
+            Report($"{label}: outline ShaderMaterial on every surface but double-sided hair (outlined={outline}, double-sided hair={doubleSidedHair}, no outline=[{string.Join(",", bare)}])",
+                root != null && outline + doubleSidedHair > 0 && outline + doubleSidedHair >= SurfaceCount(root));
         }
 
         private void CheckRebindParity(string label, string manifestId, string pilotPath)
@@ -415,8 +416,8 @@ namespace AtlasWorld.Client.World
             Report($"{label}: 0 NaN/Inf hair bone transforms (got {nonFinite})", nonFinite == 0);
             Report($"{label}: hair sway {maxSway:F4}m in (0.005, 0.35)", maxSway > 0.005f && maxSway < 0.35f);
             Report($"{label}: hair attachment on this frame's head pose at spring step (lag {_maxStepLagM * 1000f:F3}mm <= 1)",
-                _maxStepLagM <= SocketToleranceM);
-            Report($"{label}: hair stays on the head (detach {maxHairDetach * 1000f:F3}mm <= 1)", maxHairDetach <= SocketToleranceM);
+                hairSkel != null && _maxStepLagM <= SocketToleranceM);
+            Report($"{label}: hair stays on the head (detach {maxHairDetach * 1000f:F3}mm <= 1)", hairSkel != null && maxHairDetach <= SocketToleranceM);
             Report($"{label}: weapon/shield sockets track their bones (err {maxSocketErr * 1000f:F3}mm <= 1)", maxSocketErr <= SocketToleranceM);
             Report($"{label}: weapon/shield stay parented to their sockets", socketsAttached);
             if (clip == "attack")
@@ -466,7 +467,7 @@ namespace AtlasWorld.Client.World
         }
 
         /// <summary>Surfaces whose active material is a PBR StandardMaterial3D the toon pass never touched.</summary>
-        private static int CountRawMaterials(Node root, out int outlined)
+        private static int CountRawMaterials(Node root, out int outlined, List<string>? notOutlined = null)
         {
             int raw = 0;
             outlined = 0;
@@ -483,6 +484,8 @@ namespace AtlasWorld.Client.World
                             raw++;
                         if (s.NextPass is ShaderMaterial)
                             outlined++;
+                        else
+                            notOutlined?.Add($"{m.Name}#{i}:{s.ResourceName}");
                     }
                     else if (active == null)
                     {

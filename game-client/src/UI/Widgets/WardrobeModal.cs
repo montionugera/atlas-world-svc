@@ -496,7 +496,11 @@ namespace AtlasWorld.Client.UI.Widgets
             PackedScene? part = ResolvePart(item.ManifestId, item.AssetPath, out string source);
             if (part == null)
             {
-                GD.PushWarning($"[Wardrobe] modular part '{source}' did not load (pull it: node scripts/studio-pull.mjs); {item.Name} stays tint-only.");
+                string why = $"[Wardrobe] modular part '{source}' did not load (pull it: node scripts/studio-pull.mjs); {item.Name} stays tint-only.";
+                if (source == item.ManifestId)
+                    GD.PushWarning(why);
+                else
+                    GD.Print(why);
                 return;
             }
 

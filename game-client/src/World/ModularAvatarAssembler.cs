@@ -192,7 +192,7 @@ namespace AtlasWorld.Client.World
         {
             foreach (Slot slot in _slots.Values)
             {
-                if (slot.Springs == null)
+                if (slot.Springs == null || !IsInstanceValid(slot.Root))
                     continue;
                 // The attachment otherwise follows the bone only after the deferred skeleton update, one frame late.
                 (slot.Root as BoneAttachment3D)?.OnSkeletonUpdate();
