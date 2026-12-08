@@ -2874,5 +2874,11 @@
     "title": "Stage-1 oracle self-catch guards: legacy_foliage_ban + route_smoothness (#275)",
     "created_at": "2026-12-08T17:15:06.528334+00:00",
     "promoted_to": "F-377"
+  },
+  {
+    "id": "I-465",
+    "title": "Clover South Gate S2A: Blender macro terrain sculpt and map routes (content-docs)",
+    "created_at": "2026-12-08T17:36:37.758234+00:00",
+    "promoted_to": null
   }
 ]
