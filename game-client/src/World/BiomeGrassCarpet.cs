@@ -51,6 +51,42 @@ namespace AtlasWorld.Client.World
             };
         }
 
+        /// <summary>
+        /// Scatters <see cref="BiomeKit.ScatterAssetIds"/> in low-frequency patches (so clover and daisies read as drifts,
+        /// not an even sprinkle) over the same open ground as the grass carpet.
+        /// </summary>
+        public static void Scatter(UnifiedMapDocument doc, BiomeKit kit, ZoneAssetBatcher batcher)
+        {
+            if (kit.ScatterAssetIds.Length == 0 || kit.ScatterPerSquareMetre <= 0f)
+                return;
+            var scenes = new PackedScene[kit.ScatterAssetIds.Length];
+            for (int i = 0; i < scenes.Length; i++)
+                scenes[i] = HuntingZoneSceneLoader.ResolveScene(kit.ScatterAssetIds[i])
+                    ?? throw new InvalidOperationException($"biome scatter asset '{kit.ScatterAssetIds[i]}' does not resolve");
+
+            float spacing = 1f / Mathf.Sqrt(kit.ScatterPerSquareMetre);
+            float extent = kit.GrassCarpetHalfExtent;
+            int side = Mathf.CeilToInt(extent * 2f / spacing);
+            var rng = new Random(Seed + 1);
+            for (int iz = 0; iz < side; iz++)
+            {
+                for (int ix = 0; ix < side; ix++)
+                {
+                    float x = -extent + (ix + (float)rng.NextDouble()) * spacing;
+                    float z = -extent + (iz + (float)rng.NextDouble()) * spacing;
+                    float yaw = (float)rng.NextDouble() * Mathf.Tau;
+                    float scale = 0.85f + (float)rng.NextDouble() * 0.5f;
+                    int pick = rng.Next(scenes.Length);
+                    float patch = 0.5f + 0.3f * Mathf.Sin(x * 0.13f + z * 0.07f) + 0.2f * Mathf.Sin(x * 0.05f - z * 0.17f + 2.3f);
+                    if (patch < 0.5f || !IsGrassGround(doc, x, z))
+                        continue;
+                    float y = TerrainElevation.SampleBaseTerrainHeight(x, z, doc) - 0.03f;
+                    batcher.AddTransform(kit.ScatterAssetIds[pick], scenes[pick],
+                        new Transform3D(new Basis(Vector3.Up, yaw).Scaled(Vector3.One * scale), new Vector3(x, y, z)));
+                }
+            }
+        }
+
         private static bool IsGrassGround(UnifiedMapDocument doc, float x, float z)
         {
             if (doc.SampleRouteEdgeDistance(x, z) < 0.6f)

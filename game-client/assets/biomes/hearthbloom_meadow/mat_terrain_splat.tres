@@ -23,3 +23,5 @@ shader_parameter/valley_mist_color = Color(0.74, 0.86, 0.97, 1)
 shader_parameter/splat_height_contrast = 0.38
 shader_parameter/normal_strength = 0.82
 shader_parameter/maro_gorge_strength = 0.0
+shader_parameter/cobble_scale = 5.4
+shader_parameter/meadow_variation = 0.25

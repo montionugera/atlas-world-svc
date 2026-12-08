@@ -76,6 +76,8 @@ namespace AtlasWorld.Client.World
                     else
                         handle.ProxyCount++;
                 }
+                if (biome != null)
+                    BiomeGrassCarpet.Scatter(doc, biome, batcher);
                 handle.BatchedCount = batcher.InstanceCount;
                 handle.BatchCount = batcher.Flush(root);
                 if (biome != null && BiomeGrassCarpet.Build(doc, biome) is { } grass)
@@ -134,7 +136,7 @@ namespace AtlasWorld.Client.World
             return hydrated;
         }
 
-        private static PackedScene? ResolveScene(string id)
+        internal static PackedScene? ResolveScene(string id)
         {
             if (id.StartsWith("res://", StringComparison.Ordinal))
             {

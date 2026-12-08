@@ -67,7 +67,7 @@ namespace AtlasWorld.Client.World
             if (_shots.Count < 2)
                 _reasons.Add("no_showcase_cameras");
 
-            _cam = new Camera3D { Name = "ZoneShowcaseCamera", Near = 0.1f, Far = 1600f };
+            _cam = new Camera3D { Name = "ZoneShowcaseCamera", Near = 0.1f, Far = 4000f };
             AddChild(_cam);
             HideNonWorld();
             GD.Print($"{Tag} BEGIN map={_sandbox.ActiveMapId} shots={_shots.Count} out={_outDir}");
@@ -114,7 +114,7 @@ namespace AtlasWorld.Client.World
             if (s.TopDown)
             {
                 cam.Projection = Camera3D.ProjectionType.Orthogonal;
-                cam.Size = 150f;
+                cam.Size = 130f;
                 cam.GlobalPosition = s.Eye;
                 cam.LookAt(Vector3.Zero, Vector3.Forward);
             }
