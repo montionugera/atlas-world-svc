@@ -21,6 +21,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           lfs: true
+          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -74,6 +75,9 @@ jobs:
         run: |
           echo "::warning title=F-174 pull-only checks skipped::ATLAS_SKIP_STUDIO=1 in CI: pull-only studio-cache entries are NOT verified here; local Gate 1 verifies them against Asset Studio."
           node scripts/check_asset_manifest.mjs
+
+      - name: Install python3-pil and python3-pytest (tests import PIL/pytest)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-pil python3-pytest && python3 -c "import PIL, pytest"
 
       # Content gate (F-005): character sheets must validate against schema
       # and stay linked to real asset keys / manifest tiers. Coverage gaps
