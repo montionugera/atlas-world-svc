@@ -53,7 +53,7 @@ namespace AtlasWorld.Client.World
                 return;
 
             // Clover South Gate mounts maro_v3_terrain_splat.gdshader driven by baked RGBA vertex splats.
-            if (HuntingZoneV3Lookdev.IsCloverSouthGate(doc))
+            if (!doc.IsSceneFirst && HuntingZoneV3Lookdev.IsCloverSouthGate(doc))
                 return;
 
             var segArray = new Godot.Collections.Array<Vector4>();
@@ -133,6 +133,8 @@ namespace AtlasWorld.Client.World
         /// </summary>
         public static bool IsFlatTerrain(UnifiedMapDocument? doc)
         {
+            if (doc?.HeightGrid != null)
+                return false;
             float amp = doc?.TerrainAmplitude ?? GlobalAmplitude;
             if (amp > 0.001f)
                 return false;
@@ -152,6 +154,8 @@ namespace AtlasWorld.Client.World
         /// </summary>
         public static float SampleBaseTerrainHeight(float wx, float wz, UnifiedMapDocument? doc = null)
         {
+            if (doc?.HeightGrid is { } grid)
+                return grid.Sample(wx, wz);
             if (IsFlatTerrain(doc))
                 return 0f;
 
@@ -190,6 +194,8 @@ namespace AtlasWorld.Client.World
         /// </summary>
         public static float SampleAnalyticalTerrainHeight(float wx, float wz, UnifiedMapDocument? doc = null)
         {
+            if (doc?.HeightGrid is { } grid)
+                return grid.Sample(wx, wz);
             if (IsFlatTerrain(doc))
                 return 0f;
 
@@ -239,7 +245,7 @@ namespace AtlasWorld.Client.World
                 }
             }
 
-            if (HuntingZoneV3Lookdev.IsCloverSouthGate(doc) && wx < -54.5f && wz < -32.5f)
+            if (doc is { IsSceneFirst: false } && HuntingZoneV3Lookdev.IsCloverSouthGate(doc) && wx < -54.5f && wz < -32.5f)
             {
                 float mx = SmoothStep(-54.5f, -63.0f, wx);
                 float mz = SmoothStep(-32.5f, -41.0f, wz);
@@ -310,6 +316,9 @@ namespace AtlasWorld.Client.World
         /// </summary>
         public static ArrayMesh BuildTerrainMesh(float widthMeters, float depthMeters, UnifiedMapDocument? doc = null)
         {
+            if (doc?.HeightGrid is { } grid)
+                return BuildHeightGridMesh(grid);
+
             float maxSpan = Mathf.Max(widthMeters, depthMeters);
             float step = maxSpan <= 220f ? 1.0f : Mathf.Round(maxSpan / 200f);
             ActiveMeshCellSize = step;
@@ -325,7 +334,7 @@ namespace AtlasWorld.Client.World
             var vertices = new Vector3[vertexCount];
             var normals = new Vector3[vertexCount];
             var uvs = new Vector2[vertexCount];
-            bool bakeCloverSplat = HuntingZoneV3Lookdev.IsCloverSouthGate(doc);
+            bool bakeCloverSplat = doc is { IsSceneFirst: false } && HuntingZoneV3Lookdev.IsCloverSouthGate(doc);
             Color[]? splatColors = bakeCloverSplat ? new Color[vertexCount] : null;
 
             // 1. Sample vertex elevations on the exact integer*step grid centered at (0, 0)
@@ -418,6 +427,72 @@ namespace AtlasWorld.Client.World
             if (splatColors != null)
                 arrays[(int)Mesh.ArrayType.Color] = splatColors;
             arrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
+
+            var mesh = new ArrayMesh();
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            return mesh;
+        }
+
+        /// <summary>Exactly <c>nx*nz</c> vertices on the baked grid, same (u + v &lt;= 1) split as <see cref="BakedHeightGrid.Sample"/>.</summary>
+        private static ArrayMesh BuildHeightGridMesh(BakedHeightGrid grid)
+        {
+            ActiveMeshCellSize = grid.Cell;
+            int nx = grid.Nx;
+            int nz = grid.Nz;
+            var vertices = new Vector3[nx * nz];
+            var normals = new Vector3[nx * nz];
+            var uvs = new Vector2[nx * nz];
+
+            for (int iz = 0; iz < nz; iz++)
+            {
+                for (int ix = 0; ix < nx; ix++)
+                {
+                    vertices[iz * nx + ix] = new Vector3(grid.X0 + ix * grid.Cell, grid.Height(ix, iz), grid.Z0 + iz * grid.Cell);
+                    uvs[iz * nx + ix] = new Vector2((float)ix / (nx - 1), (float)iz / (nz - 1));
+                }
+            }
+
+            for (int iz = 0; iz < nz; iz++)
+            {
+                int izD = Math.Max(0, iz - 1);
+                int izU = Math.Min(nz - 1, iz + 1);
+                for (int ix = 0; ix < nx; ix++)
+                {
+                    int ixL = Math.Max(0, ix - 1);
+                    int ixR = Math.Min(nx - 1, ix + 1);
+                    float dx = (ixR - ixL) * grid.Cell;
+                    float dz = (izU - izD) * grid.Cell;
+                    float slopeX = (grid.Height(ixR, iz) - grid.Height(ixL, iz)) / dx;
+                    float slopeZ = (grid.Height(ix, izU) - grid.Height(ix, izD)) / dz;
+                    normals[iz * nx + ix] = new Vector3(-slopeX, 1f, -slopeZ).Normalized();
+                }
+            }
+
+            var indices = new int[(nx - 1) * (nz - 1) * 6];
+            int k = 0;
+            for (int iz = 0; iz < nz - 1; iz++)
+            {
+                for (int ix = 0; ix < nx - 1; ix++)
+                {
+                    int v00 = iz * nx + ix;
+                    int v10 = v00 + 1;
+                    int v01 = v00 + nx;
+                    int v11 = v01 + 1;
+                    indices[k++] = v00;
+                    indices[k++] = v10;
+                    indices[k++] = v01;
+                    indices[k++] = v10;
+                    indices[k++] = v11;
+                    indices[k++] = v01;
+                }
+            }
+
+            var arrays = new Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = vertices;
+            arrays[(int)Mesh.ArrayType.Normal] = normals;
+            arrays[(int)Mesh.ArrayType.TexUV] = uvs;
+            arrays[(int)Mesh.ArrayType.Index] = indices;
 
             var mesh = new ArrayMesh();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);

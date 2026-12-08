@@ -47,6 +47,7 @@ namespace AtlasWorld.Client.World
         private Node3D? _mapChunksRoot;
         private Material? _originalFloorMaterial;
         private HuntingZoneV3Lookdev.CloverSceneHandles? _cloverLookdev;
+        private HuntingZoneSceneLoader.Handle? _zoneScene;
         private readonly SmartCameraOccluder _cameraOccluder = new();
         private readonly DayNightCycleController _dayNightCycle = new();
         private EntityManager? _entityManager;
@@ -166,7 +167,7 @@ namespace AtlasWorld.Client.World
         private const string CloverMapId = "clover-south-gate";
         private static readonly Vector2 CloverArrivalXZ = new(0f, -58f);
         private Batch1SandboxArena _batch1Arena = new();
-        private bool IsCloverMap => _mapDoc.MapId == CloverMapId;
+        private bool IsCloverMap => _mapDoc.MapId == CloverMapId && !_mapDoc.IsSceneFirst;
         private Node3D? _dummiesRoot;
         private int _selectedDummyIndex = 0;
         private MeshInstance3D? _targetRing;
@@ -348,6 +349,8 @@ namespace AtlasWorld.Client.World
                 _cloverLookdev.Root.QueueFree();
             }
             _cloverLookdev = null;
+            _zoneScene?.Dispose();
+            _zoneScene = null;
 
             if (_mapChunksRoot != null && GodotObject.IsInstanceValid(_mapChunksRoot))
             {
@@ -366,6 +369,8 @@ namespace AtlasWorld.Client.World
                 _cloverLookdev = HuntingZoneV3Lookdev.BuildCloverSceneEnhancements(_mapDoc);
                 EnvironmentProps.AddChild(_cloverLookdev.Root);
             }
+            if (!string.IsNullOrWhiteSpace(_mapDoc.VisualScene))
+                _zoneScene = HuntingZoneSceneLoader.Load(_mapDoc, EnvironmentProps);
 
             SpawnTargetDummies();
             SpawnSurfaceTestPads();

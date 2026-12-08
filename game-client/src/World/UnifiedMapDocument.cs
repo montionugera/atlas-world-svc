@@ -165,6 +165,12 @@ namespace AtlasWorld.Client.World
         [JsonPropertyName("max_y")] public float MaxY { get; set; }
     }
 
+    /// <summary>A declared <c>heightmap</c> that cannot load; never swallowed into the default-map fallback.</summary>
+    public sealed class HeightGridLoadException : Exception
+    {
+        public HeightGridLoadException(string message, Exception inner) : base(message, inner) { }
+    }
+
     public sealed class UnifiedMapDocument
     {
         [JsonPropertyName("version")] public int Version { get; set; } = 3;
@@ -190,6 +196,13 @@ namespace AtlasWorld.Client.World
         [JsonPropertyName("props")] public List<UnifiedMapProp> Props { get; set; } = new();
         [JsonPropertyName("spawnAreas")] public List<UnifiedMapSpawnArea> SpawnAreas { get; set; } = new();
         [JsonPropertyName("staticObstacles")] public List<UnifiedMapStaticObstacle> StaticObstacles { get; set; } = new();
+        [JsonPropertyName("heightmap"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Heightmap { get; set; }
+        [JsonPropertyName("visualScene"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? VisualScene { get; set; }
+        [JsonPropertyName("biomeId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BiomeId { get; set; }
+
+        [JsonIgnore] public BakedHeightGrid? HeightGrid { get; set; }
+
+        [JsonIgnore] public bool IsSceneFirst => !string.IsNullOrWhiteSpace(Heightmap) || !string.IsNullOrWhiteSpace(VisualScene);
 
         public readonly record struct SpatialObstacleRecord(
             string Id,
@@ -830,19 +843,17 @@ namespace AtlasWorld.Client.World
             RebuildStaticObstacles(newCenter, serverCoordScale);
         }
 
-        public static string ResolveMapFilePath(string mapId = "freja-south-gate")
+        public static string ResolveRepoRoot()
         {
             string projectRoot = ProjectSettings.GlobalizePath("res://").TrimEnd('/', '\\');
-            string repoRoot = Path.GetFullPath(Path.Combine(projectRoot, ".."));
-            return Path.Combine(repoRoot, "content", "maps", $"{mapId}.json");
+            return Path.GetFullPath(Path.Combine(projectRoot, ".."));
         }
 
-        public static string ResolveSharedPalettesFilePath()
-        {
-            string projectRoot = ProjectSettings.GlobalizePath("res://").TrimEnd('/', '\\');
-            string repoRoot = Path.GetFullPath(Path.Combine(projectRoot, ".."));
-            return Path.Combine(repoRoot, "content", "ground_palettes.json");
-        }
+        public static string ResolveMapFilePath(string mapId = "freja-south-gate") =>
+            Path.Combine(ResolveRepoRoot(), "content", "maps", $"{mapId}.json");
+
+        public static string ResolveSharedPalettesFilePath() =>
+            Path.Combine(ResolveRepoRoot(), "content", "ground_palettes.json");
 
         public static UnifiedMapDocument LoadOrDefault(string mapId = "freja-south-gate")
         {
@@ -855,13 +866,17 @@ namespace AtlasWorld.Client.World
                     var doc = JsonSerializer.Deserialize<UnifiedMapDocument>(raw);
                     if (doc != null)
                     {
-                        doc.EnsureDefaultTerraces();
+                        doc.LoadDeclaredHeightGrid();
+                        if (doc.IsSceneFirst)
+                            doc.EnsureDefaultGroundPalettes();
+                        else
+                            doc.EnsureDefaultTerraces();
                         doc.RebuildStaticObstacles(doc.ServerCenter, 1.0f);
                         return doc;
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not HeightGridLoadException)
             {
                 GD.Print($"[UnifiedMapDocument] Load fallback ({ex.Message})");
             }
@@ -870,6 +885,22 @@ namespace AtlasWorld.Client.World
             fallback.EnsureDefaultTerraces();
             fallback.RebuildStaticObstacles(fallback.ServerCenter, 1.0f);
             return fallback;
+        }
+
+        public void LoadDeclaredHeightGrid()
+        {
+            HeightGrid = null;
+            if (string.IsNullOrWhiteSpace(Heightmap))
+                return;
+            string path = Path.GetFullPath(Path.Combine(ResolveRepoRoot(), Heightmap.Trim()));
+            try
+            {
+                HeightGrid = BakedHeightGrid.Load(path);
+            }
+            catch (Exception ex)
+            {
+                throw new HeightGridLoadException($"map '{MapId}' declares heightmap '{Heightmap}' but {path} failed to load: {ex.Message}", ex);
+            }
         }
 
         /// <summary>

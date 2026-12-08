@@ -1,0 +1,189 @@
+using System;
+using System.Collections.Generic;
+using AtlasWorld.Client.Content;
+using Godot;
+
+namespace AtlasWorld.Client.World
+{
+    /// <summary>
+    /// Generic scene-first zone loader: instances <see cref="UnifiedMapDocument.VisualScene"/>, hydrates every
+    /// <see cref="ZoneAssetAnchor"/> through <see cref="AssetRegistry"/> and snaps anchors to the shared terrain.
+    /// Zone specifics live in the authored scene and map JSON, never in this class.
+    /// </summary>
+    public static class HuntingZoneSceneLoader
+    {
+        public const string BiomeMetaKey = "biome_id";
+        private const string PbrCalibratorPath = "res://src/World/PropPbrCalibrator.gd";
+        private static GDScript? _pbrCalibrator;
+
+        public sealed class Handle : IDisposable
+        {
+            public Node3D Root { get; }
+            public int HydratedCount { get; internal set; }
+            public int ProxyCount { get; internal set; }
+
+            internal Handle(Node3D root) => Root = root;
+
+            public void Dispose()
+            {
+                if (!GodotObject.IsInstanceValid(Root))
+                    return;
+                Root.GetParent()?.RemoveChild(Root);
+                Root.QueueFree();
+            }
+        }
+
+        public static Handle Load(UnifiedMapDocument doc, Node parent)
+        {
+            string path = doc.VisualScene?.Trim() ?? "";
+            if (path.Length == 0)
+                throw new InvalidOperationException($"map '{doc.MapId}' declares no visualScene");
+            PackedScene? scene = ResourceLoader.Exists(path) ? GD.Load<PackedScene>(path) : null;
+            if (scene == null)
+                throw new InvalidOperationException($"map '{doc.MapId}' visualScene '{path}' cannot be loaded");
+            return Load(doc, parent, scene);
+        }
+
+        public static Handle Load(UnifiedMapDocument doc, Node parent, PackedScene scene)
+        {
+            if (!parent.IsInsideTree())
+                throw new InvalidOperationException("HuntingZoneSceneLoader needs a parent inside the scene tree to snap anchors");
+            if (scene.Instantiate() is not Node3D root)
+                throw new InvalidOperationException($"map '{doc.MapId}' visualScene root must be a Node3D");
+
+            if (!string.IsNullOrWhiteSpace(doc.BiomeId))
+                root.SetMeta(BiomeMetaKey, doc.BiomeId.Trim());
+
+            parent.AddChild(root);
+            var handle = new Handle(root);
+            try
+            {
+                var anchors = new List<ZoneAssetAnchor>();
+                CollectAnchors(root, anchors);
+                foreach (var anchor in anchors)
+                {
+                    if (Hydrate(anchor, doc))
+                        handle.HydratedCount++;
+                    else
+                        handle.ProxyCount++;
+                }
+            }
+            catch
+            {
+                handle.Dispose();
+                throw;
+            }
+
+            GD.Print($"[HuntingZoneSceneLoader] map={doc.MapId} scene={scene.ResourcePath} hydrated={handle.HydratedCount} proxies={handle.ProxyCount}");
+            return handle;
+        }
+
+        private static void CollectAnchors(Node node, List<ZoneAssetAnchor> into)
+        {
+            foreach (Node child in node.GetChildren())
+            {
+                if (child is ZoneAssetAnchor anchor)
+                    into.Add(anchor);
+                CollectAnchors(child, into);
+            }
+        }
+
+        /// <summary>Returns true when a real asset was hydrated, false when the labeled debug proxy was used.</summary>
+        private static bool Hydrate(ZoneAssetAnchor anchor, UnifiedMapDocument doc)
+        {
+            if (anchor.SnapToTerrain)
+            {
+                Vector3 gp = anchor.GlobalPosition;
+                anchor.GlobalPosition = new Vector3(gp.X, TerrainElevation.SampleBaseTerrainHeight(gp.X, gp.Z, doc) + anchor.TerrainOffsetY, gp.Z);
+            }
+
+            string id = anchor.ManifestId?.Trim() ?? "";
+            PackedScene? scene = ResolveScene(id);
+            if (scene != null && anchor.ApplyPbrCalibration)
+                scene = Calibrated(scene);
+
+            Node3D? visual = scene?.Instantiate() as Node3D;
+            bool hydrated = visual != null;
+            visual ??= BuildProxy(id);
+            visual.Scale = Vector3.One * anchor.UniformScale;
+            anchor.AddChild(visual);
+
+            AddCollider(anchor, visual);
+            return hydrated;
+        }
+
+        private static PackedScene? ResolveScene(string id)
+        {
+            if (id.Length == 0 || AssetRegistry.Instance is not { } reg)
+                return null;
+            PackedScene scene = reg.Resolve(id, out ResolveTier tier);
+            return tier == ResolveTier.Capsule ? null : scene;
+        }
+
+        internal static PackedScene Calibrated(PackedScene scene)
+        {
+            _pbrCalibrator ??= GD.Load<GDScript>(PbrCalibratorPath);
+            return _pbrCalibrator?.Call("calibrated_scene", scene, scene.ResourcePath).As<PackedScene>() ?? scene;
+        }
+
+        private static Node3D BuildProxy(string id)
+        {
+            var proxy = new Node3D { Name = "ZoneAssetProxy" };
+            proxy.AddChild(new MeshInstance3D
+            {
+                Name = "ProxyBox",
+                Mesh = new BoxMesh { Size = new Vector3(0.6f, 0.6f, 0.6f) },
+                Position = new Vector3(0f, 0.3f, 0f),
+                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.2f, 0.8f) },
+            });
+            proxy.AddChild(new Label3D
+            {
+                Name = "ProxyLabel",
+                Text = id.Length == 0 ? "(no manifestId)" : id,
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+                Position = new Vector3(0f, 1.0f, 0f),
+                PixelSize = 0.004f,
+            });
+            return proxy;
+        }
+
+        private static void AddCollider(ZoneAssetAnchor anchor, Node3D visual)
+        {
+            string kind = anchor.ColliderShape?.Trim().ToLowerInvariant() ?? "";
+            if (kind.Length == 0)
+                return;
+
+            Aabb box = LocalVisualAabb(anchor, visual);
+            Shape3D shape = kind switch
+            {
+                "box" => new BoxShape3D { Size = box.Size },
+                "cylinder" => new CylinderShape3D { Radius = Mathf.Max(box.Size.X, box.Size.Z) * 0.5f, Height = box.Size.Y },
+                _ => throw new InvalidOperationException($"ZoneAssetAnchor '{anchor.GetPath()}' has unsupported ColliderShape '{anchor.ColliderShape}' (use \"box\" or \"cylinder\")"),
+            };
+
+            var body = new StaticBody3D { Name = "ZoneAssetCollider" };
+            body.AddChild(new CollisionShape3D { Shape = shape, Position = box.GetCenter() });
+            anchor.AddChild(body);
+        }
+
+        private static Aabb LocalVisualAabb(Node3D anchor, Node3D visual)
+        {
+            Transform3D toAnchor = anchor.GlobalTransform.AffineInverse();
+            Aabb? merged = null;
+            var stack = new Stack<Node>();
+            stack.Push(visual);
+            while (stack.Count > 0)
+            {
+                Node n = stack.Pop();
+                if (n is MeshInstance3D vi)
+                {
+                    Aabb local = (toAnchor * vi.GlobalTransform) * vi.GetAabb();
+                    merged = merged is { } m ? m.Merge(local) : local;
+                }
+                foreach (Node c in n.GetChildren())
+                    stack.Push(c);
+            }
+            return merged ?? new Aabb(Vector3.Zero, Vector3.One);
+        }
+    }
+}

@@ -29,6 +29,7 @@ namespace AtlasWorld.Client.World
     {
         private readonly Node3D _chunksRoot;
         private readonly UnifiedMapDocument _doc;
+        private bool IsLegacyCloverLookdev => !_doc.IsSceneFirst && HuntingZoneV3Lookdev.IsCloverSouthGate(_doc);
         private readonly SmartCameraOccluder? _occluder;
         private readonly Dictionary<Vector2I, List<UnifiedMapProp>> _chunkBuckets = new();
         private readonly Dictionary<Vector2I, List<UnifiedMapStructureVolume>> _structureBuckets = new();
@@ -975,7 +976,7 @@ namespace AtlasWorld.Client.World
             var (innerMin, innerMax) = SampleBasinGroundRange(s, -hx, hx, -hz, hz);
             float waterY = innerMax + BasinWaterAboveGround - baseY;
 
-            if (HuntingZoneV3Lookdev.IsCloverSouthGate(_doc))
+            if (IsLegacyCloverLookdev)
             {
                 SpawnCloverV3WaterBasin(s, root, baseY, hx, hz, innerMin, innerMax, waterY);
                 return;
@@ -1470,7 +1471,7 @@ namespace AtlasWorld.Client.World
                         string assetPath = enabledAssets[(int)((hRoll >> 16) % (uint)enabledAssets.Count)];
                         // Clover South Gate renders a 16,000+ curved 3D Genshin grass carpet via HuntingZoneV3Lookdev;
                         // suppress legacy flat grass-clump procedural cards so they never clash or add draw calls.
-                        if (HuntingZoneV3Lookdev.IsCloverSouthGate(_doc) &&
+                        if (IsLegacyCloverLookdev &&
                             assetPath.Contains("grass", StringComparison.OrdinalIgnoreCase))
                         {
                             continue;
@@ -1540,7 +1541,7 @@ namespace AtlasWorld.Client.World
                         string assetPath = enabledAssets[(int)((hRoll >> 16) % (uint)enabledAssets.Count)];
                         // Clover South Gate renders a 16,000+ curved 3D Genshin grass carpet via HuntingZoneV3Lookdev;
                         // suppress legacy flat grass-clump procedural cards so they never clash or add draw calls.
-                        if (HuntingZoneV3Lookdev.IsCloverSouthGate(_doc) &&
+                        if (IsLegacyCloverLookdev &&
                             assetPath.Contains("grass", StringComparison.OrdinalIgnoreCase))
                         {
                             continue;
@@ -1652,7 +1653,7 @@ namespace AtlasWorld.Client.World
 
         private bool SpawnSinglePropIntoChunk(UnifiedMapProp prop, Node3D chunkNode, float groundY)
         {
-            if (HuntingZoneV3Lookdev.IsCloverSouthGate(_doc))
+            if (IsLegacyCloverLookdev)
             {
                 // Trees & bushes are GPU-instanced in HuntingZoneV3Lookdev.BuildBatchedCloverFlora (6 MultiMesh draw calls);
                 // keep the lightweight Node3D marker in the chunk so prop IDs & ground-delta probes stay 100% intact.
@@ -1690,7 +1691,7 @@ namespace AtlasWorld.Client.World
                 instance.Rotation = new Vector3(0f, prop.RotY, 0f);
                 instance.Scale = Vector3.One * prop.Scale;
                 EntityView.ApplyAnimeToonShading(instance, EntityKind.Npc, includeOutline: false);
-                if (HuntingZoneV3Lookdev.IsCloverSouthGate(_doc))
+                if (IsLegacyCloverLookdev)
                 {
                     if (IsLowShadowClutter(prop.AssetPath))
                         DisableShadowsRecursive(instance);
