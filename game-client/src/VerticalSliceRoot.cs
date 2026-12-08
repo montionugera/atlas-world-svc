@@ -231,6 +231,17 @@ namespace AtlasWorld.Client
                 return;
             }
 
+            // F-381 modular elf outfit probe (ATLAS_VERIFY_MODULAR_OUTFIT=1 or --verify-modular-outfit): multi-frame like F-174.
+            if (ModularOutfitVerify.Requested())
+            {
+                SetProcess(false);
+                SetPhysicsProcess(false);
+                SetProcessInput(false);
+                SetProcessUnhandledInput(false);
+                AddChild(new ModularOutfitVerify { Name = "ModularOutfitVerify" });
+                return;
+            }
+
             // F-183 grey-box probe (ATLAS_VERIFY_MARO_BELL=1; ATLAS_RENDER_MARO_BELL=<dir> also saves screenshots).
             if (OS.GetEnvironment("ATLAS_VERIFY_MARO_BELL") == "1")
             {

@@ -132,6 +132,7 @@ namespace AtlasWorld.Client.World
                 mesh.Skeleton = mesh.GetPathTo(MasterSkeleton);
             }
             partRoot.Free();
+            EntityView.ApplyAnimeToonShading(container, EntityKind.Player);
 
             _slots[slot] = new Slot { Root = container, HiddenRegions = regions };
             RefreshBodyMasks();
@@ -159,6 +160,7 @@ namespace AtlasWorld.Client.World
             // Parts are authored in model space (W1 hairPart: X/Z-centred, free Y), so undo the bone's rest offset.
             partRoot.Transform = MasterSkeleton.GetBoneGlobalRest(boneIdx).AffineInverse();
             attachment.AddChild(partRoot);
+            EntityView.ApplyAnimeToonShading(partRoot, EntityKind.Player);
 
             SecondarySpringPhysics? springs = null;
             Skeleton3D? slotSkeleton = FindSkeleton(partRoot);
@@ -189,7 +191,13 @@ namespace AtlasWorld.Client.World
         public override void _Process(double delta)
         {
             foreach (Slot slot in _slots.Values)
-                slot.Springs?.Step(delta);
+            {
+                if (slot.Springs == null)
+                    continue;
+                // The attachment otherwise follows the bone only after the deferred skeleton update, one frame late.
+                (slot.Root as BoneAttachment3D)?.OnSkeletonUpdate();
+                slot.Springs.Step(delta);
+            }
         }
 
         private HashSet<string> HiddenRegionSet()

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using AtlasWorld.Client.Content;
 using AtlasWorld.Client.Meta;
 using AtlasWorld.Client.World;
 
@@ -49,10 +50,11 @@ namespace AtlasWorld.Client.UI.Widgets
         public event Action<string>? GrowthActionTriggered;
 
         public record WardrobeItem(string Id, string Name, string Slot, int Rarity, string Stats, Color ColorTint, string? AssetPath = null,
-            string? AttachBone = null, string[]? HideBodyRegions = null);
+            string? AttachBone = null, string[]? HideBodyRegions = null, string? ManifestId = null);
 
         /// <summary>Pull-only female-elf pilot base (W2A); tracked scenes never reference studio-cache (Guard W).</summary>
         public const string PilotBaseScenePath = "res://studio-cache/char_elf_f_base.glb";
+        public const string PilotBaseManifestId = "char:elf_f_base";
         public const string FallbackBaseScenePath = "res://assets/characters/player_knight.glb";
         public const string PreviewModelName = "PreviewModel";
 
@@ -85,9 +87,11 @@ namespace AtlasWorld.Client.UI.Widgets
                 new("arm_robe_01", "Mage's Silk Robe [เสื้อคลุมผ้าไหม]", "armor", 3, "M.DEF +75 | MAX SP +350 | INT +8", Design.Palette.Info),
                 new("arm_sailor_01", "Sailor Uniform [ชุดกลาสี]", "armor", 4, "ALL STATS +5 | MOVEMENT +15%", Design.Palette.Bronze400),
                 new("arm_elf_hearthbloom_scout", "Hearthbloom Explorer [ชุดนักสำรวจฮาร์ธบลูม]", "armor", 3, "P.DEF +40 | AGI +6 | MOVEMENT +5%", Design.Palette.Success,
-                    "res://studio-cache/outfit_elf_hearthbloom_scout.glb", HideBodyRegions: new[] { "BodyTorsoMesh", "BodyLegsMesh", "BodyFeetMesh" }),
+                    "res://studio-cache/outfit_elf_hearthbloom_scout.glb", HideBodyRegions: new[] { "BodyTorsoMesh", "BodyLegsMesh", "BodyFeetMesh" },
+                    ManifestId: "outfit:elf_hearthbloom_scout"),
                 new("arm_elf_cala_knight", "Cala-Pattern Light Brigandine [เกราะเบาลายคาล่า]", "armor", 4, "P.DEF +85 | VIT +6 | HP +900", Design.Palette.Info,
-                    "res://studio-cache/outfit_elf_cala_knight.glb", HideBodyRegions: new[] { "BodyTorsoMesh", "BodyArmsMesh", "BodyLegsMesh", "BodyFeetMesh" }),
+                    "res://studio-cache/outfit_elf_cala_knight.glb", HideBodyRegions: new[] { "BodyTorsoMesh", "BodyArmsMesh", "BodyLegsMesh", "BodyFeetMesh" },
+                    ManifestId: "outfit:elf_cala_knight"),
             },
             ["hair"] = new()
             {
@@ -95,7 +99,7 @@ namespace AtlasWorld.Client.UI.Widgets
                 new("hair_twintail", "Sailor Twintail [ทวินเทลสีส้ม]", "hair", 3, "FASHION +50 | CHARM +8", Design.Palette.Gold400),
                 new("hair_ponytail", "Knight's Ponytail [หางม้าอัศวิน]", "hair", 2, "FASHION +30 | AGI +2", Design.Palette.Bronze400),
                 new("hair_elf_long_wave", "Elf Long Wave [ผมยาวลอนเอลฟ์]", "hair", 3, "FASHION +45 | CHARM +6", Design.Palette.Gold400,
-                    "res://studio-cache/hair_elf_long_wave.glb", AttachBone: "Head"),
+                    "res://studio-cache/hair_elf_long_wave.glb", AttachBone: "Head", ManifestId: "hair:elf_long_wave"),
             },
             ["sets"] = new()
             {
@@ -185,19 +189,47 @@ namespace AtlasWorld.Client.UI.Widgets
             SelectCategory("weapons");
         }
 
-        /// <summary>Instances the preview character at runtime: the pulled elf pilot base when present, else the tracked knight.</summary>
+        /// <summary>
+        /// A modular scene by manifest id when the id is registered (content-addressed <c>studio-pull</c> hashes), else the
+        /// local pilot cache path. A registered id whose scene does not load yields null, never the capsule or the knight.
+        /// </summary>
+        public static PackedScene? ResolvePart(string? manifestId, string? pilotPath, out string source, AssetRegistry? registry = null)
+        {
+            registry ??= AssetRegistry.Instance;
+            if (manifestId != null && registry != null && registry.IsRegistered(manifestId))
+            {
+                source = manifestId;
+                PackedScene scene = registry.Resolve(manifestId, out ResolveTier tier);
+                return tier == ResolveTier.Capsule ? null : scene;
+            }
+            source = pilotPath ?? "";
+            return pilotPath != null && ResourceLoader.Exists(pilotPath) ? ResourceLoader.Load<PackedScene>(pilotPath) : null;
+        }
+
+        /// <summary>The modular elf base (manifest, then pilot cache); the tracked knight only when neither loads, with a warning.</summary>
+        public static PackedScene? ResolveBaseScene(out string source)
+        {
+            PackedScene? scene = ResolvePart(PilotBaseManifestId, PilotBaseScenePath, out source);
+            if (scene != null)
+                return scene;
+            GD.PushWarning($"[Wardrobe] modular base '{source}' is not pulled (node scripts/studio-pull.mjs); preview falls back to {FallbackBaseScenePath}.");
+            source = FallbackBaseScenePath;
+            return ResourceLoader.Load<PackedScene>(FallbackBaseScenePath);
+        }
+
+        /// <summary>Instances the preview character at runtime: the modular elf base when pulled, else the tracked knight.</summary>
         private void EnsurePreviewModel()
         {
             if (PreviewAvatar == null || PreviewAvatar.GetNodeOrNull(PreviewModelName) != null)
                 return;
-            string path = ResourceLoader.Exists(PilotBaseScenePath) ? PilotBaseScenePath : FallbackBaseScenePath;
-            if (ResourceLoader.Load<PackedScene>(path)?.Instantiate() is not Node3D model)
+            if (ResolveBaseScene(out string source)?.Instantiate() is not Node3D model)
             {
-                GD.PushWarning($"[Wardrobe] preview character '{path}' did not instance a Node3D.");
+                GD.PushWarning($"[Wardrobe] preview character '{source}' did not instance a Node3D.");
                 return;
             }
             model.Name = PreviewModelName;
             PreviewAvatar.AddChild(model);
+            EntityView.ApplyAnimeToonShading(model, EntityKind.Player);
         }
 
         private void EnsureRefineAndCardControls()
@@ -456,22 +488,22 @@ namespace AtlasWorld.Client.UI.Widgets
             WardrobeItem? item = FindItem(itemId);
             if (item == null)
                 return;
-            if (item.AssetPath is not { Length: > 0 } partPath)
+            if (item.AssetPath == null && item.ManifestId == null)
             {
                 avatarRoot.GetNodeOrNull<ModularAvatarAssembler>(ModularAvatarAssembler.NodeName)?.Unequip(item.Slot);
                 return;
             }
-            if (!ResourceLoader.Exists(partPath))
+            PackedScene? part = ResolvePart(item.ManifestId, item.AssetPath, out string source);
+            if (part == null)
             {
-                GD.Print($"[Wardrobe] modular part '{partPath}' is not pulled yet (node scripts/studio-pull.mjs); {item.Name} stays tint-only.");
+                GD.PushWarning($"[Wardrobe] modular part '{source}' did not load (pull it: node scripts/studio-pull.mjs); {item.Name} stays tint-only.");
                 return;
             }
 
             ModularAvatarAssembler? assembler = ModularAvatarAssembler.For(avatarRoot);
-            PackedScene? part = ResourceLoader.Load<PackedScene>(partPath);
-            if (assembler == null || part == null)
+            if (assembler == null)
             {
-                GD.PushWarning($"[Wardrobe] cannot equip '{itemId}': {(assembler == null ? "avatar has no Skeleton3D" : $"'{partPath}' is not a scene")}.");
+                GD.PushWarning($"[Wardrobe] cannot equip '{itemId}': avatar has no Skeleton3D.");
                 return;
             }
 

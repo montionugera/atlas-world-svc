@@ -1,0 +1,584 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Godot;
+using AtlasWorld.Client.Content;
+using AtlasWorld.Client.UI.Widgets;
+
+namespace AtlasWorld.Client.World
+{
+    /// <summary>
+    /// F-381 probe (ATLAS_VERIFY_MODULAR_OUTFIT=1 or --verify-modular-outfit), run by VerticalSliceRoot.
+    /// Stage 1: equips the pulled female-elf pilot parts through <see cref="WardrobeModal.AttachEquipmentToAvatar"/> and
+    /// asserts resolution, rebind parity, body masks, toon shading, hair springs and hand sockets over real run/attack frames.
+    /// Stage 2 (windowed runs only): idle/walk/run/attack x front/3-4/side/back contact sheets in ATLAS_RENDER_MODULAR_OUTFIT
+    /// (default /tmp/elf-w2c-verify). Prints one "MODULAR_OUTFIT_VERIFY RESULT: PASS|FAIL" line and quits 0/1.
+    /// </summary>
+    public sealed partial class ModularOutfitVerify : Node
+    {
+        public const string CmdlineFlag = "--verify-modular-outfit";
+        private const string Tag = "[ModularOutfitVerify]";
+        private const string HairId = "hair_elf_long_wave";
+        private const string ScoutId = "arm_elf_hearthbloom_scout";
+        private const string CalaId = "arm_elf_cala_knight";
+        private const int ExpectedHairBones = 12;
+        private const float SocketToleranceM = 0.001f;
+        private static readonly string[] Views = { "front", "three_quarter", "side", "back" };
+        private static readonly float[] ViewYawDeg = { 0f, 45f, 90f, 180f };
+        private static readonly (string clip, double t)[] Poses = { ("idle", 0.5), ("walk", 0.25), ("run", 0.17), ("attack", 0.4) };
+
+        private int _failures;
+        private readonly Dictionary<string, string> _metrics = new();
+        private SubViewport _vp = null!;
+        private Node3D _avatar = null!;
+        private Node3D _model = null!;
+        private Skeleton3D _master = null!;
+        private AnimationPlayer _player = null!;
+        private Camera3D _camera = null!;
+        private Vector3 _forward = Vector3.Back;
+        private float _height = 1.6f;
+        private int _headBone = -1;
+
+        private BoneAttachment3D? _hairAttachment;
+        private bool _sampleStepLag;
+        private float _maxStepLagM;
+
+        public static bool Requested() =>
+            OS.GetEnvironment("ATLAS_VERIFY_MODULAR_OUTFIT") == "1" ||
+            Array.IndexOf(OS.GetCmdlineArgs(), CmdlineFlag) >= 0 ||
+            Array.IndexOf(OS.GetCmdlineUserArgs(), CmdlineFlag) >= 0;
+
+        public override async void _Ready()
+        {
+            ProcessPriority = 200;
+            Engine.MaxFps = 60;
+            GD.Print($"{Tag} BEGIN");
+            try
+            {
+                await RunAll();
+            }
+            catch (Exception ex)
+            {
+                Report($"no exception escaped the probe ({ex.GetType().Name}: {ex.Message})", false);
+            }
+            Engine.TimeScale = 1.0;
+            var parts = new List<string>();
+            foreach (KeyValuePair<string, string> kv in _metrics)
+                parts.Add($"{kv.Key}={kv.Value}");
+            GD.Print($"{Tag} METRICS {string.Join(" ", parts)}");
+            bool pass = _failures == 0;
+            GD.Print(pass ? $"{Tag} MODULAR_OUTFIT_VERIFY RESULT: PASS" : $"{Tag} MODULAR_OUTFIT_VERIFY RESULT: FAIL ({_failures} case(s))");
+            GetTree().Quit(pass ? 0 : 1);
+        }
+
+        // Runs after the assembler (priority 100): the hair attachment must already sit on this frame's head pose.
+        public override void _Process(double delta)
+        {
+            if (!_sampleStepLag || _hairAttachment == null || !IsInstanceValid(_hairAttachment))
+                return;
+            Vector3 head = (_master.GlobalTransform * _master.GetBoneGlobalPose(_headBone)).Origin;
+            _maxStepLagM = Mathf.Max(_maxStepLagM, _hairAttachment.GlobalTransform.Origin.DistanceTo(head));
+        }
+
+        private async Task RunAll()
+        {
+            CheckResolution();
+            if (!BuildStage())
+                return;
+            int boneCount = _master.GetBoneCount();
+            Metric("master_bones", boneCount.ToString());
+            Report("base model is toon shaded", CountRawMaterials(_model, out _) == 0);
+
+            WardrobeModal.AttachEquipmentToAvatar(_avatar, HairId);
+            WardrobeModal.AttachEquipmentToAvatar(_avatar, ScoutId);
+            ModularAvatarAssembler? assembler = _avatar.GetNodeOrNull<ModularAvatarAssembler>(ModularAvatarAssembler.NodeName);
+            if (!Report("assembler mounted hair + Hearthbloom Scout", assembler != null &&
+                    assembler.GetSlotRoot("hair") != null && assembler.GetSlotRoot("armor") != null))
+                return;
+            await NextFrames(2);
+            CheckMountedPart(assembler!, "hair", "hair_elf_long_wave");
+            CheckMountedPart(assembler!, "armor", "scout");
+            CheckRebindParity("scout", "outfit:elf_hearthbloom_scout", "res://studio-cache/outfit_elf_hearthbloom_scout.glb");
+            CheckMasks(assembler!, "scout", hidden: new[] { "BodyTorsoMesh", "BodyLegsMesh", "BodyFeetMesh" });
+
+            _hairAttachment = assembler!.GetSlotRoot("hair") as BoneAttachment3D;
+            SecondarySpringPhysics? springs = assembler.GetSlotSprings("hair");
+            Metric("hair_spring_links", (springs?.ActiveLinkCount ?? 0).ToString());
+            Report($"hair springs drive all {ExpectedHairBones} sec_hair_* bones (got {springs?.ActiveLinkCount ?? 0})",
+                springs?.ActiveLinkCount == ExpectedHairBones && CountSecBones() == ExpectedHairBones);
+
+            BoneAttachment3D? weaponSocket = EquipWeapon(out Node3D? weapon);
+            BoneAttachment3D shieldSocket = MountShield(out Node3D shield);
+            await MotionCheck("run", 1.2, 3.5f, weaponSocket, weapon, shieldSocket, shield);
+            await MotionCheck("attack", 1.2, 0f, weaponSocket, weapon, shieldSocket, shield);
+
+            WardrobeModal.AttachEquipmentToAvatar(_avatar, CalaId);
+            await NextFrames(2);
+            Report("swap leaves exactly one armor slot node",
+                CountChildrenNamed(_master, ModularAvatarAssembler.SlotNodePrefix + "armor") == 1);
+            CheckMountedPart(assembler, "armor", "cala");
+            CheckRebindParity("cala", "outfit:elf_cala_knight", "res://studio-cache/outfit_elf_cala_knight.glb");
+            CheckMasks(assembler, "cala", hidden: new[] { "BodyTorsoMesh", "BodyArmsMesh", "BodyLegsMesh", "BodyFeetMesh" });
+            await MotionCheck("attack_cala", 1.2, 0f, weaponSocket, weapon, shieldSocket, shield, clip: "attack");
+
+            if (OutputDir() is { } dir)
+            {
+                await RenderSheet(dir, "w2c_cala_knight.png", Poses);
+                WardrobeModal.AttachEquipmentToAvatar(_avatar, ScoutId);
+                await NextFrames(2);
+                await RenderSheet(dir, "w2c_hearthbloom_scout.png", Poses);
+            }
+
+            assembler.Unequip("armor");
+            await NextFrames(2);
+            Report("unequip frees the armor slot", assembler.GetSlotRoot("armor") == null &&
+                CountChildrenNamed(_master, ModularAvatarAssembler.SlotNodePrefix + "armor") == 0);
+            CheckMasks(assembler, "unequipped", hidden: Array.Empty<string>());
+            if (OutputDir() is { } baseDir)
+                await RenderSheet(baseDir, "w2c_base_unequipped.png", new[] { ("idle", 0.5) });
+            Report($"master skeleton bone count unchanged ({boneCount} -> {_master.GetBoneCount()})", _master.GetBoneCount() == boneCount);
+        }
+
+        private void CheckResolution()
+        {
+            string fixture = "user://f381_fixture_manifest.json";
+            using (FileAccess? f = FileAccess.Open(fixture, FileAccess.ModeFlags.Write))
+            {
+                f?.StoreString("{\"version\":2,\"entries\":{" +
+                    "\"outfit:elf_cala_knight\":{\"scene\":\"res://studio-cache/outfit_elf_cala_knight.glb\",\"kind\":\"outfitPart\",\"tier\":\"bespoke\"}," +
+                    "\"outfit:gone\":{\"scene\":\"res://studio-cache/f381_missing.glb\",\"kind\":\"outfitPart\",\"tier\":\"bespoke\"}}}");
+            }
+            var reg = new AssetRegistry();
+            try
+            {
+                reg.LoadManifest(fixture);
+                PackedScene? hit = WardrobeModal.ResolvePart("outfit:elf_cala_knight", "res://nowhere.glb", out string src, reg);
+                Report($"registered id resolves through the manifest (source={src})",
+                    hit != null && src == "outfit:elf_cala_knight" && hit.ResourcePath.EndsWith("outfit_elf_cala_knight.glb", StringComparison.Ordinal));
+                PackedScene? gone = WardrobeModal.ResolvePart("outfit:gone", WardrobeModal.PilotBaseScenePath, out string goneSrc, reg);
+                Report("registered id with an unloadable scene yields null (no capsule, no pilot fallback)", gone == null && goneSrc == "outfit:gone");
+                PackedScene? pilot = WardrobeModal.ResolvePart("outfit:unregistered", "res://studio-cache/outfit_elf_hearthbloom_scout.glb", out string pilotSrc, reg);
+                Report("unregistered id falls back to the pilot cache path", pilot != null && pilotSrc.StartsWith("res://studio-cache/", StringComparison.Ordinal));
+            }
+            finally
+            {
+                reg.Free();
+                DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(fixture));
+            }
+        }
+
+        private bool BuildStage()
+        {
+            PackedScene? baseScene = WardrobeModal.ResolveBaseScene(out string source);
+            Metric("base_source", source);
+            if (!Report($"base resolves to the modular elf, not the knight (source={source})",
+                    baseScene != null && source != WardrobeModal.FallbackBaseScenePath))
+                return false;
+
+            _vp = new SubViewport { Size = new Vector2I(512, 576), OwnWorld3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
+            AddChild(_vp);
+            var env = new Godot.Environment
+            {
+                BackgroundMode = Godot.Environment.BGMode.Color,
+                BackgroundColor = new Color(0.36f, 0.39f, 0.43f),
+                AmbientLightSource = Godot.Environment.AmbientSource.Color,
+                AmbientLightColor = new Color(0.85f, 0.85f, 0.9f),
+                AmbientLightEnergy = 0.6f,
+            };
+            _vp.AddChild(new WorldEnvironment { Environment = env });
+            var sun = new DirectionalLight3D { LightEnergy = 1.2f };
+            _vp.AddChild(sun);
+            sun.RotationDegrees = new Vector3(-50f, 30f, 0f);
+            _camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Current = true };
+            _vp.AddChild(_camera);
+
+            _avatar = new Node3D { Name = "ElfAvatar" };
+            _vp.AddChild(_avatar);
+            _model = baseScene!.Instantiate<Node3D>();
+            _model.Name = WardrobeModal.PreviewModelName;
+            _avatar.AddChild(_model);
+            EntityView.ApplyAnimeToonShading(_model, EntityKind.Player);
+
+            Skeleton3D? master = FindFirst<Skeleton3D>(_model);
+            AnimationPlayer? player = FindFirst<AnimationPlayer>(_model);
+            int regions = 0;
+            foreach (string n in ModularAvatarAssembler.BodyRegionMeshNames)
+            {
+                if (master?.FindChild(n, true, false) != null)
+                    regions++;
+            }
+            if (!Report($"base has a Skeleton3D, an AnimationPlayer and the five Body*Mesh regions (found {regions})",
+                    master != null && player != null && regions == ModularAvatarAssembler.BodyRegionMeshNames.Count))
+                return false;
+            _master = master!;
+            _player = player!;
+            foreach (string clip in new[] { "idle", "walk", "run", "attack" })
+            {
+                if (!Report($"base has clip '{clip}'", _player.HasAnimation(clip)))
+                    return false;
+                if (clip != "attack")
+                    _player.GetAnimation(clip).LoopMode = Animation.LoopModeEnum.Linear;
+            }
+            _headBone = _master.FindBone("Head");
+            int front = _master.FindBone("headfront");
+            if (_headBone >= 0 && front >= 0)
+            {
+                Vector3 d = _master.GetBoneGlobalRest(front).Origin - _master.GetBoneGlobalRest(_headBone).Origin;
+                d.Y = 0f;
+                if (d.LengthSquared() > 1e-6f)
+                    _forward = (_master.GlobalTransform.Basis * d).Normalized();
+            }
+            if (_headBone >= 0)
+                _height = (_master.GlobalTransform * _master.GetBoneGlobalRest(_headBone)).Origin.Y + 0.2f;
+            Metric("avatar_height_m", _height.ToString("F2"));
+            _player.Play("idle");
+            return Report("Head bone present", _headBone >= 0);
+        }
+
+        private void CheckMountedPart(ModularAvatarAssembler assembler, string slot, string label)
+        {
+            Node3D? root = assembler.GetSlotRoot(slot);
+            var meshes = new List<MeshInstance3D>();
+            if (root != null)
+                CollectMeshes(root, meshes);
+            int outline = 0;
+            int raw = root == null ? -1 : CountRawMaterials(root, out outline);
+            Metric($"{label}_meshes", meshes.Count.ToString());
+            Metric($"{label}_raw_std_materials", raw.ToString());
+            Report($"{label}: mesh mounted with toon materials (meshes={meshes.Count}, raw StandardMaterial3D={raw})",
+                meshes.Count > 0 && raw == 0);
+            int doubleSidedHair = root == null ? 0 : CountDoubleSidedHair(root);
+            Metric($"{label}_outline_surfaces", outline.ToString());
+            // EntityView skips the outline hull on double-sided hair (it would shell the strands), so those surfaces are exempt.
+            Report($"{label}: outline ShaderMaterial on every surface but double-sided hair (outlined={outline}, double-sided hair={doubleSidedHair})",
+                outline > 0 || (doubleSidedHair > 0 && outline + doubleSidedHair >= SurfaceCount(root!)));
+        }
+
+        private void CheckRebindParity(string label, string manifestId, string pilotPath)
+        {
+            PackedScene? scene = WardrobeModal.ResolvePart(manifestId, pilotPath, out _);
+            if (scene?.Instantiate() is not Node3D part)
+            {
+                Report($"{label}: part scene instances for parity", false);
+                return;
+            }
+            try
+            {
+                Skeleton3D? partSkel = FindFirst<Skeleton3D>(part);
+                var meshes = new List<MeshInstance3D>();
+                CollectMeshes(part, meshes);
+                float maxMm = 0f, maxDeg = 0f;
+                int binds = 0;
+                foreach (MeshInstance3D m in meshes)
+                {
+                    if (m.Skin == null || partSkel == null)
+                        continue;
+                    for (int i = 0; i < m.Skin.GetBindCount(); i++)
+                    {
+                        string name = m.Skin.GetBindName(i);
+                        int pb = partSkel.FindBone(name), mb = _master.FindBone(name);
+                        if (pb < 0 || mb < 0)
+                        {
+                            maxMm = float.PositiveInfinity;
+                            continue;
+                        }
+                        Transform3D a = partSkel.GetBoneGlobalRest(pb), b = _master.GetBoneGlobalRest(mb);
+                        maxMm = Mathf.Max(maxMm, a.Origin.DistanceTo(b.Origin) * 1000f);
+                        maxDeg = Mathf.Max(maxDeg, Mathf.RadToDeg(a.Basis.GetRotationQuaternion().AngleTo(b.Basis.GetRotationQuaternion())));
+                        binds++;
+                    }
+                }
+                Metric($"{label}_rebind_max_mm", maxMm.ToString("F4"));
+                Metric($"{label}_rebind_max_deg", maxDeg.ToString("F4"));
+                Report($"{label}: rebind parity over {binds} binds pos={maxMm:F4}mm (<=1) rot={maxDeg:F4}deg (<=0.5)",
+                    binds > 0 && maxMm <= 1f && maxDeg <= 0.5f);
+            }
+            finally
+            {
+                part.Free();
+            }
+        }
+
+        private void CheckMasks(ModularAvatarAssembler assembler, string label, string[] hidden)
+        {
+            var wrong = new List<string>();
+            foreach (string region in ModularAvatarAssembler.BodyRegionMeshNames)
+            {
+                bool shouldHide = Array.IndexOf(hidden, region) >= 0;
+                if (_master.FindChild(region, true, false) is not Node3D node || node.Visible == shouldHide)
+                    wrong.Add(region);
+            }
+            Report($"{label}: body masks hide [{string.Join(",", hidden)}] only{(wrong.Count > 0 ? $" (wrong: {string.Join(",", wrong)})" : "")}",
+                wrong.Count == 0);
+        }
+
+        private BoneAttachment3D? EquipWeapon(out Node3D? weapon)
+        {
+            var socket = new WeaponSocket(_model);
+            weapon = socket.EquipByKey("kk_sword_a");
+            Report($"sword mounts on '{socket.Attachment?.BoneName}'", weapon != null && socket.Attachment?.BoneName == "prop_weapon_r");
+            return socket.Attachment;
+        }
+
+        private BoneAttachment3D MountShield(out Node3D shield)
+        {
+            var socket = new BoneAttachment3D { Name = "probe_shield_l", BoneName = "prop_shield_l" };
+            _master.AddChild(socket);
+            var mesh = new MeshInstance3D
+            {
+                Name = "probe_shield",
+                Mesh = new CylinderMesh { TopRadius = 0.16f, BottomRadius = 0.16f, Height = 0.03f },
+                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.55f, 0.35f, 0.15f), DiffuseMode = BaseMaterial3D.DiffuseModeEnum.Toon },
+            };
+            socket.AddChild(mesh);
+            mesh.RotationDegrees = new Vector3(90f, 0f, 0f);
+            shield = mesh;
+            Report("shield socket bone prop_shield_l exists", _master.FindBone("prop_shield_l") >= 0);
+            return socket;
+        }
+
+        private async Task MotionCheck(string label, double seconds, float speed, BoneAttachment3D? weaponSocket, Node3D? weapon,
+            BoneAttachment3D shieldSocket, Node3D shield, string? clip = null)
+        {
+            clip ??= label;
+            Skeleton3D? hairSkel = _hairAttachment != null ? FindFirst<Skeleton3D>(_hairAttachment) : null;
+            var sec = new List<int>();
+            if (hairSkel != null)
+            {
+                for (int i = 0; i < hairSkel.GetBoneCount(); i++)
+                {
+                    if (hairSkel.GetBoneName(i).StartsWith("sec_hair_", StringComparison.Ordinal))
+                        sec.Add(i);
+                }
+            }
+            Vector3 start = _avatar.Position;
+            _player.Play(clip);
+            _player.Seek(0.0, true);
+            _maxStepLagM = 0f;
+            _sampleStepLag = true;
+            float maxSway = 0f, maxSocketErr = 0f, maxHairDetach = 0f;
+            int nonFinite = 0, frames = 0;
+            Vector3? handMin = null, handMax = null;
+            bool socketsAttached = true;
+            ulong t0 = Time.GetTicksMsec();
+            while (Time.GetTicksMsec() - t0 < seconds * 1000.0)
+            {
+                double dt = GetProcessDeltaTime();
+                if (speed > 0f)
+                    _avatar.Position += _forward * speed * (float)dt;
+                await NextFrames(1);
+                frames++;
+                Transform3D masterWorld = _master.GlobalTransform;
+                if (hairSkel != null)
+                {
+                    Transform3D hairWorld = hairSkel.GlobalTransform;
+                    foreach (int b in sec)
+                    {
+                        Transform3D pose = hairSkel.GetBoneGlobalPose(b);
+                        if (!pose.Origin.IsFinite() || !pose.Basis.X.IsFinite() || !pose.Basis.Y.IsFinite() || !pose.Basis.Z.IsFinite())
+                        {
+                            nonFinite++;
+                            continue;
+                        }
+                        maxSway = Mathf.Max(maxSway, (hairWorld * pose.Origin).DistanceTo(hairWorld * hairSkel.GetBoneGlobalRest(b).Origin));
+                    }
+                    Vector3 head = (masterWorld * _master.GetBoneGlobalPose(_headBone)).Origin;
+                    maxHairDetach = Mathf.Max(maxHairDetach, _hairAttachment!.GlobalTransform.Origin.DistanceTo(head));
+                }
+                foreach (BoneAttachment3D? socket in new[] { weaponSocket, shieldSocket })
+                {
+                    if (socket == null)
+                        continue;
+                    Vector3 bone = (masterWorld * _master.GetBoneGlobalPose(_master.FindBone(socket.BoneName))).Origin;
+                    maxSocketErr = Mathf.Max(maxSocketErr, socket.GlobalTransform.Origin.DistanceTo(bone));
+                    if (socket == weaponSocket)
+                    {
+                        handMin = handMin is { } mn ? mn.Min(bone - masterWorld.Origin) : bone - masterWorld.Origin;
+                        handMax = handMax is { } mx ? mx.Max(bone - masterWorld.Origin) : bone - masterWorld.Origin;
+                    }
+                }
+                socketsAttached &= weapon != null && IsInstanceValid(weapon) && weapon.GetParent() == weaponSocket &&
+                    IsInstanceValid(shield) && shield.GetParent() == shieldSocket;
+            }
+            _sampleStepLag = false;
+            _avatar.Position = start;
+            float handTravel = handMin is { } lo && handMax is { } hi ? (hi - lo).Length() : 0f;
+
+            Metric($"{label}_frames", frames.ToString());
+            Metric($"{label}_hair_sway_max_m", maxSway.ToString("F4"));
+            Metric($"{label}_hair_nonfinite", nonFinite.ToString());
+            Metric($"{label}_hair_step_lag_mm", (_maxStepLagM * 1000f).ToString("F3"));
+            Metric($"{label}_hair_detach_mm", (maxHairDetach * 1000f).ToString("F3"));
+            Metric($"{label}_socket_err_mm", (maxSocketErr * 1000f).ToString("F3"));
+            Metric($"{label}_hand_travel_m", handTravel.ToString("F3"));
+            Report($"{label}: {frames} frames sampled", frames >= 30);
+            Report($"{label}: 0 NaN/Inf hair bone transforms (got {nonFinite})", nonFinite == 0);
+            Report($"{label}: hair sway {maxSway:F4}m in (0.005, 0.35)", maxSway > 0.005f && maxSway < 0.35f);
+            Report($"{label}: hair attachment on this frame's head pose at spring step (lag {_maxStepLagM * 1000f:F3}mm <= 1)",
+                _maxStepLagM <= SocketToleranceM);
+            Report($"{label}: hair stays on the head (detach {maxHairDetach * 1000f:F3}mm <= 1)", maxHairDetach <= SocketToleranceM);
+            Report($"{label}: weapon/shield sockets track their bones (err {maxSocketErr * 1000f:F3}mm <= 1)", maxSocketErr <= SocketToleranceM);
+            Report($"{label}: weapon/shield stay parented to their sockets", socketsAttached);
+            if (clip == "attack")
+                Report($"{label}: right hand animates (travel {handTravel:F3}m > 0.05)", handTravel > 0.05f);
+        }
+
+        private async Task RenderSheet(string dir, string file, (string clip, double t)[] poses)
+        {
+            const int cellW = 512, cellH = 576;
+            Image sheet = Image.CreateEmpty(cellW * Views.Length, cellH * poses.Length, false, Image.Format.Rgba8);
+            Vector3 target = new(0f, _height * 0.5f, 0f);
+            _camera.Size = _height * 1.35f;
+            for (int row = 0; row < poses.Length; row++)
+            {
+                (string clip, double t) = poses[row];
+                _player.Play(clip);
+                _player.Seek(0.0, true);
+                ulong t0 = Time.GetTicksMsec();
+                while (Time.GetTicksMsec() - t0 < t * 1000.0)
+                    await NextFrames(1);
+                Engine.TimeScale = 0.0;
+                for (int col = 0; col < Views.Length; col++)
+                {
+                    Vector3 dirXZ = _forward.Rotated(Vector3.Up, Mathf.DegToRad(ViewYawDeg[col]));
+                    _camera.Position = target + dirXZ * 4f;
+                    _camera.LookAt(target, Vector3.Up);
+                    for (int f = 0; f < 3; f++)
+                        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                    Image shot = _vp.GetTexture().GetImage();
+                    shot.Convert(Image.Format.Rgba8);
+                    sheet.BlitRect(shot, new Rect2I(0, 0, cellW, cellH), new Vector2I(col * cellW, row * cellH));
+                }
+                Engine.TimeScale = 1.0;
+            }
+            DirAccess.MakeDirRecursiveAbsolute(dir);
+            string path = System.IO.Path.Combine(dir, file);
+            Report($"saved {path} ({sheet.GetWidth()}x{sheet.GetHeight()}; rows={string.Join(",", Array.ConvertAll(poses, p => p.clip))}; cols={string.Join(",", Views)})",
+                sheet.SavePng(path) == Error.Ok);
+        }
+
+        private static string? OutputDir()
+        {
+            if (DisplayServer.GetName() == "headless")
+                return null;
+            string dir = OS.GetEnvironment("ATLAS_RENDER_MODULAR_OUTFIT");
+            return string.IsNullOrEmpty(dir) ? "/tmp/elf-w2c-verify" : dir;
+        }
+
+        /// <summary>Surfaces whose active material is a PBR StandardMaterial3D the toon pass never touched.</summary>
+        private static int CountRawMaterials(Node root, out int outlined)
+        {
+            int raw = 0;
+            outlined = 0;
+            var meshes = new List<MeshInstance3D>();
+            CollectMeshes(root, meshes);
+            foreach (MeshInstance3D m in meshes)
+            {
+                for (int i = 0; i < m.Mesh.GetSurfaceCount(); i++)
+                {
+                    Material? active = m.MaterialOverride ?? m.GetSurfaceOverrideMaterial(i) ?? m.Mesh.SurfaceGetMaterial(i);
+                    if (active is StandardMaterial3D s)
+                    {
+                        if (s.DiffuseMode != BaseMaterial3D.DiffuseModeEnum.Toon && s.ShadingMode != BaseMaterial3D.ShadingModeEnum.Unshaded)
+                            raw++;
+                        if (s.NextPass is ShaderMaterial)
+                            outlined++;
+                    }
+                    else if (active == null)
+                    {
+                        raw++;
+                    }
+                }
+            }
+            return raw;
+        }
+
+        private static int SurfaceCount(Node root)
+        {
+            var meshes = new List<MeshInstance3D>();
+            CollectMeshes(root, meshes);
+            int n = 0;
+            foreach (MeshInstance3D m in meshes)
+                n += m.Mesh.GetSurfaceCount();
+            return n;
+        }
+
+        private static int CountDoubleSidedHair(Node root)
+        {
+            var meshes = new List<MeshInstance3D>();
+            CollectMeshes(root, meshes);
+            int n = 0;
+            foreach (MeshInstance3D m in meshes)
+            {
+                for (int i = 0; i < m.Mesh.GetSurfaceCount(); i++)
+                {
+                    if ((m.GetSurfaceOverrideMaterial(i) ?? m.Mesh.SurfaceGetMaterial(i)) is StandardMaterial3D s &&
+                        s.CullMode == BaseMaterial3D.CullModeEnum.Disabled && s.NextPass == null &&
+                        (s.ResourceName ?? "").Contains("hair", StringComparison.OrdinalIgnoreCase))
+                        n++;
+                }
+            }
+            return n;
+        }
+
+        private int CountSecBones()
+        {
+            Skeleton3D? s = _hairAttachment != null ? FindFirst<Skeleton3D>(_hairAttachment) : null;
+            int n = 0;
+            for (int i = 0; s != null && i < s.GetBoneCount(); i++)
+            {
+                if (s.GetBoneName(i).StartsWith("sec_hair_", StringComparison.Ordinal))
+                    n++;
+            }
+            return n;
+        }
+
+        private static int CountChildrenNamed(Node parent, string name)
+        {
+            int n = 0;
+            foreach (Node c in parent.GetChildren())
+            {
+                if (c.Name == name && !c.IsQueuedForDeletion())
+                    n++;
+            }
+            return n;
+        }
+
+        private static void CollectMeshes(Node node, List<MeshInstance3D> into)
+        {
+            if (node is MeshInstance3D m && m.Mesh != null)
+                into.Add(m);
+            foreach (Node c in node.GetChildren())
+                CollectMeshes(c, into);
+        }
+
+        private void Metric(string key, string value) => _metrics[key] = value;
+
+        private async Task NextFrames(int n)
+        {
+            for (int i = 0; i < n; i++)
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+
+        private bool Report(string name, bool ok)
+        {
+            GD.Print($"{Tag} {(ok ? "PASS" : "FAIL")} {name}");
+            if (!ok)
+                _failures++;
+            return ok;
+        }
+
+        private static T? FindFirst<T>(Node node) where T : Node
+        {
+            if (node is T hit)
+                return hit;
+            foreach (Node c in node.GetChildren())
+            {
+                T? found = FindFirst<T>(c);
+                if (found != null)
+                    return found;
+            }
+            return null;
+        }
+    }
+}
