@@ -360,3 +360,159 @@ def test_glb_bounds_compose_node_trs(tmp_path):
     p = write(tmp_path, "t.glb", b"glTF" + struct.pack("<III", 2, 20 + len(js), len(js)) + b"JSON" + js)
     assert s1.glb_local_aabb(p) == ((-2.0, 2.0, -2.0), (2.0, 4.0, 2.0))
 
+
+
+# ---- #275 self-catch guards + L109/L110 folds ---------------------------------------------------
+
+V3_TREE = "res://assets/models/env/maro-bell-v3/kit/maro_hero_tree_emerald.glb"
+LEGACY_GLB = "res://studio-cache/legacy-broadleaf.glb"
+
+
+def add_manifest(root: Path, **entries):
+    path = root / "game-client/assets/manifest.json"
+    doc = json.loads(path.read_text())
+    doc["entries"].update({k: {"scene": v} for k, v in entries.items()})
+    path.write_text(json.dumps(doc))
+
+
+def append_zone(root: Path, text: str):
+    zone_tscn = root / "game-client/scenes/zone.tscn"
+    zone_tscn.write_text(zone_tscn.read_text() + text)
+
+
+def test_legacy_foliage_ban_fails_on_pre_v3_manifest_tree_and_passes_on_maro_v3_kit(zone):
+    root, _ = zone
+    add_manifest(root, **{"env:maro-broadleaf-tree-a": LEGACY_GLB})
+    write(root, "game-client/" + V3_TREE[len("res://"):], glb([-1.0, 0.0, -1.0], [1.0, 5.0, 1.0]))
+    append_zone(root, anchor("Hero", ".", (-8, 0, -8), manifest_id=V3_TREE)
+                + anchor("Bush", ".", (-9, 0, -8), manifest_id=V3_TREE + "#MaroV3_VolBush_Berry")
+                + anchor("Pine", ".", (-10, 0, -8), manifest_id="env:maro-cypress-pine-a"))
+    assert verify(root)["ok"]
+
+    append_zone(root, anchor("Old", ".", (-12, 0, -8), manifest_id="env:maro-bush-b")
+                + anchor("Direct", ".", (-14, 0, -8), manifest_id=LEGACY_GLB + "#Leaf"))
+    prefab = root / "game-client/scenes/prefab.tscn"
+    prefab.write_text(f'[ext_resource type="PackedScene" path="{LEGACY_GLB}" id="9_old"]\n' + prefab.read_text())
+    report = verify(root)
+    assert "legacy_foliage_ban" in failed(report)
+    msg = detail(report, "legacy_foliage_ban")
+    assert "zone.tscn:Old ManifestId=env:maro-bush-b" in msg
+    assert f"zone.tscn:Direct ManifestId={LEGACY_GLB}#Leaf" in msg
+    assert f"prefab.tscn ext_resource {LEGACY_GLB}" in msg
+    assert "maro_v3_volumetric_bushes" in msg
+
+
+def route_check(points):
+    return s1.check_route_smoothness({"routes": [{"id": "r", "points": points}]})
+
+
+def test_route_smoothness_fails_on_sparse_angular_polygon_and_passes_on_subdivided_curve():
+    with pytest.raises(s1.CheckFail, match=r"r\[1\] theta=90.0deg len_prev=40.0m len_next=40.0m"):
+        route_check([[0, 0], [0, 40], [40, 40]])
+    with pytest.raises(s1.CheckFail, match=r"theta=60.0deg"):
+        route_check([[0, 0], [0, 6], [6 * math.sin(math.radians(60)), 6 + 6 * math.cos(math.radians(60))]])
+    arc = [[30 * math.cos(math.radians(a)), 30 * math.sin(math.radians(a))] for a in range(0, 91, 10)]
+    assert "8 interior vertices smooth" in route_check(arc)
+    assert "1 interior vertices" in route_check([[0, 0], [0, 4], [4, 4]])  # short gate turnaround
+
+
+def test_route_smoothness_collapses_duplicate_corner_vertex():
+    with pytest.raises(s1.CheckFail, match=r"r\[1\] theta=90.0deg"):
+        route_check([[0, 0], [0, 20], [0, 20], [20, 20]])
+    with pytest.raises(s1.CheckFail, match="not finite"):
+        route_check([[0, 0], [math.nan, 0], [1, 1]])
+
+
+def test_route_smoothness_runs_in_verify_zone(zone):
+    root, doc = zone
+    route = {"id": "zig", "groundId": "road", "width": 4.0, "points": [[0.0, 0.0], [0.0, 15.0], [12.0, 15.0]]}
+    set_map(root, {**doc, "routes": doc["routes"] + [route]})
+    report = verify(root)
+    assert failed(report) == {"route_smoothness"}
+    assert "zig[1]" in detail(report, "route_smoothness")
+
+
+def test_res_glb_subnode_anchor_uses_glb_bounds_not_proxy(zone):
+    root, _ = zone
+    write(root, "game-client/" + V3_TREE[len("res://"):], glb([-1.0, 0.0, -1.0], [1.0, 5.0, 1.0]))
+    assert s1.anchor_local_aabb(root, {}, V3_TREE + "#Sub") == (((-1.0, 0.0, -1.0), (1.0, 5.0, 1.0)), "glb")
+    append_zone(root, anchor("Hero", ".", (0, 0, 5), manifest_id=V3_TREE + "#Sub"))
+    assert "anchor:res://scenes/zone.tscn:Hero" in detail(verify(root), "sightline_occlusion")
+
+
+def test_biome_tres_chain_is_check_w_scanned(zone):
+    root, doc = zone
+    write(root, "game-client/assets/biomes/meadow/biome_meadow.tres",
+          '[ext_resource type="Material" path="res://assets/biomes/meadow/mat.tres" id="1"]\n')
+    write(root, "game-client/assets/biomes/meadow/mat.tres", "[resource]\n")
+    set_map(root, {**doc, "biomeId": "meadow"})
+    assert verify(root)["ok"]
+    write(root, "game-client/assets/biomes/meadow/mat.tres", '[ext_resource path="res://studio-cache/t.png" id="1"]\n')
+    report = verify(root)
+    assert failed(report) == {"check_w_clean"}
+    assert "mat.tres" in detail(report, "check_w_clean")
+
+
+def test_off_grid_unsnapped_backdrop_is_skipped_but_in_grid_stays_strict(zone):
+    root, _ = zone
+    append_zone(root, anchor("Backdrop", ".", (400, 30, 0), snap=False))
+    report = verify(root)
+    assert report["ok"]
+    assert "distant_backdrops=1" in detail(report, "anchor_grounding")
+    append_zone(root, anchor("FarSnapped", ".", (400, 0, 0), offset=-0.9))
+    assert "FarSnapped" in detail(verify(root), "anchor_grounding")
+
+
+def test_walk_through_portal_is_exempt_but_retaining_wall_arch_occludes(zone):
+    root, _ = zone
+    add_manifest(root, **{"env:hearthbloom-toll-arch": "res://assets/tree.glb",
+                          "env:maro-retaining-wall-arch": "res://assets/tree.glb"})
+    append_zone(root, anchor("Arch", ".", (0, 0, 5), manifest_id="env:hearthbloom-toll-arch"))
+    report = verify(root)
+    assert report["ok"] and "portals=1" in detail(report, "sightline_occlusion")
+    zone_tscn = root / "game-client/scenes/zone.tscn"
+    zone_tscn.write_text(zone_tscn.read_text().replace("env:hearthbloom-toll-arch", "env:maro-retaining-wall-arch"))
+    assert "zone.tscn:Arch" in detail(verify(root), "sightline_occlusion")
+    zone_tscn.write_text(zone_tscn.read_text().replace('TerrainOffsetY = 0.0\n\n', 'TerrainOffsetY = 0.0\nWalkThrough = true\n\n'))
+    assert verify(root)["ok"]
+
+
+def test_nav_fails_on_off_grid_target(zone):  # L109 M1a
+    root, doc = zone
+    set_map(root, {**doc, "landmarks": [{"id": "lost", "x": 900.0, "z": 0.0}]})
+    report = verify(root)
+    assert "nav_connectivity" in failed(report)
+    assert "off the heightgrid: landmarks:lost" in detail(report, "nav_connectivity")
+
+
+def test_anchor_grounding_fails_on_empty_scene(zone):  # L109 M1b
+    root, _ = zone
+    write(root, "game-client/scenes/zone.tscn", '[gd_scene format=3]\n\n[node name="Zone" type="Node3D"]\n')
+    assert "0 ZoneAssetAnchor" in detail(verify(root), "anchor_grounding")
+
+
+def test_check_w_follows_nested_tres_chain(zone):  # L109 M2a
+    root, _ = zone
+    write(root, "game-client/biomes/kit.tres", '[ext_resource path="res://biomes/inner.tres" id="1"]\n')
+    write(root, "game-client/biomes/inner.tres", '[ext_resource path="res://studio-cache/x.glb" id="1"]\n')
+    zone_tscn = root / "game-client/scenes/zone.tscn"
+    zone_tscn.write_text('[ext_resource type="Resource" path="res://biomes/kit.tres" id="3_kit"]\n' + zone_tscn.read_text())
+    assert "inner.tres" in detail(verify(root), "check_w_clean")
+
+
+def test_position_vector3_is_parsed_without_transform(zone):  # L109 M2b
+    root, _ = zone
+    append_zone(root, '[node name="Hover" type="Marker3D" parent="."]\nposition = Vector3(4, 0.5, 4)\n'
+                      'script = ExtResource("1_anc")\nManifestId = "env:unknown"\nSnapToTerrain = false\n\n')
+    assert "floating res://scenes/zone.tscn:Hover dy=+0.50" in detail(verify(root), "anchor_grounding")
+    assert s1.parse_transform("Vector3(1, 2, 3)") == (s1.IDENTITY[0], (1.0, 2.0, 3.0))
+    with pytest.raises(s1.CheckFail):
+        s1.parse_transform("Vector3(1, nan, 3)")
+
+
+@pytest.mark.parametrize("zones", [None, [], "x"])
+def test_gpu_report_non_dict_zones_fails_closed(zone, tmp_path, zones):  # L109 M2c
+    root, _ = zone
+    rp = tmp_path / "gpu.json"
+    rp.write_text(json.dumps({"zones": zones}))
+    assert "is not an object" in detail(verify(root, gpu_report=rp, skip_gpu=False), "gpu_draw_calls")
