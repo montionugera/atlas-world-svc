@@ -1107,6 +1107,8 @@ export async function generateEnv(
       ? `art-forge/${briefId}-colour-grained.png`
       : await execFile("magick", [
           colourSourceLocal,
+          "-seed",
+          String(seed),
           "-blur",
           "0x6",
           "-attenuate",
