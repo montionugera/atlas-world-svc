@@ -60,6 +60,7 @@ namespace AtlasWorld.Client
         private readonly DayNightCycleController _dayNightCycle = new();
         private readonly MmorpgGrowthManager _growth = new();
         private Node3D? _meadowRingRoot;
+        private HuntingZoneSceneLoader.Handle? _zoneScene;
         private string _activeMapId = "freja-south-gate";
         private MaroBellPocDiagnosticsHud? _pocDiagnosticsHud;
         private MaroBellPocController? _maroPoc;
@@ -178,6 +179,13 @@ namespace AtlasWorld.Client
             {
                 SetPhysicsProcess(false);
                 int code = VerifyVerticalSliceProbe.Run(this);
+                GetTree().Quit(code);
+                return;
+            }
+            if (OS.GetEnvironment("ATLAS_VERIFY_HEIGHTGRID") == "1")
+            {
+                SetPhysicsProcess(false);
+                int code = HeightGridVerify.Run(this);
                 GetTree().Quit(code);
                 return;
             }
@@ -1171,7 +1179,7 @@ namespace AtlasWorld.Client
             {
                 foreach (Node group in envProps.GetChildren())
                 {
-                    if (group is not Node3D group3D || group3D == _meadowRingRoot)
+                    if (group is not Node3D group3D || group3D == _meadowRingRoot || group3D == _zoneScene?.Root)
                         continue;
 
                     bool isPathTile = group3D.Name == "CobblestonePath";
@@ -1213,6 +1221,8 @@ namespace AtlasWorld.Client
 
             _mapDoc = UnifiedMapDocument.LoadOrDefault(ResolveMapId(OS.GetEnvironment("ATLAS_MAP_ID")));
             SyncMapFloorAndBounds();
+            if (!string.IsNullOrWhiteSpace(_mapDoc.VisualScene))
+                _zoneScene = HuntingZoneSceneLoader.Load(_mapDoc, envProps);
 
             _chunkStreamer = new MapChunkStreamer(_meadowRingRoot, _mapDoc, _cameraOccluder);
             Vector3 initialFocus = PlayerAvatar?.Position ?? Vector3.Zero;

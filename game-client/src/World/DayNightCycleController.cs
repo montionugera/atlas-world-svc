@@ -55,6 +55,7 @@ namespace AtlasWorld.Client.World
         private float _flickerClock = 0f;
         private float _lastAppliedSkyHour = float.NaN;
         private string? _mapId;
+        private bool _sceneFirst;
         private bool _hasCapturedBaseState;
         private float _baseFogAerialPerspective;
         private float _baseFogSkyAffect;
@@ -81,7 +82,7 @@ namespace AtlasWorld.Client.World
         private float _baseSunShadowBlur;
         private float _baseSunAngularDistance;
 
-        private bool IsCloverV3Sky => HuntingZoneV3Lookdev.IsCloverSouthGate(_mapId);
+        private bool IsCloverV3Sky => !_sceneFirst && HuntingZoneV3Lookdev.IsCloverSouthGate(_mapId);
         public ShaderMaterial? ActiveCloverSkyMaterial => IsCloverV3Sky ? _cloverSkyShaderMat : null;
 
         private readonly struct AtmosphereKeyframe
@@ -308,6 +309,7 @@ namespace AtlasWorld.Client.World
             }
 
             _mapId = mapDoc?.MapId;
+            _sceneFirst = mapDoc?.IsSceneFirst ?? false;
             if (_environment != null)
             {
                 if (IsCloverV3Sky)

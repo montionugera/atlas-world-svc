@@ -104,6 +104,13 @@ namespace AtlasWorld.Client.Core
                 return;
             }
 
+            if (OS.GetEnvironment("ATLAS_VERIFY_HEIGHTGRID") == "1")
+            {
+                int code = HeightGridVerify.Run(this);
+                GetTree().Quit(code);
+                return;
+            }
+
             _config = Config.Load();
             GD.Print($"[GameRoot] endpoint={_config.ColyseusEndpoint} room={_config.RoomName} map={_config.MapId}");
 

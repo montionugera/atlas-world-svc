@@ -1,5 +1,6 @@
 use bevy_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
+use std::path::{Path, PathBuf};
 
 pub const SPAWN_AREAS_JSON: &str = include_str!("../../../content/generated/spawn-areas.json");
 pub const TOWN_MILLCROSS_JSON: &str = include_str!("../../../content/towns/town-millcross.json");
@@ -153,6 +154,118 @@ impl TerrainZones {
     }
 }
 
+/// `ALHG` v1 baked heightgrid, the shared terrain SSoT; `game-client/src/World/BakedHeightGrid.cs`
+/// reads the same bytes and samples with the same float math.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BakedHeightGrid {
+    pub x0: f32,
+    pub z0: f32,
+    pub cell: f32,
+    pub nx: usize,
+    pub nz: usize,
+    heights: Vec<f32>,
+}
+
+const ALHG_HEADER_LEN: usize = 28;
+
+impl BakedHeightGrid {
+    /// Parses and validates an `ALHG` v1 buffer; any malformed input is an error, never a default.
+    pub fn from_bytes(bytes: &[u8]) -> Result<Self, String> {
+        if bytes.len() < ALHG_HEADER_LEN {
+            return Err(format!("truncated header ({} bytes)", bytes.len()));
+        }
+        if &bytes[0..4] != b"ALHG" {
+            return Err("bad magic (expected ALHG)".into());
+        }
+        let word = |o: usize| -> [u8; 4] { [bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]] };
+        let version = u16::from_le_bytes([bytes[4], bytes[5]]);
+        let flags = u16::from_le_bytes([bytes[6], bytes[7]]);
+        if version != 1 {
+            return Err(format!("unsupported version {version}"));
+        }
+        if flags != 0 {
+            return Err(format!("unsupported flags {flags}"));
+        }
+        let (x0, z0, cell) = (
+            f32::from_le_bytes(word(8)),
+            f32::from_le_bytes(word(12)),
+            f32::from_le_bytes(word(16)),
+        );
+        if !x0.is_finite() || !z0.is_finite() || !cell.is_finite() || cell <= 0.0 {
+            return Err(format!("invalid origin/cell x0={x0} z0={z0} cell={cell}"));
+        }
+        let nx = u32::from_le_bytes(word(20)) as usize;
+        let nz = u32::from_le_bytes(word(24)) as usize;
+        if nx < 2 || nz < 2 {
+            return Err(format!("grid must be at least 2x2, got {nx}x{nz}"));
+        }
+        let expected = nx
+            .checked_mul(nz)
+            .and_then(|n| n.checked_mul(4))
+            .and_then(|n| n.checked_add(ALHG_HEADER_LEN))
+            .ok_or_else(|| format!("grid {nx}x{nz} overflows"))?;
+        if bytes.len() != expected {
+            return Err(format!(
+                "byte length {} != expected {expected} for {nx}x{nz}",
+                bytes.len()
+            ));
+        }
+        let heights: Vec<f32> = bytes[ALHG_HEADER_LEN..]
+            .chunks_exact(4)
+            .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]))
+            .collect();
+        if let Some(i) = heights.iter().position(|h| !h.is_finite()) {
+            return Err(format!("non-finite height at index {i}"));
+        }
+        Ok(Self {
+            x0,
+            z0,
+            cell,
+            nx,
+            nz,
+            heights,
+        })
+    }
+
+    /// Loads a repo-relative heightmap, trying `.`, `..` and the crate's parent (repo root) in turn.
+    pub fn load(path: &str) -> Result<Self, String> {
+        let candidates = [
+            PathBuf::from(".").join(path),
+            PathBuf::from("..").join(path),
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(path),
+        ];
+        let found = candidates
+            .iter()
+            .find(|p| p.is_file())
+            .ok_or_else(|| format!("heightmap '{path}' not found (tried {candidates:?})"))?;
+        let bytes = std::fs::read(found).map_err(|e| format!("{}: {e}", found.display()))?;
+        Self::from_bytes(&bytes).map_err(|e| format!("{}: {e}", found.display()))
+    }
+
+    /// Barycentric height on the grid's `u + v <= 1` triangle split, clamped to the grid edge.
+    pub fn sample(&self, wx: f32, wz: f32) -> f32 {
+        let fx = ((wx - self.x0) / self.cell).clamp(0.0, (self.nx - 1) as f32);
+        let fz = ((wz - self.z0) / self.cell).clamp(0.0, (self.nz - 1) as f32);
+        let ix = (fx.floor() as usize).min(self.nx - 2);
+        let iz = (fz.floor() as usize).min(self.nz - 2);
+        let u = fx - ix as f32;
+        let v = fz - iz as f32;
+        let row0 = iz * self.nx + ix;
+        let row1 = row0 + self.nx;
+        let (h00, h10, h01, h11) = (
+            self.heights[row0],
+            self.heights[row0 + 1],
+            self.heights[row1],
+            self.heights[row1 + 1],
+        );
+        if u + v <= 1.0 {
+            h00 + u * (h10 - h00) + v * (h01 - h00)
+        } else {
+            h11 + (1.0 - u) * (h01 - h11) + (1.0 - v) * (h10 - h11)
+        }
+    }
+}
+
 /// Authoritative 3D heightfield & steep-cliff collision solver shared between `server-rs` and `game-client`.
 #[derive(Resource, Debug, Clone)]
 pub struct TerrainHeightfield {
@@ -162,6 +275,8 @@ pub struct TerrainHeightfield {
     pub terrain_amplitude: f32,
     pub height_terraces: Vec<HeightTerrace>,
     pub max_walkable_slope_deg: f32,
+    /// When set, the baked grid replaces the analytic hills and terraces entirely.
+    pub height_grid: Option<BakedHeightGrid>,
 }
 
 impl Default for TerrainHeightfield {
@@ -173,6 +288,7 @@ impl Default for TerrainHeightfield {
             terrain_amplitude: 0.0,
             height_terraces: Vec::new(),
             max_walkable_slope_deg: MAX_WALKABLE_SLOPE_DEG,
+            height_grid: None,
         }
     }
 }
@@ -186,6 +302,7 @@ impl TerrainHeightfield {
             terrain_amplitude: cfg.terrain_amplitude,
             height_terraces: cfg.height_terraces.clone(),
             max_walkable_slope_deg: MAX_WALKABLE_SLOPE_DEG,
+            height_grid: cfg.height_grid.clone(),
         }
     }
 
@@ -206,6 +323,9 @@ impl TerrainHeightfield {
     /// Evaluates the exact terrain height `Y` in 3D world meters at world coordinate `(wx, wz)`.
     /// Mirrors `game-client/src/World/TerrainElevation.cs::SampleHeight(wx, wz)` 1:1.
     pub fn sample_height_world(&self, wx: f32, wz: f32) -> f32 {
+        if let Some(grid) = &self.height_grid {
+            return grid.sample(wx, wz);
+        }
         if self.terrain_amplitude <= 0.001 && self.height_terraces.is_empty() {
             return 0.0;
         }
@@ -262,7 +382,10 @@ impl TerrainHeightfield {
 
     /// Pushes an entity in server coordinates `(sx, sy)` out of any impassable sheer cliff wall (`slope > 35°`).
     pub fn resolve_against_cliffs(&self, sx: &mut f32, sy: &mut f32) -> bool {
-        if self.height_terraces.is_empty() && self.terrain_amplitude <= 0.001 {
+        if self.height_grid.is_none()
+            && self.height_terraces.is_empty()
+            && self.terrain_amplitude <= 0.001
+        {
             return false;
         }
         let (mut wx, mut wz) = self.server_to_world(*sx, *sy);
@@ -334,6 +457,8 @@ pub struct MapConfig {
     /// Where joining players appear; `None` means the arena centre.
     pub player_spawn: Option<(f32, f32)>,
     pub dungeon_portals: Vec<DungeonPortalConfig>,
+    /// Baked `ALHG` terrain declared by the map's `heightmap` field.
+    pub height_grid: Option<BakedHeightGrid>,
 }
 
 #[derive(Deserialize)]
@@ -361,6 +486,9 @@ struct UnifiedMapDoc {
     /// Optional authored join point in server units; absent means the loader's map-centre default.
     #[serde(rename = "playerSpawn", default)]
     player_spawn: Option<SpawnPoint>,
+    /// Optional repo-relative `ALHG` v1 path; a declared but unloadable file aborts the load.
+    #[serde(default)]
+    heightmap: Option<String>,
 }
 
 fn default_map_dim() -> f32 {
@@ -512,13 +640,30 @@ impl MapConfig {
             ],
             player_spawn: Some((200.0, 200.0)),
             dungeon_portals: Vec::new(),
+            height_grid: None,
         }
     }
 
     /// Loads a unified map document (created by the Mac Map Builder) from disk or embedded JSON.
     pub fn from_unified_json(map_id_fallback: &str, raw_json: &str) -> Option<Self> {
-        let doc = serde_json::from_str::<UnifiedMapDoc>(raw_json).ok()?;
-        if doc.spawn_areas.is_empty() && doc.static_obstacles.is_empty() {
+        let doc = match serde_json::from_str::<UnifiedMapDoc>(raw_json) {
+            Ok(doc) => doc,
+            Err(e) if raw_json.contains("\"heightmap\"") => {
+                panic!("map '{map_id_fallback}' declares heightmap but its JSON is invalid: {e}")
+            }
+            Err(_) => return None,
+        };
+        let height_grid = doc
+            .heightmap
+            .as_deref()
+            .map(str::trim)
+            .filter(|p| !p.is_empty())
+            .map(|p| {
+                BakedHeightGrid::load(p).unwrap_or_else(|e| {
+                    panic!("map '{map_id_fallback}' declares heightmap but it failed to load: {e}")
+                })
+            });
+        if height_grid.is_none() && doc.spawn_areas.is_empty() && doc.static_obstacles.is_empty() {
             return None;
         }
         let resolved_id = if doc.map_id.is_empty() {
@@ -537,6 +682,7 @@ impl MapConfig {
             terrain_zones: Self::default_play_terrain_zones(),
             player_spawn: doc.player_spawn.map(|p| (p.x, p.y)),
             dungeon_portals: Self::portals_for_map(resolved_id),
+            height_grid,
         })
     }
 
@@ -563,6 +709,7 @@ impl MapConfig {
                 terrain_zones: Vec::new(),
                 player_spawn: None,
                 dungeon_portals: Vec::new(),
+                height_grid: None,
             },
             "map-for-test-projectile" => Self {
                 map_id: map_id.to_string(),
@@ -583,6 +730,7 @@ impl MapConfig {
                 terrain_zones: Vec::new(),
                 player_spawn: None,
                 dungeon_portals: Vec::new(),
+                height_grid: None,
             },
             // Hand-testing sandbox: every terrain type as a 150-wide strip (fastest to slowest,
             // west to east) so a run along +X from the west-edge spawn crosses them all. South
@@ -628,6 +776,7 @@ impl MapConfig {
                     .collect(),
                 player_spawn: Some((2.5, 35.0)),
                 dungeon_portals: Vec::new(),
+                height_grid: None,
             },
             "freja-south-gate" => {
                 for candidate in [
@@ -731,6 +880,7 @@ impl MapConfig {
             terrain_zones: Self::default_play_terrain_zones(),
             player_spawn: None,
             dungeon_portals: Self::portals_for_map(map_id),
+            height_grid: None,
         }
     }
 }
@@ -796,6 +946,248 @@ mod tests {
         );
         let (resolved_wx, resolved_wz) = hf.server_to_world(sx, sy);
         assert!(hf.sample_slope_deg_world(resolved_wx, resolved_wz) <= MAX_WALKABLE_SLOPE_DEG);
+    }
+
+    fn alhg_bytes(x0: f32, z0: f32, cell: f32, nx: u32, nz: u32, heights: &[f32]) -> Vec<u8> {
+        let mut b = b"ALHG".to_vec();
+        b.extend_from_slice(&1u16.to_le_bytes());
+        b.extend_from_slice(&0u16.to_le_bytes());
+        for f in [x0, z0, cell] {
+            b.extend_from_slice(&f.to_le_bytes());
+        }
+        b.extend_from_slice(&nx.to_le_bytes());
+        b.extend_from_slice(&nz.to_le_bytes());
+        for h in heights {
+            b.extend_from_slice(&h.to_le_bytes());
+        }
+        b
+    }
+
+    fn quad() -> BakedHeightGrid {
+        BakedHeightGrid::from_bytes(&alhg_bytes(-1.0, -1.0, 2.0, 2, 2, &[0.0, 1.0, 2.0, 10.0]))
+            .expect("valid 2x2 grid")
+    }
+
+    #[test]
+    fn alhg_round_trip_hits_every_vertex() {
+        let heights: Vec<f32> = (0..12).map(|i| i as f32 * 0.5 - 2.0).collect();
+        let g = BakedHeightGrid::from_bytes(&alhg_bytes(10.0, -5.0, 1.5, 4, 3, &heights))
+            .expect("valid grid");
+        assert_eq!((g.x0, g.z0, g.cell, g.nx, g.nz), (10.0, -5.0, 1.5, 4, 3));
+        for iz in 0..3 {
+            for ix in 0..4 {
+                let y = g.sample(10.0 + ix as f32 * 1.5, -5.0 + iz as f32 * 1.5);
+                assert_eq!(y, heights[iz * 4 + ix], "vertex ({ix},{iz})");
+            }
+        }
+    }
+
+    #[test]
+    fn alhg_triangle_split_follows_u_plus_v() {
+        let g = quad();
+        // On the diagonal both triangles agree.
+        assert_eq!(g.sample(0.0, 0.0), 1.5);
+        assert_eq!(g.sample(-0.5, -0.5), 0.75);
+        assert_eq!(g.sample(0.5, 0.5), 5.75);
+        // Off-diagonal points just either side of the split use their own triangle.
+        assert_eq!(g.sample(1.0, -1.0), 1.0);
+        assert_eq!(g.sample(-1.0, 1.0), 2.0);
+    }
+
+    #[test]
+    fn alhg_clamps_outside_points_to_the_edge() {
+        let g = quad();
+        assert_eq!(g.sample(-100.0, -100.0), 0.0);
+        assert_eq!(g.sample(100.0, -100.0), 1.0);
+        assert_eq!(g.sample(-100.0, 100.0), 2.0);
+        assert_eq!(g.sample(100.0, 100.0), 10.0);
+        assert_eq!(g.sample(1.0, 1.0), 10.0);
+    }
+
+    #[test]
+    fn alhg_rejects_every_malformed_buffer() {
+        let good = alhg_bytes(0.0, 0.0, 1.0, 2, 2, &[0.0; 4]);
+        assert!(BakedHeightGrid::from_bytes(&good).is_ok());
+        let mut cases: Vec<(&str, Vec<u8>)> = vec![
+            ("empty", Vec::new()),
+            ("truncated header", good[..20].to_vec()),
+            ("truncated heights", good[..good.len() - 1].to_vec()),
+            ("trailing bytes", [good.clone(), vec![0]].concat()),
+            (
+                "nan height",
+                alhg_bytes(0.0, 0.0, 1.0, 2, 2, &[0.0, f32::NAN, 0.0, 0.0]),
+            ),
+            (
+                "inf height",
+                alhg_bytes(0.0, 0.0, 1.0, 2, 2, &[0.0, 0.0, f32::INFINITY, 0.0]),
+            ),
+            ("zero cell", alhg_bytes(0.0, 0.0, 0.0, 2, 2, &[0.0; 4])),
+            (
+                "nan origin",
+                alhg_bytes(f32::NAN, 0.0, 1.0, 2, 2, &[0.0; 4]),
+            ),
+            ("1-wide grid", alhg_bytes(0.0, 0.0, 1.0, 1, 4, &[0.0; 4])),
+        ];
+        let mut bad_magic = good.clone();
+        bad_magic[0] = b'X';
+        cases.push(("bad magic", bad_magic));
+        let mut bad_version = good.clone();
+        bad_version[4] = 2;
+        cases.push(("bad version", bad_version));
+        let mut bad_flags = good.clone();
+        bad_flags[6] = 1;
+        cases.push(("bad flags", bad_flags));
+        let mut huge = good.clone();
+        huge[20..24].copy_from_slice(&u32::MAX.to_le_bytes());
+        huge[24..28].copy_from_slice(&u32::MAX.to_le_bytes());
+        cases.push(("huge dims", huge));
+        for (name, bytes) in cases {
+            assert!(
+                BakedHeightGrid::from_bytes(&bytes).is_err(),
+                "{name} must be rejected"
+            );
+        }
+    }
+
+    #[test]
+    fn alhg_missing_file_is_an_error() {
+        assert!(BakedHeightGrid::load("content/maps/does-not-exist.height.bin").is_err());
+    }
+
+    fn map_json_with_heightmap(path: &str) -> String {
+        format!(
+            r#"{{"mapId":"alhg-test","width":100.0,"height":100.0,"heightmap":"{path}",
+            "spawnAreas":[{{"id":"a","x":1.0,"y":1.0,"width":2.0,"height":2.0,"mobType":"mob-chaff-crawler","count":1}}]}}"#
+        )
+    }
+
+    #[test]
+    #[should_panic(expected = "declares heightmap")]
+    fn declared_heightmap_that_is_missing_fails_closed() {
+        MapConfig::from_unified_json(
+            "alhg-test",
+            &map_json_with_heightmap("content/maps/missing.height.bin"),
+        );
+    }
+
+    #[test]
+    #[should_panic(expected = "declares heightmap")]
+    fn declared_heightmap_that_is_corrupt_fails_closed() {
+        MapConfig::from_unified_json(
+            "alhg-test",
+            &map_json_with_heightmap("server-rs/Cargo.toml"),
+        );
+    }
+
+    const PARITY_FIXTURE: &str = "server-rs/tests/fixtures/alhg_v1_parity.height.bin";
+    const PARITY_GOLDEN: &str = "server-rs/tests/fixtures/alhg_v1_parity.golden.csv";
+
+    #[test]
+    fn declared_heightmap_drives_the_heightfield() {
+        let cfg =
+            MapConfig::from_unified_json("alhg-test", &map_json_with_heightmap(PARITY_FIXTURE))
+                .expect("map loads");
+        let grid = cfg.height_grid.clone().expect("grid loaded");
+        let hf = TerrainHeightfield::from_map_config(&cfg);
+        for (wx, wz) in [(0.0, 0.0), (-13.3, 7.9), (39.0, -29.0), (500.0, 500.0)] {
+            assert_eq!(hf.sample_height_world(wx, wz), grid.sample(wx, wz));
+        }
+    }
+
+    #[test]
+    fn declared_heightmap_keeps_a_map_with_no_spawns() {
+        let json = format!(r#"{{"mapId":"alhg-bare","heightmap":"  {PARITY_FIXTURE} "}}"#);
+        let cfg = MapConfig::from_unified_json("alhg-bare", &json).expect("scene-first map kept");
+        assert!(cfg.height_grid.is_some());
+    }
+
+    #[test]
+    #[should_panic(expected = "declares heightmap")]
+    fn declared_heightmap_with_invalid_json_fails_closed() {
+        MapConfig::from_unified_json("alhg-bad", r#"{"mapId":"x","heightmap":5}"#);
+    }
+
+    fn repo_path(rel: &str) -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(rel)
+    }
+
+    /// 1,000 deterministic points: vertices, cell diagonals, edges, then LCG points beyond the bounds.
+    fn parity_points(g: &BakedHeightGrid) -> Vec<(f32, f32)> {
+        let mut pts = Vec::with_capacity(1000);
+        for i in 0..g.nx.min(g.nz) {
+            let (wx, wz) = (g.x0 + i as f32 * g.cell, g.z0 + i as f32 * g.cell);
+            pts.push((wx, wz));
+            pts.push((wx + 0.5 * g.cell, wz + 0.5 * g.cell));
+            pts.push((wx + 0.25 * g.cell, wz + 0.75 * g.cell));
+        }
+        let (xmax, zmax) = (
+            g.x0 + (g.nx - 1) as f32 * g.cell,
+            g.z0 + (g.nz - 1) as f32 * g.cell,
+        );
+        pts.extend([
+            (g.x0, g.z0),
+            (xmax, g.z0),
+            (g.x0, zmax),
+            (xmax, zmax),
+            (xmax, 0.0),
+            (0.0, zmax),
+        ]);
+        let mut state: u64 = 0x5EED_A1B6;
+        let mut next = || {
+            state = state
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            (state >> 40) as f32 / (1u64 << 24) as f32
+        };
+        while pts.len() < 1000 {
+            let wx = g.x0 - 10.0 + next() * (xmax - g.x0 + 20.0);
+            let wz = g.z0 - 10.0 + next() * (zmax - g.z0 + 20.0);
+            pts.push((wx, wz));
+        }
+        pts
+    }
+
+    /// Regenerate with `ALHG_WRITE_GOLDEN=1`; `BakedHeightGridParity.cs` replays the same golden in C#.
+    #[test]
+    fn alhg_parity_fixture_matches_golden() {
+        if std::env::var("ALHG_WRITE_GOLDEN").as_deref() == Ok("1") {
+            let (nx, nz) = (33u32, 25u32);
+            let heights: Vec<f32> = (0..nz)
+                .flat_map(|iz| (0..nx).map(move |ix| (ix, iz)))
+                .map(|(ix, iz)| {
+                    (ix as f32 * 0.37).sin() * 3.0
+                        + (iz as f32 * 0.21).cos() * 2.0
+                        + ((ix * 7 + iz * 13) % 11) as f32 * 0.15
+                })
+                .collect();
+            let bytes = alhg_bytes(-40.0, -30.0, 2.5, nx, nz, &heights);
+            std::fs::write(repo_path(PARITY_FIXTURE), &bytes).expect("write fixture");
+            let g = BakedHeightGrid::from_bytes(&bytes).expect("fixture valid");
+            let mut csv = String::from("wx,wz,y\n");
+            for (wx, wz) in parity_points(&g) {
+                csv.push_str(&format!("{wx},{wz},{}\n", g.sample(wx, wz)));
+            }
+            std::fs::write(repo_path(PARITY_GOLDEN), csv).expect("write golden");
+        }
+        let g = BakedHeightGrid::load(PARITY_FIXTURE).expect("fixture loads");
+        let golden = std::fs::read_to_string(repo_path(PARITY_GOLDEN)).expect("golden exists");
+        let rows: Vec<(f32, f32, f32)> = golden
+            .lines()
+            .skip(1)
+            .map(|l| {
+                let v: Vec<f32> = l.split(',').map(|x| x.parse().expect("float")).collect();
+                (v[0], v[1], v[2])
+            })
+            .collect();
+        assert_eq!(rows.len(), 1000);
+        assert_eq!(
+            rows.iter().map(|r| (r.0, r.1)).collect::<Vec<_>>(),
+            parity_points(&g),
+            "golden points drifted from the generator"
+        );
+        for (wx, wz, y) in rows {
+            assert_eq!(g.sample(wx, wz).to_bits(), y.to_bits(), "({wx},{wz})");
+        }
     }
 
     #[test]

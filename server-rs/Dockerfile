@@ -41,6 +41,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 COPY --from=builder /usr/src/server-rs/target/release/server-rs /app/server-rs
+# Maps that declare a baked "heightmap" read it at runtime and fail closed if it is missing.
+COPY --from=builder /usr/src/content/maps /app/content/maps
 
 # Run as non-root user
 RUN useradd -m -u 1000 -U appuser && chown -R appuser:appuser /app
