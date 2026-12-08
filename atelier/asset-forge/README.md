@@ -137,7 +137,7 @@ no clips (`requiredStates: []`) and no height range. Their rules are scoped to
 
 The rest-pose base comes from `--base-glb <glb|json>` (a JSON file is
 `{"joints": {name: [x, y, z]}, "parents": {name: parent}, "bases": {name: [9 unit rotation-column numbers]}}`,
-world metres; without `bases` only positions and bone lengths are compared), or
+world metres; every master joint needs a `bases` row), or
 in manifest mode from the entry's `baseSkeleton` (a manifest key or a path).
 An `outfitPart` with no base fails closed, and modular kinds ignore `--tier seed`
 (nothing is demoted to a warning). Inverse bind matrices are not compared yet.

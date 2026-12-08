@@ -445,7 +445,7 @@ function restPoseFromDoc(doc) {
  * Reads a rest-pose reference: a base .glb, or a JSON file
  * `{ "joints": { name: [x, y, z] }, "parents": { name: parent|null },
  *    "bases"?: { name: [9 numbers, unit rotation columns] } }`.
- * A JSON file without `bases` checks positions and bone lengths only.
+ * Every master joint needs a `bases` row, or the rest-pose rule fails.
  * @param {string} source
  * @returns {Promise<{positions: Map<string, number[]>, bases: Map<string, number[]>, parents: Record<string, string|null>}>}
  */
@@ -476,6 +476,8 @@ function checkRestPose(part, base, masterJoints) {
     const missing = masterJoints.filter((n) => !pose.positions.has(n));
     if (missing.length) details.push(`${label} lacks master joint(s) ${missing.join(", ")}`);
   }
+  const noRotation = masterJoints.filter((n) => !base.bases.has(n));
+  if (noRotation.length) details.push(`base skeleton has no rotation for master joint(s) ${noRotation.join(", ")} (JSON needs "bases")`);
   if (details.length) return details;
   const shared = [...part.positions.keys()].filter((n) => base.positions.has(n));
   const mm = (m) => `${(m * 1000).toFixed(3)} mm`;

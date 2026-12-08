@@ -139,8 +139,13 @@ export function checkSlotMeta(kind, meta, config = loadConfig()) {
   }
   const masterRig = config.kinds[kind]?.masterRig;
   if (isText(meta.attachBone) && masterRig) {
-    const master = JSON.parse(readFileSync(path.join(config.configDir, masterRig), "utf8"));
-    if (!master.joints.includes(meta.attachBone)) {
+    let joints = null;
+    try {
+      joints = JSON.parse(readFileSync(path.join(config.configDir, masterRig), "utf8")).joints;
+    } catch (err) {
+      failures.push(`slot: master rig ${masterRig} unreadable (${err.message})`);
+    }
+    if (joints && !(Array.isArray(joints) && joints.includes(meta.attachBone))) {
       failures.push(`slot: attachBone '${meta.attachBone}' is not a master rig joint (${path.basename(masterRig)})`);
     }
   }

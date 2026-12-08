@@ -214,6 +214,7 @@ test("rest-pose: a JSON rest-pose reference works like the base glb", async () =
     json,
     JSON.stringify({
       joints: Object.fromEntries(pose.positions),
+      bases: Object.fromEntries(pose.bases),
       parents: pose.parents,
     }),
   );
@@ -703,5 +704,25 @@ test("checkSlotMeta: attachBone must be a master rig joint", () => {
   assert.match(
     checkSlotMeta("hairPart", { ...SLOT_HAIR, attachBone: "Skull" }).join(),
     /attachBone 'Skull' is not a master rig joint/,
+  );
+});
+
+test("rest-pose: a JSON base without rotations fails instead of skipping the rotation check", async () => {
+  const json = path.join(TMP, "nobases.rest.json");
+  const pose = await readRestPose(BASE);
+  writeFileSync(
+    json,
+    JSON.stringify({
+      joints: Object.fromEntries(pose.positions),
+      parents: pose.parents,
+    }),
+  );
+  const r = await validateGlb(await writePart(tmpGlb("outfit")), {
+    kind: "outfitPart",
+    baseGlb: json,
+  });
+  assert.match(
+    r.failures.join(),
+    /rest-pose: base skeleton has no rotation for master joint\(s\)/,
   );
 });
