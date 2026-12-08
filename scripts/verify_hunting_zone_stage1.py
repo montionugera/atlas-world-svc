@@ -3,7 +3,8 @@
 
 A scene-first zone is a map JSON declaring both `visualScene` (res:// .tscn) and `heightmap` (ALHG v1).
 Checks: pair_integrity, alhg_valid, height_parity, anchor_grounding, check_w_clean, nav_connectivity,
-sightline_occlusion, gpu_draw_calls, no_hardcoded_zones. Exit 0 only when every check passes.
+sightline_occlusion, gpu_draw_calls, no_hardcoded_zones, legacy_foliage_ban, route_smoothness.
+Exit 0 only when every check passes.
 
   python3 scripts/verify_hunting_zone_stage1.py --all-scene-zones --skip-gpu-probe
   python3 scripts/verify_hunting_zone_stage1.py --map content/maps/<zone>.json --gpu-report <json>
@@ -26,7 +27,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 CHECKS = ("pair_integrity", "alhg_valid", "height_parity", "anchor_grounding", "check_w_clean",
-          "nav_connectivity", "sightline_occlusion", "gpu_draw_calls", "no_hardcoded_zones")
+          "nav_connectivity", "sightline_occlusion", "gpu_draw_calls", "no_hardcoded_zones",
+          "legacy_foliage_ban", "route_smoothness")
 FLOAT_MAX_M = 0.05
 BURIED_MIN_M = -0.60
 SKIRT_OFFSET_RANGE = (-0.45, 0.05)
@@ -44,6 +46,14 @@ LOADER_FILES = ("HuntingZoneSceneLoader.cs", "BakedHeightGrid.cs", "ZoneAssetAnc
 PROXY_AABB = ((-0.3, 0.0, -0.3), (0.3, 0.6, 0.3))  # HuntingZoneSceneLoader.BuildProxy box
 STUDIO_CACHE = "res://studio-cache/"
 IDENTITY = (((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)), (0.0, 0.0, 0.0))
+LEGACY_FOLIAGE = ("env:maro-broadleaf-tree-a", "env:maro-broadleaf-tree-b", "env:maro-apricot-tree-a",
+                  "env:maro-apricot-tree-b", "env:maro-blossom-tree-pink", "env:maro-bush-a", "env:maro-bush-b",
+                  "env:maro-bush-c")
+V3_FOLIAGE = "res://assets/models/env/maro-bell-v3/kit/{maro_hero_tree_emerald,maro_hero_tree_meshy," \
+             "maro_hero_tree_blossom,maro_v3_volumetric_bushes}.glb"
+PORTAL_RE = re.compile(r"(?:^|[-_:/])(?:toll-arch|archway|gate|portal)$")  # id must END in a portal noun
+ROUTE_DEDUP_M = 1e-3
+ROUTE_TURN_RULES = ((35.0, 10.0), (55.0, 5.0))  # (max turn deg, longest adjacent segment m) before a corner fails
 
 
 class CheckFail(Exception):
@@ -154,6 +164,11 @@ def parse_tscn(path: Path):
 def parse_transform(raw: str | None):
     if raw is None:
         return None
+    if v := re.fullmatch(r"Vector3\(([^)]*)\)", raw):
+        nums = [float(x) for x in v.group(1).split(",")]
+        if len(nums) != 3 or not all(math.isfinite(n) for n in nums):
+            raise CheckFail(f"unparseable position {raw!r}")
+        return IDENTITY[0], tuple(nums)
     m = re.fullmatch(r"Transform3D\(([^)]*)\)", raw)
     nums = [float(x) for x in m.group(1).split(",")] if m else []
     if len(nums) != 12 or not all(math.isfinite(n) for n in nums):
@@ -172,6 +187,18 @@ def ext_id(raw: str | None) -> str | None:
     return m.group(1) if m else None
 
 
+def walk_tres(repo: Path, res: str, acc: SceneWalk):
+    """Adds a .tres and every .tres it references (recursively) to acc.files for Check-W."""
+    path = res_to_path(repo, res)
+    if path in acc.files:
+        return
+    acc.files.add(path)
+    if path.is_file():
+        for rpath in parse_tscn(path)[0].values():
+            if rpath.endswith(".tres"):
+                walk_tres(repo, rpath, acc)
+
+
 def walk_scene(repo: Path, res: str, parent_xf, root_xf_override, root_props, acc: SceneWalk, stack=()):
     """Collects every ZoneAssetAnchor across instanced .tscn sub-scenes with composed world transforms.
     Returns the scene root's world transform."""
@@ -187,12 +214,13 @@ def walk_scene(repo: Path, res: str, parent_xf, root_xf_override, root_props, ac
         raise CheckFail(f"scene {res} has no nodes")
     for rpath in ext.values():
         if rpath.endswith(".tres"):
-            acc.files.add(res_to_path(repo, rpath))
+            walk_tres(repo, rpath, acc)
     world, root_world = {}, None
     for n in nodes:
         a, props = n["attrs"], dict(n["props"])
         parent = a.get("parent")
-        local = parse_transform(props.get("transform"))
+        # shortcut: a bare position (no transform) ignores rotation/scale keys; Godot writes transform when those are set.
+        local = parse_transform(props.get("transform") or props.get("position"))
         if parent is None:
             props.update(root_props)
             local = root_xf_override or local
@@ -270,7 +298,8 @@ def glb_local_aabb(path: Path):
 def anchor_local_aabb(repo: Path, manifest: dict, manifest_id: str):
     """Bounds of what the loader instantiates: the manifest GLB, else its 0.6 m debug proxy."""
     # shortcut: a manifest GLB absent on disk (pull-only, not pulled) uses proxy bounds; strictness needs a pulled cache.
-    scene = manifest.get(manifest_id, {}).get("scene", "")
+    scene = manifest_id.split("#")[0] if manifest_id.startswith("res://") \
+        else manifest.get(manifest_id, {}).get("scene", "")
     if scene.endswith(".glb"):
         path = res_to_path(repo, scene)
         if path.is_file():
@@ -306,10 +335,16 @@ def check_height_parity(repo: Path, skip_godot_run: bool) -> str:
 
 
 def check_anchor_grounding(grid: Grid, anchors: list) -> str:
-    bad = []
+    if not anchors:
+        raise CheckFail("0 ZoneAssetAnchor nodes in the scene (empty scene cannot pass)")
+    bad, distant = [], 0
+    x_max, z_max = grid.x0 + (grid.nx - 1) * grid.cell, grid.z0 + (grid.nz - 1) * grid.cell
     for a in anchors:
         snap, off, _, _ = anchor_props(a["props"])
         x, y, z = a["xf"][1]
+        if not snap and not (grid.x0 <= x <= x_max and grid.z0 <= z <= z_max):
+            distant += 1
+            continue
         dy = off if snap else y - sample(grid, x, z)
         lo, hi = SKIRT_OFFSET_RANGE if snap else (BURIED_MIN_M, FLOAT_MAX_M)
         if dy > hi:
@@ -318,7 +353,9 @@ def check_anchor_grounding(grid: Grid, anchors: list) -> str:
             bad.append(f"buried {a['scene']}:{a['node']} dy={dy:+.2f}")
     if bad:
         raise CheckFail("; ".join(bad))
-    return f"{len(anchors)} anchors grounded"
+    if distant == len(anchors):
+        raise CheckFail(f"0 in-grid anchors ({distant} distant backdrops only)")
+    return f"{len(anchors) - distant} anchors grounded distant_backdrops={distant}"
 
 
 def check_w_clean(visual_scene: str, files: set) -> str:
@@ -414,9 +451,10 @@ def check_nav(grid: Grid, doc: dict) -> str:
                for r in routes for n, p in enumerate(r.get("points", []))]
     targets += [(f"{key}:{p.get('id', n)}", *point_world(doc, p), g.cell)
                 for key in ("landmarks", "exits") for n, p in enumerate(doc.get(key) or [])]
-    resolved, unreachable = 0, []
+    resolved, unreachable, off_grid = 0, [], []
     for label, tx, tz, radius in targets:
         if node(tx, tz) is None:
+            off_grid.append(label)
             continue
         resolved += 1
         reach = int(radius / g.cell)
@@ -427,6 +465,8 @@ def check_nav(grid: Grid, doc: dict) -> str:
             unreachable.append(label)
     if resolved == 0:
         raise CheckFail("0 nav targets resolve on the heightgrid (routes/landmarks/exits)")
+    if off_grid:
+        raise CheckFail(f"{len(off_grid)} nav targets off the heightgrid: " + ", ".join(off_grid[:12]))
     if unreachable:
         raise CheckFail(f"{len(unreachable)}/{resolved} nav targets unreachable from playerSpawn: "
                         + ", ".join(unreachable[:12]))
@@ -445,14 +485,24 @@ def ray_hit_t(o, d, lo, hi):
     return max(tmin, 0.0) if tmin <= tmax and tmax >= 0 else None
 
 
+def is_walk_through(manifest_id: str) -> bool:
+    """Only ids ending in a walk-through portal noun: env:maro-retaining-wall-arch and env:maro-gate-tower stay solid."""
+    # shortcut: no WalkThrough export exists on ZoneAssetAnchor.cs; honour one here only once Godot reads it too.
+    stem = manifest_id.split("#")[0].rsplit("/", 1)[-1].removesuffix(".glb").lower()
+    return bool(PORTAL_RE.search(stem)) and "wall" not in manifest_id.lower()
+
+
 def check_sightline(grid: Grid, doc: dict, anchors: list, repo: Path, manifest: dict) -> str:
     occluders = []
     for oid, x0, z0, x1, z1 in obstacle_boxes(doc):
         base = sample(grid, (x0 + x1) / 2, (z0 + z1) / 2)
         occluders.append((f"obstacle:{oid}", (x0, base, z0), (x1, base + OBSTACLE_OCCLUDER_H_M, z1)))
-    proxies = 0
+    proxies = portals = 0
     for a in anchors:
         snap, off, scale, mid = anchor_props(a["props"])
+        if is_walk_through(mid):
+            portals += 1
+            continue
         (lo, hi), kind = anchor_local_aabb(repo, manifest, mid)
         proxies += kind == "proxy"
         r, (x, y, z) = a["xf"]
@@ -485,7 +535,7 @@ def check_sightline(grid: Grid, doc: dict, anchors: list, repo: Path, manifest: 
         raise CheckFail("ray_targets_count=0 (no route ends or landmarks to sight)")
     if blocked:
         raise CheckFail("foreground occluder blocks eye-level sightline: " + "; ".join(blocked))
-    return f"ray_targets_count={count} occluders={len(occluders)} proxy_bounds={proxies}"
+    return f"ray_targets_count={count} occluders={len(occluders)} proxy_bounds={proxies} portals={portals}"
 
 
 def check_gpu(report_path: Path | None, map_id: str) -> str:
@@ -495,7 +545,12 @@ def check_gpu(report_path: Path | None, map_id: str) -> str:
         report = json.loads(report_path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
         raise CheckFail(f"gpu report unreadable: {e}") from e
-    entry = report.get("zones", {}).get(map_id, report) if isinstance(report, dict) else {}
+    if not isinstance(report, dict):
+        raise CheckFail("gpu report is not a JSON object")
+    zones = report.get("zones")
+    if "zones" in report and not isinstance(zones, dict):
+        raise CheckFail(f"gpu report zones={zones!r} is not an object")
+    entry = report if zones is None else zones.get(map_id)
     dc = entry.get("draw_calls") if isinstance(entry, dict) else None
     if isinstance(dc, bool) or not isinstance(dc, int):
         raise CheckFail(f"gpu report has no integer draw_calls for {map_id}")
@@ -504,6 +559,42 @@ def check_gpu(report_path: Path | None, map_id: str) -> str:
     if dc > DRAW_CALL_MAX:
         raise CheckFail(f"draw_calls={dc} > {DRAW_CALL_MAX}")
     return f"draw_calls={dc}"
+
+
+def check_legacy_foliage_ban(anchors: list, files: set, manifest: dict) -> str:
+    banned = set(LEGACY_FOLIAGE) | {manifest[k]["scene"] for k in LEGACY_FOLIAGE if manifest.get(k, {}).get("scene")}
+    hits = [f"{a['scene']}:{a['node']} ManifestId={mid}" for a in anchors
+            if (mid := anchor_props(a["props"])[3]) in banned or mid.split("#")[0] in banned]
+    for path in sorted(files):
+        hits += [f"{path} ext_resource {r}" for r in parse_tscn(path)[0].values() if r.split("#")[0] in banned]
+        text = path.read_text(encoding="utf-8")
+        hits += [f"{path} string {k}" for k in LEGACY_FOLIAGE if f'"{k}"' in text]
+    if hits:
+        raise CheckFail(f"{len(hits)} legacy pre-v3 foliage refs: " + "; ".join(hits[:12]) + f"; replace with {V3_FOLIAGE}")
+    return f"{len(anchors)} anchors, {len(files)} files free of {len(banned)} legacy foliage keys/paths"
+
+
+def check_route_smoothness(doc: dict) -> str:
+    bad, vertices = [], 0
+    routes = doc.get("routes", [])
+    for r in routes:
+        pts = []
+        for n, p in enumerate(r.get("points", [])):
+            x, z = float(p[0]), float(p[1])
+            if not (math.isfinite(x) and math.isfinite(z)):
+                raise CheckFail(f"route {r.get('id')}[{n}] point not finite")
+            if not pts or math.hypot(x - pts[-1][0], z - pts[-1][1]) >= ROUTE_DEDUP_M:
+                pts.append((x, z, n))
+        for (ax, az, _), (bx, bz, n), (cx, cz, _) in zip(pts, pts[1:], pts[2:]):
+            vertices += 1
+            l1, l2 = math.hypot(bx - ax, bz - az), math.hypot(cx - bx, cz - bz)
+            cos = ((bx - ax) * (cx - bx) + (bz - az) * (cz - bz)) / (l1 * l2)
+            theta = math.degrees(math.acos(max(-1.0, min(1.0, cos))))
+            if any(theta > deg and max(l1, l2) > seg for deg, seg in ROUTE_TURN_RULES):
+                bad.append(f"{r.get('id')}[{n}] theta={theta:.1f}deg len_prev={l1:.1f}m len_next={l2:.1f}m")
+    if bad:
+        raise CheckFail(f"{len(bad)} angular route corners (subdivide into a curve): " + "; ".join(bad[:12]))
+    return f"{len(routes)} routes, {vertices} interior vertices smooth"
 
 
 def check_no_hardcoded_zones(src_dir: Path, map_ids: list) -> str:
@@ -528,7 +619,7 @@ def run_check(out: dict, name: str, fn, *args):
         out[name] = {"ok": True, "detail": fn(*args)}
     except CheckFail as e:
         out[name] = {"ok": False, "detail": str(e)}
-    except (OSError, KeyError, TypeError, ValueError, IndexError, struct.error) as e:
+    except (OSError, KeyError, TypeError, ValueError, IndexError, AttributeError, struct.error) as e:
         out[name] = {"ok": False, "detail": f"{type(e).__name__}: {e}"}
 
 
@@ -554,7 +645,13 @@ def verify_zone(repo: Path, map_id: str, doc: dict, manifest: dict, gpu_report, 
 
     run_check(checks, "alhg_valid", alhg)
     walk = SceneWalk()
-    run_check(checks, "scene_parse", lambda: f"root={walk_scene(repo, doc['visualScene'], IDENTITY, None, {}, walk)[1]}")
+    def scene_parse():
+        root = walk_scene(repo, doc["visualScene"], IDENTITY, None, {}, walk)
+        if biome := str(doc.get("biomeId") or "").strip().removeprefix("biome_"):  # BiomeKit.ResourcePathFor
+            walk_tres(repo, f"res://assets/biomes/{biome}/biome_{biome}.tres", walk)
+        return f"root={root[1]}"
+
+    run_check(checks, "scene_parse", scene_parse)
     grid = grid_box[0] if grid_box else None
     parsed = checks["scene_parse"]["ok"]
     for name, fn, needs in (
@@ -562,11 +659,13 @@ def verify_zone(repo: Path, map_id: str, doc: dict, manifest: dict, gpu_report, 
         ("check_w_clean", lambda: check_w_clean(doc["visualScene"], walk.files), (parsed,)),
         ("nav_connectivity", lambda: check_nav(grid, doc), (grid,)),
         ("sightline_occlusion", lambda: check_sightline(grid, doc, walk.anchors, repo, manifest), (grid, parsed)),
+        ("legacy_foliage_ban", lambda: check_legacy_foliage_ban(walk.anchors, walk.files, manifest), (parsed,)),
     ):
         if all(needs):
             run_check(checks, name, fn)
         else:
             checks[name] = {"ok": False, "detail": "blocked: heightmap or visualScene failed to load"}
+    run_check(checks, "route_smoothness", check_route_smoothness, doc)
     if skip_gpu:
         checks["gpu_draw_calls"] = {"ok": True, "detail": "skipped (--skip-gpu-probe)", "skipped": True}
     else:
