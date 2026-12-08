@@ -4836,5 +4836,14 @@
     "claimed_at": "2026-12-08T14:29:31.975571+00:00",
     "shipped_at": "2026-12-08T14:51:45.183445+00:00",
     "shipped_sha": "752f3cb02980d9e765584277e293fa3e0d4fb3e3"
+  },
+  {
+    "id": "F-373",
+    "title": "Hunting Zone Option 1 Stage-1 Deterministic Oracle & Gate 1 Wiring",
+    "from_idea": "I-460",
+    "created_at": "2026-12-08T15:04:22.021350+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   }
 ]
