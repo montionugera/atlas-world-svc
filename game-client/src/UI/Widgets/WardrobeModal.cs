@@ -454,8 +454,13 @@ namespace AtlasWorld.Client.UI.Widgets
             }
 
             WardrobeItem? item = FindItem(itemId);
-            if (item?.AssetPath is not { Length: > 0 } partPath)
+            if (item == null)
                 return;
+            if (item.AssetPath is not { Length: > 0 } partPath)
+            {
+                avatarRoot.GetNodeOrNull<ModularAvatarAssembler>(ModularAvatarAssembler.NodeName)?.Unequip(item.Slot);
+                return;
+            }
             if (!ResourceLoader.Exists(partPath))
             {
                 GD.Print($"[Wardrobe] modular part '{partPath}' is not pulled yet (node scripts/studio-pull.mjs); {item.Name} stays tint-only.");

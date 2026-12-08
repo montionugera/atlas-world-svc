@@ -22,6 +22,7 @@ namespace AtlasWorld.Client.World
         public const string NodeName = "ModularAvatarAssembler";
         public const string SlotNodePrefix = "ModularSlot_";
         public const float RestParityToleranceM = 0.001f;
+        public const float RestParityToleranceRad = 0.0087f;
 
         private static readonly Dictionary<string, string> RegionNodeByName = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -86,8 +87,12 @@ namespace AtlasWorld.Client.World
             LastError = "";
             if (!TryResolveRegions(hideBodyRegions, out string[] regions))
                 return false;
-            if (scene.Instantiate() is not Node3D partRoot)
+            Node outfitInstance = scene.Instantiate();
+            if (outfitInstance is not Node3D partRoot)
+            {
+                outfitInstance?.Free();
                 return Fail($"outfit '{scene.ResourcePath}' did not instance a Node3D");
+            }
 
             Skeleton3D? partSkeleton = FindSkeleton(partRoot);
             var meshes = new List<MeshInstance3D>();
@@ -141,8 +146,12 @@ namespace AtlasWorld.Client.World
             int boneIdx = MasterSkeleton.FindBone(attachBone);
             if (boneIdx < 0)
                 return Fail($"attach bone '{attachBone}' is not on the master skeleton");
-            if (scene.Instantiate() is not Node3D partRoot)
+            Node accessoryInstance = scene.Instantiate();
+            if (accessoryInstance is not Node3D partRoot)
+            {
+                accessoryInstance?.Free();
                 return Fail($"accessory '{scene.ResourcePath}' did not instance a Node3D");
+            }
 
             Unequip(slot);
             var attachment = new BoneAttachment3D { Name = SlotNodePrefix + slot, BoneName = attachBone };
@@ -250,11 +259,18 @@ namespace AtlasWorld.Client.World
                     error = $"bind {i} ('{name}') is missing from the {(masterBone < 0 ? "master" : "part")} skeleton";
                     return null;
                 }
-                float delta = partSkeleton.GetBoneGlobalRest(partBone).Origin
-                    .DistanceTo(master.GetBoneGlobalRest(masterBone).Origin);
+                Transform3D partRest = partSkeleton.GetBoneGlobalRest(partBone);
+                Transform3D masterRest = master.GetBoneGlobalRest(masterBone);
+                float delta = partRest.Origin.DistanceTo(masterRest.Origin);
                 if (!(delta <= RestParityToleranceM))
                 {
                     error = $"bone '{name}' rest pose differs from master by {delta * 1000f:F2} mm (> 1.0 mm)";
+                    return null;
+                }
+                float twist = partRest.Basis.GetRotationQuaternion().AngleTo(masterRest.Basis.GetRotationQuaternion());
+                if (!(twist <= RestParityToleranceRad))
+                {
+                    error = $"bone '{name}' rest rotation differs from master by {Mathf.RadToDeg(twist):F2} deg (> 0.5 deg)";
                     return null;
                 }
                 skin.SetBindName(i, name);

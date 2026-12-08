@@ -282,7 +282,7 @@ namespace AtlasWorld.Client.World
                             matName.Contains("face") ||
                             matName.Contains("skin") ||
                             matName == "head" ||
-                            (hasModularHeadMesh && meshInst.Name.ToString() is "FaceMesh" or "HeadMesh");
+                            (hasModularHeadMesh && !isHair && meshInst.Name.ToString() is "FaceMesh" or "HeadMesh");
 
                         if (isEyeCatchlight)
                         {
