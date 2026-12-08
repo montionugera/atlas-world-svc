@@ -1,0 +1,62 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/World/ZoneAssetAnchor.cs" id="1_anchor"]
+
+[node name="crop_golden_meadow_patch" type="Node3D"]
+
+[node name="grass_ember_daisy_clump_0" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("1_anchor")
+ManifestId = "env:maro-grass-ember-daisy-clump"
+UniformScale = 1.5
+TerrainOffsetY = -0.02
+Batch = true
+
+[node name="grass_ember_daisy_clump_1" type="Marker3D" parent="."]
+transform = Transform3D(0.34202, 0, -0.939693, 0, 1, 0, 0.939693, 0, 0.34202, 1.2, 0, 0.5)
+script = ExtResource("1_anchor")
+ManifestId = "env:maro-grass-ember-daisy-clump"
+UniformScale = 1.3
+TerrainOffsetY = -0.02
+Batch = true
+
+[node name="grass_ember_daisy_clump_2" type="Marker3D" parent="."]
+transform = Transform3D(-0.766044, 0, -0.642788, 0, 1, 0, 0.642788, 0, -0.766044, -1, 0, 0.8)
+script = ExtResource("1_anchor")
+ManifestId = "env:maro-grass-ember-daisy-clump"
+UniformScale = 1.4
+TerrainOffsetY = -0.02
+Batch = true
+
+[node name="grass_clover_clump_3" type="Marker3D" parent="."]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 0.4, 0, -1.1)
+script = ExtResource("1_anchor")
+ManifestId = "env:maro-grass-clover-clump"
+UniformScale = 1.5
+TerrainOffsetY = -0.02
+Batch = true
+
+[node name="grass_clover_clump_4" type="Marker3D" parent="."]
+transform = Transform3D(-0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.939693, -1.3, 0, -0.6)
+script = ExtResource("1_anchor")
+ManifestId = "env:maro-grass-clover-clump"
+UniformScale = 1.3
+TerrainOffsetY = -0.02
+Batch = true
+
+[node name="grass_clump_a_5" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 1.6, 0, -0.7)
+script = ExtResource("1_anchor")
+ManifestId = "env:maro-grass-clump-a"
+UniformScale = 1.4
+TerrainOffsetY = -0.02
+Batch = true
+
+[node name="maro_v3_volumetric_bushes_MaroV3_VolBush_Berry_6" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0.2, 0, 1.6)
+script = ExtResource("1_anchor")
+ManifestId = "res://assets/models/env/maro-bell-v3/kit/maro_v3_volumetric_bushes.glb#MaroV3_VolBush_Berry"
+Tint = Color(0.58, 0.76, 0.46, 1)
+UniformScale = 0.65
+TerrainOffsetY = -0.16
+Batch = true

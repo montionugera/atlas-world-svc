@@ -25,6 +25,11 @@ namespace AtlasWorld.Client.World
         /// <summary>Exact asset id (<c>res://…glb</c> or <c>res://…glb#Node</c>) to its own foliage material; wins over the prefixes.</summary>
         [Export] public Godot.Collections.Dictionary<string, ShaderMaterial> FoliageMaterialsById { get; set; } = new();
 
+        /// <summary>Ground dressing (clover, daisies, grass clumps) the loader scatters in patches over open meadow.</summary>
+        [Export] public string[] ScatterAssetIds { get; set; } = Array.Empty<string>();
+
+        [Export] public float ScatterPerSquareMetre { get; set; }
+
         /// <summary>Manifest id prefixes whose leaf surfaces take <see cref="FoliageMaterial"/>.</summary>
         [Export] public string[] FoliageManifestPrefixes { get; set; } = Array.Empty<string>();
 

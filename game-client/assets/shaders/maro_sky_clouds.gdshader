@@ -16,6 +16,7 @@ uniform float cloud_coverage : hint_range(0.0, 1.0) = 0.40;
 uniform float cloud_softness : hint_range(0.02, 0.5) = 0.06;
 uniform float cloud_speed : hint_range(0.0, 0.1) = 0.006;
 uniform float time_offset = 0.0;
+uniform float cirrus_strength : hint_range(0.0, 0.3) = 0.14;
 
 float hash21(vec2 p) {
     p = fract(p * vec2(234.34, 435.345));
@@ -119,7 +120,7 @@ void sky() {
         float cirrus = smoothstep(0.70, 0.88, fbm4(cirrus_uv * 2.5))
             * smoothstep(0.24, 0.50, dir.y)
             * (1.0 - smoothstep(0.74, 0.94, dir.y))
-            * 0.14;
+            * cirrus_strength;
 
         float total_cloud = clamp(max(density * 0.94, horizon_cumulus * 0.96), 0.0, 1.0);
         if (total_cloud > 0.001) {

@@ -18,11 +18,12 @@ shader_parameter/sky_mid_color = Color(0.16, 0.52, 0.94, 1)
 shader_parameter/horizon_color = Color(0.62, 0.84, 0.98, 1)
 shader_parameter/ground_color = Color(0.3, 0.56, 0.78, 1)
 shader_parameter/cloud_lit_color = Color(1, 0.99, 0.95, 1)
-shader_parameter/cloud_shadow_color = Color(0.45, 0.6, 0.84, 1)
+shader_parameter/cloud_shadow_color = Color(0.7, 0.8, 0.93, 1)
 shader_parameter/sun_color = Color(1, 0.95, 0.8, 1)
-shader_parameter/cloud_coverage = 0.36
-shader_parameter/cloud_softness = 0.07
+shader_parameter/cloud_coverage = 0.24
+shader_parameter/cloud_softness = 0.3
 shader_parameter/cloud_speed = 0.005
+shader_parameter/cirrus_strength = 0.0
 
 [sub_resource type="Sky" id="Sky_meadow"]
 sky_material = SubResource("ShaderMaterial_sky")
@@ -46,9 +47,9 @@ glow_hdr_threshold = 1.15
 fog_enabled = true
 fog_mode = 0
 fog_light_color = Color(0.64, 0.82, 0.96, 1)
-fog_density = 0.00045
-fog_aerial_perspective = 0.42
-fog_sky_affect = 0.04
+fog_density = 0.0011
+fog_aerial_perspective = 0.8
+fog_sky_affect = 0.18
 
 [resource]
 script = ExtResource("1_kit")
@@ -70,5 +71,7 @@ FoliageMaterialsById = Dictionary[String, ShaderMaterial]({
 "res://assets/models/env/maro-bell-v3/kit/maro_v3_volumetric_bushes.glb#MaroV3_VolBush_Lavender": ExtResource("23_mat_bush_lavender")
 })
 FoliageManifestPrefixes = PackedStringArray("env:maro-broadleaf", "env:maro-cypress", "env:maro-apricot", "env:maro-blossom", "env:maro-bush", "env:maro-flower-bush")
-GrassTuftsPerSquareMetre = 1.1
+GrassTuftsPerSquareMetre = 2.6
+ScatterAssetIds = PackedStringArray("env:maro-grass-clover-clump", "env:maro-grass-ember-daisy-clump", "env:maro-grass-clump-a", "env:maro-grass-clump-b")
+ScatterPerSquareMetre = 0.5
 GrassCarpetHalfExtent = 72.0

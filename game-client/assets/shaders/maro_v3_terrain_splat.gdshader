@@ -33,6 +33,9 @@ uniform float normal_strength : hint_range(0.0, 1.5) = 0.80;
 uniform float splat_height_contrast : hint_range(0.05, 0.8) = 0.36;
 // Maro Bell's x = +/-55 wet waterfall gorges; biome kits without those gorges set 0.0.
 uniform float maro_gorge_strength : hint_range(0.0, 1.0) = 1.0;
+// Cobble stones per metre (Maro Bell 3.35) and how strongly macro patches swing the meadow between hollow and sunlit greens.
+uniform float cobble_scale : hint_range(1.0, 10.0) = 3.35;
+uniform float meadow_variation : hint_range(0.0, 1.0) = 1.0;
 
 varying vec3 v_world_pos;
 varying vec3 v_world_normal;
@@ -139,7 +142,7 @@ void fragment() {
     float crest_fac = smoothstep(1.2, 8.5, v_world_pos.y);
     vec3 low_mid = mix(grass_hollow_emerald.rgb, grass_mid_olive.rgb, crest_fac * (1.0 - mid_cool * 0.45));
     vec3 sunlit_grass = mix(grass_sunlit_olive.rgb, vec3(0.32, 0.50, 0.30), mid_cool * 0.62);
-    vec3 meadow = mix(low_mid, sunlit_grass, smoothstep(0.24, 0.76, macro * 0.68 + clump_patch * 0.32));
+    vec3 meadow = mix(low_mid, sunlit_grass, mix(0.5, smoothstep(0.24, 0.76, macro * 0.68 + clump_patch * 0.32), meadow_variation));
     float turf_luma = dot(meadow, vec3(0.299, 0.587, 0.114));
     meadow = mix(meadow, vec3(turf_luma) * vec3(0.84, 0.96, 0.86), mid_cool * 0.34);
     float fine_tuft = value_noise(wp * 8.6 + vec2(detail * 1.3, -fine_n * 1.1));
@@ -149,7 +152,7 @@ void fragment() {
 
     // --- Channel R: Warm Hand-Painted Cobblestones & Plaza Flagstones ---
     vec2 warp = vec2(value_noise(wp * 1.9), value_noise(wp * 1.9 + vec2(7.1, 3.9))) - 0.5;
-    vec3 cob = voronoi_stones(wp * 3.35 + warp * 0.24);
+    vec3 cob = voronoi_stones(wp * cobble_scale + warp * 0.24);
     float stone_mask = smoothstep(0.018, 0.064, cob.x);
     float hue_t = clamp(cob.y * 0.65 + clump_patch * 0.35, 0.0, 1.0);
     vec3 cob_col = mix(cobble_slate.rgb, cobble_ochre.rgb, smoothstep(0.08, 0.56, hue_t));

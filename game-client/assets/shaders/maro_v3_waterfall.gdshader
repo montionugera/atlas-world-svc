@@ -13,6 +13,8 @@ uniform vec4 haze_color : source_color = vec4(0.56, 0.74, 0.94, 1.0);
 uniform float fall_speed : hint_range(0.1, 3.0) = 1.35;
 uniform float time_offset = 0.0;
 uniform bool is_plunge_foam = false;
+// false = Maro Bell twin falls reconstructed from world X/Z; true = any quad, chute/pool from its own UV0.
+uniform bool use_uv_space = false;
 
 varying vec3 v_world_pos;
 
@@ -55,7 +57,7 @@ void fragment() {
 
     if (is_plunge_foam) {
         vec2 pool_c = v_world_pos.x < 0.0 ? vec2(-55.0, 32.5) : vec2(55.0, 28.0);
-        float d = length(v_world_pos.xz - pool_c) / 3.4;
+        float d = use_uv_space ? length(UV - vec2(0.5)) * 2.0 : length(v_world_pos.xz - pool_c) / 3.4;
         float turb = fbm(v_world_pos.xz * 0.85 + vec2(t * 0.48, -t * 0.62));
         float ring = smoothstep(0.28, 0.80, turb + (1.0 - d) * 0.38);
         float fade = 1.0 - smoothstep(0.45, 1.10, d + (turb - 0.5) * 0.35);
@@ -70,6 +72,10 @@ void fragment() {
         float wf_v = clamp((v_world_pos.z + 24.0) / (z_end + 24.0), 0.0, 1.0);
         float half_w = 2.0 + 1.6 * wf_v;
         float wf_u = clamp((v_world_pos.x - curve_x) / (2.0 * half_w) + 0.5, 0.0, 1.0);
+        if (use_uv_space) {
+            wf_u = UV.x;
+            wf_v = UV.y;
+        }
 
         float warp = fbm(vec2(wf_u * 4.5, wf_v * 3.6 - t * fall_speed * 0.75));
         vec2 uv_body = vec2(wf_u * 6.5 + (warp - 0.5) * 1.8, wf_v * 5.2 - t * fall_speed * 1.15);

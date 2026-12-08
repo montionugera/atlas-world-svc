@@ -530,7 +530,7 @@ namespace AtlasWorld.Client.World
             float wander = 0.45f * Mathf.Sin(p.X * 0.09f + p.Z * 0.06f) + 0.30f * Mathf.Sin(p.X * 0.17f - p.Z * 0.11f + 1.3f)
                 + 0.15f * Mathf.Sin(p.X * 0.29f + p.Z * 0.23f + 2.1f);
             float edge = doc.SampleRouteEdgeDistance(p.X, p.Z);
-            float r = edge == float.MaxValue ? 0f : 1f - SmoothStep(-1.1f, 1.3f, edge + wander * 0.6f);
+            float r = edge == float.MaxValue ? 0f : 1f - SmoothStep(-1.5f, 1.9f, edge + wander * 0.7f);
 
             float b = SmoothStep(0.80f, 0.62f, normal.Y);
 
