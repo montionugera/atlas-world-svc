@@ -534,7 +534,7 @@ namespace AtlasWorld.Client.World
 
             float b = SmoothStep(0.80f, 0.62f, normal.Y);
 
-            float a = SmoothStep(0.10f, -0.25f, p.Y + jitter * 0.08f);
+            float a = SmoothStep(doc.WaterLevel + 0.10f, doc.WaterLevel - 0.25f, p.Y + jitter * 0.08f);
             foreach (var z in doc.GroundZones)
             {
                 if (!IsShoreGround(z.GroundId))

@@ -184,6 +184,7 @@ namespace AtlasWorld.Client.World
         [JsonPropertyName("chunkSizeWorld")] public float ChunkSizeWorld { get; set; } = 24.0f;
         [JsonPropertyName("activeChunkRadius")] public int ActiveChunkRadius { get; set; } = 2;
         [JsonPropertyName("terrainAmplitude")] public float TerrainAmplitude { get; set; } = 1.0f;
+        [JsonPropertyName("waterLevel")] public float WaterLevel { get; set; }
         [JsonPropertyName("proceduralClutterDensity")] public int ProceduralClutterDensity { get; set; } = 48;
         [JsonPropertyName("defaultTimeOfDayHours")] public float DefaultTimeOfDayHours { get; set; } = 10.5f;
         [JsonPropertyName("autoAdvanceDayNight")] public bool AutoAdvanceDayNight { get; set; } = true;

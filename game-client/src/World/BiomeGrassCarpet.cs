@@ -91,7 +91,7 @@ namespace AtlasWorld.Client.World
         {
             if (doc.SampleRouteEdgeDistance(x, z) < 0.6f)
                 return false;
-            if (TerrainElevation.SampleBaseTerrainHeight(x, z, doc) < 0.02f)
+            if (TerrainElevation.SampleBaseTerrainHeight(x, z, doc) < doc.WaterLevel + 0.02f)
                 return false;
             return TerrainElevation.SampleSlopeDegrees(x, z, doc) < 30f;
         }
