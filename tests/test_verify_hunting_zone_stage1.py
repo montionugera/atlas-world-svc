@@ -440,6 +440,7 @@ def test_legacy_key_as_tres_string_fails(zone):
     set_map(root, {**doc, "biomeId": "biome_meadow"})
     report = verify(root)
     assert failed(report) == {"legacy_foliage_ban"}
+    assert detail(report, "legacy_foliage_ban").startswith("1 legacy")
     assert "biome_meadow.tres string env:maro-bush-a" in detail(report, "legacy_foliage_ban")
 
 
@@ -499,7 +500,7 @@ def test_walk_through_portal_is_exempt_but_retaining_wall_arch_occludes(zone):
     zone_tscn.write_text(zone_tscn.read_text().replace('TerrainOffsetY = 0.0\n\n', 'TerrainOffsetY = 0.0\nWalkThrough = true\n\n'))
     assert "zone.tscn:Arch" in detail(verify(root), "sightline_occlusion")
     for mid, portal in [("env:maro-gate-tower", False), ("res://k/portal-kit/tower.glb#Pillar", False),
-                        ("res://k/stone_archway.glb#A", True), ("env:north-gate", True), ("env:wall-gate", False)]:
+                        ("res://k/stone_archway.glb#A", True), ("env:north-gate", True), ("env:wall-gate", False), ("res://k/wall-kit/gate.glb", False)]:
         assert s1.is_walk_through(mid) is portal, mid
 
 

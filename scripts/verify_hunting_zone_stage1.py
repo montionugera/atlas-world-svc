@@ -489,7 +489,7 @@ def is_walk_through(manifest_id: str) -> bool:
     """Only ids ending in a walk-through portal noun: env:maro-retaining-wall-arch and env:maro-gate-tower stay solid."""
     # shortcut: no WalkThrough export exists on ZoneAssetAnchor.cs; honour one here only once Godot reads it too.
     stem = manifest_id.split("#")[0].rsplit("/", 1)[-1].removesuffix(".glb").lower()
-    return bool(PORTAL_RE.search(stem)) and "wall" not in stem
+    return bool(PORTAL_RE.search(stem)) and "wall" not in manifest_id.lower()
 
 
 def check_sightline(grid: Grid, doc: dict, anchors: list, repo: Path, manifest: dict) -> str:
