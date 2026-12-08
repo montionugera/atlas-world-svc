@@ -193,7 +193,7 @@ fi
 
 # F-174 / F-320: the pipeline-character work runs as three sub-gates, each only when one of its paths changed.
 MANIFEST_HYGIENE_PATHS='^(game-client/|atelier/asset-forge/|\.gitignore$|\.github/workflows/ci\.yml$|content/asset-taxonomy\.json$|content/generated/asset-keys\.json$|art-source/LICENSES\.md$|scripts/check_asset_manifest\.mjs$|scripts/bake_thumbnails\.mjs$|scripts/lib/(anim-clips|pull-entry|studio-pull|studio-token|license-policy|thumbkey)\.mjs$|scripts/studio-pull\.mjs$|scripts/precheck\.sh$|scripts/tests/(studio-pull|pull-entry|anim-clips|precheck-pipeline-char|precheck-docs-fastpath|bake-thumbnails-pull)\.test\.mjs$|scripts/tests/fixtures/studio/)'
-GODOT_CHAR_ENV_PATHS='^(game-client/|atelier/asset-forge/|\.github/workflows/ci\.yml$|scripts/godot-verify\.sh$|scripts/precheck\.sh$|content/maps/maro-bell\.json$|scripts/tests/(maro-bell|godot-verify|anim-clips)\.test\.mjs$)'
+GODOT_CHAR_ENV_PATHS='^(game-client/|atelier/asset-forge/|\.github/workflows/ci\.yml$|scripts/godot-verify\.sh$|scripts/precheck\.sh$|content/maps/.*\.(json|height\.bin)$|scripts/verify_hunting_zone_stage1\.py$|scripts/tests/(maro-bell|godot-verify|anim-clips)\.test\.mjs$)'
 # Matched case-insensitively: towns spell v3 as _v3, -v3 or _V3.
 TOWN_V3_PATHS='^(tools/town_pipeline_v3/|scripts/town[-_]v3[-_][a-z0-9_-]+\.(sh|py|mjs)$|game-client/assets/data/towns/.*[-_]v3|game-client/scenes/(towns|verify)/.*[-_]v3|game-client/src/World/.*(town|v3).*\.(cs|gd)$|game-client/src/World/EntityView\.cs$|game-client/(GameClient\.csproj|project\.godot|Directory\.Build\.)|scripts/precheck\.sh$|\.github/workflows/ci\.yml$)'
 TOWN_V3_DATA='^game-client/assets/data/towns/.*[-_]v3'
@@ -511,6 +511,13 @@ studio_hierarchy() {
 # 3D import checks (3D VRAM compress/mode=2, 3D mipmaps, 3D/.glb .import
 # sidecars, GLB import params, 3D PNG <= maxTextureSize) plus audit unit tests,
 # including the prop PBR suite (F-322).
+# F-373: Stage-1 hunting-zone oracle (pair integrity, ALHG, anchors, Check W, nav, sightline, zone-ID lint).
+# --skip-godot-run: the godot group owns game-client/.godot and runs ATLAS_VERIFY_HEIGHTGRID itself.
+hunting_zone_stage1() {
+  python3 -m pytest "$REPO_ROOT/tests/test_verify_hunting_zone_stage1.py" -q -p no:cacheprovider || return 1
+  python3 "$REPO_ROOT/scripts/verify_hunting_zone_stage1.py" --all-scene-zones --skip-gpu-probe --skip-godot-run
+}
+
 godot_import_audit() {
   python3 "$REPO_ROOT/.agents/skills/godot-asset-integration/scripts/test_audit_godot_imports.py" || return 1
   python3 -m pytest "$REPO_ROOT/tests/test_audit_godot_imports_pbr.py" -q || return 1
@@ -642,6 +649,7 @@ godot_char_env_probes() {
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_ANIM '^\[AnimationVerify\] RESULT: PASS' || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_MARO_BELL '^\[MaroBellVerify\] VERDICT PASS$' || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_PIPELINE_CHAR '^\[PipelineCharVerify\] VERDICT PASS$' || return 1
+  "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_HEIGHTGRID '^\[HeightGridVerify\] RESULT: PASS$' || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_PLAYTEST_SANDBOX '^\[PlaytestSandboxVerify\] VERDICT PASS$'
 }
 
@@ -811,6 +819,7 @@ GROUP_py=(
   "world-first map compiler (L0-L4 44 maps)|world_map_compiler"
   "studio hierarchy, scale clamps + WORLD-01..06 gates|studio_hierarchy"
   "godot 3D imports: --strict-3d audit + unit tests|godot_import_audit"
+  "hunting zone Stage-1 oracle (F-373)|hunting_zone_stage1"
 )
 GROUP_godot=(
   "pipeline char: manifest hygiene + asset-forge (F-174/F-320)|manifest_hygiene_gate"
@@ -838,6 +847,7 @@ SERIAL_PLAN=(
   "world-first map compiler (L0-L4 44 maps)|world_map_compiler"
   "studio hierarchy, scale clamps + WORLD-01..06 gates|studio_hierarchy"
   "godot 3D imports: --strict-3d audit + unit tests|godot_import_audit"
+  "hunting zone Stage-1 oracle (F-373)|hunting_zone_stage1"
   "pipeline char: manifest hygiene + asset-forge (F-174/F-320)|manifest_hygiene_gate"
   "pipeline char: Godot char/env probes (F-174/F-320)|godot_char_env_probes"
   "pipeline char: town v3 bake + slice check (F-320)|town_v3_slice_gate"
