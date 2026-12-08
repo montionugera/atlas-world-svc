@@ -12,6 +12,7 @@ namespace AtlasWorld.Client.World
     /// Scene-first zone capture on the real Forward+ GPU renderer: a Stage-2 top-down plan plus every
     /// <c>ShowcaseCameras/*</c> marker the zone scene authors (metadata <c>look_target</c>, <c>fov</c>). Writes the PNGs and
     /// <c>gpu_report.json</c> (draw calls, FPS, hydration, floating anchors, grounding skirts) and quits 0 on PASS.
+    /// <c>--clay-greybox</c> renders the Stage-2 silhouette pass: matte clay terrain and massing, pale-blue water, no grass.
     /// </summary>
     public sealed partial class ZoneShowcaseCapture : Node
     {
@@ -32,6 +33,10 @@ namespace AtlasWorld.Client.World
         private readonly List<Shot> _shots = new();
         private readonly List<Dictionary<string, object>> _shotStats = new();
         private readonly List<string> _reasons = new();
+        private readonly bool _clay = OS.GetCmdlineArgs().Concat(OS.GetCmdlineUserArgs()).Contains("--clay-greybox");
+        private readonly StandardMaterial3D _clayGround = ClayMaterial(new Color(0.60f, 0.58f, 0.55f));
+        private readonly StandardMaterial3D _claySolid = ClayMaterial(new Color(0.84f, 0.82f, 0.78f));
+        private readonly StandardMaterial3D _clayWater = ClayMaterial(new Color(0.62f, 0.78f, 0.92f));
         private Camera3D? _cam;
         private int _shot = -1;
         private int _frames;
@@ -58,7 +63,7 @@ namespace AtlasWorld.Client.World
             }
             Node3D zone = _sandbox.ZoneScene?.Root ?? throw new InvalidOperationException("scene-first map has no loaded zone scene");
 
-            _shots.Add(new Shot("S2_topdown_plan.png", new Vector3(0f, 160f, 0.01f), Vector3.Zero, 0f, true));
+            _shots.Add(new Shot(_clay ? "S2_topdown_clay_plan.png" : "S2_topdown_plan.png", new Vector3(0f, 160f, 0.01f), Vector3.Zero, 0f, true));
             if (zone.GetNodeOrNull<Node>("ShowcaseCameras") is { } cams)
             {
                 foreach (Marker3D m in cams.GetChildren().OfType<Marker3D>().OrderBy(m => m.Name.ToString(), StringComparer.Ordinal))
@@ -70,7 +75,7 @@ namespace AtlasWorld.Client.World
             _cam = new Camera3D { Name = "ZoneShowcaseCamera", Near = 0.1f, Far = 4000f };
             AddChild(_cam);
             HideNonWorld();
-            GD.Print($"{Tag} BEGIN map={_sandbox.ActiveMapId} shots={_shots.Count} out={_outDir}");
+            GD.Print($"{Tag} BEGIN map={_sandbox.ActiveMapId} shots={_shots.Count} clay={_clay} out={_outDir}");
             Begin(0);
         }
 
@@ -79,6 +84,8 @@ namespace AtlasWorld.Client.World
             if (_shot < 0)
                 return;
             _frames++;
+            if (_clay && _frames is 1 or 30)
+                ApplyClay();
             int needed = _shot == 0 ? FirstShotFrames : ShotFrames;
             if (_frames > needed - 30)
             {
@@ -224,7 +231,7 @@ namespace AtlasWorld.Client.World
             report["shots"] = _shotStats;
             report["reasons"] = _reasons;
             report["verdict"] = _reasons.Count == 0 ? "PASS" : "FAIL";
-            string reportPath = Path.Combine(_outDir, "gpu_report.json");
+            string reportPath = Path.Combine(_outDir, _clay ? "gpu_report_clay.json" : "gpu_report.json");
             File.WriteAllText(reportPath, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
             GD.Print($"{Tag} report {reportPath}");
             GD.Print(_reasons.Count == 0 ? $"{Tag} VERDICT PASS" : $"{Tag} VERDICT FAIL {string.Join("; ", _reasons)}");
@@ -265,6 +272,50 @@ namespace AtlasWorld.Client.World
                     into.Add(a);
                 Collect(child, into);
             }
+        }
+
+        private static StandardMaterial3D ClayMaterial(Color albedo) =>
+            new() { AlbedoColor = albedo, Roughness = 1f, MetallicSpecular = 0.2f };
+
+        /// <summary>Streamed chunks rebuild per shot, so this re-runs each shot; authored clay_* massing keeps its own tone.</summary>
+        private void ApplyClay()
+        {
+            Node3D? zone = _sandbox.ZoneScene?.Root;
+            Node? water = zone?.GetNodeOrNull("Water");
+            var stack = new Stack<Node>();
+            stack.Push(_sandbox);
+            while (stack.Count > 0)
+            {
+                Node n = stack.Pop();
+                foreach (Node child in n.GetChildren())
+                    stack.Push(child);
+                if (n is not (MeshInstance3D or MultiMeshInstance3D) || n is not GeometryInstance3D g)
+                    continue;
+                string name = n.Name;
+                bool inZone = zone != null && zone.IsAncestorOf(n);
+                if (name == "BiomeGrassCarpet" || name.StartsWith("GPUInstanced_", StringComparison.Ordinal) || (inZone && IsClutter(g)))
+                    g.Visible = false;
+                else if (g.MaterialOverride?.ResourceName.StartsWith("clay", StringComparison.Ordinal) == true)
+                    continue;
+                else if (water != null && water.IsAncestorOf(n))
+                    g.MaterialOverride = _clayWater;
+                else
+                    g.MaterialOverride = inZone ? _claySolid : _clayGround;
+            }
+        }
+
+        /// <summary>Sub-0.9 m props (flower cards, pebbles, tufts) are Stage-3 dressing, not Stage-2 massing.</summary>
+        private static bool IsClutter(GeometryInstance3D g)
+        {
+            Mesh? mesh = g switch { MeshInstance3D mi => mi.Mesh, MultiMeshInstance3D mm => mm.Multimesh?.Mesh, _ => null };
+            if (mesh == null)
+                return false;
+            // Batched anchors bake UniformScale into each instance, so take the first instance's scale too.
+            Vector3 scale = g.GlobalBasis.Scale.Abs();
+            if (g is MultiMeshInstance3D { Multimesh.InstanceCount: > 0 } mmi)
+                scale *= mmi.Multimesh.GetInstanceTransform(0).Basis.Scale.Abs();
+            Vector3 size = mesh.GetAabb().Size * scale;
+            return Mathf.Max(size.X, Mathf.Max(size.Y, size.Z)) < 0.9f;
         }
 
         private void HideNonWorld()
