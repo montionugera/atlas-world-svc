@@ -77,6 +77,31 @@
         "rig-reference/mixamo-65.bones.json",
         "rig-reference/meshy-humanoid.bones.json"
       ]
+    },
+    "outfitPart": {
+      "modular": true,
+      "masterRig": "rig-reference/meshy-humanoid.bones.json",
+      "requireRestPose": true,
+      "maxTriangles": 15000,
+      "maxBytes": 2936012,
+      "maxTextureSize": 1024,
+      "requiredStates": [],
+      "requiredSlotFields": ["slot", "hideBodyRegions", "baseSkeleton", "rights"],
+      "rigReference": [
+        "rig-reference/meshy-humanoid.bones.json"
+      ]
+    },
+    "hairPart": {
+      "modular": true,
+      "masterRig": "rig-reference/meshy-humanoid.bones.json",
+      "groundPivot": false,
+      "maxTriangles": 3500,
+      "maxBytes": 629145,
+      "maxExtraBones": 12,
+      "maxTextureSize": 1024,
+      "requiredStates": [],
+      "requiredSlotFields": ["slot", "attachBone", "rights"],
+      "rigReference": []
     }
   },
   "pipelineClips": ["attack", "attack_2", "attack_3", "block", "block_idle", "cast", "death", "hit", "idle", "idle_look", "run", "walk"],
