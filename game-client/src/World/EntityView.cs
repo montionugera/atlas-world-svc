@@ -276,7 +276,7 @@ namespace AtlasWorld.Client.World
                             matName.Contains("iris") ||
                             matName.Contains("eyelash") ||
                             matName.Contains("eyeline") ||
-                            matName.Contains("brow") ||
+                            (matName.Contains("brow") && !matName.Contains("brown")) ||
                             matName.Contains("mouth");
                         bool isFaceSkin =
                             matName.Contains("face") ||
