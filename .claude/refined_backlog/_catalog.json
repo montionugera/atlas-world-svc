@@ -4807,8 +4807,9 @@
     "title": "Wire PropPbrCalibrator into TownV3TownBackdrop._load_scene and commit its .gd.uid",
     "from_idea": "I-457",
     "created_at": "2026-12-08T10:34:10.810163+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-08T10:34:31.801572+00:00"
   }
 ]
