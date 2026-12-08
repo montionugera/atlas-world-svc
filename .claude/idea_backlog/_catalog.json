@@ -2880,5 +2880,11 @@
     "title": "Clover South Gate S2A: Blender macro terrain sculpt and map routes (content-docs)",
     "created_at": "2026-12-08T17:36:37.758234+00:00",
     "promoted_to": "F-378"
+  },
+  {
+    "id": "I-466",
+    "title": "Character pipeline v2 W2A: female elf modular pilot GLBs (Blender exporter)",
+    "created_at": "2026-12-08T18:55:13.066405+00:00",
+    "promoted_to": null
   }
 ]
