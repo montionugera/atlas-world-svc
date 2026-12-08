@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { setTimeout as sleep } from "node:timers/promises";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -308,6 +310,45 @@ test("colourMassesFromBrief rejects an unknown plane by name, same as the depth 
       }),
     /typo-mass.*midground.*bg, mg, fg/s,
   );
+});
+
+function pngChunks(buf) {
+  const chunks = [];
+  for (let off = 8; off < buf.length; ) {
+    const len = buf.readUInt32BE(off);
+    chunks.push({ type: buf.toString("latin1", off + 4, off + 8), data: buf.subarray(off + 8, off + 8 + len) });
+    off += 12 + len;
+  }
+  return chunks;
+}
+
+test("F-380: depth, segment and colour PNGs are byte-identical across runs — no tIME chunk, no date: text", async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "blockin-determinism-"));
+  const renderers = { depth: renderDepthPng, segment: renderSegmentPng, colour: renderColourPng };
+  const renderAll = (tag) =>
+    Promise.all(
+      Object.entries(renderers).map(async ([name, render]) => {
+        const outPath = path.join(dir, `${name}-${tag}.png`);
+        await render({ brief: MILLCROSS, width: 320, height: 208, outPath });
+        return [name, readFileSync(outPath)];
+      }),
+    ).then(Object.fromEntries);
+  try {
+    const first = await renderAll("a");
+    // tIME and date:* stamp whole seconds; cross a second boundary so a stamp would differ.
+    await sleep(1100);
+    const second = await renderAll("b");
+    for (const name of Object.keys(renderers)) {
+      const sha = (buf) => createHash("sha256").update(buf).digest("hex");
+      assert.equal(sha(second[name]), sha(first[name]), `${name} PNG bytes changed between two identical renders`);
+      const chunks = pngChunks(first[name]);
+      assert.ok(!chunks.some((c) => c.type === "tIME"), `${name} PNG carries a tIME chunk`);
+      const text = chunks.filter((c) => /^[tiz]TXt$/.test(c.type)).map((c) => c.data.toString("latin1"));
+      assert.ok(!text.some((t) => t.startsWith("date:")), `${name} PNG carries date: text: ${text.join(" | ")}`);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("ISOLATION: this suite left the committed A1-ART-02 ledger byte-identical", () => {
