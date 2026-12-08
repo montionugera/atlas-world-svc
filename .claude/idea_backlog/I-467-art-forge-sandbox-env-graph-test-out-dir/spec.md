@@ -8,16 +8,24 @@ status: idea
 
 ## Problem
 
-(what hurts; concrete examples)
+`atelier/art-forge/tests/env-graph.test.mjs` sandboxes `ART_FORGE_RUNS_DIR` but not the out dir, so every Gate 1 run's dry-run `generateEnv({ brief: "A1-ART-02" })` rewrites `atelier/art-forge/out/control/{depth,segment}/A1-ART-02-*.png` in the worktree. ImageMagick also stamps fresh `tIME` and `tEXt date:*` chunks into every PNG, so the same render is never byte-identical. Together they keep shipped worktrees dirty and feed the recurring `psrw gc` / `host-disk-autofix` S5 block (brief TASK-PATTY-ART-FORGE-SANDBOX-PNG-DETERMINISM, team_tasks #276).
 
 ## Why now
 
-(opportunity; deadline; constraint)
+11x recurring S5 block; root cause confirmed by the Audy falsifier audit.
 
 ## Sketch
 
-(rough shape; not a design yet)
+- `loadForge` (`generate/charsheet.mjs`) reads `ART_FORGE_OUT_DIR` (non-empty, trimmed) and falls back to `<forgeDir>/out`.
+- All four `magick` calls (`blockin.mjs` depth/segment/colour, `env.mjs` grained anchor) pass `-define png:exclude-chunk=date,time`.
+- `env-graph.test.mjs` sets `ART_FORGE_OUT_DIR` to a tmp dir before `loadForge`, removes it at the end, and asserts the repo `out/` control PNGs were not created or changed.
+- `blockin.test.mjs` adds a determinism regression test.
+
+Scope: `atelier/art-forge/**` only, max 5 files.
 
 ## Acceptance criteria
 
-- [ ] (one observable, testable outcome per item; refine refuses a spec without any)
+- [ ] With `ART_FORGE_OUT_DIR` set, `loadForge().outDir` equals it; unset or blank falls back to `atelier/art-forge/out`.
+- [ ] `node --test atelier/art-forge/tests/*.test.mjs` passes and leaves `atelier/art-forge/out/control/{depth,segment}/A1-ART-02-*.png` unchanged (existence, bytes and mtime), asserted inside `env-graph.test.mjs`.
+- [ ] Rendering the same depth, segment and colour PNG twice yields identical SHA-256, and the PNGs contain no `tIME` chunk and no `date:` text.
+- [ ] Diff touches only `atelier/art-forge/**` and backlog/catalog files.
