@@ -646,17 +646,24 @@ impl MapConfig {
 
     /// Loads a unified map document (created by the Mac Map Builder) from disk or embedded JSON.
     pub fn from_unified_json(map_id_fallback: &str, raw_json: &str) -> Option<Self> {
-        let doc = serde_json::from_str::<UnifiedMapDoc>(raw_json).ok()?;
+        let doc = match serde_json::from_str::<UnifiedMapDoc>(raw_json) {
+            Ok(doc) => doc,
+            Err(e) if raw_json.contains("\"heightmap\"") => {
+                panic!("map '{map_id_fallback}' declares heightmap but its JSON is invalid: {e}")
+            }
+            Err(_) => return None,
+        };
         let height_grid = doc
             .heightmap
             .as_deref()
-            .filter(|p| !p.trim().is_empty())
+            .map(str::trim)
+            .filter(|p| !p.is_empty())
             .map(|p| {
                 BakedHeightGrid::load(p).unwrap_or_else(|e| {
                     panic!("map '{map_id_fallback}' declares heightmap but it failed to load: {e}")
                 })
             });
-        if doc.spawn_areas.is_empty() && doc.static_obstacles.is_empty() {
+        if height_grid.is_none() && doc.spawn_areas.is_empty() && doc.static_obstacles.is_empty() {
             return None;
         }
         let resolved_id = if doc.map_id.is_empty() {
@@ -1085,6 +1092,19 @@ mod tests {
         for (wx, wz) in [(0.0, 0.0), (-13.3, 7.9), (39.0, -29.0), (500.0, 500.0)] {
             assert_eq!(hf.sample_height_world(wx, wz), grid.sample(wx, wz));
         }
+    }
+
+    #[test]
+    fn declared_heightmap_keeps_a_map_with_no_spawns() {
+        let json = format!(r#"{{"mapId":"alhg-bare","heightmap":"  {PARITY_FIXTURE} "}}"#);
+        let cfg = MapConfig::from_unified_json("alhg-bare", &json).expect("scene-first map kept");
+        assert!(cfg.height_grid.is_some());
+    }
+
+    #[test]
+    #[should_panic(expected = "declares heightmap")]
+    fn declared_heightmap_with_invalid_json_fails_closed() {
+        MapConfig::from_unified_json("alhg-bad", r#"{"mapId":"x","heightmap":5}"#);
     }
 
     fn repo_path(rel: &str) -> PathBuf {
