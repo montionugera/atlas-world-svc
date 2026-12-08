@@ -2826,5 +2826,11 @@
     "title": "Align stale Neon-only model wording in 3 studio docs",
     "created_at": "2026-12-08T10:04:58.419389+00:00",
     "promoted_to": "F-369"
+  },
+  {
+    "id": "I-457",
+    "title": "Wire PropPbrCalibrator into TownV3TownBackdrop._load_scene and commit its .gd.uid",
+    "created_at": "2026-12-08T10:33:59.902854+00:00",
+    "promoted_to": null
   }
 ]
