@@ -522,16 +522,8 @@
      -24.38
     ],
     [
-     -39.0,
-     -23.0
-    ],
-    [
-     -42.0,
-     -22.31
-    ],
-    [
-     -44.0,
-     -22.0
+     -40.07,
+     -22.75
     ]
    ]
   },
@@ -574,8 +566,8 @@
      -8.0
     ],
     [
-     24.0,
-     -10.0
+     22.34,
+     -8.89
     ]
    ]
   },
@@ -735,52 +727,66 @@
  "spawnAreas": [],
  "staticObstacles": [
   {
-   "id": "l1_toll_arch_pier_w",
-   "min_x": 61.0,
-   "min_y": 15.8,
-   "max_x": 66.9,
-   "max_y": 20.2
+   "id": "l1_toll_pillar_w",
+   "min_x": 64.5,
+   "min_y": 16.85,
+   "max_x": 66.8,
+   "max_y": 19.15
   },
   {
-   "id": "l1_toll_arch_pier_e",
-   "min_x": 73.1,
-   "min_y": 15.8,
-   "max_x": 79.0,
-   "max_y": 20.2
+   "id": "l1_toll_pillar_e",
+   "min_x": 73.2,
+   "min_y": 16.85,
+   "max_x": 75.5,
+   "max_y": 19.15
   },
   {
-   "id": "l2_kiln_mill",
-   "min_x": 92.3,
-   "min_y": 50.3,
-   "max_x": 101.7,
-   "max_y": 57.7
+   "id": "l2_kiln_drum",
+   "min_x": 94.4,
+   "min_y": 53.4,
+   "max_x": 101.6,
+   "max_y": 60.6
   },
   {
-   "id": "l3_aqueduct",
-   "min_x": 75.4,
-   "min_y": 96.0,
-   "max_x": 77.6,
-   "max_y": 107.0
+   "id": "l2_lattice_windmill",
+   "min_x": 101.75,
+   "min_y": 49.75,
+   "max_x": 105.25,
+   "max_y": 53.25
+  },
+  {
+   "id": "l3_aqueduct_pier_1",
+   "min_x": 62.39,
+   "min_y": 86.79,
+   "max_x": 64.05,
+   "max_y": 88.77
+  },
+  {
+   "id": "l3_aqueduct_pier_2",
+   "min_x": 65.08,
+   "min_y": 86.07,
+   "max_x": 66.74,
+   "max_y": 88.05
   },
   {
    "id": "l4_tovin_shrine",
-   "min_x": 20.4,
-   "min_y": 47.0,
-   "max_x": 23.6,
-   "max_y": 50.0
+   "min_x": 23.88,
+   "min_y": 45.85,
+   "max_x": 28.12,
+   "max_y": 50.15
   },
   {
    "id": "l4_windbell_apricot_trunk",
-   "min_x": 26.4,
-   "min_y": 42.9,
-   "max_x": 27.6,
-   "max_y": 44.1
+   "min_x": 17.9,
+   "min_y": 40.4,
+   "max_x": 19.1,
+   "max_y": 41.6
   },
   {
    "id": "lake_nw_shore_01",
    "min_x": 0.0,
    "min_y": 12.0,
-   "max_x": 1.0,
+   "max_x": 2.0,
    "max_y": 16.0
   },
   {
@@ -829,50 +835,64 @@
    "id": "lake_nw_shore_08",
    "min_x": 0.0,
    "min_y": 40.0,
-   "max_x": 2.0,
+   "max_x": 3.0,
    "max_y": 44.0
   },
   {
    "id": "lake_nw_shore_09",
    "min_x": 0.0,
    "min_y": 44.0,
-   "max_x": 2.0,
+   "max_x": 3.0,
    "max_y": 48.0
   },
   {
+   "id": "lake_nw_shore_10",
+   "min_x": 0.0,
+   "min_y": 48.0,
+   "max_x": 2.0,
+   "max_y": 52.0
+  },
+  {
+   "id": "lake_nw_shore_11",
+   "min_x": 0.0,
+   "min_y": 52.0,
+   "max_x": 2.0,
+   "max_y": 56.0
+  },
+  {
    "id": "l4_overlook_fence_01",
-   "min_x": 14.52,
-   "min_y": 49.99,
-   "max_x": 16.32,
-   "max_y": 51.79
+   "min_x": 15.05,
+   "min_y": 48.2,
+   "max_x": 16.85,
+   "max_y": 50.0
   },
   {
    "id": "l4_overlook_fence_02",
-   "min_x": 14.12,
-   "min_y": 47.11,
-   "max_x": 15.92,
-   "max_y": 48.91
+   "min_x": 12.3,
+   "min_y": 46.2,
+   "max_x": 14.1,
+   "max_y": 48.0
   },
   {
    "id": "l4_overlook_fence_03",
-   "min_x": 14.92,
-   "min_y": 44.31,
-   "max_x": 16.72,
-   "max_y": 46.11
+   "min_x": 10.7,
+   "min_y": 43.3,
+   "max_x": 12.5,
+   "max_y": 45.1
   },
   {
    "id": "l4_overlook_fence_04",
-   "min_x": 16.79,
-   "min_y": 42.08,
-   "max_x": 18.59,
-   "max_y": 43.88
+   "min_x": 10.2,
+   "min_y": 40.1,
+   "max_x": 12.0,
+   "max_y": 41.9
   },
   {
    "id": "l4_overlook_fence_05",
-   "min_x": 19.41,
-   "min_y": 40.81,
-   "max_x": 21.21,
-   "max_y": 42.61
+   "min_x": 10.5,
+   "min_y": 36.9,
+   "max_x": 12.3,
+   "max_y": 38.7
   },
   {
    "id": "tree_01_blossom",
@@ -883,10 +903,10 @@
   },
   {
    "id": "tree_02_blossom",
-   "min_x": 14.55,
-   "min_y": 53.05,
-   "max_x": 15.45,
-   "max_y": 53.95
+   "min_x": 13.8,
+   "min_y": 54.35,
+   "max_x": 14.7,
+   "max_y": 55.25
   },
   {
    "id": "tree_03_apricot",

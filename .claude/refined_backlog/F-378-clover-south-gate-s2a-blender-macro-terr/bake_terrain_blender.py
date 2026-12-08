@@ -90,6 +90,14 @@ bv = -(X + 4.0) * AU[1] + (Z - 24.0) * AU[0]
 q = np.minimum(np.hypot((bu - 3.0) / 6.0, bv / 6.5), np.hypot((bu + 3.0) / 6.0, bv / 6.5))
 H = np.where(q < 1.0, -2.6 + 3.1 * ss(0.45, 1.0, q), np.where(q < 1.6, lerp(0.5, H, ss(1.0, 1.6, q)), H))
 
+# S2C: outer rim sinks under the lake past the outermost kit (|x|,|z| <= 68) so the +-72 m chunk edge reads
+# as a shore, not a square shelf; the highway keeps a land neck where it leaves north.
+rx = X + 1.6 * np.sin(Z * 0.083 + 0.9) + 0.8 * np.sin(Z * 0.21 + 2.3)
+rz = Z + 1.6 * np.sin(X * 0.077 + 0.2) + 0.8 * np.sin(X * 0.19 + 1.1)
+rim_r = (np.abs(rx) ** 8 + np.abs(rz) ** 8) ** 0.125
+rim_w = ss(66.5, 72.0, rim_r) * (1.0 - ss(12.0, 7.0, np.abs(X)) * ss(-40.0, -55.0, Z))
+H = lerp(H, np.minimum(H, -2.6), rim_w)
+
 # ---- Blender: build the grid mesh, soften with a Z-only Smooth modifier, read back -----------
 bpy.ops.wm.read_factory_settings(use_empty=True)
 mesh = bpy.data.meshes.new("clover_south_gate_terrain")
@@ -109,6 +117,23 @@ me.vertices.foreach_get("co", co)
 ev.to_mesh_clear()
 H = co.reshape(-1, 3)[:, 2].reshape(N, N).copy()
 H[:, 0], H[:, -1], H[0, :], H[-1, :] = H[:, 1], H[:, -2], H[1, :], H[-2, :]
+
+# S2C: L3_AqueductTriple (S2B anchor (-2, 16.5), yaw 15, scale 0.9, arches face local +Z).
+# Applied after the smooth pass so the 1 m pads and pools keep their edges. Plunge pools under arches 1-2; arch 3 is the highway arch and stays dry. Pier pads keep the feet grounded.
+AQ_O, AQ_C, AQ_S, AQ_Y = (-2.0, 16.5), math.cos(math.radians(15.0)), math.sin(math.radians(15.0)), 0.287
+alx = (X - AQ_O[0]) * AQ_C - (Z - AQ_O[1]) * AQ_S
+alz = (X - AQ_O[0]) * AQ_S + (Z - AQ_O[1]) * AQ_C
+AQ_PIERS = [(-5.58, -4.32), (-2.79, -1.53), (0.36, 1.89), (3.96, 5.58)]  # local x of the GLB pier feet x0.9
+AQ_PIER_HZ = 0.86
+AQ_POOL_ARCHES = (-3.55, -0.585)
+pool_w = np.zeros_like(H)
+for ac in AQ_POOL_ARCHES:
+    e = np.hypot((alx - ac) / 1.0, (alz - 2.6) / 1.7)
+    pool_w = np.maximum(pool_w, ss(1.4, 0.7, e))
+H = np.minimum(H, lerp(H, -2.4, pool_w))
+for p0, p1 in AQ_PIERS:
+    d = np.hypot(np.maximum(np.maximum(p0 - alx, alx - p1), 0.0), np.maximum(np.abs(alz) - AQ_PIER_HZ, 0.0))
+    H = np.maximum(H, lerp(H, AQ_Y + 0.013, ss(1.3, 0.5, d)))
 
 
 # ---- routes ----------------------------------------------------------------------------------
@@ -197,7 +222,7 @@ def on_bridge(p):
 
 GRADE = 0.07  # carve target; the 10 % ramp rule is checked on the baked grid below
 STAIR = {"l2_kiln_stair_branch": (4.0, 16.0, 0.5)}  # (from m, to m, max grade) SW stair flight
-basin_inside = q < 1.05
+basin_inside = (q < 1.05) | (pool_w > 0.0)
 SHOULDER = {"l4_overlook_branch": 14.0}  # wide blend: the branch climbs a natural spur
 locked = np.zeros_like(H, dtype=bool)  # full-width cells of an earlier route; later routes leave them alone
 
@@ -252,6 +277,28 @@ def carve(Hm, rid, r):
 
 for rid in ("main_cobble_highway", "l4_overlook_branch", "l2_kiln_stair_branch", "l5b_west_meadow_branch"):
     carve(H, rid, routes[rid])
+
+# S2C: the published branch ends stop short of the S2B shrine / kiln-drum collision boxes; the carve keeps the full path.
+TRIM_END_M = {"l4_overlook_branch": 4.0, "l2_kiln_stair_branch": 2.0}
+
+
+def trim_end(points, m):
+    pts = list(points)
+    while len(pts) > 2:
+        seg = math.dist(pts[-2], pts[-1])
+        if seg > m:
+            (ax, az), (bx, bz), t = pts[-2], pts[-1], (seg - m) / seg
+            pts[-1] = (round(ax + (bx - ax) * t, 2), round(az + (bz - az) * t, 2))
+            if math.dist(pts[-2], pts[-1]) < 1.5:
+                del pts[-2]
+            return pts
+        m -= seg
+        pts.pop()
+    raise ValueError("route shorter than its trim")
+
+
+for rid, m in TRIM_END_M.items():
+    routes[rid]["points"] = trim_end(routes[rid]["points"], m)
 
 # ---- bake ALHG v1 ----------------------------------------------------------------------------
 H32 = H.astype("<f4")
@@ -309,11 +356,18 @@ metrics = dict(
     l1_north_at_z_minus_85=round(alhg_sample(G, 20.0, -85.0), 2),
     cove_bed_min=round(float(G[dd < -4].min()), 2), cove_bed_mean=round(float(G[dd < -4].mean()), 2),
     water_level_basin_area_m2=int(((q < 1.0) & (G < -1.4)).sum()),
+    aqueduct_plunge_y={k: round(alhg_sample(G, *p), 2) for k, p in
+                       (("arch1", (-4.87, 19.24)), ("arch2", (-1.94, 18.45)), ("arch3_road", (1.27, 17.59)))},
+    aqueduct_pier_foot_dy=[round(max(AQ_Y - alhg_sample(G, AQ_O[0] + lx * AQ_C + lz * AQ_S, AQ_O[1] - lx * AQ_S + lz * AQ_C)
+                                     for lx in np.linspace(p0, p1, 6) for lz in np.linspace(-AQ_PIER_HZ, AQ_PIER_HZ, 6)), 2)
+                           for p0, p1 in AQ_PIERS],
+    rim_edge_y_max=round(float(max(alhg_sample(G, x, z) for x, z in [(t, s) for t in range(-72, 73, 2) for s in (-72, 72)]
+                                   + [(s, t) for t in range(-72, 73, 2) for s in (-72, 72)] if abs(x) > 12 or z > 0)), 2),
     routes=grades,
 )
 lake_boxes = []
 for zb in range(-70, 70, 4):
-    wet = (G < -1.5) & (X >= -70) & (X <= -40) & (Z >= zb) & (Z <= zb + 4)  # cove only, inside the arena
+    wet = (G < -1.5) & (dd < 8.0) & (X >= -70) & (X <= -40) & (Z >= zb) & (Z <= zb + 4)  # cove only (not the S2C rim), inside the arena
     if wet.any() and X[wet].max() > X[wet].min():
         lake_boxes.append([float(X[wet].min()), float(zb), float(X[wet].max()), float(zb + 4)])
 with open(OUT_ROUTES, "w") as f:
