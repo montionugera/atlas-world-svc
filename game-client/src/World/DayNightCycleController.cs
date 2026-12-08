@@ -616,10 +616,10 @@ namespace AtlasWorld.Client.World
                 groundBottom = groundBottom.Lerp(new Color(0.36f, 0.58f, 0.84f), w);
                 fogColor = fogColor.Lerp(new Color(0.72f, 0.87f, 0.98f), w);
                 fogDensity = Mathf.Lerp(fogDensity, 0.00065f, w);
-                lightColor = lightColor.Lerp(new Color(1.0f, 0.92f, 0.76f), w);
-                lightEnergy = Mathf.Lerp(lightEnergy, 1.32f, w);
-                ambientColor = ambientColor.Lerp(new Color(0.58f, 0.76f, 0.96f), w);
-                ambientEnergy = Mathf.Lerp(ambientEnergy, 0.58f, w);
+                lightColor = lightColor.Lerp(new Color(1.0f, 0.94f, 0.80f), w);
+                lightEnergy = Mathf.Lerp(lightEnergy, 1.30f, w);
+                ambientColor = ambientColor.Lerp(new Color(0.68f, 0.78f, 0.88f), w);
+                ambientEnergy = Mathf.Lerp(ambientEnergy, 0.56f, w);
                 glowIntensity = Mathf.Lerp(glowIntensity, 0.20f, w);
             }
 
@@ -644,9 +644,9 @@ namespace AtlasWorld.Client.World
                 // 2. Apply Sky & WorldEnvironment parameters
                 if (IsCloverV3Sky && _cloverSkyShaderMat != null)
                 {
-                    Color midSky = skyTop.Lerp(skyHorizon, 0.34f);
-                    Color cloudLit = new Color(1.00f, 0.99f, 0.96f).Lerp(new Color(0.32f, 0.38f, 0.56f), NightFactor);
-                    Color cloudShd = new Color(0.46f, 0.62f, 0.88f).Lerp(new Color(0.14f, 0.20f, 0.36f), NightFactor);
+                    Color midSky = skyTop.Lerp(skyHorizon, 0.38f);
+                    Color cloudLit = new Color(0.99f, 0.98f, 0.94f).Lerp(new Color(0.32f, 0.38f, 0.56f), NightFactor);
+                    Color cloudShd = new Color(0.52f, 0.68f, 0.90f).Lerp(new Color(0.14f, 0.20f, 0.36f), NightFactor);
                     _cloverSkyShaderMat.SetShaderParameter("sky_top_color", skyTop);
                     _cloverSkyShaderMat.SetShaderParameter("sky_mid_color", midSky);
                     _cloverSkyShaderMat.SetShaderParameter("horizon_color", skyHorizon);
@@ -654,10 +654,11 @@ namespace AtlasWorld.Client.World
                     _cloverSkyShaderMat.SetShaderParameter("cloud_lit_color", cloudLit);
                     _cloverSkyShaderMat.SetShaderParameter("cloud_shadow_color", cloudShd);
                     _cloverSkyShaderMat.SetShaderParameter("sun_color", lightColor);
-                    _cloverSkyShaderMat.SetShaderParameter("cloud_coverage", 0.32f);
-                    _cloverSkyShaderMat.SetShaderParameter("cloud_softness", 0.18f);
+                    _cloverSkyShaderMat.SetShaderParameter("cloud_coverage", 0.42f);
+                    _cloverSkyShaderMat.SetShaderParameter("cloud_softness", 0.28f);
                     _cloverSkyShaderMat.SetShaderParameter("cloud_speed", 0.005f);
-                    _cloverSkyShaderMat.SetShaderParameter("sun_halo_strength", Mathf.Lerp(0.42f, 0.08f, NightFactor));
+                    _cloverSkyShaderMat.SetShaderParameter("time_offset", 1600.0f);
+                    _cloverSkyShaderMat.SetShaderParameter("sun_halo_strength", Mathf.Lerp(0.38f, 0.08f, NightFactor));
                 }
                 else if (_skyMat != null)
                 {

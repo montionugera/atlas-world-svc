@@ -1096,13 +1096,17 @@ namespace AtlasWorld.Client.World
             float innerMax,
             float waterY)
         {
-            // 1. Concave pebbled basin floor bowl: 0.14m deep along the stone rim -> 0.84m deep at center
-            const int gx = 20, gz = 16;
+            // 1. Concave vertex-colored pebble bowl: warm pale sandy-turquoise rim -> deep emerald-teal center
+            const int gx = 24, gz = 18;
             float padX = hx + 0.35f;
             float padZ = hz + 0.35f;
             var verts = new Vector3[(gx + 1) * (gz + 1)];
             var norms = new Vector3[(gx + 1) * (gz + 1)];
             var uvs = new Vector2[(gx + 1) * (gz + 1)];
+            var cols = new Color[(gx + 1) * (gz + 1)];
+            Color shallowBed = new(0.56f, 0.70f, 0.58f);
+            Color midBed = new(0.08f, 0.32f, 0.34f);
+            Color deepBed = new(0.02f, 0.12f, 0.18f);
             for (int iz = 0; iz <= gz; iz++)
             {
                 float vz = iz / (float)gz;
@@ -1113,14 +1117,19 @@ namespace AtlasWorld.Client.World
                     float lx = Mathf.Lerp(-padX, padX, vx);
                     float nx = Mathf.Clamp(Mathf.Abs(lx) / Mathf.Max(0.1f, hx), 0f, 1.15f);
                     float nz = Mathf.Clamp(Mathf.Abs(lz) / Mathf.Max(0.1f, hz), 0f, 1.15f);
-                    float edgeT = Mathf.Clamp(Mathf.Max(nx, nz), 0f, 1.0f);
-                    // Smooth bowl profile: deep 1.12m center tapering up to 0.12m shallow shelf right against rim
-                    float bowlDepth = Mathf.Lerp(1.12f, 0.12f, Mathf.SmoothStep(0.28f, 1.0f, edgeT));
-                    float pebbleRipple = 0.03f * Mathf.Sin(lx * 1.9f) * Mathf.Cos(lz * 2.1f);
+                    float radial = Mathf.Clamp(Mathf.Sqrt(nx * nx * 0.65f + nz * nz * 0.65f), 0f, 1.0f);
+                    float edgeT = Mathf.Clamp(Mathf.Max(Mathf.Max(nx, nz) * 0.55f + radial * 0.45f, 0f), 0f, 1.0f);
+                    float bowlDepth = Mathf.Lerp(1.48f, 0.10f, Mathf.SmoothStep(0.18f, 0.96f, edgeT));
+                    float pebbleRipple = 0.035f * Mathf.Sin(lx * 2.1f) * Mathf.Cos(lz * 2.3f);
                     int i = iz * (gx + 1) + ix;
                     verts[i] = new Vector3(lx, waterY - bowlDepth + pebbleRipple, lz);
                     norms[i] = Vector3.Up;
                     uvs[i] = new Vector2(vx, vz);
+                    float depthFrac = Mathf.Clamp((bowlDepth - 0.12f) / 1.32f, 0f, 1f);
+                    Color bedCol = depthFrac < 0.45f
+                        ? shallowBed.Lerp(midBed, depthFrac / 0.45f)
+                        : midBed.Lerp(deepBed, (depthFrac - 0.45f) / 0.55f);
+                    cols[i] = bedCol;
                 }
             }
             for (int iz = 0; iz <= gz; iz++)
@@ -1159,14 +1168,16 @@ namespace AtlasWorld.Client.World
             bowlArrays[(int)Mesh.ArrayType.Vertex] = verts;
             bowlArrays[(int)Mesh.ArrayType.Normal] = norms;
             bowlArrays[(int)Mesh.ArrayType.TexUV] = uvs;
+            bowlArrays[(int)Mesh.ArrayType.Color] = cols;
             bowlArrays[(int)Mesh.ArrayType.Index] = idxList;
             var bowlMesh = new ArrayMesh();
             bowlMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, bowlArrays);
 
             Material floorMat = new StandardMaterial3D
             {
-                AlbedoColor = new Color(0.08f, 0.24f, 0.24f),
-                Roughness = 0.78f,
+                VertexColorUseAsAlbedo = true,
+                AlbedoColor = Colors.White,
+                Roughness = 0.84f,
             };
 
             root.AddChild(new MeshInstance3D
@@ -1190,51 +1201,114 @@ namespace AtlasWorld.Client.World
                 Visible = true,
             });
 
-            // 3. Organic mossy boulders, warm sandstone curb, and lakeside reeds breaking up the basin perimeter
+            // 3. Irregular mossy boulders, stepped weathered flagstones, and lakeside reeds dissolving straight edges
             var rim = new Node3D { Name = "BasinRim" };
             root.AddChild(rim);
-            Material ashlarMat = new StandardMaterial3D { AlbedoColor = new Color(0.80f, 0.73f, 0.58f), Roughness = 0.84f };
-            Material copingMat = new StandardMaterial3D { AlbedoColor = new Color(0.88f, 0.81f, 0.66f), Roughness = 0.78f };
+            Material ashlarMat = new StandardMaterial3D { AlbedoColor = new Color(0.74f, 0.67f, 0.53f), Roughness = 0.88f };
+            Material mossFlagMat = new StandardMaterial3D { AlbedoColor = new Color(0.50f, 0.58f, 0.34f), Roughness = 0.90f };
             Mesh? sculptedRockMesh = HuntingZoneV3Lookdev.LoadSculptedRockPrototype(large: false);
+            Mesh? sculptedLargeRockMesh = HuntingZoneV3Lookdev.LoadSculptedRockPrototype(large: true);
             var reedMat = new StandardMaterial3D
             {
-                AlbedoColor = new Color(0.34f, 0.58f, 0.24f),
+                AlbedoColor = new Color(0.32f, 0.54f, 0.24f),
                 Roughness = 0.88f,
                 CullMode = BaseMaterial3D.CullModeEnum.Disabled,
             };
 
             var rng = new Random(unchecked((int)HashChunkItem(s.Id.Length, (int)(s.X * 10f), (int)(s.Z * 10f), 9)));
+            var flagXfs = new List<Transform3D>();
+            var mossCapXfs = new List<Transform3D>();
+            var boulderXfs = new List<Transform3D>();
+            var largeBoulderXfs = new List<Transform3D>();
+            var reedXfs = new List<Transform3D>();
+
             float w = BasinRimWidth;
-            var sides = new (float Cx, float Cz, float Len, bool AlongX)[]
+            var sides = new (float Cx, float Cz, float Len, bool AlongX, float InSign)[]
             {
-                (0f, -hz - w * 0.5f + 0.1f, hx * 2f + w * 2f - 0.2f, true),
-                (0f, hz + w * 0.5f - 0.1f, hx * 2f + w * 2f - 0.2f, true),
-                (-hx - w * 0.5f + 0.1f, 0f, hz * 2f - 0.2f, false),
-                (hx + w * 0.5f - 0.1f, 0f, hz * 2f - 0.2f, false),
+                (0f, -hz - w * 0.30f, hx * 2f + 0.4f, true, 1f),
+                (0f,  hz + w * 0.30f, hx * 2f + 0.4f, true, -1f),
+                (-hx - w * 0.30f, 0f, hz * 2f + 0.2f, false, 1f),
+                ( hx + w * 0.30f, 0f, hz * 2f + 0.2f, false, -1f),
             };
-            var courseXfs = new List<Transform3D>();
-            var copingXfs = new List<Transform3D>();
             foreach (var side in sides)
             {
-                int count = Mathf.Max(1, Mathf.RoundToInt(side.Len / 1.35f));
+                int count = Mathf.Max(1, Mathf.RoundToInt(side.Len / 1.25f));
                 float segLen = side.Len / count;
                 for (int i = 0; i < count; i++)
                 {
                     float along = -side.Len * 0.5f + (i + 0.5f) * segLen;
                     float px = side.AlongX ? side.Cx + along : side.Cx;
                     float pz = side.AlongX ? side.Cz : side.Cz + along;
-                    bool bridgeMouth = side.AlongX && Mathf.Abs(px) < 2.1f;
-                    float top = waterY + (bridgeMouth ? 0.08f : (0.16f + (float)(rng.NextDouble() - 0.5) * 0.07f));
-                    float bottom = waterY - 0.52f;
-                    float courseH = Mathf.Max(0.18f, top - 0.06f - bottom);
-                    float len = segLen * (0.94f + (float)rng.NextDouble() * 0.08f);
-                    float stoneW = w * (0.88f + (float)rng.NextDouble() * 0.28f);
-                    float yaw = (side.AlongX ? 0f : Mathf.Pi * 0.5f) + (float)(rng.NextDouble() - 0.5) * 0.05f;
-                    var rot = Basis.FromEuler(new Vector3(0f, yaw, 0f));
+                    bool bridgeMouth = side.AlongX && Mathf.Abs(px) < 1.95f;
+                    if (bridgeMouth)
+                        continue;
 
-                    courseXfs.Add(new Transform3D(rot.ScaledLocal(new Vector3(len, courseH, stoneW)), new Vector3(px, bottom + courseH * 0.5f, pz)));
-                    copingXfs.Add(new Transform3D(rot.ScaledLocal(new Vector3(len + 0.04f, 0.06f, stoneW + 0.08f)), new Vector3(px, top - 0.03f, pz)));
+                    // Organic inward/outward meander breaks up the straight rectangular silhouette
+                    float wobble = (float)(rng.NextDouble() - 0.5) * 0.52f + Mathf.Sin(along * 0.85f) * 0.28f;
+                    if (side.AlongX) pz += wobble * side.InSign;
+                    else px += wobble * side.InSign;
+
+                    float top = waterY + 0.08f + (float)rng.NextDouble() * 0.14f;
+                    float bottom = waterY - 0.48f;
+                    float hBlock = Mathf.Max(0.20f, top - bottom);
+                    float len = segLen * (0.68f + (float)rng.NextDouble() * 0.30f);
+                    float stoneW = 0.52f + (float)rng.NextDouble() * 0.42f;
+                    float yaw = (side.AlongX ? 0f : Mathf.Pi * 0.5f) + (float)(rng.NextDouble() - 0.5) * 0.34f;
+                    var rot = Basis.FromEuler(new Vector3((float)(rng.NextDouble() - 0.5) * 0.06f, yaw, (float)(rng.NextDouble() - 0.5) * 0.06f));
+
+                    flagXfs.Add(new Transform3D(rot.ScaledLocal(new Vector3(len, hBlock, stoneW)), new Vector3(px, bottom + hBlock * 0.5f, pz)));
+                    if (rng.NextDouble() < 0.60)
+                    {
+                        mossCapXfs.Add(new Transform3D(rot.ScaledLocal(new Vector3(len * 0.72f, 0.06f, stoneW * 0.72f)), new Vector3(px, top + 0.01f, pz)));
+                    }
+
+                    // Interleave natural shoreline boulders right along the water edge to create an organic pool contour
+                    if (i % 2 == 0 || rng.NextDouble() < 0.45)
+                    {
+                        float rx = 0.75f + (float)rng.NextDouble() * 0.65f;
+                        float ry = 0.42f + (float)rng.NextDouble() * 0.44f;
+                        float rz = 0.72f + (float)rng.NextDouble() * 0.60f;
+                        float bIn = (0.18f + (float)rng.NextDouble() * 0.48f) * side.InSign;
+                        float bx = side.AlongX ? px : px + bIn;
+                        float bz = side.AlongX ? pz + bIn : pz;
+                        var bBasis = Basis.FromEuler(new Vector3((float)(rng.NextDouble() - 0.5) * 0.22f, (float)rng.NextDouble() * Mathf.Tau, (float)(rng.NextDouble() - 0.5) * 0.22f))
+                            .ScaledLocal(new Vector3(rx, ry, rz));
+                        if (rx > 1.12f && sculptedLargeRockMesh != null)
+                            largeBoulderXfs.Add(new Transform3D(bBasis, new Vector3(bx, waterY - 0.16f, bz)));
+                        else
+                            boulderXfs.Add(new Transform3D(bBasis, new Vector3(bx, waterY - 0.14f, bz)));
+
+                        int reedClump = 3 + (i % 3);
+                        for (int t = 0; t < reedClump; t++)
+                        {
+                            float ang = t * 1.35f + i * 0.9f;
+                            float rH = 0.45f + (float)rng.NextDouble() * 0.45f;
+                            var rBasis = Basis.FromEuler(new Vector3((float)(rng.NextDouble() - 0.5) * 0.30f, ang, (float)(rng.NextDouble() - 0.5) * 0.30f))
+                                .ScaledLocal(new Vector3(1f, rH, 1f));
+                            reedXfs.Add(new Transform3D(rBasis, new Vector3(bx + Mathf.Cos(ang) * 0.48f, waterY + rH * 0.38f, bz + Mathf.Sin(ang) * 0.48f)));
+                        }
+                    }
                 }
+            }
+
+            // Accent rounded corner boulders curving the 4 corners naturally inward
+            var cornerClusters = new (float X, float Z, float Sx, float Sy, float Sz)[]
+            {
+                (-hx + 0.35f, -hz + 0.35f, 1.55f, 0.92f, 1.45f),
+                ( hx - 0.35f, -hz + 0.35f, 1.48f, 0.88f, 1.38f),
+                (-hx + 0.30f,  hz - 0.30f, 1.62f, 0.95f, 1.50f),
+                ( hx - 0.30f,  hz - 0.30f, 1.50f, 0.85f, 1.42f),
+                (-hx + 0.55f, -0.35f,      1.25f, 0.72f, 1.35f),
+                ( hx - 0.50f,  0.45f,      1.22f, 0.70f, 1.30f),
+            };
+            for (int cIdx = 0; cIdx < cornerClusters.Length; cIdx++)
+            {
+                var c = cornerClusters[cIdx];
+                var bBasis = Basis.FromEuler(new Vector3(0.08f, cIdx * 1.15f, -0.07f)).ScaledLocal(new Vector3(c.Sx, c.Sy, c.Sz));
+                if (sculptedLargeRockMesh != null)
+                    largeBoulderXfs.Add(new Transform3D(bBasis, new Vector3(c.X, waterY - 0.18f, c.Z)));
+                else
+                    boulderXfs.Add(new Transform3D(bBasis, new Vector3(c.X, waterY - 0.16f, c.Z)));
             }
 
             static void AddBatchedMesh(Node3D target, string name, Mesh mesh, List<Transform3D> xfs)
@@ -1245,46 +1319,12 @@ namespace AtlasWorld.Client.World
                 target.AddChild(new MultiMeshInstance3D { Name = name, Multimesh = mm, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
             }
 
-            AddBatchedMesh(rim, "MM_BasinCourses", new BoxMesh { Size = Vector3.One, Material = ashlarMat }, courseXfs);
-            AddBatchedMesh(rim, "MM_BasinCopings", new PrismMesh { Size = Vector3.One, LeftToRight = 0.5f, Material = copingMat }, copingXfs);
-
-            var cornerRocks = new (float X, float Z, float Rx, float Ry, float Rz, bool HasReeds)[]
-            {
-                (-hx - 0.25f, -hz - 0.15f, 1.15f, 0.68f, 1.05f, true),
-                ( hx + 0.25f, -hz - 0.15f, 1.08f, 0.62f, 0.98f, true),
-                (-hx - 0.25f,  hz + 0.15f, 1.20f, 0.70f, 1.08f, true),
-                ( hx + 0.25f,  hz + 0.15f, 1.10f, 0.64f, 1.02f, true),
-                (-hx - 0.15f,  0.40f,      0.95f, 0.56f, 1.25f, true),
-                ( hx + 0.18f, -0.55f,      0.98f, 0.58f, 1.18f, true),
-                (-hx + 0.10f, -1.85f,      0.86f, 0.48f, 0.92f, true),
-                ( hx - 0.08f,  1.75f,      0.90f, 0.52f, 0.96f, true),
-                (-3.3f,       -hz - 0.18f, 0.95f, 0.52f, 0.88f, false),
-                ( 3.2f,       -hz - 0.16f, 0.92f, 0.48f, 0.84f, false),
-                (-3.4f,        hz + 0.20f, 0.98f, 0.54f, 0.90f, true),
-                ( 3.4f,        hz + 0.20f, 0.94f, 0.50f, 0.86f, true),
-            };
-            var boulderXfs = new List<Transform3D>();
-            var reedXfs = new List<Transform3D>();
-            for (int rIdx = 0; rIdx < cornerRocks.Length; rIdx++)
-            {
-                var cr = cornerRocks[rIdx];
-                var bBasis = Basis.FromEuler(new Vector3(0.06f, rIdx * 1.1f, -0.05f)).ScaledLocal(new Vector3(cr.Rx * 1.35f, cr.Ry * 1.45f, cr.Rz * 1.35f));
-                boulderXfs.Add(new Transform3D(bBasis, new Vector3(cr.X, waterY - 0.14f, cr.Z)));
-
-                if (cr.HasReeds)
-                {
-                    for (int t = 0; t < 4; t++)
-                    {
-                        float ang = t * 1.55f + rIdx * 0.7f;
-                        float rH = 0.55f + (float)rng.NextDouble() * 0.35f;
-                        var rBasis = Basis.FromEuler(new Vector3((float)(rng.NextDouble() - 0.5) * 0.28f, ang, (float)(rng.NextDouble() - 0.5) * 0.28f))
-                            .ScaledLocal(new Vector3(1f, rH, 1f));
-                        reedXfs.Add(new Transform3D(rBasis, new Vector3(cr.X + Mathf.Cos(ang) * 0.55f, waterY + rH * 0.42f, cr.Z + Mathf.Sin(ang) * 0.55f)));
-                    }
-                }
-            }
+            AddBatchedMesh(rim, "MM_BasinFlagstones", new BoxMesh { Size = Vector3.One, Material = ashlarMat }, flagXfs);
+            AddBatchedMesh(rim, "MM_BasinMossCaps", new BoxMesh { Size = Vector3.One, Material = mossFlagMat }, mossCapXfs);
             if (sculptedRockMesh != null)
                 AddBatchedMesh(rim, "MM_BasinBoulders", sculptedRockMesh, boulderXfs);
+            if (sculptedLargeRockMesh != null)
+                AddBatchedMesh(rim, "MM_BasinCornerBoulders", sculptedLargeRockMesh, largeBoulderXfs);
             AddBatchedMesh(rim, "MM_BasinReeds", new CylinderMesh { TopRadius = 0.008f, BottomRadius = 0.025f, Height = 1.0f, RadialSegments = 5, Material = reedMat }, reedXfs);
 
             root.SetMeta("water_level_y", baseY + waterY);
@@ -1650,9 +1690,12 @@ namespace AtlasWorld.Client.World
                 instance.Rotation = new Vector3(0f, prop.RotY, 0f);
                 instance.Scale = Vector3.One * prop.Scale;
                 EntityView.ApplyAnimeToonShading(instance, EntityKind.Npc, includeOutline: false);
-                if (HuntingZoneV3Lookdev.IsCloverSouthGate(_doc) && IsLowShadowClutter(prop.AssetPath))
+                if (HuntingZoneV3Lookdev.IsCloverSouthGate(_doc))
                 {
-                    DisableShadowsRecursive(instance);
+                    if (IsLowShadowClutter(prop.AssetPath))
+                        DisableShadowsRecursive(instance);
+                    if (prop.AssetPath is "env:maro-retaining-wall-arch" or "env:maro-wall-straight" or "env:maro-wall-corner" or "env:maro-terrace-stairs")
+                        HuntingZoneV3Lookdev.WarmWeatheredStoneMaterials(instance);
                 }
                 chunkNode.AddChild(instance);
 

@@ -105,24 +105,24 @@ namespace AtlasWorld.Client.World
             if (shd == null)
                 return null;
             var mat = new ShaderMaterial { Shader = shd };
-            // Synced 1:1 with Genshin Mondstadt meadow palette in maro_v3_genshin_grass.gdshader
-            mat.SetShaderParameter("grass_hollow_emerald", new Color(0.26f, 0.49f, 0.22f));
-            mat.SetShaderParameter("grass_mid_olive", new Color(0.45f, 0.62f, 0.23f));
-            mat.SetShaderParameter("grass_sunlit_olive", new Color(0.60f, 0.73f, 0.27f));
-            mat.SetShaderParameter("shadow_teal", new Color(0.32f, 0.52f, 0.64f));
-            mat.SetShaderParameter("cobble_cream", new Color(0.84f, 0.77f, 0.63f));
-            mat.SetShaderParameter("cobble_ochre", new Color(0.73f, 0.63f, 0.48f));
-            mat.SetShaderParameter("cobble_slate", new Color(0.62f, 0.59f, 0.53f));
-            mat.SetShaderParameter("mortar_moss", new Color(0.46f, 0.48f, 0.34f));
+            // Synced 1:1 with Genshin Mondstadt warm golden-afternoon meadow palette; warm sandy mortar softens cobble joints
+            mat.SetShaderParameter("grass_hollow_emerald", new Color(0.25f, 0.43f, 0.24f));
+            mat.SetShaderParameter("grass_mid_olive", new Color(0.45f, 0.57f, 0.27f));
+            mat.SetShaderParameter("grass_sunlit_olive", new Color(0.60f, 0.68f, 0.34f));
+            mat.SetShaderParameter("shadow_teal", new Color(0.36f, 0.52f, 0.64f));
+            mat.SetShaderParameter("cobble_cream", new Color(0.84f, 0.78f, 0.66f));
+            mat.SetShaderParameter("cobble_ochre", new Color(0.76f, 0.69f, 0.57f));
+            mat.SetShaderParameter("cobble_slate", new Color(0.70f, 0.66f, 0.58f));
+            mat.SetShaderParameter("mortar_moss", new Color(0.67f, 0.61f, 0.50f));
             mat.SetShaderParameter("rock_warm", new Color(0.66f, 0.59f, 0.48f));
             mat.SetShaderParameter("rock_grey", new Color(0.46f, 0.52f, 0.56f));
             mat.SetShaderParameter("rock_crevice", new Color(0.30f, 0.36f, 0.44f));
-            mat.SetShaderParameter("shore_sand", new Color(0.79f, 0.71f, 0.53f));
-            mat.SetShaderParameter("shore_pebble_dark", new Color(0.34f, 0.33f, 0.30f));
+            mat.SetShaderParameter("shore_sand", new Color(0.80f, 0.73f, 0.56f));
+            mat.SetShaderParameter("shore_pebble_dark", new Color(0.36f, 0.35f, 0.31f));
             mat.SetShaderParameter("aerial_haze_color", new Color(0.56f, 0.75f, 0.96f));
             mat.SetShaderParameter("valley_mist_color", new Color(0.78f, 0.89f, 0.99f));
-            mat.SetShaderParameter("normal_strength", 0.72f);
-            mat.SetShaderParameter("splat_height_contrast", 0.36f);
+            mat.SetShaderParameter("normal_strength", 0.30f);
+            mat.SetShaderParameter("splat_height_contrast", 0.34f);
             return mat;
         }
 
@@ -137,29 +137,29 @@ namespace AtlasWorld.Client.World
             mat.SetShaderParameter("water_mode", 0);
             if (isBasin)
             {
-                mat.SetShaderParameter("shallow_turquoise", new Color(0.06f, 0.72f, 0.66f));
-                mat.SetShaderParameter("mid_cerulean", new Color(0.02f, 0.42f, 0.72f));
-                mat.SetShaderParameter("deep_sapphire", new Color(0.01f, 0.18f, 0.48f));
+                mat.SetShaderParameter("shallow_turquoise", new Color(0.08f, 0.78f, 0.62f));
+                mat.SetShaderParameter("mid_cerulean", new Color(0.04f, 0.50f, 0.68f));
+                mat.SetShaderParameter("deep_sapphire", new Color(0.01f, 0.18f, 0.38f));
                 mat.SetShaderParameter("foam_color", new Color(0.95f, 0.99f, 1.0f));
-                mat.SetShaderParameter("sky_reflect_tint", new Color(0.20f, 0.56f, 0.88f));
+                mat.SetShaderParameter("sky_reflect_tint", new Color(0.18f, 0.52f, 0.78f));
                 mat.SetShaderParameter("sun_glint_tint", new Color(1.0f, 0.94f, 0.74f));
                 mat.SetShaderParameter("flow_speed", 0.28f);
-                mat.SetShaderParameter("foam_depth_m", 0.14f);
-                mat.SetShaderParameter("deep_depth_m", 1.60f);
-                mat.SetShaderParameter("sparkle_strength", 0.68f);
+                mat.SetShaderParameter("foam_depth_m", 0.18f);
+                mat.SetShaderParameter("deep_depth_m", 1.35f);
+                mat.SetShaderParameter("sparkle_strength", 0.82f);
             }
             else
             {
-                mat.SetShaderParameter("shallow_turquoise", new Color(0.06f, 0.72f, 0.66f));
+                mat.SetShaderParameter("shallow_turquoise", new Color(0.06f, 0.74f, 0.66f));
                 mat.SetShaderParameter("mid_cerulean", new Color(0.02f, 0.44f, 0.78f));
-                mat.SetShaderParameter("deep_sapphire", new Color(0.01f, 0.20f, 0.56f));
+                mat.SetShaderParameter("deep_sapphire", new Color(0.01f, 0.18f, 0.52f));
                 mat.SetShaderParameter("foam_color", new Color(0.95f, 0.99f, 1.0f));
                 mat.SetShaderParameter("sky_reflect_tint", new Color(0.20f, 0.58f, 0.90f));
                 mat.SetShaderParameter("sun_glint_tint", new Color(1.0f, 0.94f, 0.74f));
                 mat.SetShaderParameter("flow_speed", 0.48f);
-                mat.SetShaderParameter("foam_depth_m", 0.24f);
-                mat.SetShaderParameter("deep_depth_m", 2.10f);
-                mat.SetShaderParameter("sparkle_strength", 0.72f);
+                mat.SetShaderParameter("foam_depth_m", 0.22f);
+                mat.SetShaderParameter("deep_depth_m", 2.00f);
+                mat.SetShaderParameter("sparkle_strength", 0.78f);
             }
             return mat;
         }
@@ -173,7 +173,12 @@ namespace AtlasWorld.Client.World
             mat.SetShaderParameter("surface_mode", surfaceMode);
             if (baseColor.HasValue)
                 mat.SetShaderParameter("base_color", baseColor.Value);
-            mat.SetShaderParameter("normal_strength", 0.55f);
+            // Warm sun-baked Mondstadt honey-cream limestone (eliminates cool blue-grey stone cast in Shots 02/03/04!)
+            mat.SetShaderParameter("limestone_light", new Color(0.94f, 0.86f, 0.72f));
+            mat.SetShaderParameter("limestone_warm", new Color(0.84f, 0.74f, 0.58f));
+            mat.SetShaderParameter("limestone_cool", new Color(0.72f, 0.66f, 0.56f));
+            mat.SetShaderParameter("mortar_soft", new Color(0.56f, 0.50f, 0.41f));
+            mat.SetShaderParameter("normal_strength", 0.48f);
             return mat;
         }
 
@@ -199,6 +204,8 @@ namespace AtlasWorld.Client.World
                 Transform3D cur = n == root ? Transform3D.Identity : (n is Node3D n3 ? xform * n3.Transform : xform);
                 if (n is MeshInstance3D mi && mi.Mesh != null)
                 {
+                    if (!mi.Visible)
+                        return;
                     string nm = mi.Name.ToString();
                     bool isSkirt = nm.Contains("Skirt", StringComparison.OrdinalIgnoreCase);
                     if (excludeFoundationSkirt && isSkirt)
@@ -372,6 +379,31 @@ namespace AtlasWorld.Client.World
             }
         }
 
+        public static void WarmWeatheredStoneMaterials(Node3D root)
+        {
+            Color warmTint = new(0.91f, 0.85f, 0.73f);
+            foreach (MeshInstance3D mi in FindAllMeshes(root))
+            {
+                if (mi.Mesh == null) continue;
+                for (int s = 0; s < mi.Mesh.GetSurfaceCount(); s++)
+                {
+                    Material? orig = mi.GetActiveMaterial(s);
+                    if (orig is StandardMaterial3D std)
+                    {
+                        var copy = (StandardMaterial3D)std.Duplicate();
+                        copy.AlbedoColor = new Color(
+                            copy.AlbedoColor.R * warmTint.R,
+                            copy.AlbedoColor.G * warmTint.G,
+                            copy.AlbedoColor.B * warmTint.B,
+                            copy.AlbedoColor.A);
+                        copy.Roughness = Mathf.Max(copy.Roughness, 0.86f);
+                        copy.MetallicSpecular = Mathf.Min(copy.MetallicSpecular, 0.14f);
+                        mi.SetSurfaceOverrideMaterial(s, copy);
+                    }
+                }
+            }
+        }
+
         private static void TuneMattePropMaterials(Node3D root, float minRoughness = 0.78f, float spec = 0.18f)
         {
             foreach (MeshInstance3D mi in FindAllMeshes(root))
@@ -445,7 +477,7 @@ namespace AtlasWorld.Client.World
         {
             string key = prop.AssetPath;
 
-            // 1. L1 South Gate Piers -> normalized maro_v3_gate_tower.glb (slender 7.0m paired terracotta-roofed towers!)
+            // 1. L1 South Gate Piers -> normalized maro_v3_gate_tower.glb (slender warm cream-limestone paired towers)
             if (key == "env:maro-gate-tower")
             {
                 PackedScene? scene = LoadSceneCached(GateTowerRes);
@@ -453,7 +485,7 @@ namespace AtlasWorld.Client.World
                     return null;
 
                 ApplyHouseTrimAtlasMaterials(raw);
-                Node3D pivot = NormalizeAndGroundKitInstance(raw, new Vector3(2.45f, 7.0f, 2.55f),
+                Node3D pivot = NormalizeAndGroundKitInstance(raw, new Vector3(2.30f, 6.75f, 2.35f),
                     preserveUniformAspect: false, sinkMeters: 0.14f, excludeFoundationSkirt: false);
                 return WrapPropContainer(prop, pivot);
             }
@@ -473,31 +505,204 @@ namespace AtlasWorld.Client.World
                 return WrapPropContainer(prop, pivot);
             }
 
-            // 3. L3 Stone Arch Bridge -> uniformly normalized maro_curved_stone_bridge.glb with warm inset sandstone deck
+            // 3. L3 Stone Arch Bridge -> sculpted maro_curved_stone_bridge.glb with CleanBridgeCobbleDeck hidden (zero Z-fighting!)
             if (key == "env:maro-stone-arch-bridge")
             {
                 PackedScene? scene = LoadSceneCached(CurvedStoneBridgeRes);
                 if (scene?.Instantiate() is not Node3D raw)
                     return null;
 
-                TuneMattePropMaterials(raw, minRoughness: 0.80f, spec: 0.16f);
+                TuneMattePropMaterials(raw, minRoughness: 0.82f, spec: 0.14f);
                 if (raw.FindChild("CleanBridgeCobbleDeck", true, false) is MeshInstance3D deckMi)
-                {
-                    // Warm sandstone deck matching the sculpted bridge, slightly inset in Z so no grey ends protrude!
-                    deckMi.Scale = new Vector3(0.94f, 1.0f, 0.88f);
-                    deckMi.MaterialOverride = new StandardMaterial3D
-                    {
-                        AlbedoColor = new Color(0.84f, 0.77f, 0.64f),
-                        Roughness = 0.84f,
-                        MetallicSpecular = 0.18f,
-                    };
-                }
-                Node3D pivot = NormalizeAndGroundKitInstance(raw, new Vector3(3.45f, 3.05f, 10.9f),
-                    preserveUniformAspect: true, sinkMeters: 0.44f, excludeFoundationSkirt: false);
+                    deckMi.Visible = false;
+
+                Node3D pivot = NormalizeAndGroundKitInstance(raw, new Vector3(3.35f, 2.75f, 10.6f),
+                    preserveUniformAspect: false, sinkMeters: 0.24f, excludeFoundationSkirt: false);
+                pivot.Rotation = new Vector3(0f, Mathf.DegToRad(-1.3f), 0f);
                 return WrapPropContainer(prop, pivot);
             }
 
+            // 4. L3 Aqueduct Arches -> warm weathered Mondstadt limestone semicircular arch arcade (replaces blocky white boxes!)
+            if (key == "env:maro-aqueduct-arch")
+            {
+                Node3D archUnit = BuildCloverAqueductArchUnit(prop.Id, spanWidth: 5.55f, archHeight: 4.75f, depth: 1.50f, ruinedEnd: prop.Id == "l3_aqueduct_arch_w1");
+                return WrapPropContainer(prop, archUnit);
+            }
+
             return null;
+        }
+
+        private static StandardMaterial3D MakeWarmStoneMat(Color col, float rough = 0.88f, float spec = 0.12f) => new()
+        {
+            AlbedoColor = col,
+            Roughness = rough,
+            MetallicSpecular = spec,
+        };
+
+        private static Node3D BuildCloverAqueductArchUnit(string id, float spanWidth, float archHeight, float depth, bool ruinedEnd)
+        {
+            var root = new Node3D { Name = $"V3Aqueduct_{id}" };
+            Material warmStone = (Material?)CreateStoneCobbleMaterial(2, new Color(0.86f, 0.79f, 0.65f))
+                ?? MakeWarmStoneMat(new Color(0.84f, 0.77f, 0.63f), 0.86f);
+            Material agedStone = (Material?)CreateStoneCobbleMaterial(3, new Color(0.76f, 0.69f, 0.56f))
+                ?? MakeWarmStoneMat(new Color(0.73f, 0.66f, 0.54f), 0.90f);
+            var tealGlaze = MakeWarmStoneMat(new Color(0.30f, 0.62f, 0.58f), 0.44f, 0.30f);
+            var mossMat = MakeWarmStoneMat(new Color(0.36f, 0.52f, 0.24f), 0.92f, 0.05f);
+
+            var stWarm = new SurfaceTool(); stWarm.Begin(Mesh.PrimitiveType.Triangles);
+            var stAged = new SurfaceTool(); stAged.Begin(Mesh.PrimitiveType.Triangles);
+            var stTeal = new SurfaceTool(); stTeal.Begin(Mesh.PrimitiveType.Triangles);
+            var stMoss = new SurfaceTool(); stMoss.Begin(Mesh.PrimitiveType.Triangles);
+
+            float halfW = spanWidth * 0.5f;
+            float pierW = 1.02f;
+            float pierH = archHeight * 0.50f;
+            float pierCenterX = halfW - pierW * 0.5f;
+
+            foreach (float sx in new[] { -1f, 1f })
+            {
+                float px = sx * pierCenterX;
+                AddBox(stAged, new Vector3(px, 0.24f, 0f), new Vector3(pierW + 0.34f, 0.62f, depth + 0.32f));
+                AddBox(stWarm, new Vector3(px, pierH * 0.5f + 0.22f, 0f), new Vector3(pierW, pierH, depth));
+                AddBox(stAged, new Vector3(px, pierH + 0.28f, 0f), new Vector3(pierW + 0.26f, 0.26f, depth + 0.24f));
+                AddBox(stTeal, new Vector3(px, pierH * 0.58f, depth * 0.5f + 0.02f), new Vector3(0.30f, 0.30f, 0.05f));
+                AddBox(stTeal, new Vector3(px, pierH * 0.58f, -depth * 0.5f - 0.02f), new Vector3(0.30f, 0.30f, 0.05f));
+            }
+
+            // Smooth extruded semicircular stone arch + solid spandrel wall (zero gaps or jagged steps!)
+            float innerR = Mathf.Max(1.05f, pierCenterX - pierW * 0.5f);
+            float outerR = innerR + 0.52f;
+            float archCenterY = pierH + 0.26f;
+            float channelBaseY = archCenterY + outerR + 0.14f;
+            const int archSegs = 16;
+
+            AddExtrudedArchSpandrel(stWarm, archCenterY, innerR, channelBaseY, halfW, depth * 0.94f, archSegs);
+            AddExtrudedArchRing(stAged, archCenterY, innerR - 0.02f, outerR, depth + 0.10f, archSegs);
+            AddExtrudedArchRing(stTeal, archCenterY, innerR - 0.03f, innerR + 0.14f, depth + 0.16f, archSegs);
+            // Carved keystone crown block
+            AddBox(stAged, new Vector3(0f, archCenterY + (innerR + outerR) * 0.5f + 0.04f, 0f), new Vector3(0.46f, 0.64f, depth + 0.22f));
+
+            float troughW = ruinedEnd ? spanWidth * 0.88f : spanWidth + 0.08f;
+            float troughX = ruinedEnd ? 0.20f : 0f;
+            AddBox(stAged, new Vector3(troughX, channelBaseY + 0.12f, 0f), new Vector3(troughW, 0.24f, depth + 0.22f));
+            AddBox(stWarm, new Vector3(troughX, channelBaseY + 0.40f, depth * 0.42f), new Vector3(troughW, 0.36f, 0.26f));
+            AddBox(stWarm, new Vector3(troughX, channelBaseY + 0.40f, -depth * 0.42f), new Vector3(troughW, 0.36f, 0.26f));
+
+            AddBox(stMoss, new Vector3(-halfW * 0.48f, channelBaseY + 0.60f, depth * 0.36f), new Vector3(1.15f, 0.10f, 0.34f));
+            AddBox(stMoss, new Vector3(halfW * 0.42f, channelBaseY + 0.60f, -depth * 0.34f), new Vector3(0.95f, 0.10f, 0.32f));
+            AddBox(stMoss, new Vector3(0.10f, channelBaseY + 0.61f, depth * 0.38f), new Vector3(0.78f, 0.09f, 0.30f));
+            AddBox(stMoss, new Vector3(-pierCenterX, 0.54f, depth * 0.52f), new Vector3(0.78f, 0.14f, 0.26f));
+            AddBox(stMoss, new Vector3(pierCenterX, 0.54f, depth * 0.52f), new Vector3(0.72f, 0.12f, 0.24f));
+
+            static void CommitPart(Node3D parent, string nm, SurfaceTool st, Material mat, bool castShadow)
+            {
+                st.GenerateNormals();
+                ArrayMesh mesh = st.Commit();
+                parent.AddChild(new MeshInstance3D
+                {
+                    Name = nm,
+                    Mesh = mesh,
+                    MaterialOverride = mat,
+                    CastShadow = castShadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
+                });
+            }
+
+            CommitPart(root, "AqueductWarmStone", stWarm, warmStone, true);
+            CommitPart(root, "AqueductAgedStone", stAged, agedStone, true);
+            CommitPart(root, "AqueductTealTrim", stTeal, tealGlaze, false);
+            CommitPart(root, "AqueductMossCaps", stMoss, mossMat, false);
+
+            ShaderMaterial? waterMat = CreateCloverWaterMaterial(isBasin: true);
+            if (waterMat != null)
+            {
+                root.AddChild(new MeshInstance3D
+                {
+                    Name = "AqueductTopWater",
+                    Mesh = new PlaneMesh { Size = new Vector2(troughW - 0.12f, depth * 0.54f) },
+                    MaterialOverride = waterMat,
+                    Position = new Vector3(troughX, channelBaseY + 0.44f, 0f),
+                    CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                });
+            }
+            return root;
+        }
+
+        private static void EmitQuadOutward(SurfaceTool st, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 uvScale)
+        {
+            // Expects a->b->c->d CCW when viewed from outside; emits Godot CW front-facing triangles.
+            st.SetUV(new Vector2(0f, 0f)); st.AddVertex(a);
+            st.SetUV(new Vector2(uvScale.X, uvScale.Y)); st.AddVertex(c);
+            st.SetUV(new Vector2(uvScale.X, 0f)); st.AddVertex(b);
+            st.SetUV(new Vector2(0f, 0f)); st.AddVertex(a);
+            st.SetUV(new Vector2(0f, uvScale.Y)); st.AddVertex(d);
+            st.SetUV(new Vector2(uvScale.X, uvScale.Y)); st.AddVertex(c);
+        }
+
+        private static void AddExtrudedArchRing(SurfaceTool st, float centerY, float innerR, float outerR, float depth, int segs)
+        {
+            float hz = depth * 0.5f;
+            for (int i = 0; i < segs; i++)
+            {
+                float a0 = Mathf.Pi * (i / (float)segs);
+                float a1 = Mathf.Pi * ((i + 1) / (float)segs);
+                float xI0 = -Mathf.Cos(a0) * innerR, yI0 = centerY + Mathf.Sin(a0) * innerR;
+                float xI1 = -Mathf.Cos(a1) * innerR, yI1 = centerY + Mathf.Sin(a1) * innerR;
+                float xO0 = -Mathf.Cos(a0) * outerR, yO0 = centerY + Mathf.Sin(a0) * outerR;
+                float xO1 = -Mathf.Cos(a1) * outerR, yO1 = centerY + Mathf.Sin(a1) * outerR;
+
+                Vector3 i0F = new(xI0, yI0,  hz), i1F = new(xI1, yI1,  hz);
+                Vector3 o0F = new(xO0, yO0,  hz), o1F = new(xO1, yO1,  hz);
+                Vector3 i0B = new(xI0, yI0, -hz), i1B = new(xI1, yI1, -hz);
+                Vector3 o0B = new(xO0, yO0, -hz), o1B = new(xO1, yO1, -hz);
+
+                // Front (+Z), Back (-Z), Inner soffit (pointing inward toward arch center), Outer extrados (pointing outward)
+                EmitQuadOutward(st, i0F, i1F, o1F, o0F, Vector2.One);
+                EmitQuadOutward(st, i1B, i0B, o0B, o1B, Vector2.One);
+                EmitQuadOutward(st, i0B, i1B, i1F, i0F, Vector2.One);
+                EmitQuadOutward(st, o1B, o0B, o0F, o1F, Vector2.One);
+            }
+        }
+
+        private static void AddExtrudedArchSpandrel(SurfaceTool st, float centerY, float innerR, float topY, float halfW, float depth, int segs)
+        {
+            float hz = depth * 0.5f;
+            for (int i = 0; i < segs; i++)
+            {
+                float a0 = Mathf.Pi * (i / (float)segs);
+                float a1 = Mathf.Pi * ((i + 1) / (float)segs);
+                float x0 = -Mathf.Cos(a0) * innerR, y0 = centerY + Mathf.Sin(a0) * innerR;
+                float x1 = -Mathf.Cos(a1) * innerR, y1 = centerY + Mathf.Sin(a1) * innerR;
+                EmitQuadOutward(st, new Vector3(x0, y0, hz), new Vector3(x1, y1, hz), new Vector3(x1, topY, hz), new Vector3(x0, topY, hz), Vector2.One);
+                EmitQuadOutward(st, new Vector3(x1, y1, -hz), new Vector3(x0, y0, -hz), new Vector3(x0, topY, -hz), new Vector3(x1, topY, -hz), Vector2.One);
+                EmitQuadOutward(st, new Vector3(x0, y0, -hz), new Vector3(x1, y1, -hz), new Vector3(x1, y1, hz), new Vector3(x0, y0, hz), Vector2.One);
+            }
+            // Side vertical haunches connecting innerR out to halfW
+            float hWall = topY - centerY;
+            if (hWall > 0.05f && halfW > innerR + 0.02f)
+            {
+                float sideW = halfW - innerR;
+                AddBox(st, new Vector3(-innerR - sideW * 0.5f, centerY + hWall * 0.5f, 0f), new Vector3(sideW, hWall, depth));
+                AddBox(st, new Vector3( innerR + sideW * 0.5f, centerY + hWall * 0.5f, 0f), new Vector3(sideW, hWall, depth));
+            }
+        }
+
+        private static void AddBox(SurfaceTool st, Vector3 center, Vector3 size) =>
+            AddOrientedBox(st, center, Basis.Identity, size);
+
+        private static void AddOrientedBox(SurfaceTool st, Vector3 center, Basis rot, Vector3 size)
+        {
+            Vector3 h = size * 0.5f;
+            Vector3 P(float x, float y, float z) => center + rot * new Vector3(x * h.X, y * h.Y, z * h.Z);
+            Vector2 uvXY = new(Mathf.Max(0.25f, size.X * 0.5f), Mathf.Max(0.25f, size.Y * 0.5f));
+            Vector2 uvZY = new(Mathf.Max(0.25f, size.Z * 0.5f), Mathf.Max(0.25f, size.Y * 0.5f));
+            Vector2 uvXZ = new(Mathf.Max(0.25f, size.X * 0.5f), Mathf.Max(0.25f, size.Z * 0.5f));
+            // Outward CW winding for Godot cull_back
+            EmitQuadOutward(st, P(-1, -1,  1), P( 1, -1,  1), P( 1,  1,  1), P(-1,  1,  1), uvXY);
+            EmitQuadOutward(st, P( 1, -1, -1), P(-1, -1, -1), P(-1,  1, -1), P( 1,  1, -1), uvXY);
+            EmitQuadOutward(st, P( 1, -1,  1), P( 1, -1, -1), P( 1,  1, -1), P( 1,  1,  1), uvZY);
+            EmitQuadOutward(st, P(-1, -1, -1), P(-1, -1,  1), P(-1,  1,  1), P(-1,  1, -1), uvZY);
+            EmitQuadOutward(st, P(-1,  1,  1), P( 1,  1,  1), P( 1,  1, -1), P(-1,  1, -1), uvXZ);
+            EmitQuadOutward(st, P(-1, -1, -1), P( 1, -1, -1), P( 1, -1,  1), P(-1, -1,  1), uvXZ);
         }
 
         private static Node3D WrapPropContainer(UnifiedMapProp prop, Node3D normalizedPivot)
@@ -555,25 +760,41 @@ namespace AtlasWorld.Client.World
                 return worldXf * localOffset;
             }
 
+            // Restrained Genshin Mondstadt sage/emerald/warm-olive canopy tints (zero harsh neon-lime highlights)
             Color[] emeraldTints =
             {
-                new(0.88f, 0.95f, 0.78f),
-                new(0.95f, 0.96f, 0.72f),
-                new(0.82f, 0.92f, 0.76f),
-                new(0.92f, 0.94f, 0.70f),
+                new(0.76f, 0.84f, 0.68f),
+                new(0.82f, 0.84f, 0.64f),
+                new(0.72f, 0.82f, 0.68f),
+                new(0.80f, 0.82f, 0.62f),
             };
-            // Keep per-instance tints near-neutral warm so bark on single-mesh sculpted trees stays rich natural brown!
-            Color[] apricotTints =
+
+            void AddRootUndergrowth(Vector3 treePos, uint seedHash, bool alwaysAdd)
             {
-                new(1.00f, 0.94f, 0.80f),
-                new(0.98f, 0.95f, 0.84f),
-                new(1.00f, 0.91f, 0.78f),
-            };
-            Color[] blossomTints =
-            {
-                new(0.97f, 0.95f, 0.96f),
-                new(0.99f, 0.94f, 0.92f),
-            };
+                if (!alwaysAdd && (seedHash % 3u) != 0u)
+                    return;
+                float a0 = ((seedHash >> 4) & 0xFFu) / 255f * Mathf.Tau;
+                if (rockMdProto.Mesh != null)
+                {
+                    float rDist = 0.72f + ((seedHash >> 12) & 0xFu) / 15f * 0.45f;
+                    float rx = treePos.X + Mathf.Cos(a0) * rDist;
+                    float rz = treePos.Z + Mathf.Sin(a0) * rDist;
+                    float ry = TerrainElevation.SampleBaseTerrainHeight(rx, rz, doc);
+                    float rH = 0.55f + ((seedHash >> 16) & 0xFu) / 15f * 0.42f;
+                    rockMediumItems.Add(MakeNormalizedTransform(rockMdProto.Aabb, new Vector3(rx, ry, rz), a0 + 0.8f,
+                        new Vector3(rH * 1.25f, rH * 0.72f, rH * 1.15f), false, rH * 0.20f));
+                }
+                if (berryProto.Mesh != null)
+                {
+                    float a1 = a0 + 2.15f;
+                    float bDist = 0.88f + ((seedHash >> 8) & 0xFu) / 15f * 0.52f;
+                    float bx = treePos.X + Mathf.Cos(a1) * bDist;
+                    float bz = treePos.Z + Mathf.Sin(a1) * bDist;
+                    float by = TerrainElevation.SampleBaseTerrainHeight(bx, bz, doc);
+                    bushBerryItems.Add((MakeNormalizedTransform(berryProto.Aabb, new Vector3(bx, by, bz), a1,
+                        new Vector3(1.25f, 0.92f, 1.25f), false, 0.16f), new Color(0.62f, 0.78f, 0.48f)));
+                }
+            }
 
             foreach (var prop in doc.Props)
             {
@@ -589,42 +810,51 @@ namespace AtlasWorld.Client.World
                 float u0 = (h & 0xFFFFu) / 65535f;
                 float u1 = ((h >> 16) & 0xFFFFu) / 65535f;
                 float yaw = prop.RotY + u1 * Mathf.Tau;
+                float rootSink = Mathf.Lerp(0.42f, 0.54f, u0);
+                bool nearCameraHero = prop.Id.StartsWith("l4_", StringComparison.Ordinal) ||
+                                      prop.Id.StartsWith("windbreak_nw_", StringComparison.Ordinal) ||
+                                      prop.Id.StartsWith("l1_", StringComparison.Ordinal) ||
+                                      prop.Id.StartsWith("l2_", StringComparison.Ordinal) ||
+                                      prop.Id.StartsWith("l3_", StringComparison.Ordinal);
 
                 if (key is "env:maro-broadleaf-tree-a" or "env:maro-broadleaf-tree-b")
                 {
-                    float targetH = Mathf.Clamp(Mathf.Lerp(7.2f, 10.2f, u0) * Mathf.Clamp(prop.Scale, 0.75f, 1.25f), 6.8f, 10.5f);
+                    float targetH = Mathf.Clamp(Mathf.Lerp(6.6f, 10.6f, u0) * Mathf.Clamp(prop.Scale, 0.78f, 1.30f), 6.2f, 11.0f);
+                    float widthRatio = Mathf.Lerp(0.80f, 1.06f, u1);
                     Color col = emeraldTints[h % (uint)emeraldTints.Length];
                     if ((h % 5u) < 2u && meshyProto.Mesh != null)
-                        meshyItems.Add((MakeNormalizedTransform(meshyProto.Aabb, pos, yaw, new Vector3(targetH * 0.85f, targetH, targetH * 0.85f), true, 0.06f), col));
+                        meshyItems.Add((MakeNormalizedTransform(meshyProto.Aabb, pos, yaw, new Vector3(targetH * widthRatio, targetH, targetH * widthRatio), false, rootSink), col));
                     else if (emeraldProto.Mesh != null)
-                        emeraldItems.Add((MakeNormalizedTransform(emeraldProto.Aabb, pos, yaw, new Vector3(targetH * 0.85f, targetH, targetH * 0.85f), true, 0.06f), col));
+                        emeraldItems.Add((MakeNormalizedTransform(emeraldProto.Aabb, pos, yaw, new Vector3(targetH * widthRatio, targetH, targetH * widthRatio), false, rootSink), col));
+                    AddRootUndergrowth(pos, h, nearCameraHero);
                 }
                 else if (key is "env:maro-apricot-tree-a" or "env:maro-apricot-tree-b")
                 {
-                    // Route apricot trees to emerald/meshy oak meshes (natural brown bark!) tinted warm sunlit honey-olive
-                    // so trunks stay authentic chestnut brown instead of bright salmon-orange!
                     bool isHeroWindBell = prop.Id == "l4_wind_bell_apricot";
                     float targetH = isHeroWindBell
                         ? 6.6f
-                        : Mathf.Clamp(Mathf.Lerp(6.5f, 8.6f, u0) * Mathf.Clamp(prop.Scale + 0.12f, 0.85f, 1.12f), 6.5f, 9.0f);
+                        : Mathf.Clamp(Mathf.Lerp(6.2f, 9.2f, u0) * Mathf.Clamp(prop.Scale + 0.08f, 0.80f, 1.24f), 6.0f, 9.5f);
                     Color[] warmOliveTints =
                     {
-                        new(1.10f, 0.98f, 0.62f), // sunlit Cuihua golden-olive
-                        new(1.06f, 0.94f, 0.58f), // warm orchard honey-gold
-                        new(1.02f, 0.96f, 0.66f), // soft spring amber-green
+                        new(0.92f, 0.84f, 0.56f),
+                        new(0.88f, 0.82f, 0.54f),
+                        new(0.86f, 0.84f, 0.60f),
                     };
                     Color col = warmOliveTints[h % (uint)warmOliveTints.Length];
                     if ((h % 3u) == 0u && meshyProto.Mesh != null)
-                        meshyItems.Add((MakeNormalizedTransform(meshyProto.Aabb, pos, yaw, new Vector3(targetH * 0.85f, targetH, targetH * 0.85f), true, 0.06f), col));
+                        meshyItems.Add((MakeNormalizedTransform(meshyProto.Aabb, pos, yaw, new Vector3(targetH * 0.90f, targetH, targetH * 0.90f), true, rootSink), col));
                     else if (emeraldProto.Mesh != null)
-                        emeraldItems.Add((MakeNormalizedTransform(emeraldProto.Aabb, pos, yaw, new Vector3(targetH * 0.85f, targetH, targetH * 0.85f), true, 0.06f), col));
+                        emeraldItems.Add((MakeNormalizedTransform(emeraldProto.Aabb, pos, yaw, new Vector3(targetH * 0.90f, targetH, targetH * 0.90f), true, rootSink), col));
+                    AddRootUndergrowth(pos, h, nearCameraHero);
                 }
                 else if (key == "env:maro-blossom-tree-pink" && blossomProto.Mesh != null)
                 {
                     bool isShrineBlossom = prop.Id == "l4_shrine_blossom";
-                    float targetH = isShrineBlossom ? 6.4f : Mathf.Clamp(Mathf.Lerp(6.6f, 8.5f, u0), 6.4f, 8.8f);
-                    Color col = new(0.90f, 0.88f, 0.90f);
-                    blossomItems.Add((MakeNormalizedTransform(blossomProto.Aabb, pos, yaw, new Vector3(targetH * 0.86f, targetH, targetH * 0.86f), true, 0.06f), col));
+                    float targetH = isShrineBlossom ? 6.1f : Mathf.Clamp(Mathf.Lerp(6.0f, 8.2f, u0), 5.8f, 8.4f);
+                    float sink = isShrineBlossom ? 0.58f : rootSink;
+                    Color col = new(0.92f, 0.80f, 0.78f);
+                    blossomItems.Add((MakeNormalizedTransform(blossomProto.Aabb, pos, yaw, new Vector3(targetH * 0.84f, targetH, targetH * 0.84f), true, sink), col));
+                    AddRootUndergrowth(pos, h, true);
                 }
                 else if (key is "env:maro-rock-large" or "env:maro-rock-medium" or "env:maro-rock-small")
                 {
@@ -634,23 +864,50 @@ namespace AtlasWorld.Client.World
                     {
                         float sBase = key == "env:maro-rock-large" ? 1.85f : (key == "env:maro-rock-medium" ? 1.15f : 0.62f);
                         float hRock = sBase * Mathf.Clamp(prop.Scale, 0.6f, 1.4f);
-                        var xf = MakeNormalizedTransform(rp.Aabb, pos, yaw, new Vector3(hRock * 1.15f, hRock * 0.85f, hRock * 1.10f), false, hRock * 0.14f);
+                        var xf = MakeNormalizedTransform(rp.Aabb, pos, yaw, new Vector3(hRock * 1.15f, hRock * 0.85f, hRock * 1.10f), false, hRock * 0.16f);
                         if (useLg) rockLargeItems.Add(xf);
                         else rockMediumItems.Add(xf);
                     }
                 }
-                else if (key is "env:maro-cypress-pine-a" or "env:maro-cypress-pine-b" && emeraldProto.Mesh != null)
+                else if (key is "env:maro-cypress-pine-a" or "env:maro-cypress-pine-b")
                 {
-                    float targetH = Mathf.Clamp(Mathf.Lerp(8.2f, 10.5f, u0), 7.8f, 10.5f);
-                    float targetW = targetH * Mathf.Lerp(0.46f, 0.56f, u1);
-                    Color col = (h % 2u) == 0u ? new Color(0.56f, 0.82f, 0.68f) : new Color(0.64f, 0.86f, 0.64f);
-                    emeraldItems.Add((MakeNormalizedTransform(emeraldProto.Aabb, pos, yaw, new Vector3(targetW, targetH, targetW), false, 0.06f), col));
+                    // Break up identical pine clones (especially the 3-tree row on Shot 05 right shore!)
+                    if (prop.Id == "windbreak_nw_tree_03" && blossomProto.Mesh != null)
+                    {
+                        blossomItems.Add((MakeNormalizedTransform(blossomProto.Aabb, pos, 1.45f, new Vector3(6.6f, 7.2f, 6.6f), true, 0.52f), new Color(0.90f, 0.82f, 0.78f)));
+                        AddRootUndergrowth(pos, h, true);
+                    }
+                    else if (prop.Id == "windbreak_nw_tree_06" && meshyProto.Mesh != null)
+                    {
+                        meshyItems.Add((MakeNormalizedTransform(meshyProto.Aabb, pos, 2.85f, new Vector3(6.0f, 6.2f, 6.0f), true, 0.50f), new Color(0.86f, 0.82f, 0.56f)));
+                        AddRootUndergrowth(pos, h, true);
+                    }
+                    else if (prop.Id == "windbreak_nw_tree_01" && emeraldProto.Mesh != null)
+                    {
+                        emeraldItems.Add((MakeNormalizedTransform(emeraldProto.Aabb, pos, 4.10f, new Vector3(7.6f, 9.8f, 7.4f), false, 0.52f), new Color(0.68f, 0.78f, 0.64f)));
+                        AddRootUndergrowth(pos, h, true);
+                    }
+                    else if ((h % 3u) == 0u && meshyProto.Mesh != null)
+                    {
+                        float targetH = Mathf.Clamp(Mathf.Lerp(6.8f, 9.6f, u0), 6.5f, 10.0f);
+                        float targetW = targetH * Mathf.Lerp(0.72f, 0.94f, u1);
+                        meshyItems.Add((MakeNormalizedTransform(meshyProto.Aabb, pos, yaw, new Vector3(targetW, targetH, targetW), false, rootSink), new Color(0.84f, 0.82f, 0.58f)));
+                        AddRootUndergrowth(pos, h, nearCameraHero);
+                    }
+                    else if (emeraldProto.Mesh != null)
+                    {
+                        float targetH = Mathf.Clamp(Mathf.Lerp(7.2f, 10.6f, u0), 6.8f, 10.8f);
+                        float targetW = targetH * Mathf.Lerp(0.56f, 0.86f, u1);
+                        Color col = (h % 2u) == 0u ? new Color(0.58f, 0.76f, 0.62f) : new Color(0.68f, 0.80f, 0.60f);
+                        emeraldItems.Add((MakeNormalizedTransform(emeraldProto.Aabb, pos, yaw, new Vector3(targetW, targetH, targetW), false, rootSink), col));
+                        AddRootUndergrowth(pos, h, nearCameraHero);
+                    }
                 }
                 else if (key == "env:maro-flower-bush-lavender" && bLavProto.Mesh != null)
                 {
                     float targetW = Mathf.Lerp(1.10f, 1.55f, u0);
                     float targetH = Mathf.Lerp(0.75f, 1.10f, u1);
-                    bushLavenderItems.Add((MakeNormalizedTransform(bLavProto.Aabb, pos, yaw, new Vector3(targetW, targetH, targetW), false, 0.14f), new Color(0.74f, 0.60f, 0.95f)));
+                    bushLavenderItems.Add((MakeNormalizedTransform(bLavProto.Aabb, pos, yaw, new Vector3(targetW, targetH, targetW), false, 0.16f), new Color(0.72f, 0.58f, 0.88f)));
                 }
                 else if (key is "env:maro-bush-a" or "env:maro-bush-b" or "env:maro-bush-c")
                 {
@@ -659,51 +916,113 @@ namespace AtlasWorld.Client.World
                     bool useBlossom = key == "env:maro-bush-c" || (key == "env:maro-bush-b" && (h % 2u) == 0u);
                     if (useBlossom && bBlossomProto.Mesh != null)
                     {
-                        Color col = key == "env:maro-bush-c" ? new Color(0.84f, 0.92f, 0.64f) : new Color(0.76f, 0.90f, 0.56f);
-                        bushBlossomItems.Add((MakeNormalizedTransform(bBlossomProto.Aabb, pos, yaw, new Vector3(targetW, targetH, targetW), false, 0.14f), col));
+                        Color col = key == "env:maro-bush-c" ? new Color(0.76f, 0.82f, 0.56f) : new Color(0.70f, 0.80f, 0.52f);
+                        bushBlossomItems.Add((MakeNormalizedTransform(bBlossomProto.Aabb, pos, yaw, new Vector3(targetW, targetH, targetW), false, 0.16f), col));
                     }
                     else if (berryProto.Mesh != null)
                     {
-                        Color col = key == "env:maro-bush-b" ? new Color(0.76f, 0.90f, 0.56f) : new Color(0.62f, 0.86f, 0.48f);
-                        bushBerryItems.Add((MakeNormalizedTransform(berryProto.Aabb, pos, yaw, new Vector3(targetW, targetH, targetW), false, 0.14f), col));
+                        Color col = key == "env:maro-bush-b" ? new Color(0.70f, 0.80f, 0.52f) : new Color(0.58f, 0.76f, 0.46f);
+                        bushBerryItems.Add((MakeNormalizedTransform(berryProto.Aabb, pos, yaw, new Vector3(targetW, targetH, targetW), false, 0.16f), col));
                     }
                 }
             }
 
-            // Ground the 5 distant NW lake island trees onto the EXACT horizon island height (zero floating!)
+            // Enrich empty meadow loops (east_kiln_loop, south_basin_bridge_loop, L3/L4 borders) with natural bushes & mossy field rocks (+0 draw calls!)
+            var meadowPocketClusters = new (float X, float Z, float Scale, bool IsRock, int BushKind)[]
+            {
+                (14.5f, 8.0f, 1.35f, true, 0), (15.8f, 8.8f, 1.65f, false, 0), (13.4f, 7.2f, 1.30f, false, 2),
+                (21.5f, 11.5f, 1.40f, true, 0), (22.8f, 10.6f, 1.75f, false, 1), (20.4f, 12.6f, 1.35f, false, 0),
+                (9.2f, 13.5f, 1.25f, true, 0), (10.4f, 14.2f, 1.50f, false, 2), (8.2f, 12.4f, 1.40f, false, 0),
+                (25.2f, 6.2f, 1.30f, true, 0), (26.3f, 5.4f, 1.55f, false, 1), (18.0f, 17.8f, 1.60f, false, 0),
+                (10.8f, -15.5f, 1.30f, true, 0), (11.8f, -14.6f, 1.65f, false, 1), (6.5f, -18.5f, 1.50f, false, 0),
+                (-17.5f, 20.0f, 1.45f, true, 0), (-16.2f, 20.9f, 1.70f, false, 0), (-18.6f, 19.2f, 1.35f, false, 2),
+                (-23.5f, 25.0f, 1.50f, true, 0), (-22.0f, 26.2f, 1.75f, false, 1), (-24.6f, 24.0f, 1.40f, false, 0),
+                (-12.8f, 16.5f, 1.25f, true, 0), (-11.6f, 17.4f, 1.50f, false, 2), (-14.2f, 15.8f, 1.45f, false, 0),
+                (4.6f, 29.5f, 1.30f, true, 0), (5.8f, 28.8f, 1.50f, false, 2), (1.8f, 30.8f, 1.25f, false, 1),
+                (-13.5f, 28.2f, 1.40f, true, 0), (-14.8f, 27.6f, 1.55f, false, 0), (-2.2f, 33.2f, 1.20f, false, 2),
+                (-10.5f, -52.5f, 1.35f, true, 0), (-9.2f, -53.2f, 1.60f, false, 1), (10.5f, -52.5f, 1.35f, true, 0),
+                (9.2f, -53.2f, 1.60f, false, 0), (-16.0f, -34.0f, 1.45f, true, 0), (-14.8f, -33.0f, 1.70f, false, 0),
+                (-31.5f, -15.0f, 1.35f, true, 0), (-30.4f, -14.2f, 1.55f, false, 2), (-46.5f, -16.8f, 1.20f, true, 0),
+                (38.0f, 18.0f, 1.65f, true, 0), (39.5f, 18.8f, 1.70f, false, 1), (45.0f, 29.0f, 1.55f, true, 0),
+                (46.2f, 28.0f, 1.65f, false, 0), (34.0f, 28.5f, 1.45f, true, 0), (35.2f, 27.8f, 1.50f, false, 2),
+                (0.3f, 26.9f, 1.25f, false, 0), (4.9f, 27.0f, 1.35f, false, 2), (10.0f, 26.8f, 1.30f, false, 1),
+                (-13.2f, 26.9f, 1.35f, false, 0), (-17.8f, 26.8f, 1.30f, false, 2),
+            };
+            for (int i = 0; i < meadowPocketClusters.Length; i++)
+            {
+                var c = meadowPocketClusters[i];
+                float cy = TerrainElevation.SampleBaseTerrainHeight(c.X, c.Z, doc);
+                float cyaw = (i * 1.37f) % Mathf.Tau;
+                if (c.IsRock)
+                {
+                    if (rockMdProto.Mesh != null)
+                        rockMediumItems.Add(MakeNormalizedTransform(rockMdProto.Aabb, new Vector3(c.X, cy, c.Z), cyaw,
+                            new Vector3(c.Scale * 1.15f, c.Scale * 0.72f, c.Scale * 1.05f), false, c.Scale * 0.18f));
+                }
+                else if (c.BushKind == 2 && bLavProto.Mesh != null)
+                {
+                    bushLavenderItems.Add((MakeNormalizedTransform(bLavProto.Aabb, new Vector3(c.X, cy, c.Z), cyaw,
+                        new Vector3(c.Scale, c.Scale * 0.72f, c.Scale), false, 0.16f), new Color(0.72f, 0.58f, 0.88f)));
+                }
+                else if (c.BushKind == 1 && bBlossomProto.Mesh != null)
+                {
+                    bushBlossomItems.Add((MakeNormalizedTransform(bBlossomProto.Aabb, new Vector3(c.X, cy, c.Z), cyaw,
+                        new Vector3(c.Scale, c.Scale * 0.78f, c.Scale), false, 0.16f), new Color(0.76f, 0.82f, 0.56f)));
+                }
+                else if (berryProto.Mesh != null)
+                {
+                    bushBerryItems.Add((MakeNormalizedTransform(berryProto.Aabb, new Vector3(c.X, cy, c.Z), cyaw,
+                        new Vector3(c.Scale, c.Scale * 0.78f, c.Scale), false, 0.16f), new Color(0.60f, 0.78f, 0.48f)));
+                }
+            }
+
+            // Ground the 5 NW lake island trees + bushes strictly onto the dedicated NWLakeIslandMesh (ZERO floating!)
             if (emeraldProto.Mesh != null && blossomProto.Mesh != null)
             {
-                var islandTrees = new (float X, float Z, float H, bool Blossom)[]
+                var islandTrees = new (float Dx, float Dz, float H, int Species)[]
                 {
-                    (-116f, -88f, 10.5f, false),
-                    (-111f, -85f, 8.8f, false),
-                    (-121f, -91f, 9.4f, false),
-                    (-114f, -93f, 8.2f, true),
-                    (-119f, -84f, 8.0f, false),
+                    ( 0.0f,  0.0f, 9.2f, 0),
+                    ( 4.2f,  2.5f, 7.6f, 1),
+                    (-4.6f, -2.4f, 8.4f, 0),
+                    ( 2.2f, -4.0f, 7.2f, 2),
+                    (-3.2f,  3.8f, 6.8f, 1),
                 };
                 for (int i = 0; i < islandTrees.Length; i++)
                 {
                     var t = islandTrees[i];
-                    float islY = SampleNWIslandSurfaceY(t.X, t.Z);
-                    if (t.Blossom)
-                        blossomItems.Add((MakeNormalizedTransform(blossomProto.Aabb, new Vector3(t.X, islY, t.Z), i * 1.3f, new Vector3(t.H * 0.85f, t.H, t.H * 0.85f), true, 0.45f), new Color(0.98f, 0.94f, 0.94f)));
+                    float tx = NWIslandCenterX + t.Dx;
+                    float tz = NWIslandCenterZ + t.Dz;
+                    float islY = SampleDedicatedIslandY(tx, tz);
+                    float yaw = i * 1.45f;
+                    if (t.Species == 2)
+                        blossomItems.Add((MakeNormalizedTransform(blossomProto.Aabb, new Vector3(tx, islY, tz), yaw, new Vector3(t.H * 0.86f, t.H, t.H * 0.86f), true, 0.62f), new Color(0.90f, 0.84f, 0.86f)));
+                    else if (t.Species == 1 && meshyProto.Mesh != null)
+                        meshyItems.Add((MakeNormalizedTransform(meshyProto.Aabb, new Vector3(tx, islY, tz), yaw, new Vector3(t.H * 0.86f, t.H, t.H * 0.86f), true, 0.62f), new Color(0.84f, 0.84f, 0.60f)));
                     else
-                        emeraldItems.Add((MakeNormalizedTransform(emeraldProto.Aabb, new Vector3(t.X, islY, t.Z), i * 1.3f, new Vector3(t.H * 0.85f, t.H, t.H * 0.85f), true, 0.45f), new Color(0.84f, 0.93f, 0.74f)));
+                        emeraldItems.Add((MakeNormalizedTransform(emeraldProto.Aabb, new Vector3(tx, islY, tz), yaw, new Vector3(t.H * 0.86f, t.H, t.H * 0.86f), true, 0.62f), new Color(0.74f, 0.82f, 0.66f)));
+
+                    if (berryProto.Mesh != null)
+                    {
+                        float bx = tx + Mathf.Cos(yaw + 0.7f) * 2.2f;
+                        float bz = tz + Mathf.Sin(yaw + 0.7f) * 2.2f;
+                        float by = SampleDedicatedIslandY(bx, bz);
+                        bushBerryItems.Add((MakeNormalizedTransform(berryProto.Aabb, new Vector3(bx, by, bz), yaw, new Vector3(2.2f, 1.5f, 2.2f), false, 0.25f), new Color(0.60f, 0.78f, 0.48f)));
+                    }
                 }
             }
 
             SpawnBatchedFoliageMultiMesh(floraRoot, "MM_CloverTreesEmerald", emeraldProto.Mesh, emeraldProto.AlbedoTex, emeraldItems,
-                shadowTint: new Color(0.24f, 0.48f, 0.56f), backlightColor: new Color(0.96f, 0.94f, 0.58f), windStrength: 0.90f, actorPush: 0f, castShadow: true);
+                shadowTint: new Color(0.24f, 0.44f, 0.52f), backlightColor: new Color(0.86f, 0.84f, 0.56f), windStrength: 0.85f, actorPush: 0f, castShadow: true, saturation: 0.66f);
             SpawnBatchedFoliageMultiMesh(floraRoot, "MM_CloverTreesMeshy", meshyProto.Mesh, meshyProto.AlbedoTex, meshyItems,
-                shadowTint: new Color(0.24f, 0.48f, 0.56f), backlightColor: new Color(0.96f, 0.94f, 0.58f), windStrength: 0.90f, actorPush: 0f, castShadow: true);
+                shadowTint: new Color(0.24f, 0.44f, 0.52f), backlightColor: new Color(0.86f, 0.84f, 0.56f), windStrength: 0.85f, actorPush: 0f, castShadow: true, saturation: 0.66f);
             SpawnBatchedFoliageMultiMesh(floraRoot, "MM_CloverTreesBlossom", blossomProto.Mesh, blossomProto.AlbedoTex, blossomItems,
-                shadowTint: new Color(0.46f, 0.42f, 0.58f), backlightColor: new Color(0.98f, 0.92f, 0.88f), windStrength: 0.86f, actorPush: 0f, castShadow: true, saturation: 0.56f);
+                shadowTint: new Color(0.46f, 0.42f, 0.54f), backlightColor: new Color(0.94f, 0.86f, 0.80f), windStrength: 0.82f, actorPush: 0f, castShadow: true, saturation: 0.46f);
             SpawnBatchedFoliageMultiMesh(floraRoot, "MM_CloverBushesBerry", berryProto.Mesh, berryProto.AlbedoTex, bushBerryItems,
-                shadowTint: new Color(0.22f, 0.46f, 0.50f), backlightColor: new Color(0.94f, 0.94f, 0.56f), windStrength: 0.45f, actorPush: 0.35f, castShadow: false);
+                shadowTint: new Color(0.22f, 0.44f, 0.48f), backlightColor: new Color(0.84f, 0.84f, 0.54f), windStrength: 0.45f, actorPush: 0.35f, castShadow: false, saturation: 0.68f);
             SpawnBatchedFoliageMultiMesh(floraRoot, "MM_CloverBushesBlossom", bBlossomProto.Mesh, bBlossomProto.AlbedoTex, bushBlossomItems,
-                shadowTint: new Color(0.22f, 0.46f, 0.50f), backlightColor: new Color(0.94f, 0.94f, 0.56f), windStrength: 0.45f, actorPush: 0.35f, castShadow: false);
+                shadowTint: new Color(0.22f, 0.44f, 0.48f), backlightColor: new Color(0.84f, 0.84f, 0.54f), windStrength: 0.45f, actorPush: 0.35f, castShadow: false, saturation: 0.68f);
             SpawnBatchedFoliageMultiMesh(floraRoot, "MM_CloverBushesLavender", bLavProto.Mesh, bLavProto.AlbedoTex, bushLavenderItems,
-                shadowTint: new Color(0.36f, 0.34f, 0.60f), backlightColor: new Color(0.94f, 0.84f, 1.0f), windStrength: 0.45f, actorPush: 0.35f, castShadow: false);
+                shadowTint: new Color(0.36f, 0.34f, 0.58f), backlightColor: new Color(0.88f, 0.80f, 0.94f), windStrength: 0.45f, actorPush: 0.35f, castShadow: false, saturation: 0.72f);
 
             static void SpawnBatchedRocks(Node3D target, string batchName, Mesh? mesh, List<Transform3D> xfs)
             {
@@ -784,13 +1103,13 @@ namespace AtlasWorld.Client.World
                 sm.SetShaderParameter("shadow_tint", shadowTint);
                 sm.SetShaderParameter("bounce_tint", new Color(shadowTint.R * 0.82f, shadowTint.G * 0.88f, shadowTint.B * 0.72f));
                 sm.SetShaderParameter("backlight_color", backlightColor);
-                sm.SetShaderParameter("backlight_strength", 0.24f);
-                sm.SetShaderParameter("wrap_amount", 0.24f);
-                sm.SetShaderParameter("rim_strength", 0.16f);
-                sm.SetShaderParameter("bounce_lift", 0.12f);
+                sm.SetShaderParameter("backlight_strength", 0.11f);
+                sm.SetShaderParameter("wrap_amount", 0.22f);
+                sm.SetShaderParameter("rim_strength", 0.06f);
+                sm.SetShaderParameter("bounce_lift", 0.09f);
                 sm.SetShaderParameter("use_alpha_scissor", 0.0f);
                 sm.SetShaderParameter("alpha_scissor", 0.0f);
-                sm.SetShaderParameter("albedo_gamma", 1.02f);
+                sm.SetShaderParameter("albedo_gamma", 1.12f);
                 sm.SetShaderParameter("albedo_saturation", saturation);
                 sm.SetShaderParameter("aerial_haze_strength", 0.34f);
                 sm.SetShaderParameter("wind_strength", windStrength);
@@ -868,47 +1187,75 @@ namespace AtlasWorld.Client.World
             var grassRoot = new Node3D { Name = "CloverGenshinGrassCarpet" };
             parent.AddChild(grassRoot);
 
-            // Precompute prop exclusion circles (margin >= 0.35m)
-            var propExclusions = new List<(float X, float Z, float R2)>(doc.Props.Count);
+            // Precompute TRUE visual prop exclusion circles (cap unscaled colliderHalfExtent so 12.5m aqueducts never cut giant bald circles!)
+            var propExclusions = new List<(float X, float Z, float R2)>(doc.Props.Count + 8);
             foreach (var p in doc.Props)
             {
                 if (!p.BlocksMovement && !p.AssetPath.Contains("bridge") && !p.AssetPath.Contains("stair") && !p.AssetPath.Contains("wall"))
                     continue;
-                float r = Mathf.Max(0.45f, p.ColliderHalfExtent) + 0.38f;
+                if (IsBatchedV3FloraProp(p.AssetPath) ||
+                    p.AssetPath.Contains("fence") ||
+                    p.AssetPath.Contains("lantern") ||
+                    p.AssetPath.Contains("ivy") ||
+                    p.AssetPath.Contains("sign") ||
+                    p.AssetPath.Contains("planter"))
+                    continue;
+
+                if (p.AssetPath == "env:maro-aqueduct-arch")
+                {
+                    // Only exclude the two actual 1.05m stone piers at x +/- 2.22m so lush meadow & clover grow under and right beside the arches!
+                    propExclusions.Add((p.X - 2.22f, p.Z, 1.05f * 1.05f));
+                    propExclusions.Add((p.X + 2.22f, p.Z, 1.05f * 1.05f));
+                    continue;
+                }
+                if (p.AssetPath == "env:maro-stone-arch-bridge")
+                    continue;
+
+                float r = p.AssetPath switch
+                {
+                    "env:maro-tovin-shrine" => 2.15f,
+                    "env:maro-windmill" => 3.55f,
+                    "env:maro-gate-tower" => 1.45f,
+                    "env:maro-retaining-wall-arch" => 1.05f,
+                    _ => Mathf.Clamp(p.ColliderHalfExtent * Mathf.Clamp(p.Scale, 0.3f, 1.2f), 0.35f, 1.55f) + 0.10f,
+                };
                 propExclusions.Add((p.X, p.Z, r * r));
             }
 
             bool IsExcluded(float wx, float wz, out string groundId)
             {
                 groundId = "clover_meadow";
-                if (wx <= CloverLakeShoreX + 2.0f && wz <= CloverLakeShoreZ + 2.0f)
+                if (wx <= CloverLakeShoreX + 1.5f && wz <= CloverLakeShoreZ + 1.5f)
                 {
                     float ty = TerrainElevation.SampleBaseTerrainHeight(wx, wz, doc);
-                    if (ty < CloverLakeY + 0.25f)
+                    if (ty < CloverLakeY + 0.16f)
                         return true;
                 }
 
-                // Exclude water_basin footprints with margin
+                // Exclude water_basin water interior with tight margin so lush grass & flowers hug the mossy shoreline rocks
                 foreach (var s in doc.Structures)
                 {
                     if (s.Kind != "water_basin")
                         continue;
                     Vector3 loc = new Basis(Vector3.Up, -s.RotY) * new Vector3(wx - s.X, 0f, wz - s.Z);
-                    if (Mathf.Abs(loc.X) <= s.Size.X * 0.5f + 0.85f && Mathf.Abs(loc.Z) <= s.Size.Z * 0.5f + 0.85f)
+                    if (Mathf.Abs(loc.X) <= s.Size.X * 0.5f + 0.20f && Mathf.Abs(loc.Z) <= s.Size.Z * 0.5f + 0.20f)
                         return true;
                 }
 
-                // Exclude routes with organic feathered margin
-                float routeDist = doc.SampleMinRouteDistance(wx, wz, out float halfW, out _, out _);
-                float edgeJitter = 0.22f * Mathf.Sin(wx * 0.55f + wz * 0.43f);
-                if (routeDist < halfW + 0.32f + edgeJitter)
+                // Exclude road surfaces cleanly while feathering grass tufts along outer verges (zero blades jabbing through cobbles!)
+                float routeDist = doc.SampleMinRouteDistance(wx, wz, out float halfW, out _, out string matchedGround);
+                float effHalfW = matchedGround == "cobble_road" ? halfW * 0.90f : halfW * 0.68f;
+                float edgeJitter = 0.24f * Mathf.Sin(wx * 0.62f + wz * 0.49f);
+                if (routeDist < effHalfW + 0.12f + edgeJitter)
                     return true;
 
-                // Exclude kiln workyard inner cobblestone apron around (22, -6)
-                if (Mathf.Abs(wx - 22f) < 6.8f && Mathf.Abs(wz + 6f) < 6.2f)
+                // Exclude inner kiln cobble plaza & barrel workyard right around windmill + kiln oven (clean paved workyard in Shot 03!)
+                if (Mathf.Abs(wx - 21.0f) < 6.4f && Mathf.Abs(wz + 4.5f) < 5.4f)
+                    return true;
+                if (Mathf.Abs(wx - 15.6f) < 2.8f && Mathf.Abs(wz + 9.4f) < 2.8f)
                     return true;
 
-                // Exclude solid prop footprints (margin >= 0.35m)
+                // Exclude solid structure prop footprints
                 for (int i = 0; i < propExclusions.Count; i++)
                 {
                     var ex = propExclusions[i];
@@ -919,17 +1266,14 @@ namespace AtlasWorld.Client.World
                 }
 
                 groundId = doc.ResolveGroundIdAt(wx, wz, out _, out _);
-                if (groundId is "cobble_road" or "gravel_loop")
-                    return true;
-
                 return false;
             }
 
             var rng = new Random(20261208);
             float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
 
-            const int targetGrass = 22500;
-            const int targetFlowers = 3200;
+            const int targetGrass = 46000;
+            const int targetFlowers = 6000;
             var grassXfs = new List<Transform3D>(targetGrass + 16);
             var grassCols = new List<Color>(targetGrass + 16);
             var flowerXfs = new List<Transform3D>(targetFlowers + 16);
@@ -937,28 +1281,25 @@ namespace AtlasWorld.Client.World
 
             Color[] meadowPal =
             {
-                new(0.76f, 0.86f, 0.68f),
-                new(0.72f, 0.84f, 0.65f),
-                new(0.82f, 0.88f, 0.66f),
-                new(0.70f, 0.82f, 0.64f),
+                new(0.74f, 0.84f, 0.64f),
+                new(0.70f, 0.82f, 0.62f),
+                new(0.80f, 0.86f, 0.62f),
+                new(0.68f, 0.80f, 0.60f),
             };
             Color[] grainPal =
             {
-                new(1.18f, 0.96f, 0.34f),
-                new(1.14f, 0.88f, 0.30f),
-                new(1.08f, 0.92f, 0.36f),
+                new(1.16f, 0.94f, 0.34f),
+                new(1.12f, 0.86f, 0.30f),
+                new(1.06f, 0.90f, 0.36f),
             };
             Color[] flowerPal =
             {
                 new(0.99f, 0.96f, 0.82f), // clover white-cream
                 new(0.99f, 0.84f, 0.28f), // buttercup gold
-                new(0.94f, 0.68f, 0.82f), // warm meadow pink
-                new(0.74f, 0.64f, 0.96f), // dew-basin lavender
+                new(0.94f, 0.68f, 0.80f), // warm meadow pink
+                new(0.74f, 0.64f, 0.94f), // dew-basin lavender
             };
 
-            // 1. Even organic meadow carpet across the ENTIRE 136x136m playable map first (15,000 tufts, ZERO rectangular seams!)
-            // 2. Dense golden wheat-field enrichment across SE golden_grain_terrace (3,000 tufts!)
-            // 3. Soft circular foreground enrichment around camera vistas (Shots 02/03/04/05) up to 22,500!
             void ScatterCircle(float centerX, float centerZ, float maxRadius, int budgetCount, int maxAttempts, bool fullSquare)
             {
                 int startCount = grassXfs.Count;
@@ -982,35 +1323,35 @@ namespace AtlasWorld.Client.World
                         continue;
 
                     Vector3 nrm = TerrainElevation.SampleNormal(cx, cz, doc);
-                    if (nrm.Y < 0.72f)
+                    if (nrm.Y < 0.70f)
                         continue;
 
-                    bool isGrain = gid == "golden_grain_terrace";
-                    int clumpCount = isGrain ? 3 + (i % 3) : 2 + (i % 3);
+                    bool isGrain = gid == "golden_grain_terrace" || (cx > 31f && cz > 10f);
+                    int clumpCount = isGrain ? 4 + (i % 3) : 3 + (i % 3);
                     for (int k = 0; k < clumpCount && grassXfs.Count < targetGrass; k++)
                     {
-                        float gx = k == 0 ? cx : Mathf.Clamp(cx + R(-0.68f, 0.68f), -68f, 68f);
-                        float gz = k == 0 ? cz : Mathf.Clamp(cz + R(-0.68f, 0.68f), -68f, 68f);
+                        float gx = k == 0 ? cx : Mathf.Clamp(cx + R(-0.62f, 0.62f), -68f, 68f);
+                        float gz = k == 0 ? cz : Mathf.Clamp(cz + R(-0.62f, 0.62f), -68f, 68f);
                         if (k > 0 && IsExcluded(gx, gz, out _))
                             continue;
 
                         float gy = TerrainElevation.SampleBaseTerrainHeight(gx, gz, doc);
-                        float sc = isGrain ? R(1.32f, 1.72f) : R(0.90f, 1.26f);
+                        float sc = isGrain ? R(1.18f, 1.56f) : R(0.72f, 1.06f);
                         var basis = Basis.FromEuler(new Vector3(R(-0.07f, 0.07f), R(0f, Mathf.Tau), R(-0.07f, 0.07f)))
                             .ScaledLocal(Vector3.One * sc);
-                        grassXfs.Add(new Transform3D(basis, new Vector3(gx, gy - 0.02f, gz)));
+                        grassXfs.Add(new Transform3D(basis, new Vector3(gx, gy - 0.025f, gz)));
                         grassCols.Add(isGrain ? grainPal[grassXfs.Count % grainPal.Length] : meadowPal[grassXfs.Count % meadowPal.Length]);
 
-                        if (k == 0 && flowerXfs.Count < targetFlowers && (i % 5 == 0))
+                        if (k == 0 && flowerXfs.Count < targetFlowers && (i % 4 == 0))
                         {
                             float fx = Mathf.Clamp(gx + R(-0.24f, 0.24f), -68f, 68f);
                             float fz = Mathf.Clamp(gz + R(-0.24f, 0.24f), -68f, 68f);
                             float fy = TerrainElevation.SampleBaseTerrainHeight(fx, fz, doc);
-                            float fsc = sc * R(1.06f, 1.24f);
+                            float fsc = sc * R(0.95f, 1.18f);
                             var fBasis = Basis.FromEuler(new Vector3(0f, R(0f, Mathf.Tau), 0f)).ScaledLocal(Vector3.One * fsc);
                             flowerXfs.Add(new Transform3D(fBasis, new Vector3(fx, fy - 0.02f, fz)));
 
-                            bool nearBasin = gid == "dew_basin_bank";
+                            bool nearBasin = gid == "dew_basin_bank" || (Mathf.Abs(fx + 6f) < 12f && Mathf.Abs(fz - 26f) < 10f);
                             Color fCol = nearBasin && (flowerXfs.Count % 2 == 0)
                                 ? flowerPal[3]
                                 : flowerPal[flowerXfs.Count % flowerPal.Length];
@@ -1020,12 +1361,13 @@ namespace AtlasWorld.Client.World
                 }
             }
 
-            ScatterCircle(0f, 0f, 0f, 14800, 30000, fullSquare: true);
-            ScatterCircle(40f, 26f, 26f, 2800, 6000, fullSquare: false);    // SE Golden grain terraces (Shot 01!)
-            ScatterCircle(0f, -58f, 18f, 1200, 3200, fullSquare: false);    // Shot 02 L1 Arrival foreground
-            ScatterCircle(18f, 2f, 18f, 1100, 2800, fullSquare: false);     // Shot 03 L2 Kiln Mill foreground
-            ScatterCircle(-6f, 26f, 22f, 1500, 3800, fullSquare: false);    // Shot 04 L3 Dew Basin banks
-            ScatterCircle(-42f, -20f, 16f, 1100, 3200, fullSquare: false);  // Shot 05 L4 Overlook foreground
+            ScatterCircle(0f, 0f, 0f, 22500, 46000, fullSquare: true);
+            ScatterCircle(42f, 24f, 26f, 5200, 11000, fullSquare: false);   // SE Golden grain terraces (Shot 01!)
+            ScatterCircle(18f, 6f, 20f, 4500, 9500, fullSquare: false);     // East Kiln Loop & Shot 03 foreground
+            ScatterCircle(-3f, 28f, 19f, 5000, 11000, fullSquare: false);   // Shot 04 L3 Dew Basin foreground & banks
+            ScatterCircle(-44f, -21f, 16f, 3800, 9000, fullSquare: false);  // Shot 05 L4 Overlook & Tovin Shrine foreground
+            ScatterCircle(0f, -58f, 18f, 2800, 7000, fullSquare: false);    // Shot 02 L1 Arrival road verges
+            ScatterCircle(-19f, 22f, 16f, 2200, 6000, fullSquare: false);   // South Basin Loop interior
 
             ShaderMaterial grassMat = SpawnGrassMultiMesh(grassRoot, grassShader, grassXfs, grassCols, isFlower: false);
             ShaderMaterial flowerMat = SpawnGrassMultiMesh(grassRoot, grassShader, flowerXfs, flowerCols, isFlower: true);
@@ -1043,18 +1385,18 @@ namespace AtlasWorld.Client.World
             var mat = new ShaderMaterial { Shader = grassShader };
             mat.SetShaderParameter("is_flower", isFlower);
             mat.SetShaderParameter("actor_pos", new Vector3(9999f, 0f, 9999f));
-            mat.SetShaderParameter("fade_start", 56.0f);
-            mat.SetShaderParameter("fade_end", 112.0f);
-            mat.SetShaderParameter("crest_glow_strength", isFlower ? 0.14f : 0.22f);
-            mat.SetShaderParameter("wind_strength", isFlower ? 1.15f : 1.02f);
-            mat.SetShaderParameter("wind_speed", isFlower ? 1.40f : 1.65f);
-            // Calibrated 1:1 luminance match to maro_v3_terrain_splat.gdshader (compensating for grass shader's 1.26x sun multiplier!)
-            mat.SetShaderParameter("grass_deep_olive", new Color(0.22f, 0.40f, 0.17f));
-            mat.SetShaderParameter("grass_mid_olive", new Color(0.35f, 0.52f, 0.20f));
-            mat.SetShaderParameter("grass_sunlit_olive", new Color(0.47f, 0.60f, 0.23f));
-            mat.SetShaderParameter("grass_tip_gold", new Color(0.55f, 0.66f, 0.28f));
-            mat.SetShaderParameter("grass_crest_glow", new Color(0.62f, 0.70f, 0.32f));
-            mat.SetShaderParameter("shadow_teal", new Color(0.36f, 0.54f, 0.64f));
+            mat.SetShaderParameter("fade_start", 68.0f);
+            mat.SetShaderParameter("fade_end", 132.0f);
+            mat.SetShaderParameter("crest_glow_strength", isFlower ? 0.14f : 0.18f);
+            mat.SetShaderParameter("wind_strength", isFlower ? 1.10f : 0.96f);
+            mat.SetShaderParameter("wind_speed", isFlower ? 1.40f : 1.60f);
+            // Calibrated 1:1 luminance match to maro_v3_terrain_splat.gdshader (restrained Mondstadt sage-olive)
+            mat.SetShaderParameter("grass_deep_olive", new Color(0.20f, 0.37f, 0.17f));
+            mat.SetShaderParameter("grass_mid_olive", new Color(0.34f, 0.49f, 0.21f));
+            mat.SetShaderParameter("grass_sunlit_olive", new Color(0.46f, 0.58f, 0.25f));
+            mat.SetShaderParameter("grass_tip_gold", new Color(0.56f, 0.65f, 0.30f));
+            mat.SetShaderParameter("grass_crest_glow", new Color(0.62f, 0.70f, 0.34f));
+            mat.SetShaderParameter("shadow_teal", new Color(0.34f, 0.52f, 0.62f));
             mesh.SurfaceSetMaterial(0, mat);
 
             var mm = new MultiMesh
@@ -1084,19 +1426,19 @@ namespace AtlasWorld.Client.World
             var st = new SurfaceTool();
             st.Begin(Mesh.PrimitiveType.Triangles);
             var rng = new Random(isFlower ? 9907 : 4411);
-            int bladeCount = isFlower ? 3 : 7;
+            int bladeCount = isFlower ? 4 : 9;
             for (int b = 0; b < bladeCount; b++)
             {
-                float ang = b * (Mathf.Tau / bladeCount) + (float)(rng.NextDouble() - 0.5) * 0.65f;
-                float rOff = isFlower ? 0.05f + (float)rng.NextDouble() * 0.12f : 0.04f + (float)rng.NextDouble() * 0.26f;
+                float ang = b * (Mathf.Tau / bladeCount) + (float)(rng.NextDouble() - 0.5) * 0.55f;
+                float rOff = isFlower ? 0.05f + (float)rng.NextDouble() * 0.14f : 0.04f + (float)rng.NextDouble() * 0.30f;
                 float bx = Mathf.Cos(ang) * rOff;
                 float bz = Mathf.Sin(ang) * rOff;
                 float rx = -Mathf.Sin(ang), rz = Mathf.Cos(ang);
                 float fx = Mathf.Cos(ang), fz = Mathf.Sin(ang);
 
-                float h = isFlower ? 0.27f + (float)rng.NextDouble() * 0.11f : 0.19f + (float)rng.NextDouble() * 0.15f;
-                float w0 = isFlower ? 0.028f : 0.030f;
-                float lean = isFlower ? 0.08f : 0.09f + (float)rng.NextDouble() * 0.10f;
+                float h = isFlower ? 0.22f + (float)rng.NextDouble() * 0.10f : 0.16f + (float)rng.NextDouble() * 0.14f;
+                float w0 = isFlower ? 0.025f : 0.025f;
+                float lean = isFlower ? 0.07f : 0.09f + (float)rng.NextDouble() * 0.10f;
 
                 var rings = new (float t, float wFrac, float curve)[]
                 {
@@ -1145,19 +1487,143 @@ namespace AtlasWorld.Client.World
             st.AddVertex(pos);
         }
 
-        private static float SampleNWIslandSurfaceY(float wx, float wz)
+        private const float NWIslandCenterX = -98f;
+        private const float NWIslandCenterZ = -76f;
+        private const float NWIslandRadius = 17.5f;
+
+        private static float SampleDedicatedIslandY(float wx, float wz)
         {
-            float distIsland = new Vector2(wx + 116f, wz + 88f).Length();
-            if (distIsland >= 24f)
-                return -3.2f;
-            float islMask = 1.0f - Mathf.SmoothStep(4f, 24f, distIsland);
-            return -2.2f + islMask * 8.2f * (0.82f + 0.18f * Mathf.Sin(wx * 0.18f + wz * 0.15f));
+            float dx = wx - NWIslandCenterX;
+            float dz = wz - NWIslandCenterZ;
+            float ang = Mathf.Atan2(dz, dx);
+            float organicR = NWIslandRadius * (0.86f + 0.14f * Mathf.Sin(ang * 3f + 0.6f) + 0.08f * Mathf.Cos(ang * 5f - 0.4f));
+            float t = Mathf.Clamp(Mathf.Sqrt(dx * dx + dz * dz) / organicR, 0f, 1.2f);
+            float mound = 1.0f - Mathf.SmoothStep(0.08f, 1.0f, t);
+            float crest = 0.22f * Mathf.Sin(dx * 0.22f + dz * 0.19f);
+            // Smoothly rises from deep seabed (-2.6m) through lake surface (-0.35m) to solid mossy crown (+2.15m)
+            return -2.60f + mound * (4.75f + crest);
+        }
+
+        private static void BuildNWGreatLakeIsland(Node3D parent, ShaderMaterial splatMat)
+        {
+            const int segsA = 32;
+            const int ringsR = 12;
+            int vCount = 1 + segsA * ringsR;
+            var verts = new Vector3[vCount];
+            var norms = new Vector3[vCount];
+            var uvs = new Vector2[vCount];
+            var cols = new Color[vCount];
+
+            verts[0] = new Vector3(NWIslandCenterX, SampleDedicatedIslandY(NWIslandCenterX, NWIslandCenterZ), NWIslandCenterZ);
+            norms[0] = Vector3.Up;
+            uvs[0] = new Vector2(0.5f, 0.5f);
+            cols[0] = new Color(0f, 0.92f, 0.08f, 0f);
+
+            for (int ir = 0; ir < ringsR; ir++)
+            {
+                float frac = (ir + 1) / (float)ringsR;
+                for (int ia = 0; ia < segsA; ia++)
+                {
+                    float ang = (ia / (float)segsA) * Mathf.Tau;
+                    float rad = frac * NWIslandRadius * 1.15f;
+                    float wx = NWIslandCenterX + Mathf.Cos(ang) * rad;
+                    float wz = NWIslandCenterZ + Mathf.Sin(ang) * rad;
+                    float wy = SampleDedicatedIslandY(wx, wz);
+
+                    int idx = 1 + ir * segsA + ia;
+                    verts[idx] = new Vector3(wx, wy, wz);
+                    uvs[idx] = new Vector2(0.5f + Mathf.Cos(ang) * frac * 0.5f, 0.5f + Mathf.Sin(ang) * frac * 0.5f);
+
+                    // Sandy/pebble shore collar -> mossy rock bank -> lush emerald island top
+                    float shoreW = 1.0f - Mathf.SmoothStep(CloverLakeY - 0.1f, CloverLakeY + 0.95f, wy);
+                    float rockW = Mathf.SmoothStep(CloverLakeY + 0.1f, CloverLakeY + 0.7f, wy) * (1.0f - Mathf.SmoothStep(CloverLakeY + 0.8f, CloverLakeY + 1.55f, wy)) * 0.65f;
+                    float grassW = Mathf.Max(0.08f, 1.0f - shoreW * 0.85f - rockW * 0.55f);
+                    float sum = grassW + rockW + shoreW;
+                    cols[idx] = new Color(0f, grassW / sum, rockW / sum, shoreW / sum);
+
+                    float hx = SampleDedicatedIslandY(wx + 0.5f, wz) - SampleDedicatedIslandY(wx - 0.5f, wz);
+                    float hz = SampleDedicatedIslandY(wx, wz + 0.5f) - SampleDedicatedIslandY(wx, wz - 0.5f);
+                    norms[idx] = new Vector3(-hx, 1.0f, -hz).Normalized();
+                }
+            }
+
+            var indices = new List<int>(segsA * 3 + segsA * (ringsR - 1) * 6);
+            for (int ia = 0; ia < segsA; ia++)
+            {
+                int iNext = (ia + 1) % segsA;
+                indices.Add(0);
+                indices.Add(1 + iNext);
+                indices.Add(1 + ia);
+            }
+            for (int ir = 0; ir < ringsR - 1; ir++)
+            {
+                for (int ia = 0; ia < segsA; ia++)
+                {
+                    int iNext = (ia + 1) % segsA;
+                    int v00 = 1 + ir * segsA + ia;
+                    int v10 = 1 + ir * segsA + iNext;
+                    int v01 = 1 + (ir + 1) * segsA + ia;
+                    int v11 = 1 + (ir + 1) * segsA + iNext;
+                    indices.Add(v00); indices.Add(v10); indices.Add(v01);
+                    indices.Add(v10); indices.Add(v11); indices.Add(v01);
+                }
+            }
+
+            var arrays = new Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = verts;
+            arrays[(int)Mesh.ArrayType.Normal] = norms;
+            arrays[(int)Mesh.ArrayType.TexUV] = uvs;
+            arrays[(int)Mesh.ArrayType.Color] = cols;
+            arrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
+            var mesh = new ArrayMesh();
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+
+            parent.AddChild(new MeshInstance3D
+            {
+                Name = "NWLakeIslandMesh",
+                Mesh = mesh,
+                MaterialOverride = splatMat,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+
+            // Rocky shoreline collar ringing the island right along lake level (visible in Shots 01 & 05!)
+            var rockProto = LoadNormalizedPrototypeMesh(RockLargeRes, null, excludeSkirt: false);
+            if (rockProto.Mesh != null)
+            {
+                const int collarCount = 16;
+                var mm = new MultiMesh
+                {
+                    TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+                    Mesh = rockProto.Mesh,
+                    InstanceCount = collarCount,
+                };
+                for (int i = 0; i < collarCount; i++)
+                {
+                    float ang = (i / (float)collarCount) * Mathf.Tau + 0.18f;
+                    float rad = NWIslandRadius * (0.68f + 0.14f * Mathf.Sin(ang * 3f + 0.6f));
+                    float rx = NWIslandCenterX + Mathf.Cos(ang) * rad;
+                    float rz = NWIslandCenterZ + Mathf.Sin(ang) * rad;
+                    float ry = Mathf.Min(SampleDedicatedIslandY(rx, rz), CloverLakeY + 0.15f) - 0.35f;
+                    float sx = 2.2f + (i % 3) * 0.55f;
+                    float sy = 1.05f + (i % 2) * 0.42f;
+                    float sz = 2.0f + ((i + 1) % 3) * 0.50f;
+                    var basis = Basis.FromEuler(new Vector3(0.06f, ang * 2.1f, -0.05f)).ScaledLocal(new Vector3(sx, sy, sz));
+                    mm.SetInstanceTransform(i, new Transform3D(basis, new Vector3(rx, ry, rz)));
+                }
+                parent.AddChild(new MultiMeshInstance3D
+                {
+                    Name = "MM_NWLakeIslandShoreRocks",
+                    Multimesh = mm,
+                    CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                });
+            }
         }
 
         /// <summary>
-        /// Builds a continuous rolling Mondstadt horizon mountain &amp; foothill backdrop ring (<c>r ~ 98–285m</c>),
-        /// dipping cleanly across the NW Great Lake bay (with a lush lake island &amp; organic enclosing far shoreline peaks)
-        /// so eye-level cameras (<c>02</c>, <c>03</c>, <c>04</c>, <c>05</c>) never stare into an empty void or hard lake edge.
+        /// Builds a continuous rolling Mondstadt horizon mountain &amp; foothill backdrop ring (<c>r ~ 96–285m</c>),
+        /// dipping cleanly across the NW Great Lake bay so eye-level &amp; aerial cameras see ONE cohesive lake
+        /// enclosing the dedicated sculpted NW island and distant coastal vista.
         /// </summary>
         private static void BuildHorizonBackdropRing(Node3D parent, UnifiedMapDocument doc)
         {
@@ -1170,7 +1636,7 @@ namespace AtlasWorld.Client.World
 
             const int segsA = 96;
             const int ringsR = 10;
-            float[] radii = { 96f, 108f, 122f, 138f, 156f, 178f, 202f, 228f, 256f, 285f };
+            float[] radii = { 94f, 108f, 122f, 138f, 156f, 178f, 202f, 228f, 256f, 285f };
 
             int vCount = (segsA + 1) * ringsR;
             var verts = new Vector3[vCount];
@@ -1188,11 +1654,11 @@ namespace AtlasWorld.Client.World
                     float wx = Mathf.Cos(ang) * r;
                     float wz = Mathf.Sin(ang) * r;
 
-                    // Organic curved NW Great Lake bay (wobble hides straight outer GreatLakeWater edges!)
+                    // Organic curved NW Great Lake bay (wide open turquoise cove enclosing NWLakeIslandMesh!)
                     float lakeDir = Mathf.Atan2(wz, wx);
                     float dLake = Mathf.Abs(Mathf.AngleDifference(lakeDir, -2.356f));
                     float shoreWobble = 0.08f * Mathf.Sin(r * 0.045f + ang * 3f);
-                    float lakeBayMask = 1.0f - Mathf.SmoothStep(0.26f + shoreWobble, 0.66f + shoreWobble, dLake);
+                    float lakeBayMask = 1.0f - Mathf.SmoothStep(0.32f + shoreWobble, 0.72f + shoreWobble, dLake);
 
                     // Multi-octave angular alpine ridge silhouette (avoids smooth uniform sine humps)
                     float r1 = 1.0f - Mathf.Abs(Mathf.Sin(ang * 4.5f + 0.6f));
@@ -1204,20 +1670,18 @@ namespace AtlasWorld.Client.World
                     float targetH;
                     if (ir == 0)
                     {
-                        targetH = TerrainElevation.SampleBaseTerrainHeight(
+                        float edgeH = TerrainElevation.SampleBaseTerrainHeight(
                             Mathf.Clamp(wx, -98f, 98f), Mathf.Clamp(wz, -98f, 98f), doc) - 0.85f;
+                        targetH = Mathf.Lerp(edgeH, -2.8f, lakeBayMask);
                     }
                     else
                     {
-                        float landH = Mathf.Lerp(1.8f, 52.0f, ridgeProfile) * Mathf.Clamp(hillWave, 0.20f, 1.35f);
-                        // Far NW shoreline rises cleanly by r = 138..205m (strictly enclosing the NW Great Lake bay!)
-                        float farShoreT = Mathf.SmoothStep(136f + shoreWobble * 85f, 202f, r);
+                        float landH = Mathf.Lerp(1.6f, 52.0f, ridgeProfile) * Mathf.Clamp(hillWave, 0.20f, 1.35f);
+                        // Far NW shoreline rises cleanly beyond r = 152..215m (never cuts the open cove in two!)
+                        float farShoreT = Mathf.SmoothStep(152f + shoreWobble * 85f, 215f, r);
                         float lakeSectorH = Mathf.Lerp(-3.2f, 40.0f * Mathf.Clamp(hillWave, 0.25f, 1.35f), farShoreT);
                         targetH = Mathf.Lerp(landH, lakeSectorH, lakeBayMask);
                     }
-
-                    // Gentle scenic green lake island in NW cove around (-116, -88)
-                    targetH = Mathf.Max(targetH, SampleNWIslandSurfaceY(wx, wz));
 
                     int idx = ir * (segsA + 1) + ia;
                     verts[idx] = new Vector3(wx, targetH, wz);
@@ -1302,95 +1766,36 @@ namespace AtlasWorld.Client.World
                 Position = new Vector3(-145f, -3.2f, -130f),
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             });
+
+            BuildNWGreatLakeIsland(backdrop, splatMat);
         }
 
         /// <summary>
         /// Spawns visual-only hero landmarks OUTSIDE chunk prop IDs so <c>CloverSouthGateVerify</c>
         /// prop counts and ground-delta checks remain 100% intact:
-        /// - L1 overhead Toll-Arch (<c>maro_v3_gate_arch_bridge.glb</c>) + flanking banners &amp; lanterns
-        /// - L4 NW Lake lookout quay (<c>maro_harbor_quay_dock.glb</c>) + shoreline boulders
-        /// - Lush trees crowning the distant NW lake island
+        /// - L1 Graceful semicircular warm-limestone Toll-Arch + hanging wrought-iron lanterns &amp; banners
+        /// - L2 Domed terracotta Hearth-Kiln oven + rustic timber lean-to workshop canopy + ceramic pots
+        /// - L3 North Dew Basin curved aqueduct feeder arches + sparkling waterfall cascades
+        /// - Pastoral meadow stone field walls &amp; timber fences framing the rolling loops
+        /// - L4 NW Lake lookout quay + shoreline boulders
         /// </summary>
         private static void BuildCloverHeroLandmarks(Node3D parent, UnifiedMapDocument doc)
         {
             var landmarks = new Node3D { Name = "CloverV3HeroLandmarks" };
             parent.AddChild(landmarks);
 
-            // 1. L1 Overhead Gate Arch bridging between l1_gate_pier_w (-5.2, -56) and l1_gate_pier_e (+5.2, -56)
-            float gateY = TerrainElevation.SampleBaseTerrainHeight(0f, -56f, doc);
-            if (LoadSceneCached(GateArchBridgeRes)?.Instantiate() is Node3D rawArch)
-            {
-                ApplyHouseTrimAtlasMaterials(rawArch);
-                // Sleek 3.8m arch seated at gateY + 2.70m -> clear soffit >= 4.50m, roofline ~6.5m (sits BELOW the 7.0m paired terracotta towers so Shot 02 frames full towers + sky!)
-                Node3D archPivot = NormalizeAndGroundKitInstance(rawArch, new Vector3(10.4f, 3.8f, 2.4f),
-                    preserveUniformAspect: false, sinkMeters: 0.0f, excludeFoundationSkirt: false);
-                var archNode = new Node3D
-                {
-                    Name = "L1_OverheadGateArch",
-                    Position = new Vector3(0f, gateY + 2.70f, -56f),
-                };
-                archNode.AddChild(archPivot);
-                landmarks.AddChild(archNode);
+            // 1. L1 Graceful Semicircular Limestone Toll-Arch spanning between l1_gate_pier_w (-5.2, -56) and l1_gate_pier_e (+5.2, -56)
+            // (Replaces heavy fortified gate_arch_bridge.glb — ZERO floating black iron portcullis bar & lighter Mondstadt welcome silhouette!)
+            BuildL1GracefulTollArch(landmarks, doc);
 
-                // Slim support cores tucked strictly inside the 2.45x2.55m flanking l1_gate_pier_w/e towers
-                // (100% hidden inside the stone towers up close in Shot 02; supports arch from 82m away in Shot 04!)
-                var plinthMat = new StandardMaterial3D { AlbedoColor = new Color(0.84f, 0.79f, 0.69f), Roughness = 0.84f };
-                var plinthMesh = new BoxMesh { Size = new Vector3(1.35f, 4.2f, 1.35f), Material = plinthMat };
-                var mmPlinth = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = plinthMesh, InstanceCount = 2 };
-                mmPlinth.SetInstanceTransform(0, new Transform3D(Basis.Identity, new Vector3(-5.2f, gateY + 2.0f, -56f)));
-                mmPlinth.SetInstanceTransform(1, new Transform3D(Basis.Identity, new Vector3(5.2f, gateY + 2.0f, -56f)));
-                landmarks.AddChild(new MultiMeshInstance3D
-                {
-                    Name = "L1_GateArchSupportPlinths",
-                    Multimesh = mmPlinth,
-                    CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-                });
-            }
+            // 1b. L2 Old Hearth-Kiln Mill Precinct: terracotta domed kiln oven + rustic timber lean-to workshop + firewood & pottery
+            BuildL2KilnMillPrecinct(landmarks, doc);
 
-            // 1c. L3 Dew Basin Sparkling Waterfall Ribbons & Plunge Foam (maro_v3_river.gdshader water_mode=1 & 2)
-            Shader? wfShader = LoadShaderCached(RiverWaterShaderRes);
-            if (wfShader != null)
-            {
-                float basinY = TerrainElevation.SampleBaseTerrainHeight(-6f, 26f, doc) + 0.06f;
-                var wfRibbonMat = new ShaderMaterial { Shader = wfShader };
-                wfRibbonMat.SetShaderParameter("water_mode", 1);
-                wfRibbonMat.SetShaderParameter("shallow_turquoise", new Color(0.18f, 0.84f, 0.78f));
-                wfRibbonMat.SetShaderParameter("deep_sapphire", new Color(0.06f, 0.42f, 0.78f));
-                wfRibbonMat.SetShaderParameter("foam_color", new Color(0.96f, 0.99f, 1.0f));
-                wfRibbonMat.SetShaderParameter("flow_speed", 1.15f);
+            // 1c. L3 Dew Basin North Feeder Arches + Sparkling Waterfall Ribbons & Plunge Foam (maro_v3_river.gdshader water_mode=1 & 2)
+            BuildL3BasinFeederArchesAndWaterfalls(landmarks, doc);
 
-                var wfFoamMat = new ShaderMaterial { Shader = wfShader };
-                wfFoamMat.SetShaderParameter("water_mode", 2);
-                wfFoamMat.SetShaderParameter("shallow_turquoise", new Color(0.24f, 0.88f, 0.82f));
-                wfFoamMat.SetShaderParameter("foam_color", new Color(0.96f, 0.99f, 1.0f));
-
-                var ribbonXfs = new List<Transform3D>();
-                var foamXfs = new List<Transform3D>();
-                foreach (float rx in new[] { -9.4f, -2.5f })
-                {
-                    ribbonXfs.Add(new Transform3D(Basis.Identity, new Vector3(rx, basinY + 0.72f, 22.75f)));
-                    foamXfs.Add(new Transform3D(Basis.Identity, new Vector3(rx, basinY + 0.025f, 22.95f)));
-                }
-                var mmRibbon = new MultiMesh
-                {
-                    TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
-                    Mesh = new QuadMesh { Size = new Vector2(0.62f, 1.50f), Material = wfRibbonMat },
-                    InstanceCount = ribbonXfs.Count,
-                };
-                var mmFoam = new MultiMesh
-                {
-                    TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
-                    Mesh = new CylinderMesh { TopRadius = 0.65f, BottomRadius = 0.78f, Height = 0.04f, RadialSegments = 14, Material = wfFoamMat },
-                    InstanceCount = foamXfs.Count,
-                };
-                for (int i = 0; i < ribbonXfs.Count; i++)
-                {
-                    mmRibbon.SetInstanceTransform(i, ribbonXfs[i]);
-                    mmFoam.SetInstanceTransform(i, foamXfs[i]);
-                }
-                landmarks.AddChild(new MultiMeshInstance3D { Name = "MM_L3_BasinWaterfalls", Multimesh = mmRibbon, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
-                landmarks.AddChild(new MultiMeshInstance3D { Name = "MM_L3_BasinPlungeFoam", Multimesh = mmFoam, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
-            }
+            // 1d. Pastoral meadow stone field walls & timber rail fences adding layered landscape structure in Shot 01
+            BuildMeadowFieldDetails(landmarks, doc);
 
             // Flanking L1 banners & warm street lanterns framing Shot 02
             var l1Banners = new (string Name, float X, float Z, float Yaw)[]
@@ -1492,6 +1897,405 @@ namespace AtlasWorld.Client.World
         {
             var proto = LoadNormalizedPrototypeMesh(large ? RockLargeRes : RockMediumRes, null, excludeSkirt: false);
             return proto.Mesh;
+        }
+
+        private static void BuildL1GracefulTollArch(Node3D landmarks, UnifiedMapDocument doc)
+        {
+            float gateY = TerrainElevation.SampleBaseTerrainHeight(0f, -56f, doc);
+            var archNode = new Node3D { Name = "L1_OverheadGateArch", Position = new Vector3(0f, gateY, -56f) };
+            landmarks.AddChild(archNode);
+
+            Material warmStone = (Material?)CreateStoneCobbleMaterial(2, new Color(0.86f, 0.79f, 0.65f))
+                ?? MakeWarmStoneMat(new Color(0.86f, 0.79f, 0.65f), 0.86f);
+            Material trimStone = (Material?)CreateStoneCobbleMaterial(3, new Color(0.78f, 0.71f, 0.58f))
+                ?? MakeWarmStoneMat(new Color(0.76f, 0.69f, 0.56f), 0.88f);
+            Material terraTile = LoadCleanMaterial("mat_roof_terracotta")
+                ?? MakeWarmStoneMat(new Color(0.74f, 0.36f, 0.24f), 0.78f);
+            var cloverGold = MakeWarmStoneMat(new Color(0.38f, 0.62f, 0.32f), 0.58f, 0.20f);
+            var ironMat = MakeWarmStoneMat(new Color(0.18f, 0.19f, 0.22f), 0.55f, 0.45f);
+            var lanternGlow = new StandardMaterial3D
+            {
+                AlbedoColor = new Color(1.0f, 0.88f, 0.48f),
+                EmissionEnabled = true,
+                Emission = new Color(1.0f, 0.80f, 0.34f),
+                EmissionEnergyMultiplier = 2.4f,
+                Roughness = 0.25f,
+            };
+
+            var stStone = new SurfaceTool(); stStone.Begin(Mesh.PrimitiveType.Triangles);
+            var stTrim = new SurfaceTool(); stTrim.Begin(Mesh.PrimitiveType.Triangles);
+            var stTerra = new SurfaceTool(); stTerra.Begin(Mesh.PrimitiveType.Triangles);
+            var stClover = new SurfaceTool(); stClover.Begin(Mesh.PrimitiveType.Triangles);
+            var stIron = new SurfaceTool(); stIron.Begin(Mesh.PrimitiveType.Triangles);
+            var stGlow = new SurfaceTool(); stGlow.Begin(Mesh.PrimitiveType.Triangles);
+
+            // Compact, continuous warm Mondstadt limestone arch bridging between the paired towers (zero dark segments or floating bar!)
+            const int segs = 18;
+            float innerR = 4.25f;
+            float outerR = 5.05f;
+            float centerY = 1.15f; // spring at x=+-4.25, y ~ 3.50m; crown soffit at y=5.40m, outer crest at 6.20m
+            float depth = 1.24f;
+            float hz = depth * 0.5f;
+            float aStart = Mathf.DegToRad(34f);
+            float aEnd = Mathf.Pi - aStart;
+
+            for (int i = 0; i < segs; i++)
+            {
+                float a0 = Mathf.Lerp(aStart, aEnd, i / (float)segs);
+                float a1 = Mathf.Lerp(aStart, aEnd, (i + 1) / (float)segs);
+                float xI0 = -Mathf.Cos(a0) * innerR, yI0 = centerY + Mathf.Sin(a0) * innerR;
+                float xI1 = -Mathf.Cos(a1) * innerR, yI1 = centerY + Mathf.Sin(a1) * innerR;
+                float xO0 = -Mathf.Cos(a0) * outerR, yO0 = centerY + Mathf.Sin(a0) * outerR;
+                float xO1 = -Mathf.Cos(a1) * outerR, yO1 = centerY + Mathf.Sin(a1) * outerR;
+
+                Vector3 i0F = new(xI0, yI0,  hz), i1F = new(xI1, yI1,  hz);
+                Vector3 o0F = new(xO0, yO0,  hz), o1F = new(xO1, yO1,  hz);
+                Vector3 i0B = new(xI0, yI0, -hz), i1B = new(xI1, yI1, -hz);
+                Vector3 o0B = new(xO0, yO0, -hz), o1B = new(xO1, yO1, -hz);
+
+                EmitQuadOutward(stStone, i0F, i1F, o1F, o0F, Vector2.One);
+                EmitQuadOutward(stStone, i1B, i0B, o0B, o1B, Vector2.One);
+                EmitQuadOutward(stTrim,  i0B, i1B, i1F, i0F, Vector2.One);
+                EmitQuadOutward(stTrim,  o1B, o0B, o0F, o1F, Vector2.One);
+
+                // Subtle warm stone coping molding crowning the arch extrados
+                float rCap0 = outerR, rCap1 = outerR + 0.22f;
+                float capHz = hz + 0.14f;
+                Vector3 c0F = new(-Mathf.Cos(a0) * rCap0, centerY + Mathf.Sin(a0) * rCap0, capHz);
+                Vector3 c1F = new(-Mathf.Cos(a1) * rCap0, centerY + Mathf.Sin(a1) * rCap0, capHz);
+                Vector3 c0T = new(-Mathf.Cos(a0) * rCap1, centerY + Mathf.Sin(a0) * rCap1, capHz);
+                Vector3 c1T = new(-Mathf.Cos(a1) * rCap1, centerY + Mathf.Sin(a1) * rCap1, capHz);
+                Vector3 c0B = new(c0F.X, c0F.Y, -capHz), c1B = new(c1F.X, c1F.Y, -capHz);
+                Vector3 c0TB = new(c0T.X, c0T.Y, -capHz), c1TB = new(c1T.X, c1T.Y, -capHz);
+                EmitQuadOutward(stTerra, c0F, c1F, c1T, c0T, new Vector2(0.5f, 0.35f));
+                EmitQuadOutward(stTerra, c1B, c0B, c0TB, c1TB, new Vector2(0.5f, 0.35f));
+                EmitQuadOutward(stTerra, c1TB, c0TB, c0T, c1T, new Vector2(0.5f, 0.5f));
+            }
+
+            // Carved clover keystone crest medallion at arch crown (echoes Concept Art 02)
+            float crownY = centerY + (innerR + outerR) * 0.5f + 0.08f;
+            AddBox(stTrim, new Vector3(0f, crownY, 0f), new Vector3(1.12f, 1.06f, depth + 0.28f));
+            foreach (var off in new[] { new Vector2(0f, 0.16f), new Vector2(0f, -0.16f), new Vector2(-0.16f, 0f), new Vector2(0.16f, 0f) })
+            {
+                AddBox(stClover, new Vector3(off.X, crownY + off.Y, depth * 0.5f + 0.16f), new Vector3(0.20f, 0.20f, 0.05f));
+                AddBox(stClover, new Vector3(off.X, crownY + off.Y, -depth * 0.5f - 0.16f), new Vector3(0.20f, 0.20f, 0.05f));
+            }
+
+            // Two graceful curved wrought-iron hanging lantern brackets mounted cleanly to the inner pier walls
+            foreach (float sx in new[] { -1f, 1f })
+            {
+                float wallX = sx * 4.05f;
+                float armX = sx * 3.38f;
+                AddBox(stIron, new Vector3(wallX - sx * 0.34f, 3.92f, 0f), new Vector3(0.76f, 0.08f, 0.08f));
+                AddOrientedBox(stIron, new Vector3(wallX - sx * 0.22f, 3.68f, 0f),
+                    Basis.FromEuler(new Vector3(0f, 0f, sx * 0.65f)), new Vector3(0.62f, 0.07f, 0.07f));
+                AddBox(stIron, new Vector3(armX, 3.66f, 0f), new Vector3(0.06f, 0.46f, 0.06f));
+                AddBox(stIron, new Vector3(armX, 3.42f, 0f), new Vector3(0.40f, 0.10f, 0.40f));
+                AddBox(stGlow, new Vector3(armX, 3.16f, 0f), new Vector3(0.28f, 0.42f, 0.28f));
+                AddBox(stIron, new Vector3(armX, 2.90f, 0f), new Vector3(0.34f, 0.08f, 0.34f));
+            }
+
+            // Slim inner support cores tucked invisibly inside the flanking towers (supports arch from 82m away in Shot 04!)
+            AddBox(stTrim, new Vector3(-5.2f, 2.0f, 0f), new Vector3(1.25f, 4.0f, 1.25f));
+            AddBox(stTrim, new Vector3(5.2f, 2.0f, 0f), new Vector3(1.25f, 4.0f, 1.25f));
+
+            static void Commit(Node3D parent, string nm, SurfaceTool st, Material mat, bool shadow)
+            {
+                st.GenerateNormals();
+                parent.AddChild(new MeshInstance3D
+                {
+                    Name = nm,
+                    Mesh = st.Commit(),
+                    MaterialOverride = mat,
+                    CastShadow = shadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
+                });
+            }
+
+            Commit(archNode, "L1_TollArchStone", stStone, warmStone, true);
+            Commit(archNode, "L1_TollArchTrim", stTrim, trimStone, true);
+            Commit(archNode, "L1_TollArchRoofTiles", stTerra, terraTile, true);
+            Commit(archNode, "L1_TollArchCloverCrest", stClover, cloverGold, false);
+            Commit(archNode, "L1_TollArchLanternIron", stIron, ironMat, false);
+            Commit(archNode, "L1_TollArchLanternGlow", stGlow, lanternGlow, false);
+        }
+
+        private static void BuildL2KilnMillPrecinct(Node3D landmarks, UnifiedMapDocument doc)
+        {
+            var precinct = new Node3D { Name = "L2_HearthKilnPrecinct" };
+            landmarks.AddChild(precinct);
+
+            Material brickTerra = LoadCleanMaterial("mat_roof_terracotta")
+                ?? MakeWarmStoneMat(new Color(0.76f, 0.38f, 0.24f), 0.84f);
+            Material warmStone = (Material?)CreateStoneCobbleMaterial(2, new Color(0.84f, 0.77f, 0.63f))
+                ?? MakeWarmStoneMat(new Color(0.82f, 0.75f, 0.61f), 0.88f);
+            Material oakTimber = LoadCleanMaterial("mat_oak_timber")
+                ?? MakeWarmStoneMat(new Color(0.46f, 0.31f, 0.19f), 0.86f);
+            var ceramicTeal = MakeWarmStoneMat(new Color(0.32f, 0.64f, 0.60f), 0.38f, 0.38f);
+            var emberGlow = new StandardMaterial3D
+            {
+                AlbedoColor = new Color(1.0f, 0.56f, 0.14f),
+                EmissionEnabled = true,
+                Emission = new Color(1.0f, 0.46f, 0.08f),
+                EmissionEnergyMultiplier = 3.0f,
+                Roughness = 0.4f,
+            };
+
+            var stBrick = new SurfaceTool(); stBrick.Begin(Mesh.PrimitiveType.Triangles);
+            var stStone = new SurfaceTool(); stStone.Begin(Mesh.PrimitiveType.Triangles);
+            var stWood = new SurfaceTool(); stWood.Begin(Mesh.PrimitiveType.Triangles);
+            var stTeal = new SurfaceTool(); stTeal.Begin(Mesh.PrimitiveType.Triangles);
+            var stEmber = new SurfaceTool(); stEmber.Begin(Mesh.PrimitiveType.Triangles);
+
+            // 1. Domed Terracotta Brick Hearth-Kiln Oven at (15.6, -9.4) facing SW toward Shot 03 camera (9, 7, 12)
+            float kilnX = 15.6f, kilnZ = -9.4f;
+            float kilnY = TerrainElevation.SampleBaseTerrainHeight(kilnX, kilnZ, doc);
+            Vector3 kBase = new(kilnX, kilnY, kilnZ);
+            var kilnRot = Basis.FromEuler(new Vector3(0f, Mathf.DegToRad(-38f), 0f));
+
+            // Stepped ashlar limestone base + horizontal masonry band rings
+            AddCylinderPrism(stStone, kBase + new Vector3(0f, -0.10f, 0f), 2.48f, 2.38f, 0.76f, 16);
+            var domeRings = new (float Y0, float R0, float R1, float H)[]
+            {
+                (0.62f, 2.24f, 2.16f, 0.62f),
+                (1.24f, 2.16f, 1.88f, 0.62f),
+                (1.86f, 1.88f, 1.40f, 0.58f),
+                (2.44f, 1.40f, 0.84f, 0.48f),
+                (2.92f, 0.84f, 0.48f, 0.34f),
+            };
+            foreach (var dr in domeRings)
+                AddCylinderPrism(stBrick, kBase + new Vector3(0f, dr.Y0, 0f), dr.R0, dr.R1, dr.H, 16);
+            // Stone masonry belt course around dome waist for authentic brick-and-stone craft
+            AddCylinderPrism(stStone, kBase + new Vector3(0f, 1.18f, 0f), 2.22f, 2.20f, 0.14f, 16);
+
+            // Square stone-capped chimney flue rising from back crown of kiln dome
+            AddOrientedBox(stStone, kBase + kilnRot * new Vector3(0f, 3.60f, -0.25f), kilnRot, new Vector3(0.88f, 1.15f, 0.88f));
+            AddOrientedBox(stBrick, kBase + kilnRot * new Vector3(0f, 4.22f, -0.25f), kilnRot, new Vector3(1.10f, 0.22f, 1.10f));
+
+            // Arched stone firebox mouth facing SW toward Shot 03 camera with glowing ember hearth inside
+            AddOrientedBox(stStone, kBase + kilnRot * new Vector3(-0.78f, 0.92f, 2.02f), kilnRot, new Vector3(0.40f, 1.35f, 0.78f));
+            AddOrientedBox(stStone, kBase + kilnRot * new Vector3( 0.78f, 0.92f, 2.02f), kilnRot, new Vector3(0.40f, 1.35f, 0.78f));
+            AddOrientedBox(stStone, kBase + kilnRot * new Vector3( 0.0f,  1.66f, 2.02f), kilnRot, new Vector3(2.00f, 0.38f, 0.84f));
+            AddOrientedBox(stStone, kBase + kilnRot * new Vector3( 0.0f,  0.34f, 2.18f), kilnRot, new Vector3(2.14f, 0.26f, 1.00f));
+            // Glowing ember hearth interior (sits cleanly recessed in the firebox mouth!)
+            AddOrientedBox(stEmber, kBase + kilnRot * new Vector3( 0.0f,  0.86f, 1.94f), kilnRot, new Vector3(1.14f, 0.90f, 0.34f));
+
+            // Firewood rack & logs right next to the kiln oven
+            Vector3 logSpot = kBase + kilnRot * new Vector3(2.65f, 0f, 0.95f);
+            AddOrientedBox(stWood, logSpot + new Vector3(0f, 0.68f, 0f), kilnRot, new Vector3(1.38f, 0.12f, 0.90f));
+            AddOrientedBox(stWood, logSpot + kilnRot * new Vector3(-0.62f, 0.35f, 0f), kilnRot, new Vector3(0.14f, 0.72f, 0.80f));
+            AddOrientedBox(stWood, logSpot + kilnRot * new Vector3( 0.62f, 0.35f, 0f), kilnRot, new Vector3(0.14f, 0.72f, 0.80f));
+            for (int r = 0; r < 3; r++)
+                for (int c = 0; c < 4; c++)
+                    AddOrientedBox(stWood, logSpot + kilnRot * new Vector3(-0.36f + c * 0.24f, 0.14f + r * 0.16f, 0f), kilnRot, new Vector3(0.18f, 0.14f, 0.72f));
+
+            // 2. Rustic Timber Lean-To Workshop Shelter on east side of windmill terrace at (26.6, -7.6)
+            float shX = 26.6f, shZ = -7.6f;
+            float shY = TerrainElevation.SampleBaseTerrainHeight(shX, shZ, doc);
+            Vector3 sBase = new(shX, shY, shZ);
+            var shRot = Basis.FromEuler(new Vector3(0f, Mathf.DegToRad(-24f), 0f));
+
+            AddOrientedBox(stWood, sBase + shRot * new Vector3(-1.55f, 1.32f, -1.05f), shRot, new Vector3(0.20f, 2.75f, 0.20f));
+            AddOrientedBox(stWood, sBase + shRot * new Vector3( 1.55f, 1.32f, -1.05f), shRot, new Vector3(0.20f, 2.75f, 0.20f));
+            AddOrientedBox(stWood, sBase + shRot * new Vector3(-1.55f, 1.05f,  1.05f), shRot, new Vector3(0.20f, 2.20f, 0.20f));
+            AddOrientedBox(stWood, sBase + shRot * new Vector3( 1.55f, 1.05f,  1.05f), shRot, new Vector3(0.20f, 2.20f, 0.20f));
+            var roofTilt = shRot * Basis.FromEuler(new Vector3(Mathf.DegToRad(16f), 0f, 0f));
+            AddOrientedBox(stWood, sBase + shRot * new Vector3(0f, 2.38f, 0f), roofTilt, new Vector3(3.65f, 0.14f, 2.75f));
+            AddOrientedBox(stBrick, sBase + shRot * new Vector3(0f, 2.54f, 0f), roofTilt, new Vector3(3.80f, 0.20f, 2.92f));
+            AddOrientedBox(stWood, sBase + shRot * new Vector3(-0.35f, 0.82f, -0.35f), shRot, new Vector3(1.95f, 0.12f, 0.78f));
+            AddOrientedBox(stWood, sBase + shRot * new Vector3(-1.15f, 0.40f, -0.35f), shRot, new Vector3(0.14f, 0.80f, 0.68f));
+            AddOrientedBox(stWood, sBase + shRot * new Vector3( 0.45f, 0.40f, -0.35f), shRot, new Vector3(0.14f, 0.80f, 0.68f));
+
+            var jars = new (Vector3 Pos, float R, float H, bool Teal)[]
+            {
+                (kBase + kilnRot * new Vector3(-1.85f, 0f, 1.65f), 0.34f, 0.72f, true),
+                (kBase + kilnRot * new Vector3(-2.35f, 0f, 1.25f), 0.28f, 0.56f, false),
+                (kBase + kilnRot * new Vector3( 1.65f, 0f, 1.85f), 0.32f, 0.66f, false),
+                (sBase + shRot * new Vector3( 1.15f, 0f, 0.45f), 0.36f, 0.78f, true),
+                (sBase + shRot * new Vector3( 0.72f, 0f, 0.88f), 0.28f, 0.58f, false),
+                (sBase + shRot * new Vector3(-0.40f, 0.88f, -0.35f), 0.22f, 0.46f, true),
+            };
+            foreach (var j in jars)
+            {
+                SurfaceTool stJ = j.Teal ? stTeal : stBrick;
+                AddCylinderPrism(stJ, j.Pos, j.R * 0.72f, j.R, j.H * 0.55f, 10);
+                AddCylinderPrism(stJ, j.Pos + new Vector3(0f, j.H * 0.55f, 0f), j.R, j.R * 0.55f, j.H * 0.35f, 10);
+                AddCylinderPrism(stJ, j.Pos + new Vector3(0f, j.H * 0.90f, 0f), j.R * 0.62f, j.R * 0.68f, j.H * 0.12f, 10);
+            }
+
+            static void Commit(Node3D parent, string nm, SurfaceTool st, Material mat, bool shadow)
+            {
+                st.GenerateNormals();
+                parent.AddChild(new MeshInstance3D
+                {
+                    Name = nm,
+                    Mesh = st.Commit(),
+                    MaterialOverride = mat,
+                    CastShadow = shadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
+                });
+            }
+
+            Commit(precinct, "L2_KilnBrickAndRoof", stBrick, brickTerra, true);
+            Commit(precinct, "L2_KilnStoneBase", stStone, warmStone, true);
+            Commit(precinct, "L2_KilnTimberWorkshop", stWood, oakTimber, true);
+            Commit(precinct, "L2_KilnCeramicJars", stTeal, ceramicTeal, false);
+            Commit(precinct, "L2_KilnEmberHearth", stEmber, emberGlow, false);
+        }
+
+        private static void AddCylinderPrism(SurfaceTool st, Vector3 baseCenter, float rBot, float rTop, float height, int segs)
+        {
+            Vector3 topCenter = baseCenter + new Vector3(0f, height, 0f);
+            float circum = Mathf.Tau * Mathf.Max(rBot, rTop);
+            float uRepeats = Mathf.Max(1f, circum * 0.45f);
+            float vH = Mathf.Max(0.25f, height * 0.75f);
+            for (int i = 0; i < segs; i++)
+            {
+                float u0 = (i / (float)segs) * uRepeats;
+                float u1 = ((i + 1) / (float)segs) * uRepeats;
+                float a0 = (i / (float)segs) * Mathf.Tau;
+                float a1 = ((i + 1) / (float)segs) * Mathf.Tau;
+                Vector3 b0 = baseCenter + new Vector3(Mathf.Cos(a0) * rBot, 0f, Mathf.Sin(a0) * rBot);
+                Vector3 b1 = baseCenter + new Vector3(Mathf.Cos(a1) * rBot, 0f, Mathf.Sin(a1) * rBot);
+                Vector3 t0 = topCenter + new Vector3(Mathf.Cos(a0) * rTop, 0f, Mathf.Sin(a0) * rTop);
+                Vector3 t1 = topCenter + new Vector3(Mathf.Cos(a1) * rTop, 0f, Mathf.Sin(a1) * rTop);
+                st.SetUV(new Vector2(u0, 0f)); st.AddVertex(b0);
+                st.SetUV(new Vector2(u1, 0f)); st.AddVertex(b1);
+                st.SetUV(new Vector2(u1, vH)); st.AddVertex(t1);
+                st.SetUV(new Vector2(u0, 0f)); st.AddVertex(b0);
+                st.SetUV(new Vector2(u1, vH)); st.AddVertex(t1);
+                st.SetUV(new Vector2(u0, vH)); st.AddVertex(t0);
+                st.SetUV(new Vector2(0.5f, 0.5f)); st.AddVertex(topCenter);
+                st.SetUV(new Vector2(0.5f + Mathf.Cos(a0) * 0.5f, 0.5f + Mathf.Sin(a0) * 0.5f)); st.AddVertex(t0);
+                st.SetUV(new Vector2(0.5f + Mathf.Cos(a1) * 0.5f, 0.5f + Mathf.Sin(a1) * 0.5f)); st.AddVertex(t1);
+            }
+        }
+
+        private static void BuildL3BasinFeederArchesAndWaterfalls(Node3D landmarks, UnifiedMapDocument doc)
+        {
+            float basinGroundY = TerrainElevation.SampleBaseTerrainHeight(-6f, 26f, doc);
+            float basinWaterY = basinGroundY + 0.06f;
+
+            // Two warm curved limestone aqueduct cascade arches flanking the north rim of Dew Basin (without blocking x=-6 bridge!)
+            foreach (var fa in new (string Id, float X)[] { ("feeder_w", -9.5f), ("feeder_e", -2.5f) })
+            {
+                float fy = TerrainElevation.SampleBaseTerrainHeight(fa.X, 21.8f, doc);
+                Node3D arch = BuildCloverAqueductArchUnit(fa.Id, spanWidth: 3.35f, archHeight: 3.15f, depth: 1.05f, ruinedEnd: false);
+                arch.Position = new Vector3(fa.X, fy - 0.10f, 21.85f);
+                landmarks.AddChild(arch);
+            }
+
+            // Grounded warm-stone bridgehead abutment ramps seamlessly seating both ends of maro_curved_stone_bridge into the cobble paths
+            Material abutmentMat = (Material?)CreateStoneCobbleMaterial(3, new Color(0.80f, 0.73f, 0.60f))
+                ?? MakeWarmStoneMat(new Color(0.80f, 0.73f, 0.60f), 0.86f);
+            var stAbut = new SurfaceTool();
+            stAbut.Begin(Mesh.PrimitiveType.Triangles);
+            foreach (float bz in new[] { 20.65f, 31.35f })
+            {
+                float by = TerrainElevation.SampleBaseTerrainHeight(-6f, bz, doc);
+                AddBox(stAbut, new Vector3(-6.0f, by + 0.10f, bz), new Vector3(3.25f, 0.42f, 1.35f));
+                AddBox(stAbut, new Vector3(-6.0f, by + 0.02f, bz + (bz > 26f ? 0.85f : -0.85f)), new Vector3(3.45f, 0.22f, 0.85f));
+            }
+            stAbut.GenerateNormals();
+            landmarks.AddChild(new MeshInstance3D
+            {
+                Name = "L3_BridgeheadAbutments",
+                Mesh = stAbut.Commit(),
+                MaterialOverride = abutmentMat,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+
+            Shader? wfShader = LoadShaderCached(RiverWaterShaderRes);
+            if (wfShader == null)
+                return;
+
+            var wfRibbonMat = new ShaderMaterial { Shader = wfShader };
+            wfRibbonMat.SetShaderParameter("water_mode", 1);
+            wfRibbonMat.SetShaderParameter("shallow_turquoise", new Color(0.18f, 0.84f, 0.78f));
+            wfRibbonMat.SetShaderParameter("deep_sapphire", new Color(0.06f, 0.42f, 0.78f));
+            wfRibbonMat.SetShaderParameter("foam_color", new Color(0.96f, 0.99f, 1.0f));
+            wfRibbonMat.SetShaderParameter("flow_speed", 1.20f);
+
+            var wfFoamMat = new ShaderMaterial { Shader = wfShader };
+            wfFoamMat.SetShaderParameter("water_mode", 2);
+            wfFoamMat.SetShaderParameter("shallow_turquoise", new Color(0.24f, 0.88f, 0.82f));
+            wfFoamMat.SetShaderParameter("foam_color", new Color(0.96f, 0.99f, 1.0f));
+
+            var ribbonXfs = new List<Transform3D>();
+            var foamXfs = new List<Transform3D>();
+            foreach (float rx in new[] { -9.5f, -2.5f })
+            {
+                ribbonXfs.Add(new Transform3D(Basis.Identity, new Vector3(rx, basinWaterY + 1.18f, 22.65f)));
+                foamXfs.Add(new Transform3D(Basis.Identity, new Vector3(rx, basinWaterY + 0.03f, 22.88f)));
+            }
+            var mmRibbon = new MultiMesh
+            {
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+                Mesh = new QuadMesh { Size = new Vector2(0.76f, 2.45f), Material = wfRibbonMat },
+                InstanceCount = ribbonXfs.Count,
+            };
+            var mmFoam = new MultiMesh
+            {
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+                Mesh = new CylinderMesh { TopRadius = 0.92f, BottomRadius = 1.08f, Height = 0.05f, RadialSegments = 16, Material = wfFoamMat },
+                InstanceCount = foamXfs.Count,
+            };
+            for (int i = 0; i < ribbonXfs.Count; i++)
+            {
+                mmRibbon.SetInstanceTransform(i, ribbonXfs[i]);
+                mmFoam.SetInstanceTransform(i, foamXfs[i]);
+            }
+            landmarks.AddChild(new MultiMeshInstance3D { Name = "MM_L3_BasinWaterfalls", Multimesh = mmRibbon, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+            landmarks.AddChild(new MultiMeshInstance3D { Name = "MM_L3_BasinPlungeFoam", Multimesh = mmFoam, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        }
+
+        private static void BuildMeadowFieldDetails(Node3D landmarks, UnifiedMapDocument doc)
+        {
+            // Pastoral rustic timber pasture rail fences tucked cleanly along SE golden grain terrace contours (1 draw call, zero floating stone bars!)
+            Material woodFenceMat = LoadCleanMaterial("mat_oak_timber")
+                ?? MakeWarmStoneMat(new Color(0.52f, 0.37f, 0.23f), 0.88f);
+
+            var fenceXfs = new List<Transform3D>();
+            var fenceSpecs = new (float X0, float Z0, float X1, float Z1)[]
+            {
+                (34.0f, 14.5f, 47.0f, 13.5f),
+                (35.0f, 24.0f, 48.0f, 23.0f),
+                ( 9.5f, 14.5f, 21.5f, 17.0f),
+                (-24.5f, 22.0f, -15.5f, 28.5f),
+            };
+            foreach (var f in fenceSpecs)
+            {
+                Vector2 a = new(f.X0, f.Z0);
+                Vector2 b = new(f.X1, f.Z1);
+                float totalLen = a.DistanceTo(b);
+                int bays = Mathf.Max(2, Mathf.RoundToInt(totalLen / 2.2f));
+                float yaw = -Mathf.Atan2(b.Y - a.Y, b.X - a.X);
+                var bayRot = Basis.FromEuler(new Vector3(0f, yaw, 0f));
+                for (int i = 0; i <= bays; i++)
+                {
+                    Vector2 p = a.Lerp(b, i / (float)bays);
+                    float gy = TerrainElevation.SampleBaseTerrainHeight(p.X, p.Y, doc);
+                    fenceXfs.Add(new Transform3D(bayRot.ScaledLocal(new Vector3(0.14f, 0.94f, 0.14f)), new Vector3(p.X, gy + 0.40f, p.Y)));
+                    if (i < bays)
+                    {
+                        Vector2 pm = a.Lerp(b, (i + 0.5f) / bays);
+                        float gym = TerrainElevation.SampleBaseTerrainHeight(pm.X, pm.Y, doc);
+                        float segL = totalLen / bays;
+                        fenceXfs.Add(new Transform3D(bayRot.ScaledLocal(new Vector3(segL, 0.08f, 0.08f)), new Vector3(pm.X, gym + 0.70f, pm.Y)));
+                        fenceXfs.Add(new Transform3D(bayRot.ScaledLocal(new Vector3(segL, 0.08f, 0.08f)), new Vector3(pm.X, gym + 0.36f, pm.Y)));
+                    }
+                }
+            }
+
+            if (fenceXfs.Count > 0)
+            {
+                var mm = new MultiMesh
+                {
+                    TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+                    Mesh = new BoxMesh { Size = Vector3.One, Material = woodFenceMat },
+                    InstanceCount = fenceXfs.Count,
+                };
+                for (int i = 0; i < fenceXfs.Count; i++) mm.SetInstanceTransform(i, fenceXfs[i]);
+                landmarks.AddChild(new MultiMeshInstance3D { Name = "MM_MeadowRailFences", Multimesh = mm, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+            }
         }
 
         private static IEnumerable<MeshInstance3D> FindAllMeshes(Node root)

@@ -239,6 +239,15 @@ namespace AtlasWorld.Client.World
                 }
             }
 
+            if (HuntingZoneV3Lookdev.IsCloverSouthGate(doc) && wx < -54.5f && wz < -32.5f)
+            {
+                float mx = SmoothStep(-54.5f, -63.0f, wx);
+                float mz = SmoothStep(-32.5f, -41.0f, wz);
+                float bayMask = mx * mz;
+                if (bayMask > 0.0001f)
+                    totalY = Mathf.Lerp(totalY, Mathf.Min(totalY, -2.35f), bayMask);
+            }
+
             return totalY;
         }
 
@@ -439,14 +448,18 @@ namespace AtlasWorld.Client.World
 
             // Channel R: Warm sunlit cobblestone highway & softer feathered gravel loop trails
             float r = 0f;
+            float roadVergeSand = 0f;
             float routeDist = doc.SampleMinRouteDistance(wx, wz, out float halfW, out _, out string matchedGroundId);
-            float effHalfW = matchedGroundId == "cobble_road" ? halfW * 0.92f : halfW * 0.72f;
-            if (routeDist < effHalfW + 2.4f)
+            float effHalfW = matchedGroundId == "cobble_road" ? halfW * 0.88f : halfW * 0.64f;
+            if (routeDist < effHalfW + 2.6f)
             {
-                float isCobble = matchedGroundId == "cobble_road" ? 0.94f : 0.72f;
-                float edge = routeDist + jitter * 0.55f;
-                float roadMask = 1.0f - SmoothStep(effHalfW - 0.35f, effHalfW + 1.45f, edge);
+                float isCobble = matchedGroundId == "cobble_road" ? 0.98f : 0.92f;
+                float edge = routeDist + jitter * 0.58f;
+                float roadMask = 1.0f - SmoothStep(effHalfW - 0.30f, effHalfW + 1.15f, edge);
                 r = Mathf.Max(r, roadMask * isCobble);
+                float verge = SmoothStep(effHalfW - 0.25f, effHalfW + 0.55f, edge) *
+                              (1.0f - SmoothStep(effHalfW + 0.55f, effHalfW + 1.85f, edge));
+                roadVergeSand = Mathf.Max(roadVergeSand, verge * 0.42f);
             }
 
             // L2 kiln ash workyard around (22, -6) gets warm stone/packed earth blend
@@ -456,15 +469,15 @@ namespace AtlasWorld.Client.World
             {
                 float kx = 1.0f - SmoothStep(6.0f, 10.2f, kilnDx + jitter * 0.6f);
                 float kz = 1.0f - SmoothStep(5.2f, 9.2f, kilnDz + jitter * 0.6f);
-                r = Mathf.Max(r, kx * kz * 0.68f);
+                r = Mathf.Max(r, kx * kz * 0.72f);
             }
 
             // Channel B: Stratified sandstone / mossy hillside rock outcrop on steep slopes (> 20 deg)
             float slopeDeg = Mathf.RadToDeg(Mathf.Acos(Mathf.Clamp(normal.Y, -1.0f, 1.0f)));
             float b = SmoothStep(17.5f, 30.0f, slopeDeg + jitter * 1.8f) * 0.90f;
 
-            // Channel A: Wet riverbank pebbles & golden sand shore around water_basin & NW Great Lake shoreline
-            float a = 0f;
+            // Channel A: Wet riverbank pebbles & golden sand shore around water_basin, NW lake, & road verges
+            float a = roadVergeSand;
             for (int i = 0; i < doc.Structures.Count; i++)
             {
                 var s = doc.Structures[i];
