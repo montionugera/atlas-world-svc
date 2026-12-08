@@ -83,6 +83,9 @@ namespace AtlasWorld.Client.World
 
         public float Sample(float wx, float wz)
         {
+            // Rust's saturating NaN cast also yields NaN here; C#'s (int)NaN would index out of range.
+            if (float.IsNaN(wx) || float.IsNaN(wz))
+                return float.NaN;
             float fx = Math.Clamp((wx - X0) / Cell, 0f, (float)(Nx - 1));
             float fz = Math.Clamp((wz - Z0) / Cell, 0f, (float)(Nz - 1));
             int ix = Math.Min((int)MathF.Floor(fx), Nx - 2);

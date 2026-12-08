@@ -787,16 +787,19 @@ namespace AtlasWorld.Client.World
             Vector3 normal = SampleNormal(wx, wz, doc);
             float normalSlopeDeg = Mathf.RadToDeg(Mathf.Acos(Mathf.Clamp(normal.Y, -1.0f, 1.0f)));
 
-            float step = Mathf.Max(0.5f, ActiveMeshCellSize);
-            float gx = wx / step;
-            float gz = wz / step;
+            BakedHeightGrid? grid = doc?.HeightGrid;
+            float step = grid?.Cell ?? Mathf.Max(0.5f, ActiveMeshCellSize);
+            float ox = grid?.X0 ?? 0f;
+            float oz = grid?.Z0 ?? 0f;
+            float gx = (wx - ox) / step;
+            float gz = (wz - oz) / step;
             float ix = Mathf.Floor(gx);
             float iz = Mathf.Floor(gz);
             float u = gx - ix;
             float v = gz - iz;
-            float x0 = ix * step;
+            float x0 = ox + ix * step;
             float x1 = x0 + step;
-            float z0 = iz * step;
+            float z0 = oz + iz * step;
             float z1 = z0 + step;
 
             float y10 = SampleAnalyticalTerrainHeight(x1, z0, doc);

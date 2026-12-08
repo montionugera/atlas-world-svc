@@ -36,8 +36,8 @@ namespace AtlasWorld.Client.World
         public static Handle Load(UnifiedMapDocument doc, Node parent)
         {
             string path = doc.VisualScene?.Trim() ?? "";
-            if (path.Length == 0)
-                throw new InvalidOperationException($"map '{doc.MapId}' declares no visualScene");
+            if (!path.StartsWith("res://", StringComparison.Ordinal))
+                throw new InvalidOperationException($"map '{doc.MapId}' visualScene '{path}' must be a res:// scene");
             PackedScene? scene = ResourceLoader.Exists(path) ? GD.Load<PackedScene>(path) : null;
             if (scene == null)
                 throw new InvalidOperationException($"map '{doc.MapId}' visualScene '{path}' cannot be loaded");
@@ -104,7 +104,11 @@ namespace AtlasWorld.Client.World
 
             Node3D? visual = scene?.Instantiate() as Node3D;
             bool hydrated = visual != null;
-            visual ??= BuildProxy(id);
+            if (visual == null)
+            {
+                GD.PushWarning($"[HuntingZoneSceneLoader] '{anchor.GetPath()}' manifestId '{id}' unresolved; using debug proxy");
+                visual = BuildProxy(id);
+            }
             visual.Scale = Vector3.One * anchor.UniformScale;
             anchor.AddChild(visual);
 
@@ -122,8 +126,10 @@ namespace AtlasWorld.Client.World
 
         internal static PackedScene Calibrated(PackedScene scene)
         {
-            _pbrCalibrator ??= GD.Load<GDScript>(PbrCalibratorPath);
-            return _pbrCalibrator?.Call("calibrated_scene", scene, scene.ResourcePath).As<PackedScene>() ?? scene;
+            _pbrCalibrator ??= GD.Load<GDScript>(PbrCalibratorPath)
+                ?? throw new InvalidOperationException($"{PbrCalibratorPath} failed to load");
+            return _pbrCalibrator.Call("calibrated_scene", scene, scene.ResourcePath).As<PackedScene>()
+                ?? throw new InvalidOperationException($"calibrated_scene returned null for {scene.ResourcePath}");
         }
 
         private static Node3D BuildProxy(string id)
@@ -183,7 +189,10 @@ namespace AtlasWorld.Client.World
                 foreach (Node c in n.GetChildren())
                     stack.Push(c);
             }
-            return merged ?? new Aabb(Vector3.Zero, Vector3.One);
+            if (merged is { } found)
+                return found;
+            GD.PushWarning($"[HuntingZoneSceneLoader] '{anchor.GetPath()}' has no meshes; collider uses a 1 m box");
+            return new Aabb(new Vector3(-0.5f, 0f, -0.5f), Vector3.One);
         }
     }
 }
