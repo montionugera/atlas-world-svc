@@ -4680,5 +4680,14 @@
     "claimed_at": "2026-12-08T02:30:05.203373+00:00",
     "shipped_at": "2026-12-08T03:15:26.790325+00:00",
     "shipped_sha": "b53f4437b0a25bafb272e06abb600b54a9073b36"
+  },
+  {
+    "id": "F-364",
+    "title": "Clover South Gate Wave 2C-2 Slice 1: LICENSES.md provenance rows for 4 Hearthbloom landmark GLBs",
+    "from_idea": "I-451",
+    "created_at": "2026-12-08T03:55:55.657951+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   }
 ]
