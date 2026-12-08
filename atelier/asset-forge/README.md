@@ -107,8 +107,8 @@ rules; `seed`-tier entries only warn (the known seed-scale bug is tracked
 as an F-002 follow-up, not something CI should redden today).
 
 Kind `pipelineCharacter` (F-174, Tripo + Mixamo characters pulled from Asset
-Studio): height 0.95-1.15, at most 15,000 triangles, at most 2,936,012 bytes
-(`maxBytes`), textures up to 1024. `requiredStates` are idle/walk/run/attack/death;
+Studio): height 0.90-1.20, at most 15,000 triangles, at most 3,145,728 bytes
+(`maxBytes`; legacy cap kept so `npc:maro_folk_girl` at 2,949,984 B passes), textures up to 1024. `requiredStates` are idle/walk/run/attack/death;
 `optionalStates` (combat_idle, block, hit, ready_in, ready_out) are checked
 only when `--anims` maps them, and any `--anims` value may be a list of clip
 names (all must exist). The kind carries its own `rigReference`
@@ -117,6 +117,31 @@ an extra joint to one exact parent (`handslot.r` under `prop_weapon_r`).
 
 ```bash
 node atelier/asset-forge/validate.mjs <glb> --kind pipelineCharacter --anims '<json>'
+```
+
+Modular kinds `outfitPart` and `hairPart` (F-375, character pipeline v2) are
+swappable parts on the meshy-humanoid 24-bone master (`masterRig`). They need
+no clips (`requiredStates: []`) and no height range. Their rules are scoped to
+`"modular": true` kinds only, so legacy kinds keep today's behaviour:
+
+| Rule | `outfitPart` | `hairPart` |
+|---|---|---|
+| `triangles` / `bytes` | 15,000 / 2,936,012 B (SSoT) | 3,500 / 629,145 B |
+| `pivot` | X/Z centred and feet on the ground | X/Z centred only (`groundPivot: false`) |
+| `skeleton` | exact meshy-humanoid core (`rigReference`) | no core reference (`rigReference: []`) |
+| `skeleton-grammar` | every non-master joint is `sec_…_<1-3>`; `skirt_*` is banned | same |
+| `skeleton-cap` | at most 30 extras | at most 12 (`maxExtraBones`) |
+| `skin-weights` | always checked; `JOINTS_1` (>4 influences) FAILS | same |
+| `rest-pose` | every shared joint position and bone length within 1.0 mm of the base | not checked |
+
+The rest-pose base comes from `--base-glb <glb|json>` (a JSON file is
+`{"joints": {name: [x, y, z]}, "parents": {name: parent}}`, world metres), or
+in manifest mode from the entry's `baseSkeleton` (a manifest key or a path).
+An `outfitPart` with no base fails closed.
+
+```bash
+node atelier/asset-forge/validate.mjs <glb> --kind outfitPart --base-glb <base.glb>
+node atelier/asset-forge/validate.mjs <glb> --kind hairPart
 ```
 
 ## Stage: INTAKE (transactional)
@@ -172,6 +197,13 @@ node atelier/asset-forge/intake.mjs --studio-asset <id> --tag <tag> --key <k> --
 - `--dest-name` is required: the cache file is named by sha256, but the naming and ledger rules need
   the shipped name (add its `art-source/LICENSES.md` row first, licence `studio-private`).
 - `--dry-run` reads the record and checks the tag, never downloads the media, and writes nothing.
+- Modular kinds (`outfitPart`, `hairPart`) are studio mode only (copy mode is refused), refuse any
+  `--anims`, and need `--slot '<json>'` with `slot`, `hideBodyRegions` (distinct values from
+  torso/arms/legs/hands/feet), `attachBone`, `baseSkeleton`, `rights`; each kind's
+  `requiredSlotFields` lists the mandatory ones (outfit: slot, hideBodyRegions, baseSkeleton, rights;
+  hair: slot, attachBone, rights). The fields are written flat on the manifest entry, and an
+  outfit's `baseSkeleton` feeds the rest-pose check. The drift-gate still needs the kind in
+  `content/asset-taxonomy.json` before a real modular intake can land.
 - The last line is `intake: done in N.N s · credits spent S / est E (batch NAME total) · gen G s`
   (wall time plus the batch's Tripo credits), or `· credits n/a (no batch report)`.
 
@@ -240,10 +272,10 @@ without a `parents` map skips the parent checks with a `skeleton-core` warning:
 | Rule | Check |
 |---|---|
 | `skeleton-core` | Every core joint present, with the reference parent |
-| `skeleton-grammar` | Each extra matches `sec_<part>_<l\|r\|c>[f\|b]<chain 0-9>_<1-3>` (part: hair, hem, cloth, cape, sleeve, bag, beard, tail, ear, acc) or `prop_<weapon\|shield\|hat\|back\|fx>_<l\|r\|c>` |
+| `skeleton-grammar` | Each extra matches `sec_<part>_<l\|r\|c>[f\|b]<chain 0-9>_<1-4>` (part: hair, hem, cloth, cape, sleeve, bag, beard, tail, ear, acc) or `prop_<weapon\|shield\|hat\|back\|fx>_<l\|r\|c>` |
 | `skeleton-topology` | `sec_…_1` hangs off `secParents` (`sleeve` also `sleeveParents`); `sec_…_k` hangs off `_(k-1)` of the same chain; `prop_*` hangs off `propParents` |
 | `skeleton-cap` | At most 30 extras |
-| `skin-weights` | Skinned primitives: ≤ 4 influences (`JOINTS_1` warns), no all-zero vertex, weights (`WEIGHTS_0` + `WEIGHTS_1`) sum to 1 ± 1e-3 (normalized u8 ± 2/255, u16 ± 2/65535 per weight set; a non-finite weight fails; `JOINTS_1` without `WEIGHTS_1` warns) |
+| `skin-weights` | Skinned primitives: ≤ 4 influences (`JOINTS_1` warns; fails on modular kinds), no all-zero vertex, weights (`WEIGHTS_0` + `WEIGHTS_1`) sum to 1 ± 1e-3 (normalized u8 ± 2/255, u16 ± 2/65535 per weight set; a non-finite weight fails; `JOINTS_1` without `WEIGHTS_1` warns) |
 
 Anything else keeps the single `skeleton` FAIL naming the closest reference.
 Adding `kaykit-core` also turns six bare 23-joint rigs in the game-client

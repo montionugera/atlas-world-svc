@@ -14,6 +14,7 @@
 //
 // Order of operations:
 //   0. kind + anims checks (anims default: forge.config.json pipelineClipMap for pipelineCharacter);
+//      modular kinds (outfitPart/hairPart) are pull-only, take no anims and need --slot metadata;
 //      studio mode: record fetch + tag check, then the sha256-verified pull.
 //   1. validate a staged copy named <dest-name> (so the naming and ledger rules see the shipped
 //      name, never "out" or "<sha>") -- any failure aborts with zero side effects.
@@ -49,7 +50,7 @@ import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 import { NodeIO } from "@gltf-transform/core";
-import { validateGlb, loadConfig, stateKeysForKind } from "./validate.mjs";
+import { validateGlb, loadConfig, stateKeysForKind, resolveBaseSkeleton } from "./validate.mjs";
 import { normalizeRigidTranslations } from "./lib/normalize-anim.mjs";
 import {
   repoRoot,
@@ -62,6 +63,9 @@ import { studioToken } from "../../scripts/lib/studio-token.mjs";
 const REMINDER = "Commit the Godot .import sidecar together with the glb";
 const CACHE_REL = "game-client/studio-cache";
 const HEX64 = /^[0-9a-f]{64}$/;
+const SLOT_FIELDS = ["slot", "hideBodyRegions", "attachBone", "baseSkeleton", "rights"];
+// The five body meshes a modular outfit can hide (BodyTorsoMesh .. BodyFeetMesh).
+const BODY_REGIONS = ["torso", "arms", "legs", "hands", "feet"];
 
 /**
  * Default drift-gate runner: spawns
@@ -111,6 +115,37 @@ function costText(cost) {
   return `credits spent ${n(cost.creditsSpent)} / est ${n(cost.creditsEst)} (batch ${cost.batch} total)${gen}`;
 }
 
+/**
+ * Slot metadata a modular kind (outfitPart/hairPart) must carry into the
+ * manifest: {slot, hideBodyRegions, attachBone, baseSkeleton, rights}, with
+ * the kind's requiredSlotFields present. Returns failure strings ([] = ok).
+ * @param {string} kind
+ * @param {object|null} meta
+ */
+export function checkSlotMeta(kind, meta, config = loadConfig()) {
+  const required = config.kinds[kind]?.requiredSlotFields ?? [];
+  if (!meta || typeof meta !== "object" || Array.isArray(meta)) {
+    return [`slot: ${kind} needs slot metadata {${SLOT_FIELDS.join(", ")}} (required: ${required.join(", ")})`];
+  }
+  const failures = [];
+  const unknown = Object.keys(meta).filter((k) => !SLOT_FIELDS.includes(k));
+  if (unknown.length) failures.push(`slot: unknown field(s) ${unknown.join(", ")} (allowed: ${SLOT_FIELDS.join(", ")})`);
+  const isText = (v) => typeof v === "string" && v.trim() !== "";
+  for (const field of ["slot", "attachBone", "baseSkeleton", "rights"]) {
+    const v = meta[field];
+    if (v === undefined ? required.includes(field) : !isText(v)) {
+      failures.push(`slot: '${field}' must be a non-empty string`);
+    }
+  }
+  const regions = meta.hideBodyRegions;
+  const regionsOk = Array.isArray(regions) && regions.every((r) => BODY_REGIONS.includes(r)) &&
+    new Set(regions).size === regions.length;
+  if (regions === undefined ? required.includes("hideBodyRegions") : !regionsOk) {
+    failures.push(`slot: 'hideBodyRegions' must be a list of distinct regions from ${BODY_REGIONS.join(", ")}`);
+  }
+  return failures;
+}
+
 function checkAnims(anims, kindConfig) {
   if (anims == null) return null;
   if (typeof anims !== "object" || Array.isArray(anims)) {
@@ -133,7 +168,7 @@ function checkAnims(anims, kindConfig) {
  * Transactional intake of a baked .glb (copy mode) or an Asset Studio asset (studio mode).
  * @param {string|null} glbPath  ignored in studio mode
  * @param {{key: string, license?: string, root: string, kind?: string, dryRun?: boolean,
- *   anims?: object|null, driftGate?: Function, destName?: string|null,
+ *   anims?: object|null, driftGate?: Function, destName?: string|null, slot?: object|null,
  *   studio?: {assetId: string, tag: string, token?: string, fetchImpl?: Function, baseUrl?: string,
  *             cost?: {batch: string, creditsSpent: number|null, creditsEst: number|null, genSeconds: number|null}|null}|null}} opts
  * @returns {Promise<{ok: boolean, actions: string[], failures?: string[], seconds: number,
@@ -143,7 +178,7 @@ export async function intake(glbPath, opts = {}) {
   const t0 = performance.now();
   const {
     key, license, root, kind = "character", dryRun = false, driftGate,
-    destName = null, studio = null,
+    destName = null, studio = null, slot = null,
   } = opts;
   if (!key) throw new Error("intake: 'key' is required");
   if (!root) throw new Error("intake: 'root' is required");
@@ -202,6 +237,19 @@ export async function intake(glbPath, opts = {}) {
   const animsFailure = checkAnims(anims, kinds[kind]);
   if (animsFailure) return done({ ok: false, failures: [animsFailure] });
 
+  // 0a. Modular kinds (outfitPart/hairPart): pull-only, no clips, slot metadata required.
+  const modular = Boolean(kinds[kind].modular);
+  if (modular) {
+    if (!studio) {
+      return done({ ok: false, failures: [`kind: ${kind} is pull-only — use --from-report / --studio-asset (game-client/studio-cache/)`] });
+    }
+    if (anims != null) {
+      return done({ ok: false, failures: [`anims: ${kind} carries no clips; anims must be null`] });
+    }
+    const slotFailures = checkSlotMeta(kind, slot, config);
+    if (slotFailures.length) return done({ ok: false, failures: slotFailures });
+  }
+
   // 0b. Studio mode: provenance from the Asset Studio API record of the approved asset. Never
   //     from sheet.json, never by hashing the local file (that compares the file with itself).
   let srcPath = glbPath;
@@ -258,11 +306,16 @@ export async function intake(glbPath, opts = {}) {
       validatePath = path.join(stageDir, basename);
       copyFileSync(srcPath, validatePath);
     }
+    let entries = {};
+    if (modular && slot.baseSkeleton) {
+      try { entries = JSON.parse(readFileSync(manifestPath, "utf8")).entries ?? {}; } catch { /* path form still resolves */ }
+    }
     validation = await validateGlb(validatePath, {
       kind,
       tier: "bespoke",
       anims,
       licenseLedger: existsSync(licenseLedgerPath) ? licenseLedgerPath : undefined,
+      baseGlb: modular ? resolveBaseSkeleton(slot.baseSkeleton, entries, root) : undefined,
     });
   } finally {
     if (stageDir) rmSync(stageDir, { recursive: true, force: true });
@@ -299,6 +352,7 @@ export async function intake(glbPath, opts = {}) {
     ...(pull ? { pull } : {}),
     ...(gen && Object.keys(gen).length ? { gen } : {}),
     ...(anims ? { anims } : {}),
+    ...(modular ? slot : {}),
   };
 
   // Copy mode: snapshot any glb already at destPath so rollback restores it byte-for-byte.
@@ -415,7 +469,8 @@ function printUsageAndExit() {
     'usage: node intake.mjs <glb> --key <manifest-key> --license "<text>" ' +
       "[--dry-run] [--anims '<json>'] [--kind <kind>] [--dest-name <file.glb>]\n" +
       "     | node intake.mjs (--from-report <report.json> --slug <slug> | --studio-asset <id> --tag <tag>) " +
-      "--key <k> --kind pipelineCharacter --dest-name <file.glb> [--dry-run] [--anims '<json>']",
+      "--key <k> --kind pipelineCharacter|outfitPart|hairPart --dest-name <file.glb> [--dry-run] [--anims '<json>'] " +
+      "[--slot '<json {slot, hideBodyRegions, attachBone, baseSkeleton, rights}>']",
   );
   process.exit(1);
 }
@@ -449,6 +504,7 @@ async function main() {
     kind: flags.kind,
     anims: flags.anims ? JSON.parse(flags.anims) : null,
     destName: flags["dest-name"] || null,
+    slot: flags.slot ? JSON.parse(flags.slot) : null,
     studio,
   });
 
