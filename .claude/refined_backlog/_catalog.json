@@ -4726,5 +4726,14 @@
     "status": "claimed",
     "release_version": null,
     "claimed_at": "2026-12-08T05:05:16.860217+00:00"
+  },
+  {
+    "id": "F-368",
+    "title": "Scale-aware Hearthbloom riverbed floor and lake surface assertion in step4-road-pipeline.test.mjs",
+    "from_idea": "I-455",
+    "created_at": "2026-12-08T08:34:53.109101+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   }
 ]
