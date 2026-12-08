@@ -67,6 +67,8 @@ namespace AtlasWorld.Client.World
         private int _nodePropsExpected;
         private int _gpuPropsExpected;
         private bool _waterRendered;
+        private bool _waterShaderV3;
+        private long _maxDrawCalls;
         private bool _finished;
 
         public override void _Ready()
@@ -163,6 +165,8 @@ namespace AtlasWorld.Client.World
 
             Freeze(sandbox);
             HideNonWorld();
+            // Park grass actor_pos far outside the map so the shader's default (4.2, 5.2, -1.5) never cuts a bald circle
+            sandbox.CloverLookdevHandles?.SetGrassActorPos(new Vector3(9999f, 0f, 9999f));
             _cam = new Camera3D { Name = "CloverProbeCamera", Near = 0.1f, Far = 900f };
             AddChild(_cam);
             _cam.MakeCurrent();
@@ -286,7 +290,13 @@ namespace AtlasWorld.Client.World
         {
             HideNonWorld();
             MeasureGround();
-            if (FindWaterSurface()) _waterRendered = true;
+            if (FindWaterSurface(out bool isV3Water))
+            {
+                _waterRendered = true;
+                if (isV3Water) _waterShaderV3 = true;
+            }
+            long drawCalls = (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);
+            if (drawCalls > _maxDrawCalls) _maxDrawCalls = drawCalls;
 
             Shot s = Shots[_shot];
             Image img = GetViewport().GetTexture().GetImage();
@@ -351,12 +361,21 @@ namespace AtlasWorld.Client.World
             }
         }
 
-        private bool FindWaterSurface()
+        private bool FindWaterSurface(out bool isV3WaterShader)
         {
+            isV3WaterShader = false;
             foreach (Node n in Descendants(_sandbox!))
             {
                 if (n.Name != "Structure_l3_dew_basin_water" || n.IsQueuedForDeletion()) continue;
-                if (n.FindChild("WaterSurface", true, false) is Node3D w && w.IsVisibleInTree()) return true;
+                if (n.FindChild("WaterSurface", true, false) is MeshInstance3D w && w.IsVisibleInTree())
+                {
+                    if (w.MaterialOverride is ShaderMaterial sm &&
+                        sm.Shader?.ResourcePath?.EndsWith("maro_v3_river.gdshader", StringComparison.Ordinal) == true)
+                    {
+                        isV3WaterShader = true;
+                    }
+                    return true;
+                }
             }
             return false;
         }
@@ -410,17 +429,102 @@ namespace AtlasWorld.Client.World
             Godot.Environment? env = Descendants(_sandbox!).OfType<WorldEnvironment>().FirstOrDefault()?.Environment;
             if (env == null)
             {
-                GD.Print($"{Tag} fog_density=NA");
+                GD.Print($"{Tag} fog_density=NA sky_shader=missing");
                 _reasons.Add("world_environment_missing");
                 return;
             }
-            string skyTop = env.Sky?.SkyMaterial is ProceduralSkyMaterial psm ? psm.SkyTopColor.ToHtml(false) : "NA";
-            GD.Print(string.Create(CultureInfo.InvariantCulture,
-                $"{Tag} fog_density={env.FogDensity:F5} fog_aerial={env.FogAerialPerspective:F3} sky_top={skyTop}"));
+            string skyTop = "NA";
+            string skyShaderName = "none";
+            if (env.Sky?.SkyMaterial is ShaderMaterial skySm && skySm.Shader != null)
+            {
+                string path = skySm.Shader.ResourcePath ?? "";
+                skyShaderName = Path.GetFileNameWithoutExtension(path);
+                Variant topVar = skySm.GetShaderParameter("sky_top_color");
+                Color topCol = topVar.VariantType == Variant.Type.Color ? topVar.AsColor() : Colors.Black;
+                float cloudCov = skySm.GetShaderParameter("cloud_coverage").AsSingle();
+                skyTop = topCol.ToHtml(false);
+                GD.Print(string.Create(CultureInfo.InvariantCulture,
+                    $"{Tag} sky_shader={skyShaderName} sky_top={skyTop} cloud_coverage={cloudCov:F2} fog_density={env.FogDensity:F5} fog_aerial={env.FogAerialPerspective:F3}"));
+                if (!path.EndsWith("maro_sky_clouds.gdshader", StringComparison.Ordinal))
+                    _reasons.Add($"sky_shader={skyShaderName}!=maro_sky_clouds");
+                if (topCol.B < 0.35f)
+                    _reasons.Add($"sky_top_not_azure={skyTop}");
+                if (cloudCov <= 0.05f)
+                    _reasons.Add($"cloud_coverage={cloudCov:F2}<=0.05");
+            }
+            else if (env.Sky?.SkyMaterial is ProceduralSkyMaterial psm)
+            {
+                skyTop = psm.SkyTopColor.ToHtml(false);
+                skyShaderName = "ProceduralSkyMaterial";
+                GD.Print(string.Create(CultureInfo.InvariantCulture,
+                    $"{Tag} sky_shader={skyShaderName} sky_top={skyTop} fog_density={env.FogDensity:F5} fog_aerial={env.FogAerialPerspective:F3}"));
+                _reasons.Add("sky_shader=ProceduralSkyMaterial!=maro_sky_clouds");
+            }
+            else
+            {
+                GD.Print($"{Tag} sky_shader=none fog_density={env.FogDensity:F5} fog_aerial={env.FogAerialPerspective:F3}");
+                _reasons.Add("sky_shader=none");
+            }
             string t = OS.GetEnvironment("ATLAS_TIME_OF_DAY");
             float hour = float.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out float h) ? h : 11f;
             if (hour >= 8f && hour <= 16f && env.FogDensity > 0.0008f) _reasons.Add($"fog_density={env.FogDensity:F5}>0.0008");
             if (Math.Abs(env.FogAerialPerspective - 0.65f) > 0.001f) _reasons.Add($"fog_aerial={env.FogAerialPerspective:F3}!=0.65");
+        }
+
+        private void CheckV3LookdevStack()
+        {
+            var sandbox = _sandbox!;
+            var floorMat = sandbox.FloorMesh?.GetSurfaceOverrideMaterial(0) as ShaderMaterial;
+            bool floorV3 = floorMat?.Shader?.ResourcePath?.EndsWith("maro_v3_terrain_splat.gdshader", StringComparison.Ordinal) == true;
+
+            Node? lake = sandbox.FindChild("CloverGreatLake", true, false);
+            bool lakeWaterV3 = lake != null && Descendants(lake).OfType<MeshInstance3D>().Any(m =>
+                m.MaterialOverride is ShaderMaterial sm &&
+                sm.Shader?.ResourcePath?.EndsWith("maro_v3_river.gdshader", StringComparison.Ordinal) == true);
+
+            bool foliageV3 = Descendants(sandbox).Any(node =>
+            {
+                if (node is MeshInstance3D m && m.Mesh != null)
+                {
+                    for (int s = 0; s < m.Mesh.GetSurfaceCount(); s++)
+                    {
+                        if (m.GetActiveMaterial(s) is ShaderMaterial sm &&
+                            sm.Shader?.ResourcePath?.EndsWith("maro_v3_foliage_tree.gdshader", StringComparison.Ordinal) == true)
+                            return true;
+                    }
+                }
+                else if (node is MultiMeshInstance3D mmi && mmi.Multimesh?.Mesh is Mesh mm)
+                {
+                    for (int s = 0; s < mm.GetSurfaceCount(); s++)
+                    {
+                        if (mm.SurfaceGetMaterial(s) is ShaderMaterial sm &&
+                            sm.Shader?.ResourcePath?.EndsWith("maro_v3_foliage_tree.gdshader", StringComparison.Ordinal) == true)
+                            return true;
+                    }
+                }
+                return false;
+            });
+
+            var handles = sandbox.CloverLookdevHandles;
+            int grassInstances = handles?.TotalGrassInstances ?? 0;
+            bool grassShaderV3 = handles?.GrassMaterial?.Shader?.ResourcePath?.EndsWith("maro_v3_genshin_grass.gdshader", StringComparison.Ordinal) == true;
+            Vector3 actorPos = handles?.GrassMaterial != null
+                ? handles.GrassMaterial.GetShaderParameter("actor_pos").AsVector3()
+                : Vector3.Zero;
+            bool actorParked = actorPos.DistanceTo(new Vector3(9999f, 0f, 9999f)) < 1.0f;
+
+            bool skyV3 = sandbox.DayNightCycle.ActiveCloverSkyMaterial?.Shader?.ResourcePath?.EndsWith("maro_sky_clouds.gdshader", StringComparison.Ordinal) == true;
+            bool waterV3 = _waterShaderV3 && lakeWaterV3;
+            bool allV3 = floorV3 && skyV3 && waterV3 && grassShaderV3 && foliageV3;
+
+            GD.Print(string.Create(CultureInfo.InvariantCulture,
+                $"{Tag} v3_shaders_active={(allV3 ? "true" : "false")} floor_v3={floorV3} sky_v3={skyV3} water_shader={(waterV3 ? "maro_v3_river" : "legacy")} grass_v3={grassShaderV3} foliage_v3={foliageV3} grass_instances={grassInstances} actor_pos=({actorPos.X:F0},{actorPos.Y:F0},{actorPos.Z:F0}) max_draw_calls={_maxDrawCalls}"));
+
+            if (!allV3) _reasons.Add($"v3_shaders_active=false(floor={floorV3},sky={skyV3},water={waterV3},grass={grassShaderV3},foliage={foliageV3})");
+            if (grassInstances < 12000) _reasons.Add($"grass_instances={grassInstances}<12000");
+            if (!waterV3) _reasons.Add("water_shader!=maro_v3_river");
+            if (!actorParked) _reasons.Add($"actor_pos_not_parked={actorPos}");
+            if (_maxDrawCalls > 350) _reasons.Add($"draw_calls={_maxDrawCalls}>350");
         }
 
         private static IEnumerable<Node> Descendants(Node root)
@@ -451,6 +555,7 @@ namespace AtlasWorld.Client.World
             CheckBasins();
             CheckLake();
             CheckSky();
+            CheckV3LookdevStack();
             GD.Print($"{Tag} pngs={_pngs.Count} {string.Join(" ", _pngs.Select(Path.GetFileName))}");
 
             if (spawned < _nodePropsExpected) _reasons.Add($"props_not_spawned={_nodePropsExpected - spawned}");
