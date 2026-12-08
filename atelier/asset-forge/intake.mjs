@@ -137,6 +137,13 @@ export function checkSlotMeta(kind, meta, config = loadConfig()) {
       failures.push(`slot: '${field}' must be a non-empty string`);
     }
   }
+  const masterRig = config.kinds[kind]?.masterRig;
+  if (isText(meta.attachBone) && masterRig) {
+    const master = JSON.parse(readFileSync(path.join(config.configDir, masterRig), "utf8"));
+    if (!master.joints.includes(meta.attachBone)) {
+      failures.push(`slot: attachBone '${meta.attachBone}' is not a master rig joint (${path.basename(masterRig)})`);
+    }
+  }
   const regions = meta.hideBodyRegions;
   const regionsOk = Array.isArray(regions) && regions.every((r) => BODY_REGIONS.includes(r)) &&
     new Set(regions).size === regions.length;

@@ -151,6 +151,8 @@ const SEC_MODULAR_BONE_RE =
   /^sec_(hair|hem|cloth|cape|sleeve|bag|beard|tail|ear|acc)_(l|r|c)(f|b)?([0-9])_([1-3])$/;
 const SKIRT_BONE_RE = /^skirt_/i;
 export const REST_POSE_TOLERANCE_M = 0.001;
+// Joint orientation parity: ~0.57 deg, about what 1 mm is across a 10 cm bone.
+export const REST_POSE_ROTATION_TOLERANCE_RAD = 0.01;
 // Float slack so a joint exactly 1.0 mm off is not failed by rounding.
 const REST_POSE_EPSILON_M = 1e-6;
 // Weight-sum tolerance by WEIGHTS accessor: float 1e-3; normalized
@@ -358,8 +360,11 @@ function checkSkinWeights(doc, { maxFourInfluences = false } = {}) {
  * banned, and the extras count stays within maxExtraBones.
  * @returns {[string, string][]}
  */
-function checkModularSkeleton(core, joints, parents, maxExtraBones) {
+function checkModularSkeleton(master, joints, parents, maxExtraBones) {
   const violations = [];
+  const core = new Set(master.joints);
+  const secParents = new Set(master.secParents ?? []);
+  const sleeveParents = new Set([...secParents, ...(master.sleeveParents ?? [])]);
   const extras = joints.filter((n) => !core.has(n));
   for (const name of extras) {
     if (SKIRT_BONE_RE.test(name)) {
@@ -378,8 +383,18 @@ function checkModularSkeleton(core, joints, parents, maxExtraBones) {
       continue;
     }
     const k = Number(sec[5]);
+    if (k === 1) {
+      const allowed = sec[1] === "sleeve" ? sleeveParents : secParents;
+      if (!allowed.has(parents[name])) {
+        violations.push([
+          "skeleton-topology",
+          `${name} parent ${parents[name] ?? "none"} not in [${[...allowed].join(", ")}]`,
+        ]);
+      }
+      continue;
+    }
     const expected = name.replace(/_[1-3]$/, `_${k - 1}`);
-    if (k > 1 && parents[name] !== expected) {
+    if (parents[name] !== expected) {
       violations.push([
         "skeleton-topology",
         `${name} parent is ${parents[name] ?? "none"}, expected ${expected}`,
@@ -395,29 +410,51 @@ function checkModularSkeleton(core, joints, parents, maxExtraBones) {
   return violations;
 }
 
-/** World-space rest positions of every skin joint, plus the joint parent map. */
+/** Unit-length columns of a column-major 4x4's upper 3x3 (scale removed). */
+function rotationBasis(m) {
+  const basis = [];
+  for (const c of [0, 4, 8]) {
+    const len = Math.hypot(m[c], m[c + 1], m[c + 2]) || 1;
+    basis.push(m[c] / len, m[c + 1] / len, m[c + 2] / len);
+  }
+  return basis;
+}
+
+/** Angle (rad) between two rotation bases: acos((trace(Ra^T Rb) - 1) / 2). */
+function basisAngle(a, b) {
+  let trace = 0;
+  for (let i = 0; i < 9; i++) trace += a[i] * b[i];
+  return Math.acos(Math.min(1, Math.max(-1, (trace - 1) / 2)));
+}
+
+/** World-space rest position and rotation basis of every skin joint, plus the parent map. */
 function restPoseFromDoc(doc) {
   const positions = new Map();
+  const bases = new Map();
   for (const skin of doc.getRoot().listSkins()) {
     for (const joint of skin.listJoints()) {
       const m = joint.getWorldMatrix();
       positions.set(joint.getName(), [m[12], m[13], m[14]]);
+      bases.set(joint.getName(), rotationBasis(m));
     }
   }
-  return { positions, parents: jointParents(doc) };
+  return { positions, bases, parents: jointParents(doc) };
 }
 
 /**
  * Reads a rest-pose reference: a base .glb, or a JSON file
- * `{ "joints": { name: [x, y, z] }, "parents": { name: parent|null } }`.
+ * `{ "joints": { name: [x, y, z] }, "parents": { name: parent|null },
+ *    "bases"?: { name: [9 numbers, unit rotation columns] } }`.
+ * A JSON file without `bases` checks positions and bone lengths only.
  * @param {string} source
- * @returns {Promise<{positions: Map<string, number[]>, parents: Record<string, string|null>}>}
+ * @returns {Promise<{positions: Map<string, number[]>, bases: Map<string, number[]>, parents: Record<string, string|null>}>}
  */
 export async function readRestPose(source) {
   if (source.toLowerCase().endsWith(".json")) {
     const data = JSON.parse(readFileSync(source, "utf8"));
     return {
       positions: new Map(Object.entries(data.joints ?? {})),
+      bases: new Map(Object.entries(data.bases ?? {})),
       parents: data.parents ?? {},
     };
   }
@@ -427,14 +464,20 @@ export async function readRestPose(source) {
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 /**
- * Rest-pose parity of a part against its base skeleton: every joint the two
- * share must sit within REST_POSE_TOLERANCE_M, and so must every shared bone's
- * length. Returns detail strings for the "rest-pose" rule.
+ * Rest-pose parity of a part against its base skeleton: both must carry every
+ * master joint; every shared joint must sit within REST_POSE_TOLERANCE_M and
+ * REST_POSE_ROTATION_TOLERANCE_RAD (when the base has rotations), and so must
+ * every shared bone's length. Returns detail strings for the "rest-pose" rule.
  */
-function checkRestPose(part, base) {
+function checkRestPose(part, base, masterJoints) {
   const limit = REST_POSE_TOLERANCE_M + REST_POSE_EPSILON_M;
+  const details = [];
+  for (const [label, pose] of [["base skeleton", base], ["part", part]]) {
+    const missing = masterJoints.filter((n) => !pose.positions.has(n));
+    if (missing.length) details.push(`${label} lacks master joint(s) ${missing.join(", ")}`);
+  }
+  if (details.length) return details;
   const shared = [...part.positions.keys()].filter((n) => base.positions.has(n));
-  if (shared.length === 0) return ["part shares no joints with the base skeleton"];
   const mm = (m) => `${(m * 1000).toFixed(3)} mm`;
   const summarize = (label, offs) => {
     offs.sort((a, b) => b[1] - a[1]);
@@ -443,9 +486,14 @@ function checkRestPose(part, base) {
   };
   const positionOffs = [];
   const lengthOffs = [];
+  const rotationOffs = [];
   for (const name of shared) {
     const d = distance(part.positions.get(name), base.positions.get(name));
     if (!(d <= limit)) positionOffs.push([name, d]);
+    if (base.bases.has(name)) {
+      const angle = basisAngle(part.bases.get(name), base.bases.get(name));
+      if (!(angle <= REST_POSE_ROTATION_TOLERANCE_RAD)) rotationOffs.push([name, angle]);
+    }
     const parent = part.parents[name];
     if (parent && base.parents[name] === parent && base.positions.has(parent)) {
       const lenPart = distance(part.positions.get(name), part.positions.get(parent));
@@ -454,9 +502,15 @@ function checkRestPose(part, base) {
       if (!(dl <= limit)) lengthOffs.push([`${parent}->${name}`, dl]);
     }
   }
-  const details = [];
   if (positionOffs.length) details.push(summarize("joint position(s)", positionOffs));
   if (lengthOffs.length) details.push(summarize("bone length(s)", lengthOffs));
+  if (rotationOffs.length) {
+    rotationOffs.sort((a, b) => b[1] - a[1]);
+    details.push(
+      `${rotationOffs.length} joint rotation(s) off the base by > ${REST_POSE_ROTATION_TOLERANCE_RAD} rad ` +
+        `(worst ${rotationOffs[0][0]} ${rotationOffs[0][1].toFixed(4)} rad)`,
+    );
+  }
   return details;
 }
 
@@ -517,7 +571,8 @@ export async function validateGlb(glbPath, opts = {}) {
 
   const failures = [];
   const warnings = [];
-  const demote = tier === "seed";
+  // Modular parts have no seed tier: their contract is fail-closed.
+  const demote = tier === "seed" && !kindConfig.modular;
 
   // Game-rule failures are demoted to warnings at seed tier; structural
   // (Khronos) errors and provenance are never routed through this.
@@ -713,15 +768,15 @@ export async function validateGlb(glbPath, opts = {}) {
   // 5a. Modular parts (outfitPart/hairPart): SSoT bone grammar, a hard
   // 4-influence cap with weights always checked, and rest-pose parity.
   if (kindConfig.modular) {
-    let core = null;
+    let master = null;
     try {
-      core = new Set(loadRigReference(path.join(config.configDir, kindConfig.masterRig)).joints);
+      master = loadRigReference(path.join(config.configDir, kindConfig.masterRig));
     } catch (err) {
       report("skeleton", `master rig for kind ${kind} unreadable (${kindConfig.masterRig}: ${err.message})`);
     }
-    if (core) {
+    if (master) {
       for (const [rule, detail] of checkModularSkeleton(
-        core,
+        master,
         joints,
         jointParents(doc),
         kindConfig.maxExtraBones ?? EXTRA_BONE_CAP,
@@ -737,8 +792,8 @@ export async function validateGlb(glbPath, opts = {}) {
         report("rest-pose", `${kind} needs a base skeleton reference (--base-glb <glb|json>, or manifest baseSkeleton)`);
       } else if (!existsSync(baseGlb)) {
         report("rest-pose", `base skeleton ${baseGlb} not found`);
-      } else {
-        for (const detail of checkRestPose(restPoseFromDoc(doc), await readRestPose(baseGlb))) {
+      } else if (master) {
+        for (const detail of checkRestPose(restPoseFromDoc(doc), await readRestPose(baseGlb), master.joints)) {
           report("rest-pose", detail);
         }
       }
@@ -820,8 +875,10 @@ function resolveScenePath(scene, repoRoot) {
 export function resolveBaseSkeleton(baseSkeleton, entries, repoRoot) {
   if (!baseSkeleton) return undefined;
   const scene = Object.hasOwn(entries ?? {}, baseSkeleton)
-    ? entries[baseSkeleton].scene
+    ? entries[baseSkeleton]?.scene
     : baseSkeleton;
+  // A key whose entry has no scene yields a path that cannot exist: "not found", not a crash.
+  if (typeof scene !== "string" || scene === "") return `${baseSkeleton} (manifest entry has no scene)`;
   return resolveScenePath(scene, repoRoot);
 }
 

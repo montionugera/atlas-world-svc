@@ -130,14 +130,17 @@ no clips (`requiredStates: []`) and no height range. Their rules are scoped to
 | `pivot` | X/Z centred and feet on the ground | X/Z centred only (`groundPivot: false`) |
 | `skeleton` | exact meshy-humanoid core (`rigReference`) | no core reference (`rigReference: []`) |
 | `skeleton-grammar` | every non-master joint is `sec_…_<1-3>`; `skirt_*` is banned | same |
+| `skeleton-topology` | `sec_…_1` hangs off the master `secParents`; `sec_…_k` off `_(k-1)` | same |
 | `skeleton-cap` | at most 30 extras | at most 12 (`maxExtraBones`) |
 | `skin-weights` | always checked; `JOINTS_1` (>4 influences) FAILS | same |
-| `rest-pose` | every shared joint position and bone length within 1.0 mm of the base | not checked |
+| `rest-pose` | part and base both carry all 24 master joints; every shared joint position and bone length within 1.0 mm, rotation within 0.01 rad | not checked |
 
 The rest-pose base comes from `--base-glb <glb|json>` (a JSON file is
-`{"joints": {name: [x, y, z]}, "parents": {name: parent}}`, world metres), or
+`{"joints": {name: [x, y, z]}, "parents": {name: parent}, "bases": {name: [9 unit rotation-column numbers]}}`,
+world metres; without `bases` only positions and bone lengths are compared), or
 in manifest mode from the entry's `baseSkeleton` (a manifest key or a path).
-An `outfitPart` with no base fails closed.
+An `outfitPart` with no base fails closed, and modular kinds ignore `--tier seed`
+(nothing is demoted to a warning). Inverse bind matrices are not compared yet.
 
 ```bash
 node atelier/asset-forge/validate.mjs <glb> --kind outfitPart --base-glb <base.glb>
@@ -199,7 +202,7 @@ node atelier/asset-forge/intake.mjs --studio-asset <id> --tag <tag> --key <k> --
 - `--dry-run` reads the record and checks the tag, never downloads the media, and writes nothing.
 - Modular kinds (`outfitPart`, `hairPart`) are studio mode only (copy mode is refused), refuse any
   `--anims`, and need `--slot '<json>'` with `slot`, `hideBodyRegions` (distinct values from
-  torso/arms/legs/hands/feet), `attachBone`, `baseSkeleton`, `rights`; each kind's
+  torso/arms/legs/hands/feet), `attachBone` (a master rig joint), `baseSkeleton`, `rights`; each kind's
   `requiredSlotFields` lists the mandatory ones (outfit: slot, hideBodyRegions, baseSkeleton, rights;
   hair: slot, attachBone, rights). The fields are written flat on the manifest entry, and an
   outfit's `baseSkeleton` feeds the rest-pose check. The drift-gate still needs the kind in

@@ -51,6 +51,7 @@ async function writePart(file, opts = {}) {
     parents = MESHY.parents,
     extras = [],
     nudge = {},
+    rotate = {},
     joints1 = false,
     mesh = { minY: 0, maxY: 1, x: 0 },
     padFloats = 0,
@@ -67,6 +68,7 @@ async function writePart(file, opts = {}) {
     nodes[name] = doc
       .createNode(name)
       .setTranslation([base[0] + d[0], base[1] + d[1], base[2] + d[2]]);
+    if (rotate[name]) nodes[name].setRotation(rotate[name]);
   });
   const scene = doc.createScene("s");
   const rig = doc.createNode("Rig");
@@ -601,4 +603,105 @@ test("intake: hairPart pull writes attachBone and needs no base skeleton", async
   ];
   assert.equal(e.attachBone, "Head");
   assert.equal(e.kind, "hairPart");
+});
+
+// --- review round (F-375): fail-closed seed tier, partial base, rotation, topology
+test("seed tier never demotes modular rules (fail-closed)", async () => {
+  const file = await writePart(tmpGlb("outfit"), { joints1: true });
+  const r = await validateGlb(file, { kind: "outfitPart", tier: "seed" });
+  assert.match(r.failures.join("\n"), /skin-weights: .*JOINTS_1/);
+  assert.match(r.failures.join("\n"), /rest-pose: .*base skeleton reference/);
+});
+
+test("rest-pose: a partial base (only Hips) fails instead of passing on the shared joint", async () => {
+  const json = path.join(TMP, "partial.rest.json");
+  const pose = await readRestPose(BASE);
+  writeFileSync(
+    json,
+    JSON.stringify({
+      joints: { Hips: pose.positions.get("Hips") },
+      parents: { Hips: null },
+    }),
+  );
+  const r = await validateGlb(
+    await writePart(tmpGlb("outfit"), { nudge: { Head: [0.05, 0, 0] } }),
+    {
+      kind: "outfitPart",
+      baseGlb: json,
+    },
+  );
+  assert.match(
+    r.failures.join(),
+    /rest-pose: base skeleton lacks master joint\(s\) .*Head/,
+  );
+});
+
+test("rest-pose: a leaf joint rotated 90 deg in place fails on rotation", async () => {
+  const q = [0, 0, Math.SQRT1_2, Math.SQRT1_2];
+  const r = await outfit(
+    await writePart(tmpGlb("outfit"), { rotate: { head_end: q } }),
+  );
+  assert.match(
+    r.failures.join(),
+    /rest-pose: 1 joint rotation\(s\) .*head_end/,
+  );
+});
+
+test("hairPart: a sec_*_1 bone must hang off a master secParent", async () => {
+  const r = await validateGlb(
+    await writeHair({
+      joints: ["Head", "LeftHand"],
+      parents: { Head: null, LeftHand: null },
+      extras: [{ name: "sec_hair_c0_1", parent: "LeftHand" }],
+    }),
+    { kind: "hairPart" },
+  );
+  assert.match(
+    r.failures.join(),
+    /skeleton-topology: sec_hair_c0_1 parent LeftHand not in/,
+  );
+});
+
+test("manifest: a baseSkeleton key whose entry has no scene fails that entry, not the run", async () => {
+  const root = mkdtempSync(path.join(TMP, "root-"));
+  const configDir = path.join(root, "atelier/asset-forge");
+  mkdirSync(configDir, { recursive: true });
+  cpSync(
+    path.join(FORGE, "forge.config.json"),
+    path.join(configDir, "forge.config.json"),
+  );
+  cpSync(
+    path.join(FORGE, "rig-reference"),
+    path.join(configDir, "rig-reference"),
+    { recursive: true },
+  );
+  mkdirSync(path.join(root, "art-source"));
+  writeFileSync(path.join(root, "art-source/LICENSES.md"), "- outfit_x\n");
+  const part = await writePart(path.join(root, "outfit_x.glb"));
+  const manifest = path.join(root, "manifest.json");
+  writeFileSync(
+    manifest,
+    JSON.stringify({
+      entries: {
+        "char:noscene": { kind: "unlistedKind" },
+        "outfit:x": {
+          scene: part,
+          kind: "outfitPart",
+          baseSkeleton: "char:noscene",
+        },
+      },
+    }),
+  );
+  const r = await validateManifest(manifest, { configDir });
+  assert.match(
+    r.failures.join("\n"),
+    /outfit:x: rest-pose: base skeleton char:noscene \(manifest entry has no scene\) not found/,
+  );
+});
+
+test("checkSlotMeta: attachBone must be a master rig joint", () => {
+  assert.match(
+    checkSlotMeta("hairPart", { ...SLOT_HAIR, attachBone: "Skull" }).join(),
+    /attachBone 'Skull' is not a master rig joint/,
+  );
 });
