@@ -2205,6 +2205,62 @@
         "attack": "attack",
         "death": "death"
       }
+    },
+    "env:hearthbloom-toll-arch": {
+      "scene": "res://studio-cache/334cb99f326c9ea055c727ad1ddea4a44aed9ca25936569ed06d0aae373e1fde.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a253c9-8518-79cd-9283-b4bdeb17750f (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a253c9-8518-79cd-9283-b4bdeb17750f",
+        "tag": "wave2c2-hearthbloom-1208",
+        "sha256": "334cb99f326c9ea055c727ad1ddea4a44aed9ca25936569ed06d0aae373e1fde"
+      }
+    },
+    "env:hearthbloom-kiln-mill": {
+      "scene": "res://studio-cache/78dfd28f1f8690fd3bec83206dbf7d04052513192735afa7c9c1d0ba4b51689e.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a253c9-853e-7e16-8af7-849d28092162 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a253c9-853e-7e16-8af7-849d28092162",
+        "tag": "wave2c2-hearthbloom-1208",
+        "sha256": "78dfd28f1f8690fd3bec83206dbf7d04052513192735afa7c9c1d0ba4b51689e"
+      }
+    },
+    "env:hearthbloom-aqueduct-triple": {
+      "scene": "res://studio-cache/f41c724dd45e79f2de1ab6a5cf2f51584b38152f46f87d53f3e539d4420dd234.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a253c9-856d-7eb5-aa78-9ef30dc31c0e (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a253c9-856d-7eb5-aa78-9ef30dc31c0e",
+        "tag": "wave2c2-hearthbloom-1208",
+        "sha256": "f41c724dd45e79f2de1ab6a5cf2f51584b38152f46f87d53f3e539d4420dd234"
+      }
+    },
+    "env:hearthbloom-tovin-shrine": {
+      "scene": "res://studio-cache/94fc0effa1b5b762d796f2f04a141474b0710d96c92dfbd3faf49a33c2f662d9.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a253c9-858e-705b-95a3-0c36b0cd14a5 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a253c9-858e-705b-95a3-0c36b0cd14a5",
+        "tag": "wave2c2-hearthbloom-1208",
+        "sha256": "94fc0effa1b5b762d796f2f04a141474b0710d96c92dfbd3faf49a33c2f662d9"
+      }
     }
   }
 }
