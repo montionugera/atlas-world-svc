@@ -33,8 +33,8 @@ B = 0.35 + 0.15 * np.sin(X * 0.07 + 1.3) * np.cos(Z * 0.05 + 0.4)
 H = B.copy()
 
 # L1 north toll ridge: crest +2.8..+3.2 on z~-52, gentle fall north to +1.2, long south face to the valley.
-zc = -52.0 + 2.0 * np.sin(X * 0.04)
-hc = 3.0 + 0.2 * np.sin(X * 0.09 + 0.5)
+zc = -52.0 + 2.0 * np.sin(X * 0.04) + 3.0 * np.sin(X * 0.021 + 0.3) * (1.0 - np.exp(-((X / 30.0) ** 2)))
+hc = 1.2 + (3.0 + 0.2 * np.sin(X * 0.09 + 0.5) - 1.2) * (0.5 + 0.5 * np.exp(-((X / 45.0) ** 2)))
 ridge = np.where(Z < zc, 1.2 + (hc - 1.2) * np.exp(-(((Z - zc) / 12.0) ** 2)), lerp(hc, B, ss(0.0, 38.0, Z - zc)))
 H = np.maximum(H, ridge)
 
@@ -43,7 +43,7 @@ CX, CZ, KX, KZ = 24.0, -10.0, 1.15, 0.62
 dxm, dzm = X - CX, Z - CZ
 re = np.sqrt((dxm * KX) ** 2 + (dzm * KZ) ** 2)
 RISER = 0.6
-T = lerp(B, 0.5, ss(40.0 + RISER, 40.0 - RISER, re))
+T = lerp(B - 0.35 * ss(47.0, 43.0, re), 0.5, ss(40.0 + RISER, 40.0 - RISER, re))
 STEPS = [(34.4, 0.5, 1.4, 35.0), (28.8, 1.4, 2.3, 65.0), (23.2, 2.3, 3.2, 35.0), (17.6, 3.2, 4.2, 65.0)]
 for rk, lo, hi, _ in STEPS:
     T = T + (hi - lo) * ss(rk + RISER, rk - RISER, re)
@@ -60,16 +60,18 @@ for rk, lo, hi, deg in STEPS:
 wT = ss(6.0, 14.0, X) * ss(-10.0, -2.0, Z)
 H = np.maximum(H, lerp(H, T, wT))
 
+WX = X + 1.8 * np.sin(Z * 0.17 + 1.0) + 1.0 * np.sin(Z * 0.41 + 0.3)
+WZ = Z + 1.8 * np.cos(X * 0.15 + 0.4) + 1.0 * np.sin(X * 0.37 + 2.0)
 # L2 kiln-mill mound: 22 x 20 m, plateau +4.4..+4.8.
-sm = (((X - 24.0) / 11.0) ** 4 + ((Z + 10.0) / 10.0) ** 4) ** 0.25
+sm = ((np.abs(WX - 24.0) / 11.0) ** 3 + (np.abs(WZ + 10.0) / 10.0) ** 3) ** (1.0 / 3.0)
 mh = 4.6 + 0.2 * np.sin(X * 0.31) * np.cos(Z * 0.27)
-H = np.maximum(H, lerp(mh, B, ss(0.8, 1.3, sm)))
+H = np.maximum(H, lerp(mh, B, ss(0.8, 1.45, sm)))
 
 # L4 west overlook bluff: diagonal plateau (-42,-22)..(-58,-38), crest +4.5 (SE) .. +5.3 (NW).
-bx, bz = X + 50.0, Z + 30.0
+bx, bz = WX + 50.0, WZ + 30.0
 ba = (-bx - bz) / math.sqrt(2.0)  # along SE -> NW
 bb = (bx - bz) / math.sqrt(2.0)
-sb = ((np.abs(ba) / 11.3) ** 4 + (np.abs(bb) / 10.0) ** 4) ** 0.25
+sb = ((np.abs(ba) / 11.3) ** 3 + (np.abs(bb) / 10.0) ** 3) ** (1.0 / 3.0)
 crest = 4.5 + 0.8 * np.clip(ba / 22.6 + 0.5, 0.0, 1.0)
 H = np.maximum(H, lerp(crest, B, ss(0.9, 1.7, sb)))
 
@@ -85,8 +87,8 @@ H = lerp(H, bed, ss(8.0, -4.0, dd))
 AU = (math.cos(math.radians(35.0)), math.sin(math.radians(35.0)))
 bu = (X + 4.0) * AU[0] + (Z - 24.0) * AU[1]
 bv = -(X + 4.0) * AU[1] + (Z - 24.0) * AU[0]
-q = np.minimum(np.hypot((bu - 3.8) / 5.2, bv / 6.5), np.hypot((bu + 3.8) / 5.2, bv / 6.5))
-H = np.where(q < 1.0, -2.6 + 3.1 * ss(0.3, 1.0, q), np.where(q < 1.6, lerp(0.5, H, ss(1.0, 1.6, q)), H))
+q = np.minimum(np.hypot((bu - 3.0) / 6.0, bv / 6.5), np.hypot((bu + 3.0) / 6.0, bv / 6.5))
+H = np.where(q < 1.0, -2.6 + 3.1 * ss(0.45, 1.0, q), np.where(q < 1.6, lerp(0.5, H, ss(1.0, 1.6, q)), H))
 
 # ---- Blender: build the grid mesh, soften with a Z-only Smooth modifier, read back -----------
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -106,6 +108,7 @@ co = np.empty(len(me.vertices) * 3, dtype=np.float64)
 me.vertices.foreach_get("co", co)
 ev.to_mesh_clear()
 H = co.reshape(-1, 3)[:, 2].reshape(N, N).copy()
+H[:, 0], H[:, -1], H[0, :], H[-1, :] = H[:, 1], H[:, -2], H[1, :], H[-2, :]
 
 
 # ---- routes ----------------------------------------------------------------------------------
@@ -143,7 +146,7 @@ routes = {
     "l4_overlook_branch": dict(groundId="gravel_loop", width=3.0, clearMargin=1.0, points=spline(
         [nearest(highway, (1.0, -28.0)), (-8.0, -30.0), (-20.0, -29.0), (-31.0, -26.0), (-39.0, -23.0), (-44.0, -22.0)])),
     "l2_kiln_stair_branch": dict(groundId="gravel_loop", width=3.0, clearMargin=1.0, points=spline(
-        [nearest(highway, (2.0, -2.0)), (7.0, -2.5), (12.0, -4.5), (17.0, -7.0), (21.0, -9.0), (24.0, -10.0)])),
+        [nearest(highway, (2.2, 4.0)), (6.5, 4.5), (10.5, 3.0), (14.0, -0.5), (17.5, -4.5), (21.0, -8.0), (24.0, -10.0)])),
     "l5b_west_meadow_branch": dict(groundId="gravel_loop", width=3.0, clearMargin=1.0, points=spline(
         [nearest(highway, (-12.0, 44.0)), (-20.0, 41.5), (-30.0, 37.0), (-40.0, 31.0), (-49.0, 25.5), (-56.0, 22.0)])),
 }
@@ -195,6 +198,7 @@ def on_bridge(p):
 GRADE = 0.07  # carve target; the 10 % ramp rule is checked on the baked grid below
 STAIR = {"l2_kiln_stair_branch": (4.0, 16.0, 0.5)}  # (from m, to m, max grade) SW stair flight
 basin_inside = q < 1.05
+SHOULDER = {"l4_overlook_branch": 14.0}  # wide blend: the branch climbs a natural spur
 locked = np.zeros_like(H, dtype=bool)  # full-width cells of an earlier route; later routes leave them alone
 
 
@@ -225,7 +229,7 @@ def carve(Hm, rid, r):
         g[(s >= a) & (s <= b)] = gst
     p = lipschitz_profile(s, sm_t, g)
     half = r["width"] / 2.0
-    reach = half + 3.0
+    reach = half + SHOULDER.get(rid, 3.0)
     lo = np.floor((pts.min(axis=0) - reach - X0) / CELL).astype(int).clip(0, N - 1)
     hi = np.ceil((pts.max(axis=0) + reach - X0) / CELL).astype(int).clip(0, N - 1)
     full = []
@@ -307,8 +311,13 @@ metrics = dict(
     water_level_basin_area_m2=int(((q < 1.0) & (G < -1.4)).sum()),
     routes=grades,
 )
+lake_boxes = []
+for zb in range(-70, 70, 4):
+    wet = (G < -1.5) & (X >= -70) & (X <= -40) & (Z >= zb) & (Z <= zb + 4)  # cove only, inside the arena
+    if wet.any() and X[wet].max() > X[wet].min():
+        lake_boxes.append([float(X[wet].min()), float(zb), float(X[wet].max()), float(zb + 4)])
 with open(OUT_ROUTES, "w") as f:
-    json.dump(dict(routes=routes, metrics=metrics), f, indent=1)
+    json.dump(dict(routes=routes, metrics=metrics, lake_boxes=lake_boxes), f, indent=1)
 print("F378_METRICS " + json.dumps(metrics))
 
 # ---- preview: hypsometric tint + hillshade + routes, north up ----------------------------------
