@@ -89,7 +89,7 @@ namespace AtlasWorld.Client.World
             _chunksRoot = chunksRoot;
             _doc = doc;
             _occluder = occluder;
-            if (doc.MapId == "clover-south-gate")
+            if (doc.MapId == "clover-south-gate" && !doc.IsSceneFirst)
                 chunksRoot.AddChild(CreateCloverGreatLake());
             RebuildIndex();
         }
@@ -859,7 +859,7 @@ namespace AtlasWorld.Client.World
 
         private bool IsInsideWaterBasin(float wx, float wz)
         {
-            if (_doc.MapId == "clover-south-gate" && wx <= CloverLakeShoreX && wz <= CloverLakeShoreZ &&
+            if (IsLegacyCloverLookdev && wx <= CloverLakeShoreX && wz <= CloverLakeShoreZ &&
                 TerrainElevation.SampleBaseTerrainHeight(wx, wz, _doc) < CloverLakeY)
                 return true;
             foreach (var s in _doc.Structures)

@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_v3_river.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "mat_water_lake"
+shader = ExtResource("1_shader")
+shader_parameter/water_mode = 0
+shader_parameter/foam_color = Color(0.95, 0.99, 1, 1)
+shader_parameter/sun_glint_tint = Color(1, 0.94, 0.73, 1)
+shader_parameter/shallow_turquoise = Color(0.1, 0.68, 0.74, 1)
+shader_parameter/mid_cerulean = Color(0.05, 0.42, 0.74, 1)
+shader_parameter/deep_sapphire = Color(0.02, 0.17, 0.45, 1)
+shader_parameter/sky_reflect_tint = Color(0.32, 0.68, 0.96, 1)
+shader_parameter/deep_depth_m = 3.2
+shader_parameter/foam_depth_m = 0.55
+shader_parameter/sparkle_strength = 0.85
+shader_parameter/flow_speed = 0.45
+shader_parameter/reflect_scale = 0.72

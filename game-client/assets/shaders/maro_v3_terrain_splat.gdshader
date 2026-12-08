@@ -31,6 +31,8 @@ uniform vec4 valley_mist_color : source_color = vec4(0.76, 0.87, 0.98, 1.0);
 uniform float time_offset = 0.0;
 uniform float normal_strength : hint_range(0.0, 1.5) = 0.80;
 uniform float splat_height_contrast : hint_range(0.05, 0.8) = 0.36;
+// Maro Bell's x = +/-55 wet waterfall gorges; biome kits without those gorges set 0.0.
+uniform float maro_gorge_strength : hint_range(0.0, 1.0) = 1.0;
 
 varying vec3 v_world_pos;
 varying vec3 v_world_normal;
@@ -173,7 +175,7 @@ void fragment() {
     float d_wf_w = abs(wp.x + 55.0);
     float d_wf_e = abs(wp.x - 55.0);
     float in_wf_z = smoothstep(-28.0, -18.0, wp.y) * (1.0 - smoothstep(26.0, 38.0, wp.y));
-    float gorge_wet = (1.0 - smoothstep(4.5, 14.0, min(d_wf_w, d_wf_e))) * in_wf_z;
+    float gorge_wet = (1.0 - smoothstep(4.5, 14.0, min(d_wf_w, d_wf_e))) * in_wf_z * maro_gorge_strength;
     rock_col = mix(rock_col, rock_col * vec3(0.48, 0.58, 0.74), gorge_wet * 0.72);
 
     float ledge_moss = smoothstep(0.54, 0.84, up_factor + (clump_patch - 0.5) * 0.22) * smoothstep(0.32, 0.72, clump_patch);

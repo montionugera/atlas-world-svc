@@ -317,7 +317,7 @@ namespace AtlasWorld.Client.World
         public static ArrayMesh BuildTerrainMesh(float widthMeters, float depthMeters, UnifiedMapDocument? doc = null)
         {
             if (doc?.HeightGrid is { } grid)
-                return BuildHeightGridMesh(grid);
+                return BuildHeightGridMesh(grid, doc);
 
             float maxSpan = Mathf.Max(widthMeters, depthMeters);
             float step = maxSpan <= 220f ? 1.0f : Mathf.Round(maxSpan / 200f);
@@ -434,7 +434,7 @@ namespace AtlasWorld.Client.World
         }
 
         /// <summary>Exactly <c>nx*nz</c> vertices on the baked grid, same (u + v &lt;= 1) split as <see cref="BakedHeightGrid.Sample"/>.</summary>
-        private static ArrayMesh BuildHeightGridMesh(BakedHeightGrid grid)
+        private static ArrayMesh BuildHeightGridMesh(BakedHeightGrid grid, UnifiedMapDocument doc)
         {
             ActiveMeshCellSize = grid.Cell;
             int nx = grid.Nx;
@@ -468,6 +468,10 @@ namespace AtlasWorld.Client.World
                 }
             }
 
+            var splat = new Color[nx * nz];
+            for (int i = 0; i < splat.Length; i++)
+                splat[i] = EvaluateGridSplat(vertices[i], normals[i], doc);
+
             var indices = new int[(nx - 1) * (nz - 1) * 6];
             int k = 0;
             for (int iz = 0; iz < nz - 1; iz++)
@@ -492,6 +496,7 @@ namespace AtlasWorld.Client.World
             arrays[(int)Mesh.ArrayType.Vertex] = vertices;
             arrays[(int)Mesh.ArrayType.Normal] = normals;
             arrays[(int)Mesh.ArrayType.TexUV] = uvs;
+            arrays[(int)Mesh.ArrayType.Color] = splat;
             arrays[(int)Mesh.ArrayType.Index] = indices;
 
             var mesh = new ArrayMesh();
@@ -512,6 +517,44 @@ namespace AtlasWorld.Client.World
             }
             return false;
         }
+
+        /// <summary>
+        /// Generic COLOR_0 splat for baked grids (maro_v3_terrain_splat contract): R = route trail, G = meadow,
+        /// B = steep rock, A = shoreline, normalised to sum 1. Driven only by the map's routes, ground zones and slope.
+        /// </summary>
+        internal static Color EvaluateGridSplat(Vector3 p, Vector3 normal, UnifiedMapDocument doc)
+        {
+            float jitter = 0.42f * Mathf.Sin(p.X * 0.37f + p.Z * 0.29f) + 0.26f * Mathf.Cos(p.X * 0.71f - p.Z * 0.53f);
+
+            // Low-frequency wander (wavelengths 20-70 m) so verges meander like a painted trail instead of tracking the polyline.
+            float wander = 0.45f * Mathf.Sin(p.X * 0.09f + p.Z * 0.06f) + 0.30f * Mathf.Sin(p.X * 0.17f - p.Z * 0.11f + 1.3f)
+                + 0.15f * Mathf.Sin(p.X * 0.29f + p.Z * 0.23f + 2.1f);
+            float edge = doc.SampleRouteEdgeDistance(p.X, p.Z);
+            float r = edge == float.MaxValue ? 0f : 1f - SmoothStep(-1.1f, 1.3f, edge + wander * 0.6f);
+
+            float b = SmoothStep(0.80f, 0.62f, normal.Y);
+
+            float a = SmoothStep(0.10f, -0.25f, p.Y + jitter * 0.08f);
+            foreach (var z in doc.GroundZones)
+            {
+                if (!IsShoreGround(z.GroundId))
+                    continue;
+                float d = z.Shape == "rect"
+                    ? Mathf.Max(Mathf.Abs(p.X - z.X) - z.Width * 0.5f, Mathf.Abs(p.Z - z.Z) - z.Height * 0.5f)
+                    : new Vector2(p.X - z.X, p.Z - z.Z).Length() - z.Radius;
+                a = Mathf.Max(a, 0.55f * (1f - SmoothStep(-z.Feather, z.Feather, d + jitter)));
+            }
+
+            r *= 1f - b;
+            a *= 1f - Mathf.Max(r, b);
+            float g = Mathf.Max(0f, 1f - r - b - a);
+            float sum = r + g + b + a;
+            return new Color(r / sum, g / sum, b / sum, a / sum);
+        }
+
+        private static bool IsShoreGround(string groundId) =>
+            groundId.Contains("shore", StringComparison.Ordinal) || groundId.Contains("bank", StringComparison.Ordinal) ||
+            groundId.Contains("sand", StringComparison.Ordinal);
 
         private static Color EvaluateCloverTerrainSplat(float wx, float wy, float wz, Vector3 normal, UnifiedMapDocument doc)
         {

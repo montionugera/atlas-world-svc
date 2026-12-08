@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/World/ZoneAssetAnchor.cs" id="1_anchor"]
+
+[node name="kit_terrace_wall_4m" type="Node3D"]
+
+[node name="retaining_wall_arch_0" type="Marker3D" parent="."]
+transform = Transform3D(0.334, 0, -0, 0, 0.7, 0, 0, 0, 0.5, 0, 0, 0)
+script = ExtResource("1_anchor")
+ManifestId = "env:maro-retaining-wall-arch"
+SnapToTerrain = false
+Batch = true
+
+[node name="ivy_wall_vine_1" type="Marker3D" parent="."]
+transform = Transform3D(0.9, 0, -0, 0, 0.85, 0, 0, 0, 1, 0.6, 0, 0.55)
+script = ExtResource("1_anchor")
+ManifestId = "env:maro-ivy-wall-vine"
+SnapToTerrain = false
+Batch = true

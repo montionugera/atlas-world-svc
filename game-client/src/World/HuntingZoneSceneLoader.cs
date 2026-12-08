@@ -21,6 +21,10 @@ namespace AtlasWorld.Client.World
             public Node3D Root { get; }
             public int HydratedCount { get; internal set; }
             public int ProxyCount { get; internal set; }
+            public int BatchedCount { get; internal set; }
+            public int BatchCount { get; internal set; }
+            /// <summary>The map's <c>biomeId</c> kit, or null when the map declares none.</summary>
+            public BiomeKit? Biome { get; internal set; }
 
             internal Handle(Node3D root) => Root = root;
 
@@ -51,22 +55,31 @@ namespace AtlasWorld.Client.World
             if (scene.Instantiate() is not Node3D root)
                 throw new InvalidOperationException($"map '{doc.MapId}' visualScene root must be a Node3D");
 
+            BiomeKit? biome = null;
             if (!string.IsNullOrWhiteSpace(doc.BiomeId))
+            {
                 root.SetMeta(BiomeMetaKey, doc.BiomeId.Trim());
+                biome = BiomeKit.Load(doc.BiomeId);
+            }
 
             parent.AddChild(root);
-            var handle = new Handle(root);
+            var handle = new Handle(root) { Biome = biome };
             try
             {
                 var anchors = new List<ZoneAssetAnchor>();
                 CollectAnchors(root, anchors);
+                var batcher = new ZoneAssetBatcher(biome);
                 foreach (var anchor in anchors)
                 {
-                    if (Hydrate(anchor, doc))
+                    if (Hydrate(anchor, doc, batcher, root))
                         handle.HydratedCount++;
                     else
                         handle.ProxyCount++;
                 }
+                handle.BatchedCount = batcher.InstanceCount;
+                handle.BatchCount = batcher.Flush(root);
+                if (biome != null && BiomeGrassCarpet.Build(doc, biome) is { } grass)
+                    root.AddChild(grass);
             }
             catch
             {
@@ -74,7 +87,7 @@ namespace AtlasWorld.Client.World
                 throw;
             }
 
-            GD.Print($"[HuntingZoneSceneLoader] map={doc.MapId} scene={scene.ResourcePath} hydrated={handle.HydratedCount} proxies={handle.ProxyCount}");
+            GD.Print($"[HuntingZoneSceneLoader] map={doc.MapId} scene={scene.ResourcePath} hydrated={handle.HydratedCount} proxies={handle.ProxyCount} batched={handle.BatchedCount} batches={handle.BatchCount} biome={doc.BiomeId ?? "-"}");
             return handle;
         }
 
@@ -89,7 +102,7 @@ namespace AtlasWorld.Client.World
         }
 
         /// <summary>Returns true when a real asset was hydrated, false when the labeled debug proxy was used.</summary>
-        private static bool Hydrate(ZoneAssetAnchor anchor, UnifiedMapDocument doc)
+        private static bool Hydrate(ZoneAssetAnchor anchor, UnifiedMapDocument doc, ZoneAssetBatcher batcher, Node3D root)
         {
             if (anchor.SnapToTerrain)
             {
@@ -99,6 +112,11 @@ namespace AtlasWorld.Client.World
 
             string id = anchor.ManifestId?.Trim() ?? "";
             PackedScene? scene = ResolveScene(id);
+            if (scene != null && anchor.Batch)
+            {
+                AddCollider(anchor, batcher.Add(id, scene, anchor, root));
+                return true;
+            }
             if (scene != null && anchor.ApplyPbrCalibration)
                 scene = Calibrated(scene);
 
@@ -109,15 +127,20 @@ namespace AtlasWorld.Client.World
                 GD.PushWarning($"[HuntingZoneSceneLoader] '{anchor.GetPath()}' manifestId '{id}' unresolved; using debug proxy");
                 visual = BuildProxy(id);
             }
-            visual.Scale = Vector3.One * anchor.UniformScale;
+            visual.Scale *= anchor.UniformScale;
             anchor.AddChild(visual);
 
-            AddCollider(anchor, visual);
+            AddCollider(anchor, LocalVisualAabb(anchor, visual));
             return hydrated;
         }
 
         private static PackedScene? ResolveScene(string id)
         {
+            if (id.StartsWith("res://", StringComparison.Ordinal))
+            {
+                string path = id.Split('#')[0];
+                return ResourceLoader.Exists(path) ? GD.Load<PackedScene>(path) : null;
+            }
             if (id.Length == 0 || AssetRegistry.Instance is not { } reg)
                 return null;
             PackedScene scene = reg.Resolve(id, out ResolveTier tier);
@@ -153,13 +176,12 @@ namespace AtlasWorld.Client.World
             return proxy;
         }
 
-        private static void AddCollider(ZoneAssetAnchor anchor, Node3D visual)
+        private static void AddCollider(ZoneAssetAnchor anchor, Aabb box)
         {
             string kind = anchor.ColliderShape?.Trim().ToLowerInvariant() ?? "";
             if (kind.Length == 0)
                 return;
 
-            Aabb box = LocalVisualAabb(anchor, visual);
             Shape3D shape = kind switch
             {
                 "box" => new BoxShape3D { Size = box.Size },
@@ -172,7 +194,7 @@ namespace AtlasWorld.Client.World
             anchor.AddChild(body);
         }
 
-        private static Aabb LocalVisualAabb(Node3D anchor, Node3D visual)
+        internal static Aabb LocalVisualAabb(Node3D anchor, Node3D visual)
         {
             Transform3D toAnchor = anchor.GlobalTransform.AffineInverse();
             Aabb? merged = null;

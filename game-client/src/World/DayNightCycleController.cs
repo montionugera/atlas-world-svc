@@ -56,6 +56,8 @@ namespace AtlasWorld.Client.World
         private float _lastAppliedSkyHour = float.NaN;
         private string? _mapId;
         private bool _sceneFirst;
+        private BiomeKit? _biomeKit;
+        private string? _biomeLockMapId;
         private bool _hasCapturedBaseState;
         private float _baseFogAerialPerspective;
         private float _baseFogSkyAffect;
@@ -259,6 +261,59 @@ namespace AtlasWorld.Client.World
                 glowIntensity: 0.38f)
         };
 
+        /// <summary>True while a biome kit owns sky, sun, ambient and fog; the hourly cycle stays out of the way.</summary>
+        public bool IsBiomeAtmosphereLocked => _biomeKit != null;
+
+        /// <summary>
+        /// Hands the atmosphere to <paramref name="kit"/> for <paramref name="mapId"/> (null unlocks). Works before or after
+        /// <see cref="Initialize"/>: the lock survives a later Initialize of the same map and is dropped for any other map.
+        /// </summary>
+        public void SetBiomeAtmosphereLock(Node3D root, BiomeKit? kit, string? mapId)
+        {
+            _biomeKit = kit;
+            _biomeLockMapId = kit == null ? null : mapId;
+            if (kit == null)
+                return;
+            AutoAdvance = false;
+            ClearLanternsAndFireflies(root);
+            if (_environment != null)
+                ApplyBiomeKit(root);
+        }
+
+        private void ApplyBiomeKit(Node3D root)
+        {
+            BiomeKit kit = _biomeKit!;
+            if (root.GetNodeOrNull<WorldEnvironment>("WorldEnvironment") is { } worldEnv && kit.Environment != null)
+                worldEnv.Environment = (Godot.Environment)kit.Environment.Duplicate(true);
+            if (_sunMoonLight != null)
+            {
+                _sunMoonLight.RotationDegrees = kit.SunRotationDegrees;
+                _sunMoonLight.LightColor = kit.SunColor;
+                _sunMoonLight.LightEnergy = kit.SunEnergy;
+                _sunMoonLight.ShadowEnabled = true;
+                _sunMoonLight.ShadowOpacity = kit.SunShadowOpacity;
+                _sunMoonLight.ShadowBlur = kit.SunShadowBlur;
+                _sunMoonLight.DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel4Splits;
+                _sunMoonLight.DirectionalShadowMaxDistance = kit.SunShadowMaxDistance;
+            }
+            NightFactor = 0f;
+        }
+
+        private void ClearLanternsAndFireflies(Node3D root)
+        {
+            _sanctuaryLanterns.Clear();
+            _fireflies.Clear();
+            _firefliesRoot = null;
+            foreach (string name in new[] { "DayNightLanterns", "NightFireflies" })
+            {
+                if (root.GetNodeOrNull<Node>(name) is { } old)
+                {
+                    root.RemoveChild(old);
+                    old.QueueFree();
+                }
+            }
+        }
+
         public void Initialize(Node3D root, UnifiedMapDocument? mapDoc)
         {
             _sunMoonLight = root.GetNodeOrNull<DirectionalLight3D>("DirectionalLight3D");
@@ -310,6 +365,22 @@ namespace AtlasWorld.Client.World
 
             _mapId = mapDoc?.MapId;
             _sceneFirst = mapDoc?.IsSceneFirst ?? false;
+            if (_biomeKit != null && _biomeLockMapId != _mapId)
+            {
+                _biomeKit = null;
+                _biomeLockMapId = null;
+            }
+            if (_biomeKit != null)
+            {
+                if (mapDoc != null)
+                    TimeOfDayHours = Wrap24(mapDoc.DefaultTimeOfDayHours);
+                AutoAdvance = false;
+                ClearLanternsAndFireflies(root);
+                ApplyBiomeKit(root);
+                return;
+            }
+            if (worldEnv != null && _environment != null && worldEnv.Environment != _environment)
+                worldEnv.Environment = _environment;
             if (_environment != null)
             {
                 if (IsCloverV3Sky)
@@ -418,17 +489,7 @@ namespace AtlasWorld.Client.World
 
         private void SetupSanctuaryLanternsAndFireflies(Node3D root, UnifiedMapDocument? mapDoc)
         {
-            _sanctuaryLanterns.Clear();
-            if (root.GetNodeOrNull<Node>("DayNightLanterns") is Node oldLanterns)
-            {
-                root.RemoveChild(oldLanterns);
-                oldLanterns.QueueFree();
-            }
-            if (root.GetNodeOrNull<Node>("NightFireflies") is Node oldFireflies)
-            {
-                root.RemoveChild(oldFireflies);
-                oldFireflies.QueueFree();
-            }
+            ClearLanternsAndFireflies(root);
 
             // Attach warm point lights to Torch1 & Torch2 plus the North Sanctuary Pillars
             Vector3[] lanternPositions =
@@ -579,6 +640,8 @@ namespace AtlasWorld.Client.World
 
         private void ApplyAtmosphereForHour(float hour, UnifiedMapDocument? mapDoc)
         {
+            if (_biomeKit != null)
+                return;
             float h = Wrap24(hour);
 
             // 1. Interpolate between surrounding AtmosphereKeyframes

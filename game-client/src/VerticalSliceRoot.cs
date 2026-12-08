@@ -1223,6 +1223,9 @@ namespace AtlasWorld.Client
             SyncMapFloorAndBounds();
             if (!string.IsNullOrWhiteSpace(_mapDoc.VisualScene))
                 _zoneScene = HuntingZoneSceneLoader.Load(_mapDoc, envProps);
+            if (_zoneScene?.Biome?.TerrainMaterial is { } biomeFloor)
+                GetNodeOrNull<MeshInstance3D>("Floor")?.SetSurfaceOverrideMaterial(0, biomeFloor);
+            _dayNightCycle.SetBiomeAtmosphereLock(this, _zoneScene?.Biome, _mapDoc.MapId);
 
             _chunkStreamer = new MapChunkStreamer(_meadowRingRoot, _mapDoc, _cameraOccluder);
             Vector3 initialFocus = PlayerAvatar?.Position ?? Vector3.Zero;
