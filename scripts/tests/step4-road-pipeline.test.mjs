@@ -11,6 +11,7 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const PIPELINE = resolve(ROOT, 'scripts/step4_road_pipeline.py');
 const STEP03 = resolve(ROOT, 'scripts/continent_step0_3_pipeline.py');
 const TOPOLOGY = JSON.parse(readFileSync(resolve(ROOT, 'content/studio/world-topology.json'), 'utf8'));
+const SCALE = 100 / (TOPOLOGY.px_per_km ?? 100);
 const THREE = ['continent-04-verdant', 'continent-01-hearthbloom-basin', 'continent-02-clockwork-steppe'];
 
 // Step 0-3 and Step 4 are generated from L0 into a tmp dir; nothing under content/ is read back as an expected answer.
@@ -86,10 +87,14 @@ test('Step 4 3-continent mainland: 100% routes, L0 portal highways, lineage, and
       for (const br of r.bridge_crossings || []) {
         bridges += 1;
         assert.ok(s03Doc.hydrology.some((h) => h.id === br.hydrology_id), `${cid}/${r.id}: bridge ${br.id} crosses a live river`);
-        if (cid !== 'continent-01-hearthbloom-basin') continue; // 50 m is the Hearthbloom basin riverbed floor; Clockwork's valley sits at ~20-30 m
+        if (cid !== 'continent-01-hearthbloom-basin') continue; // 50 m at 100 px/km is the Hearthbloom basin riverbed floor (scaled with px_per_km); Clockwork's valley sits at ~20-30 m
         const wps = r.waypoints_km;
         const brIdx = wps.reduce((best, p, i) => (Math.hypot(p[0] - br.x_km, p[1] - br.y_km) < Math.hypot(wps[best][0] - br.x_km, wps[best][1] - br.y_km) ? i : best), 0);
-        assert.ok(r.elevation_profile_m[brIdx] >= 50.0, `${cid}/${r.id}: bridge ${br.id} deck must sit above riverbed`);
+        const deckM = r.elevation_profile_m[brIdx];
+        const riverbedFloorM = 50.0 * SCALE;
+        const lakeZ = s03Doc.hydrology.find((h) => h.id === 'hearthbloom-great-lake')?.surface_z_m;
+        assert.ok(deckM >= riverbedFloorM, `${cid}/${r.id}: bridge ${br.id} deck ${deckM} m must sit above riverbed floor ${riverbedFloorM} m`);
+        assert.ok(Number.isFinite(lakeZ) && deckM >= lakeZ, `${cid}/${r.id}: bridge ${br.id} deck ${deckM} m must sit above lake surface ${lakeZ} m`);
       }
     }
     if (cid === 'continent-01-hearthbloom-basin') assert.ok(bridges >= 1, 'Hearthbloom must keep at least one bridge');
