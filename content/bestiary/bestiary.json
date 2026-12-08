@@ -1854,5 +1854,37 @@
     "faction": "faction-unaligned",
     "lore": "Under the far shelf there is water, and under the water there is this. It has surfaced twice in living memory and both times the ice road had to be surveyed again from the start. The expedition marks its two surfacing points on every chart and marks nothing else out that far.",
     "visualBrief": "A wyrm long enough to bridge a bay, plated in clear blue-white ice scale with a dark shape visible beneath. The jaws open in four parts and steam heavily in the cold."
+  },
+  {
+    "id": "mob-soot-puff",
+    "name": "Warm Soot-Puff",
+    "family": "spirit",
+    "bodyPlan": "spirit",
+    "levelBand": "1-10",
+    "element": "fire",
+    "archetype": "skirmisher",
+    "threat": "melee",
+    "durability": "low",
+    "speed": "mid",
+    "region": "site-spawn-meadow",
+    "faction": "faction-unaligned",
+    "lore": "Potters retired the outer field kiln south-east of Maro Bell generations ago, and clover pollen drifted into the warm flues and fused with the leftover glaze-sparks. What came out is passive until provoked. It bobs over sun-warmed terrace stones and leaves a faint cinnamon-ash trail.",
+    "visualBrief": "A pear-shaped plum-charcoal soot cloud, never pitch black, with a cracked miniature terracotta kiln-lid tilted on top. An amber ember core shows through wide oval eyes. Four or five tapered ash ribbons trail underneath in place of legs."
+  },
+  {
+    "id": "mob-clover-dew-beetle",
+    "name": "Clover Dew-Beetle",
+    "family": "insect",
+    "bodyPlan": "insect-low",
+    "levelBand": "1-10",
+    "element": "earth",
+    "archetype": "bruiser",
+    "threat": "melee",
+    "durability": "mid",
+    "speed": "mid",
+    "region": "site-spawn-meadow",
+    "faction": "faction-unaligned",
+    "lore": "It lives on the clover banks around the broken ceramic aqueduct and drinks the mineral runoff from the ruined porcelain channels. The minerals set into a celadon glaze across its shell. Novice Sprouts collect the shed carapaces to make their first bucklers.",
+    "visualBrief": "A plump, low-slung beetle with a celadon-emerald glazed shell and cream crackle veins, and a golden dew-bead crest behind the collar. A blunt friendly horn-bump sits on the headplate, with two curved leafy antennae and six chunky terracotta legs."
   }
 ]
