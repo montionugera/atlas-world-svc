@@ -1,0 +1,56 @@
+{
+  "asset_id": "h6_cliff",
+  "dry_run": false,
+  "mode": "single",
+  "source_sheet": "/Users/pasitnusso/.gemini/antigravity-cli/brain/c7d45c0a-b569-464b-b43f-22d6fa86594c/concept-pack/04_architecture_foliage_style_sheet.png",
+  "inputs": [
+    "/tmp/maro-v3-hero-raw/crops/h6_cliff_rock.png"
+  ],
+  "settings": {
+    "model": "Meshy 7.5 - Flagship / Meshy 7 texture",
+    "detail_mode": "High Detail",
+    "resolution": "Standard",
+    "texture": true,
+    "texture_resolution": "2K",
+    "multi_view": false,
+    "add_low_poly": false,
+    "pose": false,
+    "image_enhancement": false,
+    "license": "Private",
+    "remesh_mode": "Fixed",
+    "remesh_tris": 15000,
+    "topology": "triangle",
+    "remesh_cost": 0,
+    "download_resize": false,
+    "download_origin": "Bottom",
+    "download_format": "glb"
+  },
+  "tasks": {
+    "mesh_task_id": "01a23954-e8f5-7590-bec9-0d4102c1f913",
+    "textured_task_id": "01a23955-21ae-77a1-8536-824ca19c9bb8",
+    "remeshed_textured_task_id": "01a2395f-b7de-7665-8a2a-c328cc98f8a5"
+  },
+  "cost": 30,
+  "balance_before": {
+    "balance": 78,
+    "monthly_credits": 0,
+    "permanent_credits": 78
+  },
+  "balance_after": {
+    "balance": 48,
+    "monthly_credits": 0,
+    "permanent_credits": 48
+  },
+  "downloaded_file": "/Users/pasitnusso/Downloads/Meshy_AI_Sky_Meadow_Cliffs_20261203_texture_remesh_tri.glb",
+  "output_glb": "/tmp/maro-v3-hero-raw/meshy/h6_cliff/raw/model.glb",
+  "sha256": "5bfdbbf80733641510989ccbe4c9a5b76a45b222bc010ea4a90898209c6b4998",
+  "bytes": 15620996,
+  "triangles": 15546,
+  "glb_stats": {
+    "images": 3,
+    "textures": 3,
+    "materials": 1,
+    "meshes": 1
+  },
+  "timestamp": "2026-12-03T00:53:17Z"
+}

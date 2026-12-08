@@ -1,0 +1,17 @@
+{
+ "api": "https://openapi.tripo3d.ai/v3",
+ "request": {
+  "model": "v3.1-20260211",
+  "texture": true,
+  "pbr": false,
+  "texture_quality": "standard",
+  "orientation": "align_image",
+  "texture_alignment": "original_image",
+  "face_limit": 12000
+ },
+ "image": "/tmp/maro-v3-hero-raw/crops/h7_tree_broadleaf.png",
+ "balance_before": 6510.0,
+ "task_id": "54a720b8-f23f-4049-a56c-de02ffa44596",
+ "status": "success",
+ "balance_after": 6420.0
+}

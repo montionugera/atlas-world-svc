@@ -21,7 +21,7 @@
         "standard_lead_model": "gemini-4-neon-medium",
         "craft_3d_model": "gemini-4-neon-high",
         "falsifier_model": "gemini-4-neon-high",
-        "banned_models": ["hydrogen", "flash-for-3d-or-qa", "fable"]
+        "banned_models": ["hydrogen", "flash-for-3d-or-qa"]
       },
       "claude_code": {
         "entrypoint_doc": "CLAUDE.md",
@@ -31,7 +31,8 @@
         "standard_lead_model": "sonnet",
         "craft_3d_and_falsifier_model": "opus (effort high)",
         "craft_3d_hybrid_route": "dispatch-worker --agent agy (gemini-4-neon-high) for Blender/3D visual look-dev, or Agent(model='opus') when running purely in-session",
-        "banned_models": ["fable"]
+        "fable_policy": "allowed when the task needs it; 3D model work minimum opus (owner 2026-12-04)",
+        "banned_models": []
       },
       "codex": {
         "entrypoint_doc": "AGENTS.md",
@@ -39,7 +40,7 @@
         "chief_of_staff_model": "gpt-6.1-terra (medium, thinking off)",
         "coding_lead_model": "gpt-6.1-terra (medium, thinking off)",
         "craft_3d_hybrid_route": "dispatch-worker --agent agy (gemini-4-neon-high) for Blender/3D visual craft + independent-falsifier + atlas-3d MCP vision_qa/codex_qa",
-        "banned_models": ["thinking-mode-on-codex", "fable"]
+        "banned_models": ["thinking-mode-on-codex"]
       }
     },
     "zero_overlap_rule": "Validate every parallel lane against mece_ownership_matrix before fan-out; parallel writers must touch strictly disjoint files, and coupled edits run sequentially after Contract Freeze."

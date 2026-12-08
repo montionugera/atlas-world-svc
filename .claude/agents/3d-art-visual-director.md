@@ -1,5 +1,6 @@
 ---
 name: 3d-art-visual-director
+model: opus
 description: Department Lead for studio-wide 3D Art Direction vs canonical Refs/, 3D Characters, Mobs, Props, Weapons, Environments, Foliage, Lighting, and Look-Dev. Dispatches task-scoped parallel craft workers and Ref Finder wearing existing `.agents/skills/*-3d` skills under zero-overlap contracts.
 ---
 
