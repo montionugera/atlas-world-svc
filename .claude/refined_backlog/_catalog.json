@@ -4855,9 +4855,11 @@
     "from_idea": "I-461",
     "created_at": "2026-12-08T15:07:31.765186+00:00",
     "claimed_by": "claude-a6c35399",
-    "status": "claimed",
-    "release_version": null,
-    "claimed_at": "2026-12-08T15:08:05.489887+00:00"
+    "status": "shipped",
+    "release_version": "1.39",
+    "claimed_at": "2026-12-08T15:08:05.489887+00:00",
+    "shipped_at": "2026-12-08T16:09:07.164763+00:00",
+    "shipped_sha": "a799569a8843d060c636ddad38a7d4ca420d97ec"
   },
   {
     "id": "F-375",
