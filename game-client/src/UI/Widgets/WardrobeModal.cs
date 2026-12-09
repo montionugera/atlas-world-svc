@@ -87,10 +87,10 @@ namespace AtlasWorld.Client.UI.Widgets
                 new("arm_robe_01", "Mage's Silk Robe [เสื้อคลุมผ้าไหม]", "armor", 3, "M.DEF +75 | MAX SP +350 | INT +8", Design.Palette.Info),
                 new("arm_sailor_01", "Sailor Uniform [ชุดกลาสี]", "armor", 4, "ALL STATS +5 | MOVEMENT +15%", Design.Palette.Bronze400),
                 new("arm_elf_hearthbloom_scout", "Hearthbloom Explorer [ชุดนักสำรวจฮาร์ธบลูม]", "armor", 3, "P.DEF +40 | AGI +6 | MOVEMENT +5%", Design.Palette.Success,
-                    "res://studio-cache/outfit_elf_hearthbloom_scout.glb", HideBodyRegions: new[] { "BodyTorsoMesh", "BodyLegsMesh", "BodyFeetMesh" },
+                    "res://studio-cache/outfit_elf_hearthbloom_scout.glb", HideBodyRegions: new[] { "BodyTorsoMesh", "BodyArmsMesh", "BodyHandsMesh", "BodyLegsMesh", "BodyFeetMesh" },
                     ManifestId: "outfit:elf_hearthbloom_scout"),
                 new("arm_elf_cala_knight", "Cala-Pattern Light Brigandine [เกราะเบาลายคาล่า]", "armor", 4, "P.DEF +85 | VIT +6 | HP +900", Design.Palette.Info,
-                    "res://studio-cache/outfit_elf_cala_knight.glb", HideBodyRegions: new[] { "BodyTorsoMesh", "BodyArmsMesh", "BodyLegsMesh", "BodyFeetMesh" },
+                    "res://studio-cache/outfit_elf_cala_knight.glb", HideBodyRegions: new[] { "BodyTorsoMesh", "BodyArmsMesh", "BodyHandsMesh", "BodyLegsMesh", "BodyFeetMesh" },
                     ManifestId: "outfit:elf_cala_knight"),
             },
             ["hair"] = new()
@@ -100,6 +100,8 @@ namespace AtlasWorld.Client.UI.Widgets
                 new("hair_ponytail", "Knight's Ponytail [หางม้าอัศวิน]", "hair", 2, "FASHION +30 | AGI +2", Design.Palette.Bronze400),
                 new("hair_elf_long_wave", "Elf Long Wave [ผมยาวลอนเอลฟ์]", "hair", 3, "FASHION +45 | CHARM +6", Design.Palette.Gold400,
                     "res://studio-cache/hair_elf_long_wave.glb", AttachBone: "Head", ManifestId: "hair:elf_long_wave"),
+                new("hair_elf_glaze_bob", "Glaze Singer Bob [ผมบ็อบนักร้องเคลือบ]", "hair", 2, "FASHION +30 | CHARM +4", Design.Palette.Sand200,
+                    "res://studio-cache/hair_elf_glaze_bob.glb", AttachBone: "Head", ManifestId: "hair:elf_glaze_bob"),
             },
             ["sets"] = new()
             {

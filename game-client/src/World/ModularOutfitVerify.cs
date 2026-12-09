@@ -19,6 +19,9 @@ namespace AtlasWorld.Client.World
         public const string CmdlineFlag = "--verify-modular-outfit";
         private const string Tag = "[ModularOutfitVerify]";
         private const string HairId = "hair_elf_long_wave";
+        private const string BobHairId = "hair_elf_glaze_bob";
+        private const int MinHemLinks = 6;
+        private const float MinHemDeflectionM = 0.01f;
         private const string ScoutId = "arm_elf_hearthbloom_scout";
         private const string CalaId = "arm_elf_cala_knight";
         private const int ExpectedHairBones = 12;
@@ -99,17 +102,18 @@ namespace AtlasWorld.Client.World
             CheckMountedPart(assembler!, "hair", "hair_elf_long_wave");
             CheckMountedPart(assembler!, "armor", "scout");
             CheckRebindParity("scout", "outfit:elf_hearthbloom_scout", "res://studio-cache/outfit_elf_hearthbloom_scout.glb");
-            CheckMasks(assembler!, "scout", hidden: new[] { "BodyTorsoMesh", "BodyLegsMesh", "BodyFeetMesh" });
+            CheckMasks(assembler!, "scout", hidden: AllRegions);
 
             _hairAttachment = assembler!.GetSlotRoot("hair") as BoneAttachment3D;
             SecondarySpringPhysics? springs = assembler.GetSlotSprings("hair");
             Metric("hair_spring_links", (springs?.ActiveLinkCount ?? 0).ToString());
             Report($"hair springs drive all {ExpectedHairBones} sec_hair_* bones (got {springs?.ActiveLinkCount ?? 0})",
                 springs?.ActiveLinkCount == ExpectedHairBones && CountSecBones() == ExpectedHairBones);
+            await HairSwapCheck(assembler);
 
             BoneAttachment3D? weaponSocket = EquipWeapon(out Node3D? weapon);
             BoneAttachment3D shieldSocket = MountShield(out Node3D shield);
-            await MotionCheck("run", 1.2, 3.5f, weaponSocket, weapon, shieldSocket, shield);
+            await MotionCheck("run", 1.2, 3.5f, weaponSocket, weapon, shieldSocket, shield, hemCheck: assembler);
             await MotionCheck("attack", 1.2, 0f, weaponSocket, weapon, shieldSocket, shield);
 
             WardrobeModal.AttachEquipmentToAvatar(_avatar, CalaId);
@@ -118,7 +122,7 @@ namespace AtlasWorld.Client.World
                 CountChildrenNamed(_master, ModularAvatarAssembler.SlotNodePrefix + "armor") == 1);
             CheckMountedPart(assembler, "armor", "cala");
             CheckRebindParity("cala", "outfit:elf_cala_knight", "res://studio-cache/outfit_elf_cala_knight.glb");
-            CheckMasks(assembler, "cala", hidden: new[] { "BodyTorsoMesh", "BodyArmsMesh", "BodyLegsMesh", "BodyFeetMesh" });
+            CheckMasks(assembler, "cala", hidden: AllRegions);
             await MotionCheck("attack_cala", 1.2, 0f, weaponSocket, weapon, shieldSocket, shield, clip: "attack");
 
             if (OutputDir() is { } dir)
@@ -137,6 +141,26 @@ namespace AtlasWorld.Client.World
             if (OutputDir() is { } baseDir)
                 await RenderSheet(baseDir, "w2c_base_unequipped.png", new[] { ("idle", 0.5) });
             Report($"master skeleton bone count unchanged ({boneCount} -> {_master.GetBoneCount()})", _master.GetBoneCount() == boneCount);
+        }
+
+        private static string[] AllRegions => new[] { "BodyTorsoMesh", "BodyArmsMesh", "BodyLegsMesh", "BodyHandsMesh", "BodyFeetMesh" };
+
+        private async Task HairSwapCheck(ModularAvatarAssembler assembler)
+        {
+            foreach (string id in new[] { BobHairId, HairId })
+            {
+                Node3D? before = assembler.GetSlotRoot("hair");
+                WardrobeModal.AttachEquipmentToAvatar(_avatar, id);
+                await NextFrames(2);
+                Node3D? after = assembler.GetSlotRoot("hair");
+                int links = assembler.GetSlotSprings("hair")?.ActiveLinkCount ?? 0;
+                Metric($"{id}_spring_links", links.ToString());
+                Report($"hair swap to {id}: new slot root, exactly one hair slot node, springs active ({links} links)",
+                    after is BoneAttachment3D && after != before && links > 0 &&
+                    CountChildrenNamed(_master, ModularAvatarAssembler.SlotNodePrefix + "hair") == 1);
+                CheckMountedPart(assembler, "hair", id);
+            }
+            _hairAttachment = assembler.GetSlotRoot("hair") as BoneAttachment3D;
         }
 
         private void CheckResolution()
@@ -277,6 +301,8 @@ namespace AtlasWorld.Client.World
                     for (int i = 0; i < m.Skin.GetBindCount(); i++)
                     {
                         string name = m.Skin.GetBindName(i);
+                        if (name.StartsWith("sec_", StringComparison.OrdinalIgnoreCase))
+                            continue;
                         int pb = partSkel.FindBone(name), mb = _master.FindBone(name);
                         if (pb < 0 || mb < 0)
                         {
@@ -339,16 +365,19 @@ namespace AtlasWorld.Client.World
         }
 
         private async Task MotionCheck(string label, double seconds, float speed, BoneAttachment3D? weaponSocket, Node3D? weapon,
-            BoneAttachment3D shieldSocket, Node3D shield, string? clip = null)
+            BoneAttachment3D shieldSocket, Node3D shield, string? clip = null, ModularAvatarAssembler? hemCheck = null)
         {
             clip ??= label;
+            Skeleton3D? hemSkel = hemCheck?.GetSlotRoot("armor") is { } armor ? FindFirst<Skeleton3D>(armor) : null;
+            List<(int bone, int anchor)> hem = HemBones(hemSkel);
+            var hemStats = new HemStats();
             Skeleton3D? hairSkel = _hairAttachment != null ? FindFirst<Skeleton3D>(_hairAttachment) : null;
             var sec = new List<int>();
             if (hairSkel != null)
             {
                 for (int i = 0; i < hairSkel.GetBoneCount(); i++)
                 {
-                    if (hairSkel.GetBoneName(i).StartsWith("sec_hair_", StringComparison.Ordinal))
+                    if (hairSkel.GetBoneName(i).StartsWith("sec_hair_", StringComparison.OrdinalIgnoreCase))
                         sec.Add(i);
                 }
             }
@@ -376,7 +405,7 @@ namespace AtlasWorld.Client.World
                     foreach (int b in sec)
                     {
                         Transform3D pose = hairSkel.GetBoneGlobalPose(b);
-                        if (!pose.Origin.IsFinite() || !pose.Basis.X.IsFinite() || !pose.Basis.Y.IsFinite() || !pose.Basis.Z.IsFinite())
+                        if (!IsFinite(pose))
                         {
                             nonFinite++;
                             continue;
@@ -386,6 +415,8 @@ namespace AtlasWorld.Client.World
                     Vector3 head = (masterWorld * _master.GetBoneGlobalPose(_headBone)).Origin;
                     maxHairDetach = Mathf.Max(maxHairDetach, _hairAttachment!.GlobalTransform.Origin.DistanceTo(head));
                 }
+                if (hemSkel != null)
+                    SampleHem(hemSkel, hem, masterWorld, hemCheck!.GetSlotSprings("armor")?.CurrentBodyScale ?? 1f, hemStats);
                 foreach (BoneAttachment3D? socket in new[] { weaponSocket, shieldSocket })
                 {
                     if (socket == null)
@@ -422,6 +453,103 @@ namespace AtlasWorld.Client.World
             Report($"{label}: weapon/shield stay parented to their sockets", socketsAttached);
             if (clip == "attack")
                 Report($"{label}: right hand animates (travel {handTravel:F3}m > 0.05)", handTravel > 0.05f);
+            if (hemCheck == null)
+                return;
+            int hemLinks = hemCheck.GetSlotSprings("armor")?.ActiveLinkCount ?? 0;
+            Metric("hem_links", hemLinks.ToString());
+            Metric("hem_max_deflection_m", hemStats.MaxDeflection.ToString("F4"));
+            Metric("hem_min_leg_clearance_m", hemStats.MinClearance.ToString("F4"));
+            Metric("hem_clearance_samples", hemStats.ClearanceSamples.ToString());
+            Metric("hem_nonfinite", hemStats.NonFinite.ToString());
+            Metric("outfit_core_pose_max_mm", (hemStats.CorePoseMaxM * 1000f).ToString("F3"));
+            Report($"{label}: armor springs drive >= {MinHemLinks} coat-tail links (links={hemLinks}, sec_hem bones={hem.Count})",
+                hemLinks >= MinHemLinks && hem.Count >= MinHemLinks);
+            Report($"{label}: 0 NaN/Inf coat-tail bone transforms (got {hemStats.NonFinite})", hemSkel != null && hemStats.NonFinite == 0);
+            Report($"{label}: armor core bones follow the master pose (max {hemStats.CorePoseMaxM * 1000f:F3}mm <= 1)",
+                hemSkel != null && hemStats.CorePoseMaxM <= SocketToleranceM);
+            Report($"{label}: coat-tails deflect from rest ({hemStats.MaxDeflection:F4}m > {MinHemDeflectionM})", hemStats.MaxDeflection > MinHemDeflectionM);
+            Report($"{label}: 0 coat-tail leg clip (min thigh-capsule clearance {hemStats.MinClearance:F4}m >= 0 over {hemStats.ClearanceSamples} samples)",
+                hemStats.ClearanceSamples > 0 && hemStats.MinClearance >= 0f);
+        }
+
+        private sealed class HemStats
+        {
+            public float MaxDeflection, MinClearance = float.PositiveInfinity, CorePoseMaxM;
+            public int ClearanceSamples, NonFinite;
+        }
+
+        private static bool IsFinite(Transform3D xf) =>
+            xf.Origin.IsFinite() && xf.Basis.X.IsFinite() && xf.Basis.Y.IsFinite() && xf.Basis.Z.IsFinite();
+
+        /// <summary>sec_hem_* bones with their nearest non-sec ancestor, whose pose carries the bone rigidly when springs rest.</summary>
+        private static List<(int bone, int anchor)> HemBones(Skeleton3D? skel)
+        {
+            var hem = new List<(int, int)>();
+            for (int i = 0; skel != null && i < skel.GetBoneCount(); i++)
+            {
+                if (!skel.GetBoneName(i).StartsWith("sec_hem_", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                int anchor = skel.GetBoneParent(i);
+                while (anchor >= 0 && skel.GetBoneName(anchor).StartsWith("sec_", StringComparison.OrdinalIgnoreCase))
+                    anchor = skel.GetBoneParent(anchor);
+                if (anchor >= 0)
+                    hem.Add((i, anchor));
+            }
+            return hem;
+        }
+
+        private void SampleHem(Skeleton3D skel, List<(int bone, int anchor)> hem, Transform3D masterWorld, float bodyScale, HemStats stats)
+        {
+            Transform3D world = skel.GlobalTransform;
+            for (int b = 0; b < skel.GetBoneCount(); b++)
+            {
+                string name = skel.GetBoneName(b);
+                if (name.StartsWith("sec_", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                int m = _master.FindBone(name);
+                float d = m < 0 ? float.PositiveInfinity : (world * skel.GetBoneGlobalPose(b).Origin).DistanceTo(masterWorld * _master.GetBoneGlobalPose(m).Origin);
+                if (!(d <= stats.CorePoseMaxM) && !float.IsInfinity(stats.CorePoseMaxM))
+                    stats.CorePoseMaxM = float.IsNaN(d) ? float.PositiveInfinity : d;
+            }
+            foreach ((int bone, int anchor) in hem)
+            {
+                Transform3D pose = skel.GetBoneGlobalPose(bone);
+                if (!IsFinite(pose))
+                {
+                    stats.NonFinite++;
+                    continue;
+                }
+                Vector3 posed = world * pose.Origin;
+                Transform3D rest = skel.GetBoneGlobalRest(bone);
+                Transform3D rigid = skel.GetBoneGlobalPose(anchor) * skel.GetBoneGlobalRest(anchor).AffineInverse() * rest;
+                stats.MaxDeflection = Mathf.Max(stats.MaxDeflection, posed.DistanceTo(world * rigid.Origin));
+                int parent = skel.GetBoneParent(bone);
+                // Chain roots are pinned to the hips; only spring-driven points (child links) can be pushed off the legs.
+                if (skel.GetBoneName(parent).StartsWith("sec_", StringComparison.OrdinalIgnoreCase))
+                    SampleLegClearance(posed, masterWorld, bodyScale, stats);
+                if (skel.GetBoneChildren(bone).Length == 0)
+                {
+                    // The last link's tail swings furthest, extended along the parent-to-bone rest vector as the springs do.
+                    Vector3 restTail = rest.Origin + (rest.Origin - skel.GetBoneGlobalRest(parent).Origin);
+                    SampleLegClearance(world * (pose * (rest.AffineInverse() * restTail)), masterWorld, bodyScale, stats);
+                }
+            }
+        }
+
+        private void SampleLegClearance(Vector3 point, Transform3D masterWorld, float bodyScale, HemStats stats)
+        {
+            foreach ((string up, string knee) in new[] { ("LeftUpLeg", "LeftLeg"), ("RightUpLeg", "RightLeg") })
+            {
+                int u = _master.FindBone(up), k = _master.FindBone(knee);
+                if (u < 0 || k < 0)
+                    continue;
+                Vector3 a = masterWorld * _master.GetBoneGlobalPose(u).Origin, b = masterWorld * _master.GetBoneGlobalPose(k).Origin;
+                float clearance = point.DistanceTo(Geometry3D.GetClosestPointToSegment(point, a, b)) -
+                    SecondarySpringPhysics.ThighCapsuleRadius(a.DistanceTo(b), bodyScale);
+                stats.ClearanceSamples++;
+                if (!(clearance >= stats.MinClearance))
+                    stats.MinClearance = float.IsNaN(clearance) ? float.NegativeInfinity : clearance;
+            }
         }
 
         private async Task RenderSheet(string dir, string file, (string clip, double t)[] poses)
@@ -530,7 +658,7 @@ namespace AtlasWorld.Client.World
             int n = 0;
             for (int i = 0; s != null && i < s.GetBoneCount(); i++)
             {
-                if (s.GetBoneName(i).StartsWith("sec_hair_", StringComparison.Ordinal))
+                if (s.GetBoneName(i).StartsWith("sec_hair_", StringComparison.OrdinalIgnoreCase))
                     n++;
             }
             return n;

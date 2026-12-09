@@ -1008,7 +1008,7 @@ def main():
         ear_style=args.ear_style,
         hair_wave=args.hair_wave,
         add_gold_hairpin=True,
-        collar_z=0.764,
+        figure_height_m=args.height,
     )
 
     # 8. Import all 11 canonical actions from source anims and align arm rest-pose difference

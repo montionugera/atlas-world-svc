@@ -78,6 +78,7 @@
       "requireRestPose": true,
       "maxTriangles": 15000,
       "maxBytes": 2936012,
+      "maxExtraBones": 12,
       "maxTextureSize": 1024,
       "requiredStates": [],
       "requiredSlotFields": ["slot", "hideBodyRegions", "baseSkeleton", "rights"],
