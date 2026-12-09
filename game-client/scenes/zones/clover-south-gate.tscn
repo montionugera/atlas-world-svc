@@ -690,9 +690,6 @@ transform = Transform3D(-0.920505, 0, -0.390731, 0, 1, 0, 0.390731, 0, -0.920505
 [node name="crop_golden_meadow_patch_15" parent="Kit" instance=ExtResource("p0")]
 transform = Transform3D(-0.743145, 0, 0.669131, 0, 1, 0, -0.669131, 0, -0.743145, 56.5749, 0, 34)
 
-[node name="shrub_meadow_cluster_08" parent="Kit" instance=ExtResource("p8")]
-transform = Transform3D(0.233445, 0, 0.97237, 0, 1, 0, -0.97237, 0, 0.233445, 40.5, 0, 9)
-
 [node name="shrub_meadow_cluster_09" parent="Kit" instance=ExtResource("p8")]
 transform = Transform3D(0.930418, 0, -0.366501, 0, 1, 0, 0.366501, 0, 0.930418, 54.5, 0, 39)
 
