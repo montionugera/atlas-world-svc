@@ -259,10 +259,32 @@ mod tests {
     }
 
     #[test]
-    fn test_hitbox_heights_stay_inside_character_scale_law() {
+    fn test_hitbox_heights_match_character_scale_law() {
+        let doc: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../content/studio/world_history_and_concept.json"
+        ))
+        .unwrap();
+        let law = &doc["character_scale_law"];
+        let (lo, hi) = (
+            law["height_range_meters"][0].as_f64().unwrap() as f32,
+            law["height_range_meters"][1].as_f64().unwrap() as f32,
+        );
         for race in AtlasRace::ALL {
+            let key = match race {
+                AtlasRace::HumanDemiHuman => "human",
+                AtlasRace::OgreOrc => "orc",
+                other => other.as_key(),
+            };
+            let want = law["race_heights_m"][key].as_f64().expect(key) as f32;
             let h = race.profile().hitbox_height_m;
-            assert!((1.10..=1.60).contains(&h), "{race:?} hitbox {h} m");
+            assert!(
+                (h - want).abs() < 1e-4,
+                "{key}: hitbox {h} m != law {want} m"
+            );
+            assert!(
+                (lo..=hi).contains(&h),
+                "{key}: hitbox {h} m outside [{lo}, {hi}]"
+            );
         }
     }
 
