@@ -5036,8 +5036,9 @@
     "title": "Split godot-client into disjoint 3D Option B lanes (godot-core, godot-world-audio, godot-char-battle)",
     "from_idea": "I-475",
     "created_at": "2026-12-09T08:17:50.409684+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "gina",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-09T08:25:58.764413+00:00"
   }
 ]
