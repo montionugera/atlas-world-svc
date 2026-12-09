@@ -28,7 +28,7 @@
   "civilization_style": {
     "culture_archetype": "Pottery-craft agrarian guilds and Lantern-Keepers",
     "architecture_motif": "Glazed teapot-domed cottages, brick archways, and waterwheel bakeries",
-    "character_scale_adaptation": "All cottages use 2.0 by 1.5 meter keyhole doorways, 0.14 meter step risers, 0.85 meter bakery counters, and clover grass capped at 0.25 meters so 1.05 meter Sprouts have unobstructed sightlines."
+    "character_scale_adaptation": "All cottages use 2.0 by 1.5 meter keyhole doorways, 0.14 meter step risers, 0.85 meter bakery counters, and clover grass capped at 0.25 meters so 1.40 meter Sprouts have unobstructed sightlines."
   },
   "travel_links": [
     {
@@ -91,7 +91,7 @@
     },
     "character_scale_consistency": {
       "verified": true,
-      "evidence": "Enforces 2.0x1.5m keyhole doorways, 0.14m stair risers, 0.85m shop counters, and 0.25m clover grass for 0.90 to 1.20 meter characters."
+      "evidence": "Enforces 2.0x1.5m keyhole doorways, 0.14m stair risers, 0.85m shop counters, and 0.25m clover grass for 1.10 to 1.60 meter characters."
     },
     "spatial_and_ecological_consistency": {
       "verified": true,

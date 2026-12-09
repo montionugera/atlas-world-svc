@@ -63449,7 +63449,7 @@
       "automated_ci_validators": [
         "Three-Tier Asset Resolve Check",
         "ORM + Emission Shader Parameter Linter",
-        "90–120cm Character Scale Law Clearance Gate"
+        "110–160cm Character Scale Law Clearance Gate"
       ]
     },
     {
@@ -63522,7 +63522,7 @@
     },
     {
       "gate_id": "techart-07-validator-clover-south-gate-foliage-scale",
-      "gate_name": "Clover South Gate — 90–120cm Character Scale Law & Foliage Height Validator",
+      "gate_name": "Clover South Gate — 110–160cm Character Scale Law & Foliage Height Validator",
       "pipeline_stage_category": "Polygon_Bone_Shader_Validator",
       "zone_id": "zone-field-clover-south-gate",
       "dungeon_id": "",
@@ -63532,7 +63532,7 @@
       "asset_resolve_tier_status": "100% Scale-Law Compliant (1.40m Cute Kid Reference Avatar Head 100% Visible Above Grass/Bushes)",
       "polygon_and_bone_budget": "Grass <= 0.35m / Bush <= 0.65m / Mob Rig <= 4,200 Tris & <= 48 Bones / Wind Vertex Shader",
       "automated_ci_validators": [
-        "90–120cm Character Scale Law Automated Bounding-Box Gate",
+        "110–160cm Character Scale Law Automated Bounding-Box Gate",
         "Skeletal Rig <= 64 Bone & <= 4 Weights/Vertex Validator",
         "Foliage Alpha-Scissor Overdraw Budget Gate"
       ]
@@ -64236,7 +64236,7 @@
       "loc": "75316:116922",
       "architectural_principle_enforced": "1_Internal_Customer_Embedded_DX",
       "capabilities_and_ssot_hooks": [
-        "Overlays 90–120cm (1.40m) Character Silhouette Against 12–16m Town Plazas & >=6.0m Corridors",
+        "Overlays 110–160cm (1.40m) Character Silhouette Against 12–16m Town Plazas & >=6.0m Corridors",
         "Flags Camera Occlusion, Doorway Clipping (>2.6m) & Stair Step Height (>0.16m) Violations",
         "Synchronizes Town Archetype Plates with 3D Godot Navigation Clearance"
       ]
@@ -66138,7 +66138,7 @@
       "studio_ring": "Ring_B_Platform_Tools_Squad",
       "studio_role": "Technical_Artist_Pipeline_DCC",
       "tooling_pillar_stage": "Stage_2_Asset_And_Build_Pipeline",
-      "milestone_title": "Ring B · Technical Artist (Pipeline & DCC) Sign-Off #1: 3-Tier GLB Asset Resolve, <=12.5k Tris & 90–120cm Cute Scale Gate (D15, D71)",
+      "milestone_title": "Ring B · Technical Artist (Pipeline & DCC) Sign-Off #1: 3-Tier GLB Asset Resolve, <=12.5k Tris & 110–160cm Cute Scale Gate (D15, D71)",
       "zone_id": "zone-town-kilnwatch-bastion",
       "dungeon_id": "",
       "floor_id": "",

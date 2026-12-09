@@ -8,7 +8,7 @@ Deliver assets to this spec so they drop into the game with no rework. Questions
 
 ## Transform
 - **Scale: 1 unit = 1 metre** (see [unit-contract.md](./unit-contract.md)). Apply/freeze all transforms before export.
-- **Character height band:** standard slim-adventurer characters follow the `0.90–1.20 m` scale law (`1.05 m` reference; see `.claude/agents/asset-forge-director.md` and `content/studio/world_history_and_concept.json`). Boss tiers (`RAID_BOSS` / `MVP_GOD_SUBORDINATE` / `GOD_SEALED`) scale to `>= 7.35 m`. Realistic-proportion humanoids (`~1.8 m`) apply only when explicitly briefed.
+- **Character height band:** standard slim-adventurer characters follow the `1.10–1.60 m` scale law (`1.40 m` reference, per-race `race_heights_m`; SSoT `content/studio/world_history_and_concept.json#character_scale_law`, read via `scripts/lib/scale_anchor.py`). Boss tiers (`RAID_BOSS` / `MVP_GOD_SUBORDINATE` / `GOD_SEALED`) scale to `>= 9.80 m`. Realistic-proportion humanoids (`~1.8 m`) apply only when explicitly briefed.
 - **Forward axis: −Z** (Godot 4.7 convention). **Up: +Y.**
 - **Pivot/origin:** characters at the **feet** (on the ground plane, centered X/Z); props at the **center**.
 
