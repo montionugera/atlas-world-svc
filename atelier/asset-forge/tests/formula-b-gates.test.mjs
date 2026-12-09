@@ -8,6 +8,7 @@ import {
   boundaryLoops,
   collarTop,
   evaluate,
+  neckSeam,
   pokeCount,
   restParity,
   runGates,
@@ -188,6 +189,7 @@ function model() {
         ],
         collarTop: 1.133,
         loops: [],
+        seam: { stepMm: 1.2, pokeMm: -0.8, rimY: 1.115, visibleNeckM: 0.03 },
         withCapelet: false,
       }),
       vanguard: part("outfit", {
@@ -195,6 +197,7 @@ function model() {
         joints: [...master.joints],
         collarTop: 1.12,
         loops: [],
+        seam: { stepMm: 1.5, pokeMm: -1, rimY: 1.115, visibleNeckM: 0.04 },
         withCapelet: true,
       }),
       cape: part("capelet", {
@@ -290,4 +293,61 @@ test("a missing cache file is a FAIL result, not a crash", async () => {
     none.map((r) => r.pass),
     [false],
   );
+});
+
+// Open n-gon tube of radius r(y) (open at both ends) between y0 and y1 around axis (0, 0), as an indexed mesh.
+function tube(rOf, y0, y1, n = 24, rows = 8) {
+  const pos = [];
+  const idx = [];
+  for (let j = 0; j <= rows; j++) {
+    const y = y0 + ((y1 - y0) * j) / rows;
+    for (let i = 0; i < n; i++) {
+      const a = (2 * Math.PI * i) / n;
+      pos.push(rOf(y, a) * Math.cos(a), y, rOf(y, a) * Math.sin(a));
+    }
+  }
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < n; i++) {
+      const [a, b] = [j * n + i, j * n + ((i + 1) % n)];
+      idx.push(a, b, b + n, a, b + n, a + n);
+    }
+  return { pos: Float32Array.from(pos), idx };
+}
+// Face: neck column r 4 cm from the rim (1.115) to 1.165, then the chin juts to 6 cm in front (+Z) only.
+const faceNeck = tube(
+  (y, a) => (y > 1.165 && Math.sin(a) > 0.5 ? 0.06 : 0.04),
+  1.115,
+  1.2,
+  24,
+  17,
+);
+
+test("an outfit flush under the face rim passes; jaw height gives the visible neck", () => {
+  const outfit = tube(
+    (y) => (y > 1.115 ? 0.039 : 0.039 + (1.115 - y)),
+    1.09,
+    1.135,
+  );
+  const s = neckSeam([faceNeck], [outfit], [0, 0], 1.135);
+  assert.ok(Math.abs(s.rimY - 1.115) < 1e-6);
+  assert.ok(s.stepMm < 3, `step ${s.stepMm}`);
+  assert.ok(s.pokeMm <= 0.5, `poke ${s.pokeMm}`);
+  assert.ok(
+    Math.abs(s.visibleNeckM - 0.03) <= 0.006,
+    `visible ${s.visibleNeckM}`,
+  );
+});
+
+test("an outfit neck poking out of the face neck, or a gap under the rim, fails the seam", () => {
+  const wide = tube(() => 0.047, 1.09, 1.135);
+  const s = neckSeam([faceNeck], [wide], [0, 0], 1.135);
+  assert.ok(s.stepMm > 3 && s.pokeMm > 0.5, JSON.stringify(s));
+  const narrow = tube(() => 0.03, 1.09, 1.135);
+  assert.ok(neckSeam([faceNeck], [narrow], [0, 0], 1.135).stepMm > 3);
+  const low = tube(() => 0.039, 1.09, 1.11);
+  assert.equal(neckSeam([faceNeck], [low], [0, 0], 1.11).stepMm, Infinity);
+  const m = model();
+  m.parts.scout.seam = neckSeam([faceNeck], [wide], [0, 0], 1.135);
+  delete m.parts.vanguard.seam;
+  assert.deepEqual(failed(m).sort(), ["scout:neck-seam", "vanguard:neck-seam"]);
 });

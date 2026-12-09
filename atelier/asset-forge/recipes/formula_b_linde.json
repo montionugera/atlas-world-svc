@@ -60,6 +60,8 @@
     "texturePx": 1024,
     "restPosMm": 1.0,
     "restRotDeg": 0.5,
-    "neckClearanceFrac": 0.25
+    "neckClearanceFrac": 0.25,
+    "neckSeamStepMm": 3.0,
+    "neckPokeMm": 0.5
   }
 }

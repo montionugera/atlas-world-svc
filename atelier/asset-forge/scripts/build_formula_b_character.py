@@ -599,8 +599,8 @@ def blender_main(argv):
                     locked += 1
         return locked
 
-    def base_neck_profile(bins=16):
-        """Centre and per-angle radius of the base FaceMesh neck just above the collar seat."""
+    def base_neck_profile():
+        """Base FaceMesh neck as a BVH (sampled per angle and height), its axis centre and its open rim height."""
         reset()
         bpy.ops.import_scene.gltf(filepath=base_glb)
         face = next(ob for ob in bpy.data.objects if ob.type == "MESH" and ob.name.startswith("FaceMesh"))
@@ -609,26 +609,39 @@ def blender_main(argv):
         band = V[(V[:, 2] > nk.z - 0.02) & (V[:, 2] < nk.z + 0.01)]
         band = band[np.hypot(band[:, 0] - nk.x, band[:, 1] - nk.y) < 0.08]
         cx, cy = np.median(band[:, 0]), np.median(band[:, 1])
-        ang = np.arctan2(band[:, 1] - cy, band[:, 0] - cx)
-        r = np.hypot(band[:, 0] - cx, band[:, 1] - cy)
-        k = ((ang + math.pi) / (2 * math.pi) * bins).astype(int) % bins
-        radii = np.array([np.percentile(r[k == i], 25) if (k == i).any() else np.median(r) for i in range(bins)])
-        return float(cx), float(cy), radii
+        rim_z = float(V[np.hypot(V[:, 0] - cx, V[:, 1] - cy) < 0.07, 2].min())
+        tree = BVHTree.FromPolygons([Vector(v) for v in V], [p.vertices[:] for p in face.data.polygons])
+        return float(cx), float(cy), tree, rim_z
 
-    def hug_neck(low, ctop, profile):
-        """The Meshy mannequin neck stump is wider than the VRoid neck: draw the top band of the neck column to just
-        inside the VRoid neck so the FaceMesh covers it (no ledge, rim or cap shows)."""
-        cx, cy, radii = profile
-        bins = len(radii)
+    def hug_neck(low, ctop, profile, inset=0.001, blend=0.03, hold=0.012):
+        """Seat the Meshy neck stump flush under the VRoid FaceMesh neck: every wall vertex from the face rim up sits
+        `inset` inside the face neck (per angle and height, in or out), held at the rim radius `hold` below the rim
+        (one remesh edge, so the edge crossing the rim is flush) and blending back to the Meshy shape by `blend`, so no ledge, gap or overhang shows at the seam. Neck-cap interior vertices (at the
+        collar top, under a quarter of the target radius) stay put; the coarse remesh spans the rim with triangles
+        from the cap ring, so that ring must reach the wall."""
+        cx, cy, tree, rim_z = profile
+        band = lambda v: v.co.z > rim_z - blend and math.hypot(v.co.x - cx, v.co.y - cy) < 0.09
+        bm = bmesh.new()
+        bm.from_mesh(low.data)  # the quad remesh rings the neck with ~5 verts: cut its edges so the stump can be round
+        bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if all(band(v) for v in e.verts)], cuts=2,
+                                  use_grid_fill=True)
+        bm.to_mesh(low.data)
+        bm.free()
         moved = 0
         for v in low.data.vertices:
             c = v.co
             dx, dy = c.x - cx, c.y - cy
             r = math.hypot(dx, dy)
-            w = smoothstep(ctop - 0.025, ctop - 0.008, c.z)
-            target = radii[int((math.atan2(dy, dx) + math.pi) / (2 * math.pi) * bins) % bins] - 0.003
-            if w <= 0 or r < 1e-6 or r > 0.09 or r <= target:
+            if r < 1e-6 or r > 0.09 or c.z <= rim_z - blend:
                 continue
+            o = Vector((cx, cy, max(c.z, rim_z + 0.001)))
+            hit = tree.ray_cast(o, Vector((dx / r, dy / r, 0)), 0.12)[0]
+            if hit is None:
+                continue
+            target = (hit - o).length - inset
+            if c.z > ctop - 0.003 and r < 0.25 * target:
+                continue
+            w = smoothstep(rim_z - blend, rim_z - hold, c.z)
             k = (r + w * (target - r)) / r
             c.x, c.y = cx + dx * k, cy + dy * k
             moved += 1
@@ -645,8 +658,7 @@ def blender_main(argv):
         ctop = rep["collar_z"]
         cut_above(src, ctop + 0.0005)
         low, proxy, rep["remesh"] = remesh(src, o["quadFaces"], recipe["remeshInputTris"])
-        rep["neck_hug"] = {"vroid_neck_r": [round(float(neck_profile[2].min()), 4), round(float(neck_profile[2].max()), 4)],
-                           "moved_verts": hug_neck(low, ctop, neck_profile)}
+        rep["neck_hug"] = {"face_rim_z": round(neck_profile[3], 4), "moved_verts": hug_neck(low, ctop, neck_profile)}
         img = bake(src, low, name, recipe["bakePx"])
         rep["tint"] = retint_skin(low, img, set(o["skinBones"]), ctop)
         rep["remesh"]["normal_loops_kept_own"] = transfer_normals(proxy, low)
@@ -857,7 +869,7 @@ def blender_main(argv):
         if tris([hair]) > B["hairTris"]:
             mod = hair.modifiers.new("Decimate", "DECIMATE")
             mod.decimate_type, mod.use_collapse_triangulate = "COLLAPSE", True
-            mod.vertex_group, mod.invert_vertex_group, mod.vertex_group_factor = bangs.name, True, 1000.0
+            mod.vertex_group, mod.invert_vertex_group, mod.vertex_group_factor = "VG_PROTECT_BANGS", True, 1000.0
             target = B["hairTris"] - 20
             dg = bpy.context.evaluated_depsgraph_get
             for i in range(24):

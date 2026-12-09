@@ -273,7 +273,14 @@ const REPORT = join(
 );
 test(
   "F-390 built outfits: L/R symmetric, vanguard wrists overlap the hands, zero clip poke-through, draped capelet",
-  { skip: !existsSync(REPORT) && "outfits not built (gitignored cache)" },
+  {
+    skip:
+      !(
+        existsSync(REPORT) &&
+        JSON.parse(readFileSync(REPORT, "utf8")).outfit_elf_hearthbloom_scout
+      ) &&
+      "F-390 outfits not in the cache (absent, or superseded by Formula B)",
+  },
   () => {
     const rep = JSON.parse(readFileSync(REPORT, "utf8"));
     for (const name of [

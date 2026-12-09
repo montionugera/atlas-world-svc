@@ -98,6 +98,100 @@ export function pokeCount(cap, bangs, cell = 0.005) {
   return n;
 }
 
+/** Triangles (9 floats each) of indexed meshes with a vertex in the y range [lo, hi]. */
+export function triSoup(meshes, lo, hi) {
+  const out = [];
+  for (const { pos, idx } of meshes)
+    for (let t = 0; t < idx.length; t += 3) {
+      const v = [0, 1, 2].map((k) => 3 * idx[t + k]);
+      if (v.every((i) => pos[i + 1] < lo) || v.every((i) => pos[i + 1] > hi))
+        continue;
+      for (const i of v) out.push(pos[i], pos[i + 1], pos[i + 2]);
+    }
+  return Float32Array.from(out);
+}
+
+/** Outermost hit (m) of a horizontal ray from the neck axis at height y, angle a, within maxR; -1 on a miss. */
+export function radialHit(tris, axis, y, a, maxR = 0.12) {
+  const [dx, dz] = [Math.cos(a), Math.sin(a)];
+  let best = -1;
+  for (let i = 0; i < tris.length; i += 9) {
+    const e1 = [
+      tris[i + 3] - tris[i],
+      tris[i + 4] - tris[i + 1],
+      tris[i + 5] - tris[i + 2],
+    ];
+    const e2 = [
+      tris[i + 6] - tris[i],
+      tris[i + 7] - tris[i + 1],
+      tris[i + 8] - tris[i + 2],
+    ];
+    const p = [-e2[1] * dz, dz * e2[0] - dx * e2[2], dx * e2[1]];
+    const det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
+    if (Math.abs(det) < 1e-12) continue;
+    const s = [axis[0] - tris[i], y - tris[i + 1], axis[1] - tris[i + 2]];
+    const u = (s[0] * p[0] + s[1] * p[1] + s[2] * p[2]) / det;
+    if (u < 0 || u > 1) continue;
+    const q = [
+      s[1] * e1[2] - s[2] * e1[1],
+      s[2] * e1[0] - s[0] * e1[2],
+      s[0] * e1[1] - s[1] * e1[0],
+    ];
+    const v = (dx * q[0] + dz * q[2]) / det;
+    if (v < 0 || u + v > 1) continue;
+    const t = (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det;
+    if (t > 0 && t <= maxR) best = Math.max(best, t);
+  }
+  return best;
+}
+
+/**
+ * Face-neck / outfit seam (glTF Y-up, front +Z). rimY: lowest FaceMesh vertex in the neck column. stepMm: max
+ * |face - outfit| radius just above the rim over 72 angles (a miss on either side is Infinity: a hole or a gap).
+ * pokeMm: max outfit vertex radius past the face neck between the rim and the collar top. visibleNeckM: chin
+ * underside (first height where the front face radius jumps 1.5 cm past the neck) minus the collar top.
+ */
+export function neckSeam(face, outfit, axis, collarTopY, column = 0.09) {
+  let rimY = Infinity;
+  for (const { pos } of face)
+    for (let i = 0; i < pos.length; i += 3)
+      if (Math.hypot(pos[i] - axis[0], pos[i + 2] - axis[1]) < column)
+        rimY = Math.min(rimY, pos[i + 1]);
+  const ft = triSoup(face, rimY - 0.01, rimY + 0.12);
+  const ot = triSoup(outfit, rimY - 0.01, collarTopY + 0.01);
+  const y0 = rimY + 0.002;
+  let stepMm = 0;
+  for (let k = 0; k < 72; k++) {
+    const a = (k * Math.PI) / 36;
+    const [rf, ro] = [
+      radialHit(ft, axis, y0, a),
+      radialHit(ot, axis, y0, a, column),
+    ];
+    stepMm = Math.max(
+      stepMm,
+      rf < 0 || ro < 0 ? Infinity : 1000 * Math.abs(rf - ro),
+    );
+  }
+  let pokeMm = -Infinity;
+  for (const { pos } of outfit)
+    for (let i = 0; i < pos.length; i += 3) {
+      const [x, y, z] = [pos[i] - axis[0], pos[i + 1], pos[i + 2] - axis[1]];
+      const r = Math.hypot(x, z);
+      if (y <= y0 || y > collarTopY || r > column || r < 1e-6) continue;
+      const rf = radialHit(ft, axis, y, Math.atan2(z, x));
+      pokeMm = Math.max(pokeMm, rf < 0 ? Infinity : 1000 * (r - rf));
+    }
+  const front = Math.PI / 2;
+  const neckR = radialHit(ft, axis, rimY + 0.01, front);
+  let jawY = NaN;
+  for (let y = rimY + 0.01; y < rimY + 0.12; y += 0.001)
+    if (radialHit(ft, axis, y, front) > neckR + 0.015) {
+      jawY = y;
+      break;
+    }
+  return { rimY, stepMm, pokeMm, jawY, visibleNeckM: jawY - collarTopY };
+}
+
 /** Joint world-matrix parity (column-major 4x4): max position mm and rotation degrees over shared joints. */
 export function restParity(part, base) {
   let mm = 0;
@@ -182,6 +276,12 @@ export function evaluate(model, budgets, coreJoints) {
         `${name}:neck`,
         p.collarTop < neckLimit,
         `collar top ${p.collarTop.toFixed(4)} < ${neckLimit.toFixed(4)} (neck ${base.neckY.toFixed(4)}, Head ${base.headY.toFixed(4)})`,
+      );
+      const sm = p.seam ?? { stepMm: NaN, pokeMm: NaN, visibleNeckM: NaN };
+      gate(
+        `${name}:neck-seam`,
+        sm.stepMm <= budgets.neckSeamStepMm && sm.pokeMm <= budgets.neckPokeMm,
+        `rim step ${sm.stepMm?.toFixed(2)}/${budgets.neckSeamStepMm} mm, poke ${sm.pokeMm?.toFixed(2)}/${budgets.neckPokeMm} mm (rim y ${sm.rimY?.toFixed(4)}), visible neck ${sm.visibleNeckM?.toFixed(4)} m`,
       );
       const boots = p.loops.filter((l) => l.minY < base.kneeY).length;
       const bodice = p.loops.filter(
@@ -357,6 +457,12 @@ export async function runGates(recipePath, cacheDir) {
       withCapelet: Boolean(o.capelet),
       collarTop: collarTop(pos, neck, 0.07),
       loops,
+      seam: neckSeam(
+        b.prims.filter((p) => p.mesh === "FaceMesh"),
+        g.prims,
+        [neck[0], neck[2]],
+        collarTop(pos, neck, 0.07),
+      ),
     };
     looks[name] = [hairName, name];
     if (o.capelet) {

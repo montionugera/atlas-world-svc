@@ -46,6 +46,8 @@ BUDGET = {"char_elf_f_base": (5500, 1_100_000), "hair_elf_long_wave": (3500, 600
           "acc_elf_silvercrest_capelet": (1000, 600_000)}
 LEGACY_ALIAS = {"outfit_elf_cala_knight": "outfit_elf_silvercrest_vanguard"}  # Wave 3B ModularOutfitVerify path
 FACE_TRIS, BODY_TRIS = 2200, 2450  # F-393: base total <= 4,700 (body is a hidden fallback under Formula B outfits)
+NECK_RIM_BELOW_M, NECK_COLUMN_M = 0.02, 0.13  # FaceMesh neck: skin above this plane within the column (no arm)
+NECK_TAPER_ABOVE_M = 0.01  # the neck column radius is taken here (above the donor trapezius flare)
 MAX_TEX = 1024
 EXPRESSIONS = {"eye_blink": ("Blink", 12), "eye_happy": ("Joy", 2), "eye_angry": ("Angry", 0),
                "eye_surprised": ("Surprised", 4), "eye_sorrow": ("Sorrow", 3)}
@@ -467,12 +469,99 @@ def blender_main(argv):
         obj.evaluated_get(dg).to_mesh_clear()
         return n
 
-    def decimate_with_keys(obj, target, keep_pred):
-        """Edit-mode collapse on the faces keep_pred rejects (shape keys survive edit-mode decimation)."""
+    def torso_below_rim(bone):
+        return "Spine" if bone in HEAD_BONES else bone  # neck skin under the rim plane stays with the torso
+
+    def neck_cloth_to_skin(body, polys):
+        """The donor top's neck straps have no skin under them: above the rim they become skin (nearest skin UV) and
+        join the FaceMesh, where taper_neck draws them onto the neck column, so the neck is a closed tube when
+        Formula B outfits hide the torso."""
+        from mathutils.kdtree import KDTree
+        me = body.data
+        skin = next(i for i, m in enumerate(me.materials) if "Body_00" in m.name and "SKIN" in m.name)
+        uv = me.uv_layers.active.data
+        loops = [li for p in me.polygons if p.material_index == skin for li in p.loop_indices]
+        kd = KDTree(len(loops))
+        for i, li in enumerate(loops):
+            kd.insert(me.vertices[me.loops[li].vertex_index].co, i)
+        kd.balance()
+        for p in polys:
+            p.material_index = skin
+            for li in p.loop_indices:
+                uv[li].uv = uv[loops[kd.find(me.vertices[me.loops[li].vertex_index].co)[1]]].uv
+        me.update()
+        return len(polys)
+
+    def taper_neck(body, rim_z, neck, vids, flare=0.002):
+        """The donor trapezius flares the neck below the neck joint to ~9 cm at the sides; a FaceMesh seated on a
+        foreign body must be a neck column, so from the rim up to NECK_TAPER_ABOVE_M over the neck joint every
+        head-skin vertex (vids) keeps at most the column radius at that top (per direction) plus `flare`. The torso's top edge shares
+        the rim vertices, so the fallback body stays sealed."""
+        from mathutils.bvhtree import BVHTree
+        me = body.data
+        tree = BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [p.vertices[:] for p in me.polygons])
+        z_top = neck.z + NECK_TAPER_ABOVE_M
+        keys = me.shape_keys.key_blocks if me.shape_keys else []
+        moved = 0
+        for v in (me.vertices[i] for i in vids):
+            dx, dy = v.co.x - neck.x, v.co.y - neck.y
+            r = math.hypot(dx, dy)
+            if r < 1e-6 or not rim_z - 1e-4 <= v.co.z < z_top:
+                continue
+            o = Vector((neck.x, neck.y, z_top))
+            hit = tree.ray_cast(o, Vector((dx / r, dy / r, 0)), 0.08)[0]
+            cap = (hit - o).length + flare if hit is not None else r
+            if r <= cap:
+                continue
+            d = Vector((dx, dy, 0)) * (cap / r - 1)
+            v.co += d
+            for k in keys:
+                k.data[v.index].co += d
+            moved += 1
+        me.update()
+        print(f"NECK_TAPER moved {moved} verts, rim z {rim_z:.4f}, top z {z_top:.4f}")
+        return moved
+
+    def snap_rim(obj, rim_z, neck, reach=0.004):
+        """Collapse can lift a few open-rim vertices a few mm off the rim plane (a notch); put them back on it."""
+        bm = bmesh.new()
+        bm.from_mesh(obj.data)
+        ids = [v.index for v in bm.verts if v.is_boundary and rim_z < v.co.z < rim_z + reach
+               and math.hypot(v.co.x - neck.x, v.co.y - neck.y) < NECK_COLUMN_M]
+        bm.free()
+        keys = obj.data.shape_keys.key_blocks if obj.data.shape_keys else []
+        for i in ids:
+            dz = rim_z - obj.data.vertices[i].co.z
+            obj.data.vertices[i].co.z += dz
+            for k in keys:
+                k.data[i].co.z += dz
+        obj.data.update()
+        print(f"NECK_RIM snapped {len(ids)} verts")
+
+    def cut_neck_rim(body, neck):
+        """Insert a horizontal loop through the neck column: FaceMesh ends on it, a round planar rim instead of the
+        jagged dominant-joint staircase. Returns (rim_z, neck centre xy)."""
+        rim_z = neck.z - NECK_RIM_BELOW_M
+        bm = bmesh.new()
+        bm.from_mesh(body.data)
+        col = [f for f in bm.faces if math.hypot(f.calc_center_median().x - neck.x,
+                                                 f.calc_center_median().y - neck.y) < NECK_COLUMN_M + 0.02]
+        geom = list({e for f in col for e in f.edges}) + list({v for f in col for v in f.verts}) + col
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, rim_z), plane_no=(0, 0, 1))
+        bm.to_mesh(body.data)
+        bm.free()
+        body.data.update()
+        return rim_z, (neck.x, neck.y)
+
+    def decimate_with_keys(obj, target, keep_pred, keep_poly=None):
+        """Edit-mode collapse on the faces keep_pred rejects and keep_poly does not pin (shape keys survive
+        edit-mode decimation)."""
         have = tris([obj])
         if have <= target:
             return
-        fixed = set(faces_by_material(obj, keep_pred))
+        pinned = lambda: set(faces_by_material(obj, keep_pred)) | (
+            {p.index for p in obj.data.polygons if keep_poly(p)} if keep_poly else set())
+        fixed = pinned()
         free = sum(len(p.vertices) - 2 for p in obj.data.polygons if p.index not in fixed)
         ratio = max(0.05, 1 - (have - target) / max(1, free))
         bpy.context.view_layer.objects.active = obj
@@ -480,7 +569,7 @@ def blender_main(argv):
             bpy.ops.object.mode_set(mode="EDIT")
             bpy.ops.mesh.select_all(action="DESELECT")
             bpy.ops.object.mode_set(mode="OBJECT")
-            fixed = set(faces_by_material(obj, keep_pred))
+            fixed = pinned()
             for p in obj.data.polygons:
                 p.select = p.index not in fixed
             bpy.ops.object.mode_set(mode="EDIT")
@@ -612,7 +701,14 @@ def blender_main(argv):
                             and not (dominant_bone(body, p) in bodice
                                      or (dominant_bone(body, p) == "Hips" and p.center.z >= hips_z))])
         mat_of = lambda p: body.data.materials[p.material_index].name
-        head_idx = [p.index for p in body.data.polygons if is_head_skin(mat_of(p), dominant_bone(body, p))]
+        rim_z, (nx, ny) = cut_neck_rim(body, pos["neck"])
+        in_neck = lambda p: (p.center.z > rim_z and math.hypot(p.center.x - nx, p.center.y - ny) < NECK_COLUMN_M
+                             and BONE_REGION.get(dominant_bone(body, p)) not in ("BodyArmsMesh", "BodyHandsMesh"))
+        straps = {p.index for p in body.data.polygons if "Tops" in mat_of(p) and p.center.z > rim_z}
+        neck_cloth_to_skin(body, [body.data.polygons[i] for i in straps])
+        head_idx = [p.index for p in body.data.polygons if "SKIN" in mat_of(p) and p.center.z > rim_z
+                    and (p.index in straps or in_neck(p) or is_head_skin(mat_of(p), dominant_bone(body, p)))]
+        taper_neck(body, rim_z, pos["neck"], {v for i in head_idx for v in body.data.polygons[i].vertices})
         head_skin = split_faces(body, head_idx, "HeadSkin")
         snap = normal_snapshot(body)
         decimate(body, BODY_TRIS)
@@ -620,7 +716,7 @@ def blender_main(argv):
         regions = []
         for r in list(REGIONS)[:-1]:
             regions.append(split_faces(body, [p.index for p in body.data.polygons
-                                              if region_of(mat_of(p), dominant_bone(body, p)) == r], r))
+                                              if region_of(mat_of(p), torso_below_rim(dominant_bone(body, p))) == r], r))
         body.name = body.data.name = list(REGIONS)[-1]
         regions.append(body)
         bpy.ops.object.select_all(action="DESELECT")
@@ -630,7 +726,9 @@ def blender_main(argv):
         bpy.ops.object.join()
         face.name = face.data.name = "FaceMesh"
         snap = normal_snapshot(face)
-        decimate_with_keys(face, FACE_TRIS, lambda n: "SKIN" not in n and "FaceMouth" not in n)
+        decimate_with_keys(face, FACE_TRIS, lambda n: "SKIN" not in n and "FaceMouth" not in n,
+                           keep_poly=lambda p: any(abs(face.data.vertices[v].co.z - rim_z) < 1e-4 for v in p.vertices))
+        snap_rim(face, rim_z, pos["neck"])
         transfer_normals(face, {m: v for m, v in snap.items() if "SKIN" in m or "FaceMouth" in m})
         objs = [face, *regions]
         leaks = {(o.name, k): n for o in objs for k, region in CLOTH_REGION.items() if o.name != region
