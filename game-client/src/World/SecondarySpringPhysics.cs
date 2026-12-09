@@ -25,6 +25,9 @@ namespace AtlasWorld.Client.World
 
         // Head-to-foot rest span of the ~1.0 m chibi rigs the body collider sizes below were tuned on.
         private const float TunedBodySpanM = 0.72f;
+        private const float MinBodyScale = 0.5f;
+        private const float MaxBodyScale = 2.5f;
+        private static bool s_warnedUnscaledBody;
 
         private enum ChainCategory
         {
@@ -151,6 +154,15 @@ namespace AtlasWorld.Client.World
             _facingSignZ = DetectRestFacingSignZ();
             if (_headBoneIdx >= 0 && _leftFootIdx >= 0)
                 _restBodySpan = _colliderSkeleton.GetBoneGlobalRest(_headBoneIdx).Origin.Y - _colliderSkeleton.GetBoneGlobalRest(_leftFootIdx).Origin.Y;
+            if (!(_restBodySpan > 1e-3f && float.IsFinite(_restBodySpan)))
+            {
+                _restBodySpan = 0f;
+                if (!s_warnedUnscaledBody)
+                {
+                    s_warnedUnscaledBody = true;
+                    GD.PushWarning($"SecondarySpringPhysics: no usable Head/LeftFoot rest span on '{_colliderSkeleton.Name}'; body colliders use the unscaled k=1 sizes");
+                }
+            }
 
             int boneCount = _skeleton.GetBoneCount();
             var secIndices = new List<int>();
@@ -905,8 +917,15 @@ namespace AtlasWorld.Client.World
             return skelWorld.Origin + new Vector3(0f, 0.74f * BodyScale(skelWorld), 0f);
         }
 
-        private float BodyScale(Transform3D skelWorld) =>
-            _restBodySpan > 1e-3f ? _restBodySpan * skelWorld.Basis.Y.Length() / TunedBodySpanM : 1f;
+        public float CurrentBodyScale => BodyScale(_colliderSkeleton.GlobalTransform);
+
+        private float BodyScale(Transform3D skelWorld)
+        {
+            if (_restBodySpan <= 0f)
+                return 1f;
+            float k = _restBodySpan * skelWorld.Basis.Y.Length() / TunedBodySpanM;
+            return float.IsFinite(k) ? Mathf.Clamp(k, MinBodyScale, MaxBodyScale) : 1f;
+        }
 
         private float DetectRestFacingSignZ()
         {
@@ -1012,11 +1031,11 @@ namespace AtlasWorld.Client.World
                 };
             }
 
-            AddThighCapsule(skelWorld, _leftUpLegIdx, _leftLegIdx, capsules, ref capsuleCount);
-            AddThighCapsule(skelWorld, _rightUpLegIdx, _rightLegIdx, capsules, ref capsuleCount);
+            AddThighCapsule(skelWorld, _leftUpLegIdx, _leftLegIdx, k, capsules, ref capsuleCount);
+            AddThighCapsule(skelWorld, _rightUpLegIdx, _rightLegIdx, k, capsules, ref capsuleCount);
         }
 
-        private void AddThighCapsule(Transform3D skelWorld, int upLegIdx, int legIdx, Span<CapsuleCollider> capsules, ref int capsuleCount)
+        private void AddThighCapsule(Transform3D skelWorld, int upLegIdx, int legIdx, float k, Span<CapsuleCollider> capsules, ref int capsuleCount)
         {
             if (upLegIdx < 0 || legIdx < 0 || capsuleCount >= capsules.Length)
                 return;
@@ -1029,10 +1048,10 @@ namespace AtlasWorld.Client.World
             {
                 PointAWorld = hip,
                 PointBWorld = knee,
-                RadiusM = ThighCapsuleRadius(thighLen)
+                RadiusM = ThighCapsuleRadius(thighLen, k)
             };
         }
 
-        public static float ThighCapsuleRadius(float thighLenM) => Mathf.Clamp(thighLenM * 0.2f, 0.025f, 0.07f);
+        public static float ThighCapsuleRadius(float thighLenM, float k = 1f) => Mathf.Clamp(thighLenM * 0.2f, 0.025f * k, 0.07f * k);
     }
 }

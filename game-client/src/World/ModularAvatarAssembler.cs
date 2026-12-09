@@ -52,6 +52,7 @@ namespace AtlasWorld.Client.World
             public SecondarySpringPhysics? Springs;
             public Skeleton3D? PartSkeleton;
             public (int Master, int Part)[] CorePoseMap = Array.Empty<(int, int)>();
+            public int MasterBoneCount;
         }
 
         private readonly Dictionary<string, Slot> _slots = new(StringComparer.Ordinal);
@@ -122,6 +123,12 @@ namespace AtlasWorld.Client.World
                 rebound[i] = skin;
                 localToSkeleton[i] = RelativeTransform(meshes[i], partSkeleton);
             }
+            (int Master, int Part)[] corePoseMap = Array.Empty<(int, int)>();
+            if (keepPartSkeleton && !TryBuildCorePoseMap(partSkeleton, out corePoseMap, out string mapError))
+            {
+                partRoot.Free();
+                return Fail($"outfit '{scene.ResourcePath}': {mapError}");
+            }
 
             Unequip(slot);
             var container = new Node3D { Name = SlotNodePrefix + slot };
@@ -129,16 +136,25 @@ namespace AtlasWorld.Client.World
             if (keepPartSkeleton)
             {
                 // Spring bones (sec_*) exist only on the part rig, so it stays whole and follows the master pose by copy.
+                var keep = new HashSet<Node>();
+                foreach (Node mounted in new List<Node>(meshes) { partSkeleton })
+                {
+                    for (Node? n = mounted; n != null && n != partRoot; n = n.GetParent())
+                        keep.Add(n);
+                }
+                StripUnmounted(partRoot, keep);
                 partRoot.Transform = RelativeTransform(partSkeleton, partRoot).AffineInverse();
                 container.AddChild(partRoot);
                 EntityView.ApplyAnimeToonShading(container, EntityKind.Player);
+                var springs = new SecondarySpringPhysics(partSkeleton, MasterSkeleton);
                 _slots[slot] = new Slot
                 {
                     Root = container,
                     HiddenRegions = regions,
                     PartSkeleton = partSkeleton,
-                    CorePoseMap = BuildCorePoseMap(partSkeleton),
-                    Springs = new SecondarySpringPhysics(partSkeleton, MasterSkeleton),
+                    CorePoseMap = corePoseMap,
+                    MasterBoneCount = MasterSkeleton.GetBoneCount(),
+                    Springs = springs.ActiveLinkCount > 0 ? springs : null,
                 };
                 RefreshBodyMasks();
                 return true;
@@ -214,16 +230,17 @@ namespace AtlasWorld.Client.World
         {
             foreach (Slot slot in _slots.Values)
             {
-                if (slot.Springs == null || !IsInstanceValid(slot.Root))
+                if ((slot.Springs == null && slot.PartSkeleton == null) || !IsInstanceValid(slot.Root))
                     continue;
                 // The attachment otherwise follows the bone only after the deferred skeleton update, one frame late.
                 (slot.Root as BoneAttachment3D)?.OnSkeletonUpdate();
-                if (slot.PartSkeleton != null)
+                if (slot.PartSkeleton != null && IsInstanceValid(slot.PartSkeleton) && IsInstanceValid(MasterSkeleton) &&
+                    MasterSkeleton.GetBoneCount() == slot.MasterBoneCount)
                 {
                     foreach ((int master, int part) in slot.CorePoseMap)
                         slot.PartSkeleton.SetBonePose(part, MasterSkeleton.GetBonePose(master));
                 }
-                slot.Springs.Step(delta);
+                slot.Springs?.Step(delta);
             }
         }
 
@@ -332,17 +349,53 @@ namespace AtlasWorld.Client.World
             return false;
         }
 
-        private (int Master, int Part)[] BuildCorePoseMap(Skeleton3D partSkeleton)
+        /// <summary>Maps every non-<c>sec_*</c> part bone onto the same-named master bone with the same parent name.</summary>
+        private bool TryBuildCorePoseMap(Skeleton3D partSkeleton, out (int Master, int Part)[] map, out string error)
         {
-            var map = new List<(int, int)>();
+            var pairs = new List<(int, int)>();
+            map = Array.Empty<(int, int)>();
+            error = "";
             for (int part = 0; part < partSkeleton.GetBoneCount(); part++)
             {
                 string name = partSkeleton.GetBoneName(part);
-                int master = IsSecBone(name) ? -1 : MasterSkeleton.FindBone(name);
-                if (master >= 0)
-                    map.Add((master, part));
+                if (IsSecBone(name))
+                    continue;
+                int master = MasterSkeleton.FindBone(name);
+                if (master < 0)
+                {
+                    error = $"core bone '{name}' is missing from the master skeleton";
+                    return false;
+                }
+                string partParent = ParentName(partSkeleton, part), masterParent = ParentName(MasterSkeleton, master);
+                if (partParent != masterParent)
+                {
+                    error = $"core bone '{name}' parent '{partParent}' differs from master parent '{masterParent}'";
+                    return false;
+                }
+                pairs.Add((master, part));
             }
-            return map.ToArray();
+            map = pairs.ToArray();
+            return true;
+        }
+
+        private static string ParentName(Skeleton3D skeleton, int bone)
+        {
+            int parent = skeleton.GetBoneParent(bone);
+            return parent < 0 ? "" : skeleton.GetBoneName(parent);
+        }
+
+        private static void StripUnmounted(Node node, HashSet<Node> keep)
+        {
+            foreach (Node child in node.GetChildren())
+            {
+                if (!keep.Contains(child))
+                {
+                    node.RemoveChild(child);
+                    child.Free();
+                }
+                else if (child is not MeshInstance3D { Skin: not null })
+                    StripUnmounted(child, keep);
+            }
         }
 
         private static Transform3D RelativeTransform(Node3D node, Node ancestor)

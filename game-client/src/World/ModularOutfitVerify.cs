@@ -301,7 +301,7 @@ namespace AtlasWorld.Client.World
                     for (int i = 0; i < m.Skin.GetBindCount(); i++)
                     {
                         string name = m.Skin.GetBindName(i);
-                        if (name.StartsWith("sec_", StringComparison.Ordinal))
+                        if (name.StartsWith("sec_", StringComparison.OrdinalIgnoreCase))
                             continue;
                         int pb = partSkel.FindBone(name), mb = _master.FindBone(name);
                         if (pb < 0 || mb < 0)
@@ -370,14 +370,14 @@ namespace AtlasWorld.Client.World
             clip ??= label;
             Skeleton3D? hemSkel = hemCheck?.GetSlotRoot("armor") is { } armor ? FindFirst<Skeleton3D>(armor) : null;
             List<(int bone, int anchor)> hem = HemBones(hemSkel);
-            float hemDeflection = 0f, hemClearance = float.PositiveInfinity;
+            var hemStats = new HemStats();
             Skeleton3D? hairSkel = _hairAttachment != null ? FindFirst<Skeleton3D>(_hairAttachment) : null;
             var sec = new List<int>();
             if (hairSkel != null)
             {
                 for (int i = 0; i < hairSkel.GetBoneCount(); i++)
                 {
-                    if (hairSkel.GetBoneName(i).StartsWith("sec_hair_", StringComparison.Ordinal))
+                    if (hairSkel.GetBoneName(i).StartsWith("sec_hair_", StringComparison.OrdinalIgnoreCase))
                         sec.Add(i);
                 }
             }
@@ -405,7 +405,7 @@ namespace AtlasWorld.Client.World
                     foreach (int b in sec)
                     {
                         Transform3D pose = hairSkel.GetBoneGlobalPose(b);
-                        if (!pose.Origin.IsFinite() || !pose.Basis.X.IsFinite() || !pose.Basis.Y.IsFinite() || !pose.Basis.Z.IsFinite())
+                        if (!IsFinite(pose))
                         {
                             nonFinite++;
                             continue;
@@ -416,7 +416,7 @@ namespace AtlasWorld.Client.World
                     maxHairDetach = Mathf.Max(maxHairDetach, _hairAttachment!.GlobalTransform.Origin.DistanceTo(head));
                 }
                 if (hemSkel != null)
-                    SampleHem(hemSkel, hem, masterWorld, ref hemDeflection, ref hemClearance);
+                    SampleHem(hemSkel, hem, masterWorld, hemCheck!.GetSlotSprings("armor")?.CurrentBodyScale ?? 1f, hemStats);
                 foreach (BoneAttachment3D? socket in new[] { weaponSocket, shieldSocket })
                 {
                     if (socket == null)
@@ -457,14 +457,29 @@ namespace AtlasWorld.Client.World
                 return;
             int hemLinks = hemCheck.GetSlotSprings("armor")?.ActiveLinkCount ?? 0;
             Metric("hem_links", hemLinks.ToString());
-            Metric("hem_max_deflection_m", hemDeflection.ToString("F4"));
-            Metric("hem_min_leg_clearance_m", hemClearance.ToString("F4"));
+            Metric("hem_max_deflection_m", hemStats.MaxDeflection.ToString("F4"));
+            Metric("hem_min_leg_clearance_m", hemStats.MinClearance.ToString("F4"));
+            Metric("hem_clearance_samples", hemStats.ClearanceSamples.ToString());
+            Metric("hem_nonfinite", hemStats.NonFinite.ToString());
+            Metric("outfit_core_pose_max_mm", (hemStats.CorePoseMaxM * 1000f).ToString("F3"));
             Report($"{label}: armor springs drive >= {MinHemLinks} coat-tail links (links={hemLinks}, sec_hem bones={hem.Count})",
                 hemLinks >= MinHemLinks && hem.Count >= MinHemLinks);
-            Report($"{label}: coat-tails deflect from rest ({hemDeflection:F4}m > {MinHemDeflectionM})", hemDeflection > MinHemDeflectionM);
-            Report($"{label}: 0 coat-tail leg clip (min thigh-capsule clearance {hemClearance:F4}m >= 0)",
-                hem.Count > 0 && hemClearance >= 0f);
+            Report($"{label}: 0 NaN/Inf coat-tail bone transforms (got {hemStats.NonFinite})", hemSkel != null && hemStats.NonFinite == 0);
+            Report($"{label}: armor core bones follow the master pose (max {hemStats.CorePoseMaxM * 1000f:F3}mm <= 1)",
+                hemSkel != null && hemStats.CorePoseMaxM <= SocketToleranceM);
+            Report($"{label}: coat-tails deflect from rest ({hemStats.MaxDeflection:F4}m > {MinHemDeflectionM})", hemStats.MaxDeflection > MinHemDeflectionM);
+            Report($"{label}: 0 coat-tail leg clip (min thigh-capsule clearance {hemStats.MinClearance:F4}m >= 0 over {hemStats.ClearanceSamples} samples)",
+                hemStats.ClearanceSamples > 0 && hemStats.MinClearance >= 0f);
         }
+
+        private sealed class HemStats
+        {
+            public float MaxDeflection, MinClearance = float.PositiveInfinity, CorePoseMaxM;
+            public int ClearanceSamples, NonFinite;
+        }
+
+        private static bool IsFinite(Transform3D xf) =>
+            xf.Origin.IsFinite() && xf.Basis.X.IsFinite() && xf.Basis.Y.IsFinite() && xf.Basis.Z.IsFinite();
 
         /// <summary>sec_hem_* bones with their nearest non-sec ancestor, whose pose carries the bone rigidly when springs rest.</summary>
         private static List<(int bone, int anchor)> HemBones(Skeleton3D? skel)
@@ -472,10 +487,10 @@ namespace AtlasWorld.Client.World
             var hem = new List<(int, int)>();
             for (int i = 0; skel != null && i < skel.GetBoneCount(); i++)
             {
-                if (!skel.GetBoneName(i).StartsWith("sec_hem_", StringComparison.Ordinal))
+                if (!skel.GetBoneName(i).StartsWith("sec_hem_", StringComparison.OrdinalIgnoreCase))
                     continue;
                 int anchor = skel.GetBoneParent(i);
-                while (anchor >= 0 && skel.GetBoneName(anchor).StartsWith("sec_", StringComparison.Ordinal))
+                while (anchor >= 0 && skel.GetBoneName(anchor).StartsWith("sec_", StringComparison.OrdinalIgnoreCase))
                     anchor = skel.GetBoneParent(anchor);
                 if (anchor >= 0)
                     hem.Add((i, anchor));
@@ -483,26 +498,57 @@ namespace AtlasWorld.Client.World
             return hem;
         }
 
-        private void SampleHem(Skeleton3D skel, List<(int bone, int anchor)> hem, Transform3D masterWorld, ref float maxDeflection, ref float minClearance)
+        private void SampleHem(Skeleton3D skel, List<(int bone, int anchor)> hem, Transform3D masterWorld, float bodyScale, HemStats stats)
         {
             Transform3D world = skel.GlobalTransform;
+            for (int b = 0; b < skel.GetBoneCount(); b++)
+            {
+                string name = skel.GetBoneName(b);
+                if (name.StartsWith("sec_", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                int m = _master.FindBone(name);
+                float d = m < 0 ? float.PositiveInfinity : (world * skel.GetBoneGlobalPose(b).Origin).DistanceTo(masterWorld * _master.GetBoneGlobalPose(m).Origin);
+                if (!(d <= stats.CorePoseMaxM) && !float.IsInfinity(stats.CorePoseMaxM))
+                    stats.CorePoseMaxM = float.IsNaN(d) ? float.PositiveInfinity : d;
+            }
             foreach ((int bone, int anchor) in hem)
             {
-                Vector3 posed = world * skel.GetBoneGlobalPose(bone).Origin;
-                Transform3D rigid = skel.GetBoneGlobalPose(anchor) * skel.GetBoneGlobalRest(anchor).AffineInverse() * skel.GetBoneGlobalRest(bone);
-                maxDeflection = Mathf.Max(maxDeflection, posed.DistanceTo(world * rigid.Origin));
-                // Chain roots are pinned to the hips; only spring-driven points (child links) can be pushed off the legs.
-                if (!skel.GetBoneName(skel.GetBoneParent(bone)).StartsWith("sec_", StringComparison.Ordinal))
-                    continue;
-                foreach ((string up, string knee) in new[] { ("LeftUpLeg", "LeftLeg"), ("RightUpLeg", "RightLeg") })
+                Transform3D pose = skel.GetBoneGlobalPose(bone);
+                if (!IsFinite(pose))
                 {
-                    int u = _master.FindBone(up), k = _master.FindBone(knee);
-                    if (u < 0 || k < 0)
-                        continue;
-                    Vector3 a = masterWorld * _master.GetBoneGlobalPose(u).Origin, b = masterWorld * _master.GetBoneGlobalPose(k).Origin;
-                    float clearance = posed.DistanceTo(Geometry3D.GetClosestPointToSegment(posed, a, b)) - SecondarySpringPhysics.ThighCapsuleRadius(a.DistanceTo(b));
-                    minClearance = Mathf.Min(minClearance, clearance);
+                    stats.NonFinite++;
+                    continue;
                 }
+                Vector3 posed = world * pose.Origin;
+                Transform3D rest = skel.GetBoneGlobalRest(bone);
+                Transform3D rigid = skel.GetBoneGlobalPose(anchor) * skel.GetBoneGlobalRest(anchor).AffineInverse() * rest;
+                stats.MaxDeflection = Mathf.Max(stats.MaxDeflection, posed.DistanceTo(world * rigid.Origin));
+                int parent = skel.GetBoneParent(bone);
+                // Chain roots are pinned to the hips; only spring-driven points (child links) can be pushed off the legs.
+                if (skel.GetBoneName(parent).StartsWith("sec_", StringComparison.OrdinalIgnoreCase))
+                    SampleLegClearance(posed, masterWorld, bodyScale, stats);
+                if (skel.GetBoneChildren(bone).Length == 0)
+                {
+                    // The last link's tail swings furthest, extended along the parent-to-bone rest vector as the springs do.
+                    Vector3 restTail = rest.Origin + (rest.Origin - skel.GetBoneGlobalRest(parent).Origin);
+                    SampleLegClearance(world * (pose * (rest.AffineInverse() * restTail)), masterWorld, bodyScale, stats);
+                }
+            }
+        }
+
+        private void SampleLegClearance(Vector3 point, Transform3D masterWorld, float bodyScale, HemStats stats)
+        {
+            foreach ((string up, string knee) in new[] { ("LeftUpLeg", "LeftLeg"), ("RightUpLeg", "RightLeg") })
+            {
+                int u = _master.FindBone(up), k = _master.FindBone(knee);
+                if (u < 0 || k < 0)
+                    continue;
+                Vector3 a = masterWorld * _master.GetBoneGlobalPose(u).Origin, b = masterWorld * _master.GetBoneGlobalPose(k).Origin;
+                float clearance = point.DistanceTo(Geometry3D.GetClosestPointToSegment(point, a, b)) -
+                    SecondarySpringPhysics.ThighCapsuleRadius(a.DistanceTo(b), bodyScale);
+                stats.ClearanceSamples++;
+                if (!(clearance >= stats.MinClearance))
+                    stats.MinClearance = float.IsNaN(clearance) ? float.NegativeInfinity : clearance;
             }
         }
 
@@ -612,7 +658,7 @@ namespace AtlasWorld.Client.World
             int n = 0;
             for (int i = 0; s != null && i < s.GetBoneCount(); i++)
             {
-                if (s.GetBoneName(i).StartsWith("sec_hair_", StringComparison.Ordinal))
+                if (s.GetBoneName(i).StartsWith("sec_hair_", StringComparison.OrdinalIgnoreCase))
                     n++;
             }
             return n;
