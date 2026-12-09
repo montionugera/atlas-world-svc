@@ -16,6 +16,12 @@ uniform float albedo_saturation : hint_range(0.5, 1.6) = 1.08;
 uniform float albedo_gamma : hint_range(0.7, 1.4) = 1.02;
 uniform float harmonize_tree_mode : hint_range(0.0, 2.5) = 0.0;
 uniform float bush_detail_mode : hint_range(0.0, 1.0) = 0.0;
+// Bush mode only: leaf-clump vertex push along the normal (m) and how dark the base sinks into the grass.
+uniform float bush_fringe_amp : hint_range(0.0, 0.3) = 0.0;
+uniform float bush_base_sink : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 bush_core_color : source_color = vec4(0.22, 0.32, 0.14, 1.0);
+// Blossom mode only: 0 keeps the texture hue, 1 pulls petals to soft peach-pink and bark to warm brown.
+uniform float blossom_pastel : hint_range(0.0, 1.0) = 0.0;
 
 uniform vec4 shadow_tint : source_color = vec4(0.38, 0.54, 0.74, 1.0);
 uniform vec4 bounce_tint : source_color = vec4(0.32, 0.52, 0.44, 1.0);
@@ -90,6 +96,11 @@ void vertex() {
         VERTEX += inv_model * disp_w;
     }
 
+    if (bush_detail_mode > 0.5 && bush_fringe_amp > 0.0) {
+        vec3 wq = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+        float clump = value_noise(wq.xz * 5.5 + vec2(wq.y * 4.0, 1.3)) * 0.6 + value_noise(wq.zy * 12.0 + vec2(wq.x * 3.0, -0.7)) * 0.4;
+        VERTEX += NORMAL * (clump - 0.42) * bush_fringe_amp * smoothstep(0.02, 0.25, VERTEX.y);
+    }
     v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
     v_world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
     v_local_y = VERTEX.y;
@@ -104,9 +115,12 @@ void fragment() {
         float bark_luma = dot(raw_tex, vec3(0.299, 0.587, 0.114));
         if (harmonize_tree_mode > 1.5) {
             // Volumetric Blossom Tree: pink petals have r >> g, so blossom bark keys on r - b and low red instead.
-            float is_bark = smoothstep(0.08, 0.24, raw_tex.r - raw_tex.b) * smoothstep(0.55, 0.30, raw_tex.r);
+            float is_bark = mix(smoothstep(0.08, 0.24, raw_tex.r - raw_tex.b) * smoothstep(0.55, 0.30, raw_tex.r),
+                smoothstep(0.88, 0.76, raw_tex.r) * smoothstep(0.45, 0.32, raw_tex.b), step(0.5, blossom_pastel));
             vec3 calm_bark = mix(raw_tex, vec3(bark_luma) * vec3(0.92, 0.82, 0.72), 0.42);
+            calm_bark = mix(calm_bark, vec3(0.30 + bark_luma * 0.55) * vec3(1.0, 0.74, 0.52), blossom_pastel * 0.85);
             vec3 bright_petal = pow(max(raw_tex, vec3(0.001)), vec3(0.96)) * vec3(1.05, 0.98, 1.02);
+            bright_petal = mix(bright_petal, vec3(1.0, 0.80, 0.74) * (0.80 + 0.30 * bark_luma), blossom_pastel * 0.72);
             tex = mix(bright_petal, calm_bark, is_bark);
         } else {
             float is_bark = smoothstep(0.04, 0.16, raw_tex.r - raw_tex.g);
@@ -137,6 +151,8 @@ void fragment() {
         float is_flower_dot = smoothstep(0.06, 0.22, max(COLOR.r, COLOR.b) - COLOR.g);
         vec3 leaf_rich = mix(surf * mix(0.68, 1.24, dapple) * mix(0.72, 1.06, up_lit), surf * mix(0.90, 1.08, dapple), is_flower_dot);
         surf = leaf_rich;
+        float sink = (1.0 - smoothstep(0.0, 0.55, v_local_y)) * bush_base_sink;
+        surf = mix(surf, bush_core_color.rgb * mix(0.85, 1.1, dapple), sink * 0.7);
     }
 
     // Wet shadowed gorge tint for cliff buttresses/arch behind the waterfall
@@ -164,7 +180,7 @@ void fragment() {
     ROUGHNESS = roughness_val;
     SPECULAR = 0.05;
 
-    if (use_normal_map > 0.5) {
+    if (use_normal_map > 0.5 && bush_detail_mode < 0.5) {
         NORMAL_MAP = texture(normal_texture, UV).rgb;
         NORMAL_MAP_DEPTH = normal_strength * (1.0 - clamp(dist_haze * 0.85, 0.0, 0.88));
     } else if (bush_detail_mode > 0.5) {

@@ -35,6 +35,8 @@ uniform float splat_height_contrast : hint_range(0.05, 0.8) = 0.36;
 uniform float maro_gorge_strength : hint_range(0.0, 1.0) = 1.0;
 // Cobble stones per metre (Maro Bell 3.35) and how strongly macro patches swing the meadow between hollow and sunlit greens.
 uniform float cobble_scale : hint_range(1.0, 10.0) = 3.35;
+// Road splat weight below which cobble is cut (clean verge); 0 keeps the soft feathered edge.
+uniform float cobble_edge_cut : hint_range(0.0, 0.6) = 0.0;
 uniform float meadow_variation : hint_range(0.0, 1.0) = 1.0;
 
 varying vec3 v_world_pos;
@@ -199,6 +201,7 @@ void fragment() {
     float splat_warp = (fbm3(wp * 0.95 + vec2(3.1, -2.7)) - 0.5) * 0.30 + (detail - 0.5) * 0.16;
     float slope_rock_boost = smoothstep(0.40, 0.14, up_factor);
     float w_cob = max(0.0, v_splat.r + (h_cob - 0.45) * splat_height_contrast * smoothstep(0.0, 0.16, v_splat.r));
+    w_cob *= cobble_edge_cut > 0.0 ? smoothstep(cobble_edge_cut, cobble_edge_cut + 0.12, v_splat.r) : 1.0;
     float w_rock = max(0.0, max(max(v_splat.b * 0.62, gorge_wet * 0.78), slope_rock_boost * 0.92) + (h_rock - 0.45) * splat_height_contrast * 0.75 + splat_warp * smoothstep(0.0, 0.15, v_splat.b + slope_rock_boost));
     float w_shore = max(0.0, v_splat.a + (h_shore - 0.45) * splat_height_contrast * smoothstep(0.0, 0.16, v_splat.a));
     float w_grass = max(0.08, v_splat.g + (h_grass - 0.45) * splat_height_contrast - splat_warp * 0.35);

@@ -3,6 +3,9 @@ shader_type sky;
 uniform vec3 sky_top_color : source_color = vec3(0.02, 0.24, 0.84);
 uniform vec3 sky_mid_color : source_color = vec3(0.08, 0.46, 0.94);
 uniform vec3 horizon_color : source_color = vec3(0.56, 0.84, 0.98);
+// Clouds fade out between these view elevations (dir.y); end <= start keeps every cloud layer.
+uniform float horizon_cloud_fade_start = 0.0;
+uniform float horizon_cloud_fade_end = 0.0;
 uniform vec3 ground_color : source_color = vec3(0.26, 0.52, 0.82);
 
 uniform vec3 cloud_lit_color : source_color = vec3(1.00, 0.99, 0.96);
@@ -122,7 +125,10 @@ void sky() {
             * (1.0 - smoothstep(0.74, 0.94, dir.y))
             * cirrus_strength;
 
-        float total_cloud = clamp(max(density * 0.94, horizon_cumulus * 0.96), 0.0, 1.0);
+        float horizon_fade = horizon_cloud_fade_end > horizon_cloud_fade_start
+            ? smoothstep(horizon_cloud_fade_start, horizon_cloud_fade_end, dir.y) : 1.0;
+        cirrus *= horizon_fade;
+        float total_cloud = clamp(max(density * 0.94, horizon_cumulus * 0.96), 0.0, 1.0) * horizon_fade;
         if (total_cloud > 0.001) {
             vec2 sun_offset = sun_dir.xz * 0.065;
             float occ = eval_cloud_density(cloud_uv + sun_offset, t);

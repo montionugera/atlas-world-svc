@@ -5,8 +5,9 @@
 [resource]
 resource_name = "mat_tree_blossom"
 shader = ExtResource("1_shader")
-shader_parameter/albedo_tint = Color(0.98, 0.88, 0.93, 1)
-shader_parameter/albedo_saturation = 0.86
+shader_parameter/albedo_tint = Color(1, 0.95, 0.92, 1)
+shader_parameter/albedo_saturation = 0.8
+shader_parameter/blossom_pastel = 1.0
 shader_parameter/albedo_gamma = 1.02
 shader_parameter/harmonize_tree_mode = 2.0
 shader_parameter/shadow_tint = Color(0.5, 0.38, 0.56, 1)

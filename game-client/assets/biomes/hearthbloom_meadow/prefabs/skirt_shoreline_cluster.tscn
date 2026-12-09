@@ -71,7 +71,7 @@ Batch = true
 [node name="maro_v3_volumetric_bushes_MaroV3_VolBush_Lavender_8" type="Marker3D" parent="."]
 transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -1, 0, 1.4)
 script = ExtResource("1_anchor")
-ManifestId = "res://assets/models/env/maro-bell-v3/kit/maro_v3_volumetric_bushes.glb#MaroV3_VolBush_Lavender"
+ManifestId = "res://assets/models/env/maro-bell-v3/kit/maro_v3_volumetric_bushes.glb#MaroV3_VolBush_Blossom"
 Tint = Color(0.72, 0.58, 0.88, 1)
 UniformScale = 0.75
 TerrainOffsetY = -0.16
