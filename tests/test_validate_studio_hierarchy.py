@@ -236,6 +236,47 @@ class ValidateStudioHierarchyTests(unittest.TestCase):
                 f"Expected node band drift violation, got: {errors}",
             )
 
+    def test_scale_law_pins_owner_decision_2026_12_09(self) -> None:
+        repo = Path(__file__).resolve().parents[1]
+        law = json.loads((repo / "content/studio/world_history_and_concept.json").read_text())[
+            "character_scale_law"
+        ]
+        self.assertEqual(law["height_range_meters"], [1.1, 1.6])
+        self.assertEqual(law["reference_height_meters"], 1.4)
+        self.assertEqual(
+            law["race_heights_m"],
+            {"dwarf": 1.15, "furral": 1.2, "human": 1.4, "lunar": 1.4, "dark_lunar": 1.4, "orc": 1.58},
+        )
+        self.assertEqual(law["boss_scale_law"]["min_multiple_of_reference_height"], 7.0)
+        self.assertEqual(law["boss_scale_law"]["min_height_meters"], 9.8)
+        self.assertEqual(law["environment_metrics"]["prop_counter_height_range_meters"], [0.75, 0.95])
+        self.assertTrue(law["head_to_body_ratio"].startswith("1:6 "))
+
+    def test_rejects_node_band_when_law_band_missing(self) -> None:
+        def drop_band(d: dict) -> None:
+            del d["character_scale_law"]["height_range_meters"]
+
+        with self._mutated_files({"world_history_and_concept.json": drop_band}) as studio_dir:
+            errors = validate_studio_directory(studio_dir)
+            self.assertTrue(
+                any("player_scale_band_meters must equal" in err for err in errors),
+                f"Expected node band violation, got: {errors}",
+            )
+
+    def test_rejects_shop_counter_outside_law_range(self) -> None:
+        with self._mutated_files(
+            {
+                "world_history_and_concept.json": lambda d: d["character_scale_law"][
+                    "environment_metrics"
+                ].__setitem__("prop_counter_height_range_meters", [0.75, 0.80])
+            }
+        ) as studio_dir:
+            errors = validate_studio_directory(studio_dir)
+            self.assertTrue(
+                any("shop_counter_height_meters" in err for err in errors),
+                f"Expected counter range violation, got: {errors}",
+            )
+
     def test_scale_anchor_reads_the_law(self) -> None:
         import sys
 

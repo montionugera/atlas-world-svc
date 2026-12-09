@@ -605,7 +605,7 @@ function renderTownOrHuntingAreaBigPictureSvg(activeDistrict, activeNode, active
     category: 'Fortified Wall, Gate Towers & Archways',
     thumb: '/thumbs/buildings/wall_arched.webp',
     hoursOrStatus: 'CANON · Fortified Perimeter & Gate Bastions',
-    summary: `Arched masonry perimeter wall protecting ${activeNode.name}, featuring ${doorH}m × ${doorW}m gate arches sized for 90–120cm Star-Kindled characters.`,
+    summary: `Arched masonry perimeter wall protecting ${activeNode.name}, featuring ${doorH}m × ${doorW}m gate arches sized for 110–160cm Star-Kindled characters.`,
     address: `Perimeter Ring [600m..3400m] · ${activeNode.name} · ${activeDistrict.name || ''}`,
     coordinates: `3D Asset: res://assets/buildings/wall_arched.glb · 4 Gate Bastions`,
     scaleSpecs: `Gate Archway: ${doorH}m H × ${doorW}m W · Rampart Step Riser: ${riserH}m · Bastion Walkway: ${pathWidth}m`,
@@ -624,7 +624,7 @@ function renderTownOrHuntingAreaBigPictureSvg(activeDistrict, activeNode, active
     summary: `${tile.water_feature || 'Warm mineral waterway'} flowing through ${activeNode.name}, spanned by ${roadWidth}m main highway bridges and ${pathWidth}m footbridges.`,
     address: `Waterway Corridor · ${activeNode.name} · ${activeDistrict.name || ''}`,
     coordinates: `Span: 4,000m Waterway · Bridge Clearance: ${roadWidth}m Wide`,
-    scaleSpecs: `Bridge Parapet: 0.95m (chest-high safety rail for 1.40m adventurers) · Bridge Approach Riser: ${riserH}m`,
+    scaleSpecs: `Bridge Parapet: 0.65m (safety rail for 1.40m adventurers) · Bridge Approach Riser: ${riserH}m`,
     inspectId: activeNode.id,
     connections: [
       { label: '🌉 Central Stone Highway Bridge', badge: `${roadWidth}m` },

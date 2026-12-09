@@ -615,11 +615,21 @@ def _validate_districts_and_nodes(
                 if not isinstance(kit, dict):
                     errors.append(f"{n_path}: missing 'asset_kit_bindings' object")
                 else:
-                    law_band = (whc.get("character_scale_law") or {}).get("height_range_meters")
-                    if kit.get("player_scale_band_meters") != law_band:
+                    law = whc.get("character_scale_law") or {}
+                    law_band = law.get("height_range_meters")
+                    if not isinstance(law_band, list) or kit.get("player_scale_band_meters") != law_band:
                         errors.append(
                             f"{n_path}: INV-07 violation: asset_kit_bindings.player_scale_band_meters "
                             f"must equal character_scale_law.height_range_meters {law_band}"
+                        )
+                    counter_range = (law.get("environment_metrics") or {}).get("prop_counter_height_range_meters")
+                    counter = kit.get("shop_counter_height_meters")
+                    if counter is not None and not (
+                        isinstance(counter_range, list) and _in_range(counter, *counter_range)
+                    ):
+                        errors.append(
+                            f"{n_path}: INV-07 violation: asset_kit_bindings.shop_counter_height_meters {counter!r} "
+                            f"must lie within prop_counter_height_range_meters {counter_range}"
                         )
                     if (kit.get("max_grass_height_meters") or 99) > 0.35:
                         errors.append(

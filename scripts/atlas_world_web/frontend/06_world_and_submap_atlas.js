@@ -461,7 +461,7 @@ function renderDungeonSubMapAtlas(dng, tatlas) {
     summary: `Click any green/blue/gold Warp Point on the floor map (or the Floor buttons above) to traverse between ${floors.map(f => f.floor_id).join(' ⇄ ')} or return to the Overland Entrance.`,
     address: `${activeFloor.name} · Entrance loc=${dng.entrance_loc}`,
     coordinates: `Active Floor: ${activeFloor.floor_id} · ${warps.length} Warp Portals`,
-    scaleSpecs: `Corridors ≥7.5m–12.0m wide · Unobstructed camera sightlines for 90–120cm characters`,
+    scaleSpecs: `Corridors ≥7.5m–12.0m wide · Unobstructed camera sightlines for 110–160cm characters`,
     inspectId: dng.studio_node_id,
     connections: warps.map(w => ({ label: w.label, badge: w.target_floor_id }))
   };

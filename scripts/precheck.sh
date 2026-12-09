@@ -536,6 +536,9 @@ world_map_compiler() {
 studio_hierarchy() {
   python3 "$REPO_ROOT/scripts/validate_studio_hierarchy.py" --check || return 1
   python3 -m pytest "$REPO_ROOT/tests/test_world_topology_gates.py" -q -p no:cacheprovider || return 1
+  # F-392: character scale SSoT pinned + law / forge.config.json / races.rs parity (~2s).
+  python3 -m pytest "$REPO_ROOT/tests/test_validate_studio_hierarchy.py" -q -p no:cacheprovider \
+    -k "scale or parity or race or boss or band" || return 1
   # F-329: L0-derived Step 0-3 + Step 4 regenerated in a tmp studio pass WORLD-01..05 with no waivers (~60s).
   python3 -m pytest "$REPO_ROOT/tests/test_l0_derived_map_pipeline.py" -q -p no:cacheprovider || return 1
   # F-343: early map parity EV-1..4, WORLD-06 live locks, peninsula solver (~25s).

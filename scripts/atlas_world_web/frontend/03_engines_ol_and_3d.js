@@ -3777,10 +3777,10 @@ function buildStudioPlaceDrawerHtml(poi) {
           ${poi.coordinates ? `<div class="mono" style="font-size:11px;color:#38bdf8;margin-top:4px">${escapeHtml(poi.coordinates)}</div>` : ''}
         </div>
 
-        <!-- Card 2: Architecture, Walkways & 90–120cm Scale -->
+        <!-- Card 2: Architecture, Walkways & 110–160cm Scale -->
         ${poi.scaleSpecs ? `
           <div style="padding:11px 12px;border-radius:10px;background:#111823;border:1px solid rgba(255,255,255,0.07);margin-bottom:8px">
-            <div style="font-size:10.5px;color:#94a3b8;font-weight:700;text-transform:uppercase">Walkway, Building &amp; 90–120cm Scale</div>
+            <div style="font-size:10.5px;color:#94a3b8;font-weight:700;text-transform:uppercase">Walkway, Building &amp; 110–160cm Scale</div>
             <div style="font-size:11.5px;color:#fde68a;margin-top:4px;line-height:1.45">${escapeHtml(poi.scaleSpecs)}</div>
           </div>
         ` : ''}

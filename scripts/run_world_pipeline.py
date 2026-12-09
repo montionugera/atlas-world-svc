@@ -9,7 +9,7 @@ Executes the deterministic 6-stage Studio Owner loop:
 Stages:
   Stage 1 [Top-Down Studio Hierarchy] : python3 scripts/validate_studio_hierarchy.py --check
                                         Verifies World History and Concept -> Continent -> District -> Town or Hunting Area,
-                                        Five-Pillar Quality Checklists, 90-120cm Scale Law, and INV-01..INV-07.
+                                        Five-Pillar Quality Checklists, 110-160cm Scale Law, and INV-01..INV-07.
   Stage 2 [L4 Map & Runtime Compiler] : python3 scripts/compile_world_maps.py (--check)
                                         Compiles playable v3 3D Map Blueprints and content/maps/_manifest.runtime.json.
   Stage 3 [L0-L3 Canon & Spine Gates] : node scripts/check_content.mjs
@@ -348,7 +348,7 @@ def main() -> int:
             skip_compile,
         ),
         (
-            "Stage 2b · Verify L4 Map Invariants & 90-120cm Scale Law",
+            "Stage 2b · Verify L4 Map Invariants & 110-160cm Scale Law",
             [sys.executable, "-B", "scripts/compile_world_maps.py", "--check"],
             skip_compile,
         ),
@@ -455,7 +455,7 @@ def main() -> int:
     print(
         f"⏱️  TURN SPEED: {total_ms} ms ({speed_grade} · {cache_hits} cache hits) | "
         f"🎯 QUALITY SCORE: {q['overallQualityScorePct']}% (Canon 5-Pillar: {q['canonChecklistPassRatePct']}%, "
-        f"90-120cm Scale: {q['characterScaleCompliancePct']}%, Invariants: {q['sevenGraphInvariantsStatus']})"
+        f"110-160cm Scale: {q['characterScaleCompliancePct']}%, Invariants: {q['sevenGraphInvariantsStatus']})"
     )
     print(
         f"🗺️  STUDIO NODES: {hc['totalNodes']} total "
