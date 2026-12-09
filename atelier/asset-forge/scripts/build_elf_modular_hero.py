@@ -72,6 +72,8 @@ def region_of(material, bone):
     for key, region in CLOTH_REGION.items():
         if key in material:
             return region
+    if bone not in BONE_REGION:
+        raise ValueError(f"{material} face dominated by {bone} has no body region (only SKIN joins FaceMesh)")
     return BONE_REGION[bone]
 
 
@@ -594,10 +596,10 @@ def blender_main(argv):
         decimate_with_keys(face, FACE_TRIS, lambda n: "SKIN" not in n and "FaceMouth" not in n)
         transfer_normals(face, {m: v for m, v in snap.items() if "SKIN" in m or "FaceMouth" in m})
         objs = [face, *regions]
-        leaks = {(o.name, k): sum(len(p.vertices) - 2 for p in o.data.polygons
-                                  if k in o.data.materials[p.material_index].name)
-                 for o, k in ((face, "Tops"), (face, "Shoes"), (regions[3], "Shoes"))}
-        assert not any(leaks.values()) and regions[3].name == "BodyLegsMesh", f"cloth leaked across regions {leaks}"
+        leaks = {(o.name, k): n for o in objs for k, region in CLOTH_REGION.items() if o.name != region
+                 for n in [sum(len(p.vertices) - 2 for p in o.data.polygons
+                               if k in o.data.materials[p.material_index].name)] if n}
+        assert not leaks, f"cloth outside its region (falsifier M1/M2): {leaks}"
         match_tone(face, body_skin="Body_00", face_skin="Face_00")
         prepare_images(objs, alpha_modes(doc), max_px=1024, opaque_px=512)
         limit4(objs)
@@ -770,6 +772,14 @@ def blender_main(argv):
         pilot.check_influences([hair])
         return finish("hair_elf_long_wave", new, [hair], out_dir, animations=False)
 
+    def image_material(name, img):
+        mat = bpy.data.materials.new(name)
+        mat.use_nodes = True
+        tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
+        tex.image = img
+        mat.node_tree.links.new(tex.outputs["Color"], mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+        return mat
+
     def fringe_cards(shell, head):
         """Anime fringe: 9 lens-section locks over the old bangs envelope, side locks longest, tips swept inward."""
         import numpy as np
@@ -827,12 +837,7 @@ def blender_main(argv):
         lum -= 0.03 * (np.sin(u * math.pi * 7) ** 8)  # strand grooves
         px = np.dstack([lum, lum, lum, np.ones_like(lum)]).astype(np.float32)
         img.pixels[:] = px.ravel()
-        mat = bpy.data.materials.new("HairCards")
-        mat.use_nodes = True
-        tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
-        tex.image = img
-        mat.node_tree.links.new(tex.outputs["Color"], mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
-        me.materials.append(mat)
+        me.materials.append(image_material("HairCards", img))
         return obj
 
     def hair_chains(hair, table):
@@ -886,6 +891,11 @@ def blender_main(argv):
                 w[P[:, 0] * s < -0.02 * scale, j] = 0.0
         return w / w.sum(1, keepdims=True)
 
+    def finite(name, a):
+        import numpy as np
+        assert np.all(np.isfinite(a)), f"{name}: non-finite values (an empty selection upstream)"
+        return a
+
     def radius(P, segs, bones):
         """Median distance to the axis of the mid 40 % of bones (the vertices each bone owns)."""
         import numpy as np
@@ -893,6 +903,7 @@ def blender_main(argv):
         own = d.argmin(1)
         idx = [MAP_BONES.index(b) for b in bones]
         pick = np.isin(own, idx) & (t[np.arange(len(P)), own] > 0.3) & (t[np.arange(len(P)), own] < 0.7)
+        assert pick.any(), f"no vertices own the mid span of {bones}"
         return float(np.median(d[np.arange(len(P)), own][pick]))
 
     def base_segments(table, base_P, s_left):
@@ -955,7 +966,7 @@ def blender_main(argv):
         def torso_pt(bpt, x=0.0):
             z = hip_z + (bpt[2] - b_hip) / (b_neck - b_hip) * (neck_z - hip_z)
             y = V[(np.abs(V[:, 2] - z) < 0.01 * H) & (np.abs(V[:, 0]) < 0.08 * H), 1].mean()
-            return np.array([x, y, z])
+            return finite("torso joint", np.array([x, y, z]))
         chain = [torso_pt(bsegs[n][0]) for n in ("Hips", "Spine02", "Spine01", "Spine")]
         neck = np.array([0, chain[-1][1], neck_z])
         head = np.array([0, neck[1], head_z])
@@ -1009,6 +1020,7 @@ def blender_main(argv):
     def albedo(obj):
         """1024 px base-colour image of the single outfit material, its pixels as an (h, w, 4) array."""
         import numpy as np
+        assert len(obj.data.materials) == 1, f"outfit has {len(obj.data.materials)} materials, the conform expects 1"
         mat = obj.data.materials[0]
         img = flat_material(mat, "OPAQUE")
         if max(img.size) > MAX_TEX:
@@ -1084,6 +1096,7 @@ def blender_main(argv):
         for loop in me.loops:
             uv.data[loop.index].uv = tuple(uv_point)
         me.update()
+        finite(name, [v.co[:] for v in me.vertices])
         obj = bpy.data.objects.new(name, me)
         bpy.context.scene.collection.objects.link(obj)
         mark = obj.vertex_groups.new(name="_acc" if weights is None else f"_acc:{weights}")
@@ -1135,7 +1148,7 @@ def blender_main(argv):
                 o.matrix_world = mw
                 out[o.name.split(".")[0]] = o
         for o in list(bpy.data.objects):
-            if o.name not in out:
+            if o not in out.values():
                 bpy.data.objects.remove(o, do_unlink=True)
         return out
 
@@ -1171,7 +1184,9 @@ def blender_main(argv):
         decimate(obj, 60000)
         V = np_verts(obj)
         foot_z = V[:, 2].min()
-        waist = V[np.abs(V[:, 2] - (foot_z + 0.62 * (V[:, 2].max() - foot_z))) < 0.02]
+        tall = V[:, 2].max() - foot_z
+        waist = V[np.abs(V[:, 2] - (foot_z + 0.62 * tall)) < 0.01 * tall]
+        assert len(waist), f"{name}: no waist slab on the input mesh"
         shift = np.array([waist[:, 0].mean(), waist[:, 1].mean(), foot_z])
         V -= shift
         obj.data.vertices.foreach_set("co", V.ravel())
@@ -1209,7 +1224,7 @@ def blender_main(argv):
 
         # conform into base space, then open the hems
         V = np_verts(obj)
-        P = conform(V, map_weights(V, osegs, s_left, H), osegs, bsegs, k)
+        P = finite(f"{name} conform", conform(V, map_weights(V, osegs, s_left, H), osegs, bsegs, k))
         knee_b = (bsegs["LeftLeg"][0][2] + bsegs["RightLeg"][0][2]) / 2
         sole = float(P[:, 2].min())  # the chibi ankle sits higher: soles land off the floor; ease them down below the knee
         P[:, 2] -= sole * np.clip((knee_b - P[:, 2]) / (knee_b - sole), 0, 1)
@@ -1269,7 +1284,7 @@ def blender_main(argv):
                 i = int(np.flatnonzero(where)[np.argmin(dl[where])])
             return fuv[i]
         hem_band = (C[:, 2] < hem_z - 0.01) & (C[:, 2] > hem_z - 0.05) & (dl < 1.6 * r_thigh)
-        legging_uv = texel(where=hem_band if hem_band.any() else (dl < 1.2 * r_thigh))
+        legging_uv = texel(where=hem_band if hem_band.any() else (dl < 1.2 * r_thigh)) if scout else None
         P = np_verts(obj)
         below = (P[:, 2] < hem_z - 0.01) & (P[:, 2] > hem_z - 0.05)
         acc = []
@@ -1301,6 +1316,7 @@ def blender_main(argv):
             def ring_r(p, d):
                 off = arms - p
                 ring = off[np.abs(off @ d) < 0.01]
+                assert len(ring), f"no base arm skin around {p}"
                 return float(np.median(np.linalg.norm(ring - (ring @ d)[:, None] * d, axis=1)))
             for side in ("Left", "Right"):  # the I23D tunic came sleeveless; the plate has green cap sleeves
                 h, t = bsegs[f"{side}Arm"]
@@ -1313,13 +1329,8 @@ def blender_main(argv):
             for side in ("Left", "Right"):
                 e, wr = bsegs[f"{side}ForeArm"]
                 d = (wr - e) / np.linalg.norm(wr - e)
-                pts, radii = [], []
-                for t in (0.68, 0.82, 0.96):
-                    p = e + (wr - e) * t
-                    off = arms - p
-                    ring = off[np.abs(off @ d) < 0.01]
-                    pts.append(p)
-                    radii.append(float(np.median(np.linalg.norm(ring - (ring @ d)[:, None] * d, axis=1))) + 0.004)
+                pts = [e + (wr - e) * t for t in (0.68, 0.82, 0.96)]
+                radii = [ring_r(p, d) + 0.004 for p in pts]
                 acc.append(solid(f"Wrap{side}", *tube(pts, radii, 10), cream, None))
         snap = normal_snapshot(obj)
         decimate(obj, BUDGET[name][0] - 40 - sum(tris([a]) for a in acc))
@@ -1373,10 +1384,11 @@ def blender_main(argv):
                     set_weights(obj, vids, [(bone, 1.0)])
                     n_rigid += len(vids)
         from mathutils.kdtree import KDTree
-        bare = [v.index for v in obj.data.vertices if not any(g.weight > 1e-4 for g in v.groups)]
+        bare = {v.index for v in obj.data.vertices if not any(g.weight > 1e-4 for g in v.groups)}
+        assert len(bare) < len(obj.data.vertices), f"{name}: the weight transfer reached no vertex"
         kd = KDTree(len(obj.data.vertices) - len(bare))
         for v in obj.data.vertices:
-            if v.index not in set(bare):
+            if v.index not in bare:
                 kd.insert(v.co, v.index)
         kd.balance()
         gname = {g.index: g.name for g in obj.vertex_groups}
@@ -1393,13 +1405,13 @@ def blender_main(argv):
         limit4([obj])
         pilot.check_influences([obj])
         rep = finish(name, new, [obj], out_dir, animations=False)
-        rep.update({"source_sha256": hashlib.sha256(open(src, "rb").read()).hexdigest(),
+        with open(src, "rb") as fh:
+            src_sha = hashlib.sha256(fh.read()).hexdigest()
+        rep.update({"source_sha256": src_sha,
                     "k": {g: np.round(np.diag(x) if np.ndim(x) else x, 3).tolist() for g, x in k.items()},
                     "trim_islands": dropped,
                     "len_ratio": {n: round(float(np.linalg.norm(bsegs[n][1] - bsegs[n][0])
                                                  / np.linalg.norm(osegs[n][1] - osegs[n][0])), 3) for n in MAP_BONES},
-                    "osegs": {n: [[round(float(x), 3) for x in p] for p in osegs[n]] for n in ("LeftFoot", "LeftToeBase", "LeftLeg")},
-                    "bsegs": {n: [[round(float(x), 3) for x in p] for p in bsegs[n]] for n in ("LeftFoot", "LeftToeBase", "LeftLeg")},
                     "skirt_verts": int(len(sk)), "rigid_armour_verts": n_rigid, "hem_z": round(hem_z, 3)})
         return rep, P
 
@@ -1418,13 +1430,13 @@ def blender_main(argv):
         cols = long_phi + s_left * np.linspace(math.radians(-65), math.radians(75), 19)  # left shoulder round the back
         rings = (0.0, 0.06, 0.25, 0.5, 0.75, 0.9, 1.0)
         top = neck.z - 0.005
+        drop = [0.06 + 0.08 * (0.5 + 0.5 * math.cos(a - long_phi)) for a in cols]
         grid = []
         prev = None
         for v in rings:
             row = []
             for j, a in enumerate(cols):
-                length = 0.06 + 0.08 * (0.5 + 0.5 * math.cos(a - long_phi))
-                z = top - length * v
+                z = top - drop[j] * v
                 dphi = np.abs((vphi - a + math.pi) % (2 * math.pi) - math.pi)
                 sel = core & (dphi < math.radians(12)) & (np.abs(vanguard_P[:, 2] - z) < 0.015)
                 r = float(vrad[sel].max()) + 0.008 if sel.any() else 0.06
@@ -1433,7 +1445,7 @@ def blender_main(argv):
                 row.append(r)
             prev = row
             grid.append([(ax[0] + r * math.sin(a), ax[1] - r * math.cos(a),
-                          top - (0.06 + 0.08 * (0.5 + 0.5 * math.cos(a - long_phi))) * v) for r, a in zip(row, cols)])
+                          top - dd * v) for r, a, dd in zip(row, cols, drop)])
         nc = len(cols)
         verts = [p for row in grid for p in row]
         faces = [[i * nc + j, i * nc + j + 1, (i + 1) * nc + j + 1, (i + 1) * nc + j]
@@ -1456,11 +1468,7 @@ def blender_main(argv):
         trim = ((vv < 0.08) | (vv > 0.94))[..., None]
         rgbimg = np.where(trim, silver, navy)
         img.pixels[:] = np.dstack([rgbimg, np.ones_like(vv)]).astype(np.float32).ravel()
-        mat = bpy.data.materials.new("Capelet")
-        mat.use_nodes = True
-        tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
-        tex.image = img
-        mat.node_tree.links.new(tex.outputs["Color"], mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+        mat = image_material("Capelet", img)
         me.materials.append(mat)
         extras = {}
         for side, s in (("l", s_left), ("r", -s_left)):
