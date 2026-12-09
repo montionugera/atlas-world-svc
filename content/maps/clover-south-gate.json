@@ -728,7 +728,35 @@
  ],
  "structures": [],
  "props": [],
- "spawnAreas": [],
+ "spawnAreas": [
+  {
+   "id": "kiln_ash_terrace_puff",
+   "mobType": "mob-warm-soot-puff",
+   "count": 4,
+   "x": 86.0,
+   "y": 62.0,
+   "width": 10.0,
+   "height": 10.0
+  },
+  {
+   "id": "dew_basin_beetle",
+   "mobType": "mob-clover-dew-beetle",
+   "count": 5,
+   "x": 40.0,
+   "y": 80.0,
+   "width": 14.0,
+   "height": 10.0
+  },
+  {
+   "id": "west_clover_meadow_beetle",
+   "mobType": "mob-clover-dew-beetle",
+   "count": 4,
+   "x": 24.0,
+   "y": 68.0,
+   "width": 12.0,
+   "height": 12.0
+  }
+ ],
  "staticObstacles": [
   {
    "id": "l1_toll_pillar_w",

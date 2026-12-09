@@ -1,6 +1,6 @@
 # Bestiary — Undertow Monster Roster
 
-`bestiary.json` is a **design-data** roster of 116 monsters for the Undertow
+`bestiary.json` is a **design-data** roster of 118 monsters for the Undertow
 world. It is organised the way a level-band monster database is organised:
 every entry carries a level band, a family, an element, a combat shape, a
 home region, and a faction, so a designer can ask "what fights in the
@@ -83,7 +83,7 @@ like one place.
 ## Body plans (13)
 
 `bodyPlan` exists for one reason: it is the **img2img silhouette anchor** that
-keeps 116 monster illustrations reading as one bestiary instead of 116
+keeps 118 monster illustrations reading as one bestiary instead of 118
 unrelated pictures. The 64 class illustrations already prove the mechanism —
 every one was generated img2img over a shared flat-grey silhouette cut from
 one approved reference row, so proportion, scale, framing, and pose were
