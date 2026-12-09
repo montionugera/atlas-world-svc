@@ -364,7 +364,8 @@ def test_glb_bounds_compose_node_trs(tmp_path):
 
 # ---- #275 self-catch guards + L109/L110 folds ---------------------------------------------------
 
-V3_TREE = "res://assets/models/env/maro-bell-v3/kit/maro_hero_tree_emerald.glb"
+V3_TREE = "res://assets/models/env/maro-clean/tree_emerald_fluffy.glb"
+RETIRED_TREE = "res://assets/models/env/maro-bell-v3/kit/maro_hero_tree_emerald.glb"
 LEGACY_GLB = "res://studio-cache/legacy-broadleaf.glb"
 
 
@@ -385,7 +386,7 @@ def test_legacy_foliage_ban_fails_on_pre_v3_manifest_tree_and_passes_on_maro_v3_
     add_manifest(root, **{"env:maro-broadleaf-tree-a": LEGACY_GLB})
     write(root, "game-client/" + V3_TREE[len("res://"):], glb([-1.0, 0.0, -1.0], [1.0, 5.0, 1.0]))
     append_zone(root, anchor("Hero", ".", (-8, 0, -8), manifest_id=V3_TREE)
-                + anchor("Bush", ".", (-9, 0, -8), manifest_id=V3_TREE + "#MaroV3_VolBush_Berry")
+                + anchor("Bush", ".", (-9, 0, -8), manifest_id="res://assets/models/env/maro-clean/bush_emerald_large.glb")
                 + anchor("Pine", ".", (-10, 0, -8), manifest_id="env:maro-cypress-pine-a"))
     assert verify(root)["ok"]
 
@@ -399,7 +400,13 @@ def test_legacy_foliage_ban_fails_on_pre_v3_manifest_tree_and_passes_on_maro_v3_
     assert "zone.tscn:Old ManifestId=env:maro-bush-b" in msg
     assert f"zone.tscn:Direct ManifestId={LEGACY_GLB}#Leaf" in msg
     assert f"prefab.tscn ext_resource {LEGACY_GLB}" in msg
-    assert "maro_v3_volumetric_bushes" in msg
+    assert "maro-clean/{tree_emerald_fluffy,tree_blossom_fluffy,bush_emerald_large,bush_blossom_small}.glb" in msg
+
+
+def test_retired_hero_tree_is_banned(zone):
+    root, _ = zone
+    append_zone(root, anchor("Back", ".", (-8, 0, -8), manifest_id=RETIRED_TREE))
+    assert "retired ManifestId=" + RETIRED_TREE in detail(verify(root), "legacy_foliage_ban")
 
 
 def route_check(points):
@@ -550,3 +557,116 @@ def test_gpu_report_non_dict_zones_fails_closed(zone, tmp_path, zones):  # L109 
     rp = tmp_path / "gpu.json"
     rp.write_text(json.dumps({"zones": zones}))
     assert "is not an object" in detail(verify(root, gpu_report=rp, skip_gpu=False), "gpu_draw_calls")
+
+
+# ---- F-387 parity guard ---------------------------------------------------------------------------
+
+def test_new_checks_pass_on_the_fixture_zone(zone):
+    report = verify(zone[0])
+    assert report["ok"]
+    for name in ("water_feature_grounding", "landmark_road_clearance"):
+        assert report["zones"][MAP_ID][name]["ok"]
+    for name in ("foliage_shader_parity", "studio_node_legacy_foliage"):
+        assert report["global"][name]["ok"]
+
+
+def test_water_feature_over_dry_ground_fails_and_plunge_pairing_passes(zone):
+    root, doc = zone
+    doc["waterLevel"] = -1.0
+    set_map(root, doc)
+    write(root, "content/maps/test.height.bin", alhg(heights=[0.0] * 1681))
+    append_zone(root, anchor("Cliff_Waterfall_A", ".", (0, 0, 8)))
+    assert "Cliff_Waterfall_A at (0.0,8.0)" in detail(verify(root), "water_feature_grounding")
+    wet = alhg(heights=[-3.0 if (i // 41) * 1.0 - 20 > 10 else 0.0 for i in range(1681)])
+    write(root, "content/maps/test.height.bin", wet)
+    append_zone(root, anchor("Cliff_Plunge_A", ".", (0, 0, 12)))
+    assert "water_feature_grounding" not in failed(verify(root))
+
+
+def test_water_names_exclude_fallen_and_check_instanced_scene_names(zone):
+    assert not s1.is_water_feature_name("Fallen_Log") and not s1.is_water_feature_name("Rockfall_A")
+    assert s1.is_water_feature_name("Cliff_Fall_A")
+    root, doc = zone
+    doc["waterLevel"] = -1.0
+    set_map(root, doc)
+    append_zone(root, f'[node name="Waterfall_Kit" parent="." instance=ExtResource("2_kit")]\n'
+                      f"transform = Transform3D({IDENT}, 0, 0, 8)\n\n")
+    assert "Waterfall_Kit" in detail(verify(root), "water_feature_grounding")
+
+
+def test_landmark_on_road_fails_and_road_spanner_names_are_exempt(zone):
+    root, _ = zone
+    append_zone(root, anchor("L2_Statue", ".", (0, 0, 5), manifest_id="env:tree"))
+    assert "L2_Statue intrudes" in detail(verify(root), "landmark_road_clearance")
+    append_zone(root, anchor("L2_Gate", ".", (0, 0, 9), manifest_id="env:tree"))
+    assert "L2_Gate" not in detail(verify(root), "landmark_road_clearance")
+    assert s1.is_road_spanner("L2_SouthGate", "") and s1.is_road_spanner("L1_Bridge_a", "")
+    assert not s1.is_road_spanner("L3_PlazaFountain", "") and not s1.is_road_spanner("L3_Designer", "")
+    append_zone(root, anchor("L3_Far", ".", (15, 0, 5), manifest_id="env:tree"))
+    assert "L3_Far" not in detail(verify(root), "landmark_road_clearance")
+
+
+def test_obb_hull_distance_is_exact_for_rotated_footprints():
+    diamond = s1.hull2([(0, 1), (1, 0), (0, -1), (-1, 0)])
+    assert s1.hull_seg_dist(diamond, (3, -5), (3, 5)) == pytest.approx(2.0)
+    assert s1.hull_seg_dist(diamond, (0.5, -5), (0.5, 5)) == 0.0
+    assert s1.hull_seg_dist(diamond, (1, 1), (2, 2)) == pytest.approx(math.sqrt(2) / 2)
+
+
+BIOME = ('[ext_resource type="Material" path="res://assets/biomes/b/mat_tree.tres" id="1_m"]\n[resource]\n'
+         'FoliageMaterialsById = {\n"res://assets/m/maro_hero_tree_x.glb": ExtResource("1_m")\n}\n')
+CEL = ('[ext_resource type="Shader" path="res://assets/shaders/maro_v2_sculpted_cel.gdshader" id="1_s"]\n[resource]\n'
+       'shader = ExtResource("1_s")\nshader_parameter/harmonize_tree_mode = {mode}\n')
+BATCHER = 'class ZoneAssetBatcher { Material FoliageFor() { mat.SetShaderParameter("normal_texture", t); } }'
+
+
+def foliage_fixture(root: Path, mode: str, batcher: str = BATCHER):
+    write(root, "game-client/assets/biomes/b/biome_b.tres", BIOME)
+    write(root, "game-client/assets/biomes/b/mat_tree.tres", CEL.format(mode=mode))
+    write(root, "game-client/assets/m/maro_hero_tree_x.glb", glb([0, 0, 0], [1, 1, 1]))
+    write(root, "game-client/src/World/ZoneAssetBatcher.cs", batcher)
+
+
+def test_foliage_harmonize_mode_is_parsed_as_float_above_half(tmp_path):
+    foliage_fixture(tmp_path, "1.0")
+    assert "1 sculpted trees checked" in s1.check_foliage_shader_parity(tmp_path)
+    foliage_fixture(tmp_path, "0.50")
+    with pytest.raises(s1.CheckFail, match="harmonize_tree_mode=0.50"):
+        s1.check_foliage_shader_parity(tmp_path)
+    foliage_fixture(tmp_path, "1")
+    s1.check_foliage_shader_parity(tmp_path)
+    foliage_fixture(tmp_path, "0.0")
+    with pytest.raises(s1.CheckFail):
+        s1.check_foliage_shader_parity(tmp_path)
+
+
+def test_foliage_clean_biome_with_zero_sculpted_trees_keeps_batcher_data_driven_ok(tmp_path):
+    write(tmp_path, "game-client/assets/biomes/b/biome_b.tres", "[resource]\nFoliageMaterialsById = {}\n")
+    write(tmp_path, "game-client/src/World/ZoneAssetBatcher.cs", BATCHER)
+    assert "1 biome files, 0 sculpted" in s1.check_foliage_shader_parity(tmp_path)
+    write(tmp_path, "game-client/src/World/ZoneAssetBatcher.cs", "class ZoneAssetBatcher { void FoliageFor() { } }")
+    with pytest.raises(s1.CheckFail, match="FoliageFor neither routes"):
+        s1.check_foliage_shader_parity(tmp_path)
+
+
+def test_foliage_non_batched_hydration_needs_biome_hook(tmp_path):
+    body = "void H() { var visual = packed.Instantiate(); batcher.Add(visual); %s }"
+    write(tmp_path, "game-client/src/World/HuntingZoneSceneLoader.cs", "class L " + "{ " + body % "// _biome.Apply(visual);" + " }")
+    with pytest.raises(s1.CheckFail, match="skips the biome"):
+        s1.check_foliage_shader_parity(tmp_path)
+    write(tmp_path, "game-client/src/World/HuntingZoneSceneLoader.cs", "class L " + "{ " + body % "_biome.ApplyFoliage(visual);" + " }")
+    s1.check_foliage_shader_parity(tmp_path)
+
+
+def test_foliage_parity_is_clean_on_a_tree_with_no_game_client(tmp_path):
+    assert "0 biome files" in s1.check_foliage_shader_parity(tmp_path)
+    assert "0 studio" in s1.check_studio_node_legacy_foliage(tmp_path)
+
+
+def test_studio_node_legacy_foliage_fails_on_legacy_and_retired_keys(tmp_path):
+    write(tmp_path, "content/studio/nodes/c/hunting-area-ok.json", '{"props": ["env:maro-clean"]}')
+    s1.check_studio_node_legacy_foliage(tmp_path)
+    write(tmp_path, "content/studio/nodes/c/hunting-area-old.json", '{"props": ["env:maro-bush-a"]}')
+    write(tmp_path, "content/studio/nodes/c/hunting-area-ret.json", '{"glb": "maro_hero_tree_meshy.glb"}')
+    with pytest.raises(s1.CheckFail, match=r"hunting-area-old.json env:maro-bush-a.*hunting-area-ret.json retired"):
+        s1.check_studio_node_legacy_foliage(tmp_path)
