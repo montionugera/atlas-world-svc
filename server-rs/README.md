@@ -146,8 +146,10 @@ Wire snapshot (`schemas/game_protocol.fbs`, fields only ever **added**; regenera
 | `ATLAS_DEBUG` | unset | `1`/`true` turns the debug controls on, any other value off. Unset: on only in a debug build (`cargo run`, not `--release`) while neither `NAKAMA_SERVER_KEY` nor `JWT_SECRET` is set (development mode); a release build stays off |
 
 Rooms (`content::map::ROOM_IDS`): `map-for-play`, `map-for-test-projectile`, `map-for-test-deflect`,
-`map-for-test-terrain`, and `map-for-test-large` (4000 x 4000, 10 bots, 200 mobs, spawn at 2000,2000;
-zones in `MapConfig::large_test_map`). Snapshots carry every entity of the room to every client
+`map-for-test-terrain`, `map-for-test-large` (4000 x 4000, 10 bots, 200 mobs, spawn at 2000,2000;
+zones in `MapConfig::large_test_map`), and `clover-south-gate` (140 x 140 Hearthbloom hunting zone loaded
+from `content/maps/clover-south-gate.json` + its `.height.bin`; 13 mobs from its `spawnAreas`, all-grass
+terrain). Snapshots carry every entity of the room to every client
 (no area-of-interest filter), about 44 bytes per entity.
 
 With `RUST_LOG` at its default the server logs `tick timing interval_ms=… work_ms=…`

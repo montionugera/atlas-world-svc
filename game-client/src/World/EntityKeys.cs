@@ -63,6 +63,12 @@ namespace AtlasWorld.Client.World
                 case "tallgrass_tick":
                 case "hybrid":
                     return "mob:hybrid";
+                case "mob-warm-soot-puff":
+                case "warm_soot_puff":
+                    return "mob:warm_soot_puff";
+                case "mob-clover-dew-beetle":
+                case "clover_dew_beetle":
+                    return "mob:clover_dew_beetle";
                 case "mob-bramble-stalker":
                 case "bramble_stalker":
                 case "balanced":
@@ -111,6 +117,12 @@ namespace AtlasWorld.Client.World
                 case "mob-tallgrass-tick":
                 case "hybrid":
                     return "Lv.52 Tallgrass Caster";
+                case "mob-warm-soot-puff":
+                case "warm_soot_puff":
+                    return "Lv.2 Warm Soot-Puff";
+                case "mob-clover-dew-beetle":
+                case "clover_dew_beetle":
+                    return "Lv.1 Clover Dew-Beetle";
                 case "mob-bramble-stalker":
                 case "balanced":
                 case "":

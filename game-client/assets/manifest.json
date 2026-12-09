@@ -2345,6 +2345,52 @@
         "tag": "clover-s3c-kiln-1209",
         "sha256": "0e4dba2529ec94227c69dd05d42b5a69efe49af0cca38fd1ec5cbe3335966d8c"
       }
+    },
+    "mob:warm_soot_puff": {
+      "scene": "res://studio-cache/a131a35d69d230365cb6ebba6111b54b73e3ad08afbce75a620a7daf10870be3.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a25313-637c-738e-b6a5-3e8aff7c278b (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a25313-637c-738e-b6a5-3e8aff7c278b",
+        "tag": "owner-signoff-v1",
+        "sha256": "a131a35d69d230365cb6ebba6111b54b73e3ad08afbce75a620a7daf10870be3"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack"
+        ],
+        "death": "death"
+      }
+    },
+    "mob:clover_dew_beetle": {
+      "scene": "res://studio-cache/4df5d050e013defb9ff3489c7995aa5ee92c7d0f5b900bb62dc05d2604ec4d06.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a25313-6628-7604-8f28-618a3e99901b (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a25313-6628-7604-8f28-618a3e99901b",
+        "tag": "owner-signoff-v1",
+        "sha256": "4df5d050e013defb9ff3489c7995aa5ee92c7d0f5b900bb62dc05d2604ec4d06"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack"
+        ],
+        "death": "death"
+      }
     }
   }
 }

@@ -5,6 +5,7 @@ mod bestiary_and_mob_ai;
 mod border_ghosts_test;
 mod boss_tier_scaling_test;
 mod cast_interruption_test;
+mod clover_south_gate_test;
 mod combat_buffs_and_auras_test;
 mod companion_combat_respawn_test;
 mod companion_spawn_follow_test;

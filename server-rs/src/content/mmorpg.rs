@@ -990,7 +990,7 @@ mod tests {
     #[test]
     fn test_embedded_mmorpg_catalogs_parse() {
         assert_eq!(MMORPG_CATALOG.jobs.len(), 6);
-        assert_eq!(MMORPG_CATALOG.mobs.len(), 4);
+        assert_eq!(MMORPG_CATALOG.mobs.len(), 6);
         assert_eq!(MMORPG_CATALOG.cards.len(), 4);
         assert_eq!(MMORPG_CATALOG.quests.len(), 8);
         assert_eq!(MMORPG_CATALOG.handbook.len(), 3);

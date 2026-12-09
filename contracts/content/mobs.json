@@ -95,5 +95,50 @@
     ],
     "cardId": "card_orc_warlord",
     "assetStudioKey": "mob.orc_warlord"
+  },
+  {
+    "id": "warm_soot_puff",
+    "name": "Warm Soot-Puff",
+    "level": 2,
+    "rank": "E",
+    "element": "Fire",
+    "race": "Formless",
+    "size": "Small",
+    "isMvp": false,
+    "hp": 22,
+    "pAtk": 2,
+    "pDef": 1,
+    "baseExp": 8,
+    "jobExp": 5,
+    "aggroRangeM": 3.0,
+    "leashRangeM": 12.0,
+    "spawnZones": ["clover-south-gate"],
+    "drops": [
+      { "itemId": "potion_minor", "chanceBps": 2000 },
+      { "itemId": "iron_ore", "chanceBps": 600 }
+    ],
+    "cardId": null,
+    "assetStudioKey": "mob.warm_soot_puff"
+  },
+  {
+    "id": "clover_dew_beetle",
+    "name": "Clover Dew-Beetle",
+    "level": 1,
+    "rank": "E",
+    "element": "Earth",
+    "race": "Insect",
+    "size": "Small",
+    "isMvp": false,
+    "hp": 16,
+    "pAtk": 1,
+    "pDef": 1,
+    "baseExp": 5,
+    "jobExp": 3,
+    "aggroRangeM": 0.0,
+    "leashRangeM": 10.0,
+    "spawnZones": ["clover-south-gate"],
+    "drops": [{ "itemId": "potion_minor", "chanceBps": 1500 }],
+    "cardId": null,
+    "assetStudioKey": "mob.clover_dew_beetle"
   }
 ]

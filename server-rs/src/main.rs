@@ -292,6 +292,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         rooms.insert("maro-bell".to_string(), sim);
     }
 
+    if let Some(sim) =
+        AtlasSimulation::from_generated_region("clover-south-gate", seed.wrapping_add(98))
+    {
+        rooms.insert("clover-south-gate".to_string(), sim);
+    }
+
     info!(
         "Initialized {} simulation rooms: {:?}",
         rooms.len(),

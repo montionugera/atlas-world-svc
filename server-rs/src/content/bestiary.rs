@@ -244,8 +244,10 @@ mod tests {
             "Expected at least 30 entries, got {}",
             catalog.len()
         );
-        // The embedded bestiary currently contains 116 entries
-        assert_eq!(catalog.len(), 116);
+        assert_eq!(catalog.len(), 118);
+        for id in ["mob-warm-soot-puff", "mob-clover-dew-beetle"] {
+            assert!(catalog.get_mob(id).is_some(), "{id} missing from bestiary");
+        }
         assert!(!catalog.is_empty());
     }
 

@@ -2241,6 +2241,16 @@ def check_spatial_bundle(path: Path = SPATIAL_BUNDLE_PATH) -> list[str]:
     return []
 
 
+def scene_zone_mobs(bestiary_ids: set[str], maps_dir: Path = MAPS_DIR) -> set[str]:
+    """Mobs spawned by hand-authored scene-first hunting zones (F-373: visualScene + heightmap), which bind mobs as compiled maps do."""
+    bound: set[str] = set()
+    for path in sorted(maps_dir.glob("*.json")):
+        doc = load_json(path)
+        if isinstance(doc, dict) and doc.get("visualScene") and doc.get("heightmap"):
+            bound |= {sp.get("mobType") for sp in doc.get("spawnAreas") or []} & bestiary_ids
+    return bound
+
+
 def verify_compiled_maps(
     compiled_docs: list[dict[str, Any]],
     bestiary: list[dict[str, Any]],
@@ -2303,6 +2313,8 @@ def verify_compiled_maps(
                 errors.append(f"{mid}: spawnArea '{sp.get('id')}' references unknown bestiary mob '{mob_type}'")
             else:
                 bound_mobs.add(mob_type)
+
+    bound_mobs |= scene_zone_mobs(all_bestiary_ids)
 
     missing_continents = expected_continents - bound_continents
     if missing_continents:
