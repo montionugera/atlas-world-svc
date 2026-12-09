@@ -10,6 +10,7 @@ import {
   evaluate,
   neckSeam,
   pokeCount,
+  hairGate,
   restParity,
   runGates,
 } from "../scripts/formula_b_gates.mjs";
@@ -177,7 +178,7 @@ function model() {
             ["lf0", "rf0", "lb0", "rb0"].map((c) => `sec_hair_${c}_${k}`),
           ),
         ],
-        poke: 0,
+        poke: { ok: true, detail: "poke 0" },
       }),
       scout: part("outfit", {
         tris: 8500,
@@ -350,4 +351,14 @@ test("an outfit neck poking out of the face neck, or a gap under the rim, fails 
   m.parts.scout.seam = neckSeam([faceNeck], [wide], [0, 0], 1.135);
   delete m.parts.vanguard.seam;
   assert.deepEqual(failed(m).sort(), ["scout:neck-seam", "vanguard:neck-seam"]);
+});
+
+test("hairGate fails closed without bangs and passes a stripped HairBack only behind real bangs", () => {
+  const bangs = new Float32Array([0, 1.3, 0.1]);
+  assert.equal(hairGate(new Float32Array(), new Float32Array()).ok, false);
+  assert.equal(hairGate(new Float32Array(), bangs).ok, true);
+  assert.equal(
+    hairGate(new Float32Array([0, 1.3, 0.2]), bangs).ok,
+    false,
+  );
 });

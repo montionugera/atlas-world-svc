@@ -131,6 +131,10 @@ def blender_main(argv):
     recipe = json.load(open(args.recipe))
     B = recipe["budgets"]
     master = json.load(open(args.master))
+    out = os.path.realpath(args.out_dir)
+    cache = os.path.realpath(os.path.join(REPO, "game-client", "studio-cache"))
+    if out.startswith(os.path.realpath(REPO) + os.sep) and not (out + os.sep).startswith(cache + os.sep):
+        sys.exit(f"--out-dir {args.out_dir} is a tracked repo path; Meshy-derived outputs go only to {cache}")
     base_glb = os.path.join(args.out_dir, recipe["baseGlb"])
     pos = base_joints(base_glb)
     table = {n: (Vector(h), Vector(t)) for n, (h, t) in joint_table(pos).items()}

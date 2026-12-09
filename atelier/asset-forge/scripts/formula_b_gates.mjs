@@ -98,6 +98,17 @@ export function pokeCount(cap, bangs, cell = 0.005) {
   return n;
 }
 
+/** Bangs must exist; a stripped HairBack (0 verts) passes only with real bangs to hide behind. */
+export function hairGate(cap, bangs) {
+  if (bangs.length === 0)
+    return { ok: false, detail: "no HAIR_01 bangs found" };
+  const n = pokeCount(cap, bangs);
+  return {
+    ok: n === 0,
+    detail: `HairBack verts ${cap.length / 3}${cap.length ? "" : " (stripped)"}, poke ${n}, bangs verts ${bangs.length / 3}`,
+  };
+}
+
 /** Triangles (9 floats each) of indexed meshes with a vertex in the y range [lo, hi]. */
 export function triSoup(meshes, lo, hi) {
   const out = [];
@@ -274,7 +285,7 @@ export function evaluate(model, budgets, coreJoints) {
       );
       gate(
         `${name}:neck`,
-        p.collarTop < neckLimit,
+        Number.isFinite(p.collarTop) && p.collarTop < neckLimit,
         `collar top ${p.collarTop.toFixed(4)} < ${neckLimit.toFixed(4)} (neck ${base.neckY.toFixed(4)}, Head ${base.headY.toFixed(4)})`,
       );
       const sm = p.seam ?? { stepMm: NaN, pokeMm: NaN, visibleNeckM: NaN };
@@ -301,7 +312,7 @@ export function evaluate(model, budgets, coreJoints) {
           sec.length <= budgets.partSecBones,
         `tris ${p.tris}/${budgets.hairTris}, bytes ${p.bytes}/${budgets.hairBytes}, tex ${p.texPx}px, sec ${sec.length}`,
       );
-      gate(`${name}:hairback-poke`, p.poke === 0, `HairBack poke ${p.poke}`);
+      gate(`${name}:hairback-poke`, p.poke.ok, p.poke.detail);
     } else if (p.role === "capelet") {
       gate(
         `${name}:budget`,
@@ -375,7 +386,9 @@ async function readGlb(path) {
     tris: prims.reduce((s, p) => s + p.idx.length / 3, 0),
     texPx: Math.max(
       0,
-      ...root.listTextures().map((t) => Math.max(...(t.getSize() ?? [0, 0]))),
+      ...root
+        .listTextures()
+        .map((t) => Math.max(...(t.getSize() ?? [Infinity, Infinity]))),
     ),
     joints: joints.map((j) => j.getName()),
     parents,
@@ -435,17 +448,17 @@ export async function runGates(recipePath, cacheDir) {
   const parts = {};
   const looks = {};
   const [hairName, hair] = Object.entries(recipe.hair)[0];
-  for (const [name] of Object.entries(recipe.hair)) {
+  for (const [name, h] of Object.entries(recipe.hair)) {
     const g = await readGlb(join(cacheDir, `${name}.glb`));
     const cap = concat(
       g.prims
-        .filter((p) => hair.stripMaterials.some((m) => p.material.includes(m)))
+        .filter((p) => h.stripMaterials.some((m) => p.material.includes(m)))
         .map((p) => p.pos),
     );
     const bangs = concat(
       g.prims.filter((p) => p.material.includes("HAIR_01")).map((p) => p.pos),
     );
-    parts[name] = { ...g, role: "hair", poke: pokeCount(cap, bangs) };
+    parts[name] = { ...g, role: "hair", poke: hairGate(cap, bangs) };
   }
   for (const [name, o] of Object.entries(recipe.outfits)) {
     const g = await readGlb(join(cacheDir, `${name}.glb`));
