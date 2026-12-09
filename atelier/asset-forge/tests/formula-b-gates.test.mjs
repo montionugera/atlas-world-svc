@@ -357,8 +357,5 @@ test("hairGate fails closed without bangs and passes a stripped HairBack only be
   const bangs = new Float32Array([0, 1.3, 0.1]);
   assert.equal(hairGate(new Float32Array(), new Float32Array()).ok, false);
   assert.equal(hairGate(new Float32Array(), bangs).ok, true);
-  assert.equal(
-    hairGate(new Float32Array([0, 1.3, 0.2]), bangs).ok,
-    false,
-  );
+  assert.equal(hairGate(new Float32Array([0, 1.3, 0.2]), bangs).ok, false);
 });
