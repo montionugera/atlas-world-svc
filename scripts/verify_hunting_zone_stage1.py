@@ -3,7 +3,8 @@
 
 A scene-first zone is a map JSON declaring both `visualScene` (res:// .tscn) and `heightmap` (ALHG v1).
 Checks: pair_integrity, alhg_valid, height_parity, anchor_grounding, check_w_clean, nav_connectivity,
-sightline_occlusion, gpu_draw_calls, no_hardcoded_zones, legacy_foliage_ban, route_smoothness.
+sightline_occlusion, gpu_draw_calls, no_hardcoded_zones, legacy_foliage_ban, route_smoothness,
+water_feature_grounding, landmark_road_clearance, foliage_shader_parity, studio_node_legacy_foliage.
 Exit 0 only when every check passes.
 
   python3 scripts/verify_hunting_zone_stage1.py --all-scene-zones --skip-gpu-probe
@@ -28,7 +29,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 CHECKS = ("pair_integrity", "alhg_valid", "height_parity", "anchor_grounding", "check_w_clean",
           "nav_connectivity", "sightline_occlusion", "gpu_draw_calls", "no_hardcoded_zones",
-          "legacy_foliage_ban", "route_smoothness")
+          "legacy_foliage_ban", "route_smoothness", "water_feature_grounding", "landmark_road_clearance",
+          "foliage_shader_parity", "studio_node_legacy_foliage")
 FLOAT_MAX_M = 0.05
 BURIED_MIN_M = -0.60
 SKIRT_OFFSET_RANGE = (-0.45, 0.05)
@@ -49,8 +51,39 @@ IDENTITY = (((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)), (0.0, 0.0, 0.0)
 LEGACY_FOLIAGE = ("env:maro-broadleaf-tree-a", "env:maro-broadleaf-tree-b", "env:maro-apricot-tree-a",
                   "env:maro-apricot-tree-b", "env:maro-blossom-tree-pink", "env:maro-bush-a", "env:maro-bush-b",
                   "env:maro-bush-c")
-V3_FOLIAGE = "res://assets/models/env/maro-bell-v3/kit/{maro_hero_tree_emerald,maro_hero_tree_meshy," \
-             "maro_hero_tree_blossom,maro_v3_volumetric_bushes}.glb"
+V3_FOLIAGE = (
+    "res://assets/models/env/maro-clean/{tree_emerald_fluffy,tree_blossom_fluffy,"
+    "bush_emerald_large,bush_blossom_small}.glb"
+)
+RETIRED_FOLIAGE_RE = re.compile(r"maro_hero_tree_(?:emerald|blossom|meshy)")
+WATER_EXCLUDE_RE = re.compile(
+    r"fallen|rockfall|windfall|landfall|rainfall|snowfall|nightfall|downfall|pitfall",
+    re.IGNORECASE,
+)
+WATER_MATCH_RE = re.compile(
+    r"waterfall|water_?fall|cascade|plunge|(?:aqueduct|spring|cliff|basin|river|brook|stream|pool|creek|pond|"
+    r"terrace|weir|spillway|ledge|lake|canal)[_-]?(?:fall|splash)(?:s|\b|_|\d)",
+    re.IGNORECASE,
+)
+WATER_ROLE_RE = re.compile(
+    r"^(?P<prefix>.*?)(?P<role>waterfall|water_?fall|cascade|plunge|splash|fall)s?"
+    r"(?:_(?P<suffix>[A-Za-z0-9]+))?$",
+    re.IGNORECASE,
+)
+WATER_DRY_TOL_M = 0.05
+WATER_PAIR_MAX_XZ_M = 6.0
+LANDMARK_RE = re.compile(r"^L[1-5][a-z]?_", re.IGNORECASE)
+ROAD_SPAN_EXEMPT_RE = re.compile(
+    r"^(?:bridge|toll|tollarch|tollgate|arch|archway|gate|gateway|portal|sign|signpost|"
+    r"lantern|curb|stair|stairs|apron)$"
+)  # whole name tokens: PlazaFountain stays checked
+LANDMARK_CURB_TOL_M = 0.25
+HARMONIZE_MIN = 0.5
+FOLIAGE_MAP_RE = re.compile(r'"(res://[^"]+)"\s*:\s*ExtResource\(\s*"([^"]+)"\s*\)')
+EXT_RES_RE = re.compile(
+    r'^\[ext_resource\b(?=[^\]]*\bpath="([^"]+)")(?=[^\]]*\bid="([^"]+)")[^\]]*\]',
+    re.MULTILINE,
+)
 PORTAL_RE = re.compile(r"(?:^|[-_:/])(?:toll-arch|archway|gate|portal)$")  # id must END in a portal noun
 ROUTE_DEDUP_M = 1e-3
 ROUTE_TURN_RULES = ((35.0, 10.0), (55.0, 5.0))  # (max turn deg, longest adjacent segment m) before a corner fails
@@ -180,6 +213,7 @@ def parse_transform(raw: str | None):
 class SceneWalk:
     anchors: list = field(default_factory=list)
     files: set = field(default_factory=set)
+    nodes: list = field(default_factory=list)  # (scene, name, world_xf) for every node incl. instance roots
 
 
 def ext_id(raw: str | None) -> str | None:
@@ -233,8 +267,10 @@ def walk_scene(repo: Path, res: str, parent_xf, root_xf_override, root_props, ac
         if inst.endswith(".tscn"):
             world[npath] = walk_scene(repo, inst, base, local, n["props"] if parent is not None else {},
                                       acc, stack + (res,))
+            acc.nodes.append((res, a["name"], world[npath]))
         else:
             world[npath] = compose(base, local or IDENTITY)
+            acc.nodes.append((res, a["name"], world[npath]))
             script = ext.get(ext_id(props.get("script")) or "", "")
             if a.get("type") == "ZoneAssetAnchor" or script.endswith("/ZoneAssetAnchor.cs"):
                 acc.anchors.append({"scene": res, "node": npath, "xf": world[npath], "props": props})
@@ -565,8 +601,11 @@ def check_legacy_foliage_ban(anchors: list, files: set, manifest: dict) -> str:
     banned = set(LEGACY_FOLIAGE) | {manifest[k]["scene"] for k in LEGACY_FOLIAGE if manifest.get(k, {}).get("scene")}
     hits = [f"{a['scene']}:{a['node']} ManifestId={mid}" for a in anchors
             if (mid := anchor_props(a["props"])[3]) in banned or mid.split("#")[0] in banned]
+    hits += [f"{a['scene']}:{a['node']} retired ManifestId={mid}" for a in anchors
+             if RETIRED_FOLIAGE_RE.search(mid := anchor_props(a["props"])[3])]
     for path in sorted(files):
-        hits += [f"{path} ext_resource {r}" for r in parse_tscn(path)[0].values() if r.split("#")[0] in banned]
+        hits += [f"{path} ext_resource {r}" for r in parse_tscn(path)[0].values()
+                 if r.split("#")[0] in banned or RETIRED_FOLIAGE_RE.search(r)]
         text = path.read_text(encoding="utf-8")
         hits += [f"{path} string {k}" for k in LEGACY_FOLIAGE if f'"{k}"' in text]
     if hits:
@@ -610,6 +649,326 @@ def check_no_hardcoded_zones(src_dir: Path, map_ids: list) -> str:
     if hits:
         raise CheckFail("; ".join(hits))
     return f"{len(LOADER_FILES)} loader files, {len(map_ids)} zone ids clean"
+
+
+# ---- F-387 parity guard: water, landmark clearance, foliage shader, studio nodes ----------------
+
+
+def is_water_feature_name(name: str) -> bool:
+    return not WATER_EXCLUDE_RE.search(name) and bool(WATER_MATCH_RE.search(name))
+
+
+def water_parts(name: str):
+    """(normalized prefix, 'plunge'|'fall', suffix)."""
+    m = WATER_ROLE_RE.match(name)
+    low = name.lower()
+    if not m:
+        return (
+            re.sub(r"[^a-z0-9]", "", low),
+            "plunge" if "plunge" in low or "splash" in low else "fall",
+            "",
+        )
+    role = "plunge" if m["role"].lower() in ("plunge", "splash") else "fall"
+    return (
+        re.sub(r"[^a-z0-9]", "", m["prefix"].lower()),
+        role,
+        (m["suffix"] or "").lower(),
+    )
+
+
+def check_water_feature_grounding(grid: Grid, doc: dict, nodes: list) -> str:
+    """Water-feature nodes must stand over ground <= waterLevel; a fall may land via its same-prefix plunge within 6 m."""
+    level = float(doc.get("waterLevel", 0.0))
+    found = {}
+    for scene, name, xf in nodes:
+        if is_water_feature_name(name):
+            found[(name, round(xf[1][0], 3), round(xf[1][2], 3))] = scene
+    feats = [
+        (name, x, z, *water_parts(name), sample(grid, x, z)) for (name, x, z) in found
+    ]
+    plunges = [f for f in feats if f[4] == "plunge"]
+    bad = []
+    for name, x, z, prefix, role, suffix, gnd in feats:
+        eff = gnd
+        if role == "fall":
+            near = [
+                p
+                for p in plunges
+                if p[3] == prefix
+                and p[5] == suffix
+                and math.hypot(x - p[1], z - p[2]) <= WATER_PAIR_MAX_XZ_M
+            ]
+            if near:
+                eff = min(gnd, min(p[6] for p in near))
+        if eff > level + WATER_DRY_TOL_M:
+            bad.append(
+                f"{name} at ({x:.1f},{z:.1f}) ground={eff:.2f} > waterLevel={level:.2f}"
+            )
+    if bad:
+        raise CheckFail(
+            f"{len(bad)} water features over dry ground: " + "; ".join(bad[:12])
+        )
+    return f"{len(feats)} water features grounded (waterLevel={level})"
+
+
+def cross2(o, a, b) -> float:
+    return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+
+def hull2(pts) -> list:
+    pts = sorted(set(pts))
+    if len(pts) <= 2:
+        return pts
+    half = []
+    for seq in (pts, pts[::-1]):
+        chain = []
+        for p in seq:
+            while len(chain) >= 2 and cross2(chain[-2], chain[-1], p) <= 0.0:
+                chain.pop()
+            chain.append(p)
+        half.append(chain[:-1])
+    return half[0] + half[1]
+
+
+def dist_point_seg(p, a, b) -> float:
+    vx, vz = b[0] - a[0], b[1] - a[1]
+    len2 = vx * vx + vz * vz
+    t = (
+        0.0
+        if len2 <= 1e-12
+        else max(0.0, min(1.0, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vz) / len2))
+    )
+    return math.hypot(p[0] - (a[0] + t * vx), p[1] - (a[1] + t * vz))
+
+
+def segs_cross(a, b, c, d) -> bool:
+    return (
+        cross2(a, b, c) * cross2(a, b, d) < 0.0
+        and cross2(c, d, a) * cross2(c, d, b) < 0.0
+    )
+
+
+def inside_hull(p, poly) -> bool:
+    return len(poly) >= 3 and all(
+        cross2(poly[i], poly[(i + 1) % len(poly)], p) >= -1e-9 for i in range(len(poly))
+    )
+
+
+def hull_seg_dist(poly, a, b) -> float:
+    """Exact min distance between a CCW convex footprint and segment AB (0 when they overlap)."""
+    if len(poly) == 1:
+        return dist_point_seg(poly[0], a, b)
+    if inside_hull(a, poly) or inside_hull(b, poly):
+        return 0.0
+    edges = [(poly[i], poly[(i + 1) % len(poly)]) for i in range(len(poly))]
+    if any(segs_cross(a, b, p, q) for p, q in edges):
+        return 0.0
+    return min(
+        [dist_point_seg(a, p, q) for p, q in edges]
+        + [dist_point_seg(b, p, q) for p, q in edges]
+        + [dist_point_seg(p, a, b) for p, _ in edges]
+    )
+
+
+def is_road_spanner(name: str, manifest_id: str) -> bool:
+    tokens = re.findall(
+        r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])", name.split("_", 1)[-1] if "_" in name else name
+    )
+    return any(ROAD_SPAN_EXEMPT_RE.match(t.lower()) for t in tokens) or bool(
+        manifest_id and is_walk_through(manifest_id)
+    )
+
+
+def check_landmark_road_clearance(
+    repo: Path, doc: dict, anchors: list, manifest: dict
+) -> str:
+    """L1_..L5_ landmarks keep their exact XZ footprint off every route's driving surface (width/2 - 0.25 m curb)."""
+    bad, checked, spanners = [], 0, 0
+    for a in anchors:
+        name = a["node"].rsplit("/", 1)[-1]
+        if not LANDMARK_RE.match(name):
+            continue
+        _, _, scale, mid = anchor_props(a["props"])
+        if is_road_spanner(name, mid):
+            spanners += 1
+            continue
+        checked += 1
+        lo, hi = (
+            tuple(c * scale for c in corner)
+            for corner in anchor_local_aabb(repo, manifest, mid)[0]
+        )
+        hull = hull2(
+            [
+                (p[0], p[2])
+                for p in (
+                    apply(a["xf"], (x, y, z))
+                    for x in (lo[0], hi[0])
+                    for y in (lo[1], hi[1])
+                    for z in (lo[2], hi[2])
+                )
+            ]
+        )
+        for r in doc.get("routes", []):
+            pts = [(float(p[0]), float(p[1])) for p in r.get("points", [])]
+            reach = float(r.get("width", 4.0)) / 2 - LANDMARK_CURB_TOL_M
+            for p, q in pairwise(pts):
+                if (intrusion := reach - hull_seg_dist(hull, p, q)) > 0.0:
+                    bad.append(
+                        f"{name} intrudes {intrusion:.2f} m into route {r.get('id', '?')}"
+                    )
+                    break
+            else:
+                continue
+            break
+    if bad:
+        raise CheckFail(f"{len(bad)} landmarks on a road: " + "; ".join(bad[:12]))
+    return f"{checked} landmarks clear of {len(doc.get('routes', []))} routes ({spanners} road-spanners exempt)"
+
+
+def strip_cs_comments(text: str) -> str:
+    pattern = re.compile(
+        r'@"[^"]*(?:""[^"]*)*"|"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/', re.DOTALL
+    )
+    return pattern.sub(lambda m: m.group(0) if m.group(0)[0] in '"@' else "", text)
+
+
+def enclosing_block(code: str, start: int, must_contain: str) -> str:
+    """Smallest brace block around `start` that also contains `must_contain` (else the outermost one found)."""
+    opens, depth = [], 0
+    for i in range(start, -1, -1):
+        if code[i] == "}":
+            depth += 1
+        elif code[i] == "{":
+            if depth == 0:
+                opens.append(i)
+            else:
+                depth -= 1
+    best = code[start:]
+    for o in opens:
+        d = 0
+        for j in range(o, len(code)):
+            d += (code[j] == "{") - (code[j] == "}")
+            if d == 0:
+                best = code[o : j + 1]
+                break
+        if must_contain in best:
+            return best
+    return best
+
+
+def tres_ext(text: str) -> dict:
+    return {i: p for p, i in EXT_RES_RE.findall(text)}
+
+
+def audit_biome_tres(game: Path, biome_texts: dict) -> tuple:
+    """BiomeKit FoliageMaterialsById entries for sculpted trees (GLB without M8_LeafCard) need the sculpted-cel shader
+    and harmonize_tree_mode > 0.5 (parsed as a float). Returns (mismatches, sculpted_checked)."""
+    bad, checked = [], 0
+    for biome, txt in biome_texts.items():
+        ext = tres_ext(txt)
+        for asset, rid in FOLIAGE_MAP_RE.findall(txt):
+            base = asset.split("#", 1)[0]
+            if "maro_hero_tree_" not in base or not (mat_res := ext.get(rid, "")):
+                continue
+            glb_path = game / base[len("res://") :]
+            if glb_path.is_file() and b"m8_leafcard" in glb_path.read_bytes().lower():
+                continue
+            checked += 1
+            mat_path = (
+                game / mat_res[len("res://") :]
+                if mat_res.startswith("res://")
+                else None
+            )
+            if mat_path is None or not mat_path.is_file():
+                bad.append(f"{biome}: {asset} -> {mat_res} missing")
+                continue
+            mat = mat_path.read_text(encoding="utf-8")
+            shader = tres_ext(mat).get(
+                (
+                    re.search(
+                        r'^\s*shader\s*=\s*ExtResource\(\s*"([^"]+)"', mat, re.MULTILINE
+                    )
+                    or [0, ""]
+                )[1],
+                "",
+            )
+            h = re.search(
+                r"^\s*shader_parameter/harmonize_tree_mode\s*=\s*([-+0-9.eE]+)\s*$",
+                mat,
+                re.MULTILINE,
+            )
+            if (
+                not shader.endswith("maro_v2_sculpted_cel.gdshader")
+                or h is None
+                or float(h.group(1)) <= HARMONIZE_MIN
+            ):
+                bad.append(
+                    f"{biome}: {asset} shader={shader or 'none'} harmonize_tree_mode={h.group(1) if h else 'absent'}"
+                )
+    return bad, checked
+
+
+def check_foliage_shader_parity(repo: Path) -> str:
+    game = repo / "game-client"
+    zab, hzsl = (
+        game / "src/World" / n
+        for n in ("ZoneAssetBatcher.cs", "HuntingZoneSceneLoader.cs")
+    )
+    biomes = {
+        str(p.relative_to(repo)): p.read_text(encoding="utf-8")
+        for p in sorted((game / "assets/biomes").rglob("biome_*.tres"))
+    }
+    bad, checked = audit_biome_tres(game, biomes)
+    defects = list(bad)
+    if zab.is_file():
+        code = strip_cs_comments(zab.read_text(encoding="utf-8"))
+        routed = re.search(
+            r"maro_v2_sculpted_cel|harmonize_tree_mode|M8_LeafCard", code
+        )
+        data_driven_ok = re.search(r'"normal_texture"|NormalTexture', code) and (
+            checked > 0 or len(biomes) > 0
+        )
+        if (
+            not bad
+            and re.search(r"\bFoliageFor\s*\(", code)
+            and not (routed or data_driven_ok)
+        ):
+            defects.append(
+                "ZoneAssetBatcher.FoliageFor neither routes sculpted trees onto maro_v2_sculpted_cel nor "
+                "forwards normal_texture for scanned biome .tres"
+            )
+    if hzsl.is_file():
+        code = strip_cs_comments(hzsl.read_text(encoding="utf-8"))
+        if call := re.search(r"\bbatcher\.Add\s*\(", code):
+            block = enclosing_block(code, call.start(), "Instantiate(")
+            if not re.search(
+                r"\b_?biome\s*\??\.\s*\w+|[A-Za-z_]\w*(?:Biome|Foliage|Material)\w*\s*\([^)]*\bvisual\b|"
+                r"MaterialOverride\s*=|FoliageMaterialFor\s*\(",
+                block[block.find("batcher.Add(") :],
+            ):
+                defects.append(
+                    "HuntingZoneSceneLoader non-batched anchor hydration skips the biome foliage/material hook"
+                )
+    if defects:
+        raise CheckFail(
+            f"{len(defects)} foliage shader parity defects: " + "; ".join(defects[:8])
+        )
+    return f"{len(biomes)} biome files, {checked} sculpted trees checked"
+
+
+def check_studio_node_legacy_foliage(repo: Path) -> str:
+    files = sorted((repo / "content/studio/nodes").rglob("hunting-area-*.json"))
+    hits = []
+    for p in files:
+        text = p.read_text(encoding="utf-8")
+        hits += [f"{p.name} {k}" for k in LEGACY_FOLIAGE if f'"{k}"' in text]
+        if m := RETIRED_FOLIAGE_RE.search(text):
+            hits.append(f"{p.name} retired {m.group(0)}")
+    if hits:
+        raise CheckFail(
+            f"{len(hits)} legacy foliage keys in studio nodes: " + "; ".join(hits[:12])
+        )
+    return f"{len(files)} studio hunting-area nodes free of legacy foliage"
 
 
 # ---- driver -----------------------------------------------------------------------------------
@@ -660,6 +1019,8 @@ def verify_zone(repo: Path, map_id: str, doc: dict, manifest: dict, gpu_report, 
         ("nav_connectivity", lambda: check_nav(grid, doc), (grid,)),
         ("sightline_occlusion", lambda: check_sightline(grid, doc, walk.anchors, repo, manifest), (grid, parsed)),
         ("legacy_foliage_ban", lambda: check_legacy_foliage_ban(walk.anchors, walk.files, manifest), (parsed,)),
+        ("water_feature_grounding", lambda: check_water_feature_grounding(grid, doc, walk.nodes), (grid, parsed)),
+        ("landmark_road_clearance", lambda: check_landmark_road_clearance(repo, doc, walk.anchors, manifest), (parsed,)),
     ):
         if all(needs):
             run_check(checks, name, fn)
@@ -683,6 +1044,8 @@ def run(repo: Path, map_paths=None, all_scene_zones=False, gpu_report=None, skip
     run_check(report["global"], "height_parity", check_height_parity, repo, skip_godot_run)
     run_check(report["global"], "no_hardcoded_zones", check_no_hardcoded_zones,
               repo / "game-client/src/World", [i for i in all_ids if not i.startswith("_")])
+    run_check(report["global"], "foliage_shader_parity", check_foliage_shader_parity, repo)
+    run_check(report["global"], "studio_node_legacy_foliage", check_studio_node_legacy_foliage, repo)
     manifest_path = repo / "game-client/assets/manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")).get("entries", {}) if manifest_path.is_file() else {}
     for map_id, (doc, path) in docs.items():
