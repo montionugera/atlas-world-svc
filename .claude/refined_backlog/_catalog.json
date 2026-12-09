@@ -5062,8 +5062,9 @@
     "title": "Wave 3A-3 hero elf targeted polish: spatial trims, slim scout, draped capelet, bangs",
     "from_idea": "I-477",
     "created_at": "2026-12-09T09:37:08.580128+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-09T09:57:12.285979+00:00"
   }
 ]
