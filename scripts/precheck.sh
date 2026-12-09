@@ -526,7 +526,7 @@ content_spine() { node "$REPO_ROOT/scripts/check_content.mjs" --only=spine; }
 world_digest() { node "$REPO_ROOT/scripts/check_world_digest.mjs" --check; }
 
 # F-002: World-First L0-L4 Map Compiler invariant (44 playable maps across all
-# 13 continents, 40 surveyed zones, 10 story regions, and 116 bestiary creatures).
+# 13 continents, 40 surveyed zones, 10 story regions, and 118 bestiary creatures).
 world_map_compiler() {
   python3 "$REPO_ROOT/scripts/compile_world_maps.py" --check
 }
