@@ -4,37 +4,37 @@
 
 [node name="shrub_meadow_cluster" type="Node3D"]
 
-[node name="maro_v3_volumetric_bushes_MaroV3_VolBush_Berry_0" type="Marker3D" parent="."]
+[node name="hearthbloom_shrub_cards_Shrub_Meadow_A_0" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 script = ExtResource("1_anchor")
-ManifestId = "res://assets/models/env/maro-bell-v3/kit/maro_v3_volumetric_bushes.glb#MaroV3_VolBush_Berry"
-Tint = Color(0.58, 0.76, 0.46, 1)
+ManifestId = "res://assets/biomes/hearthbloom_meadow/hearthbloom_shrub_cards.glb#Shrub_Meadow_A"
+Tint = Color(0.94, 1, 0.9, 1)
 UniformScale = 1.04
 TerrainOffsetY = -0.16
 Batch = true
 
-[node name="maro_v3_volumetric_bushes_MaroV3_VolBush_Berry_1" type="Marker3D" parent="."]
+[node name="hearthbloom_shrub_cards_Shrub_Meadow_A_1" type="Marker3D" parent="."]
 transform = Transform3D(0.34202, 0, -0.939693, 0, 1, 0, 0.939693, 0, 0.34202, 0.9, 0, 0.4)
 script = ExtResource("1_anchor")
-ManifestId = "res://assets/models/env/maro-bell-v3/kit/maro_v3_volumetric_bushes.glb#MaroV3_VolBush_Berry"
-Tint = Color(0.7, 0.8, 0.52, 1)
+ManifestId = "res://assets/biomes/hearthbloom_meadow/hearthbloom_shrub_cards.glb#Shrub_Meadow_A"
+Tint = Color(1, 1.02, 0.9, 1)
 UniformScale = 0.845
 TerrainOffsetY = -0.16
 Batch = true
 
-[node name="maro_v3_volumetric_bushes_MaroV3_VolBush_Blossom_2" type="Marker3D" parent="."]
+[node name="hearthbloom_shrub_cards_Shrub_Meadow_B_2" type="Marker3D" parent="."]
 transform = Transform3D(-0.766044, 0, -0.642788, 0, 1, 0, 0.642788, 0, -0.766044, -0.8, 0, 0.5)
 script = ExtResource("1_anchor")
-ManifestId = "res://assets/models/env/maro-bell-v3/kit/maro_v3_volumetric_bushes.glb#MaroV3_VolBush_Blossom"
-Tint = Color(0.76, 0.82, 0.56, 1)
+ManifestId = "res://assets/biomes/hearthbloom_meadow/hearthbloom_shrub_cards.glb#Shrub_Meadow_B"
+Tint = Color(1.04, 1.04, 0.92, 1)
 UniformScale = 0.715
 TerrainOffsetY = -0.16
 Batch = true
 
-[node name="maro_v3_volumetric_bushes_MaroV3_VolBush_Lavender_3" type="Marker3D" parent="."]
+[node name="hearthbloom_shrub_cards_Shrub_Lavender_3" type="Marker3D" parent="."]
 transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 0.3, 0, -0.8)
 script = ExtResource("1_anchor")
-ManifestId = "res://assets/models/env/maro-bell-v3/kit/maro_v3_volumetric_bushes.glb#MaroV3_VolBush_Blossom"
+ManifestId = "res://assets/biomes/hearthbloom_meadow/hearthbloom_shrub_cards.glb#Shrub_Lavender"
 Tint = Color(0.72, 0.58, 0.88, 1)
 UniformScale = 0.9
 TerrainOffsetY = -0.16

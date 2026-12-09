@@ -109,9 +109,11 @@ void sky() {
         float density = eval_cloud_density(cloud_uv, t) * mid_sky_mask;
 
         vec2 horiz = normalize(dir.xz + vec2(0.0001, 0.0));
-        vec2 bank_uv = vec2(horiz.x * 2.6 + dir.y * 1.4, horiz.y * 2.6 - dir.y * 1.4);
+        // Azimuth only: a dir.y term here shears the bank noise into diagonal streaks.
+        vec2 bank_uv = horiz * 2.6;
         float b_macro = fbm4(bank_uv * 1.15 + vec2(t * cloud_speed * 0.35, 2.1));
-        float b_lobe = 1.0 - abs(fbm4(bank_uv * 2.9 - vec2(t * cloud_speed * 0.55, -1.9)) * 2.0 - 1.0);
+        // Lobes vary with elevation by a radial scale (same at every azimuth), so towers billow instead of striping.
+        float b_lobe = 1.0 - abs(fbm4(bank_uv * (2.9 + dir.y * 2.0) - vec2(t * cloud_speed * 0.55, -1.9)) * 2.0 - 1.0);
         float tower_profile = b_macro * 0.58 + b_lobe * 0.42;
         float bank_mask = smoothstep(0.58, 0.75, tower_profile);
         float bank_h = 0.05 + 0.19 * bank_mask + (b_lobe - 0.5) * 0.025;
@@ -133,7 +135,9 @@ void sky() {
             vec2 sun_offset = sun_dir.xz * 0.065;
             float occ = eval_cloud_density(cloud_uv + sun_offset, t);
             float tower_top = smoothstep(0.03, max(bank_h, 0.09), dir.y);
-            float billow_relief = (b_lobe - 0.44) * 0.42 + (density - occ) * 1.95;
+            // Bank lobes shade only the horizon cumulus; mid-sky relief comes from the cloud's own density.
+            float bank_weight = 1.0 - smoothstep(0.12, 0.25, dir.y);
+            float billow_relief = (b_lobe - 0.44) * 0.42 * bank_weight + (density - occ) * 1.95;
             float lit_top = clamp(0.20 + billow_relief + tower_top * 0.56, 0.0, 1.0);
 
             vec3 eff_shadow = mix(cloud_shadow_color * vec3(0.76, 0.84, 0.98), vec3(0.36, 0.52, 0.82), 0.45);

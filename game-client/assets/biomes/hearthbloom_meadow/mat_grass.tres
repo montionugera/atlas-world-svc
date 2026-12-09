@@ -5,16 +5,19 @@
 [resource]
 resource_name = "mat_grass"
 shader = ExtResource("1_shader")
-shader_parameter/grass_deep_olive = Color(0.3, 0.38, 0.13, 1)
-shader_parameter/grass_mid_olive = Color(0.45, 0.53, 0.18, 1)
-shader_parameter/grass_sunlit_olive = Color(0.58, 0.66, 0.23, 1)
-shader_parameter/grass_tip_gold = Color(0.68, 0.73, 0.27, 1)
-shader_parameter/grass_crest_glow = Color(0.74, 0.77, 0.32, 1)
+shader_parameter/grass_deep_olive = Color(0.24, 0.32, 0.12, 1)
+shader_parameter/grass_mid_olive = Color(0.36, 0.45, 0.16, 1)
+shader_parameter/grass_sunlit_olive = Color(0.52, 0.58, 0.2, 1)
+shader_parameter/grass_tip_gold = Color(0.66, 0.66, 0.21, 1)
+shader_parameter/grass_crest_glow = Color(0.7, 0.68, 0.25, 1)
 shader_parameter/crest_glow_strength = 0.14
 shader_parameter/shadow_teal = Color(0.46, 0.52, 0.38, 1)
 shader_parameter/specular_amount = 0.0
+shader_parameter/sun_gain = 1.06
+shader_parameter/tip_glow_strength = 0.08
+shader_parameter/meadow_shift = 1.0
 shader_parameter/wind_strength = 0.95
 shader_parameter/wind_speed = 1.65
-shader_parameter/fade_start = 36.0
-shader_parameter/fade_end = 68.0
+shader_parameter/fade_start = 30.0
+shader_parameter/fade_end = 88.0
 shader_parameter/actor_pos = Vector3(9999, 0, 9999)

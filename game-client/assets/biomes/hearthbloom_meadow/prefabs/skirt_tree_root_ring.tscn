@@ -19,11 +19,11 @@ ManifestId = "env:maro-rock-small"
 TerrainOffsetY = -0.15
 Batch = true
 
-[node name="maro_v3_volumetric_bushes_MaroV3_VolBush_Berry_2" type="Marker3D" parent="."]
+[node name="hearthbloom_shrub_cards_Shrub_Meadow_A_2" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -0.9, 0, 0.7)
 script = ExtResource("1_anchor")
-ManifestId = "res://assets/models/env/maro-bell-v3/kit/maro_v3_volumetric_bushes.glb#MaroV3_VolBush_Berry"
-Tint = Color(0.7, 0.8, 0.52, 1)
+ManifestId = "res://assets/biomes/hearthbloom_meadow/hearthbloom_shrub_cards.glb#Shrub_Meadow_A"
+Tint = Color(1, 1.02, 0.9, 1)
 UniformScale = 0.715
 TerrainOffsetY = -0.16
 Batch = true

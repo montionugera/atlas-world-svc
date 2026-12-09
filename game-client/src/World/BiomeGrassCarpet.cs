@@ -104,17 +104,18 @@ namespace AtlasWorld.Client.World
             var st = new SurfaceTool();
             st.Begin(Mesh.PrimitiveType.Triangles);
             var rng = new Random(Seed);
-            const int blades = 12;
+            // 7 wide arched blades x 3 tris (21 tris/tuft) keep the M3 Max carpet near 2.2M prims instead of 7M.
+            const int blades = 7;
             for (int b = 0; b < blades; b++)
             {
-                float ang = b * Mathf.Tau / blades + (float)(rng.NextDouble() - 0.5) * 0.6f;
-                float off = 0.03f + (float)rng.NextDouble() * 0.24f;
+                float ang = b * Mathf.Tau / blades + (float)(rng.NextDouble() - 0.5) * 0.7f;
+                float off = 0.02f + (float)rng.NextDouble() * 0.2f;
                 var dir = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
-                var side = new Vector3(-dir.Z, 0f, dir.X) * 0.045f;
+                var side = new Vector3(-dir.Z, 0f, dir.X) * 0.048f;
                 Vector3 root = dir * off;
-                float h = 0.30f + (float)rng.NextDouble() * 0.22f;
-                Vector3 mid = root + dir * 0.08f + Vector3.Up * h * 0.55f;
-                Vector3 tip = root + dir * (0.16f + (float)rng.NextDouble() * 0.08f) + Vector3.Up * h;
+                float h = 0.32f + (float)rng.NextDouble() * 0.24f;
+                Vector3 mid = root + dir * 0.07f + Vector3.Up * h * 0.6f;
+                Vector3 tip = root + dir * (0.2f + (float)rng.NextDouble() * 0.1f) + Vector3.Up * h;
 
                 Emit(st, root - side, 0f, 0f);
                 Emit(st, root + side, 1f, 0f);

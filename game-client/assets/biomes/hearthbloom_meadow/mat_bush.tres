@@ -1,24 +1,28 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
 
-[ext_resource type="Shader" path="res://assets/shaders/maro_v2_sculpted_cel.gdshader" id="1_shader"]
+[ext_resource type="Shader" path="res://assets/shaders/maro_v3_foliage_tree.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/models/env/maro-bell-v3/textures/maro_v3_leaf_cluster_emerald.png" id="2_leaf"]
 
 [resource]
 resource_name = "mat_bush"
 shader = ExtResource("1_shader")
-shader_parameter/albedo_tint = Color(1, 1.06, 0.9, 1)
-shader_parameter/albedo_saturation = 1.06
-shader_parameter/albedo_gamma = 1.04
-shader_parameter/bush_detail_mode = 1.0
-shader_parameter/shadow_tint = Color(0.5, 0.48, 0.36, 1)
-shader_parameter/bounce_tint = Color(0.4, 0.4, 0.2, 1)
-shader_parameter/rim_color = Color(1, 0.9, 0.58, 1)
-shader_parameter/rim_strength = 0.22
-shader_parameter/bounce_lift = 0.14
-shader_parameter/aerial_strength = 0.25
-shader_parameter/wind_sway_mode = 1.0
-shader_parameter/height_sway_start = 0.25
-shader_parameter/height_sway_end = 1.25
-shader_parameter/wind_strength = 0.4
-shader_parameter/bush_fringe_amp = 0.08
-shader_parameter/bush_base_sink = 0.8
-shader_parameter/bush_core_color = Color(0.26, 0.3, 0.1, 1)
+shader_parameter/albedo_texture = ExtResource("2_leaf")
+shader_parameter/tint_color = Color(0.84, 0.9, 0.64, 1)
+shader_parameter/shadow_tint = Color(0.3, 0.5, 0.52, 1)
+shader_parameter/bounce_tint = Color(0.3, 0.44, 0.3, 1)
+shader_parameter/backlight_color = Color(0.96, 0.92, 0.52, 1)
+shader_parameter/backlight_strength = 0.26
+shader_parameter/wrap_amount = 0.24
+shader_parameter/rim_strength = 0.05
+shader_parameter/bounce_lift = 0.12
+shader_parameter/use_alpha_scissor = 1.0
+shader_parameter/alpha_scissor = 0.42
+shader_parameter/albedo_gamma = 1.22
+shader_parameter/albedo_saturation = 1.05
+shader_parameter/aerial_haze_color = Color(0.56, 0.76, 0.95, 1)
+shader_parameter/aerial_haze_strength = 0.14
+shader_parameter/wind_strength = 0.6
+shader_parameter/sway_speed = 1.1
+shader_parameter/flutter_speed = 3.0
+shader_parameter/actor_pos = Vector3(9999, 0, 9999)
+shader_parameter/actor_push_strength = 0.0

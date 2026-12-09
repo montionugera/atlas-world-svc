@@ -11,6 +11,10 @@ uniform float crest_glow_strength : hint_range(0.0, 0.4) = 0.24;
 uniform bool is_flower = false;
 // Ambient (sky) specular on blades; 0 stops grazing-angle Fresnel from whitening blade tips at eye level.
 uniform float specular_amount : hint_range(0.0, 0.5) = 0.04;
+// Opt-in lookdev knobs; defaults are the Maro Bell V3 look.
+uniform float sun_gain : hint_range(0.6, 1.6) = 1.26;
+uniform float tip_glow_strength : hint_range(0.0, 0.5) = 0.18;
+uniform float meadow_shift : hint_range(0.0, 1.0) = 1.0;
 
 uniform float time_offset = 0.0;
 uniform vec2 wind_direction = vec2(0.86, 0.51);
@@ -50,11 +54,12 @@ float value_noise(vec2 p) {
 }
 
 vec3 fresh_meadow(vec3 c, float root_cool) {
+    vec3 raw = c;
     float l = dot(c, vec3(0.299, 0.587, 0.114));
     vec3 desat = mix(vec3(l), c, mix(0.74, 0.80, root_cool));
     vec3 tip_shift = vec3(desat.r * 1.13, desat.g * 1.10, desat.b * 0.94 + 0.015);
     vec3 root_shift = vec3(desat.r * 1.01, desat.g * 1.08, desat.b * 0.99 + 0.015);
-    return mix(tip_shift, root_shift, root_cool);
+    return mix(raw, mix(tip_shift, root_shift, root_cool), meadow_shift);
 }
 
 void vertex() {
@@ -166,10 +171,10 @@ void light() {
     float lit = diffuse_band * (0.34 + 0.66 * cast_shd);
 
     vec3 shd = ALBEDO * mix(shadow_teal.rgb, vec3(0.54, 0.72, 0.56), 0.60) * LIGHT_COLOR * 1.10;
-    vec3 sun = ALBEDO * vec3(1.10, 1.09, 0.94) * LIGHT_COLOR * 1.26;
+    vec3 sun = ALBEDO * vec3(1.10, 1.09, 0.94) * LIGHT_COLOR * sun_gain;
 
     float back_v = pow(clamp(dot(-LIGHT, VIEW), 0.0, 1.0), 2.4);
-    vec3 tip_glow = ALBEDO * vec3(0.88, 0.96, 0.54) * LIGHT_COLOR * back_v * smoothstep(0.35, 1.0, v_height) * cast_shd * 0.18;
+    vec3 tip_glow = ALBEDO * vec3(0.88, 0.96, 0.54) * LIGHT_COLOR * back_v * smoothstep(0.35, 1.0, v_height) * cast_shd * tip_glow_strength;
 
     DIFFUSE_LIGHT += mix(shd, sun, lit) + tip_glow;
 }
