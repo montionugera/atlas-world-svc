@@ -5037,8 +5037,10 @@
     "from_idea": "I-475",
     "created_at": "2026-12-09T08:17:50.409684+00:00",
     "claimed_by": "gina",
-    "status": "claimed",
-    "release_version": null,
-    "claimed_at": "2026-12-09T08:25:58.764413+00:00"
+    "status": "shipped",
+    "release_version": "1.40",
+    "claimed_at": "2026-12-09T08:25:58.764413+00:00",
+    "shipped_at": "2026-12-09T08:27:53.804557+00:00",
+    "shipped_sha": "1681ffbf3e2227b6d3f969e3e7f0ef083d5655d3"
   }
 ]
