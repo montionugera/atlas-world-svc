@@ -1,7243 +1,1427 @@
 {
-  "version": 3,
-  "unitContract": "metres-v1",
-  "mapId": "clover-south-gate",
-  "name": "Clover South Gate",
-  "seed": 3341276,
-  "width": 140.0,
-  "height": 140.0,
-  "baseGroundId": "clover_meadow",
-  "chunkSizeWorld": 24,
-  "activeChunkRadius": 3,
-  "terrainAmplitude": 0.75,
-  "proceduralClutterDensity": 48,
-  "defaultTimeOfDayHours": 11.0,
-  "autoAdvanceDayNight": true,
-  "dayNightSpeedHoursPerSec": 0.1,
-  "playerSpawn": {
-    "x": 70.0,
-    "y": 12.0
+ "version": 3,
+ "unitContract": "metres-v1",
+ "mapId": "clover-south-gate",
+ "name": "Clover South Gate",
+ "seed": 3341276,
+ "width": 140.0,
+ "height": 140.0,
+ "baseGroundId": "clover_meadow",
+ "chunkSizeWorld": 24,
+ "activeChunkRadius": 3,
+ "terrainAmplitude": 0.0,
+ "proceduralClutterDensity": 0,
+ "defaultTimeOfDayHours": 11.0,
+ "autoAdvanceDayNight": false,
+ "dayNightSpeedHoursPerSec": 0.0,
+ "biomeId": "hearthbloom_meadow",
+ "heightmap": "content/maps/clover-south-gate.height.bin",
+ "waterLevel": -1.4,
+ "visualScene": "res://scenes/zones/clover-south-gate.tscn",
+ "playerSpawn": {
+  "x": 70.0,
+  "y": 24.0
+ },
+ "groundPalettes": {
+  "clover_meadow": {
+   "surfaceType": "lush_grass",
+   "albedoTint": "#5FA84E",
+   "friction": 0.8,
+   "maxSlopeDeg": 32.0,
+   "clearColliders": false,
+   "playerScaleBandM": [
+    0.9,
+    1.2
+   ],
+   "scatter": {
+    "clover_grass": {
+     "weight": 0.3,
+     "tagPool": {
+      "biome": "hearthbloom_meadow",
+      "role": "ground_cover",
+      "maxHeightM": 0.28
+     },
+     "assets": [
+      "env:maro-grass-clover-clump",
+      "env:maro-grass-clump-a"
+     ],
+     "disabledAssets": [],
+     "placement": "fill",
+     "scaleRange": [
+      0.55,
+      0.8
+     ],
+     "blocksMovement": false,
+     "colliderHalfExtent": 0.3,
+     "minSpacingMeters": 1.5
+    },
+    "ember_daisy": {
+     "weight": 0.06,
+     "tagPool": {
+      "biome": "hearthbloom_meadow",
+      "role": "ground_cover",
+      "maxHeightM": 0.28
+     },
+     "assets": [
+      "env:maro-grass-ember-daisy-clump"
+     ],
+     "disabledAssets": [],
+     "placement": "fill",
+     "scaleRange": [
+      0.55,
+      0.8
+     ],
+     "blocksMovement": false,
+     "colliderHalfExtent": 0.3,
+     "minSpacingMeters": 1.5
+    },
+    "bush": {
+     "weight": 0.0,
+     "tagPool": {
+      "biome": "hearthbloom_meadow",
+      "role": "understory",
+      "maxHeightM": 0.58
+     },
+     "assets": [],
+     "disabledAssets": [],
+     "placement": "fill",
+     "scaleRange": [
+      0.6,
+      0.85
+     ],
+     "blocksMovement": false,
+     "colliderHalfExtent": 0.4,
+     "minSpacingMeters": 1.5
+    },
+    "pebble": {
+     "weight": 0.015,
+     "tagPool": {
+      "biome": "hearthbloom_meadow",
+      "role": "pebble",
+      "maxHeightM": 0.28
+     },
+     "assets": [
+      "env:maro-rock-small"
+     ],
+     "disabledAssets": [],
+     "placement": "fill",
+     "scaleRange": [
+      0.35,
+      0.55
+     ],
+     "blocksMovement": false,
+     "colliderHalfExtent": 0.4,
+     "minSpacingMeters": 1.5
+    }
+   }
   },
-  "concept": {
-    "biome": "hearthbloom_clover_meadow",
-    "recommendedLevelRange": [
-      1,
-      10
-    ],
-    "skyPreset": "golden_alpine_meadow",
-    "loreSummary": "Sunlit clover terraces south of Maro Bell: a toll-arch waystation, the old hearth-kiln mill, a broken ceramic aqueduct feeding a warm mineral dew-basin, and a timber overlook facing the Hearthbloom Great Lake."
+  "golden_grain_terrace": {
+   "surfaceType": "meadow_crop",
+   "albedoTint": "#C9A44C",
+   "friction": 0.8,
+   "maxSlopeDeg": 32.0,
+   "clearColliders": false,
+   "playerScaleBandM": [
+    0.9,
+    1.2
+   ],
+   "scatter": {
+    "grain_grass": {
+     "weight": 0.34,
+     "tagPool": {
+      "biome": "hearthbloom_grain_terrace",
+      "role": "ground_cover",
+      "maxHeightM": 0.28
+     },
+     "assets": [
+      "env:maro-grass-clump-b"
+     ],
+     "disabledAssets": [],
+     "placement": "fill",
+     "scaleRange": [
+      0.55,
+      0.8
+     ],
+     "blocksMovement": false,
+     "colliderHalfExtent": 0.3,
+     "minSpacingMeters": 1.5
+    },
+    "ember_daisy": {
+     "weight": 0.08,
+     "tagPool": {
+      "biome": "hearthbloom_grain_terrace",
+      "role": "ground_cover",
+      "maxHeightM": 0.28
+     },
+     "assets": [
+      "env:maro-grass-ember-daisy-clump"
+     ],
+     "disabledAssets": [],
+     "placement": "fill",
+     "scaleRange": [
+      0.55,
+      0.8
+     ],
+     "blocksMovement": false,
+     "colliderHalfExtent": 0.3,
+     "minSpacingMeters": 1.5
+    }
+   }
   },
-  "groundPalettes": {
-    "clover_meadow": {
-      "surfaceType": "lush_grass",
-      "albedoTint": "#5FA84E",
-      "friction": 0.8,
-      "maxSlopeDeg": 32.0,
-      "clearColliders": false,
-      "playerScaleBandM": [
-        0.9,
-        1.2
-      ],
-      "scatter": {
-        "clover_grass": {
-          "weight": 0.3,
-          "tagPool": {
-            "biome": "hearthbloom_meadow",
-            "role": "ground_cover",
-            "maxHeightM": 0.28
-          },
-          "assets": [
-            "env:maro-grass-clover-clump",
-            "env:maro-grass-clump-a"
-          ],
-          "disabledAssets": [],
-          "placement": "fill",
-          "scaleRange": [
-            0.55,
-            0.8
-          ],
-          "blocksMovement": false,
-          "colliderHalfExtent": 0.3,
-          "minSpacingMeters": 1.5
-        },
-        "ember_daisy": {
-          "weight": 0.06,
-          "tagPool": {
-            "biome": "hearthbloom_meadow",
-            "role": "ground_cover",
-            "maxHeightM": 0.28
-          },
-          "assets": [
-            "env:maro-grass-ember-daisy-clump"
-          ],
-          "disabledAssets": [],
-          "placement": "fill",
-          "scaleRange": [
-            0.55,
-            0.8
-          ],
-          "blocksMovement": false,
-          "colliderHalfExtent": 0.3,
-          "minSpacingMeters": 1.5
-        },
-        "bush": {
-          "weight": 0.04,
-          "tagPool": {
-            "biome": "hearthbloom_meadow",
-            "role": "understory",
-            "maxHeightM": 0.58
-          },
-          "assets": [
-            "env:maro-bush-a"
-          ],
-          "disabledAssets": [],
-          "placement": "fill",
-          "scaleRange": [
-            0.6,
-            0.85
-          ],
-          "blocksMovement": false,
-          "colliderHalfExtent": 0.4,
-          "minSpacingMeters": 1.5
-        },
-        "pebble": {
-          "weight": 0.015,
-          "tagPool": {
-            "biome": "hearthbloom_meadow",
-            "role": "pebble",
-            "maxHeightM": 0.28
-          },
-          "assets": [
-            "env:maro-rock-small"
-          ],
-          "disabledAssets": [],
-          "placement": "fill",
-          "scaleRange": [
-            0.35,
-            0.55
-          ],
-          "blocksMovement": false,
-          "colliderHalfExtent": 0.4,
-          "minSpacingMeters": 1.5
-        }
-      }
+  "kiln_ash_terrace": {
+   "surfaceType": "packed_earth",
+   "albedoTint": "#9A8571",
+   "friction": 0.85,
+   "maxSlopeDeg": 34.0,
+   "clearColliders": false,
+   "playerScaleBandM": [
+    0.9,
+    1.2
+   ],
+   "scatter": {
+    "pebble": {
+     "weight": 0.05,
+     "tagPool": {
+      "biome": "hearthbloom_kiln_ash",
+      "role": "pebble",
+      "maxHeightM": 0.28
+     },
+     "assets": [
+      "env:maro-rock-small"
+     ],
+     "disabledAssets": [],
+     "placement": "fill",
+     "scaleRange": [
+      0.35,
+      0.55
+     ],
+     "blocksMovement": false,
+     "colliderHalfExtent": 0.4,
+     "minSpacingMeters": 1.5
     },
-    "golden_grain_terrace": {
-      "surfaceType": "meadow_crop",
-      "albedoTint": "#C9A44C",
-      "friction": 0.8,
-      "maxSlopeDeg": 32.0,
-      "clearColliders": false,
-      "playerScaleBandM": [
-        0.9,
-        1.2
-      ],
-      "scatter": {
-        "grain_grass": {
-          "weight": 0.34,
-          "tagPool": {
-            "biome": "hearthbloom_grain_terrace",
-            "role": "ground_cover",
-            "maxHeightM": 0.28
-          },
-          "assets": [
-            "env:maro-grass-clump-b"
-          ],
-          "disabledAssets": [],
-          "placement": "fill",
-          "scaleRange": [
-            0.55,
-            0.8
-          ],
-          "blocksMovement": false,
-          "colliderHalfExtent": 0.3,
-          "minSpacingMeters": 1.5
-        },
-        "ember_daisy": {
-          "weight": 0.08,
-          "tagPool": {
-            "biome": "hearthbloom_grain_terrace",
-            "role": "ground_cover",
-            "maxHeightM": 0.28
-          },
-          "assets": [
-            "env:maro-grass-ember-daisy-clump"
-          ],
-          "disabledAssets": [],
-          "placement": "fill",
-          "scaleRange": [
-            0.55,
-            0.8
-          ],
-          "blocksMovement": false,
-          "colliderHalfExtent": 0.3,
-          "minSpacingMeters": 1.5
-        }
-      }
-    },
-    "kiln_ash_terrace": {
-      "surfaceType": "packed_earth",
-      "albedoTint": "#9A8571",
-      "friction": 0.85,
-      "maxSlopeDeg": 34.0,
-      "clearColliders": false,
-      "playerScaleBandM": [
-        0.9,
-        1.2
-      ],
-      "scatter": {
-        "pebble": {
-          "weight": 0.05,
-          "tagPool": {
-            "biome": "hearthbloom_kiln_ash",
-            "role": "pebble",
-            "maxHeightM": 0.28
-          },
-          "assets": [
-            "env:maro-rock-small"
-          ],
-          "disabledAssets": [],
-          "placement": "fill",
-          "scaleRange": [
-            0.35,
-            0.55
-          ],
-          "blocksMovement": false,
-          "colliderHalfExtent": 0.4,
-          "minSpacingMeters": 1.5
-        },
-        "bush": {
-          "weight": 0.015,
-          "tagPool": {
-            "biome": "hearthbloom_kiln_ash",
-            "role": "understory",
-            "maxHeightM": 0.58
-          },
-          "assets": [
-            "env:maro-bush-c"
-          ],
-          "disabledAssets": [],
-          "placement": "fill",
-          "scaleRange": [
-            0.6,
-            0.85
-          ],
-          "blocksMovement": false,
-          "colliderHalfExtent": 0.4,
-          "minSpacingMeters": 1.5
-        }
-      }
-    },
-    "dew_basin_bank": {
-      "surfaceType": "moss_clover",
-      "albedoTint": "#4C9A6E",
-      "friction": 0.75,
-      "maxSlopeDeg": 30.0,
-      "clearColliders": false,
-      "playerScaleBandM": [
-        0.9,
-        1.2
-      ],
-      "scatter": {
-        "clover_grass": {
-          "weight": 0.28,
-          "tagPool": {
-            "biome": "hearthbloom_dew_basin",
-            "role": "ground_cover",
-            "maxHeightM": 0.28
-          },
-          "assets": [
-            "env:maro-grass-clover-clump"
-          ],
-          "disabledAssets": [],
-          "placement": "fill",
-          "scaleRange": [
-            0.55,
-            0.8
-          ],
-          "blocksMovement": false,
-          "colliderHalfExtent": 0.3,
-          "minSpacingMeters": 1.5
-        },
-        "lavender": {
-          "weight": 0.06,
-          "tagPool": {
-            "biome": "hearthbloom_dew_basin",
-            "role": "understory",
-            "maxHeightM": 0.58
-          },
-          "assets": [
-            "env:maro-flower-bush-lavender"
-          ],
-          "disabledAssets": [],
-          "placement": "fill",
-          "scaleRange": [
-            0.6,
-            0.8
-          ],
-          "blocksMovement": false,
-          "colliderHalfExtent": 0.4,
-          "minSpacingMeters": 1.5
-        },
-        "bush": {
-          "weight": 0.03,
-          "tagPool": {
-            "biome": "hearthbloom_dew_basin",
-            "role": "understory",
-            "maxHeightM": 0.58
-          },
-          "assets": [
-            "env:maro-bush-b"
-          ],
-          "disabledAssets": [],
-          "placement": "fill",
-          "scaleRange": [
-            0.6,
-            0.85
-          ],
-          "blocksMovement": false,
-          "colliderHalfExtent": 0.4,
-          "minSpacingMeters": 1.5
-        }
-      }
-    },
-    "cobble_road": {
-      "surfaceType": "stone_path",
-      "albedoTint": "#C7B697",
-      "friction": 0.85,
-      "maxSlopeDeg": 38.0,
-      "clearColliders": true,
-      "playerScaleBandM": [
-        0.9,
-        1.2
-      ],
-      "scatter": {
-        "road_cobble_trim": {
-          "weight": 0.0,
-          "tagPool": {
-            "biome": "road",
-            "role": "pebble_trim",
-            "maxHeightM": 0.25
-          },
-          "assets": [],
-          "disabledAssets": [],
-          "placement": "edge_only",
-          "scaleRange": [
-            0.28,
-            0.48
-          ],
-          "blocksMovement": false,
-          "colliderHalfExtent": 0.3,
-          "minSpacingMeters": 1.5
-        }
-      }
-    },
-    "gravel_loop": {
-      "surfaceType": "dirt_path",
-      "albedoTint": "#B8A382",
-      "friction": 0.82,
-      "maxSlopeDeg": 36.0,
-      "clearColliders": true,
-      "playerScaleBandM": [
-        0.9,
-        1.2
-      ],
-      "scatter": {}
+    "bush": {
+     "weight": 0.0,
+     "tagPool": {
+      "biome": "hearthbloom_kiln_ash",
+      "role": "understory",
+      "maxHeightM": 0.58
+     },
+     "assets": [],
+     "disabledAssets": [],
+     "placement": "fill",
+     "scaleRange": [
+      0.6,
+      0.85
+     ],
+     "blocksMovement": false,
+     "colliderHalfExtent": 0.4,
+     "minSpacingMeters": 1.5
     }
+   }
   },
-  "routes": [
-    {
-      "id": "main_cobble_highway",
-      "groundId": "cobble_road",
-      "width": 6.0,
-      "clearMargin": 2.0,
-      "points": [
-        [
-          0.0,
-          -68.0
-        ],
-        [
-          0.0,
-          -56.0
-        ],
-        [
-          0.0,
-          -28.0
-        ],
-        [
-          0.0,
-          4.0
-        ],
-        [
-          -24.0,
-          12.0
-        ],
-        [
-          -48.0,
-          18.0
-        ],
-        [
-          -66.0,
-          24.0
-        ]
-      ]
+  "dew_basin_bank": {
+   "surfaceType": "moss_clover",
+   "albedoTint": "#4C9A6E",
+   "friction": 0.75,
+   "maxSlopeDeg": 30.0,
+   "clearColliders": false,
+   "playerScaleBandM": [
+    0.9,
+    1.2
+   ],
+   "scatter": {
+    "clover_grass": {
+     "weight": 0.28,
+     "tagPool": {
+      "biome": "hearthbloom_dew_basin",
+      "role": "ground_cover",
+      "maxHeightM": 0.28
+     },
+     "assets": [
+      "env:maro-grass-clover-clump"
+     ],
+     "disabledAssets": [],
+     "placement": "fill",
+     "scaleRange": [
+      0.55,
+      0.8
+     ],
+     "blocksMovement": false,
+     "colliderHalfExtent": 0.3,
+     "minSpacingMeters": 1.5
     },
-    {
-      "id": "east_kiln_loop",
-      "groundId": "gravel_loop",
-      "width": 3.4,
-      "clearMargin": 1.2,
-      "points": [
-        [
-          0.0,
-          -28.0
-        ],
-        [
-          12.0,
-          -24.0
-        ],
-        [
-          20.0,
-          -16.0
-        ],
-        [
-          32.0,
-          -15.0
-        ],
-        [
-          34.0,
-          -4.0
-        ],
-        [
-          32.0,
-          16.0
-        ],
-        [
-          16.0,
-          24.0
-        ],
-        [
-          11.0,
-          19.0
-        ],
-        [
-          0.0,
-          16.0
-        ]
-      ]
+    "lavender": {
+     "weight": 0.06,
+     "tagPool": {
+      "biome": "hearthbloom_dew_basin",
+      "role": "understory",
+      "maxHeightM": 0.58
+     },
+     "assets": [
+      "env:maro-flower-bush-lavender"
+     ],
+     "disabledAssets": [],
+     "placement": "fill",
+     "scaleRange": [
+      0.6,
+      0.8
+     ],
+     "blocksMovement": false,
+     "colliderHalfExtent": 0.4,
+     "minSpacingMeters": 1.5
     },
-    {
-      "id": "south_basin_bridge_loop",
-      "groundId": "gravel_loop",
-      "width": 3.4,
-      "clearMargin": 1.2,
-      "points": [
-        [
-          0.0,
-          4.0
-        ],
-        [
-          0.0,
-          16.0
-        ],
-        [
-          -6.0,
-          20.0
-        ],
-        [
-          -6.0,
-          32.0
-        ],
-        [
-          -22.0,
-          34.0
-        ],
-        [
-          -36.0,
-          22.0
-        ],
-        [
-          -24.0,
-          12.0
-        ]
-      ]
-    },
-    {
-      "id": "south_ridge_spur",
-      "groundId": "gravel_loop",
-      "width": 3.2,
-      "clearMargin": 1.0,
-      "points": [
-        [
-          16.0,
-          24.0
-        ],
-        [
-          18.0,
-          38.0
-        ],
-        [
-          8.0,
-          46.0
-        ],
-        [
-          -6.0,
-          32.0
-        ]
-      ]
-    },
-    {
-      "id": "west_lake_overlook_spur",
-      "groundId": "gravel_loop",
-      "width": 3.2,
-      "clearMargin": 1.2,
-      "points": [
-        [
-          0.0,
-          -28.0
-        ],
-        [
-          -22.0,
-          -26.0
-        ],
-        [
-          -42.0,
-          -22.0
-        ]
-      ]
+    "bush": {
+     "weight": 0.0,
+     "tagPool": {
+      "biome": "hearthbloom_dew_basin",
+      "role": "understory",
+      "maxHeightM": 0.58
+     },
+     "assets": [],
+     "disabledAssets": [],
+     "placement": "fill",
+     "scaleRange": [
+      0.6,
+      0.85
+     ],
+     "blocksMovement": false,
+     "colliderHalfExtent": 0.4,
+     "minSpacingMeters": 1.5
     }
-  ],
-  "groundZones": [
-    {
-      "id": "l5a_grain_terrace_east",
-      "groundId": "golden_grain_terrace",
-      "priority": 20,
-      "shape": "rect",
-      "x": 44.0,
-      "z": 16.0,
-      "radius": 17.0,
-      "innerRadius": 0.0,
-      "outerRadius": 17.0,
-      "width": 34.0,
-      "height": 16.0,
-      "feather": 3.0
-    },
-    {
-      "id": "l5a_grain_terrace_southeast",
-      "groundId": "golden_grain_terrace",
-      "priority": 20,
-      "shape": "rect",
-      "x": 42.0,
-      "z": 30.0,
-      "radius": 15.0,
-      "innerRadius": 0.0,
-      "outerRadius": 15.0,
-      "width": 30.0,
-      "height": 14.0,
-      "feather": 3.0
-    },
-    {
-      "id": "l5a_grain_terrace_south",
-      "groundId": "golden_grain_terrace",
-      "priority": 18,
-      "shape": "rect",
-      "x": 24.0,
-      "z": 46.0,
-      "radius": 11.0,
-      "innerRadius": 0.0,
-      "outerRadius": 11.0,
-      "width": 22.0,
-      "height": 16.0,
-      "feather": 3.0
-    },
-    {
-      "id": "l2_kiln_ash_terrace",
-      "groundId": "kiln_ash_terrace",
-      "priority": 30,
-      "shape": "rect",
-      "x": 22.0,
-      "z": -6.0,
-      "radius": 10.0,
-      "innerRadius": 0.0,
-      "outerRadius": 10.0,
-      "width": 20.0,
-      "height": 18.0,
-      "feather": 2.0
-    },
-    {
-      "id": "l3_dew_basin_bank",
-      "groundId": "dew_basin_bank",
-      "priority": 30,
-      "shape": "rect",
-      "x": -6.0,
-      "z": 26.0,
-      "radius": 11.0,
-      "innerRadius": 0.0,
-      "outerRadius": 11.0,
-      "width": 22.0,
-      "height": 16.0,
-      "feather": 2.5
+   }
+  },
+  "cobble_road": {
+   "surfaceType": "stone_path",
+   "albedoTint": "#C7B697",
+   "friction": 0.85,
+   "maxSlopeDeg": 38.0,
+   "clearColliders": true,
+   "playerScaleBandM": [
+    0.9,
+    1.2
+   ],
+   "scatter": {
+    "road_cobble_trim": {
+     "weight": 0.0,
+     "tagPool": {
+      "biome": "road",
+      "role": "pebble_trim",
+      "maxHeightM": 0.25
+     },
+     "assets": [],
+     "disabledAssets": [],
+     "placement": "edge_only",
+     "scaleRange": [
+      0.28,
+      0.48
+     ],
+     "blocksMovement": false,
+     "colliderHalfExtent": 0.3,
+     "minSpacingMeters": 1.5
     }
-  ],
-  "heightTerraces": [
-    {
-      "id": "l1_toll_arch_ridge",
-      "x": 0.0,
-      "z": -56.0,
-      "radius": 14.0,
-      "height": 0.9,
-      "falloff": 0.45
-    },
-    {
-      "id": "l2_kiln_apron",
-      "x": 22.0,
-      "z": -6.0,
-      "radius": 20.0,
-      "height": 1.2,
-      "falloff": 0.9
-    },
-    {
-      "id": "l2_kiln_mill_plinth",
-      "x": 20.0,
-      "z": -4.0,
-      "radius": 13.0,
-      "height": 0.8,
-      "falloff": 0.3
-    },
-    {
-      "id": "l4_timber_overlook_terrace",
-      "x": -40.0,
-      "z": -19.0,
-      "radius": 14.0,
-      "height": 0.8,
-      "falloff": 0.95
-    },
-    {
-      "id": "l5a_grain_terrace_low",
-      "x": 42.0,
-      "z": 24.0,
-      "radius": 20.0,
-      "height": 0.4,
-      "falloff": 0.6
-    },
-    {
-      "id": "l5a_grain_terrace_mid",
-      "x": 46.0,
-      "z": 24.0,
-      "radius": 13.0,
-      "height": 0.4,
-      "falloff": 0.5
-    },
-    {
-      "id": "l5a_grain_terrace_high",
-      "x": 50.0,
-      "z": 24.0,
-      "radius": 7.0,
-      "height": 0.4,
-      "falloff": 0.5
-    },
-    {
-      "id": "l4_nw_shoreline_shelf_01",
-      "x": -62.0,
-      "z": -38.0,
-      "radius": 9.0,
-      "height": 0.84,
-      "falloff": 0.6
-    },
-    {
-      "id": "l4_nw_shoreline_shelf_02",
-      "x": -56.0,
-      "z": -32.0,
-      "radius": 9.0,
-      "height": -0.32,
-      "falloff": 0.6
-    },
-    {
-      "id": "l4_nw_shoreline_shelf_03",
-      "x": -66.0,
-      "z": -44.0,
-      "radius": 9.0,
-      "height": 0.405,
-      "falloff": 0.6
-    },
-    {
-      "id": "l4_nw_shoreline_shelf_04",
-      "x": -58.0,
-      "z": -44.0,
-      "radius": 9.0,
-      "height": 0.022,
-      "falloff": 0.6
-    },
-    {
-      "id": "l4_nw_shoreline_shelf_05",
-      "x": -66.0,
-      "z": -32.0,
-      "radius": 9.0,
-      "height": -0.111,
-      "falloff": 0.6
-    },
-    {
-      "id": "l3_dew_basin_level_11",
-      "x": -12.0,
-      "z": 26.0,
-      "radius": 6.0,
-      "height": -1.083,
-      "falloff": 0.85
-    },
-    {
-      "id": "l3_dew_basin_level_12",
-      "x": 0.0,
-      "z": 26.0,
-      "radius": 6.0,
-      "height": -0.418,
-      "falloff": 0.85
-    },
-    {
-      "id": "l3_dew_basin_level_13",
-      "x": -6.0,
-      "z": 20.5,
-      "radius": 6.0,
-      "height": 0.171,
-      "falloff": 0.85
-    },
-    {
-      "id": "bank_ease_01",
-      "x": -19.0,
-      "z": 39.5,
-      "radius": 6.0,
-      "height": -0.6,
-      "falloff": 0.85
-    },
-    {
-      "id": "bank_ease_02",
-      "x": -24.1,
-      "z": 37.3,
-      "radius": 2.5,
-      "height": -0.15,
-      "falloff": 0.85
-    }
-  ],
-  "structures": [
-    {
-      "id": "l3_dew_basin_water",
-      "kind": "water_basin",
-      "x": -6.0,
-      "z": 26.0,
-      "rotY": 0.0,
-      "size": {
-        "x": 10.0,
-        "y": 0.45,
-        "z": 7.0
-      },
-      "solid": true
-    }
-  ],
-  "props": [
-    {
-      "id": "l1_bounty_board",
-      "assetPath": "env:maro-sign-board",
-      "x": -6.4,
-      "y": 0.0,
-      "z": -48.6,
-      "rotY": 1.5708,
-      "scale": 1.2,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.35
-    },
-    {
-      "id": "l1_bench_w",
-      "assetPath": "env:maro-bench",
-      "x": -5.4,
-      "y": 0.0,
-      "z": -48.4,
-      "rotY": 1.5708,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.35
-    },
-    {
-      "id": "l1_bench_e",
-      "assetPath": "env:maro-bench",
-      "x": 6.2,
-      "y": 0.0,
-      "z": -47.9,
-      "rotY": -1.5708,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.35
-    },
-    {
-      "id": "l2_ash_wall_n",
-      "assetPath": "env:maro-retaining-wall-arch",
-      "x": 27.5,
-      "y": 0.0,
-      "z": -10.5,
-      "rotY": 0.0,
-      "scale": 0.42,
-      "blocksMovement": true,
-      "colliderHalfExtent": 3.307
-    },
-    {
-      "id": "l2_plinth_wall_e",
-      "assetPath": "env:maro-retaining-wall-arch",
-      "x": 26.0,
-      "y": 0.0,
-      "z": -5.0,
-      "rotY": 1.5708,
-      "scale": 0.42,
-      "blocksMovement": false,
-      "colliderHalfExtent": 2.0
-    },
-    {
-      "id": "l2_ivy_e",
-      "assetPath": "env:maro-ivy-wall-vine",
-      "x": 26.55,
-      "y": 0.0,
-      "z": -4.6,
-      "rotY": 1.5708,
-      "scale": 0.6,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
-      "id": "l2_ivy_n",
-      "assetPath": "env:maro-ivy-wall-vine",
-      "x": 27.0,
-      "y": 0.0,
-      "z": -9.95,
-      "rotY": 0.0,
-      "scale": 0.6,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
-      "id": "l2_yard_barrel_01",
-      "assetPath": "env:maro-barrel",
-      "x": 12.9,
-      "y": 0.0,
-      "z": -3.4,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.31
-    },
-    {
-      "id": "l2_yard_barrel_02",
-      "assetPath": "env:maro-barrel",
-      "x": 12.1,
-      "y": 0.0,
-      "z": -2.8,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.31
-    },
-    {
-      "id": "l2_yard_crate_01",
-      "assetPath": "env:maro-crate",
-      "x": 13.7,
-      "y": 0.0,
-      "z": -2.2,
-      "rotY": 0.4,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.35
-    },
-    {
-      "id": "l2_yard_crate_02",
-      "assetPath": "env:maro-crate",
-      "x": 12.9,
-      "y": 0.0,
-      "z": -1.6,
-      "rotY": 0.8,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.35
-    },
-    {
-      "id": "l2_yard_oil_jar_01",
-      "assetPath": "env:maro-oil-jar",
-      "x": 11.9,
-      "y": 0.0,
-      "z": -1.4,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.35
-    },
-    {
-      "id": "l2_yard_oil_jar_02",
-      "assetPath": "env:maro-oil-jar",
-      "x": 13.9,
-      "y": 0.0,
-      "z": -0.9,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.35
-    },
-    {
-      "id": "l2_yard_old_lantern",
-      "assetPath": "env:maro-old-lantern",
-      "x": 13.9,
-      "y": 0.0,
-      "z": -4.4,
-      "rotY": 0.0,
-      "scale": 0.85,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
-      "id": "m2_cart_barrel_01",
-      "assetPath": "env:maro-barrel",
-      "x": 11.2,
-      "y": 0.0,
-      "z": -27.9,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.31
-    },
-    {
-      "id": "m2_cart_barrel_02",
-      "assetPath": "env:maro-barrel",
-      "x": 12.0,
-      "y": 0.0,
-      "z": -28.3,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.31
-    },
-    {
-      "id": "m2_cart_crate_01",
-      "assetPath": "env:maro-crate",
-      "x": 12.7,
-      "y": 0.0,
-      "z": -27.4,
-      "rotY": 0.5,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.35
-    },
-    {
-      "id": "m2_cart_oil_jar_01",
-      "assetPath": "env:maro-oil-jar",
-      "x": 11.6,
-      "y": 0.0,
-      "z": -26.9,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.35
-    },
-    {
-      "id": "m2_cart_oil_jar_02",
-      "assetPath": "env:maro-oil-jar",
-      "x": 12.4,
-      "y": 0.0,
-      "z": -26.8,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.35
-    },
-    {
-      "id": "m2_cart_old_lantern",
-      "assetPath": "env:maro-old-lantern",
-      "x": 13.3,
-      "y": 0.0,
-      "z": -27.9,
-      "rotY": 0.0,
-      "scale": 0.85,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
-      "id": "l3_stone_arch_bridge",
-      "assetPath": "env:maro-stone-arch-bridge",
-      "x": -6.0,
-      "y": 0.0,
-      "z": 26.0,
-      "rotY": 0.0,
-      "scale": 0.4,
-      "blocksMovement": false,
-      "colliderHalfExtent": 2.0
-    },
-    {
-      "id": "l3_lavender_01",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -12.2,
-      "y": 0.0,
-      "z": 22.6,
-      "rotY": 0.7,
-      "scale": 0.78,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l3_lavender_02",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -9.6,
-      "y": 0.0,
-      "z": 21.4,
-      "rotY": 1.4,
-      "scale": 0.78,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l3_lavender_03",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -2.4,
-      "y": 0.0,
-      "z": 21.4,
-      "rotY": 2.1,
-      "scale": 0.78,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l3_lavender_04",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": 0.0,
-      "y": 0.0,
-      "z": 22.8,
-      "rotY": 2.8,
-      "scale": 0.78,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l3_lavender_05",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": 0.0,
-      "y": 0.0,
-      "z": 29.4,
-      "rotY": 3.5,
-      "scale": 0.78,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l3_lavender_06",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -2.4,
-      "y": 0.0,
-      "z": 30.6,
-      "rotY": 4.2,
-      "scale": 0.78,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l3_lavender_07",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -9.6,
-      "y": 0.0,
-      "z": 30.0,
-      "rotY": 4.9,
-      "scale": 0.78,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l3_lavender_08",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -12.0,
-      "y": 0.0,
-      "z": 29.6,
-      "rotY": 5.6,
-      "scale": 0.78,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l4_lantern_beacon",
-      "assetPath": "env:maro-lantern-post",
-      "x": -46.8,
-      "y": 0.0,
-      "z": -18.2,
-      "rotY": 0.0,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
-      "id": "l4_wind_bell_apricot",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": -50.2,
-      "y": 0.0,
-      "z": -14.6,
-      "rotY": 0.0,
-      "scale": 0.8,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.781
-    },
-    {
-      "id": "l4_seat_boulder_01",
-      "assetPath": "env:maro-rock-medium",
-      "x": -43.4,
-      "y": 0.0,
-      "z": -26.9,
-      "rotY": 0.6,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l4_seat_boulder_02",
-      "assetPath": "env:maro-rock-small",
-      "x": -42.4,
-      "y": 0.0,
-      "z": -26.0,
-      "rotY": 4.2,
-      "scale": 0.65,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l5a_fence_panel_01",
-      "assetPath": "env:maro-fence-panel",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 13.1,
-      "rotY": 1.5708,
-      "scale": 1.1,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.758
-    },
-    {
-      "id": "l5a_fence_panel_02",
-      "assetPath": "env:maro-fence-panel",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 15.3,
-      "rotY": 1.5708,
-      "scale": 1.1,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.758
-    },
-    {
-      "id": "l5a_fence_panel_03",
-      "assetPath": "env:maro-fence-panel",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 17.5,
-      "rotY": 1.5708,
-      "scale": 1.1,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.758
-    },
-    {
-      "id": "l5a_fence_panel_04",
-      "assetPath": "env:maro-fence-panel",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 19.7,
-      "rotY": 1.5708,
-      "scale": 1.1,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.758
-    },
-    {
-      "id": "l5a_fence_panel_05",
-      "assetPath": "env:maro-fence-panel",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 21.9,
-      "rotY": 1.5708,
-      "scale": 1.1,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.758
-    },
-    {
-      "id": "l5a_fence_panel_06",
-      "assetPath": "env:maro-fence-panel",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 24.1,
-      "rotY": 1.5708,
-      "scale": 1.1,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.758
-    },
-    {
-      "id": "l5a_fence_panel_07",
-      "assetPath": "env:maro-fence-panel",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 26.3,
-      "rotY": 1.5708,
-      "scale": 1.1,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.758
-    },
-    {
-      "id": "l5a_fence_panel_08",
-      "assetPath": "env:maro-fence-panel",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 28.5,
-      "rotY": 1.5708,
-      "scale": 1.1,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.758
-    },
-    {
-      "id": "l5a_fence_panel_09",
-      "assetPath": "env:maro-fence-panel",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 30.7,
-      "rotY": 1.5708,
-      "scale": 1.1,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.758
-    },
-    {
-      "id": "l5a_fence_panel_10",
-      "assetPath": "env:maro-fence-panel",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 32.9,
-      "rotY": 1.5708,
-      "scale": 1.1,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.758
-    },
-    {
-      "id": "l5a_fence_post_01",
-      "assetPath": "env:maro-fence-post",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 12.0,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "l5a_fence_post_02",
-      "assetPath": "env:maro-fence-post",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 14.2,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.833
-    },
-    {
-      "id": "l5a_fence_post_03",
-      "assetPath": "env:maro-fence-post",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 16.4,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.833
-    },
-    {
-      "id": "l5a_fence_post_04",
-      "assetPath": "env:maro-fence-post",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 18.6,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.833
-    },
-    {
-      "id": "l5a_fence_post_05",
-      "assetPath": "env:maro-fence-post",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 20.8,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.833
-    },
-    {
-      "id": "l5a_fence_post_06",
-      "assetPath": "env:maro-fence-post",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 23.0,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.833
-    },
-    {
-      "id": "l5a_fence_post_07",
-      "assetPath": "env:maro-fence-post",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 25.2,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.833
-    },
-    {
-      "id": "l5a_fence_post_08",
-      "assetPath": "env:maro-fence-post",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 27.4,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.833
-    },
-    {
-      "id": "l5a_fence_post_09",
-      "assetPath": "env:maro-fence-post",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 29.6,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.833
-    },
-    {
-      "id": "l5a_fence_post_10",
-      "assetPath": "env:maro-fence-post",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 31.8,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.833
-    },
-    {
-      "id": "l5a_fence_post_11",
-      "assetPath": "env:maro-fence-post",
-      "x": 54.6,
-      "y": 0.0,
-      "z": 34.0,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "l5a_border_apricot_01",
-      "assetPath": "env:maro-apricot-tree-b",
-      "x": 59.0,
-      "y": 0.0,
-      "z": 14.5,
-      "rotY": 0.0,
-      "scale": 0.75,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.833
-    },
-    {
-      "id": "l5a_border_apricot_02",
-      "assetPath": "env:maro-apricot-tree-b",
-      "x": 60.0,
-      "y": 0.0,
-      "z": 24.0,
-      "rotY": 0.0,
-      "scale": 0.8,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.781
-    },
-    {
-      "id": "l5a_border_apricot_03",
-      "assetPath": "env:maro-apricot-tree-b",
-      "x": 59.0,
-      "y": 0.0,
-      "z": 33.0,
-      "rotY": 0.0,
-      "scale": 0.75,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.833
-    },
-    {
-      "id": "l5a_blossom_01",
-      "assetPath": "env:maro-blossom-tree-pink",
-      "x": 47.0,
-      "y": 0.0,
-      "z": 39.0,
-      "rotY": 0.0,
-      "scale": 0.7,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.893
-    },
-    {
-      "id": "l5a_blossom_02",
-      "assetPath": "env:maro-blossom-tree-pink",
-      "x": 36.0,
-      "y": 0.0,
-      "z": 40.0,
-      "rotY": 0.0,
-      "scale": 0.65,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.962
-    },
-    {
-      "id": "l5b_trailhead_signpost",
-      "assetPath": "env:maro-sign-board",
-      "x": -56.75,
-      "y": 0.0,
-      "z": 15.7,
-      "rotY": 1.9391,
-      "scale": 1.3,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.801
-    },
-    {
-      "id": "l5b_gate_apricot_s",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": -55.5,
-      "y": 0.0,
-      "z": 28.0,
-      "rotY": 0.0,
-      "scale": 0.8,
-      "blocksMovement": true,
-      "colliderHalfExtent": 2.604
-    },
-    {
-      "id": "l5b_gate_apricot_n",
-      "assetPath": "env:maro-apricot-tree-b",
-      "x": -60.0,
-      "y": 0.0,
-      "z": 15.0,
-      "rotY": 0.0,
-      "scale": 0.8,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.781
-    },
-    {
-      "id": "l5b_fence_post_corner",
-      "assetPath": "env:maro-fence-post",
-      "x": -58.2,
-      "y": 0.0,
-      "z": 17.0,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "l5b_lantern",
-      "assetPath": "env:maro-lantern-post",
-      "x": -53.4,
-      "y": 0.0,
-      "z": 14.6,
-      "rotY": 0.0,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
-      "id": "l5b_curb_01",
-      "assetPath": "env:maro-curb-straight",
-      "x": -49.03,
-      "y": 0.0,
-      "z": 14.92,
-      "rotY": -2.8198,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "l5b_curb_02",
-      "assetPath": "env:maro-curb-straight",
-      "x": -50.93,
-      "y": 0.0,
-      "z": 15.55,
-      "rotY": -2.8198,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "l5b_curb_03",
-      "assetPath": "env:maro-curb-straight",
-      "x": -52.82,
-      "y": 0.0,
-      "z": 16.18,
-      "rotY": -2.8198,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "l5b_curb_04",
-      "assetPath": "env:maro-curb-straight",
-      "x": -54.72,
-      "y": 0.0,
-      "z": 16.81,
-      "rotY": -2.8198,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "l5b_curb_05",
-      "assetPath": "env:maro-curb-straight",
-      "x": -46.97,
-      "y": 0.0,
-      "z": 21.08,
-      "rotY": -2.8198,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "l5b_curb_06",
-      "assetPath": "env:maro-curb-straight",
-      "x": -48.87,
-      "y": 0.0,
-      "z": 21.72,
-      "rotY": -2.8198,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "l5b_curb_07",
-      "assetPath": "env:maro-curb-straight",
-      "x": -50.77,
-      "y": 0.0,
-      "z": 22.35,
-      "rotY": -2.8198,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "l5b_curb_08",
-      "assetPath": "env:maro-curb-straight",
-      "x": -52.66,
-      "y": 0.0,
-      "z": 22.98,
-      "rotY": -2.8198,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "m1_milestone_cairn",
-      "assetPath": "env:maro-rock-large",
-      "x": 4.5,
-      "y": 0.0,
-      "z": 5.4,
-      "rotY": 0.3,
-      "scale": 0.8,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.781
-    },
-    {
-      "id": "m1_milestone_stone_01",
-      "assetPath": "env:maro-rock-small",
-      "x": 5.3,
-      "y": 0.0,
-      "z": 5.9,
-      "rotY": 1.1,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "m1_milestone_stone_02",
-      "assetPath": "env:maro-rock-small",
-      "x": 4.0,
-      "y": 0.0,
-      "z": 6.2,
-      "rotY": 2.4,
-      "scale": 0.8,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "m1_lantern",
-      "assetPath": "env:maro-lantern-post",
-      "x": 4.6,
-      "y": 0.0,
-      "z": 2.6,
-      "rotY": 0.0,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
-      "id": "m3_bench",
-      "assetPath": "env:maro-bench",
-      "x": -25.0,
-      "y": 0.0,
-      "z": 3.0,
-      "rotY": 0.3,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.35
-    },
-    {
-      "id": "m3_wind_bell_apricot",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": -27.6,
-      "y": 0.0,
-      "z": 1.2,
-      "rotY": 0.0,
-      "scale": 0.7,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.893
-    },
-    {
-      "id": "m3_lavender_01",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -23.4,
-      "y": 0.0,
-      "z": 1.6,
-      "rotY": 0.9,
-      "scale": 0.78,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "m3_lavender_02",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -23.2,
-      "y": 0.0,
-      "z": 4.4,
-      "rotY": 1.8,
-      "scale": 0.78,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "m3_lavender_03",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -25.4,
-      "y": 0.0,
-      "z": 5.2,
-      "rotY": 2.7,
-      "scale": 0.78,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "m3_lavender_04",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -26.8,
-      "y": 0.0,
-      "z": 3.8,
-      "rotY": 3.6,
-      "scale": 0.78,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "m4_boulder_large_01",
-      "assetPath": "env:maro-rock-large",
-      "x": 14.8,
-      "y": 0.0,
-      "z": 46.0,
-      "rotY": 1.3,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.625
-    },
-    {
-      "id": "m4_boulder_large_02",
-      "assetPath": "env:maro-rock-large",
-      "x": 16.2,
-      "y": 0.0,
-      "z": 47.0,
-      "rotY": 2.6,
-      "scale": 0.85,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.735
-    },
-    {
-      "id": "m4_boulder_large_03",
-      "assetPath": "env:maro-rock-large",
-      "x": 13.8,
-      "y": 0.0,
-      "z": 47.6,
-      "rotY": 3.9,
-      "scale": 0.9,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.694
-    },
-    {
-      "id": "m4_boulder_medium_01",
-      "assetPath": "env:maro-rock-medium",
-      "x": 15.6,
-      "y": 0.0,
-      "z": 45.2,
-      "rotY": 0.8,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "m4_boulder_medium_02",
-      "assetPath": "env:maro-rock-medium",
-      "x": 17.0,
-      "y": 0.0,
-      "z": 45.8,
-      "rotY": 1.6,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "m4_boulder_medium_03",
-      "assetPath": "env:maro-rock-medium",
-      "x": 15.0,
-      "y": 0.0,
-      "z": 48.4,
-      "rotY": 2.4,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "m4_boulder_small_01",
-      "assetPath": "env:maro-rock-small",
-      "x": 13.2,
-      "y": 0.0,
-      "z": 46.4,
-      "rotY": 1.7,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "m4_boulder_small_02",
-      "assetPath": "env:maro-rock-small",
-      "x": 16.6,
-      "y": 0.0,
-      "z": 48.2,
-      "rotY": 3.4,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "m4_ember_daisy_01",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": 12.6,
-      "y": 0.0,
-      "z": 47.4,
-      "rotY": 0.5,
-      "scale": 0.8,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "m4_ember_daisy_02",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": 14.4,
-      "y": 0.0,
-      "z": 49.0,
-      "rotY": 1.0,
-      "scale": 0.8,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "m4_ember_daisy_03",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": 17.6,
-      "y": 0.0,
-      "z": 47.2,
-      "rotY": 1.5,
-      "scale": 0.8,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "m4_ember_daisy_04",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": 16.0,
-      "y": 0.0,
-      "z": 49.2,
-      "rotY": 2.0,
-      "scale": 0.8,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "rocks_sw_large_01",
-      "assetPath": "env:maro-rock-large",
-      "x": -41.45,
-      "y": 0.0,
-      "z": 44.52,
-      "rotY": 1.9,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.625
-    },
-    {
-      "id": "rocks_sw_large_02",
-      "assetPath": "env:maro-rock-large",
-      "x": -45.72,
-      "y": 0.0,
-      "z": 45.95,
-      "rotY": 3.8,
-      "scale": 0.9,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.694
-    },
-    {
-      "id": "rocks_sw_large_03",
-      "assetPath": "env:maro-rock-large",
-      "x": -44.83,
-      "y": 0.0,
-      "z": 41.53,
-      "rotY": 5.7,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.625
-    },
-    {
-      "id": "rocks_sw_medium_01",
-      "assetPath": "env:maro-rock-medium",
-      "x": -42.77,
-      "y": 0.0,
-      "z": 48.43,
-      "rotY": 0.7,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "rocks_sw_medium_02",
-      "assetPath": "env:maro-rock-medium",
-      "x": -48.45,
-      "y": 0.0,
-      "z": 42.85,
-      "rotY": 1.4,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "rocks_sw_medium_03",
-      "assetPath": "env:maro-rock-medium",
-      "x": -40.78,
-      "y": 0.0,
-      "z": 40.72,
-      "rotY": 2.1,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "rocks_sw_small_01",
-      "assetPath": "env:maro-rock-small",
-      "x": -44.5,
-      "y": 0.0,
-      "z": 45.09,
-      "rotY": 1.2,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "rocks_sw_small_02",
-      "assetPath": "env:maro-rock-small",
-      "x": -43.5,
-      "y": 0.0,
-      "z": 42.91,
-      "rotY": 2.4,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "knoll_sw_boulder",
-      "assetPath": "env:maro-rock-large",
-      "x": -34.0,
-      "y": 0.0,
-      "z": 46.0,
-      "rotY": 0.9,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.625
-    },
-    {
-      "id": "knoll_sw_rock_01",
-      "assetPath": "env:maro-rock-medium",
-      "x": -32.68,
-      "y": 0.0,
-      "z": 46.9,
-      "rotY": 1.4,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "knoll_sw_rock_02",
-      "assetPath": "env:maro-rock-medium",
-      "x": -35.32,
-      "y": 0.0,
-      "z": 45.1,
-      "rotY": 2.8,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "knoll_sw_clover_01",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": -31.06,
-      "y": 0.0,
-      "z": 46.6,
-      "rotY": 0.6,
-      "scale": 0.8,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "knoll_sw_clover_02",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": -33.66,
-      "y": 0.0,
-      "z": 48.98,
-      "rotY": 1.2,
-      "scale": 0.8,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "knoll_sw_clover_03",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": -36.73,
-      "y": 0.0,
-      "z": 47.25,
-      "rotY": 1.8,
-      "scale": 0.8,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "knoll_sw_clover_04",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": -36.03,
-      "y": 0.0,
-      "z": 43.79,
-      "rotY": 2.4,
-      "scale": 0.8,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "knoll_sw_clover_05",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": -32.52,
-      "y": 0.0,
-      "z": 43.39,
-      "rotY": 3.0,
-      "scale": 0.8,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "knoll_sw_bush_01",
-      "assetPath": "env:maro-bush-a",
-      "x": -37.1,
-      "y": 0.0,
-      "z": 48.84,
-      "rotY": 1.0,
-      "scale": 0.85,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "knoll_sw_bush_02",
-      "assetPath": "env:maro-bush-a",
-      "x": -30.9,
-      "y": 0.0,
-      "z": 43.16,
-      "rotY": 2.0,
-      "scale": 0.85,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "hedgerow_e_bush_01",
-      "assetPath": "env:maro-bush-b",
-      "x": 52.0,
-      "y": 0.0,
-      "z": -12.0,
-      "rotY": 0.0,
-      "scale": 0.85,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "hedgerow_e_bush_02",
-      "assetPath": "env:maro-bush-b",
-      "x": 52.3,
-      "y": 0.0,
-      "z": -10.4,
-      "rotY": 0.5,
-      "scale": 0.85,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "hedgerow_e_bush_03",
-      "assetPath": "env:maro-bush-b",
-      "x": 52.0,
-      "y": 0.0,
-      "z": -8.8,
-      "rotY": 1.0,
-      "scale": 0.85,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "hedgerow_e_bush_04",
-      "assetPath": "env:maro-bush-b",
-      "x": 52.3,
-      "y": 0.0,
-      "z": -7.2,
-      "rotY": 1.5,
-      "scale": 0.85,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "hedgerow_e_bush_05",
-      "assetPath": "env:maro-bush-b",
-      "x": 52.0,
-      "y": 0.0,
-      "z": -5.6,
-      "rotY": 2.0,
-      "scale": 0.85,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "hedgerow_e_bush_06",
-      "assetPath": "env:maro-bush-b",
-      "x": 52.3,
-      "y": 0.0,
-      "z": -4.0,
-      "rotY": 2.5,
-      "scale": 0.85,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "hedgerow_e_blossom",
-      "assetPath": "env:maro-blossom-tree-pink",
-      "x": 55.2,
-      "y": 0.0,
-      "z": -7.5,
-      "rotY": 0.0,
-      "scale": 0.65,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.962
-    },
-    {
-      "id": "l1_flank_wall_w1",
-      "assetPath": "env:maro-wall-straight",
-      "x": -10.0,
-      "y": 0.0,
-      "z": -56,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.389
-    },
-    {
-      "id": "l1_flank_wall_w2",
-      "assetPath": "env:maro-wall-straight",
-      "x": -12.0,
-      "y": 0.0,
-      "z": -56,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.389
-    },
-    {
-      "id": "l1_flank_wall_w3",
-      "assetPath": "env:maro-wall-straight",
-      "x": -14.0,
-      "y": 0.0,
-      "z": -56,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.389
-    },
-    {
-      "id": "l1_flank_wall_w_corner",
-      "assetPath": "env:maro-wall-corner",
-      "x": -15.4,
-      "y": 0.0,
-      "z": -56.0,
-      "rotY": 3.1416,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.833
-    },
-    {
-      "id": "l1_planter_w_n",
-      "assetPath": "env:maro-planter-box-flowers",
-      "x": -10.2,
-      "y": 0.0,
-      "z": -60.2,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l1_planter_w_s",
-      "assetPath": "env:maro-planter-box-flowers",
-      "x": -10.2,
-      "y": 0.0,
-      "z": -51.8,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l1_lantern_w_n",
-      "assetPath": "env:maro-lantern-post",
-      "x": -7.6,
-      "y": 0.0,
-      "z": -61.6,
-      "rotY": 0.0,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
-      "id": "l1_lantern_w_s",
-      "assetPath": "env:maro-lantern-post",
-      "x": -7.6,
-      "y": 0.0,
-      "z": -50.4,
-      "rotY": 0.0,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
-      "id": "l1_wall_lavender_w1",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -9.4,
-      "y": 0.0,
-      "z": -50.6,
-      "rotY": 1.3,
-      "scale": 0.85,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l1_wall_daisy_w1",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": -9.5,
-      "y": 0.0,
-      "z": -57.5,
-      "rotY": 2.1,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "l1_wall_lavender_w2",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -11.4,
-      "y": 0.0,
-      "z": -54.6,
-      "rotY": 2.6,
-      "scale": 0.85,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l1_wall_daisy_w2",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": -12.3,
-      "y": 0.0,
-      "z": -57.5,
-      "rotY": 4.2,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "l1_flank_wall_e1",
-      "assetPath": "env:maro-wall-straight",
-      "x": 10.0,
-      "y": 0.0,
-      "z": -56,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.389
-    },
-    {
-      "id": "l1_flank_wall_e2",
-      "assetPath": "env:maro-wall-straight",
-      "x": 12.0,
-      "y": 0.0,
-      "z": -56,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.389
-    },
-    {
-      "id": "l1_flank_wall_e3",
-      "assetPath": "env:maro-wall-straight",
-      "x": 14.0,
-      "y": 0.0,
-      "z": -56,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.389
-    },
-    {
-      "id": "l1_flank_wall_e_corner",
-      "assetPath": "env:maro-wall-corner",
-      "x": 15.4,
-      "y": 0.0,
-      "z": -56.0,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.833
-    },
-    {
-      "id": "l1_planter_e_n",
-      "assetPath": "env:maro-planter-box-flowers",
-      "x": 10.2,
-      "y": 0.0,
-      "z": -60.2,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l1_planter_e_s",
-      "assetPath": "env:maro-planter-box-flowers",
-      "x": 10.2,
-      "y": 0.0,
-      "z": -51.8,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l1_lantern_e_n",
-      "assetPath": "env:maro-lantern-post",
-      "x": 7.6,
-      "y": 0.0,
-      "z": -61.6,
-      "rotY": 0.0,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
-      "id": "l1_lantern_e_s",
-      "assetPath": "env:maro-lantern-post",
-      "x": 7.6,
-      "y": 0.0,
-      "z": -50.4,
-      "rotY": 0.0,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
-      "id": "l1_wall_lavender_e1",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": 9.4,
-      "y": 0.0,
-      "z": -50.6,
-      "rotY": 1.3,
-      "scale": 0.85,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l1_wall_daisy_e1",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": 9.5,
-      "y": 0.0,
-      "z": -57.5,
-      "rotY": 2.1,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "l1_wall_lavender_e2",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": 11.4,
-      "y": 0.0,
-      "z": -54.6,
-      "rotY": 2.6,
-      "scale": 0.85,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l1_wall_daisy_e2",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": 12.3,
-      "y": 0.0,
-      "z": -57.5,
-      "rotY": 4.2,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "l2_terrace_wall_n1",
-      "assetPath": "env:maro-wall-straight",
-      "x": 14.5,
-      "y": 0.0,
-      "z": -12.6,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 1.389
-    },
-    {
-      "id": "l2_terrace_wall_n2",
-      "assetPath": "env:maro-wall-straight",
-      "x": 16.5,
-      "y": 0.0,
-      "z": -12.6,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 1.389
-    },
-    {
-      "id": "l2_terrace_wall_n3",
-      "assetPath": "env:maro-wall-straight",
-      "x": 18.5,
-      "y": 0.0,
-      "z": -12.6,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 1.389
-    },
-    {
-      "id": "l2_terrace_wall_nw_corner",
-      "assetPath": "env:maro-wall-corner",
-      "x": 12.8,
-      "y": 0.0,
-      "z": -12.6,
-      "rotY": 3.1416,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.833
-    },
-    {
-      "id": "l2_terrace_wall_w1",
-      "assetPath": "env:maro-wall-straight",
-      "x": 12.8,
-      "y": 0.0,
-      "z": -10.8,
-      "rotY": 1.5708,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 1.389
-    },
-    {
-      "id": "l2_terrace_wall_w2",
-      "assetPath": "env:maro-wall-straight",
-      "x": 12.8,
-      "y": 0.0,
-      "z": -8.8,
-      "rotY": 1.5708,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 1.389
-    },
-    {
-      "id": "l2_ivy_terrace_n",
-      "assetPath": "env:maro-ivy-wall-vine",
-      "x": 16.5,
-      "y": 0.0,
-      "z": -12.2,
-      "rotY": 0.0,
-      "scale": 0.6,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
-      "id": "l2_ivy_terrace_w",
-      "assetPath": "env:maro-ivy-wall-vine",
-      "x": 13.2,
-      "y": 0.0,
-      "z": -9.8,
-      "rotY": 1.5708,
-      "scale": 0.6,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
-      "id": "l2_east_yard_oil_jar_01",
-      "assetPath": "env:maro-oil-jar",
-      "x": 28.4,
-      "y": 0.0,
-      "z": -1.2,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.35
-    },
-    {
-      "id": "l2_east_yard_oil_jar_02",
-      "assetPath": "env:maro-oil-jar",
-      "x": 29.1,
-      "y": 0.0,
-      "z": -0.4,
-      "rotY": 0.6,
-      "scale": 0.95,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.35
-    },
-    {
-      "id": "l2_east_yard_oil_jar_03",
-      "assetPath": "env:maro-oil-jar",
-      "x": 28.0,
-      "y": 0.0,
-      "z": 0.3,
-      "rotY": 1.2,
-      "scale": 1.05,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.35
-    },
-    {
-      "id": "l2_east_yard_barrel_01",
-      "assetPath": "env:maro-barrel",
-      "x": 29.4,
-      "y": 0.0,
-      "z": -2.2,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.31
-    },
-    {
-      "id": "l2_east_yard_barrel_02",
-      "assetPath": "env:maro-barrel",
-      "x": 28.6,
-      "y": 0.0,
-      "z": -2.9,
-      "rotY": 0.9,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.31
-    },
-    {
-      "id": "l2_east_yard_crate_01",
-      "assetPath": "env:maro-crate",
-      "x": 27.6,
-      "y": 0.0,
-      "z": -2.4,
-      "rotY": 0.3,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.35
-    },
-    {
-      "id": "l2_east_yard_crate_02",
-      "assetPath": "env:maro-crate",
-      "x": 27.9,
-      "y": 0.0,
-      "z": -3.3,
-      "rotY": 1.1,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.35
-    },
-    {
-      "id": "l2_lantern_nw",
-      "assetPath": "env:maro-lantern-post",
-      "x": 17.8,
-      "y": 0.0,
-      "z": -12.3,
-      "rotY": 0.0,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
-      "id": "l2_lantern_se",
-      "assetPath": "env:maro-lantern-post",
-      "x": 26.4,
-      "y": 0.0,
-      "z": 0.8,
-      "rotY": 0.0,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
-      "id": "l2_lantern_s",
-      "assetPath": "env:maro-lantern-post",
-      "x": 19.4,
-      "y": 0.0,
-      "z": 4.3,
-      "rotY": 0.0,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
-      "id": "l2_planter_stairs_s",
-      "assetPath": "env:maro-planter-box-flowers",
-      "x": 26.1,
-      "y": 0.0,
-      "z": 0.4,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l3_bank_wall_nw",
-      "assetPath": "env:maro-retaining-wall-arch",
-      "x": -10.6,
-      "y": 0.0,
-      "z": 21.2,
-      "rotY": 0.0,
-      "scale": 0.42,
-      "blocksMovement": false,
-      "colliderHalfExtent": 2.0
-    },
-    {
-      "id": "l3_bank_wall_ne",
-      "assetPath": "env:maro-retaining-wall-arch",
-      "x": -1.4,
-      "y": 0.0,
-      "z": 21.2,
-      "rotY": 0.0,
-      "scale": 0.42,
-      "blocksMovement": false,
-      "colliderHalfExtent": 2.0
-    },
-    {
-      "id": "l3_ivy_bank_nw",
-      "assetPath": "env:maro-ivy-wall-vine",
-      "x": -10.6,
-      "y": 0.0,
-      "z": 21.7,
-      "rotY": 0.0,
-      "scale": 0.6,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
-      "id": "l3_ivy_bank_ne",
-      "assetPath": "env:maro-ivy-wall-vine",
-      "x": -2.2,
-      "y": 0.0,
-      "z": 21.7,
-      "rotY": 0.0,
-      "scale": 0.6,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
-      "id": "l3_ruin_rock_large_w",
-      "assetPath": "env:maro-rock-large",
-      "x": -19.6,
-      "y": 0.0,
-      "z": 27.2,
-      "rotY": 0.8,
-      "scale": 0.9,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.694
-    },
-    {
-      "id": "l3_ruin_rock_medium_w",
-      "assetPath": "env:maro-rock-medium",
-      "x": -19.0,
-      "y": 0.0,
-      "z": 24.4,
-      "rotY": 2.1,
-      "scale": 0.95,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l3_ruin_rock_small_w",
-      "assetPath": "env:maro-rock-small",
-      "x": -12.2,
-      "y": 0.0,
-      "z": 24.0,
-      "rotY": 3.3,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l3_ruin_rock_large_e",
-      "assetPath": "env:maro-rock-large",
-      "x": 11.8,
-      "y": 0.0,
-      "z": 26.8,
-      "rotY": 1.7,
-      "scale": 0.85,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.735
-    },
-    {
-      "id": "l3_ruin_rock_medium_e",
-      "assetPath": "env:maro-rock-medium",
-      "x": 11.4,
-      "y": 0.0,
-      "z": 24.0,
-      "rotY": 0.4,
-      "scale": 0.85,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l3_ruin_rock_small_e",
-      "assetPath": "env:maro-rock-small",
-      "x": 0.2,
-      "y": 0.0,
-      "z": 23.4,
-      "rotY": 2.6,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l4_overlook_rail_post_01",
-      "assetPath": "env:maro-fence-post",
-      "x": -54.4,
-      "y": 0.0,
-      "z": -23.38,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.042
-    },
-    {
-      "id": "l4_overlook_rail_post_02",
-      "assetPath": "env:maro-fence-post",
-      "x": -53.27,
-      "y": 0.0,
-      "z": -24.82,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.042
-    },
-    {
-      "id": "l4_overlook_rail_post_03",
-      "assetPath": "env:maro-fence-post",
-      "x": -52.13,
-      "y": 0.0,
-      "z": -26.26,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.042
-    },
-    {
-      "id": "l4_overlook_rail_post_04",
-      "assetPath": "env:maro-fence-post",
-      "x": -51.0,
-      "y": 0.0,
-      "z": -27.7,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.042
-    },
-    {
-      "id": "l4_overlook_rail_post_05",
-      "assetPath": "env:maro-fence-post",
-      "x": -49.87,
-      "y": 0.0,
-      "z": -29.14,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.042
-    },
-    {
-      "id": "l4_overlook_rail_post_06",
-      "assetPath": "env:maro-fence-post",
-      "x": -48.73,
-      "y": 0.0,
-      "z": -30.58,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.042
-    },
-    {
-      "id": "l4_overlook_rail_post_07",
-      "assetPath": "env:maro-fence-post",
-      "x": -47.6,
-      "y": 0.0,
-      "z": -32.02,
-      "rotY": 0.0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.042
-    },
-    {
-      "id": "l4_overlook_rail_panel_01",
-      "assetPath": "env:maro-fence-panel",
-      "x": -53.83,
-      "y": 0.0,
-      "z": -24.1,
-      "rotY": 0.905,
-      "scale": 0.92,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.136
-    },
-    {
-      "id": "l4_overlook_rail_panel_02",
-      "assetPath": "env:maro-fence-panel",
-      "x": -52.7,
-      "y": 0.0,
-      "z": -25.54,
-      "rotY": 0.905,
-      "scale": 0.92,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.136
-    },
-    {
-      "id": "l4_overlook_rail_panel_03",
-      "assetPath": "env:maro-fence-panel",
-      "x": -51.57,
-      "y": 0.0,
-      "z": -26.98,
-      "rotY": 0.905,
-      "scale": 0.92,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.136
-    },
-    {
-      "id": "l4_overlook_rail_panel_04",
-      "assetPath": "env:maro-fence-panel",
-      "x": -50.43,
-      "y": 0.0,
-      "z": -28.42,
-      "rotY": 0.905,
-      "scale": 0.92,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.136
-    },
-    {
-      "id": "l4_overlook_rail_panel_05",
-      "assetPath": "env:maro-fence-panel",
-      "x": -49.3,
-      "y": 0.0,
-      "z": -29.86,
-      "rotY": 0.905,
-      "scale": 0.92,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.136
-    },
-    {
-      "id": "l4_overlook_rail_panel_06",
-      "assetPath": "env:maro-fence-panel",
-      "x": -48.17,
-      "y": 0.0,
-      "z": -31.3,
-      "rotY": 0.905,
-      "scale": 0.92,
-      "blocksMovement": true,
-      "colliderHalfExtent": 1.136
-    },
-    {
-      "id": "l4_shrine_blossom",
-      "assetPath": "env:maro-blossom-tree-pink",
-      "x": -55.0,
-      "y": 0.0,
-      "z": -16.6,
-      "rotY": 0.4,
-      "scale": 0.92,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.679
-    },
-    {
-      "id": "l4_shrine_rock_medium_01",
-      "assetPath": "env:maro-rock-medium",
-      "x": -43.8,
-      "y": 0.0,
-      "z": -24.6,
-      "rotY": 1.2,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l4_shrine_rock_small_01",
-      "assetPath": "env:maro-rock-small",
-      "x": -44.6,
-      "y": 0.0,
-      "z": -17.4,
-      "rotY": 2.4,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l4_shrine_rock_small_02",
-      "assetPath": "env:maro-rock-small",
-      "x": -49.6,
-      "y": 0.0,
-      "z": -25.6,
-      "rotY": 0.7,
-      "scale": 1.0,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l4_shrine_lavender_01",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -46.0,
-      "y": 0.0,
-      "z": -25.8,
-      "rotY": 0.5,
-      "scale": 0.85,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l4_shrine_lavender_02",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -47.2,
-      "y": 0.0,
-      "z": -22.6,
-      "rotY": 1.9,
-      "scale": 0.8,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l4_shrine_lavender_03",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -44.6,
-      "y": 0.0,
-      "z": -24.0,
-      "rotY": 3.1,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l4_shrine_bush_01",
-      "assetPath": "env:maro-bush-c",
-      "x": -53.8,
-      "y": 0.0,
-      "z": -15.4,
-      "rotY": 1.4,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "l4_overlook_lantern_rail",
-      "assetPath": "env:maro-lantern-post",
-      "x": -49.2,
-      "y": 0.0,
-      "z": -30.0,
-      "rotY": 0.0,
-      "scale": 0.9,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.3
-    },
-    {
-      "id": "grove_nw_tree_01",
-      "assetPath": "env:maro-apricot-tree-b",
-      "x": -29.02,
-      "y": 0.0,
-      "z": -50.47,
-      "rotY": 0.9344,
-      "scale": 0.926,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.675
-    },
-    {
-      "id": "grove_nw_tree_02",
-      "assetPath": "env:maro-apricot-tree-b",
-      "x": -24.63,
-      "y": 0.0,
-      "z": -53.93,
-      "rotY": 0.5595,
-      "scale": 1.013,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.617
-    },
-    {
-      "id": "grove_nw_tree_03",
-      "assetPath": "env:maro-cypress-pine-a",
-      "x": -21.2,
-      "y": 0.0,
-      "z": -39.66,
-      "rotY": 4.6773,
-      "scale": 0.955,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.655
-    },
-    {
-      "id": "grove_nw_tree_04",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": -16.19,
-      "y": 0.0,
-      "z": -45.91,
-      "rotY": 6.2647,
-      "scale": 1.05,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.595
-    },
-    {
-      "id": "grove_nw_tree_05",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": -23.45,
-      "y": 0.0,
-      "z": -45.23,
-      "rotY": 0.5109,
-      "scale": 1.194,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.524
-    },
-    {
-      "id": "grove_nw_tree_06",
-      "assetPath": "env:maro-cypress-pine-a",
-      "x": -18.89,
-      "y": 0.0,
-      "z": -43.35,
-      "rotY": 4.5777,
-      "scale": 0.925,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.676
-    },
-    {
-      "id": "grove_nw_under_01",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": -20.15,
-      "y": 0.0,
-      "z": -51.15,
-      "rotY": 4.5609,
-      "scale": 0.817,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "grove_nw_under_02",
-      "assetPath": "env:maro-bush-a",
-      "x": -27.65,
-      "y": 0.0,
-      "z": -42.91,
-      "rotY": 2.7646,
-      "scale": 0.839,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "grove_nw_under_03",
-      "assetPath": "env:maro-bush-b",
-      "x": -31.63,
-      "y": 0.0,
-      "z": -49.21,
-      "rotY": 0.5634,
-      "scale": 0.759,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "grove_nw_under_04",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -23.02,
-      "y": 0.0,
-      "z": -49.09,
-      "rotY": 1.8715,
-      "scale": 0.941,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "grove_nw_under_05",
-      "assetPath": "env:maro-bush-c",
-      "x": -27.94,
-      "y": 0.0,
-      "z": -44.41,
-      "rotY": 3.7123,
-      "scale": 0.995,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "grove_nw_under_06",
-      "assetPath": "env:maro-bush-a",
-      "x": -17.94,
-      "y": 0.0,
-      "z": -49.19,
-      "rotY": 1.5889,
-      "scale": 0.923,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "windbreak_nw_tree_01",
-      "assetPath": "env:maro-cypress-pine-b",
-      "x": -43.36,
-      "y": 0.0,
-      "z": -47.91,
-      "rotY": 3.0744,
-      "scale": 1.042,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.6
-    },
-    {
-      "id": "windbreak_nw_tree_02",
-      "assetPath": "env:maro-cypress-pine-a",
-      "x": -42.83,
-      "y": 0.0,
-      "z": -53.51,
-      "rotY": 0.3506,
-      "scale": 1.175,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.532
-    },
-    {
-      "id": "windbreak_nw_tree_03",
-      "assetPath": "env:maro-cypress-pine-b",
-      "x": -35.6,
-      "y": 0.0,
-      "z": -46.6,
-      "rotY": 3.2945,
-      "scale": 1.004,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.622
-    },
-    {
-      "id": "windbreak_nw_tree_04",
-      "assetPath": "env:maro-cypress-pine-a",
-      "x": -39.03,
-      "y": 0.0,
-      "z": -52.63,
-      "rotY": 0.4741,
-      "scale": 1.21,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.517
-    },
-    {
-      "id": "windbreak_nw_tree_05",
-      "assetPath": "env:maro-apricot-tree-b",
-      "x": -40.19,
-      "y": 0.0,
-      "z": -49.34,
-      "rotY": 4.5171,
-      "scale": 0.907,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.689
-    },
-    {
-      "id": "windbreak_nw_tree_06",
-      "assetPath": "env:maro-cypress-pine-a",
-      "x": -47.73,
-      "y": 0.0,
-      "z": -49.15,
-      "rotY": 3.7069,
-      "scale": 1.275,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.49
-    },
-    {
-      "id": "windbreak_nw_under_01",
-      "assetPath": "env:maro-bush-b",
-      "x": -40.14,
-      "y": 0.0,
-      "z": -46.9,
-      "rotY": 5.6734,
-      "scale": 0.86,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "windbreak_nw_under_02",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -45.8,
-      "y": 0.0,
-      "z": -50.2,
-      "rotY": 5.055,
-      "scale": 0.797,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "windbreak_nw_under_03",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -42.28,
-      "y": 0.0,
-      "z": -60.86,
-      "rotY": 2.305,
-      "scale": 1.038,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "windbreak_nw_under_04",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": -39.57,
-      "y": 0.0,
-      "z": -60.42,
-      "rotY": 2.2038,
-      "scale": 0.84,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "windbreak_nw_under_05",
-      "assetPath": "env:maro-bush-c",
-      "x": -47.65,
-      "y": 0.0,
-      "z": -43.73,
-      "rotY": 3.8495,
-      "scale": 1.002,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "windbreak_nw_under_06",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": -45.1,
-      "y": 0.0,
-      "z": -48.6,
-      "rotY": 4.4563,
-      "scale": 0.99,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "windbreak_ne_tree_01",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": 46.69,
-      "y": 0.0,
-      "z": -42.91,
-      "rotY": 3.4581,
-      "scale": 1.093,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.572
-    },
-    {
-      "id": "windbreak_ne_tree_02",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": 45.69,
-      "y": 0.0,
-      "z": -46.53,
-      "rotY": 5.3296,
-      "scale": 1.139,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.549
-    },
-    {
-      "id": "windbreak_ne_tree_03",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": 47.5,
-      "y": 0.0,
-      "z": -35.53,
-      "rotY": 0.7521,
-      "scale": 1.063,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.588
-    },
-    {
-      "id": "windbreak_ne_tree_04",
-      "assetPath": "env:maro-broadleaf-tree-a",
-      "x": 50.07,
-      "y": 0.0,
-      "z": -31.1,
-      "rotY": 2.995,
-      "scale": 1.041,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.6
-    },
-    {
-      "id": "windbreak_ne_tree_05",
-      "assetPath": "env:maro-cypress-pine-b",
-      "x": 42.5,
-      "y": 0.0,
-      "z": -41.62,
-      "rotY": 3.0168,
-      "scale": 1.05,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.595
-    },
-    {
-      "id": "windbreak_ne_tree_06",
-      "assetPath": "env:maro-broadleaf-tree-a",
-      "x": 51.2,
-      "y": 0.0,
-      "z": -37.64,
-      "rotY": 5.6849,
-      "scale": 1.114,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.561
-    },
-    {
-      "id": "windbreak_ne_tree_07",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": 45.48,
-      "y": 0.0,
-      "z": -32.82,
-      "rotY": 4.3237,
-      "scale": 0.97,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.644
-    },
-    {
-      "id": "windbreak_ne_under_01",
-      "assetPath": "env:maro-bush-a",
-      "x": 45.67,
-      "y": 0.0,
-      "z": -49.89,
-      "rotY": 0.4626,
-      "scale": 0.836,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "windbreak_ne_under_02",
-      "assetPath": "env:maro-bush-b",
-      "x": 53.3,
-      "y": 0.0,
-      "z": -42.43,
-      "rotY": 0.3926,
-      "scale": 1.006,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "windbreak_ne_under_03",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": 51.79,
-      "y": 0.0,
-      "z": -32.88,
-      "rotY": 3.7714,
-      "scale": 1.019,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "windbreak_ne_under_04",
-      "assetPath": "env:maro-rock-small",
-      "x": 54.62,
-      "y": 0.0,
-      "z": -40.55,
-      "rotY": 2.5415,
-      "scale": 0.839,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "windbreak_ne_under_05",
-      "assetPath": "env:maro-bush-b",
-      "x": 39.37,
-      "y": 0.0,
-      "z": -44.44,
-      "rotY": 5.5692,
-      "scale": 0.824,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "windbreak_ne_under_06",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 56.69,
-      "y": 0.0,
-      "z": -37.58,
-      "rotY": 2.341,
-      "scale": 0.998,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "windbreak_ne_under_07",
-      "assetPath": "env:maro-rock-small",
-      "x": 43.55,
-      "y": 0.0,
-      "z": -26.82,
-      "rotY": 3.7165,
-      "scale": 0.929,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_ne_tree_01",
-      "assetPath": "env:maro-cypress-pine-a",
-      "x": 27.17,
-      "y": 0.0,
-      "z": -50.69,
-      "rotY": 0.1537,
-      "scale": 1.016,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.615
-    },
-    {
-      "id": "meadow_ne_tree_02",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": 22.15,
-      "y": 0.0,
-      "z": -60.28,
-      "rotY": 5.5462,
-      "scale": 0.984,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.635
-    },
-    {
-      "id": "meadow_ne_tree_03",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": 18.55,
-      "y": 0.0,
-      "z": -53.78,
-      "rotY": 4.6336,
-      "scale": 1.299,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.481
-    },
-    {
-      "id": "meadow_ne_tree_04",
-      "assetPath": "env:maro-cypress-pine-a",
-      "x": 29.24,
-      "y": 0.0,
-      "z": -56.43,
-      "rotY": 1.8096,
-      "scale": 1.005,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.622
-    },
-    {
-      "id": "meadow_ne_tree_05",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": 30.23,
-      "y": 0.0,
-      "z": -47.8,
-      "rotY": 1.9379,
-      "scale": 1.047,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.597
-    },
-    {
-      "id": "meadow_ne_under_01",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": 24.8,
-      "y": 0.0,
-      "z": -62.75,
-      "rotY": 2.783,
-      "scale": 0.876,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_ne_under_02",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": 29.77,
-      "y": 0.0,
-      "z": -53.75,
-      "rotY": 0.423,
-      "scale": 0.96,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_ne_under_03",
-      "assetPath": "env:maro-rock-small",
-      "x": 31.26,
-      "y": 0.0,
-      "z": -46.91,
-      "rotY": 3.4301,
-      "scale": 0.98,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_ne_under_04",
-      "assetPath": "env:maro-bush-b",
-      "x": 35.6,
-      "y": 0.0,
-      "z": -52.82,
-      "rotY": 5.9519,
-      "scale": 0.833,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_ne_under_05",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": 27.66,
-      "y": 0.0,
-      "z": -57.18,
-      "rotY": 2.1262,
-      "scale": 0.919,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_nw_tree_01",
-      "assetPath": "env:maro-broadleaf-tree-a",
-      "x": -26.45,
-      "y": 0.0,
-      "z": -61.97,
-      "rotY": 2.9022,
-      "scale": 1.22,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.512
-    },
-    {
-      "id": "meadow_nw_tree_02",
-      "assetPath": "env:maro-broadleaf-tree-a",
-      "x": -23.04,
-      "y": 0.0,
-      "z": -59.9,
-      "rotY": 0.7157,
-      "scale": 1.098,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.569
-    },
-    {
-      "id": "meadow_nw_tree_03",
-      "assetPath": "env:maro-cypress-pine-b",
-      "x": -28.41,
-      "y": 0.0,
-      "z": -59.05,
-      "rotY": 1.1791,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.625
-    },
-    {
-      "id": "meadow_nw_tree_04",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": -29.64,
-      "y": 0.0,
-      "z": -63.37,
-      "rotY": 5.6322,
-      "scale": 0.852,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.734
-    },
-    {
-      "id": "meadow_nw_under_01",
-      "assetPath": "env:maro-bush-c",
-      "x": -18.35,
-      "y": 0.0,
-      "z": -63.49,
-      "rotY": 4.6227,
-      "scale": 0.928,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_nw_under_02",
-      "assetPath": "env:maro-bush-b",
-      "x": -22.63,
-      "y": 0.0,
-      "z": -52.02,
-      "rotY": 1.9671,
-      "scale": 0.958,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_nw_under_03",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -32.76,
-      "y": 0.0,
-      "z": -59.12,
-      "rotY": 3.9642,
-      "scale": 0.761,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_nw_under_04",
-      "assetPath": "env:maro-rock-small",
-      "x": -24.2,
-      "y": 0.0,
-      "z": -51.54,
-      "rotY": 2.3227,
-      "scale": 0.93,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "hedgerow_e_tree_01",
-      "assetPath": "env:maro-blossom-tree-pink",
-      "x": 60.62,
-      "y": 0.0,
-      "z": -15.83,
-      "rotY": 1.0223,
-      "scale": 0.994,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.629
-    },
-    {
-      "id": "hedgerow_e_tree_02",
-      "assetPath": "env:maro-blossom-tree-pink",
-      "x": 54.91,
-      "y": 0.0,
-      "z": -13.23,
-      "rotY": 2.9775,
-      "scale": 1.048,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.596
-    },
-    {
-      "id": "hedgerow_e_tree_03",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": 58.13,
-      "y": 0.0,
-      "z": -10.12,
-      "rotY": 2.1332,
-      "scale": 0.975,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.641
-    },
-    {
-      "id": "hedgerow_e_under_01",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": 56.86,
-      "y": 0.0,
-      "z": -17.26,
-      "rotY": 2.532,
-      "scale": 0.908,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "hedgerow_e_under_02",
-      "assetPath": "env:maro-rock-medium",
-      "x": 58.21,
-      "y": 0.0,
-      "z": -14.7,
-      "rotY": 1.6469,
-      "scale": 0.768,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "hedgerow_e_under_03",
-      "assetPath": "env:maro-rock-small",
-      "x": 62.14,
-      "y": 0.0,
-      "z": -4.82,
-      "rotY": 4.5018,
-      "scale": 1.013,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "grove_se_tree_01",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": 40.4,
-      "y": 0.0,
-      "z": 42.19,
-      "rotY": 6.0023,
-      "scale": 0.924,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.677
-    },
-    {
-      "id": "grove_se_tree_02",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": 40.29,
-      "y": 0.0,
-      "z": 46.38,
-      "rotY": 1.4364,
-      "scale": 0.989,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.632
-    },
-    {
-      "id": "grove_se_tree_03",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": 40.92,
-      "y": 0.0,
-      "z": 36.84,
-      "rotY": 4.8724,
-      "scale": 0.859,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.727
-    },
-    {
-      "id": "grove_se_tree_04",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": 47.72,
-      "y": 0.0,
-      "z": 43.44,
-      "rotY": 2.2255,
-      "scale": 1.106,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.565
-    },
-    {
-      "id": "grove_se_tree_05",
-      "assetPath": "env:maro-blossom-tree-pink",
-      "x": 45.28,
-      "y": 0.0,
-      "z": 49.42,
-      "rotY": 3.1278,
-      "scale": 1.209,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.517
-    },
-    {
-      "id": "grove_se_tree_06",
-      "assetPath": "env:maro-blossom-tree-pink",
-      "x": 36.31,
-      "y": 0.0,
-      "z": 43.73,
-      "rotY": 4.9366,
-      "scale": 1.202,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.52
-    },
-    {
-      "id": "grove_se_under_01",
-      "assetPath": "env:maro-bush-c",
-      "x": 41.73,
-      "y": 0.0,
-      "z": 51.37,
-      "rotY": 5.0592,
-      "scale": 0.85,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "grove_se_under_02",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": 36.52,
-      "y": 0.0,
-      "z": 49.93,
-      "rotY": 3.0098,
-      "scale": 1.021,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "grove_se_under_03",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": 37.53,
-      "y": 0.0,
-      "z": 51.86,
-      "rotY": 2.7781,
-      "scale": 0.804,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "grove_se_under_04",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 39.58,
-      "y": 0.0,
-      "z": 53.25,
-      "rotY": 3.3084,
-      "scale": 1.049,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "grove_se_under_05",
-      "assetPath": "env:maro-bush-a",
-      "x": 36.72,
-      "y": 0.0,
-      "z": 38.83,
-      "rotY": 0.0185,
-      "scale": 0.798,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "grove_se_under_06",
-      "assetPath": "env:maro-bush-a",
-      "x": 44.33,
-      "y": 0.0,
-      "z": 37.57,
-      "rotY": 6.1628,
-      "scale": 0.887,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "grove_s_tree_01",
-      "assetPath": "env:maro-cypress-pine-b",
-      "x": 0.89,
-      "y": 0.0,
-      "z": 49.25,
-      "rotY": 1.3782,
-      "scale": 1.059,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.59
-    },
-    {
-      "id": "grove_s_tree_02",
-      "assetPath": "env:maro-broadleaf-tree-a",
-      "x": 4.35,
-      "y": 0.0,
-      "z": 52.27,
-      "rotY": 2.1621,
-      "scale": 1.021,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.612
-    },
-    {
-      "id": "grove_s_tree_03",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": 6.01,
-      "y": 0.0,
-      "z": 60.21,
-      "rotY": 0.9823,
-      "scale": 1.022,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.611
-    },
-    {
-      "id": "grove_s_tree_04",
-      "assetPath": "env:maro-cypress-pine-b",
-      "x": -1.35,
-      "y": 0.0,
-      "z": 53.76,
-      "rotY": 2.2983,
-      "scale": 0.99,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.631
-    },
-    {
-      "id": "grove_s_tree_05",
-      "assetPath": "env:maro-cypress-pine-b",
-      "x": -4.65,
-      "y": 0.0,
-      "z": 54.98,
-      "rotY": 0.9832,
-      "scale": 1.015,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.615
-    },
-    {
-      "id": "grove_s_tree_06",
-      "assetPath": "env:maro-broadleaf-tree-a",
-      "x": -2.57,
-      "y": 0.0,
-      "z": 49.89,
-      "rotY": 3.5217,
-      "scale": 1.029,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.607
-    },
-    {
-      "id": "grove_s_under_01",
-      "assetPath": "env:maro-bush-a",
-      "x": 1.4,
-      "y": 0.0,
-      "z": 45.66,
-      "rotY": 1.6403,
-      "scale": 0.989,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "grove_s_under_02",
-      "assetPath": "env:maro-bush-a",
-      "x": 9.73,
-      "y": 0.0,
-      "z": 54.23,
-      "rotY": 1.5317,
-      "scale": 0.926,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "grove_s_under_03",
-      "assetPath": "env:maro-bush-b",
-      "x": 9.93,
-      "y": 0.0,
-      "z": 61.65,
-      "rotY": 5.3701,
-      "scale": 0.85,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "grove_s_under_04",
-      "assetPath": "env:maro-bush-c",
-      "x": -1.28,
-      "y": 0.0,
-      "z": 56.63,
-      "rotY": 6.1087,
-      "scale": 0.753,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "grove_s_under_05",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 9.61,
-      "y": 0.0,
-      "z": 57.03,
-      "rotY": 4.3311,
-      "scale": 0.786,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "grove_s_under_06",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 3.49,
-      "y": 0.0,
-      "z": 45.36,
-      "rotY": 3.9426,
-      "scale": 0.954,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "grove_s_east_tree_01",
-      "assetPath": "env:maro-cypress-pine-b",
-      "x": 31.98,
-      "y": 0.0,
-      "z": 57.91,
-      "rotY": 5.5244,
-      "scale": 0.969,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.645
-    },
-    {
-      "id": "grove_s_east_tree_02",
-      "assetPath": "env:maro-apricot-tree-b",
-      "x": 23.32,
-      "y": 0.0,
-      "z": 53.24,
-      "rotY": 2.2809,
-      "scale": 1.037,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.603
-    },
-    {
-      "id": "grove_s_east_tree_03",
-      "assetPath": "env:maro-broadleaf-tree-a",
-      "x": 29.94,
-      "y": 0.0,
-      "z": 62.47,
-      "rotY": 3.8066,
-      "scale": 1.248,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.501
-    },
-    {
-      "id": "grove_s_east_tree_04",
-      "assetPath": "env:maro-cypress-pine-b",
-      "x": 23.17,
-      "y": 0.0,
-      "z": 59.68,
-      "rotY": 1.3228,
-      "scale": 0.947,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.66
-    },
-    {
-      "id": "grove_s_east_under_01",
-      "assetPath": "env:maro-rock-small",
-      "x": 24.04,
-      "y": 0.0,
-      "z": 54.99,
-      "rotY": 0.4099,
-      "scale": 0.856,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "grove_s_east_under_02",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 28.9,
-      "y": 0.0,
-      "z": 59.02,
-      "rotY": 4.2456,
-      "scale": 0.809,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "grove_s_east_under_03",
-      "assetPath": "env:maro-bush-c",
-      "x": 21.6,
-      "y": 0.0,
-      "z": 54.94,
-      "rotY": 4.3133,
-      "scale": 1.024,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "grove_s_east_under_04",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 26.76,
-      "y": 0.0,
-      "z": 55.08,
-      "rotY": 4.4845,
-      "scale": 0.954,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "knoll_sw_tree_01",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": -46.74,
-      "y": 0.0,
-      "z": 50.05,
-      "rotY": 1.4525,
-      "scale": 1.247,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.501
-    },
-    {
-      "id": "knoll_sw_tree_02",
-      "assetPath": "env:maro-cypress-pine-a",
-      "x": -37.41,
-      "y": 0.0,
-      "z": 39.91,
-      "rotY": 5.0859,
-      "scale": 0.98,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.638
-    },
-    {
-      "id": "knoll_sw_tree_03",
-      "assetPath": "env:maro-cypress-pine-a",
-      "x": -34.17,
-      "y": 0.0,
-      "z": 41.3,
-      "rotY": 0.2801,
-      "scale": 1.208,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.518
-    },
-    {
-      "id": "knoll_sw_tree_04",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": -42.74,
-      "y": 0.0,
-      "z": 53.1,
-      "rotY": 0.6968,
-      "scale": 1.065,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.587
-    },
-    {
-      "id": "knoll_sw_tree_05",
-      "assetPath": "env:maro-cypress-pine-a",
-      "x": -41.34,
-      "y": 0.0,
-      "z": 38.19,
-      "rotY": 6.055,
-      "scale": 0.997,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.627
-    },
-    {
-      "id": "knoll_sw_under_01",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": -46.08,
-      "y": 0.0,
-      "z": 36.99,
-      "rotY": 5.913,
-      "scale": 0.939,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "knoll_sw_under_02",
-      "assetPath": "env:maro-bush-c",
-      "x": -37.1,
-      "y": 0.0,
-      "z": 51.89,
-      "rotY": 5.7686,
-      "scale": 0.904,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "knoll_sw_under_03",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": -38.94,
-      "y": 0.0,
-      "z": 51.59,
-      "rotY": 6.0682,
-      "scale": 0.793,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "knoll_sw_under_04",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": -39.07,
-      "y": 0.0,
-      "z": 49.42,
-      "rotY": 0.7402,
-      "scale": 1.017,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "knoll_sw_under_05",
-      "assetPath": "env:maro-bush-b",
-      "x": -36.17,
-      "y": 0.0,
-      "z": 36.86,
-      "rotY": 4.7975,
-      "scale": 0.92,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_w_tree_01",
-      "assetPath": "env:maro-broadleaf-tree-a",
-      "x": -58.5,
-      "y": 0.0,
-      "z": -1.78,
-      "rotY": 4.2926,
-      "scale": 0.919,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.68
-    },
-    {
-      "id": "meadow_w_tree_02",
-      "assetPath": "env:maro-broadleaf-tree-a",
-      "x": -55.14,
-      "y": 0.0,
-      "z": 0.19,
-      "rotY": 1.1475,
-      "scale": 1.234,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.506
-    },
-    {
-      "id": "meadow_w_tree_03",
-      "assetPath": "env:maro-broadleaf-tree-a",
-      "x": -62.61,
-      "y": 0.0,
-      "z": 1.78,
-      "rotY": 1.0894,
-      "scale": 0.972,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.643
-    },
-    {
-      "id": "meadow_w_tree_04",
-      "assetPath": "env:maro-broadleaf-tree-a",
-      "x": -58.53,
-      "y": 0.0,
-      "z": 6.0,
-      "rotY": 5.8279,
-      "scale": 1.288,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.485
-    },
-    {
-      "id": "meadow_w_tree_05",
-      "assetPath": "env:maro-broadleaf-tree-a",
-      "x": -62.97,
-      "y": 0.0,
-      "z": -3.29,
-      "rotY": 1.1573,
-      "scale": 1.191,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.525
-    },
-    {
-      "id": "meadow_w_under_01",
-      "assetPath": "env:maro-bush-c",
-      "x": -49.71,
-      "y": 0.0,
-      "z": 5.3,
-      "rotY": 3.7041,
-      "scale": 1.034,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_w_under_02",
-      "assetPath": "env:maro-rock-small",
-      "x": -54.18,
-      "y": 0.0,
-      "z": 7.29,
-      "rotY": 2.0749,
-      "scale": 0.997,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_w_under_03",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": -60.44,
-      "y": 0.0,
-      "z": 0.18,
-      "rotY": 2.8985,
-      "scale": 0.876,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_w_under_04",
-      "assetPath": "env:maro-bush-c",
-      "x": -58.08,
-      "y": 0.0,
-      "z": 9.27,
-      "rotY": 0.0556,
-      "scale": 1.049,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_w_under_05",
-      "assetPath": "env:maro-bush-b",
-      "x": -51.21,
-      "y": 0.0,
-      "z": 3.63,
-      "rotY": 0.6281,
-      "scale": 0.931,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_w_mid_tree_01",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": -41.2,
-      "y": 0.0,
-      "z": -3.51,
-      "rotY": 3.2785,
-      "scale": 0.999,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.626
-    },
-    {
-      "id": "meadow_w_mid_tree_02",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": -35.38,
-      "y": 0.0,
-      "z": -4.52,
-      "rotY": 2.8986,
-      "scale": 0.997,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.627
-    },
-    {
-      "id": "meadow_w_mid_tree_03",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": -38.32,
-      "y": 0.0,
-      "z": -5.69,
-      "rotY": 3.306,
-      "scale": 0.915,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.683
-    },
-    {
-      "id": "meadow_w_mid_under_01",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": -36.5,
-      "y": 0.0,
-      "z": -4.89,
-      "rotY": 0.185,
-      "scale": 0.81,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_w_mid_under_02",
-      "assetPath": "env:maro-bush-a",
-      "x": -39.5,
-      "y": 0.0,
-      "z": -8.69,
-      "rotY": 5.6858,
-      "scale": 0.913,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_w_mid_under_03",
-      "assetPath": "env:maro-bush-b",
-      "x": -42.81,
-      "y": 0.0,
-      "z": -5.6,
-      "rotY": 2.0032,
-      "scale": 0.932,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_e_tree_01",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": 39.54,
-      "y": 0.0,
-      "z": -24.78,
-      "rotY": 0.2509,
-      "scale": 0.989,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.632
-    },
-    {
-      "id": "meadow_e_tree_02",
-      "assetPath": "env:maro-cypress-pine-a",
-      "x": 32.89,
-      "y": 0.0,
-      "z": -29.16,
-      "rotY": 2.7039,
-      "scale": 0.971,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.643
-    },
-    {
-      "id": "meadow_e_tree_03",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": 36.12,
-      "y": 0.0,
-      "z": -31.85,
-      "rotY": 0.2552,
-      "scale": 0.866,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.722
-    },
-    {
-      "id": "meadow_e_under_01",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 37.77,
-      "y": 0.0,
-      "z": -24.53,
-      "rotY": 0.8992,
-      "scale": 0.929,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_e_under_02",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 37.07,
-      "y": 0.0,
-      "z": -22.86,
-      "rotY": 4.0012,
-      "scale": 0.759,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_e_under_03",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 28.18,
-      "y": 0.0,
-      "z": -27.22,
-      "rotY": 0.3523,
-      "scale": 0.834,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_sw_tree_01",
-      "assetPath": "env:maro-cypress-pine-b",
-      "x": -23.12,
-      "y": 0.0,
-      "z": 50.85,
-      "rotY": 0.3523,
-      "scale": 1.228,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.509
-    },
-    {
-      "id": "meadow_sw_tree_02",
-      "assetPath": "env:maro-apricot-tree-b",
-      "x": -27.46,
-      "y": 0.0,
-      "z": 56.26,
-      "rotY": 1.8675,
-      "scale": 1.255,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.498
-    },
-    {
-      "id": "meadow_sw_tree_03",
-      "assetPath": "env:maro-apricot-tree-b",
-      "x": -25.79,
-      "y": 0.0,
-      "z": 53.01,
-      "rotY": 6.1758,
-      "scale": 1.069,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.584
-    },
-    {
-      "id": "meadow_sw_tree_04",
-      "assetPath": "env:maro-apricot-tree-b",
-      "x": -19.88,
-      "y": 0.0,
-      "z": 47.76,
-      "rotY": 1.8937,
-      "scale": 0.901,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.694
-    },
-    {
-      "id": "meadow_sw_under_01",
-      "assetPath": "env:maro-bush-c",
-      "x": -19.34,
-      "y": 0.0,
-      "z": 53.65,
-      "rotY": 1.3995,
-      "scale": 1.026,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_sw_under_02",
-      "assetPath": "env:maro-bush-b",
-      "x": -27.85,
-      "y": 0.0,
-      "z": 54.26,
-      "rotY": 0.0733,
-      "scale": 0.904,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_sw_under_03",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": -25.36,
-      "y": 0.0,
-      "z": 45.7,
-      "rotY": 0.8295,
-      "scale": 0.845,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_sw_under_04",
-      "assetPath": "env:maro-bush-c",
-      "x": -32.24,
-      "y": 0.0,
-      "z": 55.43,
-      "rotY": 5.0259,
-      "scale": 0.803,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "roadside_01",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": 4.95,
-      "y": 0.0,
-      "z": -45.96,
-      "rotY": 3.251,
-      "scale": 0.966,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "roadside_02",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 4.94,
-      "y": 0.0,
-      "z": -44.76,
-      "rotY": 2.9838,
-      "scale": 0.792,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "roadside_03",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -4.25,
-      "y": 0.0,
-      "z": -44.76,
-      "rotY": 3.4779,
-      "scale": 0.862,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "roadside_04",
-      "assetPath": "env:maro-bush-b",
-      "x": -5.7,
-      "y": 0.0,
-      "z": -24.01,
-      "rotY": 3.1553,
-      "scale": 0.758,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "roadside_05",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": 5.1,
-      "y": 0.0,
-      "z": -21.4,
-      "rotY": 4.4818,
-      "scale": 1.005,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "roadside_06",
-      "assetPath": "env:maro-rock-small",
-      "x": -4.89,
-      "y": 0.0,
-      "z": -1.75,
-      "rotY": 6.2097,
-      "scale": 0.835,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "roadside_07",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": -16.01,
-      "y": 0.0,
-      "z": 14.05,
-      "rotY": 3.4035,
-      "scale": 0.762,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "roadside_08",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": -45.66,
-      "y": 0.0,
-      "z": 12.93,
-      "rotY": 0.3084,
-      "scale": 0.793,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "roadside_09",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 7.43,
-      "y": 0.0,
-      "z": -29.01,
-      "rotY": 3.9296,
-      "scale": 0.899,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "roadside_10",
-      "assetPath": "env:maro-rock-small",
-      "x": 5.47,
-      "y": 0.0,
-      "z": -23.15,
-      "rotY": 2.5791,
-      "scale": 0.847,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "roadside_11",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 18.27,
-      "y": 0.0,
-      "z": -22.05,
-      "rotY": 1.4329,
-      "scale": 0.858,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "roadside_12",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 21.48,
-      "y": 0.0,
-      "z": -19.04,
-      "rotY": 4.3272,
-      "scale": 0.887,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "roadside_13",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 31.66,
-      "y": 0.0,
-      "z": -17.76,
-      "rotY": 4.8032,
-      "scale": 0.864,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "roadside_14",
-      "assetPath": "env:maro-rock-small",
-      "x": 29.41,
-      "y": 0.0,
-      "z": 5.24,
-      "rotY": 1.0594,
-      "scale": 0.843,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "roadside_15",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 36.56,
-      "y": 0.0,
-      "z": 14.61,
-      "rotY": 6.2188,
-      "scale": 0.934,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "roadside_16",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 24.71,
-      "y": 0.0,
-      "z": 23.41,
-      "rotY": 4.3553,
-      "scale": 1.013,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "roadside_17",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": -3.44,
-      "y": 0.0,
-      "z": 9.84,
-      "rotY": 0.8878,
-      "scale": 0.851,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "roadside_18",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 0.39,
-      "y": 0.0,
-      "z": 19.5,
-      "rotY": 5.7219,
-      "scale": 0.847,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "roadside_19",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": -8.43,
-      "y": 0.0,
-      "z": 35.27,
-      "rotY": 2.6461,
-      "scale": 0.847,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "roadside_20",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": -14.89,
-      "y": 0.0,
-      "z": 30.22,
-      "rotY": 3.8424,
-      "scale": 0.759,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "roadside_21",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": -28.97,
-      "y": 0.0,
-      "z": 23.6,
-      "rotY": 2.3158,
-      "scale": 0.834,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "roadside_22",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": -36.38,
-      "y": 0.0,
-      "z": 26.99,
-      "rotY": 4.6292,
-      "scale": 0.955,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "roadside_23",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 13.5,
-      "y": 0.0,
-      "z": 33.37,
-      "rotY": 5.9855,
-      "scale": 0.986,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "roadside_24",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 20.54,
-      "y": 0.0,
-      "z": 35.64,
-      "rotY": 4.2909,
-      "scale": 0.783,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "roadside_25",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 17.82,
-      "y": 0.0,
-      "z": 43.58,
-      "rotY": 4.9648,
-      "scale": 0.876,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "roadside_26",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": 15.3,
-      "y": 0.0,
-      "z": 43.74,
-      "rotY": 4.8364,
-      "scale": 0.919,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "roadside_27",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": 0.64,
-      "y": 0.0,
-      "z": 32.91,
-      "rotY": 1.4371,
-      "scale": 0.794,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "roadside_28",
-      "assetPath": "env:maro-bush-b",
-      "x": -10.08,
-      "y": 0.0,
-      "z": -30.94,
-      "rotY": 2.0473,
-      "scale": 0.93,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "roadside_29",
-      "assetPath": "env:maro-bush-c",
-      "x": -17.64,
-      "y": 0.0,
-      "z": -29.59,
-      "rotY": 5.3467,
-      "scale": 1.004,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "roadside_30",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -41.82,
-      "y": 0.0,
-      "z": -24.81,
-      "rotY": 6.1559,
-      "scale": 0.957,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_pocket_01",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": 50.09,
-      "y": 0.0,
-      "z": 16.18,
-      "rotY": 2.9518,
-      "scale": 0.929,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_pocket_02",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": 43.15,
-      "y": 0.0,
-      "z": 23.29,
-      "rotY": 1.9166,
-      "scale": 1.046,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_pocket_03",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": 43.66,
-      "y": 0.0,
-      "z": 7.16,
-      "rotY": 3.8479,
-      "scale": 0.789,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_pocket_04",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": 40.15,
-      "y": 0.0,
-      "z": 23.42,
-      "rotY": 0.877,
-      "scale": 1.001,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_pocket_05",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": 49.51,
-      "y": 0.0,
-      "z": 11.64,
-      "rotY": 2.9033,
-      "scale": 1.045,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_pocket_06",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": 3.2,
-      "y": 0.0,
-      "z": 23.6,
-      "rotY": 0.0213,
-      "scale": 0.929,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_pocket_07",
-      "assetPath": "env:maro-rock-small",
-      "x": 2.99,
-      "y": 0.0,
-      "z": 32.51,
-      "rotY": 5.3821,
-      "scale": 1.002,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_pocket_08",
-      "assetPath": "env:maro-rock-small",
-      "x": -13.74,
-      "y": 0.0,
-      "z": 29.37,
-      "rotY": 1.557,
-      "scale": 0.928,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_pocket_09",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": -6.38,
-      "y": 0.0,
-      "z": 17.11,
-      "rotY": 2.0374,
-      "scale": 0.895,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_pocket_10",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": 5.31,
-      "y": 0.0,
-      "z": 29.01,
-      "rotY": 2.172,
-      "scale": 0.856,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_pocket_11",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": -5.95,
-      "y": 0.0,
-      "z": 16.19,
-      "rotY": 0.7011,
-      "scale": 0.81,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_pocket_14",
-      "assetPath": "env:maro-rock-small",
-      "x": 27.12,
-      "y": 0.0,
-      "z": -6.55,
-      "rotY": 4.9069,
-      "scale": 1.047,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_pocket_15",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": 27.52,
-      "y": 0.0,
-      "z": -5.43,
-      "rotY": 0.3961,
-      "scale": 1.029,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_pocket_16",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": 25.8,
-      "y": 0.0,
-      "z": 3.1,
-      "rotY": 5.9432,
-      "scale": 0.865,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_pocket_17",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": -36.11,
-      "y": 0.0,
-      "z": -36.22,
-      "rotY": 1.1574,
-      "scale": 1.005,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_pocket_18",
-      "assetPath": "env:maro-bush-b",
-      "x": -35.0,
-      "y": 0.0,
-      "z": -37.79,
-      "rotY": 5.0665,
-      "scale": 0.91,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_pocket_19",
-      "assetPath": "env:maro-bush-b",
-      "x": -38.73,
-      "y": 0.0,
-      "z": -30.76,
-      "rotY": 0.8388,
-      "scale": 1.041,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_pocket_20",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": -27.75,
-      "y": 0.0,
-      "z": -38.41,
-      "rotY": 0.9001,
-      "scale": 0.934,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_pocket_21",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -41.73,
-      "y": 0.0,
-      "z": -13.01,
-      "rotY": 0.707,
-      "scale": 0.895,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_pocket_22",
-      "assetPath": "env:maro-bush-c",
-      "x": -46.62,
-      "y": 0.0,
-      "z": -3.77,
-      "rotY": 4.4118,
-      "scale": 0.956,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_pocket_23",
-      "assetPath": "env:maro-bush-c",
-      "x": -38.82,
-      "y": 0.0,
-      "z": -11.17,
-      "rotY": 3.6424,
-      "scale": 1.027,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_pocket_24",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 27.81,
-      "y": 0.0,
-      "z": 32.72,
-      "rotY": 4.4257,
-      "scale": 0.848,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_pocket_25",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 25.2,
-      "y": 0.0,
-      "z": 34.39,
-      "rotY": 2.1007,
-      "scale": 0.859,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_pocket_26",
-      "assetPath": "env:maro-grass-ember-daisy-clump",
-      "x": 30.24,
-      "y": 0.0,
-      "z": 31.64,
-      "rotY": 0.8244,
-      "scale": 0.998,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_pocket_27",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": -54.92,
-      "y": 0.0,
-      "z": 34.94,
-      "rotY": 6.2682,
-      "scale": 0.766,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_pocket_28",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -54.64,
-      "y": 0.0,
-      "z": 30.79,
-      "rotY": 5.0333,
-      "scale": 0.958,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_pocket_29",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -44.01,
-      "y": 0.0,
-      "z": 26.97,
-      "rotY": 5.9203,
-      "scale": 1.038,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_pocket_30",
-      "assetPath": "env:maro-bush-b",
-      "x": 15.67,
-      "y": 0.0,
-      "z": -50.16,
-      "rotY": 0.8644,
-      "scale": 0.797,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "meadow_pocket_31",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 14.72,
-      "y": 0.0,
-      "z": -48.52,
-      "rotY": 4.6254,
-      "scale": 0.857,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "meadow_pocket_32",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 13.55,
-      "y": 0.0,
-      "z": -48.56,
-      "rotY": 1.2256,
-      "scale": 0.893,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "l1_hearthbloom_toll_arch",
-      "assetPath": "env:hearthbloom-toll-arch",
-      "x": 0,
-      "y": 0.0,
-      "z": -56,
-      "rotY": 0,
-      "scale": 2.12,
-      "blocksMovement": false,
-      "colliderHalfExtent": 4.26
-    },
-    {
-      "id": "l2_hearthbloom_kiln_mill",
-      "assetPath": "env:hearthbloom-kiln-mill",
-      "x": 20.0,
-      "y": 0.0,
-      "z": -4.0,
-      "rotY": 0,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 6.944
-    },
-    {
-      "id": "l3_hearthbloom_aqueduct",
-      "assetPath": "env:hearthbloom-aqueduct-triple",
-      "x": 5.0,
-      "y": 0.0,
-      "z": 26.0,
-      "rotY": 0,
-      "scale": 1.25,
-      "blocksMovement": false,
-      "colliderHalfExtent": 4.4
-    },
-    {
-      "id": "l4_hearthbloom_tovin_shrine",
-      "assetPath": "env:hearthbloom-tovin-shrine",
-      "x": -51.0,
-      "y": 0.0,
-      "z": -19.5,
-      "rotY": 0.7854,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 3.333
-    },
-    {
-      "id": "w2c2_bed_00_0",
-      "assetPath": "env:maro-curb-straight",
-      "x": -45.9,
-      "y": 0.0,
-      "z": 60,
-      "rotY": 0.0,
-      "scale": 0.963,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_bed_00_1",
-      "assetPath": "env:maro-curb-straight",
-      "x": -44.0,
-      "y": 0.0,
-      "z": 60,
-      "rotY": 0.0,
-      "scale": 0.966,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_bed_00_2",
-      "assetPath": "env:maro-curb-straight",
-      "x": -42.1,
-      "y": 0.0,
-      "z": 60,
-      "rotY": 0.0,
-      "scale": 0.961,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_cluster_01_0",
-      "assetPath": "env:maro-rock-large",
-      "x": -36,
-      "y": 0.0,
-      "z": 4,
-      "rotY": 6.217,
-      "scale": 0.811,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.694
-    },
-    {
-      "id": "w2c2_cluster_01_1",
-      "assetPath": "env:maro-bush-a",
-      "x": -34.311,
-      "y": 0.0,
-      "z": 4.002,
-      "rotY": 5.5525,
-      "scale": 0.784,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_01_2",
-      "assetPath": "env:maro-bush-b",
-      "x": -35.98,
-      "y": 0.0,
-      "z": 5.581,
-      "rotY": 4.6297,
-      "scale": 0.935,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_01_3",
-      "assetPath": "env:maro-bush-a",
-      "x": -37.492,
-      "y": 0.0,
-      "z": 4.436,
-      "rotY": 2.5195,
-      "scale": 0.808,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_01_4",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -36.746,
-      "y": 0.0,
-      "z": 2.055,
-      "rotY": 5.6312,
-      "scale": 0.767,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_grove_02_0",
-      "assetPath": "env:maro-blossom-tree-pink",
-      "x": -25.771,
-      "y": 0.0,
-      "z": -19.442,
-      "rotY": 5.0124,
-      "scale": 1.001,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.654
-    },
-    {
-      "id": "w2c2_grove_02_1",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": -28.704,
-      "y": 0.0,
-      "z": -17.096,
-      "rotY": 2.5614,
-      "scale": 1.129,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.593
-    },
-    {
-      "id": "w2c2_grove_02_3",
-      "assetPath": "env:maro-bush-b",
-      "x": -28,
-      "y": 0.0,
-      "z": -20,
-      "rotY": 0.0,
-      "scale": 0.823,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_bed_03_0",
-      "assetPath": "env:maro-curb-straight",
-      "x": -29.9,
-      "y": 0.0,
-      "z": -12,
-      "rotY": 0.0,
-      "scale": 0.988,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_bed_03_1",
-      "assetPath": "env:maro-curb-straight",
-      "x": -28.0,
-      "y": 0.0,
-      "z": -12,
-      "rotY": 0.0,
-      "scale": 1.013,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_bed_03_2",
-      "assetPath": "env:maro-curb-straight",
-      "x": -26.1,
-      "y": 0.0,
-      "z": -12,
-      "rotY": 0.0,
-      "scale": 1.013,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_cluster_04_0",
-      "assetPath": "env:maro-rock-medium",
-      "x": -28,
-      "y": 0.0,
-      "z": 36,
-      "rotY": 0.3025,
-      "scale": 1.018,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_04_1",
-      "assetPath": "env:maro-bush-b",
-      "x": -26.266,
-      "y": 0.0,
-      "z": 36.065,
-      "rotY": 2.9003,
-      "scale": 0.922,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_04_2",
-      "assetPath": "env:maro-bush-a",
-      "x": -28.185,
-      "y": 0.0,
-      "z": 37.748,
-      "rotY": 5.0187,
-      "scale": 0.849,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_04_3",
-      "assetPath": "env:maro-bush-c",
-      "x": -29.955,
-      "y": 0.0,
-      "z": 36.671,
-      "rotY": 2.5071,
-      "scale": 0.905,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_04_4",
-      "assetPath": "env:maro-bush-c",
-      "x": -28.475,
-      "y": 0.0,
-      "z": 34.332,
-      "rotY": 5.1314,
-      "scale": 1.011,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_grove_05_0",
-      "assetPath": "env:maro-blossom-tree-pink",
-      "x": -17.699,
-      "y": 0.0,
-      "z": -20.344,
-      "rotY": 2.6091,
-      "scale": 0.898,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.654
-    },
-    {
-      "id": "w2c2_grove_05_1",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": -21.302,
-      "y": 0.0,
-      "z": -17.698,
-      "rotY": 1.2141,
-      "scale": 0.967,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.593
-    },
-    {
-      "id": "w2c2_grove_05_2",
-      "assetPath": "env:maro-blossom-tree-pink",
-      "x": -21.189,
-      "y": 0.0,
-      "z": -22.06,
-      "rotY": 5.8347,
-      "scale": 1.0,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.654
-    },
-    {
-      "id": "w2c2_grove_05_3",
-      "assetPath": "env:maro-bush-b",
-      "x": -20,
-      "y": 0.0,
-      "z": -20,
-      "rotY": 0.0,
-      "scale": 0.774,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_bed_06_0",
-      "assetPath": "env:maro-curb-straight",
-      "x": -20,
-      "y": 0.0,
-      "z": -13.9,
-      "rotY": 1.5708,
-      "scale": 1.095,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_bed_06_1",
-      "assetPath": "env:maro-curb-straight",
-      "x": -20,
-      "y": 0.0,
-      "z": -12.0,
-      "rotY": 1.5708,
-      "scale": 0.936,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_cluster_07_0",
-      "assetPath": "env:maro-rock-medium",
-      "x": -12,
-      "y": 0.0,
-      "z": -20,
-      "rotY": 0.9206,
-      "scale": 0.923,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_07_1",
-      "assetPath": "env:maro-bush-b",
-      "x": -10.137,
-      "y": 0.0,
-      "z": -19.238,
-      "rotY": 1.6594,
-      "scale": 0.85,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_07_2",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": -11.952,
-      "y": 0.0,
-      "z": -18.136,
-      "rotY": 5.4778,
-      "scale": 0.814,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "w2c2_cluster_07_3",
-      "assetPath": "env:maro-bush-c",
-      "x": -13.888,
-      "y": 0.0,
-      "z": -19.418,
-      "rotY": 5.1179,
-      "scale": 0.968,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_07_4",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": -11.379,
-      "y": 0.0,
-      "z": -22.056,
-      "rotY": 3.705,
-      "scale": 0.919,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_grove_08_0",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": -9.579,
-      "y": 0.0,
-      "z": 43.996,
-      "rotY": 5.621,
-      "scale": 1.076,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.593
-    },
-    {
-      "id": "w2c2_grove_08_1",
-      "assetPath": "env:maro-blossom-tree-pink",
-      "x": -13.465,
-      "y": 0.0,
-      "z": 46.054,
-      "rotY": 6.0342,
-      "scale": 0.902,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.654
-    },
-    {
-      "id": "w2c2_grove_08_2",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": -13.413,
-      "y": 0.0,
-      "z": 41.954,
-      "rotY": 5.5753,
-      "scale": 0.978,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.659
-    },
-    {
-      "id": "w2c2_grove_08_3",
-      "assetPath": "env:maro-bush-b",
-      "x": -12,
-      "y": 0.0,
-      "z": 44,
-      "rotY": 0.0,
-      "scale": 0.817,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_bed_09_0",
-      "assetPath": "env:maro-curb-straight",
-      "x": -13.9,
-      "y": 0.0,
-      "z": 52,
-      "rotY": 0.0,
-      "scale": 0.915,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_bed_09_1",
-      "assetPath": "env:maro-curb-straight",
-      "x": -12.0,
-      "y": 0.0,
-      "z": 52,
-      "rotY": 0.0,
-      "scale": 1.066,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_bed_09_2",
-      "assetPath": "env:maro-curb-straight",
-      "x": -10.1,
-      "y": 0.0,
-      "z": 52,
-      "rotY": 0.0,
-      "scale": 0.963,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_bed_10_0",
-      "assetPath": "env:maro-curb-straight",
-      "x": 12,
-      "y": 0.0,
-      "z": 10.1,
-      "rotY": 1.5708,
-      "scale": 1.042,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_bed_10_1",
-      "assetPath": "env:maro-curb-straight",
-      "x": 12,
-      "y": 0.0,
-      "z": 12.0,
-      "rotY": 1.5708,
-      "scale": 0.982,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_bed_10_2",
-      "assetPath": "env:maro-curb-straight",
-      "x": 12,
-      "y": 0.0,
-      "z": 13.9,
-      "rotY": 1.5708,
-      "scale": 1.092,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_cluster_11_0",
-      "assetPath": "env:maro-rock-medium",
-      "x": 20,
-      "y": 0.0,
-      "z": 12,
-      "rotY": 3.3956,
-      "scale": 1.098,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_11_1",
-      "assetPath": "env:maro-bush-b",
-      "x": 21.994,
-      "y": 0.0,
-      "z": 12.08,
-      "rotY": 2.5009,
-      "scale": 0.775,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_11_2",
-      "assetPath": "env:maro-bush-b",
-      "x": 19.763,
-      "y": 0.0,
-      "z": 14.065,
-      "rotY": 5.6904,
-      "scale": 0.902,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_11_4",
-      "assetPath": "env:maro-bush-a",
-      "x": 19.462,
-      "y": 0.0,
-      "z": 10.038,
-      "rotY": 1.065,
-      "scale": 0.852,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_bed_12_0",
-      "assetPath": "env:maro-curb-straight",
-      "x": 26.1,
-      "y": 0.0,
-      "z": 12,
-      "rotY": 0.0,
-      "scale": 0.945,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_bed_12_1",
-      "assetPath": "env:maro-curb-straight",
-      "x": 28.0,
-      "y": 0.0,
-      "z": 12,
-      "rotY": 0.0,
-      "scale": 0.998,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_cluster_13_0",
-      "assetPath": "env:maro-rock-medium",
-      "x": 44,
-      "y": 0.0,
-      "z": -4,
-      "rotY": 3.6852,
-      "scale": 0.957,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_13_2",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 43.347,
-      "y": 0.0,
-      "z": -1.936,
-      "rotY": 1.6705,
-      "scale": 0.784,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "w2c2_cluster_13_3",
-      "assetPath": "env:maro-bush-c",
-      "x": 42.295,
-      "y": 0.0,
-      "z": -3.774,
-      "rotY": 2.8848,
-      "scale": 1.077,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_grove_14_0",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": 46.423,
-      "y": 0.0,
-      "z": 60.009,
-      "rotY": 6.2189,
-      "scale": 0.96,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.659
-    },
-    {
-      "id": "w2c2_grove_14_1",
-      "assetPath": "env:maro-blossom-tree-pink",
-      "x": 43.334,
-      "y": 0.0,
-      "z": 62.297,
-      "rotY": 3.7695,
-      "scale": 0.891,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.654
-    },
-    {
-      "id": "w2c2_grove_14_2",
-      "assetPath": "env:maro-blossom-tree-pink",
-      "x": 43.34,
-      "y": 0.0,
-      "z": 57.435,
-      "rotY": 5.2621,
-      "scale": 0.988,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.654
-    },
-    {
-      "id": "w2c2_grove_14_3",
-      "assetPath": "env:maro-bush-b",
-      "x": 44,
-      "y": 0.0,
-      "z": 60,
-      "rotY": 0.0,
-      "scale": 0.811,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_bed_15_1",
-      "assetPath": "env:maro-curb-straight",
-      "x": 52,
-      "y": 0.0,
-      "z": -60.0,
-      "rotY": 1.5708,
-      "scale": 1.019,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_bed_15_2",
-      "assetPath": "env:maro-curb-straight",
-      "x": 52,
-      "y": 0.0,
-      "z": -58.1,
-      "rotY": 1.5708,
-      "scale": 1.018,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_cluster_16_0",
-      "assetPath": "env:maro-rock-medium",
-      "x": 52,
-      "y": 0.0,
-      "z": -52,
-      "rotY": 0.3804,
-      "scale": 1.008,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_16_1",
-      "assetPath": "env:maro-bush-b",
-      "x": 53.574,
-      "y": 0.0,
-      "z": -52.201,
-      "rotY": 0.1536,
-      "scale": 0.915,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_16_2",
-      "assetPath": "env:maro-bush-c",
-      "x": 51.73,
-      "y": 0.0,
-      "z": -49.939,
-      "rotY": 3.0065,
-      "scale": 1.003,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_16_3",
-      "assetPath": "env:maro-flower-bush-lavender",
-      "x": 50.254,
-      "y": 0.0,
-      "z": -52.441,
-      "rotY": 3.0293,
-      "scale": 0.918,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_16_4",
-      "assetPath": "env:maro-bush-b",
-      "x": 52.127,
-      "y": 0.0,
-      "z": -54.15,
-      "rotY": 6.2344,
-      "scale": 0.809,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_grove_17_0",
-      "assetPath": "env:maro-blossom-tree-pink",
-      "x": 54.403,
-      "y": 0.0,
-      "z": 3.405,
-      "rotY": 0.1611,
-      "scale": 1.007,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.654
-    },
-    {
-      "id": "w2c2_grove_17_1",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": 51.35,
-      "y": 0.0,
-      "z": 6.379,
-      "rotY": 5.1202,
-      "scale": 1.064,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.593
-    },
-    {
-      "id": "w2c2_grove_17_2",
-      "assetPath": "env:maro-cypress-pine-a",
-      "x": 50.411,
-      "y": 0.0,
-      "z": 1.85,
-      "rotY": 2.0504,
-      "scale": 0.977,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.622
-    },
-    {
-      "id": "w2c2_grove_17_3",
-      "assetPath": "env:maro-bush-b",
-      "x": 52,
-      "y": 0.0,
-      "z": 4,
-      "rotY": 0.0,
-      "scale": 0.794,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_bed_18_0",
-      "assetPath": "env:maro-curb-straight",
-      "x": 52,
-      "y": 0.0,
-      "z": 50.1,
-      "rotY": 1.5708,
-      "scale": 0.923,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_bed_18_1",
-      "assetPath": "env:maro-curb-straight",
-      "x": 52,
-      "y": 0.0,
-      "z": 52.0,
-      "rotY": 1.5708,
-      "scale": 0.921,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_bed_18_2",
-      "assetPath": "env:maro-curb-straight",
-      "x": 52,
-      "y": 0.0,
-      "z": 53.9,
-      "rotY": 1.5708,
-      "scale": 0.964,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_cluster_19_0",
-      "assetPath": "env:maro-rock-medium",
-      "x": 52,
-      "y": 0.0,
-      "z": 60,
-      "rotY": 5.4965,
-      "scale": 0.93,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_19_1",
-      "assetPath": "env:maro-bush-a",
-      "x": 54.044,
-      "y": 0.0,
-      "z": 60.325,
-      "rotY": 2.6451,
-      "scale": 0.893,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_19_2",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 52.07,
-      "y": 0.0,
-      "z": 61.537,
-      "rotY": 3.1057,
-      "scale": 0.927,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "w2c2_cluster_19_3",
-      "assetPath": "env:maro-bush-a",
-      "x": 49.859,
-      "y": 0.0,
-      "z": 60.036,
-      "rotY": 5.169,
-      "scale": 0.915,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_19_4",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 51.522,
-      "y": 0.0,
-      "z": 58.358,
-      "rotY": 0.4228,
-      "scale": 0.865,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "w2c2_grove_20_0",
-      "assetPath": "env:maro-broadleaf-tree-b",
-      "x": 62.702,
-      "y": 0.0,
-      "z": -60.801,
-      "rotY": 0.1319,
-      "scale": 1.049,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.593
-    },
-    {
-      "id": "w2c2_grove_20_1",
-      "assetPath": "env:maro-blossom-tree-pink",
-      "x": 58.904,
-      "y": 0.0,
-      "z": -57.543,
-      "rotY": 0.6658,
-      "scale": 0.957,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.654
-    },
-    {
-      "id": "w2c2_grove_20_2",
-      "assetPath": "env:maro-blossom-tree-pink",
-      "x": 58.991,
-      "y": 0.0,
-      "z": -62.451,
-      "rotY": 6.1655,
-      "scale": 0.969,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.654
-    },
-    {
-      "id": "w2c2_grove_20_3",
-      "assetPath": "env:maro-bush-b",
-      "x": 60,
-      "y": 0.0,
-      "z": -60,
-      "rotY": 0.0,
-      "scale": 0.771,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_bed_21_0",
-      "assetPath": "env:maro-curb-straight",
-      "x": 58.1,
-      "y": 0.0,
-      "z": -52,
-      "rotY": 0.0,
-      "scale": 1.063,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_bed_21_1",
-      "assetPath": "env:maro-curb-straight",
-      "x": 60.0,
-      "y": 0.0,
-      "z": -52,
-      "rotY": 0.0,
-      "scale": 1.015,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_bed_21_2",
-      "assetPath": "env:maro-curb-straight",
-      "x": 61.9,
-      "y": 0.0,
-      "z": -52,
-      "rotY": 0.0,
-      "scale": 1.094,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_cluster_22_0",
-      "assetPath": "env:maro-rock-medium",
-      "x": 60,
-      "y": 0.0,
-      "z": -28,
-      "rotY": 4.7552,
-      "scale": 0.981,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_22_1",
-      "assetPath": "env:maro-bush-c",
-      "x": 61.559,
-      "y": 0.0,
-      "z": -27.57,
-      "rotY": 1.4024,
-      "scale": 1.013,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_22_4",
-      "assetPath": "env:maro-bush-c",
-      "x": 59.693,
-      "y": 0.0,
-      "z": -29.719,
-      "rotY": 3.3853,
-      "scale": 1.034,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_grove_23_1",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": 58.651,
-      "y": 0.0,
-      "z": 5.974,
-      "rotY": 3.7061,
-      "scale": 1.014,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.659
-    },
-    {
-      "id": "w2c2_grove_23_2",
-      "assetPath": "env:maro-cypress-pine-a",
-      "x": 58.095,
-      "y": 0.0,
-      "z": 1.806,
-      "rotY": 2.0471,
-      "scale": 1.04,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.622
-    },
-    {
-      "id": "w2c2_grove_23_3",
-      "assetPath": "env:maro-bush-b",
-      "x": 60,
-      "y": 0.0,
-      "z": 4,
-      "rotY": 0.0,
-      "scale": 0.824,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_bed_24_0",
-      "assetPath": "env:maro-curb-straight",
-      "x": 60,
-      "y": 0.0,
-      "z": 42.1,
-      "rotY": 1.5708,
-      "scale": 1.019,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_bed_24_1",
-      "assetPath": "env:maro-curb-straight",
-      "x": 60,
-      "y": 0.0,
-      "z": 44.0,
-      "rotY": 1.5708,
-      "scale": 1.047,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_bed_24_2",
-      "assetPath": "env:maro-curb-straight",
-      "x": 60,
-      "y": 0.0,
-      "z": 45.9,
-      "rotY": 1.5708,
-      "scale": 0.937,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.2
-    },
-    {
-      "id": "w2c2_cluster_25_0",
-      "assetPath": "env:maro-rock-medium",
-      "x": 60,
-      "y": 0.0,
-      "z": 52,
-      "rotY": 4.487,
-      "scale": 1.032,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_25_2",
-      "assetPath": "env:maro-grass-clover-clump",
-      "x": 60.584,
-      "y": 0.0,
-      "z": 53.93,
-      "rotY": 2.9186,
-      "scale": 0.934,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.25
-    },
-    {
-      "id": "w2c2_cluster_25_3",
-      "assetPath": "env:maro-bush-a",
-      "x": 58.287,
-      "y": 0.0,
-      "z": 52.3,
-      "rotY": 1.3745,
-      "scale": 0.862,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_cluster_25_4",
-      "assetPath": "env:maro-bush-c",
-      "x": 59.674,
-      "y": 0.0,
-      "z": 49.951,
-      "rotY": 0.3095,
-      "scale": 0.994,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    },
-    {
-      "id": "w2c2_grove_26_0",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": 62.663,
-      "y": 0.0,
-      "z": 60.168,
-      "rotY": 4.4319,
-      "scale": 0.959,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.659
-    },
-    {
-      "id": "w2c2_grove_26_1",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": 59.058,
-      "y": 0.0,
-      "z": 62.29,
-      "rotY": 4.5683,
-      "scale": 0.967,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.659
-    },
-    {
-      "id": "w2c2_grove_26_2",
-      "assetPath": "env:maro-apricot-tree-a",
-      "x": 58.951,
-      "y": 0.0,
-      "z": 57.641,
-      "rotY": 3.6963,
-      "scale": 0.972,
-      "blocksMovement": true,
-      "colliderHalfExtent": 0.659
-    },
-    {
-      "id": "w2c2_grove_26_3",
-      "assetPath": "env:maro-bush-b",
-      "x": 60,
-      "y": 0.0,
-      "z": 60,
-      "rotY": 0.0,
-      "scale": 0.79,
-      "blocksMovement": false,
-      "colliderHalfExtent": 0.4
-    }
-  ],
-  "spawnAreas": [],
-  "staticObstacles": [
-    {
-      "id": "l3_water_west_half",
-      "min_x": 59.0,
-      "min_y": 92.5,
-      "max_x": 62.2,
-      "max_y": 99.5
-    },
-    {
-      "id": "l3_water_east_half",
-      "min_x": 65.8,
-      "min_y": 92.5,
-      "max_x": 69.0,
-      "max_y": 99.5
-    },
-    {
-      "id": "l2_ash_wall_n",
-      "min_x": 96.5,
-      "min_y": 58.5,
-      "max_x": 98.5,
-      "max_y": 60.5
-    },
-    {
-      "id": "l4_wind_bell_apricot",
-      "min_x": 19.4,
-      "min_y": 55.0,
-      "max_x": 20.2,
-      "max_y": 55.8
-    },
-    {
-      "id": "l5a_fence_panel_01",
-      "min_x": 124.0,
-      "min_y": 82.5,
-      "max_x": 125.2,
-      "max_y": 83.7
-    },
-    {
-      "id": "l5a_fence_panel_02",
-      "min_x": 124.0,
-      "min_y": 84.7,
-      "max_x": 125.2,
-      "max_y": 85.9
-    },
-    {
-      "id": "l5a_fence_panel_03",
-      "min_x": 124.0,
-      "min_y": 86.9,
-      "max_x": 125.2,
-      "max_y": 88.1
-    },
-    {
-      "id": "l5a_fence_panel_04",
-      "min_x": 124.0,
-      "min_y": 89.1,
-      "max_x": 125.2,
-      "max_y": 90.3
-    },
-    {
-      "id": "l5a_fence_panel_05",
-      "min_x": 124.0,
-      "min_y": 91.3,
-      "max_x": 125.2,
-      "max_y": 92.5
-    },
-    {
-      "id": "l5a_fence_panel_06",
-      "min_x": 124.0,
-      "min_y": 93.5,
-      "max_x": 125.2,
-      "max_y": 94.7
-    },
-    {
-      "id": "l5a_fence_panel_07",
-      "min_x": 124.0,
-      "min_y": 95.7,
-      "max_x": 125.2,
-      "max_y": 96.9
-    },
-    {
-      "id": "l5a_fence_panel_08",
-      "min_x": 124.0,
-      "min_y": 97.9,
-      "max_x": 125.2,
-      "max_y": 99.1
-    },
-    {
-      "id": "l5a_fence_panel_09",
-      "min_x": 124.0,
-      "min_y": 100.1,
-      "max_x": 125.2,
-      "max_y": 101.3
-    },
-    {
-      "id": "l5a_fence_panel_10",
-      "min_x": 124.0,
-      "min_y": 102.3,
-      "max_x": 125.2,
-      "max_y": 103.5
-    },
-    {
-      "id": "l5a_fence_post_02",
-      "min_x": 124.0,
-      "min_y": 83.6,
-      "max_x": 125.2,
-      "max_y": 84.8
-    },
-    {
-      "id": "l5a_fence_post_03",
-      "min_x": 124.0,
-      "min_y": 85.8,
-      "max_x": 125.2,
-      "max_y": 87.0
-    },
-    {
-      "id": "l5a_fence_post_04",
-      "min_x": 124.0,
-      "min_y": 88.0,
-      "max_x": 125.2,
-      "max_y": 89.2
-    },
-    {
-      "id": "l5a_fence_post_05",
-      "min_x": 124.0,
-      "min_y": 90.2,
-      "max_x": 125.2,
-      "max_y": 91.4
-    },
-    {
-      "id": "l5a_fence_post_06",
-      "min_x": 124.0,
-      "min_y": 92.4,
-      "max_x": 125.2,
-      "max_y": 93.6
-    },
-    {
-      "id": "l5a_fence_post_07",
-      "min_x": 124.0,
-      "min_y": 94.6,
-      "max_x": 125.2,
-      "max_y": 95.8
-    },
-    {
-      "id": "l5a_fence_post_08",
-      "min_x": 124.0,
-      "min_y": 96.8,
-      "max_x": 125.2,
-      "max_y": 98.0
-    },
-    {
-      "id": "l5a_fence_post_09",
-      "min_x": 124.0,
-      "min_y": 99.0,
-      "max_x": 125.2,
-      "max_y": 100.2
-    },
-    {
-      "id": "l5a_fence_post_10",
-      "min_x": 124.0,
-      "min_y": 101.2,
-      "max_x": 125.2,
-      "max_y": 102.4
-    },
-    {
-      "id": "l5a_border_apricot_01",
-      "min_x": 128.6,
-      "min_y": 84.1,
-      "max_x": 129.4,
-      "max_y": 84.9
-    },
-    {
-      "id": "l5a_border_apricot_02",
-      "min_x": 129.6,
-      "min_y": 93.6,
-      "max_x": 130.4,
-      "max_y": 94.4
-    },
-    {
-      "id": "l5a_border_apricot_03",
-      "min_x": 128.6,
-      "min_y": 102.6,
-      "max_x": 129.4,
-      "max_y": 103.4
-    },
-    {
-      "id": "l5a_blossom_01",
-      "min_x": 116.5,
-      "min_y": 108.5,
-      "max_x": 117.5,
-      "max_y": 109.5
-    },
-    {
-      "id": "l5a_blossom_02",
-      "min_x": 105.5,
-      "min_y": 109.5,
-      "max_x": 106.5,
-      "max_y": 110.5
-    },
-    {
-      "id": "l5b_trailhead_signpost",
-      "min_x": 12.5,
-      "min_y": 85.0,
-      "max_x": 14.0,
-      "max_y": 86.4
-    },
-    {
-      "id": "l5b_gate_apricot_s",
-      "min_x": 13.0,
-      "min_y": 96.5,
-      "max_x": 16.0,
-      "max_y": 99.5
-    },
-    {
-      "id": "l5b_gate_apricot_n",
-      "min_x": 9.6,
-      "min_y": 84.6,
-      "max_x": 10.4,
-      "max_y": 85.4
-    },
-    {
-      "id": "m1_milestone_cairn",
-      "min_x": 74.1,
-      "min_y": 75.0,
-      "max_x": 74.9,
-      "max_y": 75.8
-    },
-    {
-      "id": "m3_wind_bell_apricot",
-      "min_x": 41.9,
-      "min_y": 70.7,
-      "max_x": 42.9,
-      "max_y": 71.7
-    },
-    {
-      "id": "m4_boulder_large_01",
-      "min_x": 84.3,
-      "min_y": 115.5,
-      "max_x": 85.2,
-      "max_y": 116.5
-    },
-    {
-      "id": "m4_boulder_large_02",
-      "min_x": 85.8,
-      "min_y": 116.6,
-      "max_x": 86.6,
-      "max_y": 117.4
-    },
-    {
-      "id": "m4_boulder_large_03",
-      "min_x": 83.4,
-      "min_y": 117.2,
-      "max_x": 84.2,
-      "max_y": 118.0
-    },
-    {
-      "id": "rocks_sw_large_01",
-      "min_x": 28.1,
-      "min_y": 114.1,
-      "max_x": 29.0,
-      "max_y": 115.0
-    },
-    {
-      "id": "rocks_sw_large_02",
-      "min_x": 23.8,
-      "min_y": 115.5,
-      "max_x": 24.7,
-      "max_y": 116.4
-    },
-    {
-      "id": "rocks_sw_large_03",
-      "min_x": 24.7,
-      "min_y": 111.1,
-      "max_x": 25.6,
-      "max_y": 112.0
-    },
-    {
-      "id": "knoll_sw_boulder",
-      "min_x": 35.5,
-      "min_y": 115.5,
-      "max_x": 36.5,
-      "max_y": 116.5
-    },
-    {
-      "id": "hedgerow_e_blossom",
-      "min_x": 124.7,
-      "min_y": 62.0,
-      "max_x": 125.7,
-      "max_y": 63.0
-    },
-    {
-      "id": "l1_flank_wall_w1",
-      "min_x": 59.0,
-      "min_y": 13.0,
-      "max_x": 61.0,
-      "max_y": 15.0
-    },
-    {
-      "id": "l1_flank_wall_w2",
-      "min_x": 57.0,
-      "min_y": 13.0,
-      "max_x": 59.0,
-      "max_y": 15.0
-    },
-    {
-      "id": "l1_flank_wall_w3",
-      "min_x": 55.0,
-      "min_y": 13.0,
-      "max_x": 57.0,
-      "max_y": 15.0
-    },
-    {
-      "id": "l1_flank_wall_e1",
-      "min_x": 79.0,
-      "min_y": 13.0,
-      "max_x": 81.0,
-      "max_y": 15.0
-    },
-    {
-      "id": "l1_flank_wall_e2",
-      "min_x": 81.0,
-      "min_y": 13.0,
-      "max_x": 83.0,
-      "max_y": 15.0
-    },
-    {
-      "id": "l1_flank_wall_e3",
-      "min_x": 83.0,
-      "min_y": 13.0,
-      "max_x": 85.0,
-      "max_y": 15.0
-    },
-    {
-      "id": "l3_ruin_rock_large_w",
-      "min_x": 50.0,
-      "min_y": 96.8,
-      "max_x": 50.8,
-      "max_y": 97.6
-    },
-    {
-      "id": "l3_ruin_rock_large_e",
-      "min_x": 81.4,
-      "min_y": 96.4,
-      "max_x": 82.2,
-      "max_y": 97.2
-    },
-    {
-      "id": "l4_overlook_rail_post_01",
-      "min_x": 14.8,
-      "min_y": 45.9,
-      "max_x": 16.4,
-      "max_y": 47.4
-    },
-    {
-      "id": "l4_overlook_rail_post_02",
-      "min_x": 16.0,
-      "min_y": 44.4,
-      "max_x": 17.5,
-      "max_y": 45.9
-    },
-    {
-      "id": "l4_overlook_rail_post_03",
-      "min_x": 17.1,
-      "min_y": 43.0,
-      "max_x": 18.6,
-      "max_y": 44.5
-    },
-    {
-      "id": "l4_overlook_rail_post_04",
-      "min_x": 18.2,
-      "min_y": 41.5,
-      "max_x": 19.8,
-      "max_y": 43.1
-    },
-    {
-      "id": "l4_overlook_rail_post_05",
-      "min_x": 19.4,
-      "min_y": 40.1,
-      "max_x": 20.9,
-      "max_y": 41.6
-    },
-    {
-      "id": "l4_overlook_rail_post_06",
-      "min_x": 20.5,
-      "min_y": 38.7,
-      "max_x": 22.0,
-      "max_y": 40.2
-    },
-    {
-      "id": "l4_overlook_rail_post_07",
-      "min_x": 21.6,
-      "min_y": 37.2,
-      "max_x": 23.2,
-      "max_y": 38.7
-    },
-    {
-      "id": "l4_overlook_rail_panel_01",
-      "min_x": 15.4,
-      "min_y": 45.1,
-      "max_x": 16.9,
-      "max_y": 46.7
-    },
-    {
-      "id": "l4_overlook_rail_panel_02",
-      "min_x": 16.5,
-      "min_y": 43.7,
-      "max_x": 18.1,
-      "max_y": 45.2
-    },
-    {
-      "id": "l4_overlook_rail_panel_03",
-      "min_x": 17.7,
-      "min_y": 42.3,
-      "max_x": 19.2,
-      "max_y": 43.8
-    },
-    {
-      "id": "l4_overlook_rail_panel_04",
-      "min_x": 18.8,
-      "min_y": 40.8,
-      "max_x": 20.3,
-      "max_y": 42.3
-    },
-    {
-      "id": "l4_overlook_rail_panel_05",
-      "min_x": 19.9,
-      "min_y": 39.4,
-      "max_x": 21.5,
-      "max_y": 40.9
-    },
-    {
-      "id": "l4_overlook_rail_panel_06",
-      "min_x": 21.1,
-      "min_y": 37.9,
-      "max_x": 22.6,
-      "max_y": 39.5
-    },
-    {
-      "id": "l4_shrine_blossom",
-      "min_x": 14.6,
-      "min_y": 53.0,
-      "max_x": 15.4,
-      "max_y": 53.8
-    },
-    {
-      "id": "grove_nw_tree_01",
-      "min_x": 40.5,
-      "min_y": 19.1,
-      "max_x": 41.4,
-      "max_y": 20.0
-    },
-    {
-      "id": "grove_nw_tree_02",
-      "min_x": 44.9,
-      "min_y": 15.6,
-      "max_x": 45.8,
-      "max_y": 16.5
-    },
-    {
-      "id": "grove_nw_tree_03",
-      "min_x": 48.3,
-      "min_y": 29.9,
-      "max_x": 49.3,
-      "max_y": 30.8
-    },
-    {
-      "id": "grove_nw_tree_04",
-      "min_x": 53.4,
-      "min_y": 23.6,
-      "max_x": 54.3,
-      "max_y": 24.5
-    },
-    {
-      "id": "grove_nw_tree_05",
-      "min_x": 46.1,
-      "min_y": 24.3,
-      "max_x": 47.0,
-      "max_y": 25.2
-    },
-    {
-      "id": "grove_nw_tree_06",
-      "min_x": 50.7,
-      "min_y": 26.2,
-      "max_x": 51.6,
-      "max_y": 27.1
-    },
-    {
-      "id": "windbreak_nw_tree_01",
-      "min_x": 26.2,
-      "min_y": 21.6,
-      "max_x": 27.1,
-      "max_y": 22.5
-    },
-    {
-      "id": "windbreak_nw_tree_02",
-      "min_x": 26.7,
-      "min_y": 16.0,
-      "max_x": 27.6,
-      "max_y": 16.9
-    },
-    {
-      "id": "windbreak_nw_tree_03",
-      "min_x": 33.92,
-      "min_y": 22.98,
-      "max_x": 34.82,
-      "max_y": 23.88
-    },
-    {
-      "id": "windbreak_nw_tree_04",
-      "min_x": 30.5,
-      "min_y": 16.9,
-      "max_x": 31.4,
-      "max_y": 17.8
-    },
-    {
-      "id": "windbreak_nw_tree_05",
-      "min_x": 29.4,
-      "min_y": 20.2,
-      "max_x": 30.3,
-      "max_y": 21.1
-    },
-    {
-      "id": "windbreak_nw_tree_06",
-      "min_x": 21.8,
-      "min_y": 20.4,
-      "max_x": 22.7,
-      "max_y": 21.3
-    },
-    {
-      "id": "windbreak_ne_tree_01",
-      "min_x": 116.2,
-      "min_y": 26.6,
-      "max_x": 117.1,
-      "max_y": 27.5
-    },
-    {
-      "id": "windbreak_ne_tree_02",
-      "min_x": 115.2,
-      "min_y": 23.0,
-      "max_x": 116.1,
-      "max_y": 23.9
-    },
-    {
-      "id": "windbreak_ne_tree_03",
-      "min_x": 117.0,
-      "min_y": 34.0,
-      "max_x": 118.0,
-      "max_y": 34.9
-    },
-    {
-      "id": "windbreak_ne_tree_04",
-      "min_x": 119.6,
-      "min_y": 38.5,
-      "max_x": 120.5,
-      "max_y": 39.3
-    },
-    {
-      "id": "windbreak_ne_tree_05",
-      "min_x": 112.1,
-      "min_y": 27.9,
-      "max_x": 112.9,
-      "max_y": 28.8
-    },
-    {
-      "id": "windbreak_ne_tree_06",
-      "min_x": 120.8,
-      "min_y": 31.9,
-      "max_x": 121.6,
-      "max_y": 32.8
-    },
-    {
-      "id": "windbreak_ne_tree_07",
-      "min_x": 115.0,
-      "min_y": 36.7,
-      "max_x": 115.9,
-      "max_y": 37.6
-    },
-    {
-      "id": "meadow_ne_tree_01",
-      "min_x": 96.7,
-      "min_y": 18.9,
-      "max_x": 97.6,
-      "max_y": 19.8
-    },
-    {
-      "id": "meadow_ne_tree_02",
-      "min_x": 91.7,
-      "min_y": 9.3,
-      "max_x": 92.6,
-      "max_y": 10.2
-    },
-    {
-      "id": "meadow_ne_tree_03",
-      "min_x": 88.1,
-      "min_y": 15.8,
-      "max_x": 89.0,
-      "max_y": 16.7
-    },
-    {
-      "id": "meadow_ne_tree_04",
-      "min_x": 98.8,
-      "min_y": 13.1,
-      "max_x": 99.7,
-      "max_y": 14.0
-    },
-    {
-      "id": "meadow_ne_tree_05",
-      "min_x": 99.8,
-      "min_y": 21.7,
-      "max_x": 100.7,
-      "max_y": 22.7
-    },
-    {
-      "id": "meadow_nw_tree_01",
-      "min_x": 43.1,
-      "min_y": 7.6,
-      "max_x": 44.0,
-      "max_y": 8.5
-    },
-    {
-      "id": "meadow_nw_tree_02",
-      "min_x": 46.5,
-      "min_y": 9.7,
-      "max_x": 47.4,
-      "max_y": 10.5
-    },
-    {
-      "id": "meadow_nw_tree_03",
-      "min_x": 41.1,
-      "min_y": 10.5,
-      "max_x": 42.0,
-      "max_y": 11.4
-    },
-    {
-      "id": "meadow_nw_tree_04",
-      "min_x": 39.9,
-      "min_y": 6.2,
-      "max_x": 40.8,
-      "max_y": 7.1
-    },
-    {
-      "id": "hedgerow_e_tree_01",
-      "min_x": 130.2,
-      "min_y": 53.7,
-      "max_x": 131.1,
-      "max_y": 54.6
-    },
-    {
-      "id": "hedgerow_e_tree_02",
-      "min_x": 124.5,
-      "min_y": 56.3,
-      "max_x": 125.4,
-      "max_y": 57.2
-    },
-    {
-      "id": "hedgerow_e_tree_03",
-      "min_x": 127.7,
-      "min_y": 59.4,
-      "max_x": 128.6,
-      "max_y": 60.3
-    },
-    {
-      "id": "grove_se_tree_01",
-      "min_x": 109.9,
-      "min_y": 111.7,
-      "max_x": 110.9,
-      "max_y": 112.6
-    },
-    {
-      "id": "grove_se_tree_02",
-      "min_x": 109.8,
-      "min_y": 115.9,
-      "max_x": 110.7,
-      "max_y": 116.8
-    },
-    {
-      "id": "grove_se_tree_03",
-      "min_x": 110.5,
-      "min_y": 106.4,
-      "max_x": 111.4,
-      "max_y": 107.3
-    },
-    {
-      "id": "grove_se_tree_04",
-      "min_x": 117.3,
-      "min_y": 113.0,
-      "max_x": 118.2,
-      "max_y": 113.9
-    },
-    {
-      "id": "grove_se_tree_05",
-      "min_x": 114.8,
-      "min_y": 119.0,
-      "max_x": 115.7,
-      "max_y": 119.9
-    },
-    {
-      "id": "grove_se_tree_06",
-      "min_x": 105.9,
-      "min_y": 113.3,
-      "max_x": 106.8,
-      "max_y": 114.2
-    },
-    {
-      "id": "grove_s_tree_01",
-      "min_x": 70.4,
-      "min_y": 118.8,
-      "max_x": 71.3,
-      "max_y": 119.7
-    },
-    {
-      "id": "grove_s_tree_02",
-      "min_x": 73.9,
-      "min_y": 121.8,
-      "max_x": 74.8,
-      "max_y": 122.7
-    },
-    {
-      "id": "grove_s_tree_03",
-      "min_x": 75.6,
-      "min_y": 129.8,
-      "max_x": 76.5,
-      "max_y": 130.7
-    },
-    {
-      "id": "grove_s_tree_04",
-      "min_x": 68.2,
-      "min_y": 123.3,
-      "max_x": 69.1,
-      "max_y": 124.2
-    },
-    {
-      "id": "grove_s_tree_05",
-      "min_x": 64.9,
-      "min_y": 124.5,
-      "max_x": 65.8,
-      "max_y": 125.4
-    },
-    {
-      "id": "grove_s_tree_06",
-      "min_x": 67.0,
-      "min_y": 119.4,
-      "max_x": 67.9,
-      "max_y": 120.3
-    },
-    {
-      "id": "grove_s_east_tree_01",
-      "min_x": 101.5,
-      "min_y": 127.5,
-      "max_x": 102.4,
-      "max_y": 128.4
-    },
-    {
-      "id": "grove_s_east_tree_02",
-      "min_x": 92.9,
-      "min_y": 122.8,
-      "max_x": 93.8,
-      "max_y": 123.7
-    },
-    {
-      "id": "grove_s_east_tree_03",
-      "min_x": 99.5,
-      "min_y": 132.0,
-      "max_x": 100.4,
-      "max_y": 132.9
-    },
-    {
-      "id": "grove_s_east_tree_04",
-      "min_x": 92.7,
-      "min_y": 129.2,
-      "max_x": 93.6,
-      "max_y": 130.1
-    },
-    {
-      "id": "knoll_sw_tree_01",
-      "min_x": 22.8,
-      "min_y": 119.6,
-      "max_x": 23.7,
-      "max_y": 120.5
-    },
-    {
-      "id": "knoll_sw_tree_02",
-      "min_x": 32.1,
-      "min_y": 109.5,
-      "max_x": 33.0,
-      "max_y": 110.4
-    },
-    {
-      "id": "knoll_sw_tree_03",
-      "min_x": 35.4,
-      "min_y": 110.8,
-      "max_x": 36.3,
-      "max_y": 111.8
-    },
-    {
-      "id": "knoll_sw_tree_04",
-      "min_x": 26.8,
-      "min_y": 122.6,
-      "max_x": 27.7,
-      "max_y": 123.6
-    },
-    {
-      "id": "knoll_sw_tree_05",
-      "min_x": 28.2,
-      "min_y": 107.7,
-      "max_x": 29.1,
-      "max_y": 108.6
-    },
-    {
-      "id": "meadow_w_tree_01",
-      "min_x": 11.1,
-      "min_y": 67.8,
-      "max_x": 11.9,
-      "max_y": 68.7
-    },
-    {
-      "id": "meadow_w_tree_02",
-      "min_x": 14.4,
-      "min_y": 69.7,
-      "max_x": 15.3,
-      "max_y": 70.6
-    },
-    {
-      "id": "meadow_w_tree_03",
-      "min_x": 6.9,
-      "min_y": 71.3,
-      "max_x": 7.8,
-      "max_y": 72.2
-    },
-    {
-      "id": "meadow_w_tree_04",
-      "min_x": 11.0,
-      "min_y": 75.6,
-      "max_x": 11.9,
-      "max_y": 76.4
-    },
-    {
-      "id": "meadow_w_tree_05",
-      "min_x": 6.6,
-      "min_y": 66.3,
-      "max_x": 7.5,
-      "max_y": 67.2
-    },
-    {
-      "id": "meadow_w_mid_tree_01",
-      "min_x": 28.3,
-      "min_y": 66.0,
-      "max_x": 29.3,
-      "max_y": 66.9
-    },
-    {
-      "id": "meadow_w_mid_tree_02",
-      "min_x": 34.2,
-      "min_y": 65.0,
-      "max_x": 35.1,
-      "max_y": 65.9
-    },
-    {
-      "id": "meadow_w_mid_tree_03",
-      "min_x": 31.2,
-      "min_y": 63.9,
-      "max_x": 32.1,
-      "max_y": 64.8
-    },
-    {
-      "id": "meadow_e_tree_01",
-      "min_x": 109.1,
-      "min_y": 44.8,
-      "max_x": 110.0,
-      "max_y": 45.7
-    },
-    {
-      "id": "meadow_e_tree_02",
-      "min_x": 102.4,
-      "min_y": 40.4,
-      "max_x": 103.3,
-      "max_y": 41.3
-    },
-    {
-      "id": "meadow_e_tree_03",
-      "min_x": 105.7,
-      "min_y": 37.7,
-      "max_x": 106.6,
-      "max_y": 38.6
-    },
-    {
-      "id": "meadow_sw_tree_01",
-      "min_x": 46.4,
-      "min_y": 120.4,
-      "max_x": 47.3,
-      "max_y": 121.3
-    },
-    {
-      "id": "meadow_sw_tree_02",
-      "min_x": 42.1,
-      "min_y": 125.8,
-      "max_x": 43.0,
-      "max_y": 126.7
-    },
-    {
-      "id": "meadow_sw_tree_03",
-      "min_x": 43.8,
-      "min_y": 122.6,
-      "max_x": 44.7,
-      "max_y": 123.5
-    },
-    {
-      "id": "meadow_sw_tree_04",
-      "min_x": 49.7,
-      "min_y": 117.3,
-      "max_x": 50.6,
-      "max_y": 118.2
-    },
-    {
-      "id": "l1_toll_arch_pier_w",
-      "min_x": 60.969,
-      "min_y": 9.76,
-      "max_x": 66.947,
-      "max_y": 18.24
-    },
-    {
-      "id": "l1_toll_arch_pier_e",
-      "min_x": 73.159,
-      "min_y": 9.76,
-      "max_x": 79.031,
-      "max_y": 18.24
-    },
-    {
-      "id": "l2_hearthbloom_kiln_mill",
-      "min_x": 84.9,
-      "min_y": 58.7,
-      "max_x": 95.1,
-      "max_y": 73.3
-    },
-    {
-      "id": "l3_aqueduct_pier_1",
-      "min_x": 69.5,
-      "min_y": 94.125,
-      "max_x": 70.625,
-      "max_y": 97.875
-    },
-    {
-      "id": "l3_aqueduct_pier_2",
-      "min_x": 71.562,
-      "min_y": 94.125,
-      "max_x": 72.312,
-      "max_y": 97.875
-    },
-    {
-      "id": "l3_aqueduct_pier_3",
-      "min_x": 74.375,
-      "min_y": 94.125,
-      "max_x": 75.188,
-      "max_y": 97.875
-    },
-    {
-      "id": "l3_aqueduct_pier_4",
-      "min_x": 77.25,
-      "min_y": 94.125,
-      "max_x": 78.125,
-      "max_y": 97.875
-    },
-    {
-      "id": "l3_aqueduct_pier_5",
-      "min_x": 79.438,
-      "min_y": 94.125,
-      "max_x": 80.5,
-      "max_y": 97.875
-    },
-    {
-      "id": "l4_hearthbloom_tovin_shrine",
-      "min_x": 16.6,
-      "min_y": 48.1,
-      "max_x": 21.4,
-      "max_y": 52.9
-    },
-    {
-      "id": "w2c2_grove_02_0",
-      "min_x": 43.779,
-      "min_y": 50.108,
-      "max_x": 44.679,
-      "max_y": 51.008
-    },
-    {
-      "id": "w2c2_grove_02_1",
-      "min_x": 40.846,
-      "min_y": 52.454,
-      "max_x": 41.746,
-      "max_y": 53.354
-    },
-    {
-      "id": "w2c2_grove_05_0",
-      "min_x": 51.851,
-      "min_y": 49.206,
-      "max_x": 52.751,
-      "max_y": 50.106
-    },
-    {
-      "id": "w2c2_grove_05_1",
-      "min_x": 48.248,
-      "min_y": 51.852,
-      "max_x": 49.148,
-      "max_y": 52.752
-    },
-    {
-      "id": "w2c2_grove_05_2",
-      "min_x": 48.361,
-      "min_y": 47.49,
-      "max_x": 49.261,
-      "max_y": 48.39
-    },
-    {
-      "id": "w2c2_grove_08_0",
-      "min_x": 59.971,
-      "min_y": 113.546,
-      "max_x": 60.871,
-      "max_y": 114.446
-    },
-    {
-      "id": "w2c2_grove_08_1",
-      "min_x": 56.085,
-      "min_y": 115.604,
-      "max_x": 56.985,
-      "max_y": 116.504
-    },
-    {
-      "id": "w2c2_grove_08_2",
-      "min_x": 56.137,
-      "min_y": 111.504,
-      "max_x": 57.037,
-      "max_y": 112.404
-    },
-    {
-      "id": "w2c2_grove_14_0",
-      "min_x": 115.973,
-      "min_y": 129.559,
-      "max_x": 116.873,
-      "max_y": 130.459
-    },
-    {
-      "id": "w2c2_grove_14_1",
-      "min_x": 112.884,
-      "min_y": 131.847,
-      "max_x": 113.784,
-      "max_y": 132.747
-    },
-    {
-      "id": "w2c2_grove_14_2",
-      "min_x": 112.89,
-      "min_y": 126.985,
-      "max_x": 113.79,
-      "max_y": 127.885
-    },
-    {
-      "id": "w2c2_grove_17_0",
-      "min_x": 123.953,
-      "min_y": 72.955,
-      "max_x": 124.853,
-      "max_y": 73.855
-    },
-    {
-      "id": "w2c2_grove_17_1",
-      "min_x": 120.9,
-      "min_y": 75.929,
-      "max_x": 121.8,
-      "max_y": 76.829
-    },
-    {
-      "id": "w2c2_grove_20_0",
-      "min_x": 132.252,
-      "min_y": 8.749,
-      "max_x": 133.152,
-      "max_y": 9.649
-    },
-    {
-      "id": "w2c2_grove_20_1",
-      "min_x": 128.454,
-      "min_y": 12.007,
-      "max_x": 129.354,
-      "max_y": 12.907
-    },
-    {
-      "id": "w2c2_grove_20_2",
-      "min_x": 128.541,
-      "min_y": 7.099,
-      "max_x": 129.441,
-      "max_y": 7.999
-    },
-    {
-      "id": "w2c2_grove_23_1",
-      "min_x": 128.201,
-      "min_y": 75.524,
-      "max_x": 129.101,
-      "max_y": 76.424
-    },
-    {
-      "id": "w2c2_grove_26_0",
-      "min_x": 132.213,
-      "min_y": 129.718,
-      "max_x": 133.113,
-      "max_y": 130.618
-    },
-    {
-      "id": "w2c2_grove_26_1",
-      "min_x": 128.608,
-      "min_y": 131.84,
-      "max_x": 129.508,
-      "max_y": 132.74
-    },
-    {
-      "id": "w2c2_grove_26_2",
-      "min_x": 128.501,
-      "min_y": 127.191,
-      "max_x": 129.401,
-      "max_y": 128.091
-    }
-  ],
-  "worldSpineBinding": {
-    "continentId": "continent-01-hearthbloom-basin",
-    "regionId": "continent-01-hearthbloom-basin/district-teacup-meadows",
-    "districtId": "district-teacup-meadows",
-    "zoneId": "hunting-area-clover-south-gate",
-    "nodeId": "hunting-area-clover-south-gate",
-    "townId": "town-lantern-hollow",
-    "landmarkIds": [
-      "L1",
-      "L2",
-      "L3",
-      "L4",
-      "L5a",
-      "L5b",
-      "M1",
-      "M2",
-      "M3",
-      "M4"
-    ],
-    "resourceIds": [],
-    "hazardIds": []
+   }
+  },
+  "gravel_loop": {
+   "surfaceType": "dirt_path",
+   "albedoTint": "#B8A382",
+   "friction": 0.82,
+   "maxSlopeDeg": 36.0,
+   "clearColliders": true,
+   "playerScaleBandM": [
+    0.9,
+    1.2
+   ],
+   "scatter": {}
   }
+ },
+ "routes": [
+  {
+   "id": "main_cobble_highway",
+   "groundId": "cobble_road",
+   "width": 6.0,
+   "clearMargin": 2.0,
+   "points": [
+    [
+     -12.0,
+     52.0
+    ],
+    [
+     -12.08,
+     48.04
+    ],
+    [
+     -11.6,
+     42.5
+    ],
+    [
+     -10.3,
+     38.18
+    ],
+    [
+     -8.53,
+     33.52
+    ],
+    [
+     -7.05,
+     29.92
+    ],
+    [
+     -5.0,
+     27.0
+    ],
+    [
+     0.52,
+     19.11
+    ],
+    [
+     1.94,
+     15.13
+    ],
+    [
+     2.6,
+     11.0
+    ],
+    [
+     2.37,
+     6.74
+    ],
+    [
+     2.0,
+     2.0
+    ],
+    [
+     2.3,
+     -1.7
+    ],
+    [
+     2.79,
+     -5.74
+    ],
+    [
+     3.0,
+     -10.0
+    ],
+    [
+     2.72,
+     -14.59
+    ],
+    [
+     2.17,
+     -19.41
+    ],
+    [
+     1.6,
+     -24.0
+    ],
+    [
+     1.02,
+     -28.22
+    ],
+    [
+     0.42,
+     -32.22
+    ],
+    [
+     0.0,
+     -36.0
+    ],
+    [
+     -0.1,
+     -41.38
+    ],
+    [
+     0.0,
+     -46.0
+    ],
+    [
+     0.0,
+     -49.0
+    ],
+    [
+     0.0,
+     -52.0
+    ],
+    [
+     0.0,
+     -56.44
+    ],
+    [
+     0.0,
+     -62.0
+    ],
+    [
+     0.0,
+     -66.63
+    ],
+    [
+     0.0,
+     -71.81
+    ],
+    [
+     0.0,
+     -77.0
+    ],
+    [
+     0.0,
+     -82.56
+    ],
+    [
+     0.0,
+     -88.11
+    ],
+    [
+     0.0,
+     -92.0
+    ]
+   ]
+  },
+  {
+   "id": "l4_overlook_branch",
+   "groundId": "gravel_loop",
+   "width": 3.0,
+   "clearMargin": 1.0,
+   "points": [
+    [
+     1.02,
+     -28.22
+    ],
+    [
+     -2.74,
+     -29.17
+    ],
+    [
+     -8.0,
+     -30.0
+    ],
+    [
+     -11.82,
+     -29.95
+    ],
+    [
+     -15.96,
+     -29.58
+    ],
+    [
+     -20.0,
+     -29.0
+    ],
+    [
+     -23.85,
+     -28.15
+    ],
+    [
+     -27.59,
+     -27.07
+    ],
+    [
+     -31.0,
+     -26.0
+    ],
+    [
+     -35.38,
+     -24.38
+    ],
+    [
+     -39.0,
+     -23.0
+    ],
+    [
+     -40.07,
+     -22.75
+    ]
+   ]
+  },
+  {
+   "id": "l2_kiln_stair_branch",
+   "groundId": "gravel_loop",
+   "width": 3.0,
+   "clearMargin": 1.0,
+   "points": [
+    [
+     2.0,
+     2.0
+    ],
+    [
+     4.0,
+     3.34
+    ],
+    [
+     6.5,
+     4.5
+    ],
+    [
+     10.5,
+     3.0
+    ],
+    [
+     14.0,
+     -0.5
+    ],
+    [
+     15.75,
+     -2.5
+    ],
+    [
+     17.5,
+     -4.5
+    ],
+    [
+     21.0,
+     -8.0
+    ],
+    [
+     22.34,
+     -8.89
+    ]
+   ]
+  },
+  {
+   "id": "l5b_west_meadow_branch",
+   "groundId": "gravel_loop",
+   "width": 3.0,
+   "clearMargin": 1.0,
+   "points": [
+    [
+     -11.6,
+     42.5
+    ],
+    [
+     -15.18,
+     42.28
+    ],
+    [
+     -20.0,
+     41.5
+    ],
+    [
+     -23.21,
+     40.31
+    ],
+    [
+     -26.61,
+     38.74
+    ],
+    [
+     -30.0,
+     37.0
+    ],
+    [
+     -33.37,
+     35.09
+    ],
+    [
+     -36.74,
+     33.02
+    ],
+    [
+     -40.0,
+     31.0
+    ],
+    [
+     -43.15,
+     29.06
+    ],
+    [
+     -46.19,
+     27.17
+    ],
+    [
+     -49.0,
+     25.5
+    ],
+    [
+     -53.06,
+     23.41
+    ],
+    [
+     -56.0,
+     22.0
+    ]
+   ]
+  }
+ ],
+ "groundZones": [
+  {
+   "id": "l5a_grain_terrace_east",
+   "groundId": "golden_grain_terrace",
+   "priority": 20,
+   "shape": "rect",
+   "x": 46.0,
+   "z": 19.0,
+   "radius": 23.0,
+   "innerRadius": 0.0,
+   "outerRadius": 23.0,
+   "width": 24.0,
+   "height": 46.0,
+   "feather": 3.0
+  },
+  {
+   "id": "l5a_grain_terrace_southeast",
+   "groundId": "golden_grain_terrace",
+   "priority": 20,
+   "shape": "rect",
+   "x": 40.0,
+   "z": 47.0,
+   "radius": 6.0,
+   "innerRadius": 0.0,
+   "outerRadius": 6.0,
+   "width": 12.0,
+   "height": 6.0,
+   "feather": 3.0
+  },
+  {
+   "id": "l5a_grain_terrace_south",
+   "groundId": "golden_grain_terrace",
+   "priority": 18,
+   "shape": "rect",
+   "x": 22.0,
+   "z": 30.0,
+   "radius": 20.0,
+   "innerRadius": 0.0,
+   "outerRadius": 20.0,
+   "width": 24.0,
+   "height": 40.0,
+   "feather": 3.0
+  },
+  {
+   "id": "l2_kiln_ash_terrace",
+   "groundId": "kiln_ash_terrace",
+   "priority": 30,
+   "shape": "rect",
+   "x": 24.0,
+   "z": -10.0,
+   "radius": 11.0,
+   "innerRadius": 0.0,
+   "outerRadius": 11.0,
+   "width": 22.0,
+   "height": 20.0,
+   "feather": 2.0
+  },
+  {
+   "id": "l3_dew_basin_bank",
+   "groundId": "dew_basin_bank",
+   "priority": 30,
+   "shape": "rect",
+   "x": -4.0,
+   "z": 24.0,
+   "radius": 12.0,
+   "innerRadius": 0.0,
+   "outerRadius": 12.0,
+   "width": 24.0,
+   "height": 22.0,
+   "feather": 2.5
+  },
+  {
+   "id": "l3_dew_basin_shore",
+   "groundId": "dew_basin_shore",
+   "priority": 32,
+   "shape": "circle",
+   "x": -4.0,
+   "z": 24.0,
+   "radius": 7.5,
+   "innerRadius": 0.0,
+   "outerRadius": 7.5,
+   "width": 15.0,
+   "height": 15.0,
+   "feather": 1.6
+  }
+ ],
+ "structures": [],
+ "props": [],
+ "spawnAreas": [],
+ "staticObstacles": [
+  {
+   "id": "l1_toll_pillar_w",
+   "min_x": 63.41,
+   "min_y": 16.76,
+   "max_x": 65.89,
+   "max_y": 19.24
+  },
+  {
+   "id": "l1_toll_pillar_e",
+   "min_x": 74.11,
+   "min_y": 16.76,
+   "max_x": 76.59,
+   "max_y": 19.24
+  },
+  {
+   "id": "l2_kiln_drum",
+   "min_x": 94.4,
+   "min_y": 53.4,
+   "max_x": 101.6,
+   "max_y": 60.9
+  },
+  {
+   "id": "l2_lattice_windmill",
+   "min_x": 98.84,
+   "min_y": 47.7,
+   "max_x": 107.16,
+   "max_y": 55.9
+  },
+  {
+   "id": "l2_shed_post_1",
+   "min_x": 93.1,
+   "min_y": 54.13,
+   "max_x": 93.62,
+   "max_y": 54.66
+  },
+  {
+   "id": "l2_shed_post_2",
+   "min_x": 90.14,
+   "min_y": 57.66,
+   "max_x": 90.66,
+   "max_y": 58.18
+  },
+  {
+   "id": "l2_shed_post_3",
+   "min_x": 90.34,
+   "min_y": 51.82,
+   "max_x": 90.86,
+   "max_y": 52.34
+  },
+  {
+   "id": "l2_shed_post_4",
+   "min_x": 87.38,
+   "min_y": 55.34,
+   "max_x": 87.9,
+   "max_y": 55.87
+  },
+  {
+   "id": "l3_aqueduct_pier_1",
+   "min_x": 56.73,
+   "min_y": 91.58,
+   "max_x": 58.5,
+   "max_y": 93.44
+  },
+  {
+   "id": "l3_aqueduct_pier_2",
+   "min_x": 58.71,
+   "min_y": 90.17,
+   "max_x": 60.52,
+   "max_y": 92.05
+  },
+  {
+   "id": "l3_aqueduct_pier_3",
+   "min_x": 61.04,
+   "min_y": 88.45,
+   "max_x": 62.97,
+   "max_y": 90.42
+  },
+  {
+   "id": "l3_aqueduct_pier_4",
+   "min_x": 63.64,
+   "min_y": 86.57,
+   "max_x": 65.66,
+   "max_y": 88.6
+  },
+  {
+   "id": "l4_tovin_shrine",
+   "min_x": 23.88,
+   "min_y": 46.09,
+   "max_x": 27.95,
+   "max_y": 50.15
+  },
+  {
+   "id": "l4_windbell_apricot_trunk",
+   "min_x": 17.9,
+   "min_y": 40.4,
+   "max_x": 19.1,
+   "max_y": 41.6
+  },
+  {
+   "id": "lake_nw_shore_01",
+   "min_x": 0.0,
+   "min_y": 4.0,
+   "max_x": 1.0,
+   "max_y": 8.0
+  },
+  {
+   "id": "lake_nw_shore_02",
+   "min_x": 0.0,
+   "min_y": 8.0,
+   "max_x": 1.0,
+   "max_y": 12.0
+  },
+  {
+   "id": "lake_nw_shore_03",
+   "min_x": 0.0,
+   "min_y": 12.0,
+   "max_x": 2.0,
+   "max_y": 16.0
+  },
+  {
+   "id": "lake_nw_shore_04",
+   "min_x": 0.0,
+   "min_y": 16.0,
+   "max_x": 6.0,
+   "max_y": 20.0
+  },
+  {
+   "id": "lake_nw_shore_05",
+   "min_x": 0.0,
+   "min_y": 20.0,
+   "max_x": 8.0,
+   "max_y": 24.0
+  },
+  {
+   "id": "lake_nw_shore_06",
+   "min_x": 0.0,
+   "min_y": 24.0,
+   "max_x": 9.0,
+   "max_y": 28.0
+  },
+  {
+   "id": "lake_nw_shore_07",
+   "min_x": 0.0,
+   "min_y": 28.0,
+   "max_x": 9.0,
+   "max_y": 32.0
+  },
+  {
+   "id": "lake_nw_shore_08",
+   "min_x": 0.0,
+   "min_y": 32.0,
+   "max_x": 7.0,
+   "max_y": 36.0
+  },
+  {
+   "id": "lake_nw_shore_09",
+   "min_x": 0.0,
+   "min_y": 36.0,
+   "max_x": 5.0,
+   "max_y": 40.0
+  },
+  {
+   "id": "lake_nw_shore_10",
+   "min_x": 0.0,
+   "min_y": 40.0,
+   "max_x": 2.0,
+   "max_y": 44.0
+  },
+  {
+   "id": "lake_nw_shore_11",
+   "min_x": 0.0,
+   "min_y": 44.0,
+   "max_x": 2.0,
+   "max_y": 48.0
+  },
+  {
+   "id": "lake_nw_shore_12",
+   "min_x": 0.0,
+   "min_y": 48.0,
+   "max_x": 1.0,
+   "max_y": 52.0
+  },
+  {
+   "id": "l4_overlook_fence_01",
+   "min_x": 14.49,
+   "min_y": 48.33,
+   "max_x": 17.51,
+   "max_y": 49.91
+  },
+  {
+   "id": "l4_overlook_fence_02",
+   "min_x": 12.05,
+   "min_y": 45.87,
+   "max_x": 14.42,
+   "max_y": 48.41
+  },
+  {
+   "id": "l4_overlook_fence_03",
+   "min_x": 11.08,
+   "min_y": 42.67,
+   "max_x": 12.15,
+   "max_y": 45.84
+  },
+  {
+   "id": "l4_overlook_fence_04",
+   "min_x": 10.85,
+   "min_y": 39.45,
+   "max_x": 11.36,
+   "max_y": 42.66
+  },
+  {
+   "id": "l4_overlook_fence_05",
+   "min_x": 10.85,
+   "min_y": 36.27,
+   "max_x": 11.92,
+   "max_y": 39.44
+  },
+  {
+   "id": "tree_01_blossom",
+   "min_x": 76.05,
+   "min_y": 103.05,
+   "max_x": 76.95,
+   "max_y": 103.95
+  },
+  {
+   "id": "tree_02_blossom",
+   "min_x": 13.8,
+   "min_y": 54.35,
+   "max_x": 14.7,
+   "max_y": 55.25
+  },
+  {
+   "id": "tree_03_apricot",
+   "min_x": 10.55,
+   "min_y": 84.55,
+   "max_x": 11.45,
+   "max_y": 85.45
+  },
+  {
+   "id": "tree_04_apricot",
+   "min_x": 14.05,
+   "min_y": 97.55,
+   "max_x": 14.95,
+   "max_y": 98.45
+  },
+  {
+   "id": "tree_05_apricot",
+   "min_x": 41.95,
+   "min_y": 70.75,
+   "max_x": 42.85,
+   "max_y": 71.65
+  },
+  {
+   "id": "tree_06_emerald",
+   "min_x": 44.55,
+   "min_y": 15.55,
+   "max_x": 45.45,
+   "max_y": 16.45
+  },
+  {
+   "id": "tree_07_emerald",
+   "min_x": 40.55,
+   "min_y": 19.55,
+   "max_x": 41.45,
+   "max_y": 20.45
+  },
+  {
+   "id": "tree_08_emerald",
+   "min_x": 48.55,
+   "min_y": 23.55,
+   "max_x": 49.45,
+   "max_y": 24.45
+  },
+  {
+   "id": "tree_09_emerald",
+   "min_x": 52.05,
+   "min_y": 9.55,
+   "max_x": 52.95,
+   "max_y": 10.45
+  },
+  {
+   "id": "tree_10_emerald",
+   "min_x": 38.55,
+   "min_y": 9.55,
+   "max_x": 39.45,
+   "max_y": 10.45
+  },
+  {
+   "id": "tree_11_emerald",
+   "min_x": 91.55,
+   "min_y": 9.55,
+   "max_x": 92.45,
+   "max_y": 10.45
+  },
+  {
+   "id": "tree_12_emerald",
+   "min_x": 96.55,
+   "min_y": 18.55,
+   "max_x": 97.45,
+   "max_y": 19.45
+  },
+  {
+   "id": "tree_13_emerald",
+   "min_x": 100.05,
+   "min_y": 12.55,
+   "max_x": 100.95,
+   "max_y": 13.45
+  },
+  {
+   "id": "tree_14_emerald",
+   "min_x": 88.05,
+   "min_y": 16.05,
+   "max_x": 88.95,
+   "max_y": 16.95
+  },
+  {
+   "id": "tree_15_cypress",
+   "min_x": 115.55,
+   "min_y": 26.55,
+   "max_x": 116.45,
+   "max_y": 27.45
+  },
+  {
+   "id": "tree_16_cypress",
+   "min_x": 114.55,
+   "min_y": 22.05,
+   "max_x": 115.45,
+   "max_y": 22.95
+  },
+  {
+   "id": "tree_17_cypress",
+   "min_x": 117.05,
+   "min_y": 33.55,
+   "max_x": 117.95,
+   "max_y": 34.45
+  },
+  {
+   "id": "tree_18_cypress",
+   "min_x": 119.55,
+   "min_y": 38.55,
+   "max_x": 120.45,
+   "max_y": 39.45
+  },
+  {
+   "id": "tree_19_cypress",
+   "min_x": 120.55,
+   "min_y": 31.05,
+   "max_x": 121.45,
+   "max_y": 31.95
+  },
+  {
+   "id": "tree_20_cypress",
+   "min_x": 26.55,
+   "min_y": 21.55,
+   "max_x": 27.45,
+   "max_y": 22.45
+  },
+  {
+   "id": "tree_21_cypress",
+   "min_x": 30.55,
+   "min_y": 16.55,
+   "max_x": 31.45,
+   "max_y": 17.45
+  },
+  {
+   "id": "tree_22_cypress",
+   "min_x": 33.55,
+   "min_y": 23.05,
+   "max_x": 34.45,
+   "max_y": 23.95
+  },
+  {
+   "id": "tree_23_cypress",
+   "min_x": 35.55,
+   "min_y": 13.55,
+   "max_x": 36.45,
+   "max_y": 14.45
+  },
+  {
+   "id": "tree_24_emerald",
+   "min_x": 10.55,
+   "min_y": 67.55,
+   "max_x": 11.45,
+   "max_y": 68.45
+  },
+  {
+   "id": "tree_25_emerald",
+   "min_x": 14.05,
+   "min_y": 70.05,
+   "max_x": 14.95,
+   "max_y": 70.95
+  },
+  {
+   "id": "tree_26_emerald",
+   "min_x": 6.55,
+   "min_y": 71.25,
+   "max_x": 7.45,
+   "max_y": 72.15
+  },
+  {
+   "id": "tree_27_emerald",
+   "min_x": 10.55,
+   "min_y": 75.55,
+   "max_x": 11.45,
+   "max_y": 76.45
+  },
+  {
+   "id": "tree_28_emerald",
+   "min_x": 22.55,
+   "min_y": 119.55,
+   "max_x": 23.45,
+   "max_y": 120.45
+  },
+  {
+   "id": "tree_29_emerald",
+   "min_x": 32.05,
+   "min_y": 109.55,
+   "max_x": 32.95,
+   "max_y": 110.45
+  },
+  {
+   "id": "tree_30_emerald",
+   "min_x": 26.55,
+   "min_y": 122.55,
+   "max_x": 27.45,
+   "max_y": 123.45
+  },
+  {
+   "id": "tree_31_emerald",
+   "min_x": 28.55,
+   "min_y": 107.55,
+   "max_x": 29.45,
+   "max_y": 108.45
+  },
+  {
+   "id": "tree_32_cypress",
+   "min_x": 35.55,
+   "min_y": 114.05,
+   "max_x": 36.45,
+   "max_y": 114.95
+  },
+  {
+   "id": "tree_33_cypress",
+   "min_x": 39.55,
+   "min_y": 117.55,
+   "max_x": 40.45,
+   "max_y": 118.45
+  },
+  {
+   "id": "tree_34_emerald",
+   "min_x": 70.35,
+   "min_y": 120.55,
+   "max_x": 71.25,
+   "max_y": 121.45
+  },
+  {
+   "id": "tree_35_emerald",
+   "min_x": 73.85,
+   "min_y": 123.55,
+   "max_x": 74.75,
+   "max_y": 124.45
+  },
+  {
+   "id": "tree_36_emerald",
+   "min_x": 75.55,
+   "min_y": 129.55,
+   "max_x": 76.45,
+   "max_y": 130.45
+  },
+  {
+   "id": "tree_37_emerald",
+   "min_x": 68.15,
+   "min_y": 125.55,
+   "max_x": 69.05,
+   "max_y": 126.45
+  },
+  {
+   "id": "tree_38_emerald",
+   "min_x": 64.95,
+   "min_y": 126.55,
+   "max_x": 65.85,
+   "max_y": 127.45
+  },
+  {
+   "id": "tree_39_emerald",
+   "min_x": 111.55,
+   "min_y": 113.55,
+   "max_x": 112.45,
+   "max_y": 114.45
+  },
+  {
+   "id": "tree_40_emerald",
+   "min_x": 109.55,
+   "min_y": 117.55,
+   "max_x": 110.45,
+   "max_y": 118.45
+  },
+  {
+   "id": "tree_41_emerald",
+   "min_x": 117.25,
+   "min_y": 113.05,
+   "max_x": 118.15,
+   "max_y": 113.95
+  },
+  {
+   "id": "tree_42_emerald",
+   "min_x": 114.55,
+   "min_y": 119.05,
+   "max_x": 115.45,
+   "max_y": 119.95
+  },
+  {
+   "id": "tree_43_emerald",
+   "min_x": 105.55,
+   "min_y": 115.55,
+   "max_x": 106.45,
+   "max_y": 116.45
+  },
+  {
+   "id": "tree_44_emerald",
+   "min_x": 130.15,
+   "min_y": 53.55,
+   "max_x": 131.05,
+   "max_y": 54.45
+  },
+  {
+   "id": "tree_45_emerald",
+   "min_x": 124.55,
+   "min_y": 56.55,
+   "max_x": 125.45,
+   "max_y": 57.45
+  },
+  {
+   "id": "tree_46_emerald",
+   "min_x": 127.55,
+   "min_y": 59.55,
+   "max_x": 128.45,
+   "max_y": 60.45
+  },
+  {
+   "id": "tree_47_emerald",
+   "min_x": 109.05,
+   "min_y": 44.55,
+   "max_x": 109.95,
+   "max_y": 45.45
+  },
+  {
+   "id": "tree_48_emerald",
+   "min_x": 105.55,
+   "min_y": 37.55,
+   "max_x": 106.45,
+   "max_y": 38.45
+  },
+  {
+   "id": "tree_49_emerald",
+   "min_x": 111.05,
+   "min_y": 39.55,
+   "max_x": 111.95,
+   "max_y": 40.45
+  },
+  {
+   "id": "tree_50_emerald",
+   "min_x": 28.55,
+   "min_y": 66.05,
+   "max_x": 29.45,
+   "max_y": 66.95
+  },
+  {
+   "id": "tree_51_emerald",
+   "min_x": 34.55,
+   "min_y": 63.05,
+   "max_x": 35.45,
+   "max_y": 63.95
+  },
+  {
+   "id": "tree_52_emerald",
+   "min_x": 31.55,
+   "min_y": 59.55,
+   "max_x": 32.45,
+   "max_y": 60.45
+  },
+  {
+   "id": "tree_53_cypress",
+   "min_x": 131.55,
+   "min_y": 71.55,
+   "max_x": 132.45,
+   "max_y": 72.45
+  },
+  {
+   "id": "tree_54_cypress",
+   "min_x": 132.55,
+   "min_y": 77.55,
+   "max_x": 133.45,
+   "max_y": 78.45
+  },
+  {
+   "id": "tree_55_cypress",
+   "min_x": 130.55,
+   "min_y": 109.55,
+   "max_x": 131.45,
+   "max_y": 110.45
+  },
+  {
+   "id": "tree_56_cypress",
+   "min_x": 131.55,
+   "min_y": 115.55,
+   "max_x": 132.45,
+   "max_y": 116.45
+  },
+  {
+   "id": "tree_57_blossom",
+   "min_x": 36.55,
+   "min_y": 27.55,
+   "max_x": 37.45,
+   "max_y": 28.45
+  },
+  {
+   "id": "tree_58_blossom",
+   "min_x": 93.55,
+   "min_y": 25.55,
+   "max_x": 94.45,
+   "max_y": 26.45
+  },
+  {
+   "id": "tree_59_blossom",
+   "min_x": 19.55,
+   "min_y": 102.55,
+   "max_x": 20.45,
+   "max_y": 103.45
+  },
+  {
+   "id": "tree_60_blossom",
+   "min_x": 119.55,
+   "min_y": 65.55,
+   "max_x": 120.45,
+   "max_y": 66.45
+  },
+  {
+   "id": "tree_61_blossom",
+   "min_x": 47.55,
+   "min_y": 119.55,
+   "max_x": 48.45,
+   "max_y": 120.45
+  },
+  {
+   "id": "tree_62_blossom",
+   "min_x": 99.55,
+   "min_y": 119.55,
+   "max_x": 100.45,
+   "max_y": 120.45
+  },
+  {
+   "id": "tree_63_blossom",
+   "min_x": 5.55,
+   "min_y": 55.55,
+   "max_x": 6.45,
+   "max_y": 56.45
+  },
+  {
+   "id": "tree_64_emerald",
+   "min_x": 103.55,
+   "min_y": 29.55,
+   "max_x": 104.45,
+   "max_y": 30.45
+  },
+  {
+   "id": "tree_65_emerald",
+   "min_x": 23.55,
+   "min_y": 113.55,
+   "max_x": 24.45,
+   "max_y": 114.45
+  },
+  {
+   "id": "tree_66_emerald",
+   "min_x": 125.55,
+   "min_y": 91.55,
+   "max_x": 126.45,
+   "max_y": 92.45
+  },
+  {
+   "id": "tree_67_blossom",
+   "min_x": 80.75,
+   "min_y": 38.2,
+   "max_x": 81.65,
+   "max_y": 39.1
+  },
+  {
+   "id": "tree_68_blossom",
+   "min_x": 93.38,
+   "min_y": 100.28,
+   "max_x": 94.28,
+   "max_y": 101.18
+  }
+ ]
 }

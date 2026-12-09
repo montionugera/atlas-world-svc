@@ -31,7 +31,7 @@ test('C1: identity — millcross-ford carries metres-v1 and 400x400m dimensions 
   const unifiedMapCs = read('game-client/src/World/UnifiedMapDocument.cs');
   assert.match(
     unifiedMapCs,
-    /Path\.Combine\(repoRoot,\s*"content",\s*"maps",\s*\$"{mapId}\.json"\)/,
+    /Path\.Combine\((?:repoRoot|ResolveRepoRoot\(\)),\s*"content",\s*"maps",\s*\$"{mapId}\.json"\)/,
     'UnifiedMapDocument.cs ResolveMapFilePath must resolve content/maps/{mapId}.json'
   );
 });

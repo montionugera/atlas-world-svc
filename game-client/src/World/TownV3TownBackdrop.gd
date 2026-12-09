@@ -2,6 +2,7 @@ class_name TownV3TownBackdrop
 extends RefCounted
 
 const PropColliders = preload("res://src/World/TownV3PropColliders.gd")
+const PropPbrCalibrator = preload("res://src/World/PropPbrCalibrator.gd")
 const DEFAULT_INTERIOR_BOUNDS := [-104.0, -64.0, 74.0, 98.0]
 const DEFAULT_RIVER_PTS: Array[Vector2] = [
 	Vector2(-82.0, -64.0),
@@ -341,7 +342,7 @@ static func _load_scene(path: String, cache: Dictionary) -> PackedScene:
 	if path == "":
 		return null
 	if not cache.has(path):
-		cache[path] = load(path)
+		cache[path] = PropPbrCalibrator.calibrated_scene(load(path) as PackedScene, path)
 	return cache[path] as PackedScene
 
 static func _bind_mesh_materials(mesh: Mesh, mat_map: Dictionary) -> void:

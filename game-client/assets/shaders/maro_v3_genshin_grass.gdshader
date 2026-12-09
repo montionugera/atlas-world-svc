@@ -9,6 +9,8 @@ uniform vec4 grass_crest_glow : source_color = vec4(0.71, 0.81, 0.46, 1.0);
 uniform vec4 shadow_teal : source_color = vec4(0.46, 0.64, 0.64, 1.0);
 uniform float crest_glow_strength : hint_range(0.0, 0.4) = 0.24;
 uniform bool is_flower = false;
+// Ambient (sky) specular on blades; 0 stops grazing-angle Fresnel from whitening blade tips at eye level.
+uniform float specular_amount : hint_range(0.0, 0.5) = 0.04;
 
 uniform float time_offset = 0.0;
 uniform vec2 wind_direction = vec2(0.86, 0.51);
@@ -129,7 +131,7 @@ void fragment() {
         vec3 col = mix(stem_col, blossom_col * mix(0.88, 1.04, v_petal_u), petal_mask);
         ALBEDO = col;
         ROUGHNESS = 0.88;
-        SPECULAR = 0.04;
+        SPECULAR = specular_amount;
         EMISSION = blossom_col * petal_mask * 0.06;
     } else {
         float blade_luma = clamp((v_tint.r + v_tint.g) * 0.5, 0.74, 1.12);
@@ -151,7 +153,7 @@ void fragment() {
 
         ALBEDO = col;
         ROUGHNESS = 0.88;
-        SPECULAR = 0.04;
+        SPECULAR = specular_amount;
         EMISSION = vec3(0.0);
     }
     NORMAL = normalize(v_blade_normal_view);

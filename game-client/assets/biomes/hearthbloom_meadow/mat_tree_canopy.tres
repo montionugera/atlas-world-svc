@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_v2_sculpted_cel.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "mat_tree_canopy"
+shader = ExtResource("1_shader")
+shader_parameter/albedo_tint = Color(0.84, 0.9, 0.78, 1)
+shader_parameter/albedo_saturation = 1.06
+shader_parameter/albedo_gamma = 1.06
+shader_parameter/harmonize_tree_mode = 1.0
+shader_parameter/shadow_tint = Color(0.28, 0.5, 0.58, 1)
+shader_parameter/bounce_tint = Color(0.24, 0.44, 0.34, 1)
+shader_parameter/rim_color = Color(0.98, 0.94, 0.56, 1)
+shader_parameter/rim_strength = 0.16
+shader_parameter/bounce_lift = 0.12
+shader_parameter/wind_sway_mode = 1.0
+shader_parameter/aerial_strength = 0.45

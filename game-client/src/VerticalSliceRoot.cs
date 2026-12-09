@@ -60,6 +60,7 @@ namespace AtlasWorld.Client
         private readonly DayNightCycleController _dayNightCycle = new();
         private readonly MmorpgGrowthManager _growth = new();
         private Node3D? _meadowRingRoot;
+        private HuntingZoneSceneLoader.Handle? _zoneScene;
         private string _activeMapId = "freja-south-gate";
         private MaroBellPocDiagnosticsHud? _pocDiagnosticsHud;
         private MaroBellPocController? _maroPoc;
@@ -181,6 +182,13 @@ namespace AtlasWorld.Client
                 GetTree().Quit(code);
                 return;
             }
+            if (OS.GetEnvironment("ATLAS_VERIFY_HEIGHTGRID") == "1")
+            {
+                SetPhysicsProcess(false);
+                int code = HeightGridVerify.Run(this);
+                GetTree().Quit(code);
+                return;
+            }
             if (OS.GetEnvironment("ATLAS_VERIFY_ENTITYVIEW") == "1")
             {
                 SetPhysicsProcess(false);
@@ -220,6 +228,17 @@ namespace AtlasWorld.Client
                 SetProcessInput(false);
                 SetProcessUnhandledInput(false);
                 AddChild(new PipelineCharVerify { Name = "PipelineCharVerify" });
+                return;
+            }
+
+            // F-381 modular elf outfit probe (ATLAS_VERIFY_MODULAR_OUTFIT=1 or --verify-modular-outfit): multi-frame like F-174.
+            if (ModularOutfitVerify.Requested())
+            {
+                SetProcess(false);
+                SetPhysicsProcess(false);
+                SetProcessInput(false);
+                SetProcessUnhandledInput(false);
+                AddChild(new ModularOutfitVerify { Name = "ModularOutfitVerify" });
                 return;
             }
 
@@ -1171,7 +1190,7 @@ namespace AtlasWorld.Client
             {
                 foreach (Node group in envProps.GetChildren())
                 {
-                    if (group is not Node3D group3D || group3D == _meadowRingRoot)
+                    if (group is not Node3D group3D || group3D == _meadowRingRoot || group3D == _zoneScene?.Root)
                         continue;
 
                     bool isPathTile = group3D.Name == "CobblestonePath";
@@ -1213,6 +1232,11 @@ namespace AtlasWorld.Client
 
             _mapDoc = UnifiedMapDocument.LoadOrDefault(ResolveMapId(OS.GetEnvironment("ATLAS_MAP_ID")));
             SyncMapFloorAndBounds();
+            if (!string.IsNullOrWhiteSpace(_mapDoc.VisualScene))
+                _zoneScene = HuntingZoneSceneLoader.Load(_mapDoc, envProps);
+            if (_zoneScene?.Biome?.TerrainMaterial is { } biomeFloor)
+                GetNodeOrNull<MeshInstance3D>("Floor")?.SetSurfaceOverrideMaterial(0, biomeFloor);
+            _dayNightCycle.SetBiomeAtmosphereLock(this, _zoneScene?.Biome, _mapDoc.MapId);
 
             _chunkStreamer = new MapChunkStreamer(_meadowRingRoot, _mapDoc, _cameraOccluder);
             Vector3 initialFocus = PlayerAvatar?.Position ?? Vector3.Zero;

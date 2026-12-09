@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/maro_v2_sculpted_cel.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "mat_tree_blossom"
+shader = ExtResource("1_shader")
+shader_parameter/albedo_tint = Color(1, 0.95, 0.92, 1)
+shader_parameter/albedo_saturation = 0.8
+shader_parameter/blossom_pastel = 1.0
+shader_parameter/albedo_gamma = 1.02
+shader_parameter/harmonize_tree_mode = 2.0
+shader_parameter/shadow_tint = Color(0.5, 0.38, 0.56, 1)
+shader_parameter/bounce_tint = Color(0.46, 0.36, 0.46, 1)
+shader_parameter/rim_color = Color(1, 0.92, 0.84, 1)
+shader_parameter/rim_strength = 0.14
+shader_parameter/bounce_lift = 0.12
+shader_parameter/wind_sway_mode = 1.0
+shader_parameter/aerial_strength = 0.45

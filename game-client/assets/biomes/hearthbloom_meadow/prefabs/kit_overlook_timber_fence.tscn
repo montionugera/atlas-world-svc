@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/World/ZoneAssetAnchor.cs" id="1_anchor"]
+
+[node name="kit_overlook_timber_fence" type="Node3D"]
+
+[node name="fence_panel_0" type="Marker3D" parent="."]
+transform = Transform3D(1.5, 0, -0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
+script = ExtResource("1_anchor")
+ManifestId = "env:maro-fence-panel"
+TerrainOffsetY = -0.25
+Batch = true
+
+[node name="fence_post_1" type="Marker3D" parent="."]
+transform = Transform3D(2.2, 0, -0, 0, 1.6, 0, 0, 0, 2.2, -1.5, 0, 0)
+script = ExtResource("1_anchor")
+ManifestId = "env:maro-fence-post"
+TerrainOffsetY = -0.25
+Batch = true

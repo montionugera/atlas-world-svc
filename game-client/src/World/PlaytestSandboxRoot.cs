@@ -47,6 +47,7 @@ namespace AtlasWorld.Client.World
         private Node3D? _mapChunksRoot;
         private Material? _originalFloorMaterial;
         private HuntingZoneV3Lookdev.CloverSceneHandles? _cloverLookdev;
+        private HuntingZoneSceneLoader.Handle? _zoneScene;
         private readonly SmartCameraOccluder _cameraOccluder = new();
         private readonly DayNightCycleController _dayNightCycle = new();
         private EntityManager? _entityManager;
@@ -166,7 +167,9 @@ namespace AtlasWorld.Client.World
         private const string CloverMapId = "clover-south-gate";
         private static readonly Vector2 CloverArrivalXZ = new(0f, -58f);
         private Batch1SandboxArena _batch1Arena = new();
-        private bool IsCloverMap => _mapDoc.MapId == CloverMapId;
+        private bool IsLegacyCloverLookdev => _mapDoc.MapId == CloverMapId && !_mapDoc.IsSceneFirst;
+        /// <summary>No mob arena, dummies or neon surface pads on Clover or over any authored scene-first zone.</summary>
+        private bool SuppressSandboxClutter => _mapDoc.MapId == CloverMapId || _mapDoc.IsSceneFirst;
         private Node3D? _dummiesRoot;
         private int _selectedDummyIndex = 0;
         private MeshInstance3D? _targetRing;
@@ -231,6 +234,7 @@ namespace AtlasWorld.Client.World
         public IReadOnlyList<SandboxDummy> Dummies => _dummies;
         public HuntingZoneV3Lookdev.CloverSceneHandles? CloverLookdevHandles => _cloverLookdev;
         public DayNightCycleController DayNightCycle => _dayNightCycle;
+        public HuntingZoneSceneLoader.Handle? ZoneScene => _zoneScene;
         public IReadOnlyList<Batch1SandboxArena.MobTarget> Batch1Mobs => _batch1Arena.Mobs;
         public int ActiveBatch1FamilyIndex => _batch1Arena.ActiveFamilyIndex;
         public string ActiveBatch1FamilyName => _batch1Arena.ActiveFamilyName;
@@ -331,7 +335,7 @@ namespace AtlasWorld.Client.World
                 float floorW = Mathf.Max(200f, _mapDoc.Width * 1.35f);
                 float floorH = Mathf.Max(200f, _mapDoc.Height * 1.35f);
                 FloorMesh.Mesh = TerrainElevation.BuildTerrainMesh(floorW, floorH, _mapDoc);
-                if (IsCloverMap)
+                if (IsLegacyCloverLookdev)
                 {
                     ShaderMaterial? cloverSplatMat = HuntingZoneV3Lookdev.CreateCloverTerrainSplatMaterial();
                     FloorMesh.SetSurfaceOverrideMaterial(0, cloverSplatMat ?? _originalFloorMaterial);
@@ -348,6 +352,8 @@ namespace AtlasWorld.Client.World
                 _cloverLookdev.Root.QueueFree();
             }
             _cloverLookdev = null;
+            _zoneScene?.Dispose();
+            _zoneScene = null;
 
             if (_mapChunksRoot != null && GodotObject.IsInstanceValid(_mapChunksRoot))
             {
@@ -361,15 +367,20 @@ namespace AtlasWorld.Client.World
             _chunkStreamer = new MapChunkStreamer(_mapChunksRoot, _mapDoc, _cameraOccluder);
             _dayNightCycle.Initialize(this, _mapDoc);
 
-            if (IsCloverMap)
+            if (IsLegacyCloverLookdev)
             {
                 _cloverLookdev = HuntingZoneV3Lookdev.BuildCloverSceneEnhancements(_mapDoc);
                 EnvironmentProps.AddChild(_cloverLookdev.Root);
             }
+            if (!string.IsNullOrWhiteSpace(_mapDoc.VisualScene))
+                _zoneScene = HuntingZoneSceneLoader.Load(_mapDoc, EnvironmentProps);
+            if (FloorMesh != null && _zoneScene?.Biome?.TerrainMaterial is { } biomeFloor)
+                FloorMesh.SetSurfaceOverrideMaterial(0, biomeFloor);
+            _dayNightCycle.SetBiomeAtmosphereLock(this, _zoneScene?.Biome, _mapDoc.MapId);
 
             SpawnTargetDummies();
             SpawnSurfaceTestPads();
-            if (IsCloverMap)
+            if (SuppressSandboxClutter)
                 ClearBatch1Arena();
             else
                 _batch1Arena.Spawn(this, _mapDoc);
@@ -420,7 +431,7 @@ namespace AtlasWorld.Client.World
                 AddChild(_targetRing);
             }
 
-            if (IsCloverMap)
+            if (SuppressSandboxClutter)
             {
                 _targetRing.Visible = false;
                 return;
@@ -540,7 +551,7 @@ namespace AtlasWorld.Client.World
 
             _surfacePadsRoot = new Node3D { Name = "SurfaceTestPads" };
             AddChild(_surfacePadsRoot);
-            if (IsCloverMap)
+            if (SuppressSandboxClutter)
                 return;
 
             float z = (_mapDoc.MapId == "maro-bell") ? -8.5f : 2.5f;
@@ -1079,17 +1090,18 @@ namespace AtlasWorld.Client.World
         {
             _landmarkIndex = ((index % MaroBellLandmarks.Length) + MaroBellLandmarks.Length) % MaroBellLandmarks.Length;
             var lm = MaroBellLandmarks[_landmarkIndex];
-            if (IsCloverMap)
+            bool clover = _mapDoc.MapId == CloverMapId;
+            if (clover)
                 lm = ("Clover Toll-Arch Arrival", CloverArrivalXZ.X, CloverArrivalXZ.Y, 0f);
             if (_avatarContainer != null)
             {
-                bool authored = _mapDoc.MapId == "maro-bell" || IsCloverMap;
+                bool authored = _mapDoc.MapId == "maro-bell" || clover;
                 float x = authored ? lm.X : 0f;
                 float z = authored ? lm.Z : -2.5f;
                 float y = TerrainElevation.SampleHeight(x, z, _mapDoc, 0f);
                 _avatarContainer.Position = new Vector3(x, y, z);
                 _avatarContainer.Rotation = new Vector3(0f, lm.Yaw, 0f);
-                if (IsCloverMap)
+                if (clover)
                     _cameraYaw = lm.Yaw + Mathf.Pi;
                 _smoothedFocusY = y + 0.45f;
                 _chunkStreamer?.UpdateStreaming(_avatarContainer.Position, forceReload: true);
@@ -1102,9 +1114,9 @@ namespace AtlasWorld.Client.World
 
         public void TeleportToBatch1Arena(int familyIndex = 0)
         {
-            if (IsCloverMap)
+            if (SuppressSandboxClutter)
             {
-                RefreshUiLabels("Mob Arena is disabled on clover-south-gate (hunting zone)");
+                RefreshUiLabels($"Mob Arena is disabled on {_mapDoc.MapId} (hunting zone)");
                 return;
             }
             var pose = _batch1Arena.SetActiveFamily(familyIndex);

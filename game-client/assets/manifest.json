@@ -2207,59 +2207,129 @@
       }
     },
     "env:hearthbloom-toll-arch": {
-      "scene": "res://studio-cache/334cb99f326c9ea055c727ad1ddea4a44aed9ca25936569ed06d0aae373e1fde.glb",
+      "scene": "res://studio-cache/053267c60d18aa76ad01ccebbd7f4a7dbd2ee971c10322586e3018dddd6b5fdc.glb",
       "render": "model3d",
       "kind": "environment",
-      "source": "Asset Studio library asset 01a253c9-8518-79cd-9283-b4bdeb17750f (client atlas-world); bytes not in this repo",
+      "source": "Asset Studio library asset 01a25432-f842-7246-8b56-212934026a76 (client atlas-world); bytes not in this repo",
       "license": "studio-private",
       "tier": "bespoke",
       "pull": {
         "from": "asset-studio",
-        "assetStudioAsset": "01a253c9-8518-79cd-9283-b4bdeb17750f",
-        "tag": "wave2c2-hearthbloom-1208",
-        "sha256": "334cb99f326c9ea055c727ad1ddea4a44aed9ca25936569ed06d0aae373e1fde"
+        "assetStudioAsset": "01a25432-f842-7246-8b56-212934026a76",
+        "tag": "wave2c2-hero-v2-1208",
+        "sha256": "053267c60d18aa76ad01ccebbd7f4a7dbd2ee971c10322586e3018dddd6b5fdc"
       }
     },
     "env:hearthbloom-kiln-mill": {
-      "scene": "res://studio-cache/78dfd28f1f8690fd3bec83206dbf7d04052513192735afa7c9c1d0ba4b51689e.glb",
+      "scene": "res://studio-cache/465a48a036e07f4238f037bc3999a35d34fd0d39e6b06f3c7a795b9f882dc042.glb",
       "render": "model3d",
       "kind": "environment",
-      "source": "Asset Studio library asset 01a253c9-853e-7e16-8af7-849d28092162 (client atlas-world); bytes not in this repo",
+      "source": "Asset Studio library asset 01a25432-f8b4-7179-8143-c732308ac006 (client atlas-world); bytes not in this repo",
       "license": "studio-private",
       "tier": "bespoke",
       "pull": {
         "from": "asset-studio",
-        "assetStudioAsset": "01a253c9-853e-7e16-8af7-849d28092162",
-        "tag": "wave2c2-hearthbloom-1208",
-        "sha256": "78dfd28f1f8690fd3bec83206dbf7d04052513192735afa7c9c1d0ba4b51689e"
+        "assetStudioAsset": "01a25432-f8b4-7179-8143-c732308ac006",
+        "tag": "wave2c2-hero-v2-1208",
+        "sha256": "465a48a036e07f4238f037bc3999a35d34fd0d39e6b06f3c7a795b9f882dc042"
       }
     },
     "env:hearthbloom-aqueduct-triple": {
-      "scene": "res://studio-cache/f41c724dd45e79f2de1ab6a5cf2f51584b38152f46f87d53f3e539d4420dd234.glb",
+      "scene": "res://studio-cache/1bd017014e10e37814af91b7a15da8b1a95ee218ea319459c012204228eb10ad.glb",
       "render": "model3d",
       "kind": "environment",
-      "source": "Asset Studio library asset 01a253c9-856d-7eb5-aa78-9ef30dc31c0e (client atlas-world); bytes not in this repo",
+      "source": "Asset Studio library asset 01a25432-f8db-7a2f-81a9-6a901160b1a8 (client atlas-world); bytes not in this repo",
       "license": "studio-private",
       "tier": "bespoke",
       "pull": {
         "from": "asset-studio",
-        "assetStudioAsset": "01a253c9-856d-7eb5-aa78-9ef30dc31c0e",
-        "tag": "wave2c2-hearthbloom-1208",
-        "sha256": "f41c724dd45e79f2de1ab6a5cf2f51584b38152f46f87d53f3e539d4420dd234"
+        "assetStudioAsset": "01a25432-f8db-7a2f-81a9-6a901160b1a8",
+        "tag": "wave2c2-hero-v2-1208",
+        "sha256": "1bd017014e10e37814af91b7a15da8b1a95ee218ea319459c012204228eb10ad"
       }
     },
     "env:hearthbloom-tovin-shrine": {
-      "scene": "res://studio-cache/94fc0effa1b5b762d796f2f04a141474b0710d96c92dfbd3faf49a33c2f662d9.glb",
+      "scene": "res://studio-cache/69539ac3c496532cf8039fac0ff19212f63f0074e1f42f113691ecc0a343188a.glb",
       "render": "model3d",
       "kind": "environment",
-      "source": "Asset Studio library asset 01a253c9-858e-705b-95a3-0c36b0cd14a5 (client atlas-world); bytes not in this repo",
+      "source": "Asset Studio library asset 01a25432-f900-7ba5-b884-26d16b89d0bd (client atlas-world); bytes not in this repo",
       "license": "studio-private",
       "tier": "bespoke",
       "pull": {
         "from": "asset-studio",
-        "assetStudioAsset": "01a253c9-858e-705b-95a3-0c36b0cd14a5",
-        "tag": "wave2c2-hearthbloom-1208",
-        "sha256": "94fc0effa1b5b762d796f2f04a141474b0710d96c92dfbd3faf49a33c2f662d9"
+        "assetStudioAsset": "01a25432-f900-7ba5-b884-26d16b89d0bd",
+        "tag": "wave2c2-hero-v2-1208",
+        "sha256": "69539ac3c496532cf8039fac0ff19212f63f0074e1f42f113691ecc0a343188a"
+      }
+    },
+    "env:hearthbloom-stone-bridge": {
+      "scene": "res://studio-cache/cbc42b5e15a36eba404fb01423b9bb3514b8738c8770a584a6e74b0271420c43.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a25432-f936-7bb8-a1e0-961f65f060b7 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a25432-f936-7bb8-a1e0-961f65f060b7",
+        "tag": "wave2c2-hero-v2-1208",
+        "sha256": "cbc42b5e15a36eba404fb01423b9bb3514b8738c8770a584a6e74b0271420c43"
+      }
+    },
+    "env:hearthbloom-windbell-apricot": {
+      "scene": "res://studio-cache/44c53f37518a25541672dd696504dc31914845147c0ec0ac0811ef63833676d6.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a254e6-d072-72ee-883c-2dfb419d3230 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a254e6-d072-72ee-883c-2dfb419d3230",
+        "tag": "wave2c2-hearthbloom-r6",
+        "sha256": "44c53f37518a25541672dd696504dc31914845147c0ec0ac0811ef63833676d6"
+      }
+    },
+    "env:hearthbloom-distant-maro-citadel": {
+      "scene": "res://studio-cache/ffec0043a05b95bcfe4e6ff42915fd34020048dc9292cbab0782858520fcf1a3.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a254e6-d107-72f5-a472-91c9676ccf57 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a254e6-d107-72f5-a472-91c9676ccf57",
+        "tag": "wave2c2-hearthbloom-r6",
+        "sha256": "ffec0043a05b95bcfe4e6ff42915fd34020048dc9292cbab0782858520fcf1a3"
+      }
+    },
+    "env:hearthbloom-toll-pillar": {
+      "scene": "res://studio-cache/2f9d5fb90dd554e848b4ffb5779e74b603871474cb65701f6a518903863bbe61.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a25869-3a7b-7d99-b37a-5cb5bc55c88d (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a25869-3a7b-7d99-b37a-5cb5bc55c88d",
+        "tag": "wave-s25-clover-hero",
+        "sha256": "2f9d5fb90dd554e848b4ffb5779e74b603871474cb65701f6a518903863bbe61"
+      }
+    },
+    "env:hearthbloom-lattice-windmill": {
+      "scene": "res://studio-cache/8dfa324936af34cf703a16ab564a7010b1c77d8353a44a53920fa1e07b81cb67.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a25869-3aeb-74a6-90e8-545411291df1 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a25869-3aeb-74a6-90e8-545411291df1",
+        "tag": "wave-s25-clover-hero",
+        "sha256": "8dfa324936af34cf703a16ab564a7010b1c77d8353a44a53920fa1e07b81cb67"
       }
     }
   }

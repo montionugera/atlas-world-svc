@@ -108,6 +108,9 @@ namespace AtlasWorld.Client.Content
 
         private static readonly Dictionary<string, string> EmptyAnims = new();
 
+        /// <summary>True when the manifest has an entry for <paramref name="typeId"/> (no load, no warning).</summary>
+        public bool IsRegistered(string typeId) => _manifest != null && _manifest.TryGet(typeId, out _);
+
         /// <summary>Manifest <c>kind</c> of a type id ("" when there is no entry). Total, never throws.</summary>
         public string ResolveKind(string typeId) =>
             _manifest != null && _manifest.TryGet(typeId, out AssetEntry entry) ? entry.Kind : "";

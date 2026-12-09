@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { loadForge } from "../generate/charsheet.mjs";
 import { renderDepthPng, renderSegmentPng } from "../generate/blockin.mjs";
 import {
@@ -32,7 +33,29 @@ const COMMITTED_LEDGER = new URL("../runs/A1-ART-02.json", import.meta.url);
 const committedLedgerBefore = readFileSync(COMMITTED_LEDGER, "utf8");
 process.env.ART_FORGE_RUNS_DIR = mkdtempSync(path.join(tmpdir(), "art-forge-runs-env-"));
 
+// F-380: the dry-run generateEnv tests render control PNGs under forge.outDir.
+// Sandbox it so Gate 1 never rewrites atelier/art-forge/out/ in a worktree.
+const REPO_OUT_CONTROL_PNGS = ["depth", "segment"].map((c) =>
+  new URL(`../out/control/${c}/A1-ART-02-${c}.png`, import.meta.url),
+);
+const fileState = (url) =>
+  existsSync(url) ? { bytes: readFileSync(url).toString("base64"), mtimeMs: statSync(url).mtimeMs } : null;
+const repoOutBefore = REPO_OUT_CONTROL_PNGS.map(fileState);
+process.env.ART_FORGE_OUT_DIR = mkdtempSync(path.join(tmpdir(), "art-forge-out-env-"));
+
 const forge = loadForge({ profile: "environment" });
+
+test("F-380: loadForge honours ART_FORGE_OUT_DIR, and a blank value falls back to the repo out dir", () => {
+  assert.equal(forge.outDir, process.env.ART_FORGE_OUT_DIR);
+  const sandbox = process.env.ART_FORGE_OUT_DIR;
+  try {
+    process.env.ART_FORGE_OUT_DIR = "  ";
+    assert.equal(loadForge({ profile: "environment" }).outDir, path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "out"));
+  } finally {
+    process.env.ART_FORGE_OUT_DIR = sandbox;
+  }
+});
+
 const graph = buildEnvGraph({
   brief: { positive: "a harbour town" },
   seed: 12345,
@@ -668,4 +691,12 @@ test("ISOLATION: this suite left the committed A1-ART-02 ledger byte-identical",
     committedLedgerBefore,
     "an env-graph test appended to atelier/art-forge/runs/A1-ART-02.json",
   );
+});
+
+test("ISOLATION: this suite left atelier/art-forge/out/ control PNGs uncreated and unchanged", () => {
+  rmSync(process.env.ART_FORGE_OUT_DIR, { recursive: true, force: true });
+  delete process.env.ART_FORGE_OUT_DIR;
+  REPO_OUT_CONTROL_PNGS.forEach((url, i) => {
+    assert.deepEqual(fileState(url), repoOutBefore[i], `an env-graph test wrote ${url.pathname}`);
+  });
 });

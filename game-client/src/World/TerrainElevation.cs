@@ -53,7 +53,7 @@ namespace AtlasWorld.Client.World
                 return;
 
             // Clover South Gate mounts maro_v3_terrain_splat.gdshader driven by baked RGBA vertex splats.
-            if (HuntingZoneV3Lookdev.IsCloverSouthGate(doc))
+            if (!doc.IsSceneFirst && HuntingZoneV3Lookdev.IsCloverSouthGate(doc))
                 return;
 
             var segArray = new Godot.Collections.Array<Vector4>();
@@ -133,6 +133,8 @@ namespace AtlasWorld.Client.World
         /// </summary>
         public static bool IsFlatTerrain(UnifiedMapDocument? doc)
         {
+            if (doc?.HeightGrid != null)
+                return false;
             float amp = doc?.TerrainAmplitude ?? GlobalAmplitude;
             if (amp > 0.001f)
                 return false;
@@ -152,6 +154,8 @@ namespace AtlasWorld.Client.World
         /// </summary>
         public static float SampleBaseTerrainHeight(float wx, float wz, UnifiedMapDocument? doc = null)
         {
+            if (doc?.HeightGrid is { } grid)
+                return grid.Sample(wx, wz);
             if (IsFlatTerrain(doc))
                 return 0f;
 
@@ -190,6 +194,8 @@ namespace AtlasWorld.Client.World
         /// </summary>
         public static float SampleAnalyticalTerrainHeight(float wx, float wz, UnifiedMapDocument? doc = null)
         {
+            if (doc?.HeightGrid is { } grid)
+                return grid.Sample(wx, wz);
             if (IsFlatTerrain(doc))
                 return 0f;
 
@@ -239,7 +245,7 @@ namespace AtlasWorld.Client.World
                 }
             }
 
-            if (HuntingZoneV3Lookdev.IsCloverSouthGate(doc) && wx < -54.5f && wz < -32.5f)
+            if (doc is { IsSceneFirst: false } && HuntingZoneV3Lookdev.IsCloverSouthGate(doc) && wx < -54.5f && wz < -32.5f)
             {
                 float mx = SmoothStep(-54.5f, -63.0f, wx);
                 float mz = SmoothStep(-32.5f, -41.0f, wz);
@@ -310,6 +316,9 @@ namespace AtlasWorld.Client.World
         /// </summary>
         public static ArrayMesh BuildTerrainMesh(float widthMeters, float depthMeters, UnifiedMapDocument? doc = null)
         {
+            if (doc?.HeightGrid is { } grid)
+                return BuildHeightGridMesh(grid, doc);
+
             float maxSpan = Mathf.Max(widthMeters, depthMeters);
             float step = maxSpan <= 220f ? 1.0f : Mathf.Round(maxSpan / 200f);
             ActiveMeshCellSize = step;
@@ -325,7 +334,7 @@ namespace AtlasWorld.Client.World
             var vertices = new Vector3[vertexCount];
             var normals = new Vector3[vertexCount];
             var uvs = new Vector2[vertexCount];
-            bool bakeCloverSplat = HuntingZoneV3Lookdev.IsCloverSouthGate(doc);
+            bool bakeCloverSplat = doc is { IsSceneFirst: false } && HuntingZoneV3Lookdev.IsCloverSouthGate(doc);
             Color[]? splatColors = bakeCloverSplat ? new Color[vertexCount] : null;
 
             // 1. Sample vertex elevations on the exact integer*step grid centered at (0, 0)
@@ -424,6 +433,77 @@ namespace AtlasWorld.Client.World
             return mesh;
         }
 
+        /// <summary>Exactly <c>nx*nz</c> vertices on the baked grid, same (u + v &lt;= 1) split as <see cref="BakedHeightGrid.Sample"/>.</summary>
+        private static ArrayMesh BuildHeightGridMesh(BakedHeightGrid grid, UnifiedMapDocument doc)
+        {
+            ActiveMeshCellSize = grid.Cell;
+            int nx = grid.Nx;
+            int nz = grid.Nz;
+            var vertices = new Vector3[nx * nz];
+            var normals = new Vector3[nx * nz];
+            var uvs = new Vector2[nx * nz];
+
+            for (int iz = 0; iz < nz; iz++)
+            {
+                for (int ix = 0; ix < nx; ix++)
+                {
+                    vertices[iz * nx + ix] = new Vector3(grid.X0 + ix * grid.Cell, grid.Height(ix, iz), grid.Z0 + iz * grid.Cell);
+                    uvs[iz * nx + ix] = new Vector2((float)ix / (nx - 1), (float)iz / (nz - 1));
+                }
+            }
+
+            for (int iz = 0; iz < nz; iz++)
+            {
+                int izD = Math.Max(0, iz - 1);
+                int izU = Math.Min(nz - 1, iz + 1);
+                for (int ix = 0; ix < nx; ix++)
+                {
+                    int ixL = Math.Max(0, ix - 1);
+                    int ixR = Math.Min(nx - 1, ix + 1);
+                    float dx = (ixR - ixL) * grid.Cell;
+                    float dz = (izU - izD) * grid.Cell;
+                    float slopeX = (grid.Height(ixR, iz) - grid.Height(ixL, iz)) / dx;
+                    float slopeZ = (grid.Height(ix, izU) - grid.Height(ix, izD)) / dz;
+                    normals[iz * nx + ix] = new Vector3(-slopeX, 1f, -slopeZ).Normalized();
+                }
+            }
+
+            var splat = new Color[nx * nz];
+            for (int i = 0; i < splat.Length; i++)
+                splat[i] = EvaluateGridSplat(vertices[i], normals[i], doc);
+
+            var indices = new int[(nx - 1) * (nz - 1) * 6];
+            int k = 0;
+            for (int iz = 0; iz < nz - 1; iz++)
+            {
+                for (int ix = 0; ix < nx - 1; ix++)
+                {
+                    int v00 = iz * nx + ix;
+                    int v10 = v00 + 1;
+                    int v01 = v00 + nx;
+                    int v11 = v01 + 1;
+                    indices[k++] = v00;
+                    indices[k++] = v10;
+                    indices[k++] = v01;
+                    indices[k++] = v10;
+                    indices[k++] = v11;
+                    indices[k++] = v01;
+                }
+            }
+
+            var arrays = new Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = vertices;
+            arrays[(int)Mesh.ArrayType.Normal] = normals;
+            arrays[(int)Mesh.ArrayType.TexUV] = uvs;
+            arrays[(int)Mesh.ArrayType.Color] = splat;
+            arrays[(int)Mesh.ArrayType.Index] = indices;
+
+            var mesh = new ArrayMesh();
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            return mesh;
+        }
+
         private static bool IsInsideCloverBasinCutout(float wx, float wz, UnifiedMapDocument doc)
         {
             for (int i = 0; i < doc.Structures.Count; i++)
@@ -437,6 +517,44 @@ namespace AtlasWorld.Client.World
             }
             return false;
         }
+
+        /// <summary>
+        /// Generic COLOR_0 splat for baked grids (maro_v3_terrain_splat contract): R = route trail, G = meadow,
+        /// B = steep rock, A = shoreline, normalised to sum 1. Driven only by the map's routes, ground zones and slope.
+        /// </summary>
+        internal static Color EvaluateGridSplat(Vector3 p, Vector3 normal, UnifiedMapDocument doc)
+        {
+            float jitter = 0.42f * Mathf.Sin(p.X * 0.37f + p.Z * 0.29f) + 0.26f * Mathf.Cos(p.X * 0.71f - p.Z * 0.53f);
+
+            // Low-frequency wander (wavelengths 20-70 m) so verges meander like a painted trail instead of tracking the polyline.
+            float wander = 0.45f * Mathf.Sin(p.X * 0.09f + p.Z * 0.06f) + 0.30f * Mathf.Sin(p.X * 0.17f - p.Z * 0.11f + 1.3f)
+                + 0.15f * Mathf.Sin(p.X * 0.29f + p.Z * 0.23f + 2.1f);
+            float edge = doc.SampleRouteEdgeDistance(p.X, p.Z);
+            float r = edge == float.MaxValue ? 0f : 1f - SmoothStep(-1.5f, 1.9f, edge + wander * 0.7f);
+
+            float b = SmoothStep(0.80f, 0.62f, normal.Y);
+
+            float a = SmoothStep(doc.WaterLevel + 0.10f, doc.WaterLevel - 0.25f, p.Y + jitter * 0.08f);
+            foreach (var z in doc.GroundZones)
+            {
+                if (!IsShoreGround(z.GroundId))
+                    continue;
+                float d = z.Shape == "rect"
+                    ? Mathf.Max(Mathf.Abs(p.X - z.X) - z.Width * 0.5f, Mathf.Abs(p.Z - z.Z) - z.Height * 0.5f)
+                    : new Vector2(p.X - z.X, p.Z - z.Z).Length() - z.Radius;
+                a = Mathf.Max(a, 0.55f * (1f - SmoothStep(-z.Feather, z.Feather, d + jitter)));
+            }
+
+            r *= 1f - b;
+            a *= 1f - Mathf.Max(r, b);
+            float g = Mathf.Max(0f, 1f - r - b - a);
+            float sum = r + g + b + a;
+            return new Color(r / sum, g / sum, b / sum, a / sum);
+        }
+
+        private static bool IsShoreGround(string groundId) =>
+            groundId.Contains("shore", StringComparison.Ordinal) || groundId.Contains("bank", StringComparison.Ordinal) ||
+            groundId.Contains("sand", StringComparison.Ordinal);
 
         private static Color EvaluateCloverTerrainSplat(float wx, float wy, float wz, Vector3 normal, UnifiedMapDocument doc)
         {
@@ -712,16 +830,19 @@ namespace AtlasWorld.Client.World
             Vector3 normal = SampleNormal(wx, wz, doc);
             float normalSlopeDeg = Mathf.RadToDeg(Mathf.Acos(Mathf.Clamp(normal.Y, -1.0f, 1.0f)));
 
-            float step = Mathf.Max(0.5f, ActiveMeshCellSize);
-            float gx = wx / step;
-            float gz = wz / step;
+            BakedHeightGrid? grid = doc?.HeightGrid;
+            float step = grid?.Cell ?? Mathf.Max(0.5f, ActiveMeshCellSize);
+            float ox = grid?.X0 ?? 0f;
+            float oz = grid?.Z0 ?? 0f;
+            float gx = (wx - ox) / step;
+            float gz = (wz - oz) / step;
             float ix = Mathf.Floor(gx);
             float iz = Mathf.Floor(gz);
             float u = gx - ix;
             float v = gz - iz;
-            float x0 = ix * step;
+            float x0 = ox + ix * step;
             float x1 = x0 + step;
-            float z0 = iz * step;
+            float z0 = oz + iz * step;
             float z1 = z0 + step;
 
             float y10 = SampleAnalyticalTerrainHeight(x1, z0, doc);

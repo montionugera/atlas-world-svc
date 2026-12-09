@@ -76,7 +76,7 @@ export function loadForge({ forgeDir = FORGE_DIR, profile } = {}) {
     jobCostume: readJson(path.join(forgeDir, "prompts", "job-costume.json")),
     // F-031: per-creature identity clauses, keyed by bestiary design id.
     creatures: readJson(path.join(forgeDir, "prompts", "creature-identity.json")),
-    outDir: path.join(forgeDir, "out"),
+    outDir: process.env.ART_FORGE_OUT_DIR?.trim() || path.join(forgeDir, "out"),
   };
 }
 

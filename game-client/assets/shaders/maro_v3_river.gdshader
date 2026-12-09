@@ -20,6 +20,8 @@ uniform float flow_speed : hint_range(0.1, 3.0) = 0.85;
 uniform float deep_depth_m : hint_range(0.8, 5.0) = 2.4;
 uniform float foam_depth_m : hint_range(0.1, 1.2) = 0.45;
 uniform float sparkle_strength : hint_range(0.0, 1.5) = 0.85;
+// 1.0 = original mirror-like sky reflection; lower values let the authored body colour read (small pools).
+uniform float reflect_scale : hint_range(0.0, 1.0) = 1.0;
 uniform float time_offset = 0.0;
 
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
@@ -137,10 +139,10 @@ void fragment() {
         vec3 final_col = mix(water_col, foam_color.rgb, foam) + sun_glint_tint.rgb * sun_glint;
 
         ALBEDO = final_col;
-        ROUGHNESS = mix(0.08, 0.42, foam);
-        METALLIC = mix(0.06, 0.0, foam);
-        SPECULAR = mix(0.60, 0.18, foam);
-        CLEARCOAT = mix(0.36, 0.0, foam);
+        ROUGHNESS = mix(mix(0.30, 0.08, reflect_scale), 0.42, foam);
+        METALLIC = mix(0.06, 0.0, foam) * reflect_scale;
+        SPECULAR = mix(0.60, 0.18, foam) * reflect_scale;
+        CLEARCOAT = mix(0.36, 0.0, foam) * reflect_scale;
         CLEARCOAT_ROUGHNESS = 0.08;
         EMISSION = sun_glint_tint.rgb * (sun_glint * 0.50);
         float edge_feather = smoothstep(0.01, 0.20, water_depth);
