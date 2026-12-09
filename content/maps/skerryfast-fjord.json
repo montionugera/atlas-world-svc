@@ -50,8 +50,8 @@
       "maxSlopeDeg": 38.0,
       "clearColliders": true,
       "playerScaleBandM": [
-        0.9,
-        1.2
+        1.1,
+        1.6
       ],
       "scatter": {
         "road_cobble_trim": {
@@ -84,8 +84,8 @@
       "maxSlopeDeg": 34.0,
       "clearColliders": false,
       "playerScaleBandM": [
-        0.9,
-        1.2
+        1.1,
+        1.6
       ],
       "scatter": {
         "grass": {
@@ -184,8 +184,8 @@
       "maxSlopeDeg": 90.0,
       "clearColliders": false,
       "playerScaleBandM": [
-        0.9,
-        1.2
+        1.1,
+        1.6
       ],
       "scatter": {}
     },
@@ -196,8 +196,8 @@
       "maxSlopeDeg": 28.0,
       "clearColliders": false,
       "playerScaleBandM": [
-        0.9,
-        1.2
+        1.1,
+        1.6
       ],
       "scatter": {
         "grass": {
