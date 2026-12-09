@@ -134,7 +134,7 @@ namespace AtlasWorld.Client.World
                 Collect(child, here, group, dropSkirts, ref merged);
         }
 
-        private static bool IsLeafMesh(Mesh mesh)
+        internal static bool IsLeafMesh(Mesh mesh)
         {
             for (int s = 0; s < mesh.GetSurfaceCount(); s++)
             {
@@ -145,11 +145,19 @@ namespace AtlasWorld.Client.World
             return true;
         }
 
-        private static ShaderMaterial FoliageFor(ShaderMaterial foliage, Mesh mesh)
+        internal static ShaderMaterial FoliageFor(ShaderMaterial foliage, Mesh mesh)
         {
             var mat = (ShaderMaterial)foliage.Duplicate();
-            if (mesh.GetSurfaceCount() > 0 && mesh.SurfaceGetMaterial(0) is BaseMaterial3D { AlbedoTexture: { } tex })
+            if (mesh.GetSurfaceCount() == 0 || mesh.SurfaceGetMaterial(0) is not BaseMaterial3D src)
+                return mat;
+            if (src.AlbedoTexture is { } tex)
                 mat.SetShaderParameter("albedo_texture", tex);
+            if (src.NormalTexture is { } normal)
+            {
+                mat.SetShaderParameter("normal_texture", normal);
+                mat.SetShaderParameter("use_normal_map", 1.0f);
+                mat.SetShaderParameter("normal_strength", 0.55f);
+            }
             return mat;
         }
     }

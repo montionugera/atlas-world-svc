@@ -97,22 +97,26 @@ void vertex() {
 }
 
 void fragment() {
-    vec3 tex = texture(albedo_texture, UV).rgb * COLOR.rgb;
-    if (harmonize_tree_mode > 1.5) {
-        // Volumetric Blossom Tree: keep lush pink-cream petals luminous & warm calm bark!
-        float is_bark = smoothstep(0.08, 0.24, tex.r - tex.b) * smoothstep(0.55, 0.30, tex.r);
-        float bark_luma = dot(tex, vec3(0.299, 0.587, 0.114));
-        vec3 calm_bark = mix(tex, vec3(bark_luma) * vec3(0.92, 0.82, 0.72), 0.42);
-        vec3 bright_petal = pow(max(tex, vec3(0.001)), vec3(0.96)) * vec3(1.05, 0.98, 1.02);
-        tex = mix(bright_petal, calm_bark, is_bark);
-    } else if (harmonize_tree_mode > 0.5) {
-        // Calm overly orange Meshy bark toward natural weathered olive-taupe, and enrich pale mint foliage into Genshin sunlit olive-emerald!
-        float is_bark = smoothstep(0.04, 0.16, tex.r - tex.g);
-        float bark_luma = dot(tex, vec3(0.299, 0.587, 0.114));
-        vec3 calm_bark = mix(tex, vec3(bark_luma) * vec3(0.96, 0.88, 0.76), 0.56);
-        vec3 rich_leaf = pow(max(tex, vec3(0.001)), vec3(1.10)) * vec3(0.94, 1.02, 0.78);
-        tex = mix(rich_leaf, calm_bark, is_bark);
+    vec3 raw_tex = texture(albedo_texture, UV).rgb;
+    vec3 tex = raw_tex;
+    if (harmonize_tree_mode > 0.5) {
+        // Classify bark on the raw texture: a warm per-instance COLOR tint would otherwise read golden leaves as bark.
+        float bark_luma = dot(raw_tex, vec3(0.299, 0.587, 0.114));
+        if (harmonize_tree_mode > 1.5) {
+            // Volumetric Blossom Tree: pink petals have r >> g, so blossom bark keys on r - b and low red instead.
+            float is_bark = smoothstep(0.08, 0.24, raw_tex.r - raw_tex.b) * smoothstep(0.55, 0.30, raw_tex.r);
+            vec3 calm_bark = mix(raw_tex, vec3(bark_luma) * vec3(0.92, 0.82, 0.72), 0.42);
+            vec3 bright_petal = pow(max(raw_tex, vec3(0.001)), vec3(0.96)) * vec3(1.05, 0.98, 1.02);
+            tex = mix(bright_petal, calm_bark, is_bark);
+        } else {
+            float is_bark = smoothstep(0.04, 0.16, raw_tex.r - raw_tex.g);
+            // Calm overly orange Meshy bark toward natural weathered olive-taupe, and enrich pale mint foliage into Genshin sunlit olive-emerald!
+            vec3 calm_bark = mix(raw_tex, vec3(bark_luma) * vec3(0.96, 0.88, 0.76), 0.56);
+            vec3 rich_leaf = pow(max(raw_tex, vec3(0.001)), vec3(1.10)) * vec3(0.94, 1.02, 0.78);
+            tex = mix(rich_leaf, calm_bark, is_bark);
+        }
     }
+    tex *= COLOR.rgb;
     tex = pow(max(tex, vec3(0.001)), vec3(albedo_gamma));
     float luma = dot(tex, vec3(0.299, 0.587, 0.114));
     tex = mix(vec3(luma), tex, albedo_saturation);
