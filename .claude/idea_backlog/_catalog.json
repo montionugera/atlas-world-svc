@@ -2952,5 +2952,11 @@
     "title": "Wave 3A-3 hero elf targeted polish: spatial trims, slim scout, draped capelet, bangs",
     "created_at": "2026-12-09T09:36:45.367067+00:00",
     "promoted_to": "F-390"
+  },
+  {
+    "id": "I-478",
+    "title": "Clover South Gate Wave 4: live combat, mobs, ROOM_IDS, EntityKeys, Asset Studio wiring",
+    "created_at": "2026-12-09T12:11:59.545739+00:00",
+    "promoted_to": null
   }
 ]
