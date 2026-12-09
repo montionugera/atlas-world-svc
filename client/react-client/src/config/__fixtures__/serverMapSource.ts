@@ -192,6 +192,46 @@ export function parseServerMaps(source: string): ServerMaps {
 
   const rooms: Record<string, ServerRoom> = {};
   for (const id of ids) {
+    // A room whose arm loads content/maps/<id>.json takes its size and spawn from that file.
+    const unified = load.match(
+      new RegExp(
+        `(?:"[^"]+" \\| )*"${id}"(?: \\| "[^"]+")* => \\{ for candidate in`,
+      ),
+    );
+    if (unified) {
+      if (
+        !load.slice(unified.index).includes("Self::from_unified_json(map_id,")
+      ) {
+        fail(`unified arm for ${id} does not call from_unified_json`);
+      }
+      const doc = JSON.parse(
+        fs.readFileSync(
+          path.resolve(
+            SERVER_MAP_SOURCE_PATH,
+            `../../../../content/maps/${id}.json`,
+          ),
+          "utf8",
+        ),
+      );
+      const zoneArms = section(
+        src,
+        "fn terrain_zones_for_map(map_id: &str) -> Vec<TerrainZone> { match map_id {",
+        "} }",
+        "fn terrain_zones_for_map",
+      );
+      if (!zoneArms.includes(`"${id}" => Vec::new(),`)) {
+        fail(
+          `unified room ${id} needs a Vec::new() arm in terrain_zones_for_map`,
+        );
+      }
+      rooms[id] = {
+        width: doc.width,
+        height: doc.height,
+        spawn: doc.playerSpawn ?? { x: doc.width / 2, y: doc.height / 2 },
+        zones: [],
+      };
+      continue;
+    }
     // A room's config is its own match arm, a helper that arm calls, or the default arm.
     let body = load.slice(fallback);
     const arm = load.indexOf(`"${id}" => `);
@@ -202,7 +242,7 @@ export function parseServerMaps(source: string): ServerMaps {
         const open = `fn ${helper[1]}(map_id: &str) -> Self {`;
         body = section(src, open, " fn ", `fn ${helper[1]}`);
       } else if (rest.startsWith("Self {")) {
-        const next = rest.search(/\}, (?:"[^"]+"|_) => /);
+        const next = rest.search(/\}, (?:"[^"]+"(?: \| "[^"]+")*|_) => /);
         if (next < 0) fail(`cannot find the end of the ${id} arm`);
         body = rest.slice(0, next);
       } else {
