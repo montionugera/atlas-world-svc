@@ -4988,8 +4988,9 @@
     "title": "CI flow hygiene: precheck Node floor check, soft promote reminder at 8 shipped, retire F-298/F-367",
     "from_idea": "I-471",
     "created_at": "2026-12-09T05:13:43.592593+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-09T05:14:22.137200+00:00"
   }
 ]
