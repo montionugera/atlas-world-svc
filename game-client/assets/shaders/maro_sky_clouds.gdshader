@@ -113,11 +113,11 @@ void sky() {
         vec2 bank_uv = horiz * 2.6;
         float b_macro = fbm4(bank_uv * 1.15 + vec2(t * cloud_speed * 0.35, 2.1));
         // Lobes vary with elevation by a radial scale (same at every azimuth), so towers billow instead of striping.
-        float b_lobe = 1.0 - abs(fbm4(bank_uv * (2.9 + dir.y * 2.0) - vec2(t * cloud_speed * 0.55, -1.9)) * 2.0 - 1.0);
+        float b_lobe = 1.0 - abs(fbm4(bank_uv * (1.9 + dir.y * 1.2) - vec2(t * cloud_speed * 0.55, -1.9)) * 2.0 - 1.0);
         float tower_profile = b_macro * 0.58 + b_lobe * 0.42;
-        float bank_mask = smoothstep(0.58, 0.75, tower_profile);
+        float bank_mask = smoothstep(0.55, 0.80, tower_profile);
         float bank_h = 0.05 + 0.19 * bank_mask + (b_lobe - 0.5) * 0.025;
-        float horizon_cumulus = (1.0 - smoothstep(bank_h - 0.024, bank_h + 0.028, dir.y))
+        float horizon_cumulus = (1.0 - smoothstep(bank_h - 0.04, bank_h + 0.045, dir.y))
             * smoothstep(0.015, 0.055, dir.y)
             * bank_mask;
 
