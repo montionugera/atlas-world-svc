@@ -175,3 +175,11 @@ test("a GLB that embeds images but lost its extracted textures is still re-impor
   assert.ok(!existsSync(`${g}.import`));
   assert.match(r.calls[0], /--import/);
 });
+test("a truncated or non-glTF studio-cache GLB fails safe: its .import is dropped and the import runs", () => {
+  const { proj, g } = importedGlb({ asset: { version: "2.0" } });
+  writeFileSync(g, "gl");
+  const r = run(stubs({ body: 'echo "[PipelineCharVerify] VERDICT PASS"; exit 0' }), { proj });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(!existsSync(`${g}.import`));
+  assert.match(r.calls[0], /--import/);
+});

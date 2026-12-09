@@ -88,7 +88,7 @@ def expression_binds(doc):
     for key, (group, expected) in EXPRESSIONS.items():
         binds = [b for b in groups[group]["binds"] if b["mesh"] == face_mesh]
         if [b["index"] for b in binds] != [expected]:
-            raise LicenseError(f"{group} binds {binds} != Face morph {expected}")
+            raise ValueError(f"{group} binds {binds} != Face morph {expected} (Rev 3 expression contract)")
         out[key] = expected
     return out
 
@@ -637,14 +637,10 @@ def blender_main(argv):
         max_tris, max_bytes = BUDGET[name]
         n = tris(objs)
         assert n <= max_tris, f"{name}: {n} tris > {max_tris}"
-        path = os.path.join(out_dir, name + ".glb")
-        tmp = os.path.join(out_dir, name + ".tmp.glb")
+        tmp = os.path.join(out_dir, name + ".staged.glb")  # published by blender_main only after every check
         export(tmp, arm, objs, animations)
         size = os.path.getsize(tmp)
-        if size > max_bytes:
-            os.replace(tmp, path + ".oversize")
-            raise AssertionError(f"{name}: {size} B > {max_bytes}")
-        os.replace(tmp, path)
+        assert size <= max_bytes, f"{name}: {size} B > {max_bytes} (left at {tmp})"
         return {"tris": n, "bytes": size, "bones": len(arm.data.bones),
                 "meshes": {o.name: tris([o]) for o in objs}}
 
@@ -846,22 +842,25 @@ def blender_main(argv):
     report = {}
     report["char_elf_f_base"], table = build_base(master, args.out_dir)
     report["hair_elf_long_wave"] = build_hair(master, table, args.out_dir)
-    base_rest = rest_pose(os.path.join(args.out_dir, "char_elf_f_base.glb"))
-    mm, deg, shared = rest_parity(rest_pose(os.path.join(args.out_dir, "hair_elf_long_wave.glb")), base_rest)
+    staged = {n: os.path.join(args.out_dir, n + ".staged.glb") for n in BUDGET}
+    base_rest = rest_pose(staged["char_elf_f_base"])
+    mm, deg, shared = rest_parity(rest_pose(staged["hair_elf_long_wave"]), base_rest)
     assert mm <= 1.0 and deg <= 0.1, f"hair rest pose off the base: {mm:.3f} mm / {deg:.4f} deg on {shared}"
     report["hair_elf_long_wave"]["rest_parity"] = {"max_pos_mm": round(mm, 4), "max_rot_deg": round(deg, 5),
                                                    "joints": shared}
     face = report["char_elf_f_base"]["meshes"]["FaceMesh"]
     body = report["char_elf_f_base"]["tris"] - face
     assert face <= FACE_TRIS and body <= BODY_TRIS, f"base split face {face} / body {body} over budget"
-    with open(os.path.join(args.out_dir, "elf_f_pilot.slots.json"), "w") as fh:
-        json.dump(slots_doc([BASE_DONOR, HAIR_DONOR]), fh, indent=2)
-    glbs = [os.path.join(args.out_dir, n + ".glb") for n in BUDGET]
     if not args.no_stamp:
         sha = hashlib.sha256(open(__file__, "rb").read()).hexdigest()
-        for g in glbs:
+        for g in staged.values():
             subprocess.run(["node", os.path.join(FORGE, "stamp.mjs"), g, "--blender", bpy.app.version_string.split()[0],
                             "--blend-sha", sha], check=True)
+    glbs = [os.path.join(args.out_dir, n + ".glb") for n in BUDGET]
+    for n, g in zip(BUDGET, glbs):
+        os.replace(staged[n], g)
+    with open(os.path.join(args.out_dir, "elf_f_pilot.slots.json"), "w") as fh:
+        json.dump(slots_doc([BASE_DONOR, HAIR_DONOR]), fh, indent=2)
     if args.preview_dir:
         os.makedirs(args.preview_dir, exist_ok=True)
         preview(glbs, os.path.join(args.preview_dir, "elf_hero_sheet.png"))
@@ -881,7 +880,8 @@ def smoothstep(e0, e1, x):
 
 def main():
     if "--check-license" in sys.argv:
-        path = sys.argv[sys.argv.index("--check-license") + 1]
+        i = sys.argv.index("--check-license") + 1
+        path = sys.argv[i] if i < len(sys.argv) else ""
         try:
             check_license(path)
         except (LicenseError, OSError, ValueError) as err:
@@ -895,6 +895,10 @@ def main():
     except LicenseError as err:
         print(f"LICENSE_REFUSED {err}", file=sys.stderr)
         sys.exit(2)
+    except Exception:  # blender -b --python exits 0 on an uncaught exception; a failed check must fail the run
+        import traceback
+        traceback.print_exc()
+        sys.exit(1)
 
 
 if __name__ == "__main__":
