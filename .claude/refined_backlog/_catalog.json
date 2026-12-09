@@ -3887,8 +3887,9 @@
     "from_idea": "I-382",
     "created_at": "2026-11-29T01:28:03.348647+00:00",
     "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "status": "retired",
+    "release_version": null,
+    "retired_note": "superseded 2026-12-09: warn-mode cross-project quality gates dropped from the backlog; Gate 1 fastcheck and the fail-closed precheck suites cover the live need (Retro Batch 2 auto-go, Orbi)"
   },
   {
     "id": "F-299",
@@ -4774,8 +4775,9 @@
     "from_idea": "I-454",
     "created_at": "2026-12-08T05:04:36.878421+00:00",
     "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "status": "retired",
+    "release_version": null,
+    "retired_note": "superseded 2026-12-09: Clover South Gate Wave 2C-2 Slice 4 godot-client lookdev folded into the Hearthbloom S3B work shipped as F-383 on 1.40 (Retro Batch 2 auto-go, Orbi)"
   },
   {
     "id": "F-368",
