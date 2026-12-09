@@ -210,7 +210,7 @@ node atelier/asset-forge/intake.mjs --studio-asset <id> --tag <tag> --key <k> --
 - The last line is `intake: done in N.N s · credits spent S / est E (batch NAME total) · gen G s`
   (wall time plus the batch's Tripo credits), or `· credits n/a (no batch report)`.
 
-### Hero female elf modular set (F-386, F-389)
+### Hero female elf modular set (F-386, F-389, F-390)
 
 `scripts/build_elf_modular_hero.py` builds the hero elf from CC0 VRoid donors (license firewall, exit 2 on anything
 else) and, with both outfit flags, conforms the owner's private Meshy Round-1 outfit GLBs onto the base skeleton:
@@ -218,15 +218,24 @@ else) and, with both outfit flags, conforms the owner's private Meshy Round-1 ou
 ```bash
 blender -b --factory-startup --python atelier/asset-forge/scripts/build_elf_modular_hero.py -- \
     --out-dir game-client/studio-cache \
-    --outfit-scout-glb <private>/Meshy_AI_Emerald_Ranger_Dress_*.glb \
+    --outfit-scout-glb <private>/Meshy_AI_Linde_Folk_Glaze_Singer_*.glb \
     --outfit-vanguard-glb <private>/Meshy_AI_Azure_Vanguard_*.glb \
     [--ref-plates <plate.png> ...] [--preview-dir DIR] [--sync-release-cache]
 ```
 
-Outputs (gitignored cache only; never commit them): `char_elf_f_base`, `hair_elf_long_wave` (anime hair-card
-fringe), `outfit_elf_hearthbloom_scout`, `outfit_elf_silvercrest_vanguard` (plus the `outfit_elf_cala_knight`
-path alias for Wave 3B), `acc_elf_silvercrest_capelet` (hairPart, `Spine` + 6 `sec_cape_*`), and
-`elf_f_pilot.slots.json` (vanguard hides `torso, arms, legs, feet`). Base cloth is routed by material: the `Tops`
+Outputs (gitignored cache only; never commit them): `char_elf_f_base` (violet eyes), `hair_elf_long_wave`
+(silver-lavender, native donor bangs kept by a protected decimation, 2.2x cupped temple blossom + ribbon), `outfit_elf_hearthbloom_scout` (the Linde Folk
+Glaze-Singer robe under the kept slot id; hides `torso, feet`, so bare thighs and forearms show the base),
+`outfit_elf_silvercrest_vanguard` (plus the `outfit_elf_cala_knight` path alias for Wave 3B; hides `torso, arms,
+legs, feet`), `acc_elf_silvercrest_capelet` (draped half-capelet, hairPart, `Spine` + 6 `sec_cape_*`),
+`elf_f_pilot.slots.json`, and `elf_hero_report.json` (L/R symmetry, vanguard wrist overlap, per-clip poke-through,
+slate faces deleted/repainted, skin-locked verts, relief push on the triangulated robe, bang verts kept;
+`tests/elf-hero-builder.test.mjs` checks it when present). The mannequin is trimmed spatially, never by colour
+(`TRIMS`: collar plane, mirrored cuff/wrist planes, the bare-thigh band between boot cuff and shorts hem); the only
+colour test (`is_slate`) removes leftover cool-slate mannequin faces within 4.5 cm of base skin (deleted over shown
+skin, repainted skin tone over hidden torso). Robe faces over shown skin take that skin's weights (`skin_lock`) and a
+pose-aware `relief` pass pushes out any face a base clip pokes through, until all 5 clips report 0. The
+contact sheet pins the canonical Linde Folk sheets (`content/concept-art/images/character-race-*.webp`). Base cloth is routed by material: the `Tops`
 collar goes to `BodyTorsoMesh`, `Shoes` cuffs to `BodyFeetMesh`, so `FaceMesh` and `BodyLegsMesh` carry none.
 
 ## Command block (end-to-end)

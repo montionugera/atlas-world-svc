@@ -3,11 +3,13 @@
 Supersedes the procedural F-379 pilot geometry (build_elf_modular_pilot.py keeps the shared clip table and export).
   char_elf_f_base.glb      HairSample_Female.vrm face + body: pointed elf ears, 5 eye morphs, 5 Body*Mesh regions,
                            24 master joints + handslots, A-pose rest, 5 clips
-  hair_elf_long_wave.glb   Sendagaya_Shino.vrm long hair, platinum retint, anime hair-card fringe (F-389),
+  hair_elf_long_wave.glb   Sendagaya_Shino.vrm long hair, silver-lavender retint, native donor bangs kept
+                           by a protected decimation, 2.2x cupped temple blossom + ribbon ornament (F-390),
                            Head + 4 sec_hair chains x 3
-  outfit_elf_hearthbloom_scout.glb     --outfit-scout-glb: conformed private I23D outfit + satchel, wraps (F-389)
+  outfit_elf_hearthbloom_scout.glb     --outfit-scout-glb: conformed private Linde Folk Glaze-Singer robe (F-390 slot id
+                                       kept); hides torso + feet only, bare thighs and forearms show the base
   outfit_elf_silvercrest_vanguard.glb  --outfit-vanguard-glb: conformed private I23D outfit, rigid pauldrons/knees
-  acc_elf_silvercrest_capelet.glb      procedural asymmetric capelet, Spine + 2 sec_cape chains x 3
+  acc_elf_silvercrest_capelet.glb      procedural draped half-capelet, Spine + 2 sec_cape chains x 3
   elf_f_pilot.slots.json   slot sidecar for ModularAvatarAssembler / intake.mjs checkSlotMeta
 
 Every donor passes a license firewall first (VRM 0.x, licenseName CC0, commercialUssageName Allow); anything else
@@ -63,8 +65,38 @@ RIGHTS = "CC0 (VRoid Studio sample models {donors}); F-386 build_elf_modular_her
 OUTFIT_RIGHTS = ("owner-generated Meshy AI Round-1 outfit (private input, never committed); "
                  "conformed by F-389 build_elf_modular_hero.py")
 CAPELET_RIGHTS = "atlas-original (procedural Blender, F-389 build_elf_modular_hero.py)"
-OUTFITS = {"outfit_elf_hearthbloom_scout": ("torso", "legs", "feet"),
+OUTFITS = {"outfit_elf_hearthbloom_scout": ("torso", "feet"),
            "outfit_elf_silvercrest_vanguard": ("torso", "arms", "legs", "feet")}
+RELIEF_MAX_M = 0.04  # pose-aware relief above this is a visible bulge, not clearance
+BLOSSOM_SCALE = 2.2  # the temple blossom reads at full-body sheet scale (F-390 #5)
+# cool-slate mannequin crust RGB~(153,157,173): cool, mid-grey, low chroma; never the warm ivory or the navy cloth
+SLATE = {"cool": 6 / 255, "lum": (0.45, 0.72), "chroma": 40 / 255, "reach_m": 0.045}
+# F-390 spatial trims of the A-posed I23D mannequin, as fractions of its height H: collar plane (z), cuff plane (u along
+# the shoulder->fingertip axis), bare thigh band (z, boot cuff to shorts hem); vanguard sleeves run wrist_overlap metres
+# past the base wrist. Measured on the Meshy Round-1 inputs (Linde Folk Glaze-Singer, Azure Vanguard).
+TRIMS = {"outfit_elf_hearthbloom_scout": {"collar": 0.868, "cuff": 0.165, "thigh": (0.24, 0.50)},
+         "outfit_elf_silvercrest_vanguard": {"collar": 0.878, "wrist_overlap": 0.022}}
+
+
+def leg_core_centres(slices, seed, r_core, iters=3):
+    """Leg centre (x, y) per z slice, bottom-up: each slice keeps only points within r_core of the running centre,
+    so flared coat tails beside or behind the leg never drag the UpLeg/Leg axis outward (F-390 #L141 H3b)."""
+    out, c = [], seed
+    for pts in slices:
+        for _ in range(iters):
+            near = [p for p in pts if math.hypot(p[0] - c[0], p[1] - c[1]) < r_core]
+            if not near:
+                break
+            c = (sum(p[0] for p in near) / len(near), sum(p[1] for p in near) / len(near))
+        out.append(c)
+    return out
+
+
+def is_slate(rgb):
+    """The A-posed mannequin's cool-slate skin, by texel colour (applied only beside shown skin, see SLATE)."""
+    r, g, b = rgb
+    lum = 0.299 * r + 0.587 * g + 0.114 * b
+    return b - r > SLATE["cool"] and SLATE["lum"][0] < lum < SLATE["lum"][1] and max(rgb) - min(rgb) < SLATE["chroma"]
 
 
 def region_of(material, bone):
@@ -408,14 +440,16 @@ def blender_main(argv):
     def tris(objs):
         return sum(len(p.vertices) - 2 for o in objs for p in o.data.polygons)
 
-    def decimate(obj, target):
+    def decimate(obj, target, protect_vg=None):
         have = tris([obj])
         if have <= target:
             return
         mod = obj.modifiers.new("Decimate", "DECIMATE")
         mod.decimate_type, mod.use_collapse_triangulate, mod.use_symmetry = "COLLAPSE", True, True
+        if protect_vg:  # inverted group: its edges carry the collapse cost, the rest decimates first
+            mod.vertex_group, mod.invert_vertex_group, mod.vertex_group_factor = protect_vg, True, 1000.0
         bpy.context.view_layer.objects.active = obj
-        for _ in range(6):
+        for _ in range(10):  # a protected floor makes the ratio converge slowly (Audy L2)
             mod.ratio = min(1.0, mod.ratio * target / max(1, tris_eval(obj)))
             if tris_eval(obj) <= target:
                 break
@@ -554,7 +588,7 @@ def blender_main(argv):
             if k.name not in EXPRESSIONS:
                 face.shape_key_remove(k)
         delete_faces(face, faces_by_material(face, lambda n: "EyeExtra" in n))
-        retint(face, (0.02, 0.16, 0.08), (0.62, 0.92, 0.66), lambda n: "EyeIris" in n)  # concept green eyes
+        retint(face, (0.16, 0.10, 0.30), (0.86, 0.76, 0.98), lambda n: "EyeIris" in n)  # Linde Folk violet eyes
 
         # canonical skeleton from the A-posed donor joints
         pos = joint_positions(arm, face)
@@ -633,7 +667,7 @@ def blender_main(argv):
             if t < 1e-3 or zr > 0.10:
                 continue
             s = 1 if c.x > 0 else -1
-            d = Vector((s * 0.050 * t, 0.075 * t, 0.042 * t ** 1.4)) * scale  # long, swept back (race-elf.png)
+            d = Vector((s * 0.050 * t, 0.075 * t, 0.042 * t ** 1.4)) * scale  # long, swept back (Linde Folk sheet)
             for k in keys:
                 k.data[v.index].co += d
             c += d
@@ -721,15 +755,20 @@ def blender_main(argv):
         delete_faces(hair, faces_by_material(hair, lambda n: "HAIR_02" in n))  # Shino's X hairpin
         snap = normal_snapshot(hair)
         head = table["Head"][0]
-        fringe = [p.index for p in hair.data.polygons if p.center.y < head.y - 0.03 and p.center.z > head.z + 0.035]
-        shell = [hair.data.vertices[v].co.copy() for i in fringe for v in hair.data.polygons[i].vertices]
-        delete_faces(hair, fringe)  # decimated donor bangs read lumpy (falsifier L2): rebuilt as clean cards
-        cards = fringe_cards(shell, head)
-        decimate(hair, BUDGET["hair_elf_long_wave"][0] - 20 - tris([cards]))
+        bangs = hair.vertex_groups.new(name="VG_PROTECT_BANGS")  # native donor bangs stay crisp; length hair decimates
+        bangs.add(list({v for p in hair.data.polygons if p.center.y < head.y - 0.03 and p.center.z > head.z + 0.035
+                        for v in p.vertices}), 1.0, "REPLACE")
+        ornament = blossom(hair, head, -1.0 if table["LeftArm"][0].x > 0 else 1.0)
+        vg = hair.vertex_groups["VG_PROTECT_BANGS"].index
+        in_bangs = lambda: {tuple(round(x, 5) for x in v.co) for v in hair.data.vertices
+                            if any(g.group == vg and g.weight > 0.5 for g in v.groups)}
+        kept = in_bangs()
+        decimate(hair, BUDGET["hair_elf_long_wave"][0] - 20 - tris([ornament]), protect_vg=bangs.name)
+        assert in_bangs() == kept, f"decimation moved native bangs: {len(kept - in_bangs())} of {len(kept)} verts"
         transfer_normals(hair, snap)
         bpy.ops.object.select_all(action="DESELECT")
-        cards.select_set(True)
-        hair.select_set(True)
+        for o in (ornament, hair):
+            o.select_set(True)
         bpy.context.view_layer.objects.active = hair
         bpy.ops.object.join()
         chains = hair_chains(hair, table)
@@ -763,14 +802,17 @@ def blender_main(argv):
                 (hair.vertex_groups.get(b) or hair.vertex_groups.new(name=b)).add([v.index], w, "REPLACE")
         rebind([hair], new)
         bpy.data.objects.remove(arm, do_unlink=True)
-        retint(hair, (0.66, 0.60, 0.48), (0.97, 0.94, 0.83))  # race-elf.png pale gold, warm-grey shadow
+        retint(hair, (0.56, 0.52, 0.68), (0.90, 0.88, 0.96), lambda n: "Ornament" not in n)  # silver-lavender
         for img in bpy.data.images:
             if "HairBack" in img.name and max(img.size) > 512:  # soft scalp-cap gradient; 512 px keeps the byte cap
                 img.scale(512, 512)
-        prepare_images([hair], {**alpha_modes(hair_doc), "HairCards": "OPAQUE"})
+        prepare_images([hair], {**alpha_modes(hair_doc), "HairOrnament": "OPAQUE"})
+        for m in hair.data.materials:
+            if m.name.startswith("HairOrnament"):
+                m.use_backface_culling = False  # petals show from both sides
         limit4([hair])
         pilot.check_influences([hair])
-        return finish("hair_elf_long_wave", new, [hair], out_dir, animations=False)
+        return {**finish("hair_elf_long_wave", new, [hair], out_dir, animations=False), "bang_verts_kept": len(kept)}
 
     def image_material(name, img):
         mat = bpy.data.materials.new(name)
@@ -780,64 +822,61 @@ def blender_main(argv):
         mat.node_tree.links.new(tex.outputs["Color"], mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
         return mat
 
-    def fringe_cards(shell, head):
-        """Anime fringe: 9 lens-section locks over the old bangs envelope, side locks longest, tips swept inward."""
+    def blossom(hair, head, side):
+        """White five-petal blossom with a royal-blue ribbon bow and two tails on her right temple above the ear (Linde
+        Folk sheet), BLOSSOM_SCALE x the F-390 r1 size so it reads in full-body views; flat swatches, 42 tris."""
         import numpy as np
-        P = np.array([tuple(c) for c in shell])
-        rel = P[:, :2] - np.array([head.x, head.y])
-        phi = np.arctan2(rel[:, 0], -rel[:, 1])
-        rad = np.hypot(rel[:, 0], rel[:, 1])
-        lo, hi = np.percentile(phi, 2), np.percentile(phi, 98)
-        n, rows = 9, 6
-        half = (hi - lo) / (2 * n)
-        lengths = (1.0, 0.78, 0.92, 0.7, 0.96, 0.7, 0.92, 0.78, 1.0)
-        verts, uvs, faces = [], [], []
-        for i in range(n):
-            c = lo + half * (2 * i + 1)
-            sec = np.abs(phi - c) < 1.6 * half
-            assert sec.sum() > 10, f"fringe lock {i}: only {sec.sum()} envelope points"
-            ztop, zlow = P[sec, 2].max(), P[sec, 2].min()
-            ring = []
-            for k in range(rows):
-                f = k / (rows - 1)
-                z = ztop - (ztop - zlow) * lengths[i] * f
-                band = sec & (np.abs(P[:, 2] - z) < 0.012)
-                r = (rad[band].max() if band.any() else rad[sec].max()) + 0.002 - 0.004 * f * f
-                w = half * 1.25 * (1 - 0.88 * f ** 1.4)
-                a = c - 0.35 * half * np.sign(c) * f * f
+        k = BLOSSOM_SCALE
+        H = np.array([tuple(v.co) for v in hair.data.vertices])
+        hd = np.array(tuple(head))
+        band = H[(np.abs(H[:, 2] - hd[2] - 0.08) < 0.012) & (H[:, 1] - hd[1] > -0.045) & (H[:, 1] - hd[1] < 0.0)
+                 & (H[:, 0] * side > 0)]
+        assert len(band), "no hair surface at the temple for the blossom"
+        c = band[np.argmax(band[:, 0] * side)] + np.array([side * 0.008, -0.004, 0])
+        nrm = np.array([side, -0.55, 0.2])
+        nrm /= np.linalg.norm(nrm)
+        e1 = np.cross(nrm, [0, 0, 1.0])
+        e1 /= np.linalg.norm(e1)
+        e2 = np.cross(nrm, e1)
+        verts, faces, tex = [], [], []
 
-                def at(ang, rr, z=z):
-                    return (head.x + rr * math.sin(ang), head.y - rr * math.cos(ang), z)
-                if k == rows - 1:
-                    ring.append([len(verts)] * 4)
-                    verts.append(at(a, r))
-                    uvs.append((0.5, 0.02))
-                    continue
-                ring.append(list(range(len(verts), len(verts) + 4)))
-                verts += [at(a - w, r), at(a, r + 0.004 * (1 - f)), at(a + w, r), at(a, r - 0.005)]
-                v = 1 - 0.98 * f
-                uvs += [(0.0, v), (0.5, v), (1.0, v), (0.5, v)]
-            for k in range(rows - 1):
-                a0, a1 = ring[k], ring[k + 1]
-                for x, y in ((0, 1), (1, 2), (2, 3), (3, 0)):
-                    faces.append(list(dict.fromkeys([a0[x], a0[y], a1[y], a1[x]])))
-        me = bpy.data.meshes.new("HairCards")
-        me.from_pydata(verts, [], faces)
+        def poly(pts, t):
+            faces.append(list(range(len(verts), len(verts) + len(pts))))
+            verts.extend(pts)
+            tex.extend([t] * len(pts))
+        L = 0.02 * k
+        for i in range(5):
+            a = 2 * math.pi * i / 5 + 0.3
+            d, q = math.cos(a) * e1 + math.sin(a) * e2, -math.sin(a) * e1 + math.cos(a) * e2
+            lift = lambda f: nrm * 0.004 * k * f
+            base, tip, rib = c + d * 0.003 * k, c + d * L + lift(1.0), c + d * 0.55 * L + lift(0.3)
+            # two panels either side of a low mid-rib with raised edges: a cupped bowl, not a flat card (Audy L1)
+            side_l, side_r = c + d * 0.6 * L + q * 0.32 * L + lift(0.8), c + d * 0.6 * L - q * 0.32 * L + lift(0.8)
+            for tri in ((base, side_l, rib), (side_l, tip, rib), (base, rib, side_r), (rib, tip, side_r)):
+                poly(list(tri), 0)  # explicit triangles: a quad would split base-tip and flatten the cup
+        poly([c + nrm * 0.0025 * k + 0.005 * k * (math.cos(a) * e1 + math.sin(a) * e2)
+              for a in np.linspace(0, 2 * math.pi, 6, endpoint=False)], 1)
+        knot = c - e2 * 0.016 * k - nrm * 0.002 * k
+        for s2 in (-1, 1):
+            poly([knot, knot + (e1 * s2 * 0.014 + e2 * 0.006) * k, knot + (e1 * s2 * 0.016 - e2 * 0.004) * k], 2)
+            top = knot + e1 * s2 * 0.003 * k
+            for i in range(4):
+                p0 = top + (np.array([0, 0.002 * i, -0.016 * i]) + e1 * s2 * 0.003 * i) * k
+                p1 = top + (np.array([0, 0.002 * (i + 1), -0.016 * (i + 1)]) + e1 * s2 * 0.003 * (i + 1)) * k
+                w0, w1 = 0.0045 * k * (1 - 0.15 * i), 0.0045 * k * (1 - 0.15 * (i + 1))
+                poly([p0 - e1 * w0, p0 + e1 * w0, p1 + e1 * w1, p1 - e1 * w1], 3 if i == 3 else 2)
+        me = bpy.data.meshes.new("HairOrnament")
+        me.from_pydata([tuple(v) for v in verts], [], faces)
         uv = me.uv_layers.new(name="UVMap")
         for loop in me.loops:
-            uv.data[loop.index].uv = uvs[loop.vertex_index]
-        for poly in me.polygons:
-            poly.use_smooth = True
+            uv.data[loop.index].uv = ((tex[loop.vertex_index] + 0.5) / 4, 0.5)
         me.update()
-        obj = bpy.data.objects.new("HairCards", me)
+        obj = bpy.data.objects.new("HairOrnament", me)
         bpy.context.scene.collection.objects.link(obj)
-        img = bpy.data.images.new("HairCards", 64, 256)
-        u, v = np.meshgrid(np.linspace(0, 1, 64), np.linspace(0, 1, 256))
-        lum = 0.55 + 0.4 * v ** 0.7 + 0.08 * np.exp(-((v - 0.72) / 0.05) ** 2) - 0.12 * np.abs(u - 0.5) ** 2
-        lum -= 0.03 * (np.sin(u * math.pi * 7) ** 8)  # strand grooves
-        px = np.dstack([lum, lum, lum, np.ones_like(lum)]).astype(np.float32)
-        img.pixels[:] = px.ravel()
-        me.materials.append(image_material("HairCards", img))
+        img = bpy.data.images.new("HairOrnament", 32, 8)  # 8 px swatches survive the JPEG chroma subsampling
+        sw = [(0.97, 0.96, 0.93), (0.95, 0.80, 0.35), (0.10, 0.20, 0.65), (0.08, 0.15, 0.50)]
+        img.pixels[:] = [c for _ in range(8) for x in range(32) for c in (*sw[x // 8], 1.0)]
+        me.materials.append(image_material("HairOrnament", img))
         return obj
 
     def hair_chains(hair, table):
@@ -933,8 +972,11 @@ def blender_main(argv):
         segs = {}
         hip_z = 0.50 * H
         for side, s in (("Left", s_left), ("Right", -s_left)):
-            pts = [V[(np.abs(V[:, 2] - z) < 0.008 * H) & (V[:, 0] * s > 0.01 * H)].mean(0)
-                   for z in np.linspace(0.10 * H, 0.36 * H, 9)]
+            zs = np.linspace(0.10 * H, 0.36 * H, 9)
+            slices = [V[(np.abs(V[:, 2] - z) < 0.008 * H) & (V[:, 0] * s > 0.01 * H), :2] for z in zs]
+            seed = tuple(np.median(slices[0], 0))
+            core = leg_core_centres([[tuple(p) for p in sl] for sl in slices], seed, 0.05 * H)
+            pts = [np.array([x, y, z]) for (x, y), z in zip(core, zs)]
             c, d = line(np.array(pts), np.array([0, 0, 1.0]))
             at = lambda z, c=c, d=d: c + d * (z - c[2]) / d[2]
             hip, knee, ankle = at(hip_z), at(0.285 * H), at(0.045 * H)
@@ -945,13 +987,18 @@ def blender_main(argv):
             segs[f"{side}Foot"], segs[f"{side}ToeBase"] = (ankle, ball), (ball, np.array([toe[0], toe[1], 0.015 * H]))
             arm = V[(V[:, 0] * s > 0.17 * H) & (V[:, 2] > 0.40 * H)]
             c, d = line(arm, np.array([s, 0, 0.0]))
+            for _ in range(3):  # coat tails flaring past 0.17 H are no arm: refit on points near the axis
+                off = arm - c
+                arm = arm[np.linalg.norm(off - (off @ d)[:, None] * d, axis=1) < 0.06 * H]
+                c, d = line(arm, np.array([s, 0, 0.0]))
             sh = c + d * ((s * 0.095 * H - c[0]) / d[0])
             tip = c + d * float(((arm - c) @ d).max())
             wrist = tip - d * 0.108 * H
             elbow = sh + 0.56 * (wrist - sh)
             segs[f"{side}Arm"], segs[f"{side}ForeArm"], segs[f"{side}Hand"] = (sh, elbow), (elbow, wrist), (wrist, tip)
         mirror = np.array([-1.0, 1, 1])
-        for b in ("Arm", "ForeArm", "Hand", "UpLeg", "Leg", "Foot", "ToeBase"):  # the mannequin is symmetric
+        for b in ("UpLeg", "Leg", "Foot", "ToeBase"):  # legs mirror; arms keep their own axes (I23D arms can droop
+            # unevenly: a mirrored arm moved the vanguard's right sleeve 4 cm off its wrist, #L139)
             lt, rt = segs[f"Left{b}"], segs[f"Right{b}"]
             avg = [(a + c * mirror) / 2 for a, c in zip(lt, rt)]
             segs[f"Left{b}"], segs[f"Right{b}"] = tuple(avg), tuple(a * mirror for a in avg)
@@ -1017,40 +1064,6 @@ def blender_main(argv):
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         return obj
 
-    def albedo(obj):
-        """1024 px base-colour image of the single outfit material, its pixels as an (h, w, 4) array."""
-        import numpy as np
-        assert len(obj.data.materials) == 1, f"outfit has {len(obj.data.materials)} materials, the conform expects 1"
-        mat = obj.data.materials[0]
-        img = flat_material(mat, "OPAQUE")
-        if max(img.size) > MAX_TEX:
-            img.scale(MAX_TEX, MAX_TEX)
-        px = np.empty(img.size[0] * img.size[1] * 4, dtype=np.float32)
-        img.pixels.foreach_get(px)
-        return img, px.reshape(img.size[1], img.size[0], 4)
-
-    def face_colors(obj, px):
-        """Albedo at each face's mean UV: (n, 3) RGB plus (n, 2) UV."""
-        import numpy as np
-        me = obj.data
-        uv = np.empty(len(me.loops) * 2, dtype=np.float32)
-        me.uv_layers.active.data.foreach_get("uv", uv)
-        uv = uv.reshape(-1, 2)
-        start = np.empty(len(me.polygons), dtype=np.int32)
-        count = np.empty(len(me.polygons), dtype=np.int32)
-        me.polygons.foreach_get("loop_start", start)
-        me.polygons.foreach_get("loop_total", count)
-        fuv = np.add.reduceat(uv, start) / count[:, None]
-        h, w = px.shape[:2]
-        xs = np.clip((fuv[:, 0] % 1.0) * w, 0, w - 1).astype(int)
-        ys = np.clip((fuv[:, 1] % 1.0) * h, 0, h - 1).astype(int)
-        return px[ys, xs, :3], fuv
-
-    def is_grey(rgb):
-        import numpy as np
-        mx, mn = rgb.max(1), rgb.min(1)
-        return ((mx - mn) / np.maximum(mx, 1e-6) < 0.10) & (mx > 0.45)
-
     def face_centers(obj):
         import numpy as np
         c = np.empty(len(obj.data.polygons) * 3, dtype=np.float64)
@@ -1087,47 +1100,6 @@ def blender_main(argv):
         bm.free()
         obj.data.update()
         return len(drop)
-
-    def solid(name, verts, faces, uv_point, weights):
-        """A flat-coloured accessory mesh: every corner samples one albedo texel; (verts, faces) -> object."""
-        me = bpy.data.meshes.new(name)
-        me.from_pydata([tuple(v) for v in verts], [], faces)
-        uv = me.uv_layers.new(name="UVMap")
-        for loop in me.loops:
-            uv.data[loop.index].uv = tuple(uv_point)
-        me.update()
-        finite(name, [v.co[:] for v in me.vertices])
-        obj = bpy.data.objects.new(name, me)
-        bpy.context.scene.collection.objects.link(obj)
-        mark = obj.vertex_groups.new(name="_acc" if weights is None else f"_acc:{weights}")
-        mark.add(list(range(len(me.vertices))), 1.0, "REPLACE")
-        return obj
-
-    def tube(axis_pts, radii, sides=8):
-        import numpy as np
-        verts, faces = [], []
-        for i, (p, r) in enumerate(zip(axis_pts, radii)):
-            d = axis_pts[min(i + 1, len(axis_pts) - 1)] - axis_pts[max(i - 1, 0)]
-            d = d / np.linalg.norm(d)
-            e1 = np.cross(d, [0, 1.0, 0]) if abs(d[1]) < 0.9 else np.cross(d, [1.0, 0, 0])
-            e1 /= np.linalg.norm(e1)
-            e2 = np.cross(d, e1)
-            verts += [p + r * (math.cos(a) * e1 + math.sin(a) * e2)
-                      for a in np.linspace(0, 2 * math.pi, sides, endpoint=False)]
-        for i in range(len(axis_pts) - 1):
-            for j in range(sides):
-                a, b = i * sides + j, i * sides + (j + 1) % sides
-                faces.append([a, b, b + sides, a + sides])
-        return verts, faces
-
-    def box(center, out, up, size):
-        """Box with half-extents size (tangent, up, out) on an outward-facing frame."""
-        import numpy as np
-        t = np.cross(up, out)
-        verts = [center + sx * size[0] * t + sy * size[1] * up + sz * size[2] * out
-                 for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
-        faces = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]
-        return verts, faces
 
     def set_weights(obj, vids, row):
         for g in obj.vertex_groups:
@@ -1168,6 +1140,137 @@ def blender_main(argv):
         copies[0].name = name
         return copies[0]
 
+    def slate_crust(obj, base, hidden):
+        """F-390 #3: faces of the A-posed mannequin's cool-slate skin (is_slate at the face's UV centre) within
+        SLATE reach_m of base skin. Over shown skin only they go (the base skin shows through); near a hidden region
+        they are repainted the base skin tone, which leaves no see-through hole."""
+        import numpy as np
+        from mathutils.bvhtree import BVHTree
+        base_img = {i: next((n.image for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image
+                             and any(l.to_socket.name == "Base Color" for l in n.outputs[0].links)), None)
+                    for i, m in enumerate(obj.data.materials)}
+        pix = {img.name: np.array(img.pixels[:], dtype=np.float32).reshape(img.size[1], img.size[0], 4)
+               for img in {i for i in base_img.values() if i}}
+        uv = obj.data.uv_layers.active.data
+        trees = {r: BVHTree.FromObject(o, bpy.context.evaluated_depsgraph_get()) for r, o in base.items()}
+        drop, paint, far = [], [], 0
+        for p in obj.data.polygons:
+            img = base_img.get(p.material_index)
+            if img is None:
+                continue
+            px = pix[img.name]
+            c = sum((uv[li].uv for li in p.loop_indices), Vector((0, 0))) / p.loop_total
+            if not is_slate(px[int(np.clip(c.y, 0, 0.9999) * px.shape[0]), int((c.x % 1) * px.shape[1]), :3].tolist()):
+                continue
+            d = {r for r, t in trees.items() if t.find_nearest(p.center, SLATE["reach_m"])[0] is not None}
+            if d:  # deleting near a hidden region would open a see-through hole
+                (paint if d & hidden else drop).append(p.index)
+            else:
+                far += 1
+        if paint:
+            skin = next(i for i in bpy.data.images if "Body_00" in i.name and not i.name.endswith(("_nml", "_out")))
+            sp = np.array(skin.pixels[:], dtype=np.float32).reshape(-1, 4)
+            tone = np.median(sp[(sp[:, 3] > 0.5) & (sp[:, :3].sum(1) > 1.5), :3], axis=0)
+            for fi in paint:  # fill each face's UV triangle(s), 1 px dilated
+                px = pix[base_img[obj.data.polygons[fi].material_index].name]
+                Hh, W = px.shape[:2]
+                tri = np.array([tuple(uv[li].uv) for li in obj.data.polygons[fi].loop_indices]) * [W, Hh]
+                lo, hi = np.floor(tri.min(0)).astype(int) - 1, np.ceil(tri.max(0)).astype(int) + 1
+                ys, xs = np.mgrid[max(lo[1], 0):min(hi[1], Hh - 1) + 1, max(lo[0], 0):min(hi[0], W - 1) + 1]
+                q = np.stack([xs.ravel() + 0.5, ys.ravel() + 0.5], 1)
+                inside = np.zeros(len(q), bool)
+                for t in range(1, len(tri) - 1):
+                    a_, b_, c_ = tri[0], tri[t], tri[t + 1]
+                    m = np.array([b_ - a_, c_ - a_]).T
+                    if abs(np.linalg.det(m)) < 1e-9:
+                        continue
+                    l = np.linalg.solve(m, (q - a_).T).T
+                    inside |= (l[:, 0] >= -0.05) & (l[:, 1] >= -0.05) & (l.sum(1) <= 1.05)
+                px[ys.ravel()[inside], xs.ravel()[inside], :3] = tone
+            for img in {base_img[obj.data.polygons[fi].material_index] for fi in paint}:
+                img.pixels[:] = pix[img.name].ravel()
+                img.update()
+        delete_faces(obj, drop)
+        return {"deleted": len(drop), "repainted": len(paint), "beyond_reach": far}
+
+    def skin_lock(obj, base, regions):
+        """Cloth faces over shown skin at rest (inside 3 cm) give their vertices that skin's own weights, inverse
+        square by distance, so cloth and the skin under it bend about the same joints (F-390 #2)."""
+        from mathutils.bvhtree import BVHTree
+        me = obj.data
+        bvh = BVHTree.FromPolygons([v.co for v in me.vertices], [tuple(p.vertices) for p in me.polygons])
+        acc = {}
+        for r in regions:
+            o = base[r]
+            names = {g.index: g.name for g in o.vertex_groups}
+            for v in o.data.vertices:
+                p = o.matrix_world @ v.co
+                loc, nor, fi, _ = bvh.find_nearest(p, 0.03)
+                if loc is None or (p - loc).dot(nor) >= 0:
+                    continue
+                for k in me.polygons[fi].vertices:
+                    w = 1.0 / ((me.vertices[k].co - p).length + 0.01) ** 2
+                    a = acc.setdefault(k, {})
+                    for g in v.groups:
+                        a[names[g.group]] = a.get(names[g.group], 0.0) + w * g.weight
+        for k, a in acc.items():
+            top = sorted(a.items(), key=lambda kv: -kv[1])[:4]
+            t = sum(x for _, x in top)
+            if t > 0:
+                set_weights(obj, [k], [(b, x / t) for b, x in top])
+        return len(acc)
+
+    def relief(obj, base_glb, regions, rounds=6):
+        """Pose-aware clearance (#L141): a cloth face that covered skin leaves in any base clip moves out along its
+        normal by the overshoot + 3 mm, with every face round it (a skin vertex on a shared edge may be tracked on any of
+        them once export reorders vertices), until no clip pokes. Returns the push stats."""
+        import numpy as np
+        arm, skins, acts, new = import_rig(base_glb, regions)
+        mod = obj.modifiers.new("relief", "ARMATURE")
+        mod.object = arm
+        me = obj.data
+        polys = sum(len(p.vertices) > 3 for p in me.polygons)
+        bm = bmesh.new()  # scan the triangles export writes, not non-planar quads (Audy M1: 1 run poke after export)
+        bm.from_mesh(me)
+        bmesh.ops.triangulate(bm, faces=bm.faces[:])
+        bm.to_mesh(me)
+        bm.free()
+        ring = {}
+        for e in me.edges:
+            a, b = e.vertices
+            ring.setdefault(a, set()).add(b)
+            ring.setdefault(b, set()).add(a)
+        moved = np.zeros(len(me.vertices))
+        for r in range(rounds + 1):
+            counts, need = poke_scan(arm, skins, obj, acts)
+            if not need or r == rounds:
+                break
+            push = {}
+            for fi, d in need.items():
+                p = me.polygons[fi]
+                for k in p.vertices:
+                    for j in (k, *ring.get(k, ())):
+                        cand = p.normal * (d + 0.003)
+                        if cand.length > push.get(j, Vector()).length:
+                            push[j] = cand
+            for j, v in push.items():
+                me.vertices[j].co += v
+                moved[j] += v.length
+            me.update()
+        obj.modifiers.remove(mod)
+        for o in new:
+            bpy.data.objects.remove(o, do_unlink=True)
+        for a in acts:
+            bpy.data.actions.remove(a)
+        assert not need, f"relief left pokes after {rounds} rounds: {counts}"
+        hit = moved[moved > 0]
+        top = me.vertices[int(moved.argmax())].co
+        assert moved.max(initial=0) <= RELIEF_MAX_M, (f"relief pushed {moved.max() * 1000:.1f} mm at "
+                                                      f"{tuple(round(x, 3) for x in top)}: a bulge, fix the cloth there")
+        return {"triangulated_polys": polys, "verts": int(len(hit)), "max_mm": round(float(hit.max(initial=0)) * 1000, 1),
+                "median_mm": round(float(np.median(hit)) * 1000, 1) if len(hit) else 0.0,
+                "max_at": [round(x, 3) for x in top] if len(hit) else []}
+
     def build_outfit(name, src, master, table, base_glb, out_dir):
         import numpy as np
         from mathutils.bvhtree import BVHTree
@@ -1207,18 +1310,38 @@ def blender_main(argv):
             k[g] = float(np.clip(radius(bP, bsegs, bones) / radius(V, osegs, bones), kt if g == "arm" else 0.8 * kt,
                                  1.25 * kt))  # arm floor at torso scale keeps pauldrons standing off the sleeve
 
-        # trim the grey mannequin: head, neck, hands (and the scout's bare arms below the cap sleeves)
-        img, px = albedo(obj)
-        rgb, _ = face_colors(obj, px)
-        grey = is_grey(rgb)
+        # spatial trims of the mannequin (F-390 #L139/#L141: no colour test): head, neck above the collar plane,
+        # forearms/hands past one cuff or wrist plane shared by both mirrored arms, bare thigh skin between hem and boot
+        trim = TRIMS[name]
         C = face_centers(obj)
-        fdom = map_weights(C, osegs, s_left, H).argmax(1)
-        dom = np.array(MAP_BONES)[fdom]
-        limb = [f"{s}{b}" for s in ("Left", "Right") for b in (("Arm", "ForeArm", "Hand") if scout else ("Hand",))]
-        cut = (dom == "Head") | (grey & ((dom == "neck") | np.isin(dom, limb)))
-        if not scout:
-            t = seg_dists(C, osegs, MAP_BONES)[1][np.arange(len(C)), fdom]
-            cut |= grey & np.isin(dom, ["LeftForeArm", "RightForeArm"]) & (t > 0.8)
+        cut = np.array(MAP_BONES)[map_weights(C, osegs, s_left, H).argmax(1)] == "Head"
+        cut |= (np.hypot(C[:, 0], C[:, 1] - osegs["neck"][0][1]) < 0.06 * H) & (C[:, 2] > trim["collar"] * H)
+        planes = {}
+        for side, s in (("Left", s_left), ("Right", -s_left)):
+            sh, (wr, tip) = osegs[f"{side}Arm"][0], osegs[f"{side}Hand"]
+            d = (tip - sh) / np.linalg.norm(tip - sh)
+            off = C - sh
+            u = off @ d
+            perp = np.linalg.norm(off - u[:, None] * d, axis=1)
+            on_arm = (C[:, 0] * s > 0.08 * H) & (perp < 0.08 * H)
+            if "cuff" in trim:
+                planes[side] = trim["cuff"] * H
+            else:  # the sleeve runs wrist_overlap metres past the base wrist (the conform scales the hand by lb/lo)
+                lo_, lb = np.linalg.norm(tip - wr), np.linalg.norm(bsegs[f"{side}Hand"][1] - bsegs[f"{side}Hand"][0])
+                uw = float((wr - sh) @ d)
+                planes[side] = uw + trim["wrist_overlap"] * lo_ / lb
+                r_w = float(np.percentile(perp[on_arm & (u > uw - 0.02 * H) & (u < uw)], 90))
+                cut |= on_arm & (u > uw) & (perp > r_w)  # past the wrist only the cuff tube stays: no thumb root
+            cut |= on_arm & (u > planes[side])
+        if "thigh" in trim:
+            z0, z1 = trim["thigh"][0] * H, trim["thigh"][1] * H
+            dl, _ = seg_dists(C, osegs, ("LeftUpLeg", "LeftLeg", "RightUpLeg", "RightLeg"))
+            dl = dl.min(1)
+            mid = (C[:, 2] > z0 + 0.05 * H) & (C[:, 2] < z1 - 0.03 * H) & (dl < 0.06 * H)
+            fit = np.polyfit(C[mid, 2], dl[mid], 1)  # bare thigh radius; boot cuff and shorts stand off it
+            # margin by height: tight at the boot cuff, wide on the oval bare thigh, tight again at the shorts hem
+            margin = np.where(C[:, 2] < 0.29 * H, 0.005, np.where(C[:, 2] < 0.455 * H, 0.012, 0.007)) * H
+            cut |= (C[:, 2] > z0) & (C[:, 2] < z1) & (dl < np.polyval(fit, C[:, 2]) + margin)
         delete_faces(obj, np.flatnonzero(cut).tolist())
         dropped = drop_islands(obj, 40)
 
@@ -1234,116 +1357,54 @@ def blender_main(argv):
         delete_faces(obj, np.flatnonzero(face_centers(obj)[:, 2] > collar_top).tolist())
         hip_z = (bsegs["LeftUpLeg"][0][2] + bsegs["RightUpLeg"][0][2]) / 2
         knee_z = (bsegs["LeftLeg"][0][2] + bsegs["RightLeg"][0][2]) / 2
+        ankle_z = (bsegs["LeftFoot"][0][2] + bsegs["RightFoot"][0][2]) / 2
         r_thigh = radius(bP, bsegs, ("LeftUpLeg", "RightUpLeg"))
-        legs = {n: bsegs[n] for n in MAP_BONES}
 
         def leg_dist(Q):
-            d, _ = seg_dists(Q, legs, MAP_BONES)
-            idx = [MAP_BONES.index(b) for b in ("LeftUpLeg", "RightUpLeg")]
-            return d[:, idx].min(1)
+            return seg_dists(Q, bsegs, ("LeftUpLeg", "LeftLeg", "RightUpLeg", "RightLeg"))[0].min(1)
         C = face_centers(obj)
         N = face_normals(obj)
         band = (C[:, 2] < hip_z) & (C[:, 2] > knee_z)
         under = band & (N[:, 2] < -0.6) & (leg_dist(C) > 1.1 * r_thigh)
         delete_faces(obj, np.flatnonzero(under).tolist())
         P = np_verts(obj)
-        skirt_v = (P[:, 2] < hip_z) & (P[:, 2] > knee_z - 0.02) & (leg_dist(P) > 1.35 * r_thigh)
+        skirt_v = (P[:, 2] < hip_z) & (P[:, 2] > ankle_z + 0.03) & (leg_dist(P) > 1.35 * r_thigh)
         hem_z = float(P[skirt_v, 2].min()) if skirt_v.any() else knee_z
-        hips_c = bsegs["Hips"][0]
-        if scout:
-            C = face_centers(obj)
-            cos_a = (C[:, 0] - hips_c[0]) / np.hypot(C[:, 0] - hips_c[0], C[:, 1] - hips_c[1])
-            slit_top = hem_z + 0.45 * (hip_z - hem_z)
-            fskirt = (C[:, 2] < slit_top) & (C[:, 2] < hip_z) & (leg_dist(C) > 1.35 * r_thigh)
-            delete_faces(obj, np.flatnonzero(fskirt & (np.abs(cos_a) > 0.92)).tolist())
 
-        # keep visible base skin (face/neck, hands, scout arms) under the cloth
-        shown = [base[r] for r in base if r == "FaceMesh" or (r == "BodyHandsMesh")
-                 or (scout and r == "BodyArmsMesh")]
-        tgt = joined_copy(shown, "ShownSkin")
-        bvh = BVHTree.FromObject(tgt, bpy.context.evaluated_depsgraph_get())
-        grp = obj.vertex_groups.new(name="_wrap")
-        near = [v.index for v in obj.data.vertices if (bvh.find_nearest(v.co, 0.04)[0] is not None)]
-        grp.add(near, 1.0, "REPLACE")
-        sw = obj.modifiers.new("wrap", "SHRINKWRAP")
-        sw.target, sw.wrap_method, sw.wrap_mode, sw.offset, sw.vertex_group = (
-            tgt, "NEAREST_SURFACEPOINT", "OUTSIDE_SURFACE", 0.004, "_wrap")
-        bpy.context.view_layer.objects.active = obj
-        bpy.ops.object.modifier_apply(modifier="wrap")
-        obj.vertex_groups.remove(obj.vertex_groups["_wrap"])
-
-        # accessories sample flat albedo texels of the outfit itself
-        rgb, fuv = face_colors(obj, px)
-        C = face_centers(obj)
-        dl = leg_dist(C)
-
-        def texel(target=None, where=None):
-            if target is not None:
-                i = int(np.argmin(((rgb - np.array(target)) ** 2).sum(1)))
-            else:
-                i = int(np.flatnonzero(where)[np.argmin(dl[where])])
-            return fuv[i]
-        hem_band = (C[:, 2] < hem_z - 0.01) & (C[:, 2] > hem_z - 0.05) & (dl < 1.6 * r_thigh)
-        legging_uv = texel(where=hem_band if hem_band.any() else (dl < 1.2 * r_thigh)) if scout else None
-        P = np_verts(obj)
-        below = (P[:, 2] < hem_z - 0.01) & (P[:, 2] > hem_z - 0.05)
-        acc = []
-        for side in ("Left", "Right") if scout else ():  # leggings under the slit skirt; the vanguard has trousers
-            h, kn = bsegs[f"{side}UpLeg"]
-            r_low = min(r_thigh, float(np.median(leg_dist(P[below]))) * 0.97) if below.any() else r_thigh
-            zs = [hip_z + 0.01, (hip_z + hem_z) / 2, hem_z - 0.012]
-            pts = [h + (kn - h) * (h[2] - z) / (h[2] - kn[2]) for z in zs]
-            acc.append(solid(f"Liner{side}", *tube(pts, [r_thigh * 0.98, r_thigh * 0.95, r_low], 12), legging_uv, None))
-        spine02 = bsegs["Spine02"][0]
-        if scout:
-            out = np.array([-s_left * 0.94, 0.34, 0.0])  # right hip, a little behind the side: reads as worn
-            zc = spine02[2] - 0.035
-            q = P[:, :2] - hips_c[:2]
-            sec = (np.abs(P[:, 2] - zc) < 0.026) & (q @ out[:2] > 0) & (np.abs(q[:, 0] * out[1] - q[:, 1] * out[0]) < 0.03)
-            r = float(np.percentile((P[sec, :2] - hips_c[:2]) @ out[:2], 90)) if sec.any() else 0.12
-            c = np.array([hips_c[0], hips_c[1], zc]) + out * (r + 0.006)  # back face 6 mm into the skirt
-            up = np.array([0, 0, 1.0])
-            brown = texel(target=(0.33, 0.21, 0.12))
-            acc.append(solid("Satchel", *box(c, out, up, (0.032, 0.026, 0.012)), brown, "Hips"))
-            acc.append(solid("SatchelFlap", *box(c + up * 0.012 + out * 0.013, out, up, (0.034, 0.016, 0.003)),
-                             texel(target=(0.24, 0.15, 0.08)), "Hips"))
-            acc.append(solid("SatchelStrap", *box(c + up * 0.034 + out * 0.004, out, up, (0.006, 0.012, 0.004)),
-                             texel(target=(0.24, 0.15, 0.08)), "Hips"))
-            arms = np_verts(base["BodyArmsMesh"])
-            cream = texel(target=(0.88, 0.80, 0.60))
-            green = texel(target=(0.12, 0.32, 0.16))
-
-            def ring_r(p, d):
-                off = arms - p
-                ring = off[np.abs(off @ d) < 0.01]
-                assert len(ring), f"no base arm skin around {p}"
-                return float(np.median(np.linalg.norm(ring - (ring @ d)[:, None] * d, axis=1)))
-            for side in ("Left", "Right"):  # the I23D tunic came sleeveless; the plate has green cap sleeves
-                h, t = bsegs[f"{side}Arm"]
-                d = (t - h) / np.linalg.norm(t - h)
-                r0 = ring_r(h + (t - h) * 0.2, d)
-                pts = [h - d * 0.012, h + (t - h) * 0.18, h + (t - h) * 0.33]
-                acc.append(solid(f"CapSleeve{side}", *tube(pts, [r0 + 0.010, r0 + 0.009, r0 + 0.012], 12), green, None))
-                acc.append(solid(f"CapTrim{side}", *tube([h + (t - h) * 0.325, h + (t - h) * 0.36],
-                                                         [r0 + 0.0125, r0 + 0.012], 12), cream, None))
-            for side in ("Left", "Right"):
-                e, wr = bsegs[f"{side}ForeArm"]
-                d = (wr - e) / np.linalg.norm(wr - e)
-                pts = [e + (wr - e) * t for t in (0.68, 0.82, 0.96)]
-                radii = [ring_r(p, d) + 0.004 for p in pts]
-                acc.append(solid(f"Wrap{side}", *tube(pts, radii, 10), cream, None))
         snap = normal_snapshot(obj)
-        decimate(obj, BUDGET[name][0] - 40 - sum(tris([a]) for a in acc))
+        decimate(obj, BUDGET[name][0] - 40)
         transfer_normals(obj, snap)
-        for a in acc:
-            a.data.materials.append(obj.data.materials[0])
-            for poly in a.data.polygons:
-                poly.use_smooth = False
-        bpy.ops.object.select_all(action="DESELECT")
-        for a in [obj, *acc]:
-            a.select_set(True)
-        bpy.context.view_layer.objects.active = obj
-        bpy.ops.object.join()
+        hidden = {f"Body{r.capitalize()}Mesh" for r in OUTFITS[name]}
+        crust = {}
+        if scout:
+            bm = bmesh.new()  # < 2 mm slivers have noise normals: a poke tracked on one flips sides (#L141)
+            bm.from_mesh(obj.data)
+            bmesh.ops.dissolve_degenerate(bm, dist=0.002, edges=bm.edges)
+            bm.to_mesh(obj.data)
+            bm.free()
+            obj.data.update()
+            crust = slate_crust(obj, base, hidden)
+
+        # shown base skin keeps clear of the cloth over it (#L141 H3c): OUTSIDE moves only vertices inside the skin or
+        # nearer than the offset, so boots and coat tails keep their shape
+        for region, offset in (("FaceMesh", 0.004), ("BodyHandsMesh", 0.004), ("BodyArmsMesh", 0.006),
+                               ("BodyLegsMesh", 0.008)):
+            if region in hidden:
+                continue
+            tgt = joined_copy([base[region]], "ShownSkin")
+            bvh = BVHTree.FromObject(tgt, bpy.context.evaluated_depsgraph_get())
+            near = [v.index for v in obj.data.vertices if (bvh.find_nearest(v.co, 0.04)[0] is not None)]
+            if not near:
+                continue
+            grp = obj.vertex_groups.new(name="_wrap")
+            grp.add(near, 1.0, "REPLACE")
+            sw = obj.modifiers.new("wrap", "SHRINKWRAP")
+            sw.target, sw.wrap_method, sw.wrap_mode, sw.offset, sw.vertex_group = (
+                tgt, "NEAREST_SURFACEPOINT", "OUTSIDE", offset, "_wrap")
+            bpy.context.view_layer.objects.active = obj
+            bpy.ops.object.modifier_apply(modifier="wrap")
+            obj.vertex_groups.remove(obj.vertex_groups["_wrap"])
+            bpy.data.objects.remove(tgt, do_unlink=True)
 
         # skin weights: nearest base skin, then skirt / rigid-armour overrides
         dt = obj.modifiers.new("dt", "DATA_TRANSFER")
@@ -1357,29 +1418,55 @@ def blender_main(argv):
         for g in list(obj.vertex_groups):
             if g.name in fold:
                 obj.vertex_groups.remove(g)
+        # cloth over shown limb skin rides exactly that skin's weights, so neither moves through the other (#L141 H3c)
+        near_skin = np.full(len(obj.data.vertices), np.inf)
         P = np_verts(obj)
-        marks = {g.index: g.name for g in obj.vertex_groups if g.name.startswith("_acc")}
-        tag = {v.index: next((marks[g.group] for g in v.groups if g.group in marks), None) for v in obj.data.vertices}
-        for g in [g for g in obj.vertex_groups if g.name.startswith("_acc")]:
-            obj.vertex_groups.remove(g)
-        sk = np.flatnonzero((P[:, 2] < hip_z) & (P[:, 2] > hem_z - 0.005) & (leg_dist(P) > 1.35 * r_thigh))
-        sk = [int(i) for i in sk if tag[int(i)] is None]
-        for i in sk:
+        owner = np.array(MAP_BONES)[seg_dists(P, bsegs, MAP_BONES)[0].argmin(1)]  # A-posed elbows sit by the waist
+        for region in ("BodyLegsMesh", "BodyArmsMesh"):
+            if region in hidden:
+                continue
+            bvh = BVHTree.FromObject(base[region], bpy.context.evaluated_depsgraph_get())
+            dist = np.array([bvh.find_nearest(v.co, 0.05)[3] or np.inf for v in obj.data.vertices])
+            limb = np.isin(owner, [b for b in MAP_BONES if BONE_REGION.get(b) in (region, region.replace("Arms", "Hands"))])
+            idx = np.flatnonzero((dist < 0.05) & limb).tolist()
+            near_skin = np.minimum(near_skin, dist)
+            if not idx:
+                continue
+            for g in list(obj.vertex_groups):
+                g.remove(idx)
+            grp = obj.vertex_groups.new(name="_near")
+            grp.add(idx, 1.0, "REPLACE")
+            dt = obj.modifiers.new("dt", "DATA_TRANSFER")
+            dt.object, dt.use_vert_data, dt.data_types_verts, dt.vert_mapping, dt.vertex_group = (
+                base[region], True, {"VGROUP_WEIGHTS"}, "POLYINTERP_NEAREST", "_near")
+            bpy.context.view_layer.objects.active = obj
+            bpy.ops.object.datalayout_transfer(modifier="dt")
+            bpy.ops.object.modifier_apply(modifier="dt")
+            obj.vertex_groups.remove(obj.vertex_groups["_near"])
+        P = np_verts(obj)
+        sk = [int(i) for i in np.flatnonzero((P[:, 2] < hip_z) & (P[:, 2] > hem_z - 0.005)
+                                             & (leg_dist(P) > 1.35 * r_thigh))]
+        gname = {g.index: g.name for g in obj.vertex_groups}
+        for i in sk:  # coat tails swing between hips and thighs; near the skin they fade back to its weights
             f = 0.65 * smoothstep(hip_z, hem_z, P[i, 2])
             sl = smoothstep(-0.03, 0.03, P[i, 0] * s_left)
-            set_weights(obj, [i], [(b, x) for b, x in (("Hips", 1 - f), ("LeftUpLeg", f * sl),
-                                                              ("RightUpLeg", f * (1 - sl))) if x > 0.01])
-        for t in {t for t in tag.values() if t and ":" in t}:
-            set_weights(obj, [i for i, x in tag.items() if x == t], [(t.split(":")[1], 1.0)])
+            a = smoothstep(0.02, 0.045, near_skin[i])
+            row = {gname[g.group]: (1 - a) * g.weight for g in obj.data.vertices[i].groups}
+            for b, x in (("Hips", 1 - f), ("LeftUpLeg", f * sl), ("RightUpLeg", f * (1 - sl))):
+                row[b] = row.get(b, 0.0) + a * x
+            set_weights(obj, [i], [(b, x) for b, x in row.items() if x > 0.01])
         n_rigid = 0
-        if not scout:
-            rgb, _ = face_colors(obj, px)
+        if not scout:  # pauldrons stand off the upper arm, poleyns sit on the knee front: both ride one bone rigidly
             C = face_centers(obj)
-            silver = is_grey(rgb)
+            r_arm = radius(bP, bsegs, ("LeftArm", "RightArm"))
+            r_knee = radius(bP, bsegs, ("LeftLeg", "RightLeg"))
             for side in ("Left", "Right"):
                 sh, kn = bsegs[f"{side}Arm"][0], bsegs[f"{side}Leg"][0]
-                for anchor, bone, rad in ((sh, f"{side}Arm", 0.075), (kn, f"{side}Leg", 0.05)):
-                    hit = silver & (np.linalg.norm(C - anchor, axis=1) < rad)
+                d_arm = seg_dists(C, bsegs, (f"{side}Arm",))[0][:, 0]
+                pauldron = (np.linalg.norm(C - sh, axis=1) < 0.075) & (C[:, 2] > sh[2] - 0.02) & (d_arm > r_arm + 0.008)
+                poleyn = ((np.linalg.norm(C - kn, axis=1) < 0.05) & (np.abs(C[:, 2] - kn[2]) < 0.035)
+                          & (C[:, 1] < kn[1] - 0.5 * r_knee))
+                for hit, bone in ((pauldron, f"{side}Arm"), (poleyn, f"{side}Leg")):
                     vids = {v for i in np.flatnonzero(hit) for v in obj.data.polygons[i].vertices}
                     set_weights(obj, vids, [(bone, 1.0)])
                     n_rigid += len(vids)
@@ -1395,6 +1482,29 @@ def blender_main(argv):
         for i in bare:  # a transfer miss (no weighted source face in reach) copies its nearest weighted neighbour
             j = kd.find(obj.data.vertices[i].co)[1]
             set_weights(obj, [i], [(gname[g.group], g.weight) for g in obj.data.vertices[j].groups if g.weight > 1e-4])
+        shown = [r for r in ("BodyLegsMesh", "BodyArmsMesh") if r not in hidden]
+        locked, relieved = 0, {}
+        if shown:  # the vanguard hides both: its weights and shape stay as they are
+            locked = skin_lock(obj, base, shown)
+            limit4([obj])
+            relieved = relief(obj, base_glb, shown)
+            transfer_normals(obj, snap)  # triangulating drops the custom split normals
+        P = np_verts(obj)
+        x_sym = float(abs(abs(P[:, 0].min()) - abs(P[:, 0].max())))
+        assert x_sym <= 0.01, (f"{name}: L/R extent differs by {x_sym * 1000:.1f} mm (#L139 asymmetric trim): "
+                               f"{P[P[:, 0].argmin()].round(3)} vs {P[P[:, 0].argmax()].round(3)}")
+        wrists = {}
+        if "wrist_overlap" in trim:
+            hands = np.array([tuple(base["BodyHandsMesh"].matrix_world @ v.co)
+                              for v in base["BodyHandsMesh"].data.vertices])
+            for side, s in (("Left", s_left), ("Right", -s_left)):
+                wr, tip = bsegs[f"{side}Hand"]
+                d = (tip - wr) / np.linalg.norm(tip - wr)
+                off = P - wr
+                u = off @ d
+                sleeve = (P[:, 0] * s > 0) & (np.abs(u) < 0.08) & (np.linalg.norm(off - u[:, None] * d, axis=1) < 0.035)
+                wrists[side] = round(float(u[sleeve].max() - ((hands[hands[:, 0] * s > 0] - wr) @ d).min()), 4)
+                assert wrists[side] >= 0.015, f"{name}: {side} sleeve overlaps the hand by {wrists[side] * 1000:.1f} mm"
         new = build_armature(master, table, master["joints"], {})
         rebind([obj], new)
         for o in [o for o in bpy.data.objects if o.type == "MESH" and o is not obj]:
@@ -1412,44 +1522,60 @@ def blender_main(argv):
                     "trim_islands": dropped,
                     "len_ratio": {n: round(float(np.linalg.norm(bsegs[n][1] - bsegs[n][0])
                                                  / np.linalg.norm(osegs[n][1] - osegs[n][0])), 3) for n in MAP_BONES},
-                    "skirt_verts": int(len(sk)), "rigid_armour_verts": n_rigid, "hem_z": round(hem_z, 3)})
-        return rep, P
+                    "skirt_verts": int(len(sk)), "rigid_armour_verts": n_rigid, "hem_z": round(hem_z, 3),
+                    "x_sym_m": round(x_sym, 4), "wrist_overlap_m": wrists, "slate_faces": crust,
+                    "skin_locked_verts": locked, "relief": relieved,
+                    "cut_planes_u": {k: round(v / H, 4) for k, v in planes.items()}})
+        return rep, (P, [tuple(p.vertices) for p in obj.data.polygons])
 
-    def build_capelet(master, table, vanguard_P, out_dir):
-        """Asymmetric navy capelet with silver trim: long over the left back, open at the right front."""
+    def build_capelet(master, table, vanguard, out_dir):
+        """Draped asymmetric half-capelet (F-390 #L139, was a stiff 133-vert slab): navy, silver hem and edges; hugs the
+        left shoulder blade and back 7 mm off the vanguard, 25 cm long at the left back, 8 cm at its open ends."""
         import numpy as np
+        from mathutils.bvhtree import BVHTree
         pilot.reset_scene()
+        vanguard_P, vf = vanguard
+        bvh = BVHTree.FromPolygons([tuple(p) for p in vanguard_P], vf)
         s_left = 1.0 if table["LeftArm"][0].x > 0 else -1.0
         spine, neck = table["Spine"][0], table["neck"][0]
         ax = np.array([spine.x, spine.y])
         rel = vanguard_P[:, :2] - ax
-        vphi = np.arctan2(rel[:, 0], -rel[:, 1])
         vrad = np.hypot(rel[:, 0], rel[:, 1])
-        core = vrad < 0.13
-        long_phi = s_left * math.radians(135)
-        cols = long_phi + s_left * np.linspace(math.radians(-65), math.radians(75), 19)  # left shoulder round the back
-        rings = (0.0, 0.06, 0.25, 0.5, 0.75, 0.9, 1.0)
-        top = neck.z - 0.005
-        drop = [0.06 + 0.08 * (0.5 + 0.5 * math.cos(a - long_phi)) for a in cols]
-        grid = []
-        prev = None
-        for v in rings:
-            row = []
-            for j, a in enumerate(cols):
-                z = top - drop[j] * v
-                dphi = np.abs((vphi - a + math.pi) % (2 * math.pi) - math.pi)
-                sel = core & (dphi < math.radians(12)) & (np.abs(vanguard_P[:, 2] - z) < 0.015)
-                r = float(vrad[sel].max()) + 0.008 if sel.any() else 0.06
-                if prev is not None:
-                    r = max(r, prev[j])  # hangs straight, never tucks in; no wing flare
-                row.append(r)
-            prev = row
-            grid.append([(ax[0] + r * math.sin(a), ax[1] - r * math.cos(a),
-                          top - dd * v) for r, a, dd in zip(row, cols, drop)])
+        long_phi = s_left * math.radians(155)
+        cols = s_left * np.linspace(math.radians(110), math.radians(235), 23)  # left shoulder blade round the back:
+        # from 60 deg the front columns ray-hit the A-posed arm and stood off it as a pale chest slab (F-390 #4)
+        top = min(neck.z, float(np.percentile(vanguard_P[vrad < 0.08, 2], 99.5))) - 0.004  # on the collar, not above
+        t = np.linspace(0, 1, len(cols))
+        taper = np.array([smoothstep(0, 0.4, x) * smoothstep(1, 0.6, x) for x in t])  # short open ends clear the arms
+        drop = 0.08 + 0.17 * (0.5 + 0.5 * np.cos(cols - long_phi)) ** 2 * taper
+        head = (0.0, 0.008, 0.018, 0.03, 0.045)  # dense rows over the shoulder slope, then even rows to the hem
+
+        def depth(j):
+            return list(head) + list(np.linspace(0.065, drop[j], 7))
+        nr = len(head) + 7
+
+        def surface(a, z):
+            """Outermost vanguard surface within 16 cm of the spine axis at heading a, height z (ray cast inward)."""
+            out = Vector((math.sin(a), -math.cos(a), 0))
+            hit = bvh.ray_cast(Vector((ax[0], ax[1], z)) + out * 0.3, -out, 0.3)[0]
+            return None if hit is None else math.hypot(hit.x - ax[0], hit.y - ax[1])
+        R = np.zeros((nr, len(cols)))
+        S = np.zeros_like(R)
+        for j, a in enumerate(cols):
+            for i, dz in enumerate(depth(j)):
+                sr = surface(a, top - dz)
+                S[i, j] = (sr if sr is not None else (S[i - 1, j] if i else 0.05)) + 0.007
+                R[i, j] = S[i, j] if i < len(head) else max(S[i, j], R[i - 1, j] - 0.004)  # yoke hugs; drape hangs
+        for _ in range(3):  # soften folds across the columns, never into the armour
+            R[len(head):, 1:-1] = np.maximum(S[len(head):, 1:-1], 0.25 * R[len(head):, :-2] + 0.5 * R[len(head):, 1:-1]
+                                             + 0.25 * R[len(head):, 2:])
+        grid = [[(ax[0] + R[i, j] * math.sin(a), ax[1] - R[i, j] * math.cos(a), top - depth(j)[i])
+                 for j, a in enumerate(cols)] for i in range(nr)]
+        rings = [i / (nr - 1) for i in range(nr)]
         nc = len(cols)
         verts = [p for row in grid for p in row]
         faces = [[i * nc + j, i * nc + j + 1, (i + 1) * nc + j + 1, (i + 1) * nc + j]
-                 for i in range(len(rings) - 1) for j in range(nc - 1)]
+                 for i in range(nr - 1) for j in range(nc - 1)]
         me = bpy.data.meshes.new("CapeletMesh")
         me.from_pydata(verts, [], faces)
         uv = me.uv_layers.new(name="UVMap")
@@ -1459,13 +1585,15 @@ def blender_main(argv):
         for poly in me.polygons:
             poly.use_smooth = True
         me.update()
+        gap = np.array([bvh.find_nearest(Vector(p))[3] for row in grid[:len(head)] for p in row])
         obj = bpy.data.objects.new("CapeletMesh", me)
         bpy.context.scene.collection.objects.link(obj)
         img = bpy.data.images.new("Capelet", 32, 64)
         vv = np.linspace(0, 1, 64)[:, None] * np.ones((1, 32))
+        uu = np.ones((64, 1)) * np.linspace(0, 1, 32)[None, :]
         navy = np.array([0.07, 0.11, 0.27]) * (0.85 + 0.25 * vv[..., None])
         silver = np.array([0.80, 0.82, 0.86])
-        trim = ((vv < 0.08) | (vv > 0.94))[..., None]
+        trim = ((vv < 0.04) | (vv > 0.95) | (uu < 0.03) | (uu > 0.97))[..., None]
         rgbimg = np.where(trim, silver, navy)
         img.pixels[:] = np.dstack([rgbimg, np.ones_like(vv)]).astype(np.float32).ravel()
         mat = image_material("Capelet", img)
@@ -1473,22 +1601,22 @@ def blender_main(argv):
         extras = {}
         for side, s in (("l", s_left), ("r", -s_left)):
             j = int(np.argmin(np.abs(np.angle(np.exp(1j * (cols - s * math.radians(150)))))))
-            pts = [Vector(grid[i][j]) + Vector((0, -0.01, 0)) for i in (1, 3, 5, 6)]
+            pts = [Vector(grid[i][j]) for i in (2, 5, 8, nr - 1)]
             for kk in (1, 2, 3):
                 extras[f"sec_cape_{side}b0_{kk}"] = ("Spine" if kk == 1 else f"sec_cape_{side}b0_{kk - 1}",
                                                     pts[kk - 1], pts[kk])
         new = build_armature(master, table, ["Spine"], extras)
         segs = {b.name: (b.head_local.copy(), b.tail_local.copy()) for b in new.data.bones if b.name != "Spine"}
-        spine_share = (1.0, 1.0, 0.6, 0.3, 0.1, 0.0, 0.0)
         for v in me.vertices:
-            i = v.index // nc
+            i, j = divmod(v.index, nc)
+            share = 1 - smoothstep(0.03, 0.16, depth(j)[i])  # the shoulder yoke rides Spine, the drape swings
             sl = smoothstep(-0.04, 0.04, v.co.x * s_left)
-            row = [("Spine", spine_share[i])]
+            row = [("Spine", share)]
             for side, frac in (("l", sl), ("r", 1 - sl)):
                 bones = [f"sec_cape_{side}b0_{kk}" for kk in (1, 2, 3)]
                 raw = {b: 1.0 / (pilot.seg_dist(v.co, *segs[b]) + 0.01) ** 3 for b in bones}
                 tot = sum(raw.values())
-                row += [(b, (1 - spine_share[i]) * frac * x / tot) for b, x in raw.items()]
+                row += [(b, (1 - share) * frac * x / tot) for b, x in raw.items()]
             top4 = sorted((r for r in row if r[1] > 0.02), key=lambda kv: -kv[1])[:4]
             t = sum(x for _, x in top4)
             for b, x in top4:
@@ -1498,7 +1626,100 @@ def blender_main(argv):
         mat.use_backface_culling = False
         limit4([obj])
         pilot.check_influences([obj])
-        return finish("acc_elf_silvercrest_capelet", new, [obj], out_dir, animations=False)
+        rep = finish("acc_elf_silvercrest_capelet", new, [obj], out_dir, animations=False)
+        rep.update({"drop_m": round(float(drop.max()), 3), "yoke_gap_max_m": round(float(gap.max()), 4),
+                    "sec_cape_bones": len(extras)})
+        assert 350 <= rep["tris"] <= 600 and 0.22 <= rep["drop_m"] <= 0.28 and len(extras) <= 6, rep
+        assert rep["yoke_gap_max_m"] <= 0.015, (f"capelet floats {rep['yoke_gap_max_m'] * 1000:.1f} mm off the shoulder"
+                                                f" at {np.array(verts[int(gap.argmax())]).round(3)}, top {top:.3f}")
+        return rep
+
+    def poke_scan(arm, skins, cloth, acts):
+        """Skin vertices covered at rest (inside the cloth, <= 3 cm) that leave the cloth face over them by > 1 mm in 6
+        frames of each clip (#L141): per-clip counts, and per cloth face the largest overshoot (m)."""
+        def sample():
+            dg = bpy.context.evaluated_depsgraph_get()
+            pts = []
+            for o in skins:
+                e = o.evaluated_get(dg)
+                me = e.to_mesh()
+                pts += [o.matrix_world @ v.co for v in me.vertices]
+                e.to_mesh_clear()
+            e = cloth.evaluated_get(dg)
+            me = e.to_mesh()
+            V = [cloth.matrix_world @ v.co for v in me.vertices]
+            F = [tuple(p.vertices) for p in me.polygons]
+            e.to_mesh_clear()
+            return BVHTree.FromPolygons(V, F), V, F, pts
+
+        def rest():
+            arm.animation_data.action = None
+            for pb in arm.pose.bones:
+                pb.matrix_basis.identity()
+            bpy.context.scene.frame_set(0)
+        from mathutils.bvhtree import BVHTree
+        arm.animation_data_create()
+        rest()
+        bvh, V, F, pts = sample()
+        covered = {}  # skin vertex -> the cloth faces over it at rest; tracking them ignores hem-edge exposure
+        for i, p in enumerate(pts):
+            loc, nor, fi, dist = bvh.find_nearest(p, 0.03)
+            if loc is None:
+                continue
+            # every face tied for nearest (a shared edge or vertex): export reorders faces and the BVH may pick any (M1)
+            ties = [f for lc, nr, f, _ in bvh.find_nearest_range(p, dist + 1e-6) if (p - lc).dot(nr) < 0]
+            if ties:
+                covered[i] = ties
+        out, need = {}, {}
+        for act in acts:
+            arm.animation_data.action = act
+            if getattr(act, "slots", None):
+                arm.animation_data.action_slot = act.slots[0]
+            f0, f1 = (int(x) for x in act.frame_range)
+            pokes = set()
+            for f in sorted({round(f0 + (f1 - f0) * t / 5) for t in range(6)}):
+                bpy.context.scene.frame_set(f)
+                bvh, V, F, pts = sample()
+                for i, faces in covered.items():
+                    for fi in faces:
+                        vs = [V[k] for k in F[fi]]
+                        n = (vs[1] - vs[0]).cross(vs[2] - vs[0]).normalized()
+                        off = pts[i] - sum(vs, Vector()) / len(vs)
+                        if off.dot(n) > 0.001 and (off - n * off.dot(n)).length < 0.02:
+                            pokes.add(i)
+                            need[fi] = max(need.get(fi, 0.0), off.dot(n))
+            out[act.name] = len(pokes)
+        rest()
+        out["_covered"] = len(covered)
+        return out, need
+
+    def import_rig(base_glb, regions):
+        """The base GLB's armature, its clips (NLA stripped) and the named skin meshes, added to the scene."""
+        objs0, acts0 = set(bpy.data.objects), set(bpy.data.actions)
+        bpy.ops.import_scene.gltf(filepath=base_glb)
+        new = [o for o in bpy.data.objects if o not in objs0]
+        arm = next(o for o in new if o.type == "ARMATURE")
+        skins = [o for o in new if o.type == "MESH" and o.name.split(".")[0] in regions]
+        assert len(skins) == len(regions), f"{regions} not all in {base_glb}"
+        if arm.animation_data:
+            for t in list(arm.animation_data.nla_tracks):
+                arm.animation_data.nla_tracks.remove(t)
+        acts = [a for a in bpy.data.actions if a not in acts0]
+        assert acts, "base GLB carries no clips"
+        return arm, skins, acts, new
+
+    def clip_poke(base_glb, outfit_glb, regions):
+        """Shown base skin the outfit covers at rest must stay under it in every base clip (#L141 zero poke-through);
+        the outfit mesh rides the base armature, the rest poses being identical."""
+        pilot.reset_scene()
+        arm, skins, acts, _ = import_rig(base_glb, regions)
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=outfit_glb)
+        cloth = next(o for o in bpy.data.objects if o not in before and o.type == "MESH" and o.vertex_groups)
+        for m in cloth.modifiers:
+            if m.type == "ARMATURE":
+                m.object = arm
+        return poke_scan(arm, skins, cloth, acts)[0]
 
     def match_tone(face, body_skin, face_skin):
         """Scale the face skin texture so its median skin tone equals the body texture's (no pale mask face)."""
@@ -1530,7 +1751,8 @@ def blender_main(argv):
                     img.update()
 
     def preview(looks, out_png):
-        """4-angle sheet (front, 3/4, side, back) per look [(glbs, hidden mesh names)] beside the concept plates."""
+        """Per look [(glbs, hidden mesh names)]: 4 angles (front, 3/4, side, back) and 4 close-ups (face + fringe,
+        collar 3/4, left wrist, boots), beside the canonical Linde Folk sheets and the outfit plates."""
         import numpy as np
         tiles = []
         for paths, hidden in looks:
@@ -1556,9 +1778,16 @@ def blender_main(argv):
             sc.collection.objects.link(cam)
             sc.camera = cam
             cam.data.type, cam.data.ortho_scale = "ORTHO", 1.3
-            for deg in (0, 35, 90, 180):
+            rig = next(o for o in bpy.data.objects if o.type == "ARMATURE" and "LeftHand" in o.data.bones)
+            at = lambda b: rig.matrix_world @ rig.data.bones[b].head_local
+            hand, knee, head = at("LeftHand"), at("LeftLeg"), at("Head")
+            shots = [(deg, (0, 0, 0.58), 1.3) for deg in (0, 35, 90, 180)] + [
+                (0, (0, 0, head.z + 0.06), 0.34), (35, (0, 0, at("neck").z - 0.02), 0.40),
+                (0, (hand.x, 0, hand.z), 0.30), (20, (0, 0, knee.z - 0.06), 0.50)]
+            for deg, (cx, cy, cz), scale in shots:
                 a = math.radians(deg)
-                cam.location = (3 * math.sin(a), -3 * math.cos(a), 0.58)
+                cam.data.ortho_scale = scale
+                cam.location = (cx + 3 * math.sin(a), cy - 3 * math.cos(a), cz)
                 cam.rotation_euler = (math.pi / 2, 0, a)
                 sc.render.filepath = out_png + f".{len(tiles)}.png"
                 bpy.ops.render.render(write_still=True)
@@ -1566,8 +1795,8 @@ def blender_main(argv):
                 tiles.append(np.array(im.pixels[:], dtype=np.float32).reshape(640, 384, 4))
                 os.remove(sc.render.filepath)
         refs = []
-        for ref in ("game-client/assets/art/concept/race-elf.png", "game-client/assets/art/classes/elf-swordsman.png",
-                    *args.ref_plates):
+        for ref in ("content/concept-art/images/character-race-lunar-glaze-singer.webp",
+                    "content/concept-art/images/character-race-lineup-six-races.webp", *args.ref_plates):
             im = bpy.data.images.load(ref if os.path.isabs(ref) else os.path.join(REPO, ref))
             im.scale(int(im.size[0] * 640 / im.size[1]), 640)
             refs.append(np.array(im.pixels[:], dtype=np.float32).reshape(640, im.size[0], 4))
@@ -1611,6 +1840,9 @@ def blender_main(argv):
         mm, deg, shared = rest_parity(rest_pose(staged[n]), base_rest)
         assert mm <= 1.0 and deg <= 0.1, f"{n} rest pose off the base: {mm:.3f} mm / {deg:.4f} deg on {shared}"
         report[n]["rest_parity"] = {"max_pos_mm": round(mm, 4), "max_rot_deg": round(deg, 5), "joints": len(shared)}
+    if outfits:
+        for n, regions in ((scout, ("BodyLegsMesh", "BodyArmsMesh")), (vanguard, ("BodyHandsMesh",))):
+            report[n]["clip_poke"] = clip_poke(staged["char_elf_f_base"], staged[n], regions)
     face = report["char_elf_f_base"]["meshes"]["FaceMesh"]
     body = report["char_elf_f_base"]["tris"] - face
     assert face <= FACE_TRIS and body <= BODY_TRIS, f"base split face {face} / body {body} over budget"
@@ -1637,10 +1869,12 @@ def blender_main(argv):
             (bh + [glbs[scout]], hide[scout]),
             (bh + [glbs[vanguard], glbs["acc_elf_silvercrest_capelet"]], hide[vanguard])]
         preview(looks, os.path.join(args.preview_dir, "elf_hero_sheet.png"))
+    with open(os.path.join(args.out_dir, "elf_hero_report.json"), "w") as fh:
+        json.dump(report, fh, indent=1)
     if args.sync_release_cache:
         dst = os.path.join(os.path.dirname(REPO), "_release", "game-client", "studio-cache")
         assert os.path.isdir(dst), f"no _release studio-cache at {dst}"
-        for f in [*published, os.path.join(args.out_dir, "elf_f_pilot.slots.json")]:
+        for f in [*published, *(os.path.join(args.out_dir, n) for n in ("elf_f_pilot.slots.json", "elf_hero_report.json"))]:
             shutil.copy2(f, dst)
         report["synced_to"] = os.path.realpath(dst)
     print("ELF_HERO_REPORT " + json.dumps(report))
