@@ -2934,5 +2934,11 @@
     "title": "Promote stage1_parity_guard checks into verify_hunting_zone_stage1",
     "created_at": "2026-12-09T07:43:03.098163+00:00",
     "promoted_to": "F-387"
+  },
+  {
+    "id": "I-475",
+    "title": "Split godot-client into disjoint 3D Option B lanes (godot-core, godot-world-audio, godot-char-battle)",
+    "created_at": "2026-12-09T08:17:39.740896+00:00",
+    "promoted_to": null
   }
 ]
