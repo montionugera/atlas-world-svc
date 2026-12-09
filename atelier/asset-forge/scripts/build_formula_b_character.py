@@ -1,0 +1,1004 @@
+"""F-393 Formula B builder: private Meshy body+outfit GLBs + VRoid CC0 hair -> modular parts on the base master rig.
+
+Recipe-driven (atelier/asset-forge/recipes/formula_b_linde.json). Height comes only from scale_anchor (via the built
+base GLB, whose joints are read back, never retyped). Per outfit: cut the Meshy head at the collar, scale feet-to-collar
+so the collar seats under the base `neck` joint, weld + neck cap + quadriflow remesh, Smart UV, Cycles CPU DIFFUSE colour bake to
+one BaseColor, data-transfer normals, re-tint mannequin-grey skin texels to the FaceMesh tone, ARMATURE_AUTO onto the
+24-joint master rest pose, coat-tails on sec_hem_* chains, rigid pauldron/knee locks. Hair: VRoid donor hair, HairBack
+stripped, bangs protected through decimation, 4 sec_hair chains. Capelet: draped half-capelet on Spine + sec_cape_*.
+Raw Meshy GLBs are private inputs: outputs go only to the gitignored studio-cache.
+
+  blender -b --factory-startup --python atelier/asset-forge/scripts/build_formula_b_character.py -- \
+      --recipe atelier/asset-forge/recipes/formula_b_linde.json --sources-dir <dir with the Meshy GLBs> \
+      --out-dir game-client/studio-cache [--only NAME ...] [--no-stamp]
+"""
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FORGE = os.path.dirname(HERE)
+REPO = os.path.dirname(os.path.dirname(FORGE))
+sys.path.insert(0, os.path.join(REPO, "scripts", "lib"))
+sys.path.insert(0, HERE)
+from scale_anchor import get_race_height_m  # noqa: E402
+from build_elf_modular_hero import (  # noqa: E402
+    DONORS, SLATE, LicenseError, check_license, leg_core_centres, rest_parity, rest_pose, smoothstep)
+
+CORE = ("Hips", "Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "headfront",
+        *(f"{s}{b}" for s in ("Left", "Right")
+          for b in ("Shoulder", "Arm", "ForeArm", "Hand", "UpLeg", "Leg", "Foot", "ToeBase")))
+NO_DEFORM_OUTFIT = ("Head", "head_end", "headfront")  # the collar follows neck/Spine, never head turns
+OUTFIT_RIGHTS = ("owner-generated Meshy AI Linde Folk outfit (private input, never committed); "
+                 "Formula B remesh+bake by F-393 build_formula_b_character.py")
+HAIR_RIGHTS = "CC0 (VRoid Studio sample model {donor}); F-393 build_formula_b_character.py"
+CAPELET_RIGHTS = "atlas-original (procedural Blender, F-393 build_formula_b_character.py)"
+HIDE_ALL = ["torso", "arms", "legs", "hands", "feet"]
+
+
+def gl_to_blender(m):
+    """World position of a glTF (Y-up, +Z forward) joint matrix in Blender space (Z-up, -Y forward)."""
+    return (m[0][3], -m[2][3], m[1][3])
+
+
+def base_joints(base_glb):
+    """Master joint heads read back from the built base GLB, in Blender space."""
+    pose = rest_pose(base_glb)
+    missing = [n for n in CORE if n not in pose]
+    assert not missing, f"{base_glb} lacks master joints {missing}"
+    return {n: gl_to_blender(pose[n]) for n in CORE}
+
+
+def joint_table(pos):
+    """(head, tail) per master joint: the F-386 joint_table rule (tails at the child head, roll 0), so the rebuilt
+    armature exports the base's exact rest matrices."""
+    add = lambda a, d: tuple(x + y for x, y in zip(a, d))  # noqa: E731
+    tail_of = {"Hips": "Spine02", "Spine02": "Spine01", "Spine01": "Spine", "Spine": "neck", "neck": "Head",
+               "Head": "head_end"}
+    t = {n: (pos[n], pos[c]) for n, c in tail_of.items()}
+    t["head_end"] = (pos["head_end"], add(pos["head_end"], (0, 0, 0.03)))
+    t["headfront"] = (pos["headfront"], add(pos["headfront"], (0, -0.03, 0)))
+    for side in ("Left", "Right"):
+        chain = [f"{side}Shoulder", f"{side}Arm", f"{side}ForeArm", f"{side}Hand"]
+        for a, b in zip(chain, chain[1:]):
+            t[a] = (pos[a], pos[b])
+        d = [h - f for h, f in zip(pos[f"{side}Hand"], pos[f"{side}ForeArm"])]
+        n = math.sqrt(sum(x * x for x in d))
+        t[f"{side}Hand"] = (pos[f"{side}Hand"], add(pos[f"{side}Hand"], [x / n * 0.06 for x in d]))
+        t[f"{side}UpLeg"] = (pos[f"{side}UpLeg"], pos[f"{side}Leg"])
+        t[f"{side}Leg"] = (pos[f"{side}Leg"], pos[f"{side}Foot"])
+        t[f"{side}Foot"] = (pos[f"{side}Foot"], pos[f"{side}ToeBase"])
+        t[f"{side}ToeBase"] = (pos[f"{side}ToeBase"], add(pos[f"{side}ToeBase"], (0, -0.04, 0)))
+    return t
+
+
+def slate_mask(rgb):
+    """Vectorised build_elf_modular_hero.is_slate over an (N, 3) array of sRGB texels."""
+    import numpy as np
+    lum = rgb @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+    return ((rgb[:, 2] - rgb[:, 0] > SLATE["cool"]) & (lum > SLATE["lum"][0]) & (lum < SLATE["lum"][1])
+            & (rgb.max(1) - rgb.min(1) < SLATE["chroma"]))
+
+
+def update_slots(path, recipe):
+    """elf_f_pilot.slots.json: Formula B outfits hide all 5 body regions; the recipe hair joins the slots."""
+    doc = json.load(open(path)) if os.path.exists(path) else {"base": "res://studio-cache/char_elf_f_base.glb",
+                                                               "slots": {}}
+    scene = "res://studio-cache/{}.glb".format
+    for name, o in recipe["outfits"].items():
+        doc["slots"][name] = {"kind": "outfitPart", "scene": scene(name),
+                              "slot": {"slot": "armor", "hideBodyRegions": list(HIDE_ALL),
+                                       "baseSkeleton": recipe["baseGlb"], "rights": OUTFIT_RIGHTS}}
+        for alias in o.get("aliases", []):
+            doc.setdefault("aliases", {})[alias] = name
+        if o.get("capelet"):
+            doc["slots"][o["capelet"]] = {"kind": "hairPart", "scene": scene(o["capelet"]),
+                                          "slot": {"slot": "cape", "attachBone": "Spine", "rights": CAPELET_RIGHTS}}
+    for name, h in recipe["hair"].items():
+        doc["slots"][name] = {"kind": "hairPart", "scene": scene(name),
+                              "slot": {"slot": "hair", "attachBone": "Head",
+                                       "rights": HAIR_RIGHTS.format(donor=h["donor"])}}
+    with open(path, "w") as fh:
+        json.dump(doc, fh, indent=2)
+    return doc
+
+
+# ---------------------------------------------------------------- Blender
+
+def blender_main(argv):
+    import bmesh
+    import bpy
+    import numpy as np
+    from mathutils import Matrix, Vector
+    from mathutils.bvhtree import BVHTree
+
+    ap = argparse.ArgumentParser(prog="build_formula_b_character.py")
+    ap.add_argument("--recipe", required=True)
+    ap.add_argument("--sources-dir", required=True, help="dir holding the private Meshy GLBs named in the recipe")
+    ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--donors", default=DONORS)
+    ap.add_argument("--master", default=os.path.join(FORGE, "rig-reference", "meshy-humanoid.bones.json"))
+    ap.add_argument("--only", nargs="*", default=None)
+    ap.add_argument("--no-stamp", action="store_true")
+    args = ap.parse_args(argv)
+    assert bpy.app.version[:2] >= (4, 5), f"needs Blender 4.5 LTS, got {bpy.app.version_string}"
+    recipe = json.load(open(args.recipe))
+    B = recipe["budgets"]
+    master = json.load(open(args.master))
+    base_glb = os.path.join(args.out_dir, recipe["baseGlb"])
+    pos = base_joints(base_glb)
+    table = {n: (Vector(h), Vector(t)) for n, (h, t) in joint_table(pos).items()}
+    height = get_race_height_m(recipe["race"])
+    top = pos["head_end"][2]
+    assert height * 0.9 < top < height, f"base head top {top:.3f} m does not fit {recipe['race']} {height} m"
+    neck_z, head_z = table["neck"][0].z, table["Head"][0].z
+
+    def reset():
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+
+    def tris(objs):
+        return sum(len(p.vertices) - 2 for o in objs for p in o.data.polygons)
+
+    def verts(obj):
+        a = np.empty(len(obj.data.vertices) * 3, dtype=np.float64)
+        obj.data.vertices.foreach_get("co", a)
+        return a.reshape(-1, 3)
+
+    def activate(obj, *others):
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in (obj, *others):
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = obj
+
+    def armature(joints, extras):
+        arm = bpy.data.armatures.new("Armature")
+        obj = bpy.data.objects.new("Armature", arm)
+        bpy.context.scene.collection.objects.link(obj)
+        activate(obj)
+        bpy.ops.object.mode_set(mode="EDIT")
+        for name in joints:
+            b = arm.edit_bones.new(name)
+            b.head, b.tail, b.roll = table[name][0], table[name][1], 0.0
+        for name, (_, h, t) in extras.items():
+            b = arm.edit_bones.new(name)
+            if (t - h).length < 0.01:  # a collapsed chain band; Blender drops zero-length bones
+                t = h + Vector((0, 0, -0.02))
+            b.head, b.tail, b.roll = h, t, 0.0
+        for name in joints:
+            parent = master["parents"].get(name)
+            if parent and parent in arm.edit_bones:
+                arm.edit_bones[name].parent = arm.edit_bones[parent]
+        for name, (parent, _, _) in extras.items():
+            arm.edit_bones[name].parent = arm.edit_bones[parent]
+        bpy.ops.object.mode_set(mode="OBJECT")
+        return obj
+
+    def bind(objs, arm):
+        for o in objs:
+            o.parent = arm
+            o.matrix_parent_inverse = Matrix.Identity(4)
+            for m in [m for m in o.modifiers if m.type == "ARMATURE"]:
+                o.modifiers.remove(m)
+            o.modifiers.new("Armature", "ARMATURE").object = arm
+
+    def limit4(obj):
+        activate(obj)
+        bpy.ops.object.vertex_group_clean(group_select_mode="ALL", limit=0.01)
+        bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
+        bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
+        bad = [v.index for v in obj.data.vertices if not 1 <= sum(1 for g in v.groups if g.weight > 0) <= 4]
+        assert not bad, f"{obj.name}: {len(bad)} vertices outside 1..4 influences"
+
+    def set_row(obj, vid, row):
+        for g in obj.vertex_groups:
+            g.remove([vid])
+        for b, w in row:
+            if w > 0:
+                (obj.vertex_groups.get(b) or obj.vertex_groups.new(name=b)).add([vid], w, "REPLACE")
+
+    def rows(obj):
+        names = {g.index: g.name for g in obj.vertex_groups}
+        return [[(names[g.group], g.weight) for g in v.groups if g.weight > 0] for v in obj.data.vertices]
+
+    def seg_dist(p, a, b):
+        ab = b - a
+        t = max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared))
+        return (a + ab * t - p).length
+
+    def chain_weights(co, bones, segs):
+        raw = {b: 1.0 / (seg_dist(co, *segs[b]) + 0.01) ** 3 for b in bones}
+        tot = sum(raw.values())
+        return {b: x / tot for b, x in raw.items()}
+
+    def export(path, arm, objs):
+        activate(arm, *objs)
+        bpy.ops.export_scene.gltf(
+            filepath=path, export_format="GLB", use_selection=True, export_yup=True, export_apply=False,
+            export_skins=True, export_influence_nb=4, export_all_influences=False, export_def_bones=False,
+            export_morph=False, export_animations=False, export_extras=False,
+            export_image_format="AUTO", export_jpeg_quality=88, export_materials="EXPORT")
+        return os.path.getsize(path)
+
+    def image_material(name, img, blend="OPAQUE"):
+        mat = bpy.data.materials.new(name)
+        mat.use_nodes = True
+        nt = mat.node_tree
+        bsdf = nt.nodes["Principled BSDF"]
+        bsdf.inputs["Roughness"].default_value, bsdf.inputs["Metallic"].default_value = 0.9, 0.0
+        tex = nt.nodes.new("ShaderNodeTexImage")
+        tex.image = img
+        nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+        if blend == "MASK":  # 1 - (alpha < 0.5): the glTF exporter writes alphaMode MASK
+            lt, inv = nt.nodes.new("ShaderNodeMath"), nt.nodes.new("ShaderNodeMath")
+            lt.operation, lt.inputs[1].default_value = "LESS_THAN", 0.5
+            inv.operation, inv.inputs[0].default_value = "SUBTRACT", 1.0
+            nt.links.new(tex.outputs["Alpha"], lt.inputs[0])
+            nt.links.new(lt.outputs[0], inv.inputs[1])
+            nt.links.new(inv.outputs[0], bsdf.inputs["Alpha"])
+        elif blend == "BLEND":
+            nt.links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
+        nt.nodes.active = tex
+        return mat
+
+    def as_jpeg(img):
+        """Opaque textures ship as JPEG (the exporter keeps a JPEG-backed image as JPEG)."""
+        jpg = os.path.join(bpy.app.tempdir, bpy.path.clean_name(img.name) + ".jpg")
+        bpy.context.scene.render.image_settings.quality = 88
+        img.file_format = "JPEG"
+        img.save(filepath=jpg, quality=88)
+        new = bpy.data.images.load(jpg)
+        img.user_remap(new)
+        return new
+
+    def glb_image(glb, needle):
+        """An embedded image of a GLB, by name substring, loaded into Blender (no scene import)."""
+        import struct
+        data = open(glb, "rb").read()
+        jlen = struct.unpack("<I", data[12:16])[0]
+        doc = json.loads(data[20:20 + jlen])
+        bin_off = 20 + jlen + 8
+        img = next(i for i in doc["images"] if needle in i.get("name", ""))
+        bv = doc["bufferViews"][img["bufferView"]]
+        ext = ".png" if img["mimeType"] == "image/png" else ".jpg"
+        path = os.path.join(bpy.app.tempdir, "fb_" + bpy.path.clean_name(img["name"]) + ext)
+        with open(path, "wb") as fh:
+            start = bin_off + bv.get("byteOffset", 0)
+            fh.write(data[start:start + bv["byteLength"]])
+        return bpy.data.images.load(path)
+
+    def pixels(img):
+        a = np.empty(img.size[0] * img.size[1] * 4, dtype=np.float32)
+        img.pixels.foreach_get(a)
+        return a.reshape(-1, 4)
+
+    def face_skin_tone():
+        p = pixels(glb_image(base_glb, "Face_00"))
+        return np.median(p[(p[:, 3] > 0.5) & (p[:, :3].sum(1) > 1.5), :3], axis=0)
+
+    SKIN = face_skin_tone()
+
+    # ---- outfits
+
+    def import_mesh(path):
+        reset()
+        bpy.ops.import_scene.gltf(filepath=path)
+        meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+        assert len(meshes) == 1, f"{path}: expected one Meshy mesh, got {[o.name for o in meshes]}"
+        obj = meshes[0]
+        obj.data.transform(obj.matrix_world)
+        obj.parent = None
+        obj.matrix_world = Matrix.Identity(4)
+        for o in list(bpy.data.objects):
+            if o is not obj:
+                bpy.data.objects.remove(o, do_unlink=True)
+        return obj
+
+    def base_color_image(obj):
+        for mat in obj.data.materials:
+            bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            link = bsdf.inputs["Base Color"].links[0]
+            node = link.from_node
+            while node.type != "TEX_IMAGE":
+                node = node.inputs[0].links[0].from_node
+            return node.image
+
+    def vertex_colors(obj, img):
+        """sRGB base colour at each vertex's first loop UV."""
+        me = obj.data
+        uv = np.empty(len(me.loops) * 2, dtype=np.float32)
+        me.uv_layers.active.data.foreach_get("uv", uv)
+        vi = np.empty(len(me.loops), dtype=np.int64)
+        me.loops.foreach_get("vertex_index", vi)
+        vuv = np.zeros((len(me.vertices), 2), dtype=np.float32)
+        vuv[vi] = uv.reshape(-1, 2)
+        w, h = img.size
+        px = pixels(img)
+        x = np.clip((vuv[:, 0] % 1.0 * w).astype(int), 0, w - 1)
+        y = np.clip((vuv[:, 1] % 1.0 * h).astype(int), 0, h - 1)
+        return px[y * w + x, :3]
+
+    def collar_top(V, rgb):
+        """Top of the garment around the neck: the highest non-slate vertex in the neck column (the bald mannequin
+        head, ears and neck are all slate skin)."""
+        zmin, H = V[:, 2].min(), np.ptp(V[:, 2])
+        band = (V[:, 2] > zmin + 0.80 * H) & (V[:, 2] < zmin + 0.95 * H)
+        cx, cy = np.median(V[band & (np.abs(V[:, 0]) < 0.05 * H), :2], axis=0)
+        neck = band & (V[:, 2] > zmin + 0.84 * H)
+        r_neck = np.percentile(np.hypot(V[neck, 0] - cx, V[neck, 1] - cy), 30)
+        zs = np.arange(zmin + 0.84 * H, zmin + 0.93 * H, 0.004 * H)
+        width = [np.ptp(V[band & (np.abs(V[:, 2] - z) < 0.002 * H) & (np.abs(V[:, 0] - cx) < 0.06 * H), 0])
+                 if (band & (np.abs(V[:, 2] - z) < 0.002 * H)).any() else np.inf for z in zs]
+        z_narrow = zs[int(np.argmin(width))]  # the bare neck; the collar sits below it, the jaw and face above
+        col = band & (np.hypot(V[:, 0] - cx, V[:, 1] - cy) < 1.6 * r_neck) & (V[:, 2] < z_narrow + 0.01 * H)
+        cloth = col & ~slate_mask(rgb)
+        assert cloth.sum() > 50, f"no collar cloth found in the neck column ({cloth.sum()} vertices)"
+        return float(np.percentile(V[cloth, 2], 99.5)), (float(cx), float(cy))
+
+    def place(obj, rgb):
+        V = verts(obj)
+        zmin = V[:, 2].min()
+        ctop, (cx, cy) = collar_top(V, rgb)
+        target = neck_z - recipe["collarBelowNeckM"]
+        s = (target - 0) / (ctop - zmin)
+        nx, ny = table["neck"][0].x, table["neck"][0].y
+        obj.data.transform(Matrix.Translation((nx, ny, target)) @ Matrix.Scale(s, 4)
+                           @ Matrix.Translation((-cx, -cy, -ctop)))
+        return {"meshy_height": round(float(np.ptp(V[:, 2])), 4), "collar_frac": round((ctop - zmin) / np.ptp(V[:, 2]), 4),
+                "scale": round(s, 5), "collar_z": round(target, 4)}
+
+    def cut_above(obj, z):
+        bm = bmesh.new()
+        bm.from_mesh(obj.data)
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, z),
+                               plane_no=(0, 0, 1), clear_outer=True)
+        bm.to_mesh(obj.data)
+        bm.free()
+
+    def close_surface(bm):
+        """Meshy textured GLBs import split along UV seams only; welding gives back the closed surface, and capping the
+        neck cut keeps it closed (QuadriFlow needs a manifold input)."""
+        bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)
+        loops = boundary_loops(bm)
+        bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        return loops
+
+    def boundary_loops(bm):
+        edges, n = {e for e in bm.edges if e.is_boundary}, 0
+        while edges:
+            n += 1
+            stack = [edges.pop()]
+            while stack:
+                for v in stack.pop().verts:
+                    for e in v.link_edges:
+                        if e in edges:
+                            edges.remove(e)
+                            stack.append(e)
+        return n
+
+    def islands(bm):
+        seen, n = set(), 0
+        for v0 in bm.verts:
+            if v0 in seen:
+                continue
+            n += 1
+            seen.add(v0)
+            stack = [v0]
+            while stack:
+                v = stack.pop()
+                for e in v.link_edges:
+                    w = e.other_vert(v)
+                    if w not in seen:
+                        seen.add(w)
+                        stack.append(w)
+        return n
+
+    def open_edges(bm):
+        return sum(1 for e in bm.edges if not e.is_manifold)
+
+    def remesh(src, quads, input_tris):
+        """Weld + cap the cut, collapse to a size QuadriFlow solves in bounded memory (it is retopologised afterwards,
+        so the asset itself is never collapse-decimated), then QuadriFlow. Returns the remesh and the proxy that
+        the normals transfer from."""
+        proxy = src.copy()
+        proxy.data = src.data.copy()
+        proxy.name = proxy.data.name = "RemeshProxy"
+        bpy.context.scene.collection.objects.link(proxy)
+        proxy.data.materials.clear()
+        bm = bmesh.new()
+        bm.from_mesh(proxy.data)
+        cut_loops = close_surface(bm)
+        welded = (len(bm.faces), open_edges(bm))
+        bm.to_mesh(proxy.data)
+        bm.free()
+        assert welded[1] == 0, f"{welded[1]} open edges after weld + cap"
+        dec = proxy.modifiers.new("Proxy", "DECIMATE")
+        dec.ratio = min(1.0, input_tris / welded[0])
+        activate(proxy)
+        bpy.ops.object.modifier_apply(modifier=dec.name)
+        bm = bmesh.new()
+        bm.from_mesh(proxy.data)
+        if open_edges(bm):  # collapse can pinch a thin shell; re-close it
+            bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.is_manifold], context="VERTS")
+            close_surface(bm)
+        proxy_open = open_edges(bm)
+        bm.to_mesh(proxy.data)
+        bm.free()
+        assert proxy_open == 0, f"{proxy_open} open edges on the QuadriFlow input"
+        tried = []
+        for seed in (7, 3, 11, 19, 23):  # QuadriFlow can tear a thin wrist into a loose island; another seed does not
+            low = proxy.copy()
+            low.data = proxy.data.copy()
+            low.name = low.data.name = "OutfitMesh"
+            bpy.context.scene.collection.objects.link(low)
+            activate(low)
+            bpy.ops.object.quadriflow_remesh(mode="FACES", target_faces=quads, use_mesh_symmetry=False,
+                                             use_preserve_sharp=False, use_preserve_boundary=False,
+                                             preserve_attributes=False, smooth_normals=False, seed=seed)
+            bm = bmesh.new()
+            bm.from_mesh(low.data)
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+            low_open, parts = open_edges(bm), islands(bm)
+            bm.to_mesh(low.data)
+            bm.free()
+            tried.append({"seed": seed, "islands": parts, "open_edges": low_open, "tris": tris([low])})
+            if parts == 1 and low_open == 0 and len(low.data.polygons) < len(proxy.data.polygons):
+                break
+            bpy.data.objects.remove(low, do_unlink=True)
+        else:
+            raise RuntimeError(f"QuadriFlow gave no single closed surface: {tried}")
+        for p in low.data.polygons:
+            p.use_smooth = True
+        return low, proxy, {"route": "weld+cap+collapse+quadriflow", "neck_cut_loops": cut_loops,
+                            "welded_tris": welded[0], "quadriflow_input_tris": len(proxy.data.polygons),
+                            "quadriflow_tries": tried}
+
+    def bake(src, low, name, px):
+        for mat in src.data.materials:  # DIFFUSE colour is base*(1-metallic): bake the plain albedo
+            bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            for sock in ("Metallic", "Transmission Weight"):
+                for link in list(bsdf.inputs[sock].links):
+                    mat.node_tree.links.remove(link)
+                bsdf.inputs[sock].default_value = 0.0
+        activate(low)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.004)
+        bpy.ops.object.mode_set(mode="OBJECT")
+        img = bpy.data.images.new(name + "_BaseColor", px, px, alpha=False)
+        low.data.materials.append(image_material(name, img))
+        sc = bpy.context.scene
+        sc.render.engine = "CYCLES"
+        sc.cycles.device = "CPU"
+        sc.cycles.samples = 1
+        activate(low, src)
+        bpy.ops.object.bake(type="DIFFUSE", pass_filter={"COLOR"}, use_selected_to_active=True,
+                            cage_extrusion=0.012, max_ray_distance=0.04, margin=6, target="IMAGE_TEXTURES")
+        return img
+
+    def transfer_normals(src, low):
+        """DATA_TRANSFER custom normals (nearest face, interpolated) from a source of bounded size. On thin closed
+        cloth the nearest source face can be the inner shell; those loops keep their own polygon normal. Returns how
+        many loops were corrected."""
+        mod = low.modifiers.new("Normals", "DATA_TRANSFER")
+        mod.object, mod.use_loop_data = src, True
+        mod.data_types_loops = {"CUSTOM_NORMAL"}
+        mod.loop_mapping = "POLYINTERP_NEAREST"
+        for p in low.data.polygons:
+            p.use_smooth = True
+        activate(low)
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+        me = low.data
+        normals = [me.corner_normals[li].vector.copy() for li in range(len(me.loops))]
+        flipped = 0
+        for p in me.polygons:
+            for li in p.loop_indices:
+                if normals[li].dot(p.normal) < 0.2:
+                    normals[li] = p.normal.copy()
+                    flipped += 1
+        me.normals_split_custom_set(normals)
+        return flipped
+
+    def raster_mask(low, faces, px):
+        """Texel mask of the given low-poly polygons in UV space (barycentric fill, 2 px grown)."""
+        me = low.data
+        me.calc_loop_triangles()
+        uv = me.uv_layers.active.data
+        mask = np.zeros((px, px), dtype=bool)
+        for t in me.loop_triangles:
+            if t.polygon_index not in faces:
+                continue
+            P = np.array([uv[li].uv[:] for li in t.loops]) * px
+            if not np.isfinite(P).all():
+                continue
+            x0, y0 = np.floor(P.min(0)).astype(int) - 2
+            x1, y1 = np.ceil(P.max(0)).astype(int) + 2
+            xs, ys = np.meshgrid(np.arange(max(0, x0), min(px, x1)), np.arange(max(0, y0), min(px, y1)))
+            q = np.stack([xs.ravel() + 0.5, ys.ravel() + 0.5], 1)
+            a, b, c = P
+            d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+            if abs(d) < 1e-12:
+                continue
+            l1 = ((b[1] - c[1]) * (q[:, 0] - c[0]) + (c[0] - b[0]) * (q[:, 1] - c[1])) / d
+            l2 = ((c[1] - a[1]) * (q[:, 0] - c[0]) + (a[0] - c[0]) * (q[:, 1] - c[1])) / d
+            g = 2.0 / max(1.0, abs(d) ** 0.5)  # ~2 px of barycentric slack
+            inside = (l1 > -g) & (l2 > -g) & (1 - l1 - l2 > -g)
+            mask[q[inside, 1].astype(int), q[inside, 0].astype(int)] = True
+        return mask
+
+    def retint_skin(low, img, skin_bones, ctop):
+        """Mannequin-grey texels on skin faces (nearest base bone in skin_bones, or the collar cap) take the FaceMesh
+        tone, keeping their shading."""
+        segs = {b: table[b] for b in CORE if b not in ("head_end", "headfront")}
+        faces = set()
+        for p in low.data.polygons:
+            c = p.center
+            near = min(segs, key=lambda b: seg_dist(c, *segs[b]))
+            if near in skin_bones or c.z > ctop - 0.03 and math.hypot(c.x - table["neck"][0].x,
+                                                                       c.y - table["neck"][0].y) < 0.06:
+                faces.add(p.index)
+        px = img.size[0]
+        mask = raster_mask(low, faces, px).ravel()
+        P = pixels(img)
+        hit = mask & slate_mask(P[:, :3])
+        if hit.any():
+            lum = P[hit, :3] @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+            P[hit, :3] = np.clip(SKIN[None, :] * (lum / np.median(lum))[:, None], 0, 1)
+            img.pixels.foreach_set(P.ravel())
+            img.update()
+        left = int((mask & slate_mask(P[:, :3])).sum())
+        return {"skin_faces": len(faces), "retinted_texels": int(hit.sum()), "slate_left": left}
+
+    def hem_chains(low, ctop):
+        """4 coat-tail chains (left/right x front/back): vertices below the belt and clear of the leg cores."""
+        V = verts(low)
+        z_belt = table["Spine02"][0].z
+        z_crotch = min(table["LeftLeg"][0].z + 0.6 * (table["LeftUpLeg"][0].z - table["LeftLeg"][0].z), z_belt)
+        out, weights = {}, np.zeros(len(V))
+        zs = np.arange(0.06, z_crotch, 0.02)
+        for s, side in ((1, "l"), (-1, "r")):
+            sv = V[V[:, 0] * s > 0.0]
+            foot = sv[(sv[:, 2] > 0.06) & (sv[:, 2] < 0.12)]
+            seed = (float(np.median(foot[:, 0])), float(np.median(foot[:, 1])))
+            slices = [sv[np.abs(sv[:, 2] - z) < 0.01][:, :2] for z in zs]
+            cores = np.array(leg_core_centres([[tuple(p) for p in sl] for sl in slices], seed, 0.06))
+            idx = np.clip(np.searchsorted(zs, V[:, 2]), 0, len(zs) - 1)
+            d = np.hypot(V[:, 0] - cores[idx, 0], V[:, 1] - cores[idx, 1])
+            on = V[:, 0] * s > 0
+            sep = np.array([smoothstep(0.07, 0.10, x) for x in d])
+            fade = np.array([smoothstep(z_belt, z_belt - 0.15, z) for z in V[:, 2]])
+            weights = np.where(on, sep * fade, weights)
+            for part in ("f", "b"):
+                front = V[:, 1] < cores[idx, 1]
+                pick = V[on & (weights > 0.6) & (front if part == "f" else ~front)]
+                if len(pick) < 30:
+                    continue
+                zhi, zlo = pick[:, 2].max(), pick[:, 2].min()
+                pts = []
+                for k in range(4):
+                    z = zhi - k * (zhi - zlo) * 0.95 / 3
+                    band = pick[np.abs(pick[:, 2] - z) < 0.03]
+                    pts.append(Vector(band.mean(0) if len(band) else pick.mean(0)))
+                out[f"sec_hem_{side}{part}0"] = pts
+        return out, weights
+
+    def rigid_lock(low, rigid):
+        locked = 0
+        for r in rigid:
+            c = table[r["at"]][0]
+            for v in low.data.vertices:
+                if (v.co - c).length < r["radiusM"] and v.co.z > c.z + r["minAboveM"]:
+                    set_row(low, v.index, [(r["bone"], 1.0)])
+                    locked += 1
+        return locked
+
+    def base_neck_profile(bins=16):
+        """Centre and per-angle radius of the base FaceMesh neck just above the collar seat."""
+        reset()
+        bpy.ops.import_scene.gltf(filepath=base_glb)
+        face = next(ob for ob in bpy.data.objects if ob.type == "MESH" and ob.name.startswith("FaceMesh"))
+        V = np.array([(face.matrix_world @ v.co)[:] for v in face.data.vertices])
+        nk = table["neck"][0]
+        band = V[(V[:, 2] > nk.z - 0.02) & (V[:, 2] < nk.z + 0.01)]
+        band = band[np.hypot(band[:, 0] - nk.x, band[:, 1] - nk.y) < 0.08]
+        cx, cy = np.median(band[:, 0]), np.median(band[:, 1])
+        ang = np.arctan2(band[:, 1] - cy, band[:, 0] - cx)
+        r = np.hypot(band[:, 0] - cx, band[:, 1] - cy)
+        k = ((ang + math.pi) / (2 * math.pi) * bins).astype(int) % bins
+        radii = np.array([np.percentile(r[k == i], 25) if (k == i).any() else np.median(r) for i in range(bins)])
+        return float(cx), float(cy), radii
+
+    def hug_neck(low, ctop, profile):
+        """The Meshy mannequin neck stump is wider than the VRoid neck: draw the top band of the neck column to just
+        inside the VRoid neck so the FaceMesh covers it (no ledge, rim or cap shows)."""
+        cx, cy, radii = profile
+        bins = len(radii)
+        moved = 0
+        for v in low.data.vertices:
+            c = v.co
+            dx, dy = c.x - cx, c.y - cy
+            r = math.hypot(dx, dy)
+            w = smoothstep(ctop - 0.025, ctop - 0.008, c.z)
+            target = radii[int((math.atan2(dy, dx) + math.pi) / (2 * math.pi) * bins) % bins] - 0.003
+            if w <= 0 or r < 1e-6 or r > 0.09 or r <= target:
+                continue
+            k = (r + w * (target - r)) / r
+            c.x, c.y = cx + dx * k, cy + dy * k
+            moved += 1
+        low.data.update()
+        return moved
+
+    def build_outfit(name, o):
+        neck_profile = base_neck_profile()
+        src_path = os.path.join(args.sources_dir, o["source"])
+        sha = hashlib.sha256(open(src_path, "rb").read()).hexdigest()
+        src = import_mesh(src_path)
+        src_img = base_color_image(src)
+        rep = place(src, vertex_colors(src, src_img))
+        ctop = rep["collar_z"]
+        cut_above(src, ctop + 0.0005)
+        low, proxy, rep["remesh"] = remesh(src, o["quadFaces"], recipe["remeshInputTris"])
+        rep["neck_hug"] = {"vroid_neck_r": [round(float(neck_profile[2].min()), 4), round(float(neck_profile[2].max()), 4)],
+                           "moved_verts": hug_neck(low, ctop, neck_profile)}
+        img = bake(src, low, name, recipe["bakePx"])
+        rep["tint"] = retint_skin(low, img, set(o["skinBones"]), ctop)
+        rep["remesh"]["normal_loops_kept_own"] = transfer_normals(proxy, low)
+        bpy.data.objects.remove(proxy, do_unlink=True)
+        as_jpeg(img)
+        chains, tail_w = hem_chains(low, ctop) if o.get("hemChains") else ({}, None)
+        extras = {}
+        for chain, pts in chains.items():
+            for k in (1, 2, 3):
+                extras[f"{chain}_{k}"] = ("Hips" if k == 1 else f"{chain}_{k - 1}", pts[k - 1], pts[k])
+        arm = armature(CORE, extras)
+        for b in arm.data.bones:
+            b.use_deform = b.name not in NO_DEFORM_OUTFIT and not b.name.startswith("sec_")
+        activate(arm, low)
+        bpy.context.view_layer.objects.active = arm
+        for ob in (arm, low):  # bone heat loses precision at metre scale (half the verts unsolved): solve at 10x
+            ob.scale = (10, 10, 10)
+        bpy.context.view_layer.update()
+        bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+        for ob in (arm, low):
+            ob.scale = (1, 1, 1)
+        low.matrix_parent_inverse = Matrix.Identity(4)
+        bpy.context.view_layer.update()
+        unweighted = [v.index for v in low.data.vertices if not any(g.weight > 0 for g in v.groups)]
+        segs = {b.name: (b.head_local.copy(), b.tail_local.copy()) for b in arm.data.bones}
+        deform = [b.name for b in arm.data.bones if b.use_deform]
+        for vid in unweighted:  # bone heat leaves islands it cannot solve; nearest deform bone takes them
+            co = low.data.vertices[vid].co
+            set_row(low, vid, [(min(deform, key=lambda b: seg_dist(co, *segs[b])), 1.0)])
+        rep["rigid_locked_verts"] = rigid_lock(low, o.get("rigid", []))
+        if chains:
+            R = rows(low)
+            for v in low.data.vertices:
+                t = float(tail_w[v.index])
+                if t <= 0.02:
+                    continue
+                s = "l" if v.co.x >= 0 else "r"
+                mine = [c for c in chains if c[8] == s]
+                if not mine:
+                    continue
+                fb = {c: 1.0 / len(mine) for c in mine}
+                if len(mine) == 2:
+                    core_y = sum(chains[c][0].y for c in mine) / 2
+                    back = smoothstep(core_y - 0.03, core_y + 0.03, v.co.y)
+                    fb = {c: (back if c[9] == "b" else 1 - back) for c in mine}
+                row = {b: w * (1 - t) for b, w in R[v.index]}
+                for c, share in fb.items():
+                    for b, w in chain_weights(v.co, [f"{c}_{k}" for k in (1, 2, 3)], segs).items():
+                        row[b] = row.get(b, 0) + t * share * w
+                set_row(low, v.index, sorted(row.items(), key=lambda kv: -kv[1])[:4])
+            for b in arm.data.bones:
+                if b.name.startswith("sec_"):
+                    b.use_deform = True
+        for b in arm.data.bones:
+            b.use_deform = True
+        limit4(low)
+        n = tris([low])
+        cap = B["outfitTris"] if o.get("capelet") else B["outfitTrisNoCapelet"]
+        assert n <= cap, f"{name}: {n} tris > {cap} (lower quadFaces)"
+        staged = os.path.join(args.out_dir, name + ".staged.glb")
+        size = export(staged, arm, [low])
+        assert size <= B["outfitBytes"], f"{name}: {size} B > {B['outfitBytes']}"
+        P, F = verts(low), [list(p.vertices) for p in low.data.polygons]
+        rep.update({"tris": n, "bytes": size, "texture_px": list(img.size), "unweighted_fixed": len(unweighted), "source_sha256": sha,
+                    "sec_bones": sorted(extras), "bones": len(arm.data.bones)})
+        return rep, (P, F)
+
+    # ---- capelet (F-389 drape, re-fitted to the Formula B vanguard at the scale_anchor height)
+
+    def build_capelet(name, vanguard):
+        reset()
+        vanguard_P, vf = vanguard
+        bvh = BVHTree.FromPolygons([tuple(p) for p in vanguard_P], vf)
+        s_left = 1.0 if table["LeftArm"][0].x > 0 else -1.0
+        spine, neck = table["Spine"][0], table["neck"][0]
+        ax = np.array([spine.x, spine.y])
+        rel = vanguard_P[:, :2] - ax
+        vrad = np.hypot(rel[:, 0], rel[:, 1])
+        long_phi = s_left * math.radians(155)
+        cols = s_left * np.linspace(math.radians(110), math.radians(235), 23)
+        top = min(neck.z, float(np.percentile(vanguard_P[vrad < 0.08, 2], 99.5))) - 0.004
+        t = np.linspace(0, 1, len(cols))
+        taper = np.array([smoothstep(0, 0.4, x) * smoothstep(1, 0.6, x) for x in t])
+        drop = 0.08 + 0.17 * (0.5 + 0.5 * np.cos(cols - long_phi)) ** 2 * taper
+        head = (0.0, 0.008, 0.018, 0.03, 0.045)
+
+        def depth(j):
+            return list(head) + list(np.linspace(0.065, drop[j], 7))
+        nr = len(head) + 7
+
+        def surface(a, z):
+            out = Vector((math.sin(a), -math.cos(a), 0))
+            hit = bvh.ray_cast(Vector((ax[0], ax[1], z)) + out * 0.3, -out, 0.3)[0]
+            return None if hit is None else math.hypot(hit.x - ax[0], hit.y - ax[1])
+        R = np.zeros((nr, len(cols)))
+        S = np.zeros_like(R)
+        for j, a in enumerate(cols):
+            for i, dz in enumerate(depth(j)):
+                sr = surface(a, top - dz)
+                S[i, j] = (sr if sr is not None else (S[i - 1, j] if i else 0.05)) + 0.007
+                R[i, j] = S[i, j] if i < len(head) else max(S[i, j], R[i - 1, j] - 0.004)
+        for _ in range(3):
+            R[len(head):, 1:-1] = np.maximum(S[len(head):, 1:-1], 0.25 * R[len(head):, :-2] + 0.5 * R[len(head):, 1:-1]
+                                             + 0.25 * R[len(head):, 2:])
+        grid = [[(ax[0] + R[i, j] * math.sin(a), ax[1] - R[i, j] * math.cos(a), top - depth(j)[i])
+                 for j, a in enumerate(cols)] for i in range(nr)]
+        nc = len(cols)
+        me = bpy.data.meshes.new("CapeletMesh")
+        me.from_pydata([p for row in grid for p in row], [],
+                       [[i * nc + j, i * nc + j + 1, (i + 1) * nc + j + 1, (i + 1) * nc + j]
+                        for i in range(nr - 1) for j in range(nc - 1)])
+        uv = me.uv_layers.new(name="UVMap")
+        for loop in me.loops:
+            i, j = divmod(loop.vertex_index, nc)
+            uv.data[loop.index].uv = (j / (nc - 1), 1 - i / (nr - 1))
+        for poly in me.polygons:
+            poly.use_smooth = True
+        gap = np.array([bvh.find_nearest(Vector(p))[3] for row in grid[:len(head)] for p in row])
+        obj = bpy.data.objects.new("CapeletMesh", me)
+        bpy.context.scene.collection.objects.link(obj)
+        img = bpy.data.images.new("Capelet", 32, 64)
+        vv = np.linspace(0, 1, 64)[:, None] * np.ones((1, 32))
+        uu = np.ones((64, 1)) * np.linspace(0, 1, 32)[None, :]
+        navy = np.array([0.07, 0.11, 0.27]) * (0.85 + 0.25 * vv[..., None])
+        trim = ((vv < 0.04) | (vv > 0.95) | (uu < 0.03) | (uu > 0.97))[..., None]
+        rgb = np.where(trim, np.array([0.80, 0.82, 0.86]), navy)
+        img.pixels.foreach_set(np.dstack([rgb, np.ones_like(vv)]).astype(np.float32).ravel())
+        mat = image_material("Capelet", img)
+        mat.use_backface_culling = False
+        me.materials.append(mat)
+        as_jpeg(img)
+        extras = {}
+        for side, s in (("l", s_left), ("r", -s_left)):
+            j = int(np.argmin(np.abs(np.angle(np.exp(1j * (cols - s * math.radians(150)))))))
+            pts = [Vector(grid[i][j]) for i in (2, 5, 8, nr - 1)]
+            for kk in (1, 2, 3):
+                extras[f"sec_cape_{side}b0_{kk}"] = ("Spine" if kk == 1 else f"sec_cape_{side}b0_{kk - 1}",
+                                                    pts[kk - 1], pts[kk])
+        arm = armature(["Spine"], extras)
+        segs = {b.name: (b.head_local.copy(), b.tail_local.copy()) for b in arm.data.bones}
+        for v in me.vertices:
+            i, j = divmod(v.index, nc)
+            share = 1 - smoothstep(0.03, 0.16, depth(j)[i])
+            sl = smoothstep(-0.04, 0.04, v.co.x * s_left)
+            row = [("Spine", share)]
+            for side, frac in (("l", sl), ("r", 1 - sl)):
+                row += [(b, (1 - share) * frac * w) for b, w in
+                        chain_weights(v.co, [f"sec_cape_{side}b0_{kk}" for kk in (1, 2, 3)], segs).items()]
+            top4 = sorted((r for r in row if r[1] > 0.02), key=lambda kv: -kv[1])[:4]
+            tot = sum(x for _, x in top4)
+            set_row(obj, v.index, [(b, x / tot) for b, x in top4])
+        bind([obj], arm)
+        limit4(obj)
+        n = tris([obj])
+        assert n <= B["capeletTris"] and len(extras) <= B["capeletSecBones"], (n, len(extras))
+        staged = os.path.join(args.out_dir, name + ".staged.glb")
+        size = export(staged, arm, [obj])
+        assert size <= B["capeletBytes"], f"{name}: {size} B"
+        return {"tris": n, "bytes": size, "texture_px": [32, 64], "sec_bones": sorted(extras),
+                "drop_m": round(float(drop.max()), 3), "yoke_gap_max_m": round(float(gap.max()), 4)}
+
+    # ---- hair
+
+    def build_hair(name, h):
+        reset()
+        path = os.path.join(args.donors, h["donor"])
+        doc = check_license(path)
+        bpy.ops.import_scene.gltf(filepath=path)
+        arm0 = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+        meshes = [o for o in bpy.data.objects if o.type == "MESH" and o.parent == arm0]
+        hair = next(o for o in meshes if o.name.split(".")[0] == h["mesh"])
+        wb = lambda n: arm0.matrix_world @ arm0.data.bones[n].head_local  # noqa: E731
+        turn = Matrix.Rotation(math.pi, 4, "Z") if wb("J_Bip_L_ToeBase").y > wb("J_Bip_L_Foot").y else Matrix()
+        for o in meshes:
+            if o is not hair:
+                bpy.data.objects.remove(o, do_unlink=True)
+        hair.shape_key_clear()
+        hair.data.transform(hair.matrix_world)
+        hair.parent, hair.matrix_world = None, Matrix.Identity(4)
+        donor_head = turn @ wb("J_Bip_C_Head")
+        donor_feet = 0.0  # VRoid exports stand on the ground plane
+        s = (table["Head"][0].z - donor_feet) / (donor_head.z - donor_feet)
+        hair.data.transform(Matrix.Translation(table["Head"][0]) @ Matrix.Scale(s, 4)
+                            @ Matrix.Translation(-donor_head) @ turn)
+        bpy.data.objects.remove(arm0, do_unlink=True)
+        me = hair.data
+        strip = [i for i, m in enumerate(me.materials) if any(k in m.name for k in h["stripMaterials"])]
+        if strip:
+            bm = bmesh.new()
+            bm.from_mesh(me)
+            bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in strip], context="FACES")
+            bm.to_mesh(me)
+            bm.free()
+        head = table["Head"][0]
+        bangs = hair.vertex_groups.new(name="VG_PROTECT_BANGS")
+        kept = list({v for p in me.polygons if p.center.y < head.y - 0.03 and p.center.z > head.z + 0.035
+                     for v in p.vertices})
+        bangs.add(kept, 1.0, "REPLACE")
+        hi = hair.copy()
+        hi.data = me.copy()
+        bpy.context.scene.collection.objects.link(hi)
+        src_tris = tris([hair])
+        if src_tris > 2 * B["hairTris"]:  # VRoid strands are quad strips: collapse floors at ~1 strip each, so
+            un = hair.modifiers.new("Unsubdiv", "DECIMATE")  # halve the strip resolution first
+            un.decimate_type, un.iterations = "UNSUBDIV", 1
+            activate(hair)
+            bpy.ops.object.modifier_apply(modifier=un.name)
+        if tris([hair]) > B["hairTris"]:
+            mod = hair.modifiers.new("Decimate", "DECIMATE")
+            mod.decimate_type, mod.use_collapse_triangulate = "COLLAPSE", True
+            mod.vertex_group, mod.invert_vertex_group, mod.vertex_group_factor = bangs.name, True, 1000.0
+            target = B["hairTris"] - 20
+            dg = bpy.context.evaluated_depsgraph_get
+            for i in range(24):
+                ev = hair.evaluated_get(dg())
+                have = sum(len(p.vertices) - 2 for p in ev.data.polygons)
+                if have <= target:
+                    break
+                if i == 12:  # the protected bangs set a floor above budget: let them thin a little
+                    mod.vertex_group_factor = 4.0
+                mod.ratio = min(1.0, mod.ratio * target / have)
+            activate(hair)
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+        assert tris([hair]) <= B["hairTris"], f"{name}: {tris([hair])} tris"
+        transfer_normals(hi, hair)
+        bpy.data.objects.remove(hi, do_unlink=True)
+        chains = {}
+        for sgn, side in ((1, "l"), (-1, "r")):
+            for part in ("f", "b"):
+                pick = [v.co for v in me.vertices if v.co.x * sgn > 0.01 and v.co.z < head.z + 0.02
+                        and ((v.co.y < head.y - 0.02) if part == "f" else (v.co.y >= head.y - 0.02))]
+                assert len(pick) > 30, f"hair chain {side}{part}: only {len(pick)} vertices"
+                zlo = min(c.z for c in pick)
+                pts = []
+                for k in range(4):
+                    z = head.z + 0.02 - k * (head.z + 0.02 - zlo) * 0.95 / 3
+                    band = [c for c in pick if abs(c.z - z) < 0.04] or pick
+                    pts.append(sum(band, Vector()) / len(band))
+                pts[0] = Vector((sgn * 0.05, head.y + (0.06 if part == "b" else -0.02), head.z + 0.05))
+                chains[f"sec_hair_{side}{part}0"] = pts
+        extras = {f"{c}_{k}": ("Head" if k == 1 else f"{c}_{k - 1}", p[k - 1], p[k])
+                  for c, p in chains.items() for k in (1, 2, 3)}
+        arm = armature(["Head"], extras)
+        segs = {b.name: (b.head_local.copy(), b.tail_local.copy()) for b in arm.data.bones}
+        ear_z = head.z + 0.02
+        hair.vertex_groups.clear()
+        for v in me.vertices:
+            co = v.co
+            if co.z >= ear_z:
+                set_row(hair, v.index, [("Head", 1.0)])
+                continue
+            side = "l" if co.x >= 0 else "r"
+            part = "f" if co.y < head.y - 0.02 else "b"
+            head_w = smoothstep(ear_z - 0.08, ear_z, co.z)
+            row = [(b, (1 - head_w) * w) for b, w in
+                   chain_weights(co, [f"sec_hair_{side}{part}0_{k}" for k in (1, 2, 3)], segs).items()]
+            row = sorted([r for r in row + [("Head", head_w)] if r[1] > 0.03], key=lambda kv: -kv[1])[:4]
+            tot = sum(x for _, x in row)
+            set_row(hair, v.index, [(b, x / tot) for b, x in row])
+        bind([hair], arm)
+        limit4(hair)
+        lo, hi_c = np.array(h["retint"][0]), np.array(h["retint"][1])
+        modes = {m["name"]: m.get("alphaMode", "OPAQUE") for m in doc["materials"]}
+        done = {}
+        for i, mat in enumerate(me.materials):
+            img = next((n.image for n in mat.node_tree.nodes if n.type == "TEX_IMAGE" and n.image
+                        and not n.image.name.endswith(("_nml", "_out", "_spe")) and "Matcap" not in n.image.name
+                        and "Shader_None" not in n.image.name), None)
+            assert img is not None, f"{mat.name}: no base colour image"
+            if img.name not in done:
+                if max(img.size) > B["texturePx"]:
+                    img.scale(B["texturePx"], B["texturePx"])
+                P = pixels(img)
+                lum = P[:, :3] @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+                lum = (lum - lum.min()) / max(1e-6, np.ptp(lum))
+                P[:, :3] = lo + (hi_c - lo) * lum[:, None] ** 0.8
+                img.pixels.foreach_set(P.ravel())
+                img.update()
+                done[img.name] = img
+            new = image_material(mat.name, img, modes.get(mat.name.split(".")[0], "OPAQUE"))
+            new.use_backface_culling = False
+            me.materials[i] = new
+        staged = os.path.join(args.out_dir, name + ".staged.glb")
+        size = export(staged, arm, [hair])
+        while size > B["hairBytes"]:
+            for img in done.values():
+                img.scale(img.size[0] // 2, img.size[1] // 2)
+            size = export(staged, arm, [hair])
+        return {"tris": tris([hair]), "source_tris": src_tris, "bytes": size, 
+                "texture_px": sorted({tuple(i.size) for i in done.values()}), "sec_bones": sorted(extras),
+                "stripped_materials": len(strip), "bang_verts_protected": len(kept)}
+
+    # ---- run
+
+    os.makedirs(args.out_dir, exist_ok=True)
+    report_path = os.path.join(args.out_dir, recipe["report"])
+    report = {}
+    want = lambda n: args.only is None or n in args.only  # noqa: E731
+    staged = []
+    for name, o in recipe["outfits"].items():
+        if not want(name) and not (o.get("capelet") and want(o["capelet"])):
+            continue
+        rep, geo = build_outfit(name, o)
+        report[name] = rep
+        staged.append(name)
+        if o.get("capelet"):
+            report[o["capelet"]] = build_capelet(o["capelet"], geo)
+            staged.append(o["capelet"])
+    for name, h in recipe["hair"].items():
+        if want(name):
+            report[name] = build_hair(name, h)
+            staged.append(name)
+    base_rest = rest_pose(base_glb)
+    for n in staged:
+        p = os.path.join(args.out_dir, n + ".staged.glb")
+        mm, deg, shared = rest_parity({k: v for k, v in rest_pose(p).items() if k in CORE}, base_rest)
+        assert mm <= B["restPosMm"] and deg <= B["restRotDeg"], f"{n} rest off the base: {mm:.3f} mm / {deg:.4f} deg"
+        report[n]["rest_parity"] = {"max_pos_mm": round(mm, 4), "max_rot_deg": round(deg, 5), "joints": len(shared)}
+    if not args.no_stamp:
+        sha = hashlib.sha256(open(__file__, "rb").read()).hexdigest()
+        for n in staged:
+            subprocess.run(["node", os.path.join(FORGE, "stamp.mjs"), os.path.join(args.out_dir, n + ".staged.glb"),
+                            "--blender", bpy.app.version_string.split()[0], "--blend-sha", sha], check=True)
+    for n in staged:
+        os.replace(os.path.join(args.out_dir, n + ".staged.glb"), os.path.join(args.out_dir, n + ".glb"))
+    for name, o in recipe["outfits"].items():
+        if name in staged:
+            for alias in o.get("aliases", []):
+                shutil.copy2(os.path.join(args.out_dir, name + ".glb"), os.path.join(args.out_dir, alias + ".glb"))
+    update_slots(os.path.join(args.out_dir, recipe["slotsJson"]), recipe)
+    report["base"] = {"neck_z": round(neck_z, 4), "Head_z": round(head_z, 4), "head_end_z": round(top, 4),
+                      "race_height_m": height,
+                      "neck_threshold_z": round(neck_z + B["neckClearanceFrac"] * (head_z - neck_z), 4)}
+    merged = json.load(open(report_path)) if os.path.exists(report_path) else {}  # --only runs add to the report
+    merged.update(report)
+    with open(report_path, "w") as fh:
+        json.dump(merged, fh, indent=1)
+    print("FORMULA_B_REPORT " + json.dumps({n: {k: report[n].get(k) for k in ("tris", "bytes")} for n in staged}))
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    try:
+        blender_main(argv)
+    except LicenseError as err:
+        print(f"LICENSE_REFUSED {err}", file=sys.stderr)
+        sys.exit(2)
+    except Exception:  # blender -b --python exits 0 on an uncaught exception; a failed check must fail the run
+        import traceback
+        traceback.print_exc()
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

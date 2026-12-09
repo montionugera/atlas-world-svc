@@ -45,7 +45,7 @@ BUDGET = {"char_elf_f_base": (5500, 1_100_000), "hair_elf_long_wave": (3500, 600
           "outfit_elf_hearthbloom_scout": (6000, 2_900_000), "outfit_elf_silvercrest_vanguard": (6000, 2_900_000),
           "acc_elf_silvercrest_capelet": (1000, 600_000)}
 LEGACY_ALIAS = {"outfit_elf_cala_knight": "outfit_elf_silvercrest_vanguard"}  # Wave 3B ModularOutfitVerify path
-FACE_TRIS, BODY_TRIS = 2200, 3300
+FACE_TRIS, BODY_TRIS = 2200, 2450  # F-393: base total <= 4,700 (body is a hidden fallback under Formula B outfits)
 MAX_TEX = 1024
 EXPRESSIONS = {"eye_blink": ("Blink", 12), "eye_happy": ("Joy", 2), "eye_angry": ("Angry", 0),
                "eye_surprised": ("Surprised", 4), "eye_sorrow": ("Sorrow", 3)}
@@ -888,8 +888,11 @@ def blender_main(argv):
         out = {}
         for s, side in ((1, "l"), (-1, "r")):
             for part in ("f", "b"):
-                pick = [v.co for v in hair.data.vertices if v.co.x * s > 0.01 and v.co.z < head.z + 0.02
-                        and ((v.co.y < head.y - 0.02) if part == "f" else (v.co.y >= head.y - 0.02))]
+                for cut in (0.02, 0.03, 0.04, 0.05, 0.06):  # short front locks at larger race heights: climb to ear level
+                    pick = [v.co for v in hair.data.vertices if v.co.x * s > 0.01 and v.co.z < head.z + cut
+                            and ((v.co.y < head.y - 0.02) if part == "f" else (v.co.y >= head.y - 0.02))]
+                    if len(pick) > 30:
+                        break
                 assert len(pick) > 30, f"hair chain {side}{part}: only {len(pick)} vertices"
                 zlo = min(c.z for c in pick)
                 pts = []

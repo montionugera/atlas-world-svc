@@ -13,10 +13,22 @@ Designed for hybrid AI 3D Body (Tripo / Meshy) + Clean VRoid 360° Head & Hair c
 """
 
 import math
+import os
+import sys
+
 import bpy
 import bmesh
 import numpy as np
 from mathutils import Matrix, Vector
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts", "lib"))
+from scale_anchor import REFERENCE_HEIGHT_M  # noqa: E402
+
+# Socket and hair-band heights as fractions of figure height (tuned on the original reference build).
+COLLAR_FRAC = 0.8128
+HEAD_SCALE_PER_M = 0.4840
+HAIR_HEAD_FRAC, HAIR_TIP_FRAC = 0.8564, 0.5319
+HAIR_SIDE_HI_FRAC, HAIR_SIDE_LO_FRAC = 0.8670, 0.7926
 
 
 def smoothstep(edge0: float, edge1: float, x: float) -> float:
@@ -85,7 +97,8 @@ def assemble_modular_vroid_head_and_hair(
     ear_style: str = "elf",
     hair_wave: float = 1.0,
     add_gold_hairpin: bool = True,
-    collar_z: float = 0.764,
+    collar_z: float | None = None,
+    figure_height_m: float = REFERENCE_HEIGHT_M,
 ):
     """
     Imports a CC0/VRoid `.vrm` head (and optional separate `.vrm` hair donor), constructs a 100% watertight
@@ -93,6 +106,9 @@ def assemble_modular_vroid_head_and_hair(
     and a separate 3D `HairpinMesh`, all scaled flexibly via `head_scale` around the neck collar socket.
     """
     rot_z = Matrix.Rotation(math.pi, 4, "Z")
+    H = figure_height_m
+    if collar_z is None:
+        collar_z = COLLAR_FRAC * H
 
     before_objs = set(bpy.data.objects)
     before_acts = set(bpy.data.actions)
@@ -344,7 +360,7 @@ def assemble_modular_vroid_head_and_hair(
         vface.data.update()
 
     # 4. Unified Flexible Scale Transform (`transform_vroid_pt`) anchored at the neck collar socket (`collar_z`)
-    base_s = 0.455 * head_scale
+    base_s = HEAD_SCALE_PER_M * H * head_scale
     scale_x, scale_y, scale_z = base_s, base_s * 0.98, base_s
     collar_vroid_z = 1.425
     target_collar_z = collar_z
@@ -628,9 +644,9 @@ def assemble_modular_vroid_head_and_hair(
 
     for vi, v in enumerate(vhair.data.vertices):
         co = v.co
-        if co.z >= 0.805 or co.y < -0.015:
-            if co.z < 0.815 and abs(co.x) > 0.025 and co.y < -0.015:
-                sw = smoothstep(0.815, 0.745, co.z) * 0.45
+        if co.z >= HAIR_HEAD_FRAC * H or co.y < -0.015:
+            if co.z < HAIR_SIDE_HI_FRAC * H and abs(co.x) > 0.025 and co.y < -0.015:
+                sw = smoothstep(HAIR_SIDE_HI_FRAC * H, HAIR_SIDE_LO_FRAC * H, co.z) * 0.45
                 vg_h_head.add([vi], 1.0 - sw, "REPLACE")
                 if co.x > 0:
                     vg_h_l[0].add([vi], sw * 0.65, "REPLACE")
@@ -641,7 +657,7 @@ def assemble_modular_vroid_head_and_hair(
             else:
                 vg_h_head.add([vi], 1.0, "REPLACE")
         else:
-            t_chain = smoothstep(0.805, 0.500, co.z)
+            t_chain = smoothstep(HAIR_HEAD_FRAC * H, HAIR_TIP_FRAC * H, co.z)
             w_chain = t_chain * 0.88
             w1 = w2 = w3 = w4 = 0.0
             if t_chain < 0.25:
