@@ -2928,5 +2928,11 @@
     "title": "Hero female elf modular builder (VRoid CC0 base+hair) and godot-verify textureless GLB guard",
     "created_at": "2026-12-09T07:09:15.574603+00:00",
     "promoted_to": "F-386"
+  },
+  {
+    "id": "I-474",
+    "title": "Promote stage1_parity_guard checks into verify_hunting_zone_stage1",
+    "created_at": "2026-12-09T07:43:03.098163+00:00",
+    "promoted_to": null
   }
 ]
