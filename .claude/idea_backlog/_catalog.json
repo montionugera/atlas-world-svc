@@ -2964,5 +2964,11 @@
     "title": "Centralize playable character scale SSoT in asset-forge",
     "created_at": "2026-12-09T14:01:35.287830+00:00",
     "promoted_to": "F-392"
+  },
+  {
+    "id": "I-480",
+    "title": "Formula B Linde Folk pilot: Meshy body+outfit, VRoid CC0 head/hair, Godot spring cloth",
+    "created_at": "2026-12-09T14:40:21.419806+00:00",
+    "promoted_to": null
   }
 ]
