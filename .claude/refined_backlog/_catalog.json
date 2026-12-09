@@ -5015,9 +5015,11 @@
     "from_idea": "I-473",
     "created_at": "2026-12-09T07:10:34.582441+00:00",
     "claimed_by": "claude-a6c35399",
-    "status": "claimed",
-    "release_version": null,
-    "claimed_at": "2026-12-09T07:11:14.885212+00:00"
+    "status": "shipped",
+    "release_version": "1.40",
+    "claimed_at": "2026-12-09T07:11:14.885212+00:00",
+    "shipped_at": "2026-12-09T07:57:46.169126+00:00",
+    "shipped_sha": "34023c2435291157765d8cbf88d180d897a33d0e"
   },
   {
     "id": "F-387",
