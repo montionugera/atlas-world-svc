@@ -292,7 +292,7 @@ multimesh = SubResource("MM_wheat")
 material_override = ExtResource("m_wheat")
 
 [node name="MillPlinth" type="MeshInstance3D" parent="Massing/L2_KilnYard"]
-transform = Transform3D(-5.3694, 0, -3.1, 0, 2.2822, 0, 2.95, 0, -5.1095, 33.0, 3.2658, -18.2)
+transform = Transform3D(-5.3694, 0, 2.95, 0, 2.2822, 0, -3.1, 0, -5.1095, 33.0, 3.2658, -18.2)
 mesh = SubResource("Mesh_unit_box")
 material_override = SubResource("Mat_cream_ashlar")
 
@@ -384,19 +384,19 @@ material_override = SubResource("Mat_clay_ridge_far")
 multimesh = SubResource("MM_ridge_far")
 
 [node name="L1_TollPillar_W" type="Marker3D" parent="Landmarks"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.35, 0, -52)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.35, 0, -52)
 script = ExtResource("1_anchor")
 ManifestId = "env:hearthbloom-toll-pillar"
 TerrainOffsetY = -0.1
 
 [node name="L1_TollPillar_E" type="Marker3D" parent="Landmarks"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.35, 0, -52)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.35, 0, -52)
 script = ExtResource("1_anchor")
 ManifestId = "env:hearthbloom-toll-pillar"
 TerrainOffsetY = -0.1
 
 [node name="L2_LatticeWindmill" type="Marker3D" parent="Landmarks"]
-transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, 33.0, 0, -18.2)
+transform = Transform3D(-0.866, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866, 33.0, 0, -18.2)
 script = ExtResource("1_anchor")
 ManifestId = "env:hearthbloom-lattice-windmill"
 TerrainOffsetY = -0.15
@@ -404,7 +404,7 @@ SpinChildName = "WindmillRotor"
 SpinRadPerSec = 0.45
 
 [node name="L3_AqueductTriple" type="Marker3D" parent="Landmarks"]
-transform = Transform3D(0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, 0.8192, -8.8, -2.25, 20)
+transform = Transform3D(0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, 0.8192, -8.8, -2.25, 20)
 script = ExtResource("1_anchor")
 ManifestId = "env:hearthbloom-aqueduct-triple"
 UniformScale = 0.8
@@ -1006,7 +1006,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 0, -49.6)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.2, 0, -49.6)
 
 [node name="AqueductFall_1" type="MeshInstance3D" parent="Water"]
-transform = Transform3D(0.7982, 0.0903, -0.5956, -0.2845, 1.0417, -0.2233, 0.5443, 0.3153, 0.7774, -10.4755, -0.105, 22.8052)
+transform = Transform3D(0.7982, -0.2845, 0.5443, 0.0903, 1.0417, 0.3153, -0.5956, -0.2233, 0.7774, -10.4755, -0.105, 22.8052)
 cast_shadow = 0
 mesh = SubResource("Mesh_fall")
 surface_material_override/0 = ExtResource("m_spring_fall")
@@ -1018,7 +1018,7 @@ mesh = SubResource("Mesh_plunge")
 surface_material_override/0 = ExtResource("m_spring_plunge")
 
 [node name="AqueductFall_2" type="MeshInstance3D" parent="Water"]
-transform = Transform3D(0.7804, 0.1575, -0.6052, -0.3316, 1.0417, -0.1564, 0.5485, 0.2923, 0.7834, -8.2377, -0.105, 21.1935)
+transform = Transform3D(0.7804, -0.3316, 0.5485, 0.1575, 1.0417, 0.2923, -0.6052, -0.1564, 0.7834, -8.2377, -0.105, 21.1935)
 cast_shadow = 0
 mesh = SubResource("Mesh_fall")
 surface_material_override/0 = ExtResource("m_spring_fall")
@@ -1030,7 +1030,7 @@ mesh = SubResource("Mesh_plunge")
 surface_material_override/0 = ExtResource("m_spring_plunge")
 
 [node name="AqueductFall_3" type="MeshInstance3D" parent="Water"]
-transform = Transform3D(0.8019, 0.0771, -0.5925, -0.2701, 1.0417, -0.23, 0.5448, 0.313, 0.778, -5.7565, -0.105, 19.4964)
+transform = Transform3D(0.8019, -0.2701, 0.5448, 0.0771, 1.0417, 0.313, -0.5925, -0.23, 0.778, -5.7565, -0.105, 19.4964)
 cast_shadow = 0
 mesh = SubResource("Mesh_fall")
 surface_material_override/0 = ExtResource("m_spring_fall")
