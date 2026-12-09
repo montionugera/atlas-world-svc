@@ -23,6 +23,9 @@ namespace AtlasWorld.Client.World
         public const int ConstraintIterations = 4;
         public const float TeleportResetDistanceM = 0.45f;
 
+        // Head-to-foot rest span of the ~1.0 m chibi rigs the body collider sizes below were tuned on.
+        private const float TunedBodySpanM = 0.72f;
+
         private enum ChainCategory
         {
             BackHair,
@@ -102,6 +105,7 @@ namespace AtlasWorld.Client.World
         private float _stridePhase;
         private float _idleBreathPhase;
         private bool _hasLastOrigin;
+        private float _restBodySpan;
         private float _facingSignZ = 1.0f;
 
         public int ActiveLinkCount => _capeAndHemLinks.Count + _hairLinks.Count;
@@ -145,6 +149,8 @@ namespace AtlasWorld.Client.World
                 _rightLegIdx = _colliderSkeleton.FindBone("RightLeg");
             }
             _facingSignZ = DetectRestFacingSignZ();
+            if (_headBoneIdx >= 0 && _leftFootIdx >= 0)
+                _restBodySpan = _colliderSkeleton.GetBoneGlobalRest(_headBoneIdx).Origin.Y - _colliderSkeleton.GetBoneGlobalRest(_leftFootIdx).Origin.Y;
 
             int boneCount = _skeleton.GetBoneCount();
             var secIndices = new List<int>();
@@ -894,10 +900,13 @@ namespace AtlasWorld.Client.World
                 Transform3D sp = skelWorld * _colliderSkeleton.GetBoneGlobalPose(_spineBoneIdx);
                 // In Godot Y-up glTF space, character faces +Z or -Z; back cloak surface is ~3.5cm behind Spine
                 Vector3 backDir = GetCharacterBackDirectionWorld(skelWorld);
-                return sp.Origin + backDir * 0.042f + new Vector3(0f, 0.025f, 0f);
+                return sp.Origin + (backDir * 0.042f + new Vector3(0f, 0.025f, 0f)) * BodyScale(skelWorld);
             }
-            return skelWorld.Origin + new Vector3(0f, 0.74f, 0f);
+            return skelWorld.Origin + new Vector3(0f, 0.74f * BodyScale(skelWorld), 0f);
         }
+
+        private float BodyScale(Transform3D skelWorld) =>
+            _restBodySpan > 1e-3f ? _restBodySpan * skelWorld.Basis.Y.Length() / TunedBodySpanM : 1f;
 
         private float DetectRestFacingSignZ()
         {
@@ -939,14 +948,15 @@ namespace AtlasWorld.Client.World
             sphereCount = 0;
             capsuleCount = 0;
             Vector3 backDir = GetCharacterBackDirectionWorld(skelWorld);
+            float k = BodyScale(skelWorld);
 
             if (_headBoneIdx >= 0 && sphereCount < spheres.Length)
             {
                 Vector3 headPos = (skelWorld * _colliderSkeleton.GetBoneGlobalPose(_headBoneIdx)).Origin;
                 spheres[sphereCount++] = new SphereCollider
                 {
-                    CenterWorld = headPos + new Vector3(0f, 0.052f, 0f) - backDir * 0.004f,
-                    RadiusM = 0.045f
+                    CenterWorld = headPos + new Vector3(0f, 0.052f * k, 0f) - backDir * 0.004f * k,
+                    RadiusM = 0.045f * k
                 };
             }
 
@@ -955,8 +965,8 @@ namespace AtlasWorld.Client.World
                 Vector3 neckPos = (skelWorld * _colliderSkeleton.GetBoneGlobalPose(_neckBoneIdx)).Origin;
                 spheres[sphereCount++] = new SphereCollider
                 {
-                    CenterWorld = neckPos + backDir * 0.012f,
-                    RadiusM = 0.028f
+                    CenterWorld = neckPos + backDir * 0.012f * k,
+                    RadiusM = 0.028f * k
                 };
             }
 
@@ -965,8 +975,8 @@ namespace AtlasWorld.Client.World
                 Vector3 lsPos = (skelWorld * _colliderSkeleton.GetBoneGlobalPose(_leftShoulderIdx)).Origin;
                 spheres[sphereCount++] = new SphereCollider
                 {
-                    CenterWorld = lsPos + backDir * 0.010f,
-                    RadiusM = 0.028f
+                    CenterWorld = lsPos + backDir * 0.010f * k,
+                    RadiusM = 0.028f * k
                 };
             }
 
@@ -975,8 +985,8 @@ namespace AtlasWorld.Client.World
                 Vector3 rsPos = (skelWorld * _colliderSkeleton.GetBoneGlobalPose(_rightShoulderIdx)).Origin;
                 spheres[sphereCount++] = new SphereCollider
                 {
-                    CenterWorld = rsPos + backDir * 0.010f,
-                    RadiusM = 0.028f
+                    CenterWorld = rsPos + backDir * 0.010f * k,
+                    RadiusM = 0.028f * k
                 };
             }
 
@@ -985,8 +995,8 @@ namespace AtlasWorld.Client.World
                 Vector3 hipsPos = (skelWorld * _colliderSkeleton.GetBoneGlobalPose(_hipsBoneIdx)).Origin;
                 spheres[sphereCount++] = new SphereCollider
                 {
-                    CenterWorld = hipsPos + new Vector3(0f, -0.020f, 0f),
-                    RadiusM = 0.046f
+                    CenterWorld = hipsPos + new Vector3(0f, -0.020f * k, 0f),
+                    RadiusM = 0.046f * k
                 };
             }
 
@@ -996,9 +1006,9 @@ namespace AtlasWorld.Client.World
                 Vector3 spBot = (skelWorld * _colliderSkeleton.GetBoneGlobalPose(_spine01BoneIdx)).Origin;
                 capsules[capsuleCount++] = new CapsuleCollider
                 {
-                    PointAWorld = spTop + backDir * 0.018f + new Vector3(0f, 0.015f, 0f),
-                    PointBWorld = spBot + backDir * 0.022f,
-                    RadiusM = 0.032f
+                    PointAWorld = spTop + backDir * 0.018f * k + new Vector3(0f, 0.015f * k, 0f),
+                    PointBWorld = spBot + backDir * 0.022f * k,
+                    RadiusM = 0.032f * k
                 };
             }
 
@@ -1019,8 +1029,10 @@ namespace AtlasWorld.Client.World
             {
                 PointAWorld = hip,
                 PointBWorld = knee,
-                RadiusM = Mathf.Clamp(thighLen * 0.2f, 0.025f, 0.07f)
+                RadiusM = ThighCapsuleRadius(thighLen)
             };
         }
+
+        public static float ThighCapsuleRadius(float thighLenM) => Mathf.Clamp(thighLenM * 0.2f, 0.025f, 0.07f);
     }
 }
