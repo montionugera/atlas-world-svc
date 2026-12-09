@@ -159,7 +159,7 @@ test("F-389 slot sidecar with outfits: Audy M1 regions, capelet rights, cala_kni
   );
   assert.deepEqual(
     doc.slots.outfit_elf_hearthbloom_scout.slot.hideBodyRegions,
-    ["torso", "legs", "feet"],
+    ["torso", "feet"],
   );
   const cape = doc.slots.acc_elf_silvercrest_capelet;
   assert.equal(cape.slot.attachBone, "Spine");
@@ -202,5 +202,84 @@ test(
       tris("BodyFeetMesh", "Shoes") > 0,
       "the shoe cuff moved to the feet",
     );
+  },
+);
+
+const SOURCE = readFileSync(SCRIPT, "utf8");
+test("F-390 #L139: no colour-based trim, no legacy concept refs", () => {
+  assert.doesNotMatch(SOURCE, /is_grey/);
+  assert.doesNotMatch(SOURCE, /race-elf\.png|elf-swordsman\.png/);
+  assert.match(SOURCE, /character-race-lunar-glaze-singer\.webp/);
+  assert.match(SOURCE, /character-race-lineup-six-races\.webp/);
+});
+
+test("F-390 fringe: 12-16 centre-parted locks", () => {
+  const r = py(
+    "import build_elf_modular_hero as h; print(len(h.FRINGE_HALF) * 2)",
+  );
+  assert.equal(r.status, 0, r.stderr);
+  const n = Number(r.stdout);
+  assert.ok(n >= 12 && n <= 16, `${n}`);
+});
+
+test("F-390 #L141 H3b: the leg axis holds under wide coat tails", () => {
+  // a 5 cm leg ring at (0.10, 0); from the 4th slice up, a dense coat-tail shell flares beside and behind it
+  const r = py(`import json, math, build_elf_modular_hero as h
+slices = []
+for k in range(9):
+    pts = [(0.10 + 0.05 * math.cos(a / 40 * 2 * math.pi), 0.05 * math.sin(a / 40 * 2 * math.pi)) for a in range(40)]
+    if k >= 3:
+        pts += [(0.20 + 0.10 * t / 200, 0.04 - 0.12 * (t % 7) / 6) for t in range(200)]
+    slices.append(pts)
+naive = [sum(p[0] for p in s) / len(s) for s in slices]
+core = h.leg_core_centres(slices, (0.10, 0.0), 0.05 * 1.9)
+print(json.dumps({"naive": naive, "core": core}))`);
+  assert.equal(r.status, 0, r.stderr);
+  const { naive, core } = JSON.parse(r.stdout);
+  assert.ok(naive[8] > 0.2, `the naive mean is dragged out: ${naive[8]}`);
+  for (const [x, y] of core) {
+    assert.ok(Math.hypot(x - 0.1, y) < 0.002, `core centre (${x}, ${y})`);
+  }
+});
+
+const REPORT = join(
+  dirname(SCRIPT),
+  "../../../game-client/studio-cache/elf_hero_report.json",
+);
+test(
+  "F-390 built outfits: L/R symmetric, vanguard wrists overlap the hands, zero clip poke-through, draped capelet",
+  { skip: !existsSync(REPORT) && "outfits not built (gitignored cache)" },
+  () => {
+    const rep = JSON.parse(readFileSync(REPORT, "utf8"));
+    for (const name of [
+      "outfit_elf_hearthbloom_scout",
+      "outfit_elf_silvercrest_vanguard",
+    ]) {
+      assert.ok(
+        rep[name].x_sym_m <= 0.01,
+        `${name} x_sym ${rep[name].x_sym_m}`,
+      );
+      const { _covered, ...clips } = rep[name].clip_poke;
+      assert.ok(_covered > 0, `${name}: no covered skin was checked`);
+      assert.equal(Object.keys(clips).length, 5, JSON.stringify(clips));
+      for (const [clip, n] of Object.entries(clips)) {
+        assert.equal(n, 0, `${name} ${clip}: ${n} skin vertices poke through`);
+      }
+    }
+    const wrists = rep.outfit_elf_silvercrest_vanguard.wrist_overlap_m;
+    assert.deepEqual(Object.keys(wrists).sort(), ["Left", "Right"]);
+    for (const [side, m] of Object.entries(wrists)) {
+      assert.ok(m >= 0.015, `${side} wrist overlap ${m}`);
+    }
+    const cape = rep.acc_elf_silvercrest_capelet;
+    assert.ok(
+      cape.tris >= 350 && cape.tris <= 600,
+      `capelet ${cape.tris} tris`,
+    );
+    assert.ok(
+      cape.drop_m >= 0.22 && cape.drop_m <= 0.28,
+      `drop ${cape.drop_m}`,
+    );
+    assert.ok(cape.sec_cape_bones <= 6);
   },
 );
