@@ -732,17 +732,17 @@
  "staticObstacles": [
   {
    "id": "l1_toll_pillar_w",
-   "min_x": 64.5,
-   "min_y": 16.85,
-   "max_x": 66.8,
-   "max_y": 19.15
+   "min_x": 63.41,
+   "min_y": 16.76,
+   "max_x": 65.89,
+   "max_y": 19.24
   },
   {
    "id": "l1_toll_pillar_e",
-   "min_x": 73.2,
-   "min_y": 16.85,
-   "max_x": 75.5,
-   "max_y": 19.15
+   "min_x": 74.11,
+   "min_y": 16.76,
+   "max_x": 76.59,
+   "max_y": 19.24
   },
   {
    "id": "l2_kiln_drum",
@@ -753,30 +753,72 @@
   },
   {
    "id": "l2_lattice_windmill",
-   "min_x": 101.4,
-   "min_y": 49.4,
-   "max_x": 105.6,
-   "max_y": 53.6
+   "min_x": 98.84,
+   "min_y": 47.7,
+   "max_x": 107.16,
+   "max_y": 55.9
+  },
+  {
+   "id": "l2_shed_post_1",
+   "min_x": 93.1,
+   "min_y": 54.13,
+   "max_x": 93.62,
+   "max_y": 54.66
+  },
+  {
+   "id": "l2_shed_post_2",
+   "min_x": 90.14,
+   "min_y": 57.66,
+   "max_x": 90.66,
+   "max_y": 58.18
+  },
+  {
+   "id": "l2_shed_post_3",
+   "min_x": 90.34,
+   "min_y": 51.82,
+   "max_x": 90.86,
+   "max_y": 52.34
+  },
+  {
+   "id": "l2_shed_post_4",
+   "min_x": 87.38,
+   "min_y": 55.34,
+   "max_x": 87.9,
+   "max_y": 55.87
   },
   {
    "id": "l3_aqueduct_pier_1",
-   "min_x": 62.39,
-   "min_y": 86.79,
-   "max_x": 64.05,
-   "max_y": 88.77
+   "min_x": 56.73,
+   "min_y": 91.58,
+   "max_x": 58.5,
+   "max_y": 93.44
   },
   {
    "id": "l3_aqueduct_pier_2",
-   "min_x": 65.08,
-   "min_y": 86.07,
-   "max_x": 66.74,
-   "max_y": 88.05
+   "min_x": 58.71,
+   "min_y": 90.17,
+   "max_x": 60.52,
+   "max_y": 92.05
+  },
+  {
+   "id": "l3_aqueduct_pier_3",
+   "min_x": 61.04,
+   "min_y": 88.45,
+   "max_x": 62.97,
+   "max_y": 90.42
+  },
+  {
+   "id": "l3_aqueduct_pier_4",
+   "min_x": 63.64,
+   "min_y": 86.57,
+   "max_x": 65.66,
+   "max_y": 88.6
   },
   {
    "id": "l4_tovin_shrine",
    "min_x": 23.88,
-   "min_y": 45.85,
-   "max_x": 28.12,
+   "min_y": 46.09,
+   "max_x": 27.95,
    "max_y": 50.15
   },
   {
@@ -872,38 +914,38 @@
   },
   {
    "id": "l4_overlook_fence_01",
-   "min_x": 15.05,
-   "min_y": 48.2,
-   "max_x": 16.85,
-   "max_y": 50.0
+   "min_x": 14.49,
+   "min_y": 48.33,
+   "max_x": 17.51,
+   "max_y": 49.91
   },
   {
    "id": "l4_overlook_fence_02",
-   "min_x": 12.3,
-   "min_y": 46.2,
-   "max_x": 14.1,
-   "max_y": 48.0
+   "min_x": 12.05,
+   "min_y": 45.87,
+   "max_x": 14.42,
+   "max_y": 48.41
   },
   {
    "id": "l4_overlook_fence_03",
-   "min_x": 10.7,
-   "min_y": 43.3,
-   "max_x": 12.5,
-   "max_y": 45.1
+   "min_x": 11.08,
+   "min_y": 42.67,
+   "max_x": 12.15,
+   "max_y": 45.84
   },
   {
    "id": "l4_overlook_fence_04",
-   "min_x": 10.2,
-   "min_y": 40.1,
-   "max_x": 12.0,
-   "max_y": 41.9
+   "min_x": 10.85,
+   "min_y": 39.45,
+   "max_x": 11.36,
+   "max_y": 42.66
   },
   {
    "id": "l4_overlook_fence_05",
-   "min_x": 10.5,
-   "min_y": 36.9,
-   "max_x": 12.3,
-   "max_y": 38.7
+   "min_x": 10.85,
+   "min_y": 36.27,
+   "max_x": 11.92,
+   "max_y": 39.44
   },
   {
    "id": "tree_01_blossom",
