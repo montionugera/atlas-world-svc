@@ -61,7 +61,7 @@ Executed automatically by `atelier/asset-forge/scripts/run_humanoid_character_pi
 2. **`POST /openapi/v1/remesh`**:
    - `topology: "triangle"`, `target_polycount: 5000`.
 3. **`POST /openapi/v1/auto-rigging`**:
-   - `height_meters: 1.65` (normalized to `0.94m` in Stage 3).
+   - `height_meters: REFERENCE_HEIGHT_M` (`scripts/lib/scale_anchor.py`, read from `character_scale_law`; `forge.config.json#playerScaleAnchor.targetHeightM` mirrors it).
 
 ---
 

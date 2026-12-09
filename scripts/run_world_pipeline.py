@@ -9,7 +9,7 @@ Executes the deterministic 6-stage Studio Owner loop:
 Stages:
   Stage 1 [Top-Down Studio Hierarchy] : python3 scripts/validate_studio_hierarchy.py --check
                                         Verifies World History and Concept -> Continent -> District -> Town or Hunting Area,
-                                        Five-Pillar Quality Checklists, 90-120cm Scale Law, and INV-01..INV-07.
+                                        Five-Pillar Quality Checklists, 110-160cm Scale Law, and INV-01..INV-07.
   Stage 2 [L4 Map & Runtime Compiler] : python3 scripts/compile_world_maps.py (--check)
                                         Compiles playable v3 3D Map Blueprints and content/maps/_manifest.runtime.json.
   Stage 3 [L0-L3 Canon & Spine Gates] : node scripts/check_content.mjs
@@ -37,6 +37,9 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+import scale_anchor  # noqa: E402
 
 sys.dont_write_bytecode = True
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
@@ -215,7 +218,7 @@ def evaluate_studio_quality_and_queue() -> dict:
             kit = doc.get("asset_kit_bindings") or {}
             tile = doc.get("terrain_tile") or {}
             if (
-                kit.get("player_scale_band_meters") == [0.9, 1.2]
+                kit.get("player_scale_band_meters") == list(scale_anchor.HEIGHT_RANGE_M)
                 and float(kit.get("max_grass_height_meters", 1.0)) <= 0.35
                 and float(kit.get("max_bush_height_meters", 1.0)) <= 0.65
                 and float(tile.get("max_terrace_step_meters", 1.0)) <= 0.25
@@ -345,7 +348,7 @@ def main() -> int:
             skip_compile,
         ),
         (
-            "Stage 2b · Verify L4 Map Invariants & 90-120cm Scale Law",
+            "Stage 2b · Verify L4 Map Invariants & 110-160cm Scale Law",
             [sys.executable, "-B", "scripts/compile_world_maps.py", "--check"],
             skip_compile,
         ),
@@ -452,7 +455,7 @@ def main() -> int:
     print(
         f"⏱️  TURN SPEED: {total_ms} ms ({speed_grade} · {cache_hits} cache hits) | "
         f"🎯 QUALITY SCORE: {q['overallQualityScorePct']}% (Canon 5-Pillar: {q['canonChecklistPassRatePct']}%, "
-        f"90-120cm Scale: {q['characterScaleCompliancePct']}%, Invariants: {q['sevenGraphInvariantsStatus']})"
+        f"110-160cm Scale: {q['characterScaleCompliancePct']}%, Invariants: {q['sevenGraphInvariantsStatus']})"
     )
     print(
         f"🗺️  STUDIO NODES: {hc['totalNodes']} total "

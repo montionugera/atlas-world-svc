@@ -18,7 +18,7 @@ all 10 Story Regions, and all 116 Bestiary creatures across 44 playable v3 maps:
   `skerryfast-fjord` on `c12`, `loamspit-bar` on `c13`)
 
 Enforces the Player Scale Anchor:
-- playerScaleBandM: [0.90, 1.20]
+- playerScaleBandM: character_scale_law.height_range_meters (scripts/lib/scale_anchor.py)
 - grass maxHeightM <= 0.35m
 - bush maxHeightM <= 0.65m
 - terrace step <= 0.25m, cliff slope wall > 38 deg
@@ -35,6 +35,9 @@ import re
 import sys
 from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+import scale_anchor  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = ROOT / "content"
@@ -62,7 +65,7 @@ STUDIO_SHARED_ROLES = (
 )
 LEGACY_VECTOR_RE = re.compile(r"-vector(-underlay)?\.[a-z]+$")
 
-PLAYER_SCALE_BAND = [0.9, 1.2]
+PLAYER_SCALE_BAND = list(scale_anchor.HEIGHT_RANGE_M)
 
 # Authoritative configuration for all 9 compiled Wealdmarch (c02) surveyed zone maps
 # (plus freja-south-gate which binds the 10th Wealdmarch surveyed zone: meltwash-terrace / c02/r16).

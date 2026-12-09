@@ -21,6 +21,9 @@ import re
 import sys
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+import scale_anchor  # noqa: E402
+
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_STUDIO_DIR = REPO_ROOT / "content" / "studio"
@@ -56,10 +59,13 @@ CARDINAL_VECTORS = {
 }
 
 
+BOSS_MAX_HEIGHT_M = 40.0
+
+
 def boss_height_and_scale(take: dict) -> tuple[float, float]:
-    """Boss height clamped to the 7.35-40 m law; scale follows when clamped."""
-    raw_height = float(take.get("heightM") or 7.35)
-    height = max(7.35, min(40.0, raw_height))
+    """Boss height clamped to the BOSS_MIN_HEIGHT_M-40 m law; scale follows when clamped."""
+    raw_height = float(take.get("heightM") or scale_anchor.BOSS_MIN_HEIGHT_M)
+    height = max(scale_anchor.BOSS_MIN_HEIGHT_M, min(BOSS_MAX_HEIGHT_M, raw_height))
     if height != raw_height or not take.get("visualScale"):
         return height, round(height / 1.72, 2)
     return height, float(take["visualScale"])
@@ -140,10 +146,11 @@ def _validate_mobs_scale_clamps(mobs_path: Path, errors: list[str]) -> None:
                 if "heightM" in mob and mob["heightM"] is not None:
                     try:
                         h = float(mob["heightM"])
-                        if h < 7.35 or h > 40.0:
+                        if h < scale_anchor.BOSS_MIN_HEIGHT_M or h > BOSS_MAX_HEIGHT_M:
                             mob_id = mob.get("id", f"index_{idx}")
                             errors.append(
-                                f"{mobs_path}: boss mob '{mob_id}' heightM must be within [7.35, 40.0], got {h}"
+                                f"{mobs_path}: boss mob '{mob_id}' heightM must be within "
+                                f"[{scale_anchor.BOSS_MIN_HEIGHT_M}, {BOSS_MAX_HEIGHT_M}], got {h}"
                             )
                     except (ValueError, TypeError):
                         mob_id = mob.get("id", f"index_{idx}")
@@ -262,21 +269,32 @@ def _validate_character_scale_law(
         return
 
     height_range = scale_law.get("height_range_meters")
-    if (
-        not isinstance(height_range, list)
-        or len(height_range) != 2
-        or height_range[0] != 0.90
-        or height_range[1] != 1.20
-    ):
+    range_ok = (
+        isinstance(height_range, list)
+        and len(height_range) == 2
+        and all(_in_range(v, 0.5, 3.0) for v in height_range)
+        and height_range[0] < height_range[1]
+    )
+    if not range_ok:
         errors.append(
-            f"{source_label}: character_scale_law.height_range_meters must be [0.90, 1.20], got {height_range!r}"
+            f"{source_label}: character_scale_law.height_range_meters must be [min, max] metres with min < max, got {height_range!r}"
         )
 
     ref_height = scale_law.get("reference_height_meters")
-    if ref_height != 1.05:
+    if not range_ok or not _in_range(ref_height, height_range[0], height_range[1]):
         errors.append(
-            f"{source_label}: character_scale_law.reference_height_meters must be 1.05, got {ref_height!r}"
+            f"{source_label}: character_scale_law.reference_height_meters must lie within height_range_meters, got {ref_height!r}"
         )
+
+    race_heights = scale_law.get("race_heights_m")
+    if not isinstance(race_heights, dict) or not race_heights:
+        errors.append(f"{source_label}: character_scale_law.race_heights_m must be a non-empty object")
+    elif range_ok:
+        for race, h in race_heights.items():
+            if not _in_range(h, height_range[0], height_range[1]):
+                errors.append(
+                    f"{source_label}: race_heights_m.{race} must lie within {height_range}, got {h!r}"
+                )
 
     head_ratio = scale_law.get("head_to_body_ratio")
     if not isinstance(head_ratio, str) or not head_ratio.startswith("1:6 "):
@@ -299,9 +317,15 @@ def _validate_character_scale_law(
                 f"{source_label}: boss_scale_law.min_multiple_of_reference_height must be >= 7.0, got {boss_multiple!r}"
             )
         boss_height = boss_law.get("min_height_meters")
-        if not isinstance(boss_height, (int, float)) or boss_height < 7.35 or boss_height > 40.0:
+        boss_floor = (
+            round(boss_multiple * ref_height, 2)
+            if _in_range(boss_multiple, 0, 100) and _in_range(ref_height, 0, 100)
+            else None
+        )
+        if boss_floor is None or not _in_range(boss_height, boss_floor, BOSS_MAX_HEIGHT_M):
             errors.append(
-                f"{source_label}: boss_scale_law.min_height_meters must be within [7.35, 40.0], got {boss_height!r}"
+                f"{source_label}: boss_scale_law.min_height_meters must be within "
+                f"[{boss_floor}, {BOSS_MAX_HEIGHT_M}] (multiple x reference height), got {boss_height!r}"
             )
 
     metrics = scale_law.get("environment_metrics")
@@ -346,15 +370,16 @@ def _validate_character_scale_law(
         )
 
     counter_range = metrics.get("prop_counter_height_range_meters")
+    counter_cap = ref_height * 0.7 if _in_range(ref_height, 0, 100) else 0
     if (
         not isinstance(counter_range, list)
         or len(counter_range) != 2
-        or counter_range[0] < 0.50
-        or counter_range[1] > 0.70
+        or not all(_in_range(v, 0.3, counter_cap) for v in counter_range)
         or counter_range[0] > counter_range[1]
     ):
         errors.append(
-            f"{source_label}: prop_counter_height_range_meters must lie within [0.50, 0.70], got {counter_range!r}"
+            f"{source_label}: prop_counter_height_range_meters must lie within [0.30, {counter_cap:.2f}] "
+            f"(<= 70% of reference height), got {counter_range!r}"
         )
 
 
@@ -590,9 +615,21 @@ def _validate_districts_and_nodes(
                 if not isinstance(kit, dict):
                     errors.append(f"{n_path}: missing 'asset_kit_bindings' object")
                 else:
-                    if kit.get("player_scale_band_meters") != [0.90, 1.20]:
+                    law = whc.get("character_scale_law") or {}
+                    law_band = law.get("height_range_meters")
+                    if not isinstance(law_band, list) or kit.get("player_scale_band_meters") != law_band:
                         errors.append(
-                            f"{n_path}: INV-07 violation: asset_kit_bindings.player_scale_band_meters must be [0.90, 1.20]"
+                            f"{n_path}: INV-07 violation: asset_kit_bindings.player_scale_band_meters "
+                            f"must equal character_scale_law.height_range_meters {law_band}"
+                        )
+                    counter_range = (law.get("environment_metrics") or {}).get("prop_counter_height_range_meters")
+                    counter = kit.get("shop_counter_height_meters")
+                    if counter is not None and not (
+                        isinstance(counter_range, list) and _in_range(counter, *counter_range)
+                    ):
+                        errors.append(
+                            f"{n_path}: INV-07 violation: asset_kit_bindings.shop_counter_height_meters {counter!r} "
+                            f"must lie within prop_counter_height_range_meters {counter_range}"
                         )
                     if (kit.get("max_grass_height_meters") or 99) > 0.35:
                         errors.append(

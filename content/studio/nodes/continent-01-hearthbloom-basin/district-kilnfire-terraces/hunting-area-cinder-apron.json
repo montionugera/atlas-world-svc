@@ -161,8 +161,8 @@
   ],
   "asset_kit_bindings": {
     "player_scale_band_meters": [
-      0.9,
-      1.2
+      1.1,
+      1.6
     ],
     "max_grass_height_meters": 0.25,
     "max_bush_height_meters": 0.55,
@@ -184,7 +184,7 @@
     },
     "character_scale_consistency": {
       "verified": true,
-      "evidence": "Grass <= 0.25m, bushes <= 0.55m, terrace steps <= 0.18m, and 14.0m main highway for 1.05m characters."
+      "evidence": "Grass <= 0.25m, bushes <= 0.55m, terrace steps <= 0.18m, and 14.0m main highway for 1.40m characters."
     },
     "spatial_and_ecological_consistency": {
       "verified": true,

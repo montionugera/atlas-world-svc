@@ -32,7 +32,7 @@
   "civilization_style": {
     "culture_archetype": "Windmill lighthouse keepers, reef pilots, and deep-trench divers",
     "architecture_motif": "Whitewashed stone lighthouses, canvas-sailed windmills, and arched tidal causeways",
-    "character_scale_adaptation": "Sea-bridge causeways stand 4.5m wide (>= 3.5m law) with 0.15m sea-wall steps and 0.60m harbor tables for 1.05m adventurers."
+    "character_scale_adaptation": "Sea-bridge causeways stand 4.5m wide (>= 3.5m law) with 0.15m sea-wall steps and 0.85m harbor tables for 1.40m adventurers."
   },
   "travel_links": [
     {
@@ -63,7 +63,7 @@
     },
     "character_scale_consistency": {
       "verified": false,
-      "evidence": "Mystery status: full 1.05m character scale metrics and prop kits will be bound when promoted to Canon."
+      "evidence": "Mystery status: full 1.40m character scale metrics and prop kits will be bound when promoted to Canon."
     },
     "spatial_and_ecological_consistency": {
       "verified": false,

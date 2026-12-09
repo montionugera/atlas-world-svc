@@ -30,13 +30,16 @@ import shutil
 import struct
 import subprocess
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts", "lib"))
+from scale_anchor import get_race_height_m  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FORGE = os.path.dirname(HERE)
 REPO = os.path.dirname(os.path.dirname(FORGE))
 DONORS = os.path.expanduser("~/asset-studio-private/atlas-3d-plan/vroid_bases")
 BASE_DONOR, HAIR_DONOR = "HairSample_Female.vrm", "Sendagaya_Shino.vrm"
-BODY_TOP_M = 1.10  # head top without hair; hair adds ~3 cm (pipelineCharacter heightRange 0.90-1.20)
+HAIR_ALLOWANCE_M = 0.03
+BODY_TOP_M = get_race_height_m("lunar") - HAIR_ALLOWANCE_M  # head top without hair
 ARM_DOWN_DEG = 40.0  # A-pose rest, same arm angle as the F-379 pilot clip table
 BUDGET = {"char_elf_f_base": (5500, 1_100_000), "hair_elf_long_wave": (3500, 600_000),
           "outfit_elf_hearthbloom_scout": (6000, 2_900_000), "outfit_elf_silvercrest_vanguard": (6000, 2_900_000),
