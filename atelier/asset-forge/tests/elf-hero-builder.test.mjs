@@ -1,7 +1,7 @@
 // F-386: build_elf_modular_hero.py's Blender-free contract — license firewall, slot sidecar, rest-pose parity.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -89,4 +89,55 @@ print(json.dumps([h.rest_parity(h.rest_pose(${JSON.stringify(same)}), b)[:2], h.
   assert.ok(mm0 < 1e-9 && deg0 < 1e-4, `${mm0} ${deg0}`);
   assert.ok(Math.abs(mm1 - 2) < 1e-6, `${mm1}`);
   assert.ok(Math.abs(deg1 - 5) < 1e-3, `${deg1}`);
+});
+
+test("F-389 M1/M2: cloth routes to the region its garment covers, never to FaceMesh or BodyLegsMesh", () => {
+  const r = py(`import json, build_elf_modular_hero as h
+print(json.dumps({
+  "collar": [h.is_head_skin("F00_002_01_Tops_01_CLOTH", "neck"), h.region_of("F00_002_01_Tops_01_CLOTH", "neck")],
+  "neck_skin": h.is_head_skin("F00_002_02_Body_00_SKIN", "neck"),
+  "head_skin": h.is_head_skin("F00_002_02_Body_00_SKIN", "Head"),
+  "shoe_cuff": h.region_of("F00_002_01_Shoes_01_CLOTH", "LeftLeg"),
+  "shin_skin": h.region_of("F00_002_02_Body_00_SKIN", "LeftLeg"),
+  "hand_skin": h.region_of("F00_002_02_Body_00_SKIN", "RightHand")}))`);
+  assert.equal(r.status, 0, r.stderr);
+  const got = JSON.parse(r.stdout);
+  assert.deepEqual(got.collar, [false, "BodyTorsoMesh"]);
+  assert.equal(got.neck_skin, true);
+  assert.equal(got.head_skin, true);
+  assert.equal(got.shoe_cuff, "BodyFeetMesh");
+  assert.equal(got.shin_skin, "BodyLegsMesh");
+  assert.equal(got.hand_skin, "BodyHandsMesh");
+});
+
+test("F-389 slot sidecar with outfits: Audy M1 regions, capelet rights, cala_knight alias, all pass checkSlotMeta", () => {
+  const r = py("import json, build_elf_modular_hero as h; print(json.dumps(h.slots_doc(['A.vrm', 'B.vrm'], outfits=True)))");
+  assert.equal(r.status, 0, r.stderr);
+  const doc = JSON.parse(r.stdout);
+  for (const [key, entry] of Object.entries(doc.slots)) {
+    assert.deepEqual(checkSlotMeta(entry.kind, entry.slot), [], key);
+    assert.equal(entry.scene, `res://studio-cache/${key}.glb`);
+  }
+  assert.deepEqual(doc.slots.outfit_elf_silvercrest_vanguard.slot.hideBodyRegions, ["torso", "arms", "legs", "feet"]);
+  assert.deepEqual(doc.slots.outfit_elf_hearthbloom_scout.slot.hideBodyRegions, ["torso", "legs", "feet"]);
+  const cape = doc.slots.acc_elf_silvercrest_capelet;
+  assert.equal(cape.slot.attachBone, "Spine");
+  assert.match(cape.slot.rights, /atlas-original/);
+  assert.equal(doc.aliases.outfit_elf_cala_knight, "outfit_elf_silvercrest_vanguard");
+  assert.equal(doc.slots.outfit_elf_cala_knight, undefined, "the alias is a path shim, not a second slot");
+});
+
+const BUILT_BASE = join(dirname(SCRIPT), "../../../game-client/studio-cache/char_elf_f_base.glb");
+test("F-389 built base: FaceMesh has 0 Tops tris and BodyLegsMesh has 0 Shoes tris", { skip: !existsSync(BUILT_BASE) && "base GLB not built (gitignored cache)" }, () => {
+  const buf = readFileSync(BUILT_BASE);
+  const doc = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString("utf8"));
+  const tris = (mesh, key) =>
+    doc.meshes
+      .find((m) => m.name === mesh)
+      .primitives.filter((p) => doc.materials[p.material].name.includes(key))
+      .reduce((n, p) => n + doc.accessors[p.indices].count / 3, 0);
+  assert.equal(tris("FaceMesh", "Tops"), 0);
+  assert.equal(tris("BodyLegsMesh", "Shoes"), 0);
+  assert.ok(tris("BodyTorsoMesh", "Tops") > 0, "the collar moved to the hideable torso");
+  assert.ok(tris("BodyFeetMesh", "Shoes") > 0, "the shoe cuff moved to the feet");
 });
