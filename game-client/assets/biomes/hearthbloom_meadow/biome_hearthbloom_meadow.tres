@@ -69,11 +69,11 @@ FoliageMaterialsById = Dictionary[String, ShaderMaterial]({
 "res://assets/models/env/maro-bell-v3/kit/maro_hero_tree_emerald.glb": ExtResource("20_mat_tree_canopy"),
 "res://assets/models/env/maro-bell-v3/kit/maro_hero_tree_meshy.glb": ExtResource("20_mat_tree_canopy"),
 "res://assets/models/env/maro-bell-v3/kit/maro_hero_tree_blossom.glb": ExtResource("21_mat_tree_blossom"),
-"res://assets/models/env/maro-bell-v3/kit/maro_v3_volumetric_bushes.glb": ExtResource("22_mat_bush"),
-"res://assets/models/env/maro-bell-v3/kit/maro_v3_volumetric_bushes.glb#MaroV3_VolBush_Lavender": ExtResource("23_mat_bush_lavender")
+"res://assets/biomes/hearthbloom_meadow/hearthbloom_shrub_cards.glb": ExtResource("22_mat_bush"),
+"res://assets/biomes/hearthbloom_meadow/hearthbloom_shrub_cards.glb#Shrub_Lavender": ExtResource("23_mat_bush_lavender")
 })
 FoliageManifestPrefixes = PackedStringArray("env:maro-broadleaf", "env:maro-cypress", "env:maro-apricot", "env:maro-blossom", "env:maro-bush", "env:maro-flower-bush")
-GrassTuftsPerSquareMetre = 7.5
+GrassTuftsPerSquareMetre = 5.0
 ScatterAssetIds = PackedStringArray("env:maro-grass-clover-clump", "env:maro-grass-ember-daisy-clump", "env:maro-grass-clump-a", "env:maro-grass-clump-b")
 ScatterPerSquareMetre = 0.22
 GrassCarpetHalfExtent = 72.0

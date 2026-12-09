@@ -40,7 +40,7 @@ namespace AtlasWorld.Client.World
         private Camera3D? _cam;
         private int _shot = -1;
         private int _frames;
-        private double _fpsSum;
+        private double _frameSecondsSum;
         private int _fpsSamples;
 
         public ZoneShowcaseCapture(PlaytestSandboxRoot sandbox, string outDir)
@@ -89,7 +89,9 @@ namespace AtlasWorld.Client.World
             int needed = _shot == 0 ? FirstShotFrames : ShotFrames;
             if (_frames > needed - 30)
             {
-                _fpsSum += Engine.GetFramesPerSecond();
+                // Frame time of the sampled frames themselves: Engine.GetFramesPerSecond() trails by a second and
+                // still counts the forced chunk reload at the start of the shot.
+                _frameSecondsSum += delta;
                 _fpsSamples++;
             }
             if (_frames < needed)
@@ -114,7 +116,7 @@ namespace AtlasWorld.Client.World
         {
             _shot = index;
             _frames = 0;
-            _fpsSum = 0;
+            _frameSecondsSum = 0;
             _fpsSamples = 0;
             Shot s = _shots[index];
             var cam = _cam!;
@@ -142,7 +144,7 @@ namespace AtlasWorld.Client.World
             Shot s = _shots[_shot];
             long drawCalls = (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);
             long primitives = (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame);
-            double fps = _fpsSamples > 0 ? _fpsSum / _fpsSamples : 0;
+            double fps = _frameSecondsSum > 0 ? _fpsSamples / _frameSecondsSum : 0;
             Image img = GetViewport().GetTexture().GetImage();
             if (img.GetWidth() != ShotW || img.GetHeight() != ShotH)
                 img.Resize(ShotW, ShotH, Image.Interpolation.Lanczos);

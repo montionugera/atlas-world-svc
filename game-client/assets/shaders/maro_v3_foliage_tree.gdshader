@@ -14,6 +14,8 @@ uniform float alpha_scissor : hint_range(0.0, 0.9) = 0.50;
 uniform float use_alpha_scissor : hint_range(0.0, 1.0) = 1.0;
 uniform float albedo_gamma : hint_range(0.8, 1.4) = 1.02;
 uniform float albedo_saturation : hint_range(0.4, 1.4) = 0.76;
+// Opt-in scale on the sunlit band; 1.0 keeps the Maro Bell look.
+uniform float lit_gain : hint_range(0.6, 1.2) = 1.0;
 
 uniform vec4 aerial_haze_color : source_color = vec4(0.56, 0.74, 0.94, 1.0);
 uniform float aerial_haze_strength : hint_range(0.0, 1.0) = 0.35;
@@ -164,7 +166,7 @@ void light() {
 	vec3 shd_col = ALBEDO * cool_shadow * LIGHT_COLOR * 0.40;
 	vec3 lit_green = mix(vec3(1.12, 1.08, 0.89), vec3(1.24, 1.16, 0.86), crest);
 	vec3 lit_other = mix(vec3(1.08, 1.06, 0.98), vec3(1.16, 1.12, 0.97), crest);
-	vec3 lit_col = ALBEDO * LIGHT_COLOR * mix(lit_other, lit_green, is_green);
+	vec3 lit_col = ALBEDO * LIGHT_COLOR * mix(lit_other, lit_green, is_green) * lit_gain;
 	vec3 direct_diff = mix(shd_col, lit_col, cel_lit);
 
 	float view_back = pow(clamp(dot(-LIGHT, VIEW), 0.0, 1.0), 2.8);

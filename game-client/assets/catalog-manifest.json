@@ -7016,6 +7016,24 @@
         "tag": "cala-knight-props-1204",
         "sha256": "d178892877dc2aeb8f7328c0e2ea5413d3b488a44910f80e97303f12e675fd0e"
       }
+    },
+    "env:hearthbloom-horizon-ridges": {
+      "scene": "res://assets/biomes/hearthbloom_meadow/hearthbloom_horizon_ridges.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "hand",
+      "license": "CC0",
+      "tier": "seed",
+      "label": "Horizon Ridges (Hearthbloom Meadow kit)"
+    },
+    "env:hearthbloom-shrub-cards": {
+      "scene": "res://assets/biomes/hearthbloom_meadow/hearthbloom_shrub_cards.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "hand",
+      "license": "CC0",
+      "tier": "seed",
+      "label": "Leaf-Card Shrubs (Hearthbloom Meadow kit)"
     }
   }
 }
