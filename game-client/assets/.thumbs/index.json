@@ -736,6 +736,20 @@
       "h": 200,
       "srcHash": "d59c69ee166eefb7"
     },
+    "res://assets/biomes/hearthbloom_meadow/hearthbloom_horizon_ridges.glb": {
+      "thumb": "ab7bbb15ef84fa63.webp",
+      "bytes": 669184,
+      "w": 256,
+      "h": 256,
+      "srcHash": "38f114210b3d8591"
+    },
+    "res://assets/biomes/hearthbloom_meadow/hearthbloom_shrub_cards.glb": {
+      "thumb": "f177131c5f787522.webp",
+      "bytes": 46188,
+      "w": 256,
+      "h": 223,
+      "srcHash": "979d78362442a8fc"
+    },
     "res://assets/characters/4gtn_forgotten.glb": {
       "thumb": "94672f24b8fad226.webp",
       "bytes": 2892348,
