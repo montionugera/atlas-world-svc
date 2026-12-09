@@ -33,9 +33,9 @@ namespace AtlasWorld.Client.World
         private const string KitDir = "res://assets/models/env/maro-bell-v3/kit/";
         private const string CleanDir = "res://assets/models/env/maro-clean/";
         private const string V2KitDir = "res://assets/models/env/maro-bell-v2/kit/";
-        private const string HeroTreeEmeraldRes = KitDir + "maro_hero_tree_emerald.glb";
-        private const string HeroTreeBlossomRes = KitDir + "maro_hero_tree_blossom.glb";
-        private const string HeroTreeMeshyRes = KitDir + "maro_hero_tree_meshy.glb";
+        private const string FluffyTreeEmeraldRes = "res://assets/models/env/maro-clean/tree_emerald_fluffy.glb";
+        private const string FluffyTreeBlossomRes = "res://assets/models/env/maro-clean/tree_blossom_fluffy.glb";
+        private const string FluffyCanopyNode = "CanopyCore";
         private const string VolumetricBushesRes = KitDir + "maro_v3_volumetric_bushes.glb";
         private const string GateTowerRes = KitDir + "maro_v3_gate_tower.glb";
         private const string GateArchBridgeRes = KitDir + "maro_v3_gate_arch_bridge.glb";
@@ -727,9 +727,9 @@ namespace AtlasWorld.Client.World
             var rockMediumItems = new List<Transform3D>();
 
             // Extract normalized local offsets + merged AABBs for each prototype once
-            var emeraldProto = LoadNormalizedPrototypeMesh(HeroTreeEmeraldRes, null, excludeSkirt: true);
-            var meshyProto = LoadNormalizedPrototypeMesh(HeroTreeMeshyRes, null, excludeSkirt: true);
-            var blossomProto = LoadNormalizedPrototypeMesh(HeroTreeBlossomRes, null, excludeSkirt: true);
+            var emeraldProto = LoadNormalizedPrototypeMesh(FluffyTreeEmeraldRes, FluffyCanopyNode, excludeSkirt: false);
+            var meshyProto = emeraldProto;
+            var blossomProto = LoadNormalizedPrototypeMesh(FluffyTreeBlossomRes, FluffyCanopyNode, excludeSkirt: false);
             var berryProto = LoadNormalizedPrototypeMesh(VolumetricBushesRes, "MaroV3_VolBush_Berry", excludeSkirt: false);
             var bBlossomProto = LoadNormalizedPrototypeMesh(VolumetricBushesRes, "MaroV3_VolBush_Blossom", excludeSkirt: false);
             var bLavProto = LoadNormalizedPrototypeMesh(VolumetricBushesRes, "MaroV3_VolBush_Lavender", excludeSkirt: false);

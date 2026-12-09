@@ -6,8 +6,6 @@
 
 [ext_resource type="Shader" path="res://assets/shaders/maro_v2_stone_cobble.gdshader" id="sh_stone"]
 
-[ext_resource type="Shader" path="res://assets/shaders/maro_v2_town_masonry.gdshader" id="sh_town"]
-
 [ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/crop_golden_meadow_patch.tscn" id="p0"]
 
 [ext_resource type="PackedScene" path="res://assets/biomes/hearthbloom_meadow/prefabs/kit_crossroads_milestone.tscn" id="p2"]
@@ -42,6 +40,8 @@
 
 [ext_resource type="Material" path="res://assets/biomes/hearthbloom_meadow/mat_wheat.tres" id="m_wheat"]
 
+[ext_resource type="Material" path="res://assets/materials/maro_clean/mat_cliff_rock.tres" id="mc_cliff"]
+
 [ext_resource type="Material" path="res://assets/biomes/hearthbloom_meadow/mat_water_basin.tres" id="m_water_basin"]
 
 [ext_resource type="Material" path="res://assets/biomes/hearthbloom_meadow/mat_water_lake.tres" id="m_water_lake"]
@@ -64,23 +64,6 @@ size = Vector2(2.2, 2.64)
 [sub_resource type="PlaneMesh" id="Mesh_plunge"]
 size = Vector2(3.4, 3.4)
 
-
-
-
-
-
-
-
-
-
-
-[sub_resource type="StandardMaterial3D" id="Mat_kiln_ember"]
-resource_name = "kiln_ember"
-albedo_color = Color(0.2, 0.08, 0.04, 1)
-emission_enabled = true
-emission = Color(0.95, 0.38, 0.08, 1)
-emission_energy_multiplier = 0.9
-
 [sub_resource type="ShaderMaterial" id="Mat_cream_ashlar"]
 resource_name = "kiln_cream_limestone"
 shader = ExtResource("sh_stone")
@@ -100,21 +83,6 @@ resource_name = "terrace_stone_stairs"
 shader = ExtResource("sh_stone")
 shader_parameter/surface_mode = 7
 
-[sub_resource type="ShaderMaterial" id="Mat_honey_timber"]
-resource_name = "kiln_timber"
-shader = ExtResource("sh_town")
-shader_parameter/surface_mode = 6
-
-[sub_resource type="ShaderMaterial" id="Mat_terracotta"]
-resource_name = "kiln_terracotta_tiles"
-shader = ExtResource("sh_town")
-shader_parameter/surface_mode = 2
-
-[sub_resource type="ShaderMaterial" id="Mat_kiln_plaster"]
-resource_name = "kiln_warm_plaster"
-shader = ExtResource("sh_town")
-shader_parameter/surface_mode = 1
-
 [sub_resource type="StandardMaterial3D" id="Mat_islet_meadow"]
 resource_name = "islet_meadow"
 albedo_color = Color(0.46, 0.62, 0.34, 1)
@@ -129,30 +97,9 @@ metallic_specular = 0.12
 
 [sub_resource type="BoxMesh" id="Mesh_unit_box"]
 
-[sub_resource type="CylinderMesh" id="Mesh_unit_cyl"]
-top_radius = 0.5
-bottom_radius = 0.5
-height = 1.0
-radial_segments = 12
-rings = 1
-
 [sub_resource type="SphereMesh" id="Mesh_unit_cone"]
 radial_segments = 16
 rings = 8
-
-[sub_resource type="CylinderMesh" id="Mesh_lattice_tower"]
-top_radius = 0.42
-bottom_radius = 1.0
-height = 1.0
-radial_segments = 4
-rings = 1
-
-[sub_resource type="SphereMesh" id="Mesh_kiln_dome"]
-radius = 0.5
-height = 1.0
-radial_segments = 16
-rings = 6
-is_hemisphere = true
 
 [sub_resource type="SphereMesh" id="Mesh_islet"]
 radial_segments = 24
@@ -194,70 +141,20 @@ buffer = PackedFloat32Array(-0.842, 0, -0.582, 48.948, 0, 1.023, 0, 1.551, 0.582
 
 [node name="L2_KilnYard" type="Node3D" parent="Massing"]
 
-[node name="ShedPost_0" type="MeshInstance3D" parent="Massing/L2_KilnYard"]
-transform = Transform3D(-0.1928, 0, -0.2298, 0, 2.9, 0, 0.2298, 0, -0.1928, 23.3573, 5.9339, -15.6049)
-mesh = SubResource("Mesh_unit_box")
-material_override = SubResource("Mat_honey_timber")
-
-[node name="ShedPost_1" type="MeshInstance3D" parent="Massing/L2_KilnYard"]
-transform = Transform3D(-0.1928, 0, -0.2298, 0, 2.9, 0, 0.2298, 0, -0.1928, 20.4005, 5.9339, -12.0811)
-mesh = SubResource("Mesh_unit_box")
-material_override = SubResource("Mat_honey_timber")
-
-[node name="ShedPost_2" type="MeshInstance3D" parent="Massing/L2_KilnYard"]
-transform = Transform3D(-0.1928, 0, -0.2298, 0, 2.65, 0, 0.2298, 0, -0.1928, 20.5995, 5.9339, -17.9189)
-mesh = SubResource("Mesh_unit_box")
-material_override = SubResource("Mat_honey_timber")
-
-[node name="ShedPost_3" type="MeshInstance3D" parent="Massing/L2_KilnYard"]
-transform = Transform3D(-0.1928, 0, -0.2298, 0, 2.65, 0, 0.2298, 0, -0.1928, 17.6427, 5.9339, -14.3951)
-mesh = SubResource("Mesh_unit_box")
-material_override = SubResource("Mat_honey_timber")
-
-[node name="ShedFloor" type="MeshInstance3D" parent="Massing/L2_KilnYard"]
-transform = Transform3D(-3.3425, 0, -3.2174, 0, 0.3, 0, 3.9834, 0, -2.6997, 20.5, 4.5839, -15)
-mesh = SubResource("Mesh_unit_box")
-material_override = SubResource("Mat_honey_timber")
-
-[node name="ShedRoof" type="MeshInstance3D" parent="Massing/L2_KilnYard"]
-transform = Transform3D(-3.8567, -0.0398, -3.7465, 0, 0.2445, -1.0396, 4.5963, -0.0334, -3.1437, 20.5, 7.5339, -15)
-mesh = SubResource("Mesh_unit_box")
-material_override = SubResource("Mat_terracotta")
-
-[node name="KilnDrum" type="MeshInstance3D" parent="Massing/L2_KilnYard"]
-transform = Transform3D(7.2, 0, 0, 0, 2, 0, 0, 0, 7.2, 28, 5.1762, -13)
-mesh = SubResource("Mesh_unit_cyl")
-material_override = SubResource("Mat_cream_ashlar")
-
-[node name="KilnDome" type="MeshInstance3D" parent="Massing/L2_KilnYard"]
-transform = Transform3D(6.6, 0, 0, 0, 4.4, 0, 0, 0, 6.6, 28, 6.1762, -13)
-mesh = SubResource("Mesh_kiln_dome")
-material_override = SubResource("Mat_terracotta")
-
-[node name="KilnHearthArch" type="MeshInstance3D" parent="Massing/L2_KilnYard"]
-transform = Transform3D(-1.9917, 0, 0.7713, 0, 3, 0, -1.6712, 0, -0.9193, 25.8145, 5.8762, -10.3954)
-mesh = SubResource("Mesh_unit_box")
-material_override = SubResource("Mat_cream_ashlar")
-
-[node name="KilnHearthMouth" type="MeshInstance3D" parent="Massing/L2_KilnYard"]
-transform = Transform3D(-1.1491, 0, 0.1286, 0, 1.8, 0, -0.9642, 0, -0.1532, 25.461, 5.5762, -9.9741)
-mesh = SubResource("Mesh_unit_box")
-material_override = SubResource("Mat_kiln_ember")
-
-[node name="KilnChimney" type="MeshInstance3D" parent="Massing/L2_KilnYard"]
-transform = Transform3D(1.2, 0, 0, 0, 8.4, 0, 0, 0, 1.2, 29.4141, 8.3762, -14.6853)
-mesh = SubResource("Mesh_unit_cyl")
-material_override = SubResource("Mat_kiln_plaster")
-
 [node name="L5a_GoldenWheat" type="MultiMeshInstance3D" parent="Massing"]
 cast_shadow = 0
 multimesh = SubResource("MM_wheat")
 material_override = ExtResource("m_wheat")
 
-[node name="MillPlinth" type="MeshInstance3D" parent="Massing/L2_KilnYard"]
-transform = Transform3D(-5.3694, 0, 2.95, 0, 2.2822, 0, -3.1, 0, -5.1095, 33.0, 3.2658, -18.2)
-mesh = SubResource("Mesh_unit_box")
-material_override = SubResource("Mat_cream_ashlar")
+[node name="KilnShed" type="Node3D" parent="Massing/L2_KilnYard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 4.5, -13.5)
+metadata/swap_note = "Hero kiln + windmill complex slot (Meshy bake): swap the KilnComplex GLB here; keep this node and its transform."
+
+[node name="KilnComplex" type="Marker3D" parent="Massing/L2_KilnYard/KilnShed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, -0.12, 4.5)
+script = ExtResource("1_anchor")
+ManifestId = "env:kiln_windmill_complex"
+SnapToTerrain = false
 
 [node name="L2_StoneStair" type="MultiMeshInstance3D" parent="Massing"]
 material_override = SubResource("Mat_stair_stone")
@@ -335,12 +232,15 @@ material_override = SubResource("Mat_cream_ashlar")
 
 [node name="Ridge_Near" parent="Massing/HorizonRidges" index="0"]
 cast_shadow = 0
+surface_material_override/0 = ExtResource("mc_cliff")
 
 [node name="Ridge_Mid" parent="Massing/HorizonRidges" index="1"]
 cast_shadow = 0
+surface_material_override/0 = ExtResource("mc_cliff")
 
 [node name="Ridge_Far" parent="Massing/HorizonRidges" index="2"]
 cast_shadow = 0
+surface_material_override/0 = ExtResource("mc_cliff")
 
 [node name="L1_TollPillar_W" type="Marker3D" parent="Landmarks"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.35, 0, -52)
@@ -353,14 +253,6 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.35, 0, -52)
 script = ExtResource("1_anchor")
 ManifestId = "env:hearthbloom-toll-pillar"
 TerrainOffsetY = -0.1
-
-[node name="L2_LatticeWindmill" type="Marker3D" parent="Landmarks"]
-transform = Transform3D(-0.866, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866, 33.0, 0, -18.2)
-script = ExtResource("1_anchor")
-ManifestId = "env:hearthbloom-lattice-windmill"
-TerrainOffsetY = -0.15
-SpinChildName = "WindmillRotor"
-SpinRadPerSec = 0.45
 
 [node name="L3_AqueductTriple" type="Marker3D" parent="Landmarks"]
 transform = Transform3D(0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, 0.8192, -8.8, -2.25, 20)
@@ -420,18 +312,6 @@ transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -12.5, 0, -58.5)
 
 [node name="shrub_meadow_cluster_02" parent="Kit" instance=ExtResource("p8")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 12.8, 0, -58)
-
-[node name="skirt_masonry_corner_05" parent="Kit" instance=ExtResource("p9")]
-transform = Transform3D(0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, 0.8192, 22.5, 0, -8.5)
-
-[node name="skirt_masonry_corner_06" parent="Kit" instance=ExtResource("p9")]
-transform = Transform3D(-0.766, 0, 0.6428, 0, 1, 0, -0.6428, 0, -0.766, 29.19, 0, -7.57)
-
-[node name="skirt_masonry_corner_07" parent="Kit" instance=ExtResource("p9")]
-transform = Transform3D(-0.6428, 0, -0.766, 0, 1, 0, 0.766, 0, -0.6428, 22.44, 0, -13.22)
-
-[node name="skirt_masonry_corner_08" parent="Kit" instance=ExtResource("p9")]
-transform = Transform3D(0.766, 0, -0.6428, 0, 1, 0, 0.6428, 0, 0.766, 33.56, 0, -12.78)
 
 [node name="skirt_masonry_corner_09" parent="Kit" instance=ExtResource("p9")]
 transform = Transform3D(0.6428, 0, 0.766, 0, 1, 0, -0.766, 0, 0.6428, 26.81, 0, -18.43)
@@ -1003,21 +883,13 @@ transform = Transform3D(0.342, 0, 0.9397, 0, 1, 0, -0.9397, 0, 0.342, 2.6, 0, 27
 transform = Transform3D(0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, 0.9848, -1.2, 0, 30.6)
 
 [node name="shrub_meadow_cluster_25" parent="Kit" instance=ExtResource("p8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, 24.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.04, 0, 25.21)
 
 [node name="shrub_meadow_cluster_26" parent="Kit" instance=ExtResource("p8")]
-transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -6.2, 0, 31.2)
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -2.2, 0, 36.8)
 
 [node name="shrub_meadow_cluster_27" parent="Kit" instance=ExtResource("p8")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.4, 0, 26.0)
-
-[node name="arrival_banner_pole_01" type="Marker3D" parent="Kit"]
-transform = Transform3D(0.9397, 0, -0.3420, 0, 1, 0, 0.3420, 0, 0.9397, 4.1, 0, -61.2)
-script = ExtResource("1_anchor")
-ManifestId = "env:maro-bell-banner-pole"
-UniformScale = 0.9
-TerrainOffsetY = -0.05
-Batch = true
 
 [node name="AqueductFall_1" type="MeshInstance3D" parent="Water"]
 transform = Transform3D(0.7781, -0.4037, 0.3143, 0.0439, 0.4053, 0.8365, -0.6266, -0.4728, 0.4488, -10.6328, -0.945, 22.4759)
@@ -1026,7 +898,7 @@ mesh = SubResource("Mesh_fall")
 surface_material_override/0 = ExtResource("m_spring_fall")
 
 [node name="AqueductPlunge_1" type="MeshInstance3D" parent="Water"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.1, -1.36, 23.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.1, -0.94, 23.1)
 cast_shadow = 0
 mesh = SubResource("Mesh_plunge")
 surface_material_override/0 = ExtResource("m_spring_plunge")
@@ -1038,7 +910,7 @@ mesh = SubResource("Mesh_fall")
 surface_material_override/0 = ExtResource("m_spring_fall")
 
 [node name="AqueductPlunge_2" type="MeshInstance3D" parent="Water"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, -1.36, 21.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, -0.94, 21.4)
 cast_shadow = 0
 mesh = SubResource("Mesh_plunge")
 surface_material_override/0 = ExtResource("m_spring_plunge")
@@ -1050,13 +922,13 @@ mesh = SubResource("Mesh_fall")
 surface_material_override/0 = ExtResource("m_spring_fall")
 
 [node name="AqueductPlunge_3" type="MeshInstance3D" parent="Water"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, -1.36, 19.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, -0.94, 19.8)
 cast_shadow = 0
 mesh = SubResource("Mesh_plunge")
 surface_material_override/0 = ExtResource("m_spring_plunge")
 
 [node name="BasinWater" type="MeshInstance3D" parent="Water"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, -1.37, 24.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, -0.95, 24.5)
 cast_shadow = 0
 mesh = SubResource("Mesh_basin")
 surface_material_override/0 = ExtResource("m_water_basin")

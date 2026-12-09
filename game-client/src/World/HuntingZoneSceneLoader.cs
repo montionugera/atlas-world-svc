@@ -131,6 +131,8 @@ namespace AtlasWorld.Client.World
             }
             visual.Scale *= anchor.UniformScale;
             anchor.AddChild(visual);
+            if (hydrated && ZoneAssetBatcher.IsCleanKit(id))
+                HuntingZoneV3Lookdev.ApplyCleanKitMaterials(visual);
             if (hydrated && biome?.FoliageMaterialFor(id) is { } foliage)
                 ApplyFoliage(visual, foliage);
             if (hydrated)

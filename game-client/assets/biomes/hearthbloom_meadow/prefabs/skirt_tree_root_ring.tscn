@@ -19,13 +19,13 @@ ManifestId = "env:maro-rock-small"
 TerrainOffsetY = -0.15
 Batch = true
 
-[node name="hearthbloom_shrub_cards_Shrub_Meadow_A_2" type="Marker3D" parent="."]
+[node name="bush_emerald_large_2" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -0.9, 0, 0.7)
 script = ExtResource("1_anchor")
-ManifestId = "res://assets/biomes/hearthbloom_meadow/hearthbloom_shrub_cards.glb#Shrub_Meadow_A"
+ManifestId = "res://assets/models/env/maro-clean/bush_emerald_large.glb"
 Tint = Color(1, 1.02, 0.9, 1)
-UniformScale = 0.715
-TerrainOffsetY = -0.16
+UniformScale = 0.929
+TerrainOffsetY = -0.06
 Batch = true
 
 [node name="grass_clover_clump_3" type="Marker3D" parent="."]

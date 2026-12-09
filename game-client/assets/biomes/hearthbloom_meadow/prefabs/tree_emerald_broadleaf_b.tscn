@@ -4,10 +4,10 @@
 
 [node name="tree_emerald_broadleaf_b" type="Node3D"]
 
-[node name="maro_hero_tree_meshy_0" type="Marker3D" parent="."]
-transform = Transform3D(0.55, 0, -0, 0, 0.92, 0, 0, 0, 0.68, 0, 0, 0)
+[node name="tree_emerald_fluffy_0" type="Marker3D" parent="."]
 script = ExtResource("1_anchor")
-ManifestId = "res://assets/models/env/maro-bell-v3/kit/maro_hero_tree_meshy.glb"
-Tint = Color(0.78, 0.84, 0.6, 1)
-TerrainOffsetY = -0.42
+ManifestId = "res://assets/models/env/maro-clean/tree_emerald_fluffy.glb"
+Tint = Color(1, 1, 0.9, 1)
+UniformScale = 0.76
+TerrainOffsetY = -0.12
 Batch = true

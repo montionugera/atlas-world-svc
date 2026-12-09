@@ -5,3 +5,6 @@
 [resource]
 resource_name = "mat_wheat"
 shader = ExtResource("1_shader")
+shader_parameter/stalks_per_card = 15.0
+shader_parameter/head_width = 0.38
+shader_parameter/stalk_gold = Color(0.88, 0.66, 0.24, 1)
