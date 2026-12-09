@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { loadForge } from "../generate/charsheet.mjs";
 import { renderDepthPng, renderSegmentPng } from "../generate/blockin.mjs";
 import {
@@ -49,7 +50,7 @@ test("F-380: loadForge honours ART_FORGE_OUT_DIR, and a blank value falls back t
   const sandbox = process.env.ART_FORGE_OUT_DIR;
   try {
     process.env.ART_FORGE_OUT_DIR = "  ";
-    assert.equal(loadForge({ profile: "environment" }).outDir, path.resolve(import.meta.dirname, "..", "out"));
+    assert.equal(loadForge({ profile: "environment" }).outDir, path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "out"));
   } finally {
     process.env.ART_FORGE_OUT_DIR = sandbox;
   }
