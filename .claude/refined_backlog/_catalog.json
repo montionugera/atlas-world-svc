@@ -5018,5 +5018,14 @@
     "status": "claimed",
     "release_version": null,
     "claimed_at": "2026-12-09T07:11:14.885212+00:00"
+  },
+  {
+    "id": "F-387",
+    "title": "Promote stage1_parity_guard checks into verify_hunting_zone_stage1",
+    "from_idea": "I-474",
+    "created_at": "2026-12-09T07:43:34.003109+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   }
 ]
