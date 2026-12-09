@@ -5086,8 +5086,9 @@
     "title": "Centralize playable character scale SSoT in asset-forge",
     "from_idea": "I-479",
     "created_at": "2026-12-09T14:01:42.650041+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-09T14:10:15.454954+00:00"
   }
 ]
