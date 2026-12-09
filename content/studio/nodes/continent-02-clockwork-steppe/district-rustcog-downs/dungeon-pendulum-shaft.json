@@ -110,8 +110,8 @@
   ],
   "asset_kit_bindings": {
     "player_scale_band_meters": [
-      0.9,
-      1.2
+      1.1,
+      1.6
     ],
     "max_grass_height_meters": 0.15,
     "max_bush_height_meters": 0.35,
@@ -133,7 +133,7 @@
     },
     "character_scale_consistency": {
       "verified": true,
-      "evidence": "0.16m terrace steps, 12.0m dungeon walkways, and 4.0m side catwalks for 1.05m characters."
+      "evidence": "0.16m terrace steps, 12.0m dungeon walkways, and 4.0m side catwalks for 1.40m characters."
     },
     "spatial_and_ecological_consistency": {
       "verified": true,

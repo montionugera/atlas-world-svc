@@ -114,8 +114,8 @@
         "x": 1960.0,
         "y": 2020.0
       },
-      "counter_height_meters": 0.6,
-      "dialogue_greeting": "Mind your boots near the pier rim, little Sprout! Out here the ocean falls up toward the stars, so keep one hand on the 0.60 meter brass guide-rail."
+      "counter_height_meters": 0.85,
+      "dialogue_greeting": "Mind your boots near the pier rim, little Sprout! Out here the ocean falls up toward the stars, so keep one hand on the 0.85 meter brass guide-rail."
     },
     {
       "npc_id": "npc-cartographer-solen",
@@ -125,20 +125,20 @@
         "x": 2080.0,
         "y": 1970.0
       },
-      "counter_height_meters": 0.58,
+      "counter_height_meters": 0.85,
       "dialogue_greeting": "The Starlight Planetarium Causeway to the east is aligned! Cross the Orrery Bridge to reach Prism Zenith inside The Eclipse Observatory."
     }
   ],
   "resident_spawns": [],
   "asset_kit_bindings": {
     "player_scale_band_meters": [
-      0.9,
-      1.2
+      1.1,
+      1.6
     ],
     "max_grass_height_meters": 0.2,
     "max_bush_height_meters": 0.48,
     "stair_riser_height_meters": 0.14,
-    "shop_counter_height_meters": 0.6,
+    "shop_counter_height_meters": 0.85,
     "doorway_Clearance_meters": {
       "height": 2.2,
       "width": 1.65
@@ -162,7 +162,7 @@
     },
     "character_scale_consistency": {
       "verified": true,
-      "evidence": "Counters at 0.58 to 0.60m, basalt stair risers at 0.14m, doorways 2.20m x 1.65m, and 13.5m harbor promenades for 1.05m characters."
+      "evidence": "Counters at 0.85m, basalt stair risers at 0.14m, doorways 2.20m x 1.65m, and 13.5m harbor promenades for 1.40m characters."
     },
     "spatial_and_ecological_consistency": {
       "verified": true,

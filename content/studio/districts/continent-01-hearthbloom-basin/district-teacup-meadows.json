@@ -229,7 +229,7 @@
     },
     "character_scale_consistency": {
       "verified": true,
-      "evidence": "All child maps enforce 0.25m clover grass, 0.55m bushes, 12m to 14m main roads, and 0.14m step risers for 1.05m characters."
+      "evidence": "All child maps enforce 0.25m clover grass, 0.55m bushes, 12m to 14m main roads, and 0.14m step risers for 1.40m characters."
     },
     "spatial_and_ecological_consistency": {
       "verified": true,

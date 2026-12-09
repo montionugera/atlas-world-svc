@@ -63529,7 +63529,7 @@
       "floor_id": "",
       "loc": "73057:113260",
       "owner_role_npc": "Technical Artist (Pipeline & DCC) & Asset Forge Director",
-      "asset_resolve_tier_status": "100% Scale-Law Compliant (1.05m Cute Kid Reference Avatar Head 100% Visible Above Grass/Bushes)",
+      "asset_resolve_tier_status": "100% Scale-Law Compliant (1.40m Cute Kid Reference Avatar Head 100% Visible Above Grass/Bushes)",
       "polygon_and_bone_budget": "Grass <= 0.35m / Bush <= 0.65m / Mob Rig <= 4,200 Tris & <= 48 Bones / Wind Vertex Shader",
       "automated_ci_validators": [
         "90–120cm Character Scale Law Automated Bounding-Box Gate",
@@ -64227,7 +64227,7 @@
     },
     {
       "tool_id": "squad-tool-03-character-scale-street-corridor-ruler",
-      "tool_name": "1.05m Cute Character Scale & >=6.0m Dungeon Corridor Clearance Ruler",
+      "tool_name": "1.40m Cute Character Scale & >=6.0m Dungeon Corridor Clearance Ruler",
       "tooling_domain": "Stage_1_Content_And_World",
       "owner_squad_role": "Technical_Artist_Pipeline_DCC",
       "exemplar_zone_id": "zone-dungeon-kiln-cellar",
@@ -64236,7 +64236,7 @@
       "loc": "75316:116922",
       "architectural_principle_enforced": "1_Internal_Customer_Embedded_DX",
       "capabilities_and_ssot_hooks": [
-        "Overlays 90–120cm (1.05m) Character Silhouette Against 12–16m Town Plazas & >=6.0m Corridors",
+        "Overlays 90–120cm (1.40m) Character Silhouette Against 12–16m Town Plazas & >=6.0m Corridors",
         "Flags Camera Occlusion, Doorway Clipping (>2.6m) & Stair Step Height (>0.16m) Violations",
         "Synchronizes Town Archetype Plates with 3D Godot Navigation Clearance"
       ]
@@ -67024,7 +67024,7 @@
       "world_x": 445,
       "world_y": 432,
       "accent": "#38bdf8",
-      "notes": "Godot 4.7 @tool scene with live orbit camera, 1.05m Cute Character Scale reference dummy, and baked 16 texels/m lightmap."
+      "notes": "Godot 4.7 @tool scene with live orbit camera, 1.40m Cute Character Scale reference dummy, and baked 16 texels/m lightmap."
     },
     {
       "prefab_id": "prefab-02-elven-mother-tree-glade",
@@ -68876,7 +68876,7 @@
     },
     {
       "ledger_id": "ledger-90d-17-tapd-three-tier-glb-and-cute-scale-validator",
-      "title": "Technical Artist Sign-Off I — 3-Tier GLB Asset Resolve, 1.05m Cute Character Scale & Godot World Chunk Baker",
+      "title": "Technical Artist Sign-Off I — 3-Tier GLB Asset Resolve, 1.40m Cute Character Scale & Godot World Chunk Baker",
       "ring": "Ring B: Platform & Tools Squad",
       "role_name": "Technical Artist (Pipeline & DCC)",
       "stage_domain": "[Stage 2: Asset & Build Pipeline]",
@@ -71627,7 +71627,7 @@
     },
     {
       "charter_id": "charter-100d-17-tapd-three-tier-glb-and-cute-scale",
-      "title": "Technical Artist Centennial Charter I — 3-Tier GLB Asset Resolve, 1.05m Cute Proportions & Godot Chunk Baker",
+      "title": "Technical Artist Centennial Charter I — 3-Tier GLB Asset Resolve, 1.40m Cute Proportions & Godot Chunk Baker",
       "ring": "Ring B: Platform & Tools Squad",
       "role_name": "Technical Artist (Pipeline & DCC)",
       "stage_domain": "[Stage 2: Asset & Build Pipeline]",

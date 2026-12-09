@@ -108,8 +108,8 @@
   "resident_spawns": [],
   "asset_kit_bindings": {
     "player_scale_band_meters": [
-      0.9,
-      1.2
+      1.1,
+      1.6
     ],
     "max_grass_height_meters": 0.18,
     "max_bush_height_meters": 0.45,
@@ -131,7 +131,7 @@
     },
     "character_scale_consistency": {
       "verified": true,
-      "evidence": "0.15m cog-risers, 0.60m anvil counters, and 14.0m bronze main avenues for 1.05m characters."
+      "evidence": "0.15m cog-risers, 0.85m anvil counters, and 14.0m bronze main avenues for 1.40m characters."
     },
     "spatial_and_ecological_consistency": {
       "verified": true,

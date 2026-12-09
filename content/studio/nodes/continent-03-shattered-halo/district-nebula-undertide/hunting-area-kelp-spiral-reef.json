@@ -132,13 +132,13 @@
   ],
   "asset_kit_bindings": {
     "player_scale_band_meters": [
-      0.9,
-      1.2
+      1.1,
+      1.6
     ],
     "max_grass_height_meters": 0.24,
     "max_bush_height_meters": 0.5,
     "stair_riser_height_meters": 0.15,
-    "shop_counter_height_meters": 0.6,
+    "shop_counter_height_meters": 0.85,
     "doorway_Clearance_meters": {
       "height": 2.1,
       "width": 1.6
@@ -161,7 +161,7 @@
     },
     "character_scale_consistency": {
       "verified": true,
-      "evidence": "Enforces 0.24m sea-fronds, 0.50m coral shrubs, 0.15m shell-risers, 0.16m terrace steps, and 13.0m coral boardwalks for 1.05m characters."
+      "evidence": "Enforces 0.24m sea-fronds, 0.50m coral shrubs, 0.15m shell-risers, 0.16m terrace steps, and 13.0m coral boardwalks for 1.40m characters."
     },
     "spatial_and_ecological_consistency": {
       "verified": true,

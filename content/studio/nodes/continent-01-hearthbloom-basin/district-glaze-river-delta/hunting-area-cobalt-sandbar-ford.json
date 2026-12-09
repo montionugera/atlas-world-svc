@@ -125,13 +125,13 @@
   ],
   "asset_kit_bindings": {
     "player_scale_band_meters": [
-      0.9,
-      1.2
+      1.1,
+      1.6
     ],
     "max_grass_height_meters": 0.22,
     "max_bush_height_meters": 0.48,
     "stair_riser_height_meters": 0.14,
-    "shop_counter_height_meters": 0.58,
+    "shop_counter_height_meters": 0.85,
     "doorway_clearance_meters": {
       "height": 2.1,
       "width": 1.55
@@ -155,7 +155,7 @@
     },
     "character_scale_consistency": {
       "verified": true,
-      "evidence": "0.22m river reeds, 0.48m bushes, 0.14m terracotta risers, and 12.5m sandbar causeways for 1.05m characters."
+      "evidence": "0.22m river reeds, 0.48m bushes, 0.14m terracotta risers, and 12.5m sandbar causeways for 1.40m characters."
     },
     "spatial_and_ecological_consistency": {
       "verified": true,

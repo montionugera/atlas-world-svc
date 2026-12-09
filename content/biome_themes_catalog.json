@@ -2,14 +2,14 @@
   "schema_version": "1.0.0",
   "title": "Atlas World Canonical Area Biome Themes Catalog (Lineage II Chronicle 3 / Interlude Standard)",
   "character_scale_law": {
-    "target_character_height_centimeters": 105,
-    "target_character_height_range_centimeters": [90, 120],
+    "target_character_height_centimeters": 140,
+    "target_character_height_range_centimeters": [110, 160],
     "max_grass_blade_height_meters": 0.35,
     "max_shrub_and_bush_height_meters": 0.65,
     "min_arterial_road_width_meters": 12.0,
     "min_dungeon_corridor_width_meters": 6.0,
     "min_dungeon_ceiling_height_meters": 4.5,
-    "shop_counter_height_meters": 0.58,
+    "shop_counter_height_meters": 0.85,
     "step_riser_height_meters": 0.14
   },
   "directional_progression_law": {

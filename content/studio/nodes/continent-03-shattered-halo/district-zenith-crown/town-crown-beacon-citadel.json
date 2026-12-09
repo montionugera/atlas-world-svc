@@ -114,8 +114,8 @@
         "x": 1970.0,
         "y": 2010.0
       },
-      "counter_height_meters": 0.6,
-      "dialogue_greeting": "With the Crown Beacon lit at our 0.60 meter ignition console, airships can now sail directly between Hearthbloom Basin and The Shattered Halo!"
+      "counter_height_meters": 0.85,
+      "dialogue_greeting": "With the Crown Beacon lit at our 0.85 meter ignition console, airships can now sail directly between Hearthbloom Basin and The Shattered Halo!"
     },
     {
       "npc_id": "npc-aurora-smith-lyros",
@@ -125,20 +125,20 @@
         "x": 2070.0,
         "y": 1965.0
       },
-      "counter_height_meters": 0.58,
+      "counter_height_meters": 0.85,
       "dialogue_greeting": "Our eastern winch-stair now descends directly to Stalactite Plunge Causeway in Perigee Abyss!"
     }
   ],
   "resident_spawns": [],
   "asset_kit_bindings": {
     "player_scale_band_meters": [
-      0.9,
-      1.2
+      1.1,
+      1.6
     ],
     "max_grass_height_meters": 0.18,
     "max_bush_height_meters": 0.42,
     "stair_riser_height_meters": 0.14,
-    "shop_counter_height_meters": 0.6,
+    "shop_counter_height_meters": 0.85,
     "doorway_Clearance_meters": {
       "height": 2.25,
       "width": 1.7
@@ -162,7 +162,7 @@
     },
     "character_scale_consistency": {
       "verified": true,
-      "evidence": "Ignition consoles at 0.58 to 0.60m, star-stone risers at 0.14m, doorways 2.25m x 1.70m, and 13.5m plazas for 1.05m characters."
+      "evidence": "Ignition consoles at 0.85m, star-stone risers at 0.14m, doorways 2.25m x 1.70m, and 13.5m plazas for 1.40m characters."
     },
     "spatial_and_ecological_consistency": {
       "verified": true,

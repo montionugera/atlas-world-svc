@@ -28,7 +28,7 @@
   "civilization_style": {
     "culture_archetype": "Star-navigators, tether-weavers, and dream-glass cartographers",
     "architecture_motif": "Lantern-lit basalt anchor-piers and brass tether-winches carved into floating island rims",
-    "character_scale_adaptation": "Tether-bridges maintain 12.0 meter wide decked walkways (>= 3.5 meter law) with 0.65 meter safety rails, 0.15 meter basalt risers, and 0.60 meter astrolabe chart tables for 1.05 meter characters."
+    "character_scale_adaptation": "Tether-bridges maintain 12.0 meter wide decked walkways (>= 3.5 meter law) with 0.65 meter safety rails, 0.15 meter basalt risers, and 0.85 meter astrolabe chart tables for 1.05 meter characters."
   },
   "travel_links": [
     {
@@ -84,7 +84,7 @@
     },
     "character_scale_consistency": {
       "verified": true,
-      "evidence": "Specifies 12.0m tether-bridge walkways, 0.65m safety rails, 0.15m basalt risers, and 0.60m chart tables for 1.05m characters."
+      "evidence": "Specifies 12.0m tether-bridge walkways, 0.65m safety rails, 0.15m basalt risers, and 0.85m chart tables for 1.40m characters."
     },
     "spatial_and_ecological_consistency": {
       "verified": true,

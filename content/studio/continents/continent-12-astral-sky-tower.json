@@ -32,7 +32,7 @@
   "civilization_style": {
     "culture_archetype": "Skyship riggers, astrolabe cloister scribes, and alabaster wing-guards",
     "architecture_motif": "Airship wooden moorings, gilded astrolabe rings, and alabaster colonnade stairs",
-    "character_scale_adaptation": "Sky-bridges measure 4.5m wide (>= 3.5m law) with 0.15m alabaster risers and 0.60m navigation desks for 1.05m adventurers."
+    "character_scale_adaptation": "Sky-bridges measure 4.5m wide (>= 3.5m law) with 0.15m alabaster risers and 0.85m navigation desks for 1.40m adventurers."
   },
   "travel_links": [
     {
@@ -71,7 +71,7 @@
     },
     "character_scale_consistency": {
       "verified": false,
-      "evidence": "Mystery status: full 1.05m character scale metrics and prop kits will be bound when promoted to Canon."
+      "evidence": "Mystery status: full 1.40m character scale metrics and prop kits will be bound when promoted to Canon."
     },
     "spatial_and_ecological_consistency": {
       "verified": false,

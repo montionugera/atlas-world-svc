@@ -150,8 +150,8 @@
   ],
   "asset_kit_bindings": {
     "player_scale_band_meters": [
-      0.9,
-      1.2
+      1.1,
+      1.6
     ],
     "max_grass_height_meters": 0.28,
     "max_bush_height_meters": 0.58,
@@ -201,7 +201,7 @@
     },
     "character_scale_consistency": {
       "verified": true,
-      "evidence": "Grass capped at 0.28m, bushes at 0.58m and terrace steps at 0.18m for 1.05m characters; content/maps/clover-south-gate.json carries the 1:2.5 runtime routes (6.0m highway, 3.2 to 3.4m loops)."
+      "evidence": "Grass capped at 0.28m, bushes at 0.58m and terrace steps at 0.18m for 1.40m characters; content/maps/clover-south-gate.json carries the 1:2.5 runtime routes (6.0m highway, 3.2 to 3.4m loops)."
     },
     "spatial_and_ecological_consistency": {
       "verified": true,

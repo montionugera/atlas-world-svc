@@ -32,7 +32,7 @@
   "civilization_style": {
     "culture_archetype": "Fjord ice-pilots, hot-spring bathhouse keepers, and glacier ridge-trackers",
     "architecture_motif": "Timber-and-granite fjord lodges, geothermal stone cisterns, and carved ice-arch beacons",
-    "character_scale_adaptation": "Fjord timber docks run 4.5m wide (>= 3.5m law) with 0.15m granite steps and 0.60m hearth counters for 1.05m adventurers."
+    "character_scale_adaptation": "Fjord timber docks run 4.5m wide (>= 3.5m law) with 0.15m granite steps and 0.85m hearth counters for 1.40m adventurers."
   },
   "travel_links": [
     {
@@ -63,7 +63,7 @@
     },
     "character_scale_consistency": {
       "verified": false,
-      "evidence": "Mystery status: full 1.05m character scale metrics and prop kits will be bound when promoted to Canon."
+      "evidence": "Mystery status: full 1.40m character scale metrics and prop kits will be bound when promoted to Canon."
     },
     "spatial_and_ecological_consistency": {
       "verified": false,

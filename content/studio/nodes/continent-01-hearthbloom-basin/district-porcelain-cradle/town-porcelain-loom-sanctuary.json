@@ -97,8 +97,8 @@
         "x": 1975.0,
         "y": 2010.0
       },
-      "counter_height_meters": 0.58,
-      "dialogue_greeting": "Welcome to Linde Glaze! Here at our 0.58 meter celadon weaving-table, Sola's warmth spins new spirit-lanterns for every Sprout."
+      "counter_height_meters": 0.85,
+      "dialogue_greeting": "Welcome to Linde Glaze! Here at our 0.85 meter celadon weaving-table, Sola's warmth spins new spirit-lanterns for every Sprout."
     },
     {
       "npc_id": "npc-chime-warden-orin",
@@ -108,20 +108,20 @@
         "x": 2065.0,
         "y": 1970.0
       },
-      "counter_height_meters": 0.58,
+      "counter_height_meters": 0.85,
       "dialogue_greeting": "Our northern terrace now opens onto Lotus Kiln Rim and the Lotus Rim Stairs climbing toward Kilnwatch Bastion!"
     }
   ],
   "resident_spawns": [],
   "asset_kit_bindings": {
     "player_scale_band_meters": [
-      0.9,
-      1.2
+      1.1,
+      1.6
     ],
     "max_grass_height_meters": 0.18,
     "max_bush_height_meters": 0.42,
     "stair_riser_height_meters": 0.14,
-    "shop_counter_height_meters": 0.58,
+    "shop_counter_height_meters": 0.85,
     "doorway_Clearance_meters": {
       "height": 2.1,
       "width": 1.55
@@ -145,7 +145,7 @@
     },
     "character_scale_consistency": {
       "verified": true,
-      "evidence": "Weaving-tables at 0.58m, porcelain risers at 0.14m, doorways 2.10m x 1.55m, and 13.0m walkways for 1.05m characters."
+      "evidence": "Weaving-tables at 0.85m, porcelain risers at 0.14m, doorways 2.10m x 1.55m, and 13.0m walkways for 1.40m characters."
     },
     "spatial_and_ecological_consistency": {
       "verified": true,

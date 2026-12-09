@@ -131,7 +131,7 @@
     },
     "character_scale_consistency": {
       "verified": true,
-      "evidence": "Uses 14.0 meter wide Titan gear-tooth ramps, 0.15 meter cog-steps, and <= 0.25 meter copper grass for 1.05m characters."
+      "evidence": "Uses 14.0 meter wide Titan gear-tooth ramps, 0.15 meter cog-steps, and <= 0.25 meter copper grass for 1.40m characters."
     },
     "spatial_and_ecological_consistency": {
       "verified": true,
