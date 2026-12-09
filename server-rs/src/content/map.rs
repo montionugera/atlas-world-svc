@@ -5,6 +5,8 @@ use std::path::{Path, PathBuf};
 pub const SPAWN_AREAS_JSON: &str = include_str!("../../../content/generated/spawn-areas.json");
 pub const TOWN_MILLCROSS_JSON: &str = include_str!("../../../content/towns/town-millcross.json");
 pub const FREJA_SOUTH_GATE_JSON: &str = include_str!("../../../content/maps/freja-south-gate.json");
+pub const CLOVER_SOUTH_GATE_JSON: &str =
+    include_str!("../../../content/maps/clover-south-gate.json");
 
 // F-185 unit contract: 1 game unit = 1 m for every length, position and speed in this crate
 // (`docs/unit-contract.md`). `coord_scale` is 1.0; map JSON in `content/maps` is metres
@@ -15,12 +17,13 @@ pub const FREJA_SOUTH_GATE_JSON: &str = include_str!("../../../content/maps/frej
 pub const MAX_WALKABLE_SLOPE_DEG: f32 = 35.0;
 
 /// Every room the server runs. `ROOM_IDS[0]` is where unknown or missing ids land.
-pub const ROOM_IDS: [&str; 5] = [
+pub const ROOM_IDS: [&str; 6] = [
     "map-for-play",
     "map-for-test-projectile",
     "map-for-test-deflect",
     "map-for-test-terrain",
     "map-for-test-large",
+    "clover-south-gate",
 ];
 
 /// The room a requested map id joins.
@@ -540,6 +543,15 @@ impl MapConfig {
         }
     }
 
+    /// Hearthbloom meadow maps are plain grass (the no-zone default); every other map keeps
+    /// map-for-play's Ice/Sand/Mud layout.
+    fn terrain_zones_for_map(map_id: &str) -> Vec<TerrainZone> {
+        match map_id {
+            "clover-south-gate" => Vec::new(),
+            _ => Self::default_play_terrain_zones(),
+        }
+    }
+
     fn default_play_terrain_zones() -> Vec<TerrainZone> {
         vec![
             TerrainZone::rect(TerrainType::Ice, 0.0, 0.0, 100.0, 25.0),
@@ -679,7 +691,7 @@ impl MapConfig {
             height_terraces: doc.height_terraces,
             spawn_areas: doc.spawn_areas,
             static_obstacles: doc.static_obstacles,
-            terrain_zones: Self::default_play_terrain_zones(),
+            terrain_zones: Self::terrain_zones_for_map(resolved_id),
             player_spawn: doc.player_spawn.map(|p| (p.x, p.y)),
             dungeon_portals: Self::portals_for_map(resolved_id),
             height_grid,
@@ -778,7 +790,7 @@ impl MapConfig {
                 dungeon_portals: Vec::new(),
                 height_grid: None,
             },
-            "freja-south-gate" => {
+            "freja-south-gate" | "clover-south-gate" => {
                 for candidate in [
                     format!("content/maps/{map_id}.json"),
                     format!("../content/maps/{map_id}.json"),
@@ -789,7 +801,11 @@ impl MapConfig {
                         }
                     }
                 }
-                if let Some(cfg) = Self::from_unified_json(map_id, FREJA_SOUTH_GATE_JSON) {
+                let embedded = match map_id {
+                    "clover-south-gate" => CLOVER_SOUTH_GATE_JSON,
+                    _ => FREJA_SOUTH_GATE_JSON,
+                };
+                if let Some(cfg) = Self::from_unified_json(map_id, embedded) {
                     return cfg;
                 }
                 Self::load_legacy_default(map_id)
@@ -914,6 +930,59 @@ mod tests {
         assert!(cfg.static_obstacles.iter().any(|o| o.id == "cliff-west"));
         // Arrival gate at the south end, not the map centre.
         assert_eq!(cfg.player_spawn, Some((40.0, 151.0)));
+    }
+
+    #[test]
+    fn clover_south_gate_is_a_live_room_with_dry_flat_obstacle_free_spawns() {
+        assert_eq!(room_id_for("clover-south-gate"), "clover-south-gate");
+        let cfg = MapConfig::load("clover-south-gate");
+        assert_eq!(cfg.map_id, "clover-south-gate");
+        assert_eq!((cfg.width, cfg.height), (140.0, 140.0));
+        assert!(cfg.height_grid.is_some(), "clover heightgrid not loaded");
+        assert!(cfg.terrain_zones.iter().all(|z| !matches!(
+            z.terrain,
+            TerrainType::Ice | TerrainType::Sand | TerrainType::Mud
+        )));
+        for mob in ["mob-warm-soot-puff", "mob-clover-dew-beetle"] {
+            assert!(cfg.spawn_areas.iter().any(|a| a.mob_type == mob), "{mob}");
+        }
+        let hf = TerrainHeightfield::from_map_config(&cfg);
+        for a in &cfg.spawn_areas {
+            let (x1, y1) = (a.x + a.width, a.y + a.height);
+            assert!(
+                a.x >= 0.0 && a.y >= 0.0 && x1 <= 140.0 && y1 <= 140.0,
+                "{}",
+                a.id
+            );
+            for o in &cfg.static_obstacles {
+                let clear = o.max_x <= a.x || o.min_x >= x1 || o.max_y <= a.y || o.min_y >= y1;
+                assert!(clear, "spawn area {} overlaps obstacle {}", a.id, o.id);
+            }
+            for i in 0..=10 {
+                for j in 0..=10 {
+                    let sx = a.x + a.width * i as f32 / 10.0;
+                    let sy = a.y + a.height * j as f32 / 10.0;
+                    let (wx, wz) = hf.server_to_world(sx, sy);
+                    assert!(
+                        hf.sample_height_world(wx, wz) > -0.9,
+                        "{} wet at {sx},{sy}",
+                        a.id
+                    );
+                    let slope = hf.sample_slope_deg_world(wx, wz);
+                    assert!(
+                        slope <= MAX_WALKABLE_SLOPE_DEG,
+                        "{} slope {slope} at {sx},{sy}",
+                        a.id
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn non_hearthbloom_maps_keep_the_play_terrain_zones() {
+        let cfg = MapConfig::load("freja-south-gate");
+        assert_eq!(cfg.terrain_zones, MapConfig::default_play_terrain_zones());
     }
 
     #[test]
