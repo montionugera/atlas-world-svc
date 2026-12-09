@@ -60,11 +60,16 @@ for g in "$PROJECT"/studio-cache/*.glb; do
       shopt -s nullglob
       extracted=("${base}"_*.jpg "${base}"_*.png)
       shopt -u nullglob
-      if [ "${#extracted[@]}" -eq 0 ]; then
+      # L116 L2: keep the import only of a well-formed GLB whose JSON chunk declares no "images" (it never has
+      # extracted textures); anything unreadable or with images still forces the re-import.
+      if [ "${#extracted[@]}" -eq 0 ] && perl -e '
+          read(STDIN, $h, 20) == 20 && $h =~ /^glTF.{8}(.{4})JSON/s or exit 0;
+          $n = unpack("V", $1); $n > 0 && $n < 67108864 && read(STDIN, $j, $n) == $n or exit 0;
+          exit($j =~ /"images"/ ? 0 : 1)' < "$g"; then
         rm -f "$g.import"
         needs_import=1
       else
-        for tex in "${extracted[@]}"; do
+        for tex in ${extracted[@]+"${extracted[@]}"}; do
           if [ ! -e "$tex.import" ]; then
             needs_import=1
           else
