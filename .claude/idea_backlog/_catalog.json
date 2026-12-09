@@ -2958,5 +2958,11 @@
     "title": "Clover South Gate Wave 4: live combat, mobs, ROOM_IDS, EntityKeys, Asset Studio wiring",
     "created_at": "2026-12-09T12:11:59.545739+00:00",
     "promoted_to": "F-391"
+  },
+  {
+    "id": "I-479",
+    "title": "Centralize playable character scale SSoT in asset-forge",
+    "created_at": "2026-12-09T14:01:35.287830+00:00",
+    "promoted_to": null
   }
 ]
