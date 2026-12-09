@@ -1189,7 +1189,8 @@ def blender_main(argv):
         k["torso"] = np.diag([1.0, depth, 1.0]) * k["torso"]  # the chibi chest is shallower than the adult bodice
         for g, bones in (("arm", ("LeftForeArm", "RightForeArm")), ("leg", ("LeftLeg", "RightLeg"))):
             kt = float(k["torso"][0, 0])
-            k[g] = float(np.clip(radius(bP, bsegs, bones) / radius(V, osegs, bones), 0.8 * kt, 1.25 * kt))
+            k[g] = float(np.clip(radius(bP, bsegs, bones) / radius(V, osegs, bones), kt if g == "arm" else 0.8 * kt,
+                                 1.25 * kt))  # arm floor at torso scale keeps pauldrons standing off the sleeve
 
         # trim the grey mannequin: head, neck, hands (and the scout's bare arms below the cap sleeves)
         img, px = albedo(obj)
@@ -1280,12 +1281,12 @@ def blender_main(argv):
             acc.append(solid(f"Liner{side}", *tube(pts, [r_thigh * 0.98, r_thigh * 0.95, r_low], 12), legging_uv, None))
         spine02 = bsegs["Spine02"][0]
         if scout:
-            out = np.array([-s_left * 0.707, -0.707, 0.0])
+            out = np.array([-s_left * 0.94, 0.34, 0.0])  # right hip, a little behind the side: reads as worn
             zc = spine02[2] - 0.035
             q = P[:, :2] - hips_c[:2]
             sec = (np.abs(P[:, 2] - zc) < 0.026) & (q @ out[:2] > 0) & (np.abs(q[:, 0] * out[1] - q[:, 1] * out[0]) < 0.03)
             r = float(np.percentile((P[sec, :2] - hips_c[:2]) @ out[:2], 90)) if sec.any() else 0.12
-            c = np.array([hips_c[0], hips_c[1], zc]) + out * (r + 0.010)  # back face 2 mm into the skirt
+            c = np.array([hips_c[0], hips_c[1], zc]) + out * (r + 0.006)  # back face 6 mm into the skirt
             up = np.array([0, 0, 1.0])
             brown = texel(target=(0.33, 0.21, 0.12))
             acc.append(solid("Satchel", *box(c, out, up, (0.032, 0.026, 0.012)), brown, "Hips"))
@@ -1295,6 +1296,20 @@ def blender_main(argv):
                              texel(target=(0.24, 0.15, 0.08)), "Hips"))
             arms = np_verts(base["BodyArmsMesh"])
             cream = texel(target=(0.88, 0.80, 0.60))
+            green = texel(target=(0.12, 0.32, 0.16))
+
+            def ring_r(p, d):
+                off = arms - p
+                ring = off[np.abs(off @ d) < 0.01]
+                return float(np.median(np.linalg.norm(ring - (ring @ d)[:, None] * d, axis=1)))
+            for side in ("Left", "Right"):  # the I23D tunic came sleeveless; the plate has green cap sleeves
+                h, t = bsegs[f"{side}Arm"]
+                d = (t - h) / np.linalg.norm(t - h)
+                r0 = ring_r(h + (t - h) * 0.2, d)
+                pts = [h - d * 0.012, h + (t - h) * 0.18, h + (t - h) * 0.33]
+                acc.append(solid(f"CapSleeve{side}", *tube(pts, [r0 + 0.010, r0 + 0.009, r0 + 0.012], 12), green, None))
+                acc.append(solid(f"CapTrim{side}", *tube([h + (t - h) * 0.325, h + (t - h) * 0.36],
+                                                         [r0 + 0.0125, r0 + 0.012], 12), cream, None))
             for side in ("Left", "Right"):
                 e, wr = bsegs[f"{side}ForeArm"]
                 d = (wr - e) / np.linalg.norm(wr - e)
@@ -1398,7 +1413,7 @@ def blender_main(argv):
         rel = vanguard_P[:, :2] - ax
         vphi = np.arctan2(rel[:, 0], -rel[:, 1])
         vrad = np.hypot(rel[:, 0], rel[:, 1])
-        core = vrad < 0.16
+        core = vrad < 0.13
         long_phi = s_left * math.radians(135)
         cols = long_phi + s_left * np.linspace(math.radians(-65), math.radians(75), 19)  # left shoulder round the back
         rings = (0.0, 0.06, 0.25, 0.5, 0.75, 0.9, 1.0)
@@ -1408,17 +1423,17 @@ def blender_main(argv):
         for v in rings:
             row = []
             for j, a in enumerate(cols):
-                length = 0.07 + 0.10 * (0.5 + 0.5 * math.cos(a - long_phi))
+                length = 0.06 + 0.08 * (0.5 + 0.5 * math.cos(a - long_phi))
                 z = top - length * v
                 dphi = np.abs((vphi - a + math.pi) % (2 * math.pi) - math.pi)
                 sel = core & (dphi < math.radians(12)) & (np.abs(vanguard_P[:, 2] - z) < 0.015)
-                r = float(vrad[sel].max()) + 0.010 if sel.any() else 0.06
+                r = float(vrad[sel].max()) + 0.008 if sel.any() else 0.06
                 if prev is not None:
-                    r = max(r, prev[j] + 0.004)
+                    r = max(r, prev[j])  # hangs straight, never tucks in; no wing flare
                 row.append(r)
             prev = row
             grid.append([(ax[0] + r * math.sin(a), ax[1] - r * math.cos(a),
-                          top - (0.07 + 0.10 * (0.5 + 0.5 * math.cos(a - long_phi))) * v) for r, a in zip(row, cols)])
+                          top - (0.06 + 0.08 * (0.5 + 0.5 * math.cos(a - long_phi))) * v) for r, a in zip(row, cols)])
         nc = len(cols)
         verts = [p for row in grid for p in row]
         faces = [[i * nc + j, i * nc + j + 1, (i + 1) * nc + j + 1, (i + 1) * nc + j]
