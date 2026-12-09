@@ -163,9 +163,10 @@ class ValidateStudioHierarchyTests(unittest.TestCase):
     def test_approve_path_never_writes_a_boss_below_the_law(self) -> None:
         from scripts.validate_studio_hierarchy import boss_height_and_scale
 
-        self.assertEqual(boss_height_and_scale({"heightM": 2.1, "visualScale": 1.22}), (7.35, 4.27))
-        self.assertEqual(boss_height_and_scale({}), (7.35, 4.27))
-        self.assertEqual(boss_height_and_scale({"heightM": 9.0, "visualScale": 5.0}), (9.0, 5.0))
+        self.assertEqual(boss_height_and_scale({"heightM": 2.1, "visualScale": 1.22}), (9.8, 5.7))
+        self.assertEqual(boss_height_and_scale({}), (9.8, 5.7))
+        self.assertEqual(boss_height_and_scale({"heightM": 9.0, "visualScale": 5.0}), (9.8, 5.7))
+        self.assertEqual(boss_height_and_scale({"heightM": 11.0, "visualScale": 5.0}), (11.0, 5.0))
         self.assertEqual(boss_height_and_scale({"heightM": 99}), (40.0, 23.26))
 
     def test_validate_studio_hierarchy_rejects_boss_height_out_of_clamp(self) -> None:
@@ -181,7 +182,7 @@ class ValidateStudioHierarchyTests(unittest.TestCase):
             whc_file.write_text(json.dumps(whc_data, indent=2))
 
             errors = validate_studio_directory(tmp_path / "studio")
-            self.assertTrue(any("boss_scale_law.min_height_meters must be within [7.35, 40.0]" in e for e in errors), f"Expected clamp error, got {errors}")
+            self.assertTrue(any("boss_scale_law.min_height_meters must be within [9.8, 40.0]" in e for e in errors), f"Expected clamp error, got {errors}")
 
     def test_validate_studio_hierarchy_rejects_pilot_map_road_out_of_clamp(self) -> None:
         from scripts.validate_studio_hierarchy import _validate_map_scale_clamps
@@ -206,6 +207,93 @@ class ValidateStudioHierarchyTests(unittest.TestCase):
         errors = []
         _validate_map_scale_clamps(bad_map, "content/maps/freja-south-gate.json", errors)
         self.assertTrue(any("freja_west_watchtower_01.radius" in e and "[2.5, 7.0]" in e for e in errors), f"Expected structure clamp error, got {errors}")
+
+    def test_rejects_race_height_outside_law_band(self) -> None:
+        with self._mutated_files(
+            {
+                "world_history_and_concept.json": lambda d: d["character_scale_law"][
+                    "race_heights_m"
+                ].__setitem__("dwarf", 0.94)
+            }
+        ) as studio_dir:
+            errors = validate_studio_directory(studio_dir)
+            self.assertTrue(
+                any("race_heights_m.dwarf" in err for err in errors),
+                f"Expected race height violation, got: {errors}",
+            )
+
+    def test_rejects_node_band_that_drifts_from_law(self) -> None:
+        with self._mutated_files(
+            {
+                "world_history_and_concept.json": lambda d: d["character_scale_law"].__setitem__(
+                    "height_range_meters", [1.0, 1.6]
+                )
+            }
+        ) as studio_dir:
+            errors = validate_studio_directory(studio_dir)
+            self.assertTrue(
+                any("player_scale_band_meters must equal" in err for err in errors),
+                f"Expected node band drift violation, got: {errors}",
+            )
+
+    def test_scale_anchor_reads_the_law(self) -> None:
+        import sys
+
+        repo = Path(__file__).resolve().parents[1]
+        sys.path.insert(0, str(repo / "scripts" / "lib"))
+        import scale_anchor
+
+        law = json.loads((repo / "content/studio/world_history_and_concept.json").read_text())[
+            "character_scale_law"
+        ]
+        self.assertEqual(list(scale_anchor.HEIGHT_RANGE_M), law["height_range_meters"])
+        self.assertEqual(scale_anchor.REFERENCE_HEIGHT_M, law["reference_height_meters"])
+        self.assertEqual(scale_anchor.BOSS_MIN_HEIGHT_M, law["boss_scale_law"]["min_height_meters"])
+        self.assertEqual(
+            list(scale_anchor.COUNTER_HEIGHT_RANGE_M),
+            law["environment_metrics"]["prop_counter_height_range_meters"],
+        )
+        self.assertEqual(scale_anchor.get_race_height_m("ogre_orc"), law["race_heights_m"]["orc"])
+        with self.assertRaises(KeyError):
+            scale_anchor.get_race_height_m("giant")
+
+    def test_three_way_scale_parity_law_forge_server(self) -> None:
+        import re
+
+        repo = Path(__file__).resolve().parents[1]
+        law = json.loads((repo / "content/studio/world_history_and_concept.json").read_text())[
+            "character_scale_law"
+        ]
+        forge = json.loads((repo / "atelier/asset-forge/forge.config.json").read_text())
+        anchor = forge["playerScaleAnchor"]
+        self.assertEqual(anchor["heightRangeM"], law["height_range_meters"])
+        self.assertEqual(anchor["targetHeightM"], law["reference_height_meters"])
+        self.assertEqual(forge["kinds"]["mvpBoss"]["heightRange"][0], law["boss_scale_law"]["min_height_meters"])
+        self.assertAlmostEqual(
+            law["boss_scale_law"]["min_height_meters"],
+            law["boss_scale_law"]["min_multiple_of_reference_height"] * law["reference_height_meters"],
+            places=6,
+        )
+
+        races_rs = (repo / "server-rs/src/content/races.rs").read_text()
+        server = {
+            variant: float(h)
+            for variant, h in re.findall(
+                r"Self::(\w+) => RaceProfile \{.*?hitbox_height_m: ([0-9.]+)", races_rs, re.S
+            )
+        }
+        variant_for = {
+            "human": "HumanDemiHuman",
+            "dwarf": "Dwarf",
+            "orc": "OgreOrc",
+            "furral": "Furral",
+            "lunar": "Lunar",
+            "dark_lunar": "DarkLunar",
+        }
+        self.assertEqual(set(variant_for), set(law["race_heights_m"]))
+        self.assertEqual(len(server), 6, server)
+        for race, height in law["race_heights_m"].items():
+            self.assertAlmostEqual(server[variant_for[race]], height, places=4, msg=race)
 
     def test_asset_forge_boss_band_matches_scale_law(self) -> None:
         repo = Path(__file__).resolve().parents[1]

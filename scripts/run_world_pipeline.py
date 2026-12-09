@@ -38,6 +38,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+import scale_anchor  # noqa: E402
+
 sys.dont_write_bytecode = True
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 
@@ -215,7 +218,7 @@ def evaluate_studio_quality_and_queue() -> dict:
             kit = doc.get("asset_kit_bindings") or {}
             tile = doc.get("terrain_tile") or {}
             if (
-                kit.get("player_scale_band_meters") == [0.9, 1.2]
+                kit.get("player_scale_band_meters") == list(scale_anchor.HEIGHT_RANGE_M)
                 and float(kit.get("max_grass_height_meters", 1.0)) <= 0.35
                 and float(kit.get("max_bush_height_meters", 1.0)) <= 0.65
                 and float(tile.get("max_terrace_step_meters", 1.0)) <= 0.25

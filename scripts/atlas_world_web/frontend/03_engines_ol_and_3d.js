@@ -232,7 +232,7 @@ function buildAtlasspatialFeaturesList() {
       summary: `OpenLayers 2D Pixel-CRS feature (${lensMeta.pillText}). Click primary action to drill into Street Blueprint or Multi-Floor Sub-Map.`,
       address: `${z.territory_name || shortName} · CRADLE-METERS (${sx}, ${sy})`,
       coordinates: `loc=${z.loc_coord || '0:0'} · Lens: ${lensMeta.lens.toUpperCase()}`,
-      scaleSpecs: '12.5m–14.0m Arterial Roads · 4.4m Walkways · 0.58m Counters',
+      scaleSpecs: '12.5m–14.0m Arterial Roads · 4.4m Walkways · 0.85m Counters',
       locCoord: z.loc_coord || '0:0',
       townBlueprintId: z.actionType === 'town' ? (z.studio_node_id || z.zone_id) : '',
       dungeonWarpId: z.actionType === 'dungeon' ? z.zone_id : '',
@@ -1535,7 +1535,7 @@ function buildAtlas3dBlockoutScene() {
           summary: b.function || 'Town service building, merchant counter, and refinement workshop.',
           address: `Building #${b.building_number} · ${bp.archetype_subtitle || townNode.name}`,
           coordinates: `loc=${npc.loc_coord || '-84120:243500'} · 3D (${Math.round(bx)}, ${Math.round(bh / 2)}, ${Math.round(bz)})`,
-          scaleSpecs: `Doorway: 2.15m × 1.60m · Counter: 0.58m · Roof Apex: ${Math.round(bh)}m`,
+          scaleSpecs: `Doorway: 2.15m × 1.60m · Counter: 0.85m · Roof Apex: ${Math.round(bh)}m`,
           inspectId: townNode.studio_node_id || townNode.id || 'town-lantern-hollow',
           shopAndRefinementCatalog: bp.shop_and_refinement_catalog || null,
           activeCatalogTab: bldgCatalogTab,
@@ -4050,7 +4050,7 @@ function renderCartoShellHtml({
                    data-scale-label="${escapeHtml(sb.label)}"
                    data-spatial-context="${escapeHtml(curCtx)}"
                    style="position:absolute;bottom:48px;right:14px;z-index:16;display:inline-flex;align-items:center;gap:8px;padding:5px 11px;border-radius:7px;background:rgba(15,23,42,0.92);border:1px solid rgba(226,232,240,0.34);box-shadow:0 4px 12px rgba(0,0,0,0.45);color:#f8fafc;font-family:monospace;pointer-events:auto"
-                   title="Google Maps–Style Live Metric Scale Bar (1.05m Player Character Reference · ${escapeHtml(stepLabel)})">
+                   title="Google Maps–Style Live Metric Scale Bar (1.40m Player Character Reference · ${escapeHtml(stepLabel)})">
                 <span id="studioGoogleScaleBarLabel" style="font-size:11.5px;font-weight:900;color:#ffffff;letter-spacing:0.02em;white-space:nowrap">${escapeHtml(sb.label)}</span>
                 <div id="studioGoogleScaleBarLine"
                      style="width:${sb.barWidthPx}px;height:7px;border-bottom:2.5px solid #ffffff;border-left:2.5px solid #ffffff;border-right:2.5px solid #ffffff;box-sizing:border-box;position:relative;transition:width 140ms ease-out">

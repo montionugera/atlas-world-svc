@@ -19,12 +19,15 @@ import json
 import math
 import os
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts", "lib"))
+from scale_anchor import get_race_height_m  # noqa: E402
 
 import bpy
 from mathutils import Quaternion, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-S = 1.05  # uniform build scale: head top lands near 1.12 m (elf woman about 1.20 m with hair)
+UNIT_TOP_WITH_HAIR_M = 1.20 / 1.05  # measured: at scale 1.05 the elf woman topped out at 1.20 m with hair
+S = get_race_height_m("lunar") / UNIT_TOP_WITH_HAIR_M  # uniform build scale to the lunar race height
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 BUDGET = {
     "char_elf_f_base": (5500, 1_100_000),

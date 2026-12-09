@@ -10,6 +10,14 @@ This README is the AUTHOR runbook plus the command reference for the rest
 of the pipeline. See `docs/superpowers/specs/2026-07-15-asset-forge-design.md`
 for the full design.
 
+## Scale source of truth
+
+Player heights come from one place: `content/studio/world_history_and_concept.json#character_scale_law`
+(range 1.10-1.60 m, reference 1.40 m, per-race `race_heights_m`, boss floor 9.80 m).
+Python builders import `REFERENCE_HEIGHT_M` / `get_race_height_m` from `scripts/lib/scale_anchor.py`;
+`forge.config.json#playerScaleAnchor` and `kinds.mvpBoss` mirror the law, and
+`tests/scale-ssot.test.mjs` plus `tests/test_validate_studio_hierarchy.py` (law / forge / `server-rs` races) fail on drift.
+
 ## Stage: AUTHOR (Blender, interactive — this is guidance, not a script)
 
 1. **Import a donor.** Open Blender and import a rigged character glb from
@@ -107,7 +115,9 @@ rules; `seed`-tier entries only warn (the known seed-scale bug is tracked
 as an F-002 follow-up, not something CI should redden today).
 
 Kind `pipelineCharacter` (F-174, Tripo + Mixamo characters pulled from Asset
-Studio): height 0.90-1.20, at most 15,000 triangles, at most 3,145,728 bytes
+Studio): height 0.90-1.60 (the scale law band `playerScaleAnchor.heightRangeM`
+1.10-1.60, floored at `transitionalValidatorFloorM` 0.90 until the legacy 0.94-1.05 m
+NPCs are rescaled), at most 15,000 triangles, at most 3,145,728 bytes
 (`maxBytes`; legacy cap kept so `npc:maro_folk_girl` at 2,949,984 B passes), textures up to 1024. `requiredStates` are idle/walk/run/attack/death;
 `optionalStates` (combat_idle, block, hit, ready_in, ready_out) are checked
 only when `--anims` maps them, and any `--anims` value may be a list of clip

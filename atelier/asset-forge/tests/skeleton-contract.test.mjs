@@ -85,7 +85,7 @@ async function writeRig(opts = {}) {
   return file;
 }
 
-const run = (file, extra = {}) => validateGlb(file, { kind: "chibiPlayer", tier: "bespoke", ...extra });
+const run = (file, extra = {}) => validateGlb(file, { kind: "character", tier: "bespoke", ...extra });
 const ids = (r) => r.failures.map((f) => f.split(":")[0]);
 const skelOrWeights = (r) => ids(r).filter((i) => i.startsWith("skeleton") || i === "skin-weights");
 
@@ -255,5 +255,5 @@ test("meshy-humanoid core + prop_weapon_r + handslot.r + sec_hair/sec_cape passe
   });
   const r = await validateGlb(file, { kind: "pipelineCharacter", tier: "bespoke" });
   assert.deepEqual(skelOrWeights(r), [], r.failures.join(" | "));
-  assert.ok(!ids(r).includes("height"), `0.94..1.00u height must pass pipelineCharacter [0.90, 1.20]: ${r.failures.join(" | ")}`);
+  assert.ok(!ids(r).includes("height"), `0.94..1.00u height must pass pipelineCharacter [0.90, 1.60]: ${r.failures.join(" | ")}`);
 });

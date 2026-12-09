@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { NodeIO } from "@gltf-transform/core";
 import { intake, parseArgs } from "../intake.mjs";
+import { skinnedBounds } from "../lib/gltf.mjs";
 
 const fx = (n) => new URL(`../fixtures/${n}`, import.meta.url).pathname;
 
@@ -294,21 +295,21 @@ test("re-run same key is idempotent", async () => {
   }
 });
 
-test("--kind chibiPlayer applies the chibiPlayer height range and records the kind", async () => {
+test("--kind pipelineCharacter applies the pipelineCharacter height range and records the kind", async () => {
   const { root, manifestPath } = makeSandbox();
   try {
     const r = await intake(fx("good.glb"), {
       key: KEY,
       license: LICENSE,
       root,
-      kind: "chibiPlayer",
+      kind: "pipelineCharacter",
       driftGate: async () => ({ ok: true }),
     });
-    // good.glb is 1.8u: fine for "character" (default), too tall for chibiPlayer.
+    // good.glb is 1.8u: fine for "character" (default), too tall for pipelineCharacter.
     assert.equal(r.ok, false);
-    assert.ok(r.failures.some((f) => /height.*0\.9-1\.2/.test(f)), r.failures.join(" | "));
+    assert.ok(r.failures.some((f) => /height.*0\.9-1\.6/.test(f)), r.failures.join(" | "));
     assert.ok(!existsSync(path.join(root, "game-client/assets/characters/good.glb")));
-    assert.ok(!JSON.parse(readFileSync(manifestPath, "utf8")).entries[KEY].kind?.includes("chibi"));
+    assert.ok(!JSON.parse(readFileSync(manifestPath, "utf8")).entries[KEY].kind?.includes("pipeline"));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -331,15 +332,21 @@ test("unknown --kind 'constructor' fails cleanly (own-property lookup)", async (
   }
 });
 
-test("successful --kind chibiPlayer intake records the kind in the manifest", async () => {
+test("successful --kind mvpBoss intake records the kind in the manifest", async () => {
   const { root, manifestPath } = makeSandbox();
-  const src = mkdtempSync(path.join(tmpdir(), "asset-forge-chibi-"));
+  const src = mkdtempSync(path.join(tmpdir(), "asset-forge-kind-"));
   try {
-    // good.glb is 1.8u; scale it into the chibiPlayer 0.9-1.2u range.
+    // good.glb is 1.8u; scale it to 10.8u, inside the mvpBoss 9.8-40u range.
     const io = new NodeIO();
     const doc = await io.read(fx("good.glb"));
-    for (const node of doc.getRoot().listScenes()[0].listChildren()) {
-      node.setScale(node.getScale().map((v) => v * 0.58));
+    const roots = doc.getRoot().listScenes()[0].listChildren();
+    for (const node of roots) node.setScale(node.getScale().map((v) => v * 6));
+    // Scaling 6x also moves the mesh centre off the pivot tolerance; recentre X/Z.
+    const { min, max } = skinnedBounds(doc);
+    const [cx, cz] = [(min[0] + max[0]) / 2, (min[2] + max[2]) / 2];
+    for (const node of roots) {
+      const [x, y, z] = node.getTranslation();
+      node.setTranslation([x - cx, y, z - cz]);
     }
     const glb = path.join(src, "good.glb");
     await io.write(glb, doc);
@@ -347,11 +354,11 @@ test("successful --kind chibiPlayer intake records the kind in the manifest", as
       key: KEY,
       license: LICENSE,
       root,
-      kind: "chibiPlayer",
+      kind: "mvpBoss",
       driftGate: async () => ({ ok: true }),
     });
     assert.equal(r.ok, true, (r.failures ?? []).join(" | "));
-    assert.equal(JSON.parse(readFileSync(manifestPath, "utf8")).entries[KEY].kind, "chibiPlayer");
+    assert.equal(JSON.parse(readFileSync(manifestPath, "utf8")).entries[KEY].kind, "mvpBoss");
   } finally {
     rmSync(root, { recursive: true, force: true });
     rmSync(src, { recursive: true, force: true });
