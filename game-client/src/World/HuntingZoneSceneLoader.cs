@@ -71,7 +71,7 @@ namespace AtlasWorld.Client.World
                 var batcher = new ZoneAssetBatcher(biome);
                 foreach (var anchor in anchors)
                 {
-                    if (Hydrate(anchor, doc, batcher, root))
+                    if (Hydrate(anchor, doc, batcher, biome, root))
                         handle.HydratedCount++;
                     else
                         handle.ProxyCount++;
@@ -104,7 +104,7 @@ namespace AtlasWorld.Client.World
         }
 
         /// <summary>Returns true when a real asset was hydrated, false when the labeled debug proxy was used.</summary>
-        private static bool Hydrate(ZoneAssetAnchor anchor, UnifiedMapDocument doc, ZoneAssetBatcher batcher, Node3D root)
+        private static bool Hydrate(ZoneAssetAnchor anchor, UnifiedMapDocument doc, ZoneAssetBatcher batcher, BiomeKit? biome, Node3D root)
         {
             if (anchor.SnapToTerrain)
             {
@@ -131,9 +131,35 @@ namespace AtlasWorld.Client.World
             }
             visual.Scale *= anchor.UniformScale;
             anchor.AddChild(visual);
+            if (hydrated && biome?.FoliageMaterialFor(id) is { } foliage)
+                ApplyFoliage(visual, foliage);
+            if (hydrated)
+                StartSpin(anchor, visual);
 
             AddCollider(anchor, LocalVisualAabb(anchor, visual));
             return hydrated;
+        }
+
+        private static void ApplyFoliage(Node visual, ShaderMaterial foliage)
+        {
+            foreach (Node n in visual.FindChildren("*", nameof(MeshInstance3D), true, false))
+            {
+                if (n is MeshInstance3D { Mesh: { } mesh } mi && ZoneAssetBatcher.IsLeafMesh(mesh))
+                    mi.MaterialOverride = ZoneAssetBatcher.FoliageFor(foliage, mesh);
+            }
+        }
+
+        private static void StartSpin(ZoneAssetAnchor anchor, Node3D visual)
+        {
+            string name = anchor.SpinChildName?.Trim() ?? "";
+            if (name.Length == 0 || anchor.SpinRadPerSec == 0f)
+                return;
+            if (visual.FindChild(name, true, false) is not Node3D rotor)
+                throw new InvalidOperationException($"ZoneAssetAnchor '{anchor.GetPath()}' SpinChildName '{name}' not found in '{anchor.ManifestId}'");
+            // Rotation order YXZ applies Z innermost, so tweening rotation:z spins the rotor about its own local Z.
+            anchor.CreateTween().SetLoops()
+                .TweenProperty(rotor, "rotation:z", Mathf.Sign(anchor.SpinRadPerSec) * Mathf.Tau, Mathf.Tau / Mathf.Abs(anchor.SpinRadPerSec))
+                .AsRelative();
         }
 
         internal static PackedScene? ResolveScene(string id)

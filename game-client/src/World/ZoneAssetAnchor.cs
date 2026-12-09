@@ -24,5 +24,10 @@ namespace AtlasWorld.Client.World
 
         /// <summary>"" = no collider, "box" or "cylinder" sized from the hydrated visual AABB.</summary>
         [Export] public string ColliderShape { get; set; } = "";
+
+        /// <summary>Child node of the hydrated visual that spins around its own local Z (windmill rotors); "" = none.</summary>
+        [Export] public string SpinChildName { get; set; } = "";
+
+        [Export] public float SpinRadPerSec { get; set; }
     }
 }

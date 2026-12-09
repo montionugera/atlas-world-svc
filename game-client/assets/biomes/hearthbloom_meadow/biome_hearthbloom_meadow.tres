@@ -24,6 +24,8 @@ shader_parameter/cloud_coverage = 0.24
 shader_parameter/cloud_softness = 0.3
 shader_parameter/cloud_speed = 0.005
 shader_parameter/cirrus_strength = 0.0
+shader_parameter/horizon_cloud_fade_start = 0.12
+shader_parameter/horizon_cloud_fade_end = 0.38
 
 [sub_resource type="Sky" id="Sky_meadow"]
 sky_material = SubResource("ShaderMaterial_sky")
@@ -71,7 +73,7 @@ FoliageMaterialsById = Dictionary[String, ShaderMaterial]({
 "res://assets/models/env/maro-bell-v3/kit/maro_v3_volumetric_bushes.glb#MaroV3_VolBush_Lavender": ExtResource("23_mat_bush_lavender")
 })
 FoliageManifestPrefixes = PackedStringArray("env:maro-broadleaf", "env:maro-cypress", "env:maro-apricot", "env:maro-blossom", "env:maro-bush", "env:maro-flower-bush")
-GrassTuftsPerSquareMetre = 2.6
+GrassTuftsPerSquareMetre = 7.5
 ScatterAssetIds = PackedStringArray("env:maro-grass-clover-clump", "env:maro-grass-ember-daisy-clump", "env:maro-grass-clump-a", "env:maro-grass-clump-b")
-ScatterPerSquareMetre = 0.5
+ScatterPerSquareMetre = 0.22
 GrassCarpetHalfExtent = 72.0

@@ -30,8 +30,9 @@ namespace AtlasWorld.Client.World
                     float z = -extent + (iz + (float)rng.NextDouble()) * spacing;
                     float yaw = (float)rng.NextDouble() * Mathf.Tau;
                     float scale = 0.8f + (float)rng.NextDouble() * 0.5f;
-                    if (!IsGrassGround(doc, x, z))
+                    if (!IsGrassGround(doc, x, z, CarpetRouteMargin))
                         continue;
+                    scale *= Mathf.SmoothStep(CarpetRouteMargin, 1.1f, doc.SampleRouteEdgeDistance(x, z)) * 0.65f + 0.35f;
                     float y = TerrainElevation.SampleBaseTerrainHeight(x, z, doc) - 0.02f;
                     transforms.Add(new Transform3D(new Basis(Vector3.Up, yaw).Scaled(Vector3.One * scale), new Vector3(x, y, z)));
                 }
@@ -78,7 +79,7 @@ namespace AtlasWorld.Client.World
                     float scale = 0.85f + (float)rng.NextDouble() * 0.5f;
                     int pick = rng.Next(scenes.Length);
                     float patch = 0.5f + 0.3f * Mathf.Sin(x * 0.13f + z * 0.07f) + 0.2f * Mathf.Sin(x * 0.05f - z * 0.17f + 2.3f);
-                    if (patch < 0.5f || !IsGrassGround(doc, x, z))
+                    if (patch < 0.5f || !IsGrassGround(doc, x, z, 0.6f))
                         continue;
                     float y = TerrainElevation.SampleBaseTerrainHeight(x, z, doc) - 0.03f;
                     batcher.AddTransform(kit.ScatterAssetIds[pick], scenes[pick],
@@ -87,9 +88,11 @@ namespace AtlasWorld.Client.World
             }
         }
 
-        private static bool IsGrassGround(UnifiedMapDocument doc, float x, float z)
+        private const float CarpetRouteMargin = 0.0f;
+
+        private static bool IsGrassGround(UnifiedMapDocument doc, float x, float z, float routeMargin)
         {
-            if (doc.SampleRouteEdgeDistance(x, z) < 0.6f)
+            if (doc.SampleRouteEdgeDistance(x, z) < routeMargin)
                 return false;
             if (TerrainElevation.SampleBaseTerrainHeight(x, z, doc) < doc.WaterLevel + 0.02f)
                 return false;
@@ -101,17 +104,17 @@ namespace AtlasWorld.Client.World
             var st = new SurfaceTool();
             st.Begin(Mesh.PrimitiveType.Triangles);
             var rng = new Random(Seed);
-            const int blades = 7;
+            const int blades = 12;
             for (int b = 0; b < blades; b++)
             {
                 float ang = b * Mathf.Tau / blades + (float)(rng.NextDouble() - 0.5) * 0.6f;
-                float off = 0.05f + (float)rng.NextDouble() * 0.22f;
+                float off = 0.03f + (float)rng.NextDouble() * 0.24f;
                 var dir = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
-                var side = new Vector3(-dir.Z, 0f, dir.X) * 0.03f;
+                var side = new Vector3(-dir.Z, 0f, dir.X) * 0.045f;
                 Vector3 root = dir * off;
-                float h = 0.22f + (float)rng.NextDouble() * 0.16f;
-                Vector3 mid = root + dir * 0.05f + Vector3.Up * h * 0.5f;
-                Vector3 tip = root + dir * (0.12f + (float)rng.NextDouble() * 0.08f) + Vector3.Up * h;
+                float h = 0.30f + (float)rng.NextDouble() * 0.22f;
+                Vector3 mid = root + dir * 0.08f + Vector3.Up * h * 0.55f;
+                Vector3 tip = root + dir * (0.16f + (float)rng.NextDouble() * 0.08f) + Vector3.Up * h;
 
                 Emit(st, root - side, 0f, 0f);
                 Emit(st, root + side, 1f, 0f);
