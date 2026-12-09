@@ -3,8 +3,8 @@
 Supersedes the procedural F-379 pilot geometry (build_elf_modular_pilot.py keeps the shared clip table and export).
   char_elf_f_base.glb      HairSample_Female.vrm face + body: pointed elf ears, 5 eye morphs, 5 Body*Mesh regions,
                            24 master joints + handslots, A-pose rest, 5 clips
-  hair_elf_long_wave.glb   Sendagaya_Shino.vrm long hair, silver-lavender retint, 14-card centre-parted fringe,
-                           blossom + ribbon ornament (F-390), Head + 4 sec_hair chains x 3
+  hair_elf_long_wave.glb   Sendagaya_Shino.vrm long hair, silver-lavender retint, centre-parted curtain bangs,
+                           2.2x temple blossom + ribbon ornament (F-390), Head + 4 sec_hair chains x 3
   outfit_elf_hearthbloom_scout.glb     --outfit-scout-glb: conformed private Linde Folk Glaze-Singer robe (F-390 slot id
                                        kept); hides torso + feet only, bare thighs and forearms show the base
   outfit_elf_silvercrest_vanguard.glb  --outfit-vanguard-glb: conformed private I23D outfit, rigid pauldrons/knees
@@ -66,7 +66,10 @@ OUTFIT_RIGHTS = ("owner-generated Meshy AI Round-1 outfit (private input, never 
 CAPELET_RIGHTS = "atlas-original (procedural Blender, F-389 build_elf_modular_hero.py)"
 OUTFITS = {"outfit_elf_hearthbloom_scout": ("torso", "feet"),
            "outfit_elf_silvercrest_vanguard": ("torso", "arms", "legs", "feet")}
-FRINGE_HALF = (1.0, 0.9, 0.8, 0.74, 0.68, 0.62, 0.56)  # lock lengths, cheek side-lock to the centre part
+RELIEF_MAX_M = 0.04  # pose-aware relief above this is a visible bulge, not clearance
+BLOSSOM_SCALE = 2.2  # the temple blossom reads at full-body sheet scale (F-390 #5)
+# cool-slate mannequin crust RGB~(153,157,173): cool, mid-grey, low chroma; never the warm ivory or the navy cloth
+SLATE = {"cool": 6 / 255, "lum": (0.45, 0.72), "chroma": 40 / 255, "reach_m": 0.045}
 # F-390 spatial trims of the A-posed I23D mannequin, as fractions of its height H: collar plane (z), cuff plane (u along
 # the shoulder->fingertip axis), bare thigh band (z, boot cuff to shorts hem); vanguard sleeves run wrist_overlap metres
 # past the base wrist. Measured on the Meshy Round-1 inputs (Linde Folk Glaze-Singer, Azure Vanguard).
@@ -86,6 +89,20 @@ def leg_core_centres(slices, seed, r_core, iters=3):
             c = (sum(p[0] for p in near) / len(near), sum(p[1] for p in near) / len(near))
         out.append(c)
     return out
+
+
+def bang_edge(phi):
+    """Curtain-bang lower edge at heading phi (rad from the centre part) as a fraction of the head span (Head joint to
+    skull top): the upper forehead at the part, above the brows (0.40-0.57) over the eyes, the cheekbone at the temple."""
+    phi = abs(phi)
+    return 0.70 - 0.17 * smoothstep(0.15, 0.75, phi) - 0.34 * smoothstep(0.70, 1.20, phi)
+
+
+def is_slate(rgb):
+    """The A-posed mannequin's cool-slate skin, by texel colour (applied only beside shown skin, see SLATE)."""
+    r, g, b = rgb
+    lum = 0.299 * r + 0.587 * g + 0.114 * b
+    return b - r > SLATE["cool"] and SLATE["lum"][0] < lum < SLATE["lum"][1] and max(rgb) - min(rgb) < SLATE["chroma"]
 
 
 def region_of(material, bone):
@@ -745,7 +762,7 @@ def blender_main(argv):
         fringe = [p.index for p in hair.data.polygons if p.center.y < head.y - 0.03 and p.center.z > head.z + 0.035]
         shell = [hair.data.vertices[v].co.copy() for i in fringe for v in hair.data.polygons[i].vertices]
         delete_faces(hair, fringe)  # decimated donor bangs read lumpy (falsifier L2): rebuilt as clean cards
-        cards = fringe_cards(shell, head)
+        cards = curtain_bangs(shell, hair, table)
         ornament = blossom(hair, head, -1.0 if table["LeftArm"][0].x > 0 else 1.0)
         decimate(hair, BUDGET["hair_elf_long_wave"][0] - 20 - tris([cards, ornament]))
         transfer_normals(hair, snap)
@@ -805,49 +822,49 @@ def blender_main(argv):
         mat.node_tree.links.new(tex.outputs["Color"], mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
         return mat
 
-    def fringe_cards(shell, head):
-        """Centre-parted anime fringe: 14 wide overlapping curved locks over the old bangs envelope (F-390 P1, was 9
-        comb teeth), parted at the middle, tips curving away from the part, the outer pair long cheek side-locks."""
+    def curtain_bangs(shell, hair, table):
+        """Centre-parted Linde Folk curtain bangs (F-390, replaces 14 comb-tooth locks): per side one wide smooth ribbon
+        and a softer under-layer, parted at x=0, fanning out and down from the hairline across the upper forehead and
+        past the brow tails to the cheekbone at the temple (bang_edge), riding 3 mm over the donor hair envelope."""
         import numpy as np
-        P = np.array([tuple(c) for c in shell])
+        head, hz = table["Head"][0], table["Head"][0].z
+        span = table["head_end"][0].z - hz
+        P = np.array([tuple(c) for c in shell] + [tuple(v.co) for v in hair.data.vertices])
+        P = P[P[:, 1] < head.y + 0.01]
         rel = P[:, :2] - np.array([head.x, head.y])
         phi = np.arctan2(rel[:, 0], -rel[:, 1])
         rad = np.hypot(rel[:, 0], rel[:, 1])
-        lo, hi = np.percentile(phi, 2), np.percentile(phi, 98)
-        lengths = FRINGE_HALF + FRINGE_HALF[::-1]
-        n, rows = len(lengths), 6
-        half = (hi - lo) / (2 * n)
-        verts, uvs, faces = [], [], []
-        for i in range(n):
-            side = 1.0 if i >= n // 2 else -1.0
-            c = lo + half * (2 * i + 1) + side * 0.3 * half  # a narrow centre part
-            sec = np.abs(phi - c) < max(1.6 * half, 0.12)
-            assert sec.sum() > 10, f"fringe lock {i}: only {sec.sum()} envelope points"
-            ztop, zlow = P[sec, 2].max(), P[sec, 2].min()
-            ring = []
-            for k in range(rows):
-                f = k / (rows - 1)
-                z = ztop - (ztop - zlow) * lengths[i] * f
-                band = sec & (np.abs(P[:, 2] - z) < 0.012)
-                r = (rad[band].max() if band.any() else rad[sec].max()) + 0.002 + 0.0012 * (i % 2) - 0.004 * f * f
-                w = half * 1.7 * (1 - 0.85 * f ** 1.3)  # neighbours overlap by ~70 % of a lock width
-                a = c + 0.5 * half * side * f * f
+        S = np.array([tuple(c) for c in shell])
+        s_phi = np.arctan2(S[:, 0] - head.x, -(S[:, 1] - head.y))
 
-                def at(ang, rr, z=z):
-                    return (head.x + rr * math.sin(ang), head.y - rr * math.cos(ang), z)
-                if k == rows - 1:
-                    ring.append([len(verts)] * 4)
-                    verts.append(at(a, r))
-                    uvs.append((0.5, 0.02))
-                    continue
-                ring.append(list(range(len(verts), len(verts) + 4)))
-                verts += [at(a - w, r), at(a, r + 0.004 * (1 - f)), at(a + w, r), at(a, r - 0.005)]
-                v = 1 - 0.98 * f
-                uvs += [(0.0, v), (0.5, v), (1.0, v), (0.5, v)]
-            for k in range(rows - 1):
-                a0, a1 = ring[k], ring[k + 1]
-                for x, y in ((0, 1), (1, 2), (2, 3), (3, 0)):
-                    faces.append(list(dict.fromkeys([a0[x], a0[y], a1[y], a1[x]])))
+        def envelope(a, z):
+            near = (np.abs(phi - a) < 0.15) & (np.abs(P[:, 2] - z) < 0.015)
+            return float(rad[near].max()) if near.any() else None
+        verts, uvs, faces = [], [], []
+        for s in (-1.0, 1.0):
+            for (u0, u1), inset, extra, nc, nr in (((0.0, 1.0), 0.0, 0.0, 8, 9), ((0.12, 0.92), 0.0025, 0.035, 6, 6)):
+                base = len(verts)
+                for i in range(nr):
+                    v = i / (nr - 1)
+                    r_last = None
+                    for j in range(nc):
+                        u = u0 + (u1 - u0) * j / (nc - 1)
+                        a0 = 0.012 + 1.24 * u  # heading of this column at the hairline: the part is a line, not a gap
+                        sector = np.abs(s_phi - s * a0) < 0.2
+                        assert sector.any(), f"curtain bangs: no donor bang shell at heading {s * a0:.2f} rad"
+                        top = float(S[sector, 2].max()) - 0.004  # tucks under the scalp hair
+                        low = hz + span * (bang_edge(a0) - extra)
+                        a = s * min(1.5, a0 * (1 + 0.25 * v) + 0.05 * v * v * (1 - u))  # sweeps out; the V opens low
+                        z = top - (top - low) * v
+                        r = envelope(a, z) or r_last or float(np.median(rad))
+                        r_last = r
+                        r += 0.003 - inset + 0.005 * math.sin(math.pi * v) + 0.012 * v * v * u  # tips flare off the face
+                        verts.append((head.x + r * math.sin(a), head.y - r * math.cos(a), z))
+                        uvs.append((4 * u, 1 - 0.98 * v))
+                for i in range(nr - 1):
+                    for j in range(nc - 1):
+                        q = [base + i * nc + j, base + i * nc + j + 1, base + (i + 1) * nc + j + 1, base + (i + 1) * nc + j]
+                        faces.append(q if s > 0 else q[::-1])
         me = bpy.data.meshes.new("HairCards")
         me.from_pydata(verts, [], faces)
         uv = me.uv_layers.new(name="UVMap")
@@ -860,22 +877,24 @@ def blender_main(argv):
         bpy.context.scene.collection.objects.link(obj)
         img = bpy.data.images.new("HairCards", 64, 256)
         u, v = np.meshgrid(np.linspace(0, 1, 64), np.linspace(0, 1, 256))
-        lum = 0.55 + 0.4 * v ** 0.7 + 0.08 * np.exp(-((v - 0.72) / 0.05) ** 2) - 0.12 * np.abs(u - 0.5) ** 2
-        lum -= 0.03 * (np.sin(u * math.pi * 7) ** 8)  # strand grooves
+        lum = 0.58 + 0.36 * v ** 0.7 + 0.08 * np.exp(-((v - 0.72) / 0.05) ** 2)  # soft root-to-tip gradient + sheen band
+        lum -= 0.025 * (np.sin(u * math.pi * 7) ** 8)  # strand grooves
         px = np.dstack([lum, lum, lum, np.ones_like(lum)]).astype(np.float32)
         img.pixels[:] = px.ravel()
         me.materials.append(image_material("HairCards", img))
         return obj
 
     def blossom(hair, head, side):
-        """White five-petal blossom with a royal-blue ribbon bow and two tails, on the hair over one ear (Linde Folk
-        sheet); flat swatches of a 32 x 8 image, about 40 tris."""
+        """White five-petal blossom with a royal-blue ribbon bow and two tails on her right temple above the ear (Linde
+        Folk sheet), BLOSSOM_SCALE x the F-390 r1 size so it reads in full-body views; flat swatches, about 40 tris."""
         import numpy as np
+        k = BLOSSOM_SCALE
         H = np.array([tuple(v.co) for v in hair.data.vertices])
         hd = np.array(tuple(head))
-        band = H[(np.abs(H[:, 2] - hd[2] - 0.055) < 0.012) & (np.abs(H[:, 1] - hd[1]) < 0.03) & (H[:, 0] * side > 0)]
-        assert len(band), "no hair surface over the ear for the blossom"
-        c = band[np.argmax(band[:, 0] * side)] + np.array([side * 0.004, -0.004, 0])
+        band = H[(np.abs(H[:, 2] - hd[2] - 0.08) < 0.012) & (H[:, 1] - hd[1] > -0.045) & (H[:, 1] - hd[1] < 0.0)
+                 & (H[:, 0] * side > 0)]
+        assert len(band), "no hair surface at the temple for the blossom"
+        c = band[np.argmax(band[:, 0] * side)] + np.array([side * 0.008, -0.004, 0])
         nrm = np.array([side, -0.55, 0.2])
         nrm /= np.linalg.norm(nrm)
         e1 = np.cross(nrm, [0, 0, 1.0])
@@ -887,24 +906,24 @@ def blender_main(argv):
             faces.append(list(range(len(verts), len(verts) + len(pts))))
             verts.extend(pts)
             tex.extend([t] * len(pts))
-        L = 0.02
-        for k in range(5):
-            a = 2 * math.pi * k / 5 + 0.3
+        L = 0.02 * k
+        for i in range(5):
+            a = 2 * math.pi * i / 5 + 0.3
             d, q = math.cos(a) * e1 + math.sin(a) * e2, -math.sin(a) * e1 + math.cos(a) * e2
-            lift = lambda f: nrm * 0.004 * f  # petals cup outward
-            poly([c + d * 0.003, c + d * 0.6 * L + q * 0.32 * L + lift(0.6), c + d * L + lift(1.0),
+            lift = lambda f: nrm * 0.004 * k * f  # petals cup outward
+            poly([c + d * 0.003 * k, c + d * 0.6 * L + q * 0.32 * L + lift(0.6), c + d * L + lift(1.0),
                   c + d * 0.6 * L - q * 0.32 * L + lift(0.6)], 0)
-        poly([c + nrm * 0.0025 + 0.005 * (math.cos(a) * e1 + math.sin(a) * e2)
+        poly([c + nrm * 0.0025 * k + 0.005 * k * (math.cos(a) * e1 + math.sin(a) * e2)
               for a in np.linspace(0, 2 * math.pi, 6, endpoint=False)], 1)
-        knot = c - e2 * 0.016 - nrm * 0.002
+        knot = c - e2 * 0.016 * k - nrm * 0.002 * k
         for s2 in (-1, 1):
-            poly([knot, knot + e1 * s2 * 0.014 + e2 * 0.006, knot + e1 * s2 * 0.016 - e2 * 0.004], 2)
-            top = knot + e1 * s2 * 0.003
-            for k in range(4):
-                p0 = top + np.array([0, 0.002 * k, -0.016 * k]) + e1 * s2 * 0.003 * k
-                p1 = top + np.array([0, 0.002 * (k + 1), -0.016 * (k + 1)]) + e1 * s2 * 0.003 * (k + 1)
-                w0, w1 = 0.0045 * (1 - 0.15 * k), 0.0045 * (1 - 0.15 * (k + 1))
-                poly([p0 - e1 * w0, p0 + e1 * w0, p1 + e1 * w1, p1 - e1 * w1], 3 if k == 3 else 2)
+            poly([knot, knot + (e1 * s2 * 0.014 + e2 * 0.006) * k, knot + (e1 * s2 * 0.016 - e2 * 0.004) * k], 2)
+            top = knot + e1 * s2 * 0.003 * k
+            for i in range(4):
+                p0 = top + (np.array([0, 0.002 * i, -0.016 * i]) + e1 * s2 * 0.003 * i) * k
+                p1 = top + (np.array([0, 0.002 * (i + 1), -0.016 * (i + 1)]) + e1 * s2 * 0.003 * (i + 1)) * k
+                w0, w1 = 0.0045 * k * (1 - 0.15 * i), 0.0045 * k * (1 - 0.15 * (i + 1))
+                poly([p0 - e1 * w0, p0 + e1 * w0, p1 + e1 * w1, p1 - e1 * w1], 3 if i == 3 else 2)
         me = bpy.data.meshes.new("HairOrnament")
         me.from_pydata([tuple(v) for v in verts], [], faces)
         uv = me.uv_layers.new(name="UVMap")
@@ -1180,6 +1199,131 @@ def blender_main(argv):
         copies[0].name = name
         return copies[0]
 
+    def slate_crust(obj, base, hidden):
+        """F-390 #3: faces of the A-posed mannequin's cool-slate skin (is_slate at the face's UV centre) within
+        SLATE reach_m of base skin. Over shown skin only they go (the base skin shows through); near a hidden region
+        they are repainted the base skin tone, which leaves no see-through hole."""
+        import numpy as np
+        from mathutils.bvhtree import BVHTree
+        base_img = {i: next((n.image for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image
+                             and any(l.to_socket.name == "Base Color" for l in n.outputs[0].links)), None)
+                    for i, m in enumerate(obj.data.materials)}
+        pix = {img.name: np.array(img.pixels[:], dtype=np.float32).reshape(img.size[1], img.size[0], 4)
+               for img in {i for i in base_img.values() if i}}
+        uv = obj.data.uv_layers.active.data
+        trees = {r: BVHTree.FromObject(o, bpy.context.evaluated_depsgraph_get()) for r, o in base.items()}
+        drop, paint, far = [], [], 0
+        for p in obj.data.polygons:
+            img = base_img.get(p.material_index)
+            if img is None:
+                continue
+            px = pix[img.name]
+            c = sum((uv[li].uv for li in p.loop_indices), Vector((0, 0))) / p.loop_total
+            if not is_slate(px[int(np.clip(c.y, 0, 0.9999) * px.shape[0]), int((c.x % 1) * px.shape[1]), :3].tolist()):
+                continue
+            d = {r for r, t in trees.items() if t.find_nearest(p.center, SLATE["reach_m"])[0] is not None}
+            if d:  # deleting near a hidden region would open a see-through hole
+                (paint if d & hidden else drop).append(p.index)
+            else:
+                far += 1
+        if paint:
+            skin = next(i for i in bpy.data.images if "Body_00" in i.name and not i.name.endswith(("_nml", "_out")))
+            sp = np.array(skin.pixels[:], dtype=np.float32).reshape(-1, 4)
+            tone = np.median(sp[(sp[:, 3] > 0.5) & (sp[:, :3].sum(1) > 1.5), :3], axis=0)
+            for fi in paint:  # fill each face's UV triangle(s), 1 px dilated
+                px = pix[base_img[obj.data.polygons[fi].material_index].name]
+                Hh, W = px.shape[:2]
+                tri = np.array([tuple(uv[li].uv) for li in obj.data.polygons[fi].loop_indices]) * [W, Hh]
+                lo, hi = np.floor(tri.min(0)).astype(int) - 1, np.ceil(tri.max(0)).astype(int) + 1
+                ys, xs = np.mgrid[max(lo[1], 0):min(hi[1], Hh - 1) + 1, max(lo[0], 0):min(hi[0], W - 1) + 1]
+                q = np.stack([xs.ravel() + 0.5, ys.ravel() + 0.5], 1)
+                inside = np.zeros(len(q), bool)
+                for t in range(1, len(tri) - 1):
+                    a_, b_, c_ = tri[0], tri[t], tri[t + 1]
+                    m = np.array([b_ - a_, c_ - a_]).T
+                    if abs(np.linalg.det(m)) < 1e-9:
+                        continue
+                    l = np.linalg.solve(m, (q - a_).T).T
+                    inside |= (l[:, 0] >= -0.05) & (l[:, 1] >= -0.05) & (l.sum(1) <= 1.05)
+                px[ys.ravel()[inside], xs.ravel()[inside], :3] = tone
+            for img in {base_img[obj.data.polygons[fi].material_index] for fi in paint}:
+                img.pixels[:] = pix[img.name].ravel()
+                img.update()
+        delete_faces(obj, drop)
+        return {"deleted": len(drop), "repainted": len(paint), "beyond_reach": far}
+
+    def skin_lock(obj, base, regions):
+        """Cloth faces over shown skin at rest (inside 3 cm) give their vertices that skin's own weights, inverse
+        square by distance, so cloth and the skin under it bend about the same joints (F-390 #2)."""
+        from mathutils.bvhtree import BVHTree
+        me = obj.data
+        bvh = BVHTree.FromPolygons([v.co for v in me.vertices], [tuple(p.vertices) for p in me.polygons])
+        acc = {}
+        for r in regions:
+            o = base[r]
+            names = {g.index: g.name for g in o.vertex_groups}
+            for v in o.data.vertices:
+                p = o.matrix_world @ v.co
+                loc, nor, fi, _ = bvh.find_nearest(p, 0.03)
+                if loc is None or (p - loc).dot(nor) >= 0:
+                    continue
+                for k in me.polygons[fi].vertices:
+                    w = 1.0 / ((me.vertices[k].co - p).length + 0.01) ** 2
+                    a = acc.setdefault(k, {})
+                    for g in v.groups:
+                        a[names[g.group]] = a.get(names[g.group], 0.0) + w * g.weight
+        for k, a in acc.items():
+            top = sorted(a.items(), key=lambda kv: -kv[1])[:4]
+            t = sum(x for _, x in top)
+            if t > 0:
+                set_weights(obj, [k], [(b, x / t) for b, x in top])
+        return len(acc)
+
+    def relief(obj, base_glb, regions, rounds=6):
+        """Pose-aware clearance (#L141): a cloth face that covered skin leaves in any base clip moves out along its
+        normal by the overshoot + 3 mm, with every face round it (a skin vertex on a shared edge may be tracked on any of
+        them once export reorders vertices), until no clip pokes. Returns the push stats."""
+        import numpy as np
+        arm, skins, acts, new = import_rig(base_glb, regions)
+        mod = obj.modifiers.new("relief", "ARMATURE")
+        mod.object = arm
+        me = obj.data
+        ring = {}
+        for e in me.edges:
+            a, b = e.vertices
+            ring.setdefault(a, set()).add(b)
+            ring.setdefault(b, set()).add(a)
+        moved = np.zeros(len(me.vertices))
+        for r in range(rounds + 1):
+            counts, need = poke_scan(arm, skins, obj, acts)
+            if not need or r == rounds:
+                break
+            push = {}
+            for fi, d in need.items():
+                p = me.polygons[fi]
+                for k in p.vertices:
+                    for j in (k, *ring.get(k, ())):
+                        cand = p.normal * (d + 0.003)
+                        if cand.length > push.get(j, Vector()).length:
+                            push[j] = cand
+            for j, v in push.items():
+                me.vertices[j].co += v
+                moved[j] += v.length
+            me.update()
+        obj.modifiers.remove(mod)
+        for o in new:
+            bpy.data.objects.remove(o, do_unlink=True)
+        for a in acts:
+            bpy.data.actions.remove(a)
+        assert not need, f"relief left pokes after {rounds} rounds: {counts}"
+        hit = moved[moved > 0]
+        top = me.vertices[int(moved.argmax())].co
+        assert moved.max(initial=0) <= RELIEF_MAX_M, (f"relief pushed {moved.max() * 1000:.1f} mm at "
+                                                      f"{tuple(round(x, 3) for x in top)}: a bulge, fix the cloth there")
+        return {"verts": int(len(hit)), "max_mm": round(float(hit.max(initial=0)) * 1000, 1),
+                "median_mm": round(float(np.median(hit)) * 1000, 1) if len(hit) else 0.0,
+                "max_at": [round(x, 3) for x in top] if len(hit) else []}
+
     def build_outfit(name, src, master, table, base_glb, out_dir):
         import numpy as np
         from mathutils.bvhtree import BVHTree
@@ -1283,10 +1427,19 @@ def blender_main(argv):
         snap = normal_snapshot(obj)
         decimate(obj, BUDGET[name][0] - 40)
         transfer_normals(obj, snap)
+        hidden = {f"Body{r.capitalize()}Mesh" for r in OUTFITS[name]}
+        crust = {}
+        if scout:
+            bm = bmesh.new()  # < 2 mm slivers have noise normals: a poke tracked on one flips sides (#L141)
+            bm.from_mesh(obj.data)
+            bmesh.ops.dissolve_degenerate(bm, dist=0.002, edges=bm.edges)
+            bm.to_mesh(obj.data)
+            bm.free()
+            obj.data.update()
+            crust = slate_crust(obj, base, hidden)
 
         # shown base skin keeps clear of the cloth over it (#L141 H3c): OUTSIDE moves only vertices inside the skin or
         # nearer than the offset, so boots and coat tails keep their shape
-        hidden = {f"Body{r.capitalize()}Mesh" for r in OUTFITS[name]}
         for region, offset in (("FaceMesh", 0.004), ("BodyHandsMesh", 0.004), ("BodyArmsMesh", 0.006),
                                ("BodyLegsMesh", 0.008)):
             if region in hidden:
@@ -1382,6 +1535,12 @@ def blender_main(argv):
         for i in bare:  # a transfer miss (no weighted source face in reach) copies its nearest weighted neighbour
             j = kd.find(obj.data.vertices[i].co)[1]
             set_weights(obj, [i], [(gname[g.group], g.weight) for g in obj.data.vertices[j].groups if g.weight > 1e-4])
+        shown = [r for r in ("BodyLegsMesh", "BodyArmsMesh") if r not in hidden]
+        locked, relieved = 0, {}
+        if shown:  # the vanguard hides both: its weights and shape stay as they are
+            locked = skin_lock(obj, base, shown)
+            limit4([obj])
+            relieved = relief(obj, base_glb, shown)
         P = np_verts(obj)
         x_sym = float(abs(abs(P[:, 0].min()) - abs(P[:, 0].max())))
         assert x_sym <= 0.01, (f"{name}: L/R extent differs by {x_sym * 1000:.1f} mm (#L139 asymmetric trim): "
@@ -1416,7 +1575,8 @@ def blender_main(argv):
                     "len_ratio": {n: round(float(np.linalg.norm(bsegs[n][1] - bsegs[n][0])
                                                  / np.linalg.norm(osegs[n][1] - osegs[n][0])), 3) for n in MAP_BONES},
                     "skirt_verts": int(len(sk)), "rigid_armour_verts": n_rigid, "hem_z": round(hem_z, 3),
-                    "x_sym_m": round(x_sym, 4), "wrist_overlap_m": wrists,
+                    "x_sym_m": round(x_sym, 4), "wrist_overlap_m": wrists, "slate_faces": crust,
+                    "skin_locked_verts": locked, "relief": relieved,
                     "cut_planes_u": {k: round(v / H, 4) for k, v in planes.items()}})
         return rep, (P, [tuple(p.vertices) for p in obj.data.polygons])
 
@@ -1434,7 +1594,8 @@ def blender_main(argv):
         rel = vanguard_P[:, :2] - ax
         vrad = np.hypot(rel[:, 0], rel[:, 1])
         long_phi = s_left * math.radians(155)
-        cols = s_left * np.linspace(math.radians(60), math.radians(235), 23)  # over the left shoulder round the back
+        cols = s_left * np.linspace(math.radians(110), math.radians(235), 23)  # left shoulder blade round the back:
+        # from 60 deg the front columns ray-hit the A-posed arm and stood off it as a pale chest slab (F-390 #4)
         top = min(neck.z, float(np.percentile(vanguard_P[vrad < 0.08, 2], 99.5))) - 0.004  # on the collar, not above
         t = np.linspace(0, 1, len(cols))
         taper = np.array([smoothstep(0, 0.4, x) * smoothstep(1, 0.6, x) for x in t])  # short open ends clear the arms
@@ -1525,28 +1686,9 @@ def blender_main(argv):
                                                 f" at {np.array(verts[int(gap.argmax())]).round(3)}, top {top:.3f}")
         return rep
 
-    def clip_poke(base_glb, outfit_glb, regions):
-        """Shown base skin the outfit covers at rest (inside it, <= 3 cm) must stay under it in 6 frames of every base
-        clip (#L141 zero poke-through); the outfit mesh rides the base armature, the rest poses being identical."""
-        from mathutils.bvhtree import BVHTree
-        pilot.reset_scene()
-        bpy.ops.import_scene.gltf(filepath=base_glb)
-        arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
-        skins = [o for o in bpy.data.objects if o.type == "MESH" and o.name.split(".")[0] in regions]
-        assert len(skins) == len(regions), f"{regions} not all in {base_glb}"
-        before = set(bpy.data.objects)
-        bpy.ops.import_scene.gltf(filepath=outfit_glb)
-        new = [o for o in bpy.data.objects if o not in before]
-        cloth = next(o for o in new if o.type == "MESH" and o.vertex_groups)
-        for m in cloth.modifiers:
-            if m.type == "ARMATURE":
-                m.object = arm
-        if arm.animation_data:
-            for t in list(arm.animation_data.nla_tracks):
-                arm.animation_data.nla_tracks.remove(t)
-        acts = list(bpy.data.actions)  # the outfit GLB has no clips: every action is a base clip
-        assert acts, "base GLB carries no clips"
-
+    def poke_scan(arm, skins, cloth, acts):
+        """Skin vertices covered at rest (inside the cloth, <= 3 cm) that leave the cloth face over them by > 1 mm in 6
+        frames of each clip (#L141): per-clip counts, and per cloth face the largest overshoot (m)."""
         def sample():
             dg = bpy.context.evaluated_depsgraph_get()
             pts = []
@@ -1561,16 +1703,22 @@ def blender_main(argv):
             F = [tuple(p.vertices) for p in me.polygons]
             e.to_mesh_clear()
             return BVHTree.FromPolygons(V, F), V, F, pts
+
+        def rest():
+            arm.animation_data.action = None
+            for pb in arm.pose.bones:
+                pb.matrix_basis.identity()
+            bpy.context.scene.frame_set(0)
+        from mathutils.bvhtree import BVHTree
         arm.animation_data_create()
-        arm.animation_data.action = None
-        bpy.context.scene.frame_set(0)
+        rest()
         bvh, V, F, pts = sample()
         covered = {}  # skin vertex -> the cloth face over it at rest; tracking that face ignores hem-edge exposure
         for i, p in enumerate(pts):
             loc, nor, fi, _ = bvh.find_nearest(p, 0.03)
             if loc is not None and (p - loc).dot(nor) < 0:
                 covered[i] = fi
-        out = {}
+        out, need = {}, {}
         for act in acts:
             arm.animation_data.action = act
             if getattr(act, "slots", None):
@@ -1586,9 +1734,39 @@ def blender_main(argv):
                     off = pts[i] - sum(vs, Vector()) / len(vs)
                     if off.dot(n) > 0.001 and (off - n * off.dot(n)).length < 0.02:
                         pokes.add(i)
+                        need[fi] = max(need.get(fi, 0.0), off.dot(n))
             out[act.name] = len(pokes)
+        rest()
         out["_covered"] = len(covered)
-        return out
+        return out, need
+
+    def import_rig(base_glb, regions):
+        """The base GLB's armature, its clips (NLA stripped) and the named skin meshes, added to the scene."""
+        objs0, acts0 = set(bpy.data.objects), set(bpy.data.actions)
+        bpy.ops.import_scene.gltf(filepath=base_glb)
+        new = [o for o in bpy.data.objects if o not in objs0]
+        arm = next(o for o in new if o.type == "ARMATURE")
+        skins = [o for o in new if o.type == "MESH" and o.name.split(".")[0] in regions]
+        assert len(skins) == len(regions), f"{regions} not all in {base_glb}"
+        if arm.animation_data:
+            for t in list(arm.animation_data.nla_tracks):
+                arm.animation_data.nla_tracks.remove(t)
+        acts = [a for a in bpy.data.actions if a not in acts0]
+        assert acts, "base GLB carries no clips"
+        return arm, skins, acts, new
+
+    def clip_poke(base_glb, outfit_glb, regions):
+        """Shown base skin the outfit covers at rest must stay under it in every base clip (#L141 zero poke-through);
+        the outfit mesh rides the base armature, the rest poses being identical."""
+        pilot.reset_scene()
+        arm, skins, acts, _ = import_rig(base_glb, regions)
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=outfit_glb)
+        cloth = next(o for o in bpy.data.objects if o not in before and o.type == "MESH" and o.vertex_groups)
+        for m in cloth.modifiers:
+            if m.type == "ARMATURE":
+                m.object = arm
+        return poke_scan(arm, skins, cloth, acts)[0]
 
     def match_tone(face, body_skin, face_skin):
         """Scale the face skin texture so its median skin tone equals the body texture's (no pale mask face)."""

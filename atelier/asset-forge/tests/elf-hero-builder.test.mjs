@@ -213,13 +213,39 @@ test("F-390 #L139: no colour-based trim, no legacy concept refs", () => {
   assert.match(SOURCE, /character-race-lineup-six-races\.webp/);
 });
 
-test("F-390 fringe: 12-16 centre-parted locks", () => {
-  const r = py(
-    "import build_elf_modular_hero as h; print(len(h.FRINGE_HALF) * 2)",
-  );
+test("F-390 curtain bangs: no comb locks; forehead framed at the part, cheekbone at the temple, mirrored", () => {
+  assert.doesNotMatch(SOURCE, /FRINGE_HALF|fringe_cards/);
+  const r = py(`import json, build_elf_modular_hero as h
+print(json.dumps([h.bang_edge(i / 20 * 1.3) for i in range(21)] + [h.bang_edge(-0.9), h.bang_edge(0.9), h.BLOSSOM_SCALE]))`);
   assert.equal(r.status, 0, r.stderr);
-  const n = Number(r.stdout);
-  assert.ok(n >= 12 && n <= 16, `${n}`);
+  const e = JSON.parse(r.stdout);
+  const scale = e.pop();
+  const [left, right] = e.splice(-2);
+  // head-span fractions measured on the base: brows 0.40-0.57, eyes 0.21-0.38, cheekbone ~0.19
+  assert.ok(e[0] > 0.6, `the part leaves the upper forehead clear: ${e[0]}`);
+  assert.ok(e.at(-1) <= 0.25, `the temple falls to the cheekbone: ${e.at(-1)}`);
+  for (let i = 1; i < e.length; i++) {
+    assert.ok(e[i] <= e[i - 1] + 1e-12, `edge rises at ${i}`);
+  }
+  const eye = e[Math.round((0.67 / 1.3) * 20)];
+  assert.ok(eye > 0.4, `the bangs clear the eye corners: ${eye}`);
+  assert.equal(left, right);
+  assert.equal(scale, 2.2);
+});
+
+test("F-390 slate crust: the mannequin slate only, never warm ivory or navy cloth", () => {
+  const r = py(`import json, build_elf_modular_hero as h
+c = lambda *rgb: h.is_slate([x / 255 for x in rgb])
+print(json.dumps([c(153, 157, 173), c(152, 159, 178), c(249, 239, 228), c(33, 46, 90), c(212, 175, 55), c(240, 200, 180)]))`);
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(JSON.parse(r.stdout), [
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+  ]);
 });
 
 test("F-390 #L141 H3b: the leg axis holds under wide coat tails", () => {
