@@ -224,12 +224,12 @@ blender -b --factory-startup --python atelier/asset-forge/scripts/build_elf_modu
 ```
 
 Outputs (gitignored cache only; never commit them): `char_elf_f_base` (violet eyes), `hair_elf_long_wave`
-(silver-lavender, centre-parted curtain bangs, 2.2x temple blossom + ribbon), `outfit_elf_hearthbloom_scout` (the Linde Folk
+(silver-lavender, native donor bangs kept by a protected decimation, 2.2x cupped temple blossom + ribbon), `outfit_elf_hearthbloom_scout` (the Linde Folk
 Glaze-Singer robe under the kept slot id; hides `torso, feet`, so bare thighs and forearms show the base),
 `outfit_elf_silvercrest_vanguard` (plus the `outfit_elf_cala_knight` path alias for Wave 3B; hides `torso, arms,
 legs, feet`), `acc_elf_silvercrest_capelet` (draped half-capelet, hairPart, `Spine` + 6 `sec_cape_*`),
 `elf_f_pilot.slots.json`, and `elf_hero_report.json` (L/R symmetry, vanguard wrist overlap, per-clip poke-through,
-slate faces deleted/repainted, skin-locked verts, relief push;
+slate faces deleted/repainted, skin-locked verts, relief push on the triangulated robe, bang verts kept;
 `tests/elf-hero-builder.test.mjs` checks it when present). The mannequin is trimmed spatially, never by colour
 (`TRIMS`: collar plane, mirrored cuff/wrist planes, the bare-thigh band between boot cuff and shorts hem); the only
 colour test (`is_slate`) removes leftover cool-slate mannequin faces within 4.5 cm of base skin (deleted over shown

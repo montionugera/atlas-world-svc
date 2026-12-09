@@ -3,8 +3,9 @@
 Supersedes the procedural F-379 pilot geometry (build_elf_modular_pilot.py keeps the shared clip table and export).
   char_elf_f_base.glb      HairSample_Female.vrm face + body: pointed elf ears, 5 eye morphs, 5 Body*Mesh regions,
                            24 master joints + handslots, A-pose rest, 5 clips
-  hair_elf_long_wave.glb   Sendagaya_Shino.vrm long hair, silver-lavender retint, centre-parted curtain bangs,
-                           2.2x temple blossom + ribbon ornament (F-390), Head + 4 sec_hair chains x 3
+  hair_elf_long_wave.glb   Sendagaya_Shino.vrm long hair, silver-lavender retint, native donor bangs kept
+                           by a protected decimation, 2.2x cupped temple blossom + ribbon ornament (F-390),
+                           Head + 4 sec_hair chains x 3
   outfit_elf_hearthbloom_scout.glb     --outfit-scout-glb: conformed private Linde Folk Glaze-Singer robe (F-390 slot id
                                        kept); hides torso + feet only, bare thighs and forearms show the base
   outfit_elf_silvercrest_vanguard.glb  --outfit-vanguard-glb: conformed private I23D outfit, rigid pauldrons/knees
@@ -89,13 +90,6 @@ def leg_core_centres(slices, seed, r_core, iters=3):
             c = (sum(p[0] for p in near) / len(near), sum(p[1] for p in near) / len(near))
         out.append(c)
     return out
-
-
-def bang_edge(phi):
-    """Curtain-bang lower edge at heading phi (rad from the centre part) as a fraction of the head span (Head joint to
-    skull top): the upper forehead at the part, above the brows (0.40-0.57) over the eyes, the cheekbone at the temple."""
-    phi = abs(phi)
-    return 0.70 - 0.17 * smoothstep(0.15, 0.75, phi) - 0.34 * smoothstep(0.70, 1.20, phi)
 
 
 def is_slate(rgb):
@@ -446,14 +440,16 @@ def blender_main(argv):
     def tris(objs):
         return sum(len(p.vertices) - 2 for o in objs for p in o.data.polygons)
 
-    def decimate(obj, target):
+    def decimate(obj, target, protect_vg=None):
         have = tris([obj])
         if have <= target:
             return
         mod = obj.modifiers.new("Decimate", "DECIMATE")
         mod.decimate_type, mod.use_collapse_triangulate, mod.use_symmetry = "COLLAPSE", True, True
+        if protect_vg:  # inverted group: its edges carry the collapse cost, the rest decimates first
+            mod.vertex_group, mod.invert_vertex_group, mod.vertex_group_factor = protect_vg, True, 1000.0
         bpy.context.view_layer.objects.active = obj
-        for _ in range(6):
+        for _ in range(10):  # a protected floor makes the ratio converge slowly (Audy L2)
             mod.ratio = min(1.0, mod.ratio * target / max(1, tris_eval(obj)))
             if tris_eval(obj) <= target:
                 break
@@ -759,15 +755,19 @@ def blender_main(argv):
         delete_faces(hair, faces_by_material(hair, lambda n: "HAIR_02" in n))  # Shino's X hairpin
         snap = normal_snapshot(hair)
         head = table["Head"][0]
-        fringe = [p.index for p in hair.data.polygons if p.center.y < head.y - 0.03 and p.center.z > head.z + 0.035]
-        shell = [hair.data.vertices[v].co.copy() for i in fringe for v in hair.data.polygons[i].vertices]
-        delete_faces(hair, fringe)  # decimated donor bangs read lumpy (falsifier L2): rebuilt as clean cards
-        cards = curtain_bangs(shell, hair, table)
+        bangs = hair.vertex_groups.new(name="VG_PROTECT_BANGS")  # native donor bangs stay crisp; length hair decimates
+        bangs.add(list({v for p in hair.data.polygons if p.center.y < head.y - 0.03 and p.center.z > head.z + 0.035
+                        for v in p.vertices}), 1.0, "REPLACE")
         ornament = blossom(hair, head, -1.0 if table["LeftArm"][0].x > 0 else 1.0)
-        decimate(hair, BUDGET["hair_elf_long_wave"][0] - 20 - tris([cards, ornament]))
+        vg = hair.vertex_groups["VG_PROTECT_BANGS"].index
+        in_bangs = lambda: {tuple(round(x, 5) for x in v.co) for v in hair.data.vertices
+                            if any(g.group == vg and g.weight > 0.5 for g in v.groups)}
+        kept = in_bangs()
+        decimate(hair, BUDGET["hair_elf_long_wave"][0] - 20 - tris([ornament]), protect_vg=bangs.name)
+        assert in_bangs() == kept, f"decimation moved native bangs: {len(kept - in_bangs())} of {len(kept)} verts"
         transfer_normals(hair, snap)
         bpy.ops.object.select_all(action="DESELECT")
-        for o in (cards, ornament, hair):
+        for o in (ornament, hair):
             o.select_set(True)
         bpy.context.view_layer.objects.active = hair
         bpy.ops.object.join()
@@ -806,13 +806,13 @@ def blender_main(argv):
         for img in bpy.data.images:
             if "HairBack" in img.name and max(img.size) > 512:  # soft scalp-cap gradient; 512 px keeps the byte cap
                 img.scale(512, 512)
-        prepare_images([hair], {**alpha_modes(hair_doc), "HairCards": "OPAQUE", "HairOrnament": "OPAQUE"})
+        prepare_images([hair], {**alpha_modes(hair_doc), "HairOrnament": "OPAQUE"})
         for m in hair.data.materials:
-            if m.name.startswith(("HairCards", "HairOrnament")):
-                m.use_backface_culling = False  # thin locks and petals show from both sides
+            if m.name.startswith("HairOrnament"):
+                m.use_backface_culling = False  # petals show from both sides
         limit4([hair])
         pilot.check_influences([hair])
-        return finish("hair_elf_long_wave", new, [hair], out_dir, animations=False)
+        return {**finish("hair_elf_long_wave", new, [hair], out_dir, animations=False), "bang_verts_kept": len(kept)}
 
     def image_material(name, img):
         mat = bpy.data.materials.new(name)
@@ -822,71 +822,9 @@ def blender_main(argv):
         mat.node_tree.links.new(tex.outputs["Color"], mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
         return mat
 
-    def curtain_bangs(shell, hair, table):
-        """Centre-parted Linde Folk curtain bangs (F-390, replaces 14 comb-tooth locks): per side one wide smooth ribbon
-        and a softer under-layer, parted at x=0, fanning out and down from the hairline across the upper forehead and
-        past the brow tails to the cheekbone at the temple (bang_edge), riding 3 mm over the donor hair envelope."""
-        import numpy as np
-        head, hz = table["Head"][0], table["Head"][0].z
-        span = table["head_end"][0].z - hz
-        P = np.array([tuple(c) for c in shell] + [tuple(v.co) for v in hair.data.vertices])
-        P = P[P[:, 1] < head.y + 0.01]
-        rel = P[:, :2] - np.array([head.x, head.y])
-        phi = np.arctan2(rel[:, 0], -rel[:, 1])
-        rad = np.hypot(rel[:, 0], rel[:, 1])
-        S = np.array([tuple(c) for c in shell])
-        s_phi = np.arctan2(S[:, 0] - head.x, -(S[:, 1] - head.y))
-
-        def envelope(a, z):
-            near = (np.abs(phi - a) < 0.15) & (np.abs(P[:, 2] - z) < 0.015)
-            return float(rad[near].max()) if near.any() else None
-        verts, uvs, faces = [], [], []
-        for s in (-1.0, 1.0):
-            for (u0, u1), inset, extra, nc, nr in (((0.0, 1.0), 0.0, 0.0, 8, 9), ((0.12, 0.92), 0.0025, 0.035, 6, 6)):
-                base = len(verts)
-                for i in range(nr):
-                    v = i / (nr - 1)
-                    r_last = None
-                    for j in range(nc):
-                        u = u0 + (u1 - u0) * j / (nc - 1)
-                        a0 = 0.012 + 1.24 * u  # heading of this column at the hairline: the part is a line, not a gap
-                        sector = np.abs(s_phi - s * a0) < 0.2
-                        assert sector.any(), f"curtain bangs: no donor bang shell at heading {s * a0:.2f} rad"
-                        top = float(S[sector, 2].max()) - 0.004  # tucks under the scalp hair
-                        low = hz + span * (bang_edge(a0) - extra)
-                        a = s * min(1.5, a0 * (1 + 0.25 * v) + 0.05 * v * v * (1 - u))  # sweeps out; the V opens low
-                        z = top - (top - low) * v
-                        r = envelope(a, z) or r_last or float(np.median(rad))
-                        r_last = r
-                        r += 0.003 - inset + 0.005 * math.sin(math.pi * v) + 0.012 * v * v * u  # tips flare off the face
-                        verts.append((head.x + r * math.sin(a), head.y - r * math.cos(a), z))
-                        uvs.append((4 * u, 1 - 0.98 * v))
-                for i in range(nr - 1):
-                    for j in range(nc - 1):
-                        q = [base + i * nc + j, base + i * nc + j + 1, base + (i + 1) * nc + j + 1, base + (i + 1) * nc + j]
-                        faces.append(q if s > 0 else q[::-1])
-        me = bpy.data.meshes.new("HairCards")
-        me.from_pydata(verts, [], faces)
-        uv = me.uv_layers.new(name="UVMap")
-        for loop in me.loops:
-            uv.data[loop.index].uv = uvs[loop.vertex_index]
-        for poly in me.polygons:
-            poly.use_smooth = True
-        me.update()
-        obj = bpy.data.objects.new("HairCards", me)
-        bpy.context.scene.collection.objects.link(obj)
-        img = bpy.data.images.new("HairCards", 64, 256)
-        u, v = np.meshgrid(np.linspace(0, 1, 64), np.linspace(0, 1, 256))
-        lum = 0.58 + 0.36 * v ** 0.7 + 0.08 * np.exp(-((v - 0.72) / 0.05) ** 2)  # soft root-to-tip gradient + sheen band
-        lum -= 0.025 * (np.sin(u * math.pi * 7) ** 8)  # strand grooves
-        px = np.dstack([lum, lum, lum, np.ones_like(lum)]).astype(np.float32)
-        img.pixels[:] = px.ravel()
-        me.materials.append(image_material("HairCards", img))
-        return obj
-
     def blossom(hair, head, side):
         """White five-petal blossom with a royal-blue ribbon bow and two tails on her right temple above the ear (Linde
-        Folk sheet), BLOSSOM_SCALE x the F-390 r1 size so it reads in full-body views; flat swatches, about 40 tris."""
+        Folk sheet), BLOSSOM_SCALE x the F-390 r1 size so it reads in full-body views; flat swatches, 42 tris."""
         import numpy as np
         k = BLOSSOM_SCALE
         H = np.array([tuple(v.co) for v in hair.data.vertices])
@@ -910,9 +848,12 @@ def blender_main(argv):
         for i in range(5):
             a = 2 * math.pi * i / 5 + 0.3
             d, q = math.cos(a) * e1 + math.sin(a) * e2, -math.sin(a) * e1 + math.cos(a) * e2
-            lift = lambda f: nrm * 0.004 * k * f  # petals cup outward
-            poly([c + d * 0.003 * k, c + d * 0.6 * L + q * 0.32 * L + lift(0.6), c + d * L + lift(1.0),
-                  c + d * 0.6 * L - q * 0.32 * L + lift(0.6)], 0)
+            lift = lambda f: nrm * 0.004 * k * f
+            base, tip, rib = c + d * 0.003 * k, c + d * L + lift(1.0), c + d * 0.55 * L + lift(0.3)
+            # two panels either side of a low mid-rib with raised edges: a cupped bowl, not a flat card (Audy L1)
+            side_l, side_r = c + d * 0.6 * L + q * 0.32 * L + lift(0.8), c + d * 0.6 * L - q * 0.32 * L + lift(0.8)
+            for tri in ((base, side_l, rib), (side_l, tip, rib), (base, rib, side_r), (rib, tip, side_r)):
+                poly(list(tri), 0)  # explicit triangles: a quad would split base-tip and flatten the cup
         poly([c + nrm * 0.0025 * k + 0.005 * k * (math.cos(a) * e1 + math.sin(a) * e2)
               for a in np.linspace(0, 2 * math.pi, 6, endpoint=False)], 1)
         knot = c - e2 * 0.016 * k - nrm * 0.002 * k
@@ -1288,6 +1229,12 @@ def blender_main(argv):
         mod = obj.modifiers.new("relief", "ARMATURE")
         mod.object = arm
         me = obj.data
+        polys = sum(len(p.vertices) > 3 for p in me.polygons)
+        bm = bmesh.new()  # scan the triangles export writes, not non-planar quads (Audy M1: 1 run poke after export)
+        bm.from_mesh(me)
+        bmesh.ops.triangulate(bm, faces=bm.faces[:])
+        bm.to_mesh(me)
+        bm.free()
         ring = {}
         for e in me.edges:
             a, b = e.vertices
@@ -1320,7 +1267,7 @@ def blender_main(argv):
         top = me.vertices[int(moved.argmax())].co
         assert moved.max(initial=0) <= RELIEF_MAX_M, (f"relief pushed {moved.max() * 1000:.1f} mm at "
                                                       f"{tuple(round(x, 3) for x in top)}: a bulge, fix the cloth there")
-        return {"verts": int(len(hit)), "max_mm": round(float(hit.max(initial=0)) * 1000, 1),
+        return {"triangulated_polys": polys, "verts": int(len(hit)), "max_mm": round(float(hit.max(initial=0)) * 1000, 1),
                 "median_mm": round(float(np.median(hit)) * 1000, 1) if len(hit) else 0.0,
                 "max_at": [round(x, 3) for x in top] if len(hit) else []}
 
@@ -1541,6 +1488,7 @@ def blender_main(argv):
             locked = skin_lock(obj, base, shown)
             limit4([obj])
             relieved = relief(obj, base_glb, shown)
+            transfer_normals(obj, snap)  # triangulating drops the custom split normals
         P = np_verts(obj)
         x_sym = float(abs(abs(P[:, 0].min()) - abs(P[:, 0].max())))
         assert x_sym <= 0.01, (f"{name}: L/R extent differs by {x_sym * 1000:.1f} mm (#L139 asymmetric trim): "
@@ -1713,11 +1661,15 @@ def blender_main(argv):
         arm.animation_data_create()
         rest()
         bvh, V, F, pts = sample()
-        covered = {}  # skin vertex -> the cloth face over it at rest; tracking that face ignores hem-edge exposure
+        covered = {}  # skin vertex -> the cloth faces over it at rest; tracking them ignores hem-edge exposure
         for i, p in enumerate(pts):
-            loc, nor, fi, _ = bvh.find_nearest(p, 0.03)
-            if loc is not None and (p - loc).dot(nor) < 0:
-                covered[i] = fi
+            loc, nor, fi, dist = bvh.find_nearest(p, 0.03)
+            if loc is None:
+                continue
+            # every face tied for nearest (a shared edge or vertex): export reorders faces and the BVH may pick any (M1)
+            ties = [f for lc, nr, f, _ in bvh.find_nearest_range(p, dist + 1e-6) if (p - lc).dot(nr) < 0]
+            if ties:
+                covered[i] = ties
         out, need = {}, {}
         for act in acts:
             arm.animation_data.action = act
@@ -1728,13 +1680,14 @@ def blender_main(argv):
             for f in sorted({round(f0 + (f1 - f0) * t / 5) for t in range(6)}):
                 bpy.context.scene.frame_set(f)
                 bvh, V, F, pts = sample()
-                for i, fi in covered.items():
-                    vs = [V[k] for k in F[fi]]
-                    n = (vs[1] - vs[0]).cross(vs[2] - vs[0]).normalized()
-                    off = pts[i] - sum(vs, Vector()) / len(vs)
-                    if off.dot(n) > 0.001 and (off - n * off.dot(n)).length < 0.02:
-                        pokes.add(i)
-                        need[fi] = max(need.get(fi, 0.0), off.dot(n))
+                for i, faces in covered.items():
+                    for fi in faces:
+                        vs = [V[k] for k in F[fi]]
+                        n = (vs[1] - vs[0]).cross(vs[2] - vs[0]).normalized()
+                        off = pts[i] - sum(vs, Vector()) / len(vs)
+                        if off.dot(n) > 0.001 and (off - n * off.dot(n)).length < 0.02:
+                            pokes.add(i)
+                            need[fi] = max(need.get(fi, 0.0), off.dot(n))
             out[act.name] = len(pokes)
         rest()
         out["_covered"] = len(covered)

@@ -213,24 +213,23 @@ test("F-390 #L139: no colour-based trim, no legacy concept refs", () => {
   assert.match(SOURCE, /character-race-lineup-six-races\.webp/);
 });
 
-test("F-390 curtain bangs: no comb locks; forehead framed at the part, cheekbone at the temple, mirrored", () => {
-  assert.doesNotMatch(SOURCE, /FRINGE_HALF|fringe_cards/);
-  const r = py(`import json, build_elf_modular_hero as h
-print(json.dumps([h.bang_edge(i / 20 * 1.3) for i in range(21)] + [h.bang_edge(-0.9), h.bang_edge(0.9), h.BLOSSOM_SCALE]))`);
+test("F-390 Option A: native donor bangs kept by protected decimation, no procedural bangs", () => {
+  assert.doesNotMatch(
+    SOURCE,
+    /curtain_bangs|bang_edge|HairCards|FRINGE_HALF|fringe_cards/,
+  );
+  assert.doesNotMatch(SOURCE, /delete_faces\(hair, fringe\)/);
+  assert.match(SOURCE, /def decimate\(obj, target, protect_vg=None\)/);
+  assert.match(SOURCE, /mod\.vertex_group, mod\.invert_vertex_group/);
+  assert.match(SOURCE, /protect_vg=bangs\.name/);
+  assert.match(
+    SOURCE,
+    /find_nearest_range/,
+    "poke scan tracks every tied face (Audy M1)",
+  );
+  const r = py(`import build_elf_modular_hero as h; print(h.BLOSSOM_SCALE)`);
   assert.equal(r.status, 0, r.stderr);
-  const e = JSON.parse(r.stdout);
-  const scale = e.pop();
-  const [left, right] = e.splice(-2);
-  // head-span fractions measured on the base: brows 0.40-0.57, eyes 0.21-0.38, cheekbone ~0.19
-  assert.ok(e[0] > 0.6, `the part leaves the upper forehead clear: ${e[0]}`);
-  assert.ok(e.at(-1) <= 0.25, `the temple falls to the cheekbone: ${e.at(-1)}`);
-  for (let i = 1; i < e.length; i++) {
-    assert.ok(e[i] <= e[i - 1] + 1e-12, `edge rises at ${i}`);
-  }
-  const eye = e[Math.round((0.67 / 1.3) * 20)];
-  assert.ok(eye > 0.4, `the bangs clear the eye corners: ${eye}`);
-  assert.equal(left, right);
-  assert.equal(scale, 2.2);
+  assert.equal(Number(r.stdout), 2.2);
 });
 
 test("F-390 slate crust: the mannequin slate only, never warm ivory or navy cloth", () => {
@@ -297,6 +296,14 @@ test(
     for (const [side, m] of Object.entries(wrists)) {
       assert.ok(m >= 0.015, `${side} wrist overlap ${m}`);
     }
+    assert.ok(
+      rep.hair_elf_long_wave.bang_verts_kept > 500,
+      `native bangs kept: ${rep.hair_elf_long_wave.bang_verts_kept}`,
+    );
+    assert.ok(
+      rep.outfit_elf_hearthbloom_scout.relief.max_mm <= 40,
+      "relief stays under the bulge guard",
+    );
     const cape = rep.acc_elf_silvercrest_capelet;
     assert.ok(
       cape.tris >= 350 && cape.tris <= 600,
