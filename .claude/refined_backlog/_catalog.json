@@ -4950,8 +4950,9 @@
     "title": "Clover South Gate S3: hero swap, aqueduct basin move, foliage parity and obstacle sync",
     "from_idea": "I-469",
     "created_at": "2026-12-09T01:39:33.334798+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-09T01:39:56.138420+00:00"
   }
 ]
