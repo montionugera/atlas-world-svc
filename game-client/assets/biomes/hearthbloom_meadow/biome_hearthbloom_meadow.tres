@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BiomeKit" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="BiomeKit" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://src/World/BiomeKit.cs" id="1_kit"]
 [ext_resource type="Shader" path="res://assets/shaders/maro_sky_clouds.gdshader" id="2_sky"]
@@ -6,8 +6,6 @@
 [ext_resource type="Material" path="res://assets/biomes/hearthbloom_meadow/mat_grass.tres" id="4_grass"]
 [ext_resource type="Material" path="res://assets/biomes/hearthbloom_meadow/mat_foliage.tres" id="5_foliage"]
 
-[ext_resource type="Material" path="res://assets/biomes/hearthbloom_meadow/mat_tree_canopy.tres" id="20_mat_tree_canopy"]
-[ext_resource type="Material" path="res://assets/biomes/hearthbloom_meadow/mat_tree_blossom.tres" id="21_mat_tree_blossom"]
 [ext_resource type="Material" path="res://assets/biomes/hearthbloom_meadow/mat_bush.tres" id="22_mat_bush"]
 [ext_resource type="Material" path="res://assets/biomes/hearthbloom_meadow/mat_bush_lavender.tres" id="23_mat_bush_lavender"]
 
@@ -66,14 +64,11 @@ TerrainMaterial = ExtResource("3_terrain")
 GrassMaterial = ExtResource("4_grass")
 FoliageMaterial = ExtResource("5_foliage")
 FoliageMaterialsById = Dictionary[String, ShaderMaterial]({
-"res://assets/models/env/maro-bell-v3/kit/maro_hero_tree_emerald.glb": ExtResource("20_mat_tree_canopy"),
-"res://assets/models/env/maro-bell-v3/kit/maro_hero_tree_meshy.glb": ExtResource("20_mat_tree_canopy"),
-"res://assets/models/env/maro-bell-v3/kit/maro_hero_tree_blossom.glb": ExtResource("21_mat_tree_blossom"),
 "res://assets/biomes/hearthbloom_meadow/hearthbloom_shrub_cards.glb": ExtResource("22_mat_bush"),
 "res://assets/biomes/hearthbloom_meadow/hearthbloom_shrub_cards.glb#Shrub_Lavender": ExtResource("23_mat_bush_lavender")
 })
 FoliageManifestPrefixes = PackedStringArray("env:maro-broadleaf", "env:maro-cypress", "env:maro-apricot", "env:maro-blossom", "env:maro-bush", "env:maro-flower-bush")
-GrassTuftsPerSquareMetre = 5.0
+GrassTuftsPerSquareMetre = 6.2
 ScatterAssetIds = PackedStringArray("env:maro-grass-clover-clump", "env:maro-grass-ember-daisy-clump", "env:maro-grass-clump-a", "env:maro-grass-clump-b")
 ScatterPerSquareMetre = 0.22
 GrassCarpetHalfExtent = 72.0

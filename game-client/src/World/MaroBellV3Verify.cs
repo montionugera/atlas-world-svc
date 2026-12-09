@@ -30,9 +30,11 @@ namespace AtlasWorld.Client.World
         private const string V2KitDir = "res://assets/models/env/maro-bell-v2/kit/";
         private const string M8KitGlbPath = "res://assets/models/env/maro-bell-v2/maro_bell_v2_m8_kit.glb";
         private const string VolumetricBushesGlbPath = V3KitDir + "maro_v3_volumetric_bushes.glb";
-        private const string HeroTreeEmeraldGlbPath = V3KitDir + "maro_hero_tree_emerald.glb";
-        private const string HeroTreeBlossomGlbPath = V3KitDir + "maro_hero_tree_blossom.glb";
-        private const string HeroTreeMeshyGlbPath = V3KitDir + "maro_hero_tree_meshy.glb";
+        private const string CleanKitDir = "res://assets/models/env/maro-clean/";
+        private const string FluffyTreeEmeraldGlbPath = CleanKitDir + "tree_emerald_fluffy.glb";
+        private const string FluffyTreeBlossomGlbPath = CleanKitDir + "tree_blossom_fluffy.glb";
+        private const float FluffyTreeScale = 1.0f;
+        private const float FluffyBroadTreeScale = 1.1f;
 
         private const string TerrainShaderRes = "res://assets/shaders/maro_v3_terrain_splat.gdshader";
         private const string RiverShaderRes = "res://assets/shaders/maro_v3_river.gdshader";
@@ -1333,9 +1335,10 @@ namespace AtlasWorld.Client.World
 
         private void SpawnVolumetric3DTrees(Node3D parent, List<Transform3D> emeraldXfs, List<Transform3D> blossomXfs, List<Transform3D> meshyXfs)
         {
-            SpawnKitBatch(parent, "MV3_MM_VolTreeEmerald", HeroTreeEmeraldGlbPath, emeraldXfs, minRoughness: 0.84f, spec: 0.06f, isFoliage: true, celPreset: "tree");
-            SpawnKitBatch(parent, "MV3_MM_VolTreeBlossom", HeroTreeBlossomGlbPath, blossomXfs, minRoughness: 0.84f, spec: 0.06f, isFoliage: true, celPreset: "tree_blossom");
-            SpawnKitBatch(parent, "MV3_MM_VolTreeMeshy", HeroTreeMeshyGlbPath, meshyXfs, minRoughness: 0.84f, spec: 0.06f, isFoliage: true, celPreset: "tree");
+            static IEnumerable<Transform3D> Scaled(List<Transform3D> xfs, float s) => xfs.Select(xf => xf.ScaledLocal(Vector3.One * s));
+            var emerald = Scaled(emeraldXfs, FluffyTreeScale).Concat(Scaled(meshyXfs, FluffyBroadTreeScale)).ToList();
+            SpawnKitBatch(parent, "MV3_MM_FluffyTreeEmerald", FluffyTreeEmeraldGlbPath, emerald, cleanMats: true);
+            SpawnKitBatch(parent, "MV3_MM_FluffyTreeBlossom", FluffyTreeBlossomGlbPath, Scaled(blossomXfs, FluffyTreeScale).ToList(), cleanMats: true);
         }
 
         private void SpawnVolumetric3DBushes(Node3D parent, List<Transform3D> berryXfs, List<Transform3D> blossomXfs, List<Transform3D> lavenderXfs)
@@ -2122,14 +2125,17 @@ namespace AtlasWorld.Client.World
         }
 
         private void SpawnKitBatch(Node3D parent, string batchName, string resPath, List<Transform3D> xfs,
-            float minRoughness = 0.78f, float spec = 0.16f, bool isFoliage = false, string? celPreset = null)
+            float minRoughness = 0.78f, float spec = 0.16f, bool isFoliage = false, string? celPreset = null, bool cleanMats = false)
         {
             if (xfs.Count == 0) return;
             PackedScene? packed = LoadScene(resPath);
             if (packed?.Instantiate() is not Node3D tempRoot) return;
             try
             {
-                TuneMaterials(tempRoot, minRoughness, spec, isFoliage, celPreset);
+                if (cleanMats)
+                    HuntingZoneV3Lookdev.ApplyCleanKitMaterials(tempRoot);
+                else
+                    TuneMaterials(tempRoot, minRoughness, spec, isFoliage, celPreset);
                 int idx = 0;
                 void Walk(Node n, Transform3D pxf)
                 {

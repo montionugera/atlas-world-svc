@@ -104,18 +104,18 @@ namespace AtlasWorld.Client.World
             var st = new SurfaceTool();
             st.Begin(Mesh.PrimitiveType.Triangles);
             var rng = new Random(Seed);
-            // 7 wide arched blades x 3 tris (21 tris/tuft) keep the M3 Max carpet near 2.2M prims instead of 7M.
+            // 7 broad, short, blunt-tipped blades x 4 tris (28 tris/tuft) read as a soft clump, not a spiky fan.
             const int blades = 7;
             for (int b = 0; b < blades; b++)
             {
                 float ang = b * Mathf.Tau / blades + (float)(rng.NextDouble() - 0.5) * 0.7f;
                 float off = 0.02f + (float)rng.NextDouble() * 0.2f;
                 var dir = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
-                var side = new Vector3(-dir.Z, 0f, dir.X) * 0.048f;
+                var side = new Vector3(-dir.Z, 0f, dir.X) * 0.085f;
                 Vector3 root = dir * off;
-                float h = 0.32f + (float)rng.NextDouble() * 0.24f;
+                float h = 0.2f + (float)rng.NextDouble() * 0.14f;
                 Vector3 mid = root + dir * 0.07f + Vector3.Up * h * 0.6f;
-                Vector3 tip = root + dir * (0.2f + (float)rng.NextDouble() * 0.1f) + Vector3.Up * h;
+                Vector3 tip = root + dir * (0.12f + (float)rng.NextDouble() * 0.08f) + Vector3.Up * h;
 
                 Emit(st, root - side, 0f, 0f);
                 Emit(st, root + side, 1f, 0f);
@@ -125,7 +125,10 @@ namespace AtlasWorld.Client.World
                 Emit(st, mid - side * 0.6f, 0f, 0.5f);
                 Emit(st, mid - side * 0.6f, 0f, 0.5f);
                 Emit(st, mid + side * 0.6f, 1f, 0.5f);
-                Emit(st, tip, 0.5f, 1f);
+                Emit(st, tip + side * 0.22f, 0.6f, 1f);
+                Emit(st, mid - side * 0.6f, 0f, 0.5f);
+                Emit(st, tip + side * 0.22f, 0.6f, 1f);
+                Emit(st, tip - side * 0.22f, 0.4f, 1f);
             }
             return st.Commit();
         }

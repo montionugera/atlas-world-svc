@@ -2331,6 +2331,20 @@
         "tag": "wave-s25-clover-hero",
         "sha256": "8dfa324936af34cf703a16ab564a7010b1c77d8353a44a53920fa1e07b81cb67"
       }
+    },
+    "env:kiln_windmill_complex": {
+      "scene": "res://studio-cache/0e4dba2529ec94227c69dd05d42b5a69efe49af0cca38fd1ec5cbe3335966d8c.glb",
+      "render": "model3d",
+      "kind": "environment",
+      "source": "Asset Studio library asset 01a2598f-d7d2-7b4e-833e-8e82a5d56a51 (client atlas-world, tag clover-s3c-kiln-1209, provider meshy, Meshy 7.5 bake); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a2598f-d7d2-7b4e-833e-8e82a5d56a51",
+        "tag": "clover-s3c-kiln-1209",
+        "sha256": "0e4dba2529ec94227c69dd05d42b5a69efe49af0cca38fd1ec5cbe3335966d8c"
+      }
     }
   }
 }

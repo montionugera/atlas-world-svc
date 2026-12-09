@@ -27,13 +27,13 @@ UniformScale = 0.9
 TerrainOffsetY = -0.15
 Batch = true
 
-[node name="hearthbloom_shrub_cards_Shrub_Meadow_A_3" type="Marker3D" parent="."]
+[node name="bush_emerald_large_3" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -0.7, 0, 0.6)
 script = ExtResource("1_anchor")
-ManifestId = "res://assets/biomes/hearthbloom_meadow/hearthbloom_shrub_cards.glb#Shrub_Meadow_A"
+ManifestId = "res://assets/models/env/maro-clean/bush_emerald_large.glb"
 Tint = Color(0.94, 1, 0.9, 1)
-UniformScale = 0.78
-TerrainOffsetY = -0.16
+UniformScale = 1.014
+TerrainOffsetY = -0.06
 Batch = true
 
 [node name="ivy_wall_vine_4" type="Marker3D" parent="."]

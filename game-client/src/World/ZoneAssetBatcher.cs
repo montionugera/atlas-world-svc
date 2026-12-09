@@ -13,6 +13,10 @@ namespace AtlasWorld.Client.World
     {
         private const float ShadowCasterMinHeight = 0.8f;
         private const string FoundationSkirt = "FoundationSkirt";
+        private const string CleanKitDir = "/maro-clean/";
+
+        /// <summary>maro-clean GLBs name their surfaces after <c>res://assets/materials/maro_clean/*.tres</c>; bind those.</summary>
+        internal static bool IsCleanKit(string assetId) => assetId.Contains(CleanKitDir, StringComparison.Ordinal);
 
         private sealed class Group
         {
@@ -96,6 +100,8 @@ namespace AtlasWorld.Client.World
             Node prototype = scene.Instantiate();
             try
             {
+                if (IsCleanKit(assetId) && prototype is Node3D cleanRoot)
+                    HuntingZoneV3Lookdev.ApplyCleanKitMaterials(cleanRoot);
                 Node start = nodeName == null ? prototype
                     : prototype.FindChild(nodeName, true, false) ?? throw new InvalidOperationException($"{assetId}: node '{nodeName}' not found");
                 Aabb? merged = null;
@@ -124,14 +130,26 @@ namespace AtlasWorld.Client.World
             if (dropSkirts && node.Name.ToString().Contains(FoundationSkirt, StringComparison.Ordinal))
                 return;
             Transform3D here = node is Node3D n3 ? parent * n3.Transform : parent;
-            if (node is MeshInstance3D { Mesh: { } mesh })
+            if (node is MeshInstance3D { Mesh: { } source } mi)
             {
+                Mesh mesh = WithSurfaceOverrides(mi, source);
                 group.Parts.Add((mesh, here));
                 Aabb box = here * mesh.GetAabb();
                 merged = merged is { } m ? m.Merge(box) : box;
             }
             foreach (Node child in node.GetChildren())
                 Collect(child, here, group, dropSkirts, ref merged);
+        }
+
+        private static Mesh WithSurfaceOverrides(MeshInstance3D mi, Mesh mesh)
+        {
+            Mesh? copy = null;
+            for (int s = 0; s < mesh.GetSurfaceCount(); s++)
+            {
+                if (mi.GetSurfaceOverrideMaterial(s) is { } m)
+                    (copy ??= (Mesh)mesh.Duplicate()).SurfaceSetMaterial(s, m);
+            }
+            return copy ?? mesh;
         }
 
         internal static bool IsLeafMesh(Mesh mesh)
