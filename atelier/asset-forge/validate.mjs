@@ -8,7 +8,8 @@
 // Usage:
 //   node validate.mjs <glb> --kind <kind> [--tier seed|bespoke]
 //                     [--anims '<json>'] [--license-ledger <path>]
-//                     [--base-glb <glb|json>] [--config-dir <path>]
+//                     [--base-glb <glb|json>] [--hair-glb <glb>[,<glb>...]]
+//                     [--config-dir <path>]
 //   node validate.mjs --manifest <path> [--config-dir <path>]
 //
 // Prints `FAIL <rule>: <detail>` / `WARN <rule>: <detail>` lines and exits 1
@@ -516,6 +517,164 @@ function checkRestPose(part, base, masterJoints) {
   return details;
 }
 
+/** Skinned mesh nodes of the primary scene graph (the body a whole-body outfit is made of). */
+function skinnedMeshNodes(doc) {
+  return doc.getRoot().listNodes().filter((n) => n.getSkin() && n.getMesh());
+}
+
+/** World-space [x, y, z] of every vertex of a primitive under its node's world matrix. */
+function worldPositions(node, prim) {
+  const m = node.getWorldMatrix();
+  const acc = prim.getAttribute("POSITION");
+  const out = [];
+  const v = [0, 0, 0];
+  for (let i = 0; i < acc.getCount(); i++) {
+    acc.getElement(i, v);
+    out.push([
+      m[0] * v[0] + m[4] * v[1] + m[8] * v[2] + m[12],
+      m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13],
+      m[2] * v[0] + m[6] * v[1] + m[10] * v[2] + m[14],
+    ]);
+  }
+  return out;
+}
+
+const inBox = (u, v, [u0, v0, u1, v1]) => u >= u0 && u <= u1 && v >= v0 && v <= v1;
+const FACE_UV_SLACK = 1e-4;
+
+/**
+ * Whole-body Face contract: a material named faceName on a skinned primitive, apart from at least one
+ * body/outfit material, textured, with every TEXCOORD_0 in [0,1] and (standard layout) UVs inside both
+ * eye boxes of the canonical faceUvLayout. Returns [rule, detail] pairs.
+ */
+function checkFaceMaterial(doc, faceName, layout) {
+  const prims = skinnedMeshNodes(doc).flatMap((n) => n.getMesh().listPrimitives());
+  const face = prims.filter((p) => p.getMaterial()?.getName() === faceName);
+  if (face.length === 0) return [["face-material", `no '${faceName}' material on a skinned mesh`]];
+  const out = [];
+  if (face.length === prims.length) {
+    out.push(["face-material", `'${faceName}' is the only material (the face must be its own surface beside body/outfit)`]);
+  }
+  if (face.some((p) => !p.getMaterial().getBaseColorTexture())) {
+    out.push(["face-material", `'${faceName}' has no base colour texture`]);
+  }
+  const boxes = layout ? ["leftEye", "rightEye"] : [];
+  const hits = Object.fromEntries(boxes.map((b) => [b, 0]));
+  let outside = 0;
+  let total = 0;
+  const t = [0, 0];
+  for (const prim of face) {
+    const uv = prim.getAttribute("TEXCOORD_0");
+    if (!uv) {
+      out.push(["face-uv", `'${faceName}' primitive has no TEXCOORD_0`]);
+      continue;
+    }
+    for (let i = 0; i < uv.getCount(); i++) {
+      uv.getElement(i, t);
+      total++;
+      if (t.some((c) => !(c >= -FACE_UV_SLACK && c <= 1 + FACE_UV_SLACK))) outside++;
+      for (const b of boxes) if (inBox(t[0], t[1], layout[b])) hits[b]++;
+    }
+  }
+  if (outside) out.push(["face-uv", `${outside}/${total} '${faceName}' UVs outside [0,1]`]);
+  for (const b of boxes) {
+    if (total && !hits[b]) out.push(["face-uv", `no '${faceName}' UV inside the standard ${b} box [${layout[b].join(", ")}]`]);
+  }
+  return out;
+}
+
+/** Ray (origin o, unit dir d) to triangle distance, or Infinity (Moller-Trumbore, both faces). */
+function rayTriangle(o, d, a, b, c) {
+  const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+  const p = [d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0]];
+  const det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
+  if (Math.abs(det) < 1e-12) return Infinity;
+  const s = [o[0] - a[0], o[1] - a[1], o[2] - a[2]];
+  const u = (s[0] * p[0] + s[1] * p[1] + s[2] * p[2]) / det;
+  if (u < 0 || u > 1) return Infinity;
+  const q = [s[1] * e1[2] - s[2] * e1[1], s[2] * e1[0] - s[0] * e1[2], s[0] * e1[1] - s[1] * e1[0]];
+  const v = (d[0] * q[0] + d[1] * q[1] + d[2] * q[2]) / det;
+  if (v < 0 || u + v > 1) return Infinity;
+  const dist = (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det;
+  return dist > 0 ? dist : Infinity;
+}
+
+function meshTriangles(doc) {
+  const tris = [];
+  for (const node of doc.getRoot().listNodes()) {
+    for (const prim of node.getMesh()?.listPrimitives() ?? []) {
+      if (prim.getMode() !== 4) continue;
+      const pos = worldPositions(node, prim);
+      const idx = prim.getIndices();
+      const n = idx ? idx.getCount() : pos.length;
+      const at = (i) => pos[idx ? idx.getScalar(i) : i];
+      for (let i = 0; i + 2 < n; i += 3) tris.push([at(i), at(i + 1), at(i + 2)]);
+    }
+  }
+  return tris;
+}
+
+/**
+ * Capped-scalp crown clearance: from the skull centre (mean of cfg.centreJoints), every skinned vertex at least
+ * cfg.minElevationDeg above it casts a ray outward; the first hit on each fitted hair GLB must lie >= cfg.minM
+ * beyond the vertex (radial clearance inside the inner wig shell). A ray that misses the hair is uncovered there.
+ * @returns {Promise<[string, string][]>}
+ */
+async function checkScalpClearance(doc, joints, hairGlbs, cfg) {
+  if (!hairGlbs?.length) return [["scalp-clearance", "capped scalp needs fitted hair references (hairGlbs / --hair-glb)"]];
+  const centres = cfg.centreJoints.map((j) => joints.get(j));
+  if (centres.some((c) => !c)) return [["scalp-clearance", `missing skull centre joint(s) ${cfg.centreJoints.join(", ")}`]];
+  const c = [0, 1, 2].map((k) => centres.reduce((sum, p) => sum + p[k], 0) / centres.length);
+  const minSin = Math.sin((cfg.minElevationDeg * Math.PI) / 180);
+  const crown = [];
+  for (const node of skinnedMeshNodes(doc)) {
+    for (const prim of node.getMesh().listPrimitives()) {
+      for (const p of worldPositions(node, prim)) {
+        const d = [p[0] - c[0], p[1] - c[1], p[2] - c[2]];
+        const r = Math.hypot(...d);
+        if (r > 1e-6 && d[1] / r >= minSin) crown.push({ p, r, dir: d.map((x) => x / r) });
+      }
+    }
+  }
+  if (!crown.length) return [["scalp-clearance", "no skin above the skull centre (no crown to fit hair on)"]];
+  const out = [];
+  const mm = (m) => `${(m * 1000).toFixed(1)} mm`;
+  for (const hairPath of hairGlbs) {
+    if (!existsSync(hairPath)) {
+      out.push(["scalp-clearance", `hair reference ${hairPath} not found`]);
+      continue;
+    }
+    const tris = meshTriangles(await loadGlb(hairPath));
+    let worst = null;
+    let under = 0;
+    for (const v of crown) {
+      let hit = Infinity;
+      for (const [a, b, t] of tris) hit = Math.min(hit, rayTriangle(c, v.dir, a, b, t));
+      if (hit === Infinity) continue;
+      const clearance = hit - v.r;
+      if (clearance < cfg.minM) under++;
+      if (!worst || clearance < worst.clearance) worst = { clearance, p: v.p };
+    }
+    if (worst && worst.clearance < cfg.minM) {
+      out.push([
+        "scalp-clearance",
+        `${path.basename(hairPath)}: ${under}/${crown.length} crown vertices within ${mm(cfg.minM)} of the inner wig shell ` +
+          `(worst ${mm(worst.clearance)} at [${worst.p.map((x) => x.toFixed(3)).join(", ")}])`,
+      ]);
+    }
+  }
+  return out;
+}
+
+/** Scene paths (that exist) of every hairPart entry: the wigs a capped scalp must clear. */
+export function hairPartScenes(entries, repoRoot) {
+  return Object.values(entries ?? {})
+    .filter((e) => e?.kind === "hairPart" && typeof e.scene === "string" && e.scene !== "")
+    .map((e) => resolveScenePath(e.scene, repoRoot))
+    .filter((p) => existsSync(p));
+}
+
 function licenseLedgerHasEntry(ledgerPath, assetKey) {
   const text = readFileSync(ledgerPath, "utf8").toLowerCase();
   return text.includes(assetKey.toLowerCase());
@@ -558,6 +717,7 @@ export async function validateGlb(glbPath, opts = {}) {
     licenseLedger,
     licenseKey,
     baseGlb,
+    hairGlbs,
   } = opts;
   const config = loadConfig(configDir);
   const kindConfig = Object.hasOwn(config.kinds, kind)
@@ -802,6 +962,21 @@ export async function validateGlb(glbPath, opts = {}) {
     }
   }
 
+  // 5a2. Whole-body outfits (Option 1): one dedicated Face surface on the standard Face UV layout, and a capped
+  // scalp that sits inside every fitted wig. There is no neck cut, so no neck-seam rule.
+  if (kindConfig.requireFaceMaterial) {
+    const layout = kindConfig.standardFaceUvLayout ? config.faceUvLayout : null;
+    for (const [rule, detail] of checkFaceMaterial(doc, kindConfig.faceMaterialName ?? "Face", layout)) {
+      report(rule, detail);
+    }
+  }
+  if (kindConfig.cappedScalp) {
+    const { positions } = restPoseFromDoc(doc);
+    for (const [rule, detail] of await checkScalpClearance(doc, positions, hairGlbs, config.scalpClearance)) {
+      report(rule, detail);
+    }
+  }
+
   // 5b. Rigid-skeleton crush: an oversized rig whose clips carry a mismatched
   // skeleton's bone translations collapses on playback. Intake normalizes this
   // automatically, so it is a warning (auditable), not a hard fail.
@@ -926,6 +1101,7 @@ export async function validateManifest(manifestPath, opts = {}) {
       licenseLedger,
       licenseKey: entry.pull ? key : undefined,
       baseGlb: resolveBaseSkeleton(entry.baseSkeleton, manifest.entries, config.repoRoot),
+      hairGlbs: config.kinds[entry.kind].cappedScalp ? hairPartScenes(manifest.entries, config.repoRoot) : undefined,
     });
     for (const failure of result.failures) failures.push(`${key}: ${failure}`);
     for (const warning of result.warnings) warnings.push(`${key}: ${warning}`);
@@ -956,7 +1132,7 @@ function parseArgs(argv) {
 
 function printUsageAndExit() {
   console.error(
-    "usage: node validate.mjs <glb> --kind <kind> [--tier seed|bespoke] [--rig-mode h1-vrm|humanoid] [--anims '<json>'] [--license-ledger <path>] [--base-glb <glb|json>] [--config-dir <path>]\n" +
+    "usage: node validate.mjs <glb> --kind <kind> [--tier seed|bespoke] [--rig-mode h1-vrm|humanoid] [--anims '<json>'] [--license-ledger <path>] [--base-glb <glb|json>] [--hair-glb <glb>[,<glb>...]] [--config-dir <path>]\n" +
       "       node validate.mjs --manifest <path> [--config-dir <path>]",
   );
   process.exit(1);
@@ -986,6 +1162,7 @@ async function main() {
         ? path.resolve(flags["license-ledger"])
         : undefined,
       baseGlb: flags["base-glb"] ? path.resolve(flags["base-glb"]) : undefined,
+      hairGlbs: flags["hair-glb"] ? flags["hair-glb"].split(",").map((p) => path.resolve(p)) : undefined,
     });
   }
 

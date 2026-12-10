@@ -1,0 +1,230 @@
+// F-401 (#336 Wave 1A): wholeBodyOutfit kind — one capped-scalp rigged GLB per outfit on the 24-bone master,
+// a dedicated Face material on the standard Face UV layout, and crown clearance inside every fitted wig.
+// Fixtures are built in memory, so nothing depends on the gitignored studio-cache.
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { Document, NodeIO } from "@gltf-transform/core";
+import { validateGlb, validateManifest, loadConfig } from "../validate.mjs";
+import { checkSlotMeta } from "../intake.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const MESHY = JSON.parse(readFileSync(path.join(HERE, "..", "rig-reference/meshy-humanoid.bones.json"), "utf8"));
+const TMP = mkdtempSync(path.join(os.tmpdir(), "whole-body-"));
+after(() => rmSync(TMP, { recursive: true, force: true }));
+let counter = 0;
+const tmpGlb = (stem) => path.join(TMP, `${stem}_${counter++}.glb`);
+
+// Skull centre = mean(Head 1.20, head_end 1.36) = y 1.28; the crown vertex sits CROWN_R above it.
+const CENTRE_Y = 1.28;
+const CROWN_R = 0.09;
+const PNG_1PX = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
+const EYE_UVS = [0.6, 0.5, 0.7, 0.55, 0.65, 0.6, 0.3, 0.5, 0.4, 0.55, 0.35, 0.6];
+
+const translationOf = (name) =>
+  ({ Hips: [0, 0.9, 0], Head: [0, 0.3, 0], head_end: [0, 0.16, 0], LeftArm: [0.1, 0, 0], RightArm: [-0.1, 0, 0] })[name] ??
+  [0, 0, 0];
+
+/** A skinned glb on the meshy master. prims: [{material, positions, uvs?, texture?}]. */
+async function writeSkinned(file, { prims, joints = MESHY.joints, parents = MESHY.parents, extras = [], nudge = {} }) {
+  const doc = new Document();
+  const buffer = doc.createBuffer();
+  const parentOf = { ...parents };
+  for (const e of extras) parentOf[e.name] = e.parent;
+  const names = [...joints, ...extras.map((e) => e.name)];
+  const nodes = {};
+  for (const name of names) {
+    const t = translationOf(name);
+    const d = nudge[name] ?? [0, 0, 0];
+    nodes[name] = doc.createNode(name).setTranslation([t[0] + d[0], t[1] + d[1], t[2] + d[2]]);
+  }
+  const scene = doc.createScene("s");
+  const rig = doc.createNode("Rig");
+  scene.addChild(rig);
+  for (const name of names) (parentOf[name] && nodes[parentOf[name]] ? nodes[parentOf[name]] : rig).addChild(nodes[name]);
+  const skin = doc.createSkin("skin");
+  for (const name of names) skin.addJoint(nodes[name]);
+  const acc = (type, arr) => doc.createAccessor().setBuffer(buffer).setType(type).setArray(arr);
+  const mesh = doc.createMesh("body");
+  for (const p of prims) {
+    const n = p.positions.length / 3;
+    const weights = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) weights[i * 4] = 1;
+    const material = doc.createMaterial(p.material);
+    if (p.texture !== false && p.uvs) {
+      material.setBaseColorTexture(doc.createTexture("t").setImage(PNG_1PX).setMimeType("image/png"));
+    }
+    const prim = doc
+      .createPrimitive()
+      .setMaterial(material)
+      .setAttribute("POSITION", acc("VEC3", new Float32Array(p.positions)))
+      .setAttribute("JOINTS_0", acc("VEC4", new Uint8Array(n * 4)))
+      .setAttribute("WEIGHTS_0", acc("VEC4", weights));
+    if (p.uvs) prim.setAttribute("TEXCOORD_0", acc("VEC2", new Float32Array(p.uvs)));
+    mesh.addPrimitive(prim);
+  }
+  rig.addChild(doc.createNode("WholeBody").setMesh(mesh).setSkin(skin));
+  await new NodeIO().write(file, doc);
+  return file;
+}
+
+const BODY = {
+  material: "Body_SKIN",
+  positions: [-0.1, 0, 0, 0.1, 0, 0, 0, 1.0, 0, 0.02, CENTRE_Y + CROWN_R - 0.002, 0, -0.02, CENTRE_Y + CROWN_R - 0.002, 0, 0, CENTRE_Y + CROWN_R, 0.01],
+};
+const face = (uvs = EYE_UVS, extra = {}) => ({
+  material: "Face",
+  positions: [0.03, 1.23, 0.08, 0.05, 1.23, 0.08, 0.04, 1.25, 0.08, -0.03, 1.23, 0.08, -0.05, 1.23, 0.08, -0.04, 1.25, 0.08],
+  uvs,
+  ...extra,
+});
+const writeOutfit = (opts = {}) => writeSkinned(tmpGlb("outfit"), { prims: [BODY, face()], ...opts });
+
+/** A wig roof: one quad at height CENTRE_Y + h covering the crown (ray-cast from the skull centre). */
+async function writeHair(h) {
+  const y = CENTRE_Y + h;
+  const doc = new Document();
+  const buffer = doc.createBuffer();
+  const acc = (type, arr) => doc.createAccessor().setBuffer(buffer).setType(type).setArray(arr);
+  const prim = doc
+    .createPrimitive()
+    .setAttribute("POSITION", acc("VEC3", new Float32Array([-0.3, y, -0.3, 0.3, y, -0.3, 0.3, y, 0.3, -0.3, y, 0.3])))
+    .setIndices(acc("SCALAR", new Uint16Array([0, 1, 2, 0, 2, 3])));
+  doc.createScene("s").addChild(doc.createNode("HairMesh").setMesh(doc.createMesh("hair").addPrimitive(prim)));
+  const file = tmpGlb("hair");
+  await new NodeIO().write(file, doc);
+  return file;
+}
+
+const BASE = await writeSkinned(path.join(TMP, "char_base.glb"), { prims: [BODY] });
+const HAIR_OK = await writeHair(CROWN_R + 0.01);
+const wholeBody = (file, extra = {}) =>
+  validateGlb(file, { kind: "wholeBodyOutfit", baseGlb: BASE, hairGlbs: [HAIR_OK], ...extra });
+const rules = (r) => r.failures.map((f) => f.split(":")[0]);
+const SLOT = {
+  slot: "outfit",
+  hideBodyRegions: ["head", "torso", "arms", "legs", "hands", "feet"],
+  baseSkeleton: "char_elf_f_base",
+  cappedScalp: true,
+  faceMaterial: "Face",
+  rights: "CC0 (VRoid Studio sample HairSample_Female.vrm)",
+};
+
+// --- schema -----------------------------------------------------------------
+test("config: wholeBodyOutfit carries the Option 1 contract", () => {
+  const { kinds, faceUvLayout, scalpClearance } = loadConfig();
+  const k = kinds.wholeBodyOutfit;
+  for (const flag of ["modular", "wholeBody", "cappedScalp", "requireFaceMaterial", "standardFaceUvLayout", "requireRestPose"]) {
+    assert.equal(k[flag], true, flag);
+  }
+  assert.equal(k.faceMaterialName, "Face");
+  assert.deepEqual(k.requiredStates, []);
+  assert.deepEqual(k.rigReference, ["rig-reference/meshy-humanoid.bones.json"]);
+  assert.equal(k.masterRig, "rig-reference/meshy-humanoid.bones.json");
+  assert.deepEqual(k.heightRange, [1.1, 1.6]);
+  assert.equal(k.maxTriangles, 15000);
+  assert.equal(k.maxBytes, 3145728);
+  assert.equal(k.maxExtraBones, 12);
+  assert.equal(k.maxTextureSize, 1024);
+  assert.deepEqual(k.requiredSlotFields, ["slot", "hideBodyRegions", "baseSkeleton", "cappedScalp", "faceMaterial", "rights"]);
+  assert.equal(faceUvLayout.anchorJoint, "Head");
+  for (const box of ["leftEye", "rightEye", "browBand"]) {
+    const [u0, v0, u1, v1] = faceUvLayout[box];
+    assert.ok(0 <= u0 && u0 < u1 && u1 <= 1 && 0 <= v0 && v0 < v1 && v1 <= 1, box);
+  }
+  assert.ok(faceUvLayout.leftEye[0] >= 0.5 && faceUvLayout.rightEye[2] <= 0.5, "left eye is the +X (image-right) half");
+  assert.ok(scalpClearance.minM >= 0.003 && scalpClearance.targetM >= scalpClearance.minM);
+});
+
+test("slot: wholeBodyOutfit accepts cappedScalp, faceMaterial and all six lowercase regions incl. head", () => {
+  assert.deepEqual(checkSlotMeta("wholeBodyOutfit", SLOT), []);
+});
+
+test("slot: wholeBodyOutfit rejects a non-boolean cappedScalp, an empty faceMaterial and missing fields", () => {
+  assert.match(checkSlotMeta("wholeBodyOutfit", { ...SLOT, cappedScalp: "yes" }).join(), /cappedScalp' must be a boolean/);
+  assert.match(checkSlotMeta("wholeBodyOutfit", { ...SLOT, faceMaterial: " " }).join(), /faceMaterial' must be a non-empty string/);
+  const { cappedScalp, faceMaterial, ...bare } = SLOT;
+  const missing = checkSlotMeta("wholeBodyOutfit", bare).join();
+  assert.match(missing, /cappedScalp/);
+  assert.match(missing, /faceMaterial/);
+  assert.match(checkSlotMeta("wholeBodyOutfit", { ...SLOT, hideBodyRegions: ["Head", "torso"] }).join(), /hideBodyRegions/);
+});
+
+test("slot: outfitPart / hairPart do not require the whole-body fields", () => {
+  assert.deepEqual(
+    checkSlotMeta("outfitPart", { slot: "outfit", hideBodyRegions: ["torso"], baseSkeleton: "b", rights: "r" }),
+    [],
+  );
+  assert.deepEqual(checkSlotMeta("hairPart", { slot: "hair", attachBone: "Head", rights: "r" }), []);
+});
+
+// --- validator ----------------------------------------------------------------
+test("validate: a clean whole-body outfit passes (Face material, standard UVs, crown 10 mm inside the wig)", async () => {
+  const r = await wholeBody(await writeOutfit());
+  assert.deepEqual(r.failures, []);
+});
+
+test("validate: no Face material fails; a Face-only body fails; an untextured Face fails", async () => {
+  assert.ok(rules(await wholeBody(await writeOutfit({ prims: [BODY] }))).includes("face-material"));
+  const only = await wholeBody(await writeSkinned(tmpGlb("faceonly"), { prims: [{ ...BODY, material: "Face", uvs: [...EYE_UVS, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5].slice(0, 12) }] }));
+  assert.match(only.failures.join(), /only material/);
+  const bare = await wholeBody(await writeOutfit({ prims: [BODY, face(EYE_UVS, { texture: false })] }));
+  assert.match(bare.failures.join(), /no base colour texture/);
+});
+
+test("validate: Face UVs outside [0,1] or missing an eye box fail the standard layout", async () => {
+  const outside = await wholeBody(await writeOutfit({ prims: [BODY, face([...EYE_UVS.slice(0, 10), 1.2, -0.1])] }));
+  assert.match(outside.failures.join(), /face-uv: 1\/6 'Face' UVs outside \[0,1\]/);
+  const noLeft = await wholeBody(await writeOutfit({ prims: [BODY, face([0.3, 0.5, 0.4, 0.55, 0.35, 0.6, 0.3, 0.5, 0.4, 0.55, 0.35, 0.6])] }));
+  assert.match(noLeft.failures.join(), /leftEye box/);
+  assert.doesNotMatch(noLeft.failures.join(), /rightEye box/);
+});
+
+test("validate: a scalp through the wig, or within 3 mm of it, fails; a missing hair reference fails", async () => {
+  const through = await wholeBody(await writeOutfit(), { hairGlbs: [await writeHair(CROWN_R - 0.002)] });
+  assert.match(through.failures.join(), /scalp-clearance: hair_\d+\.glb: \d+\/\d+ crown vertices within 3\.0 mm/);
+  const tight = await wholeBody(await writeOutfit(), { hairGlbs: [await writeHair(CROWN_R + 0.002)] });
+  assert.ok(rules(tight).includes("scalp-clearance"));
+  const loose = await wholeBody(await writeOutfit(), { hairGlbs: [HAIR_OK, await writeHair(CROWN_R + 0.0045)] });
+  assert.deepEqual(loose.failures, []);
+  const none = await wholeBody(await writeOutfit(), { hairGlbs: [] });
+  assert.match(none.failures.join(), /needs fitted hair references/);
+});
+
+test("validate: core rest pose holds to 1.0 mm", async () => {
+  assert.deepEqual((await wholeBody(await writeOutfit({ nudge: { LeftArm: [0.0005, 0, 0] } }))).failures, []);
+  assert.ok(rules(await wholeBody(await writeOutfit({ nudge: { LeftArm: [0.0015, 0, 0] } }))).includes("rest-pose"));
+});
+
+test("validate: <= 12 extra sec_* bones, <= 15k triangles, <= 3 MiB", async () => {
+  const hem = (n) => Array.from({ length: n }, (_, i) => ({ name: `sec_hem_${i < 10 ? "c" : "l"}${i % 10}_1`, parent: "Hips" }));
+  assert.deepEqual((await wholeBody(await writeOutfit({ extras: hem(12) }))).failures, []);
+  assert.match((await wholeBody(await writeOutfit({ extras: hem(13) }))).failures.join(), /13 extra bones > 12 cap/);
+  const many = { material: "Outfit_CLOTH", positions: Array.from({ length: 15001 * 9 }, (_, i) => (i % 3 === 1 ? 0.5 : (i % 7) * 0.01)) };
+  assert.match((await wholeBody(await writeOutfit({ prims: [BODY, face(), many] }))).failures.join(), /triangles: \d+ > 15000 budget/);
+  const fat = { material: "Outfit_CLOTH", positions: Array.from({ length: 330000 }, (_, i) => (i % 3 === 1 ? 0.5 : 0)) };
+  assert.match((await wholeBody(await writeOutfit({ prims: [BODY, face(), fat] }))).failures.join(), /bytes: \d+ > 3145728 budget/);
+});
+
+test("manifest: every hairPart entry is a wig the capped scalp must clear", async () => {
+  const outfitPath = await writeOutfit();
+  const entries = {
+    "outfit:elf_f_test": { kind: "wholeBodyOutfit", scene: outfitPath, ...SLOT, baseSkeleton: BASE },
+  };
+  const run = async (extra) => {
+    const manifest = path.join(TMP, `manifest_${counter++}.json`);
+    writeFileSync(manifest, JSON.stringify({ entries: { ...entries, ...extra } }));
+    return validateManifest(manifest);
+  };
+  assert.match((await run({})).failures.join(), /scalp-clearance: capped scalp needs fitted hair references/);
+  const tight = await run({ "hair:tight": { kind: "hairPart", scene: await writeHair(CROWN_R + 0.001) } });
+  assert.match(tight.failures.join(), /outfit:elf_f_test: scalp-clearance/);
+  const ok = await run({ "hair:ok": { kind: "hairPart", scene: HAIR_OK } });
+  assert.doesNotMatch(ok.failures.join(), /outfit:elf_f_test: scalp-clearance/);
+});

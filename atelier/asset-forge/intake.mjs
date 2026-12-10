@@ -50,7 +50,7 @@ import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 import { NodeIO } from "@gltf-transform/core";
-import { validateGlb, loadConfig, stateKeysForKind, resolveBaseSkeleton } from "./validate.mjs";
+import { validateGlb, loadConfig, stateKeysForKind, resolveBaseSkeleton, hairPartScenes } from "./validate.mjs";
 import { normalizeRigidTranslations } from "./lib/normalize-anim.mjs";
 import {
   repoRoot,
@@ -63,9 +63,9 @@ import { studioToken } from "../../scripts/lib/studio-token.mjs";
 const REMINDER = "Commit the Godot .import sidecar together with the glb";
 const CACHE_REL = "game-client/studio-cache";
 const HEX64 = /^[0-9a-f]{64}$/;
-const SLOT_FIELDS = ["slot", "hideBodyRegions", "attachBone", "baseSkeleton", "rights"];
-// The five body meshes a modular outfit can hide (BodyTorsoMesh .. BodyFeetMesh).
-const BODY_REGIONS = ["torso", "arms", "legs", "hands", "feet"];
+const SLOT_FIELDS = ["slot", "hideBodyRegions", "attachBone", "baseSkeleton", "cappedScalp", "faceMaterial", "rights"];
+// The base meshes a modular outfit can hide: FaceMesh ("head", whole-body outfits) and BodyTorsoMesh .. BodyFeetMesh.
+const BODY_REGIONS = ["head", "torso", "arms", "legs", "hands", "feet"];
 
 /**
  * Default drift-gate runner: spawns
@@ -116,8 +116,8 @@ function costText(cost) {
 }
 
 /**
- * Slot metadata a modular kind (outfitPart/hairPart) must carry into the
- * manifest: {slot, hideBodyRegions, attachBone, baseSkeleton, rights}, with
+ * Slot metadata a modular kind (outfitPart/hairPart/wholeBodyOutfit) must carry into the
+ * manifest: {slot, hideBodyRegions, attachBone, baseSkeleton, cappedScalp, faceMaterial, rights}, with
  * the kind's requiredSlotFields present. Returns failure strings ([] = ok).
  * @param {string} kind
  * @param {object|null} meta
@@ -131,11 +131,14 @@ export function checkSlotMeta(kind, meta, config = loadConfig()) {
   const unknown = Object.keys(meta).filter((k) => !SLOT_FIELDS.includes(k));
   if (unknown.length) failures.push(`slot: unknown field(s) ${unknown.join(", ")} (allowed: ${SLOT_FIELDS.join(", ")})`);
   const isText = (v) => typeof v === "string" && v.trim() !== "";
-  for (const field of ["slot", "attachBone", "baseSkeleton", "rights"]) {
+  for (const field of ["slot", "attachBone", "baseSkeleton", "faceMaterial", "rights"]) {
     const v = meta[field];
     if (v === undefined ? required.includes(field) : !isText(v)) {
       failures.push(`slot: '${field}' must be a non-empty string`);
     }
+  }
+  if (meta.cappedScalp === undefined ? required.includes("cappedScalp") : typeof meta.cappedScalp !== "boolean") {
+    failures.push("slot: 'cappedScalp' must be a boolean");
   }
   const masterRig = config.kinds[kind]?.masterRig;
   if (isText(meta.attachBone) && masterRig) {
@@ -319,7 +322,7 @@ export async function intake(glbPath, opts = {}) {
       copyFileSync(srcPath, validatePath);
     }
     let entries = {};
-    if (modular && slot.baseSkeleton) {
+    if (modular) {
       try { entries = JSON.parse(readFileSync(manifestPath, "utf8")).entries ?? {}; } catch { /* path form still resolves */ }
     }
     validation = await validateGlb(validatePath, {
@@ -328,6 +331,7 @@ export async function intake(glbPath, opts = {}) {
       anims,
       licenseLedger: existsSync(licenseLedgerPath) ? licenseLedgerPath : undefined,
       baseGlb: modular ? resolveBaseSkeleton(slot.baseSkeleton, entries, root) : undefined,
+      hairGlbs: kinds[kind].cappedScalp ? hairPartScenes(entries, root) : undefined,
     });
   } finally {
     if (stageDir) rmSync(stageDir, { recursive: true, force: true });
@@ -481,8 +485,8 @@ function printUsageAndExit() {
     'usage: node intake.mjs <glb> --key <manifest-key> --license "<text>" ' +
       "[--dry-run] [--anims '<json>'] [--kind <kind>] [--dest-name <file.glb>]\n" +
       "     | node intake.mjs (--from-report <report.json> --slug <slug> | --studio-asset <id> --tag <tag>) " +
-      "--key <k> --kind pipelineCharacter|outfitPart|hairPart --dest-name <file.glb> [--dry-run] [--anims '<json>'] " +
-      "[--slot '<json {slot, hideBodyRegions, attachBone, baseSkeleton, rights}>']",
+      "--key <k> --kind pipelineCharacter|outfitPart|hairPart|wholeBodyOutfit --dest-name <file.glb> [--dry-run] [--anims '<json>'] " +
+      "[--slot '<json {slot, hideBodyRegions, attachBone, baseSkeleton, cappedScalp, faceMaterial, rights}>']",
   );
   process.exit(1);
 }
