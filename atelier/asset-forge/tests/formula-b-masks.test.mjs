@@ -65,3 +65,121 @@ test(
     assert.equal(out.navy_field, 0);
   },
 );
+
+// F-395: boot skinning, crown-coloured mannequin skin and the collar top, on synthetic geometry.
+const PY_F395 = `
+import sys, json
+sys.path.insert(0, ${JSON.stringify(SCRIPTS)})
+import numpy as np
+from build_formula_b_character import foot_shares, crown_mask, collar_top
+feet = {1: ((0.039, 0.026, 0.1155), (0.040, -0.067, 0.062)), -1: ((-0.039, 0.026, 0.1155), (-0.040, -0.067, 0.062))}
+pts = {"heel_l": (0.039, 0.06, 0.02), "sole_l": (0.039, 0.0, 0.01), "ball_l": (0.040, -0.067, 0.02),
+       "toe_mid_l": (0.040, -0.082, 0.02), "tip_l": (0.040, -0.12, 0.02), "heel_r": (-0.039, 0.06, 0.02),
+       "tip_r": (-0.040, -0.12, 0.02), "ankle_l": (0.039, 0.026, 0.1155), "shin_l": (0.039, 0.026, 0.16),
+       "hem_front_l": (0.04, -0.07, 0.104), "hem_side_l": (0.13, 0.02, 0.104), "hem_tail_l": (0.06, -0.03, 0.11),
+       "midline": (0.0, -0.05, 0.02), "toe_far_l": (0.040, -0.115, 0.01),
+       "instep_l": (0.040, -0.03, 0.095), "instep_high_l": (0.040, 0.0, 0.13)}
+V = np.array(list(pts.values()))
+tail = np.zeros(len(V)); tail[list(pts).index("hem_tail_l")] = 0.4; tail[list(pts).index("toe_far_l")] = 0.4
+for k in ("hem_front_l", "hem_side_l"): tail[list(pts).index(k)] = 0.9
+side, foot, toe = foot_shares(V, feet, tail)
+ray = np.array([(0.040, y, 0.02) for y in np.linspace(0.06, -0.13, 40)])
+_, rf, rt = foot_shares(ray, feet)
+peach, grey = np.array((0.988, 0.898, 0.867)), np.array((0.835, 0.835, 0.835))
+tex = np.array([(0.984, 0.89, 0.855), (0.988, 0.953, 0.937), (0.97, 0.95, 0.92), (0.20, 0.21, 0.42), (0.83, 0.83, 0.84)])
+rng = np.random.default_rng(7)
+def figure(collar_frac, skin, cloth):
+    H = 1.9
+    z = rng.uniform(0, H, 60000); a = rng.uniform(0, 2 * np.pi, len(z))
+    f = z / H
+    r = np.where(f < 0.80, 0.12, np.where(f < collar_frac, 0.06, np.where(f < 0.90, 0.04, 0.10)))
+    V = np.stack([r * np.cos(a), r * np.sin(a), z], 1)
+    rgb = np.where((f >= collar_frac)[:, None], skin, cloth).astype(np.float32)
+    return V, rgb
+res = {}
+for name, skin in (("peach", peach), ("grey", grey)):
+    V2, rgb = figure(0.873, skin, np.array((0.20, 0.21, 0.42)))
+    res[name] = round((collar_top(V2, rgb)[0] - V2[:, 2].min()) / np.ptp(V2[:, 2]), 4)
+print("RESULT " + json.dumps({"pts": {k: [int(s), round(float(f), 3), round(float(t), 3)] for k, s, f, t in zip(pts, side, foot, toe)},
+      "toe_ray": [round(float(x), 4) for x in rt], "foot_ray": [round(float(x), 4) for x in rf],
+      "peach": [bool(x) for x in crown_mask(tex, peach)], "grey": [bool(x) for x in crown_mask(tex, grey)], "collar": res}))
+`;
+
+test(
+  "F-395 boot weights: own side only, robe hem never on a foot, monotonic toe blend; crown skin mask; collar top",
+  { skip: !hasBlender && "blender not on PATH" },
+  () => {
+    const r = spawnSync(
+      "blender",
+      ["-b", "--factory-startup", "--python-expr", PY_F395],
+      { encoding: "utf8" },
+    );
+    const line = r.stdout.split("\n").find((l) => l.startsWith("RESULT "));
+    assert.ok(line, r.stderr || r.stdout);
+    const out = JSON.parse(line.slice(7));
+    const p = out.pts;
+    for (const k of [
+      "heel_l",
+      "sole_l",
+      "ball_l",
+      "toe_mid_l",
+      "tip_l",
+      "ankle_l",
+    ])
+      assert.equal(p[k][0], 1, `${k} is a left boot vertex`);
+    for (const k of ["heel_r", "tip_r"])
+      assert.equal(p[k][0], -1, `${k} is a right boot vertex`);
+    assert.equal(
+      p.toe_far_l[0],
+      1,
+      "a toe tip far from the ankle core stays boot even when hem separation marks it",
+    );
+    for (const k of ["hem_front_l", "hem_side_l", "hem_tail_l", "shin_l"])
+      assert.equal(p[k][0], 0, `${k} never rides a foot`);
+    assert.equal(
+      p.midline[0],
+      1,
+      "x = 0 falls to the left hemisphere, never both",
+    );
+    assert.deepEqual(
+      [p.heel_l[2], p.sole_l[2], p.ball_l[2]],
+      [0, 0, 0],
+      "heel, arch and ball stay on Foot",
+    );
+    assert.equal(p.tip_l[2], 1, "the toe tip is all ToeBase");
+    assert.ok(
+      p.toe_mid_l[2] > 0 && p.toe_mid_l[2] < 1,
+      "the toe blend is gradual",
+    );
+    assert.equal(p.ankle_l[1], 1, "at the ankle joint the boot is all foot");
+    assert.equal(
+      p.instep_l[1],
+      1,
+      "the instep under the ankle joint is all foot (no Foot/Leg step over the ball)",
+    );
+    assert.ok(
+      p.instep_high_l[1] > 0 && p.instep_high_l[1] < 1,
+      "over the ankle the boot fades from foot to leg",
+    );
+    out.toe_ray
+      .slice(1)
+      .forEach((t, i) =>
+        assert.ok(
+          t >= out.toe_ray[i],
+          `toe share never drops going forward (${i})`,
+        ),
+      );
+    assert.ok(
+      out.foot_ray.every((f) => f === 1),
+      "the sole is fully on the foot",
+    );
+    // peach skin, white cloth, cream cloth, navy, grey: white sits ~0.09 from a peach crown and stays cloth
+    assert.deepEqual(out.peach, [true, false, false, false, false]);
+    assert.deepEqual(out.grey, [false, false, false, false, true]);
+    for (const k of ["peach", "grey"])
+      assert.ok(
+        Math.abs(out.collar[k] - 0.873) < 0.004,
+        `${k} mannequin: collar top ${out.collar[k]} at the cloth edge (0.873 H)`,
+      );
+  },
+);

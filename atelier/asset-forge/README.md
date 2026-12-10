@@ -266,8 +266,10 @@ blender -b --factory-startup --python atelier/asset-forge/scripts/render_formula
 ```
 
 The hair slot `hair_elf_glaze_bob` is built from the CC0 `Sendagaya_Shino.vrm` donor (long hair, `HAIR_02` clip
-primitives stripped, <= 3,500 tris). `formula_b_report.json` records per outfit the relax shift, neck hug (spoke faces
-added), skin re-tint (slate and painted-skin texels, FaceMesh skin RGB), bake-bleed texels filled, and the neck-stump paint.
+primitives stripped, <= 3,500 tris). `formula_b_report.json` records per outfit the relax shift, neck hug (ring faces
+added), shoulder-line gap to the base body, boot skinning (boot vertices per side, hem vertices stripped of foot
+weight), skin re-tint (slate, crown-coloured and painted-skin texels, FaceMesh skin RGB), bake-bleed texels filled, and
+the neck-stump paint.
 Godot renders come from a windowed (not `--headless`) Mono run with `ATLAS_VERIFY_MODULAR_OUTFIT=1
 ATLAS_RENDER_MODULAR_OUTFIT=<dir>` (`~/.local/bin/godot-bg --path game-client --rendering-method forward_plus`).
 

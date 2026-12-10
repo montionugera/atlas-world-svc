@@ -102,7 +102,90 @@ def skin_like_mask(rgb, ref, tol=0.1):
     return (sat > 0.12) & (sat < 0.45) & (mx > 0.55) & near
 
 
+def crown_mask(rgb, crown, dist=0.10, tol=0.04, dsat=0.035):
+    """Mannequin skin of this Meshy source over an (N, 3) array of sRGB texels: within `dist` of the bald crown's median
+    colour, on its hue (g/r, b/r within `tol`) and saturation (within `dsat`). Meshy paints the mannequin pale peach or
+    neutral grey as often as slate; white cloth sits within 0.09 of a peach crown, so distance alone is not enough."""
+    import numpy as np
+    crown = np.asarray(crown, dtype=np.float32)
+    mx, mn = rgb.max(1), rgb.min(1)
+    sat = (mx - mn) / np.maximum(mx, 1e-6)
+    c_sat = (crown.max() - crown.min()) / max(float(crown.max()), 1e-6)
+    r = np.maximum(rgb[:, 0], 1e-6)
+    hue = np.hypot(rgb[:, 1] / r - crown[1] / crown[0], rgb[:, 2] / r - crown[2] / crown[0])
+    return (np.linalg.norm(rgb - crown, axis=1) < dist) & (hue < tol) & (np.abs(sat - c_sat) < dsat)
+
+
+def collar_top(V, rgb):
+    """Top of the garment around the neck of an A-posed Meshy figure (feet at its lowest z): scanning down from the
+    narrowest bare-neck slice, the first slice of the neck column where cloth (not slate, not crown-coloured skin) is
+    the majority. Returns (z, (cx, cy), crown rgb). A high percentile of non-slate vertices (F-393) read a peach or grey
+    mannequin neck as cloth and sat the collar ~1 % of H too high, which sank the shoulders."""
+    import numpy as np
+    zmin, H = V[:, 2].min(), np.ptp(V[:, 2])
+    crown = np.median(rgb[V[:, 2] > zmin + 0.97 * H], axis=0)
+    band = (V[:, 2] > zmin + 0.80 * H) & (V[:, 2] < zmin + 0.95 * H)
+    cx, cy = np.median(V[band & (np.abs(V[:, 0]) < 0.05 * H), :2], axis=0)
+    neck = band & (V[:, 2] > zmin + 0.84 * H)
+    r_neck = np.percentile(np.hypot(V[neck, 0] - cx, V[neck, 1] - cy), 30)
+    zs = np.arange(zmin + 0.84 * H, zmin + 0.93 * H, 0.004 * H)
+    width = [np.ptp(V[band & (np.abs(V[:, 2] - z) < 0.002 * H) & (np.abs(V[:, 0] - cx) < 0.06 * H), 0])
+             if (band & (np.abs(V[:, 2] - z) < 0.002 * H)).any() else np.inf for z in zs]
+    z_narrow = zs[int(np.argmin(width))]  # the bare neck; the collar sits below it, the jaw and face above
+    col = band & (np.hypot(V[:, 0] - cx, V[:, 1] - cy) < 1.6 * r_neck)
+    cloth = ~(slate_mask(rgb) | crown_mask(rgb, crown))
+    assert (col & cloth & (V[:, 2] < z_narrow)).sum() > 50, "no collar cloth found in the neck column"
+    step = 0.002 * H
+    for z in np.arange(z_narrow, zmin + 0.80 * H, -step):
+        sl = col & (np.abs(V[:, 2] - z) < step / 2)
+        if sl.sum() >= 20 and cloth[sl].mean() >= 0.5:
+            return float(z + step / 2), (float(cx), float(cy)), crown
+    raise AssertionError("neck column never turns to cloth below the bare neck")
+
+
+def foot_shares(V, feet, tail_w=None, reach=0.055, above=0.025, toe_blend=0.03, heel=0.06, tip=0.08, sole=0.03,
+                ball_at=0.72, hem_floor=0.07):
+    """Boot skinning per vertex (Blender space, front -Y), as (side, foot, toe) arrays: side +1 left (x >= 0) / -1 right
+    / 0 not boot; foot = share of the vertex on its own Foot/ToeBase (1 at and below the ankle joint, 0 at `above` over
+    the highest ankle); toe = ToeBase share of that, rising monotonically from the ball (ToeBase joint) to `toe_blend`
+    past it. A boot vertex is on its own side, within `reach` (XY) of its foot's heel-to-tip segment, under the ankle
+    cap, and (with hem chains, above `hem_floor`) not part of the free cloth (tail_w <= 0.05): an ankle-length robe
+    hem hangs at the boot tops and must never ride a foot. The foot share fades by height only, so the instep has no
+    Foot/Leg weight step. Meshy figures stand wider than the rig (boots up to 10 cm outboard of the foot joints),
+    so each foot segment is first moved onto its side's sole (vertices under `sole` m): the ball at `ball_at` of the
+    sole's heel-to-toe length, across the foot on the sole's median. feet: {1: (foot_xyz, toe_xyz), -1: (...)}."""
+    import numpy as np
+    V = np.asarray(V, dtype=np.float64)
+    zcap = max(f[2] for f, _ in feet.values()) + above
+    side = np.zeros(len(V), dtype=np.int64)
+    foot = np.zeros(len(V))
+    toe = np.zeros(len(V))
+    ramp = lambda e0, e1, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - e0) / (e1 - e0), 0.0, 1.0))  # noqa: E731
+    for s, (f, t) in feet.items():
+        f, t = np.asarray(f, dtype=np.float64), np.asarray(t, dtype=np.float64)
+        d = (t - f)[:2]
+        ball = float(np.linalg.norm(d))
+        u = d / ball
+        n = np.array([-u[1], u[0]])
+        on = (V[:, 0] >= 0) == (s > 0)
+        if tail_w is not None:  # under hem_floor no robe hangs: a toe tip far from the ankle core is still boot
+            on &= (np.asarray(tail_w) <= 0.05) | (V[:, 2] < hem_floor)
+        rel = V[:, :2] - f[:2]
+        soles = rel[on & (V[:, 2] < sole)]
+        if len(soles) >= 5:
+            a = soles @ u
+            rel -= (a.min() + ball_at * np.ptp(a) - ball) * u + float(np.median(soles @ n)) * n
+        along = rel @ u
+        perp = np.linalg.norm(rel - np.clip(along, -heel, ball + tip)[:, None] * u, axis=1)
+        boot = on & (perp < reach) & (V[:, 2] < zcap)
+        side[boot] = s
+        foot[boot] = 1 - ramp(f[2], zcap, V[boot, 2])
+        toe[boot] = ramp(ball, ball + toe_blend, along[boot])
+    return side, foot, toe
+
+
 BLEED_WINDOW, BLEED_BRIGHT, BLEED_MAX_TEXELS = 63, 0.55, 1200
+UNBAKED = (1.0, 0.0, 1.0)  # bake target fill: no Meshy texel is pure magenta
 
 
 def box_sum(grid, h):
@@ -408,34 +491,48 @@ def blender_main(argv):
         y = np.clip((vuv[:, 1] % 1.0 * h).astype(int), 0, h - 1)
         return px[y * w + x, :3]
 
-    def collar_top(V, rgb):
-        """Top of the garment around the neck: the highest non-slate vertex in the neck column (the bald mannequin
-        head, ears and neck are all slate skin)."""
-        zmin, H = V[:, 2].min(), np.ptp(V[:, 2])
-        band = (V[:, 2] > zmin + 0.80 * H) & (V[:, 2] < zmin + 0.95 * H)
-        cx, cy = np.median(V[band & (np.abs(V[:, 0]) < 0.05 * H), :2], axis=0)
-        neck = band & (V[:, 2] > zmin + 0.84 * H)
-        r_neck = np.percentile(np.hypot(V[neck, 0] - cx, V[neck, 1] - cy), 30)
-        zs = np.arange(zmin + 0.84 * H, zmin + 0.93 * H, 0.004 * H)
-        width = [np.ptp(V[band & (np.abs(V[:, 2] - z) < 0.002 * H) & (np.abs(V[:, 0] - cx) < 0.06 * H), 0])
-                 if (band & (np.abs(V[:, 2] - z) < 0.002 * H)).any() else np.inf for z in zs]
-        z_narrow = zs[int(np.argmin(width))]  # the bare neck; the collar sits below it, the jaw and face above
-        col = band & (np.hypot(V[:, 0] - cx, V[:, 1] - cy) < 1.6 * r_neck) & (V[:, 2] < z_narrow + 0.01 * H)
-        cloth = col & ~slate_mask(rgb)
-        assert cloth.sum() > 50, f"no collar cloth found in the neck column ({cloth.sum()} vertices)"
-        return float(np.percentile(V[cloth, 2], 99.5)), (float(cx), float(cy))
-
     def place(obj, rgb):
         V = verts(obj)
         zmin = V[:, 2].min()
-        ctop, (cx, cy) = collar_top(V, rgb)
+        ctop, (cx, cy), crown = collar_top(V, rgb)
         target = neck_z - recipe["collarBelowNeckM"]
         s = (target - 0) / (ctop - zmin)
         nx, ny = table["neck"][0].x, table["neck"][0].y
         obj.data.transform(Matrix.Translation((nx, ny, target)) @ Matrix.Scale(s, 4)
                            @ Matrix.Translation((-cx, -cy, -ctop)))
         return {"meshy_height": round(float(np.ptp(V[:, 2])), 4), "collar_frac": round((ctop - zmin) / np.ptp(V[:, 2]), 4),
-                "scale": round(s, 5), "collar_z": round(target, 4)}
+                "scale": round(s, 5), "collar_z": round(target, 4),
+                "crown_rgb": [round(float(x), 4) for x in crown]}
+
+    def outfit_shoulder_line(V, xs, below):
+        return float(np.mean([V[(np.abs(V[:, 0] - sg * x) < 0.005) & (V[:, 2] > 0.9) & (V[:, 2] < below), 2].max()
+                              for x in xs for sg in (1, -1)]))
+
+    def lift_shoulders(obj, base_line, collar_z, max_lift, reach=0.22):
+        """Meshy mannequins have a longer neck than the VRoid base: with the collar seated under the neck joint the
+        outfit shoulder line sits centimetres under the base body's, which reads as a giraffe neck. Lift the upper
+        torso by the gap (capped at `max_lift`): full at the outfit shoulder line, fading to 0 `reach` below it and to 0
+        at the collar top (the neck band between is compressed; the collar stays seated)."""
+        V = verts(obj)
+        z_sh = outfit_shoulder_line(V, base_line, collar_z - 0.02)
+        lift = float(np.clip(np.mean(list(base_line.values())) - z_sh, 0.0, min(max_lift, (collar_z - z_sh) / 1.6)))
+        ss = lambda e0, e1, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - e0) / (e1 - e0), 0.0, 1.0))  # noqa: E731
+        z = V[:, 2]
+        w = np.where(z <= z_sh, ss(z_sh - reach, z_sh, z), 1.0 - ss(z_sh, collar_z, z))
+        V[:, 2] = z + lift * w
+        obj.data.vertices.foreach_set("co", V.ravel())
+        obj.data.update()
+        return {"outfit_line_z": round(z_sh, 4), "lift_mm": round(lift * 1000, 1)}
+
+    def shoulder_gap(low, base_line):
+        """Base body shoulder-line height minus the outfit's at the same |x| (mm, per side): how far the shoulders sank."""
+        V = verts(low)
+        out = {}
+        for x, bz in base_line.items():
+            for sgn in (1, -1):
+                sl = (np.abs(V[:, 0] - sgn * x) < 0.005) & (V[:, 2] > 0.9) & (V[:, 2] < neck_z)
+                out[f"{'L' if sgn > 0 else 'R'}{x:.2f}"] = round((bz - float(V[sl, 2].max())) * 1000, 1) if sl.any() else None
+        return out
 
     def cut_above(obj, z):
         bm = bmesh.new()
@@ -468,22 +565,41 @@ def blender_main(argv):
                             stack.append(e)
         return n
 
-    def islands(bm):
-        seen, n = set(), 0
+    def island_sets(bm):
+        seen, out = set(), []
         for v0 in bm.verts:
             if v0 in seen:
                 continue
-            n += 1
             seen.add(v0)
-            stack = [v0]
+            comp, stack = [v0], [v0]
             while stack:
                 v = stack.pop()
                 for e in v.link_edges:
                     w = e.other_vert(v)
                     if w not in seen:
                         seen.add(w)
+                        comp.append(w)
                         stack.append(w)
-        return n
+            out.append(comp)
+        return out
+
+    def islands(bm):
+        return len(island_sets(bm))
+
+    def mend(bm, crumb=0.01, max_hole=24):
+        """QuadriFlow on thin split cloth (an ankle-length robe's panels) can leave a crumb island or a few small holes
+        on an otherwise whole surface: crumbs (< `crumb` of the vertices) go, holes of <= `max_hole` edges are filled.
+        Returns (crumb verts removed, holes filled); anything bigger stays open and fails the caller's check."""
+        comps = island_sets(bm)
+        big = max(len(c) for c in comps)
+        crumbs = [v for c in comps if len(c) < crumb * big for v in c]
+        if crumbs:
+            bmesh.ops.delete(bm, geom=crumbs, context="VERTS")
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+        filled = bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=max_hole)["faces"]
+        bmesh.ops.triangulate(bm, faces=[f for f in filled if len(f.verts) > 4])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        return len(crumbs), len(filled)
 
     def open_edges(bm):
         return sum(1 for e in bm.edges if not e.is_manifold)
@@ -530,10 +646,13 @@ def blender_main(argv):
             bm = bmesh.new()
             bm.from_mesh(low.data)
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+            raw = (islands(bm), open_edges(bm))
+            crumbs, holes = mend(bm) if raw != (1, 0) else (0, 0)
             low_open, parts = open_edges(bm), islands(bm)
             bm.to_mesh(low.data)
             bm.free()
-            tried.append({"seed": seed, "islands": parts, "open_edges": low_open, "tris": tris([low])})
+            tried.append({"seed": seed, "raw_islands": raw[0], "raw_open_edges": raw[1], "crumb_verts": crumbs,
+                          "holes_filled": holes, "islands": parts, "open_edges": low_open, "tris": tris([low])})
             if parts == 1 and low_open == 0 and len(low.data.polygons) < len(proxy.data.polygons):
                 break
             bpy.data.objects.remove(low, do_unlink=True)
@@ -558,6 +677,7 @@ def blender_main(argv):
         bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.004)
         bpy.ops.object.mode_set(mode="OBJECT")
         img = bpy.data.images.new(name + "_BaseColor", px, px, alpha=False)
+        img.generated_color = (*UNBAKED, 1.0)
         low.data.materials.append(image_material(name, img))
         sc = bpy.context.scene
         sc.render.engine = "CYCLES"
@@ -567,6 +687,28 @@ def blender_main(argv):
         bpy.ops.object.bake(type="DIFFUSE", pass_filter={"COLOR"}, use_selected_to_active=True,
                             cage_extrusion=0.012, max_ray_distance=0.04, margin=6, target="IMAGE_TEXTURES")
         return img
+
+    def fill_unbaked(low, img, rounds=48, k=3):
+        """Texels no bake ray reached keep the sentinel colour (QuadriFlow caps over sleeve and keyhole openings have
+        no Meshy surface within reach, and baked black): they take the mean of their baked neighbours, growing in k
+        texels per round. Returns sentinel texels inside the UV islands before and after."""
+        px = img.size[0]
+        P = pixels(img)
+        bad = np.abs(P[:, :3] - np.array(UNBAKED, dtype=np.float32)).max(1) < 0.02
+        inside = raster_mask(low, {p.index for p in low.data.polygons}, px).ravel()
+        found = int((bad & inside).sum())
+        for _ in range(rounds):
+            if not bad.any():
+                break
+            good = (~bad).astype(np.float32)
+            acc = box_sum((good[:, None] * P[:, :3]).reshape(px, px, 3), k)
+            cnt = box_sum(good.reshape(px, px), k)
+            ok = bad & (cnt.ravel() > 0)
+            P[ok, :3] = (acc / np.maximum(cnt, 1)[..., None]).reshape(-1, 3)[ok]
+            bad &= ~ok
+        img.pixels.foreach_set(P.ravel())
+        img.update()
+        return {"unbaked_texels": found, "unbaked_left": int((bad & inside).sum())}
 
     def transfer_normals(src, low):
         """DATA_TRANSFER custom normals (nearest face, interpolated) from a source of bounded size. On thin closed
@@ -618,9 +760,10 @@ def blender_main(argv):
             mask[q[inside, 1].astype(int), q[inside, 0].astype(int)] = True
         return mask
 
-    def retint_skin(low, img, skin_bones, ctop):
-        """Mannequin-grey texels on skin faces (nearest base bone in skin_bones, or the collar cap) take the FaceMesh
-        tone, keeping their shading."""
+    def retint_skin(low, img, skin_bones, ctop, crown):
+        """Mannequin texels on skin faces (nearest base bone in skin_bones, or the collar cap) take the FaceMesh tone,
+        keeping their shading: slate grey, this source's crown skin colour (peach or neutral grey), and Meshy-painted
+        skin near the FaceMesh hue."""
         segs = {b: table[b] for b in CORE if b not in ("head_end", "headfront")}
         faces = set()
         for p in low.data.polygons:
@@ -633,7 +776,8 @@ def blender_main(argv):
         mask = raster_mask(low, faces, px).ravel()
         P = pixels(img)
         luma = np.array([0.299, 0.587, 0.114], dtype=np.float32)
-        slate, painted = mask & slate_mask(P[:, :3]), mask & skin_like_mask(P[:, :3], SKIN) & ~slate_mask(P[:, :3])
+        manikin = slate_mask(P[:, :3]) | crown_mask(P[:, :3], crown)
+        slate, painted = mask & manikin, mask & skin_like_mask(P[:, :3], SKIN) & ~manikin
         before = np.median(P[painted, :3], axis=0) if painted.any() else SKIN
         for hit in (slate, painted):
             if hit.any():
@@ -643,15 +787,25 @@ def blender_main(argv):
         img.update()
         return {"skin_faces": len(faces), "retinted_texels": int(slate.sum()), "painted_skin_texels": int(painted.sum()),
                 "slate_left": int((mask & slate_mask(P[:, :3])).sum()),
+                "crown_left": int((mask & crown_mask(P[:, :3], crown)).sum()),
                 "painted_skin_shift": round(float(np.abs(before - SKIN).max()), 4),
                 "skin_rgb": [round(float(x), 4) for x in SKIN]}
 
-    def paint_neck_stump(low, img, profile, hold=0.012):
-        """The seated stump (from `hold` under the face rim up) was moved up to 2 cm off the Meshy surface, so its bake
-        is shards of collar, trim and skin: it takes the FaceMesh neck-rim colour, so the seam carries no colour step."""
-        cx, cy, _, rim_z = profile
-        faces = {p.index for p in low.data.polygons
-                 if p.center.z > rim_z - hold and math.hypot(p.center.x - cx, p.center.y - cy) < 0.06}
+    def paint_neck_stump(low, img, profile, below=0.002, seated=0.002, inset=0.0007):
+        """The stump seated inside the face neck (from `below` under the face rim up, within `seated` of the seat
+        radius) was moved off the Meshy surface, so its bake is shards of collar, trim and skin: it takes the FaceMesh
+        neck-rim colour. F-395: only the seated wall; a radius test alone also painted the re-centred collar front and
+        the lifted shoulders flat skin."""
+        cx, cy, tree, rim_z = profile
+
+        def on_wall(c):
+            r = math.hypot(c.x - cx, c.y - cy)
+            if c.z <= rim_z - below or r < 1e-6 or r > 0.06:
+                return False
+            o = Vector((cx, cy, max(c.z, rim_z + 0.001)))
+            hit = tree.ray_cast(o, Vector(((c.x - cx) / r, (c.y - cy) / r, 0)), 0.12)[0]
+            return hit is not None and abs((hit - o).length - inset - r) < seated
+        faces = {p.index for p in low.data.polygons if on_wall(p.center)}
         mask = raster_mask(low, faces, img.size[0]).ravel()
         P = pixels(img)
         P[mask, :3] = NECK_SKIN
@@ -690,7 +844,7 @@ def blender_main(argv):
         zs = np.arange(0.06, z_crotch, 0.02)
         for s, side in ((1, "l"), (-1, "r")):
             sv = V[V[:, 0] * s > 0.0]
-            foot = sv[(sv[:, 2] > 0.06) & (sv[:, 2] < 0.12)]
+            foot = sv[(sv[:, 2] > 0.02) & (sv[:, 2] < 0.07)]  # F-395: [0.06, 0.12] caught the ankle-length robe hem
             seed = (float(np.median(foot[:, 0])), float(np.median(foot[:, 1])))
             slices = [sv[np.abs(sv[:, 2] - z) < 0.01][:, :2] for z in zs]
             cores = np.array(leg_core_centres([[tuple(p) for p in sl] for sl in slices], seed, 0.06))
@@ -713,6 +867,36 @@ def blender_main(argv):
                     pts.append(Vector(band.mean(0) if len(band) else pick.mean(0)))
                 out[f"sec_hem_{side}{part}0"] = pts
         return out, weights
+
+    def sanitize_feet(low, tail_w):
+        """Heeled-boot skinning: boot vertices (foot_shares) ride only their own Foot/ToeBase (monotonic toe blend
+        forward of the ball) and own-side leg bones; every other vertex loses Foot/ToeBase weight. Bone heat spread the
+        toe tips over both feet and the ankle-length hem over the feet, which spiked the boots in Run."""
+        feet = {s: (tuple(table[f"{n}Foot"][0]), tuple(table[f"{n}ToeBase"][0])) for s, n in ((1, "Left"), (-1, "Right"))}
+        side, foot, toe = foot_shares(verts(low), feet, tail_w)
+        if tail_w is not None:
+            tail_w[side != 0] = 0.0  # boot vertices never join a hem chain (toe tips rode sec_hem_*f0_3)
+        R = rows(low)
+        stats = {"boot_l": int((side > 0).sum()), "boot_r": int((side < 0).sum()), "stripped": 0}
+        for v in low.data.vertices:
+            i, s = v.index, int(side[v.index])
+            row = {b: w for b, w in R[i] if not b.endswith(("Foot", "ToeBase"))}
+            if s == 0:
+                if len(row) == len(R[i]):
+                    continue
+                stats["stripped"] += 1
+                near = "LeftLeg" if v.co.x >= 0 else "RightLeg"
+                set_row(low, i, list(row.items()) or [(near, 1.0)])
+                continue
+            n, other = ("Left", "Right") if s > 0 else ("Right", "Left")
+            row = {b: w for b, w in row.items() if not b.startswith(other)}
+            tot = sum(row.values())
+            rest = 1.0 - foot[i]
+            row = {b: w / tot * rest for b, w in row.items()} if tot > 0 else ({f"{n}Leg": rest} if rest > 0 else {})
+            row[f"{n}Foot"] = row.get(f"{n}Foot", 0.0) + foot[i] * (1 - toe[i])
+            row[f"{n}ToeBase"] = foot[i] * toe[i]
+            set_row(low, i, sorted(row.items(), key=lambda kv: -kv[1])[:4])
+        return stats
 
     def rigid_lock(low, rigid):
         locked = 0
@@ -738,34 +922,48 @@ def blender_main(argv):
         tree = BVHTree.FromPolygons([Vector(v) for v in V], [p.vertices[:] for p in face.data.polygons])
         return float(cx), float(cy), tree, rim_z
 
-    def hug_neck(low, ctop, profile, inset=0.001, blend=0.03, hold=0.012, spokes=24, deep=0.075):
+    def hug_neck(low, ctop, profile, inset=0.0007, blend=0.03, hold=0.012, deep=0.075, snap=0.0015, smooth=3,
+                 refine=4, max_sag=0.0004, over=0.004):
         """Seat the Meshy neck stump flush under the VRoid FaceMesh neck: every wall vertex from the face rim up sits
         `inset` inside the face neck (per angle and height, in or out), held at the rim radius `hold` below the rim
-        (one remesh edge, so the edge crossing the rim is flush) and blending back to the Meshy shape by `blend`, so no
-        ledge, gap or overhang shows at the seam. Neck-cap interior vertices (at the collar top, under a quarter of the
-        target radius) stay put. The quad remesh rings the neck with a few vertices whose chords sag millimetres inside
-        the face neck (the F-393 seam step), so the seated neck wall is cut by `spokes` vertical planes through the
-        neck axis (a vertex every 360 / (2 * spokes) degrees) and seated again. Down to `deep` below the rim no vertex
-        stays thinner than the face neck: the scaled Meshy neck is ~2 cm narrower, which left a ledge and a V-notch fin
-        at the throat under the seated band."""
+        and blending back to the Meshy shape by `blend`, so no ledge, gap or overhang shows at the seam. Neck-cap
+        interior vertices (at the collar top, under a quarter of the target radius) stay put. Down to `deep` below the
+        rim no vertex stays thinner than the face neck (the scaled Meshy neck is narrower: ledge + throat fin).
+        F-395: the wall is cut by three horizontal rings (`over` above the rim, the rim, `hold` under it; vertices
+        within `snap` of a ring count as on it, so no needle faces) and only that band is subdivided once; ring edges
+        whose chord still sags over
+        `max_sag` inside the face neck are split again (up to `refine` rounds), so the ring is denser only where the
+        face neck bends, without the F-394 radial spoke slivers. A local Taubin pass evens the band, then it is seated
+        again."""
         cx, cy, tree, rim_z = profile
         radius = lambda co: math.hypot(co.x - cx, co.y - cy)
         band = lambda co: co.z > rim_z - deep and radius(co) < 0.09
         wall = lambda co: co.z > rim_z - blend and radius(co) < 0.055
+        ring = lambda co: rim_z - hold - snap <= co.z <= rim_z + over + snap and radius(co) < 0.055
 
-        def seat(bm):
+        def face_r(c):
+            """Seated radius at c's angle (face neck minus inset, read at the rim for points under it), or None."""
+            dx, dy = c.x - cx, c.y - cy
+            r = math.hypot(dx, dy)
+            if r < 1e-6:
+                return None
+            o = Vector((cx, cy, max(c.z, rim_z + 0.001)))
+            hit = tree.ray_cast(o, Vector((dx / r, dy / r, 0)), 0.12)[0]
+            return None if hit is None else (hit - o).length - inset
+
+        def seat(bm, only=band):
+            """Called on ring vertices while refining (their weight is 1, so repeats are idempotent) and once on the
+            whole band at the end: the blend below the ring must not compound."""
             moved = 0
             for v in bm.verts:
                 c = v.co
                 dx, dy = c.x - cx, c.y - cy
                 r = math.hypot(dx, dy)
-                if r < 1e-6 or not band(c):
+                if r < 1e-6 or not band(c) or not only(c):
                     continue
-                o = Vector((cx, cy, max(c.z, rim_z + 0.001)))
-                hit = tree.ray_cast(o, Vector((dx / r, dy / r, 0)), 0.12)[0]
-                if hit is None:
+                target = face_r(c)
+                if target is None:
                     continue
-                target = (hit - o).length - inset
                 if c.z > ctop - 0.003 and r < 0.25 * target:
                     continue
                 w = smoothstep(rim_z - blend, rim_z - hold, c.z)
@@ -779,18 +977,89 @@ def blender_main(argv):
         bm = bmesh.new()
         bm.from_mesh(low.data)
         before = len(bm.faces)
-        for k in range(spokes):
-            a = math.pi * k / spokes
+        for z in (rim_z + over, rim_z, rim_z - hold):
             faces = [f for f in bm.faces if any(wall(v.co) for v in f.verts)]
             edges = list({e for f in faces for e in f.edges})
-            bmesh.ops.bisect_plane(bm, geom=faces + edges + list({v for e in edges for v in e.verts}), dist=1e-5,
-                                   plane_co=(cx, cy, 0), plane_no=(-math.sin(a), math.cos(a), 0))
+            bmesh.ops.bisect_plane(bm, geom=faces + edges + list({v for e in edges for v in e.verts}), dist=snap,
+                                   plane_co=(cx, cy, z), plane_no=(0, 0, 1))
+        bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if all(ring(v.co) for v in e.verts)], cuts=1,
+                                  use_grid_fill=True)
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+        in_ring = lambda co: ring(co) and co.z > rim_z - hold - snap  # noqa: E731
+        seat(bm, in_ring)
+        refined = 0
+        for _ in range(refine):  # the face neck is not round: split ring edges whose chord sags inside it
+            sag = []
+            for e in bm.edges:
+                if not all(ring(v.co) and v.co.z > rim_z - hold - snap for v in e.verts):
+                    continue
+                m = (e.verts[0].co + e.verts[1].co) / 2
+                t = face_r(m)
+                if t is not None and t - math.hypot(m.x - cx, m.y - cy) > max_sag:
+                    sag.append(e)
+            if not sag:
+                break
+            refined += len(sag)
+            bmesh.ops.subdivide_edges(bm, edges=sag, cuts=1, use_grid_fill=True)
+            bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+            seat(bm, in_ring)
+        lam_mu = (0.5, -0.53)
+        moving = [v for v in bm.verts if ring(v.co) and not (v.co.z > ctop - 0.003)]
+        for _ in range(smooth):
+            for f in lam_mu:
+                new = [v.co + f * (sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges) - v.co)
+                       for v in moving]
+                for v, c in zip(moving, new):
+                    v.co = c
         moved = seat(bm)
         added = len(bm.faces) - before
+        bm.normal_update()
         bm.to_mesh(low.data)
         bm.free()
-        low.data.update()
-        return {"moved_verts": moved, "spoke_faces_added": added}
+        me = low.data
+        for p in me.polygons:
+            p.use_smooth = True
+        me.update()
+        normals = [n.vector.copy() for n in me.corner_normals]
+        shaded = 0
+        for p in me.polygons:  # the seated wall shades like the face neck tube, not its thin facets
+            c = p.center
+            r = radius(c)
+            facing_out = p.normal.x * (c.x - cx) + p.normal.y * (c.y - cy) >= 0
+            if c.z <= rim_z - hold - snap or not 1e-6 < r < 0.055 or not facing_out:
+                continue
+            for li in p.loop_indices:
+                q = me.vertices[me.loops[li].vertex_index].co
+                rq = radius(q)
+                if rq > 1e-6:
+                    normals[li] = Vector(((q.x - cx) / rq, (q.y - cy) / rq, 0.0))
+                    shaded += 1
+        me.normals_split_custom_set(normals)
+        me.update()
+        return {"moved_verts": moved, "radial_normal_loops": shaded, "ring_cuts": 3, "sag_edges_split": refined, "ring_faces_added": added,
+                "spoke_faces_added": 0}
+
+    def recentre_neck(obj, profile, below=0.012, above=0.01, deep=0.075, hold=0.012, r_full=0.05, r_none=0.10):
+        """Shift the placed outfit's neck band onto the FaceMesh neck axis. The placement axis is the median of a wide
+        head-and-chest band, which a bust or a forward chin pulls 1-2.5 cm in front of the real neck, so the stump sat
+        behind the face neck and the seat tore its front open. Centre: least-squares circle through the outfit surface
+        from `below` under the face rim to `above` over it; the shift is full from `hold` under the rim up and within
+        `r_full` of the axis, and fades out by `deep` under the rim and by `r_none` out (the shoulders and the arm
+        joints at ~9 cm stay on the rig). Returns the shift (mm)."""
+        cx, cy, _, rim_z = profile
+        V = verts(obj)
+        m = (V[:, 2] > rim_z - below) & (V[:, 2] < rim_z + above) & (np.hypot(V[:, 0] - cx, V[:, 1] - cy) < 0.08)
+        P = V[m, :2]
+        assert len(P) > 200, f"neck recentre: {len(P)} vertices at the face rim"
+        a = np.linalg.lstsq(np.c_[P, np.ones(len(P))], (P ** 2).sum(1), rcond=None)[0]
+        d = np.array([cx, cy]) - a[:2] / 2
+        assert np.hypot(*d) < 0.04, f"neck recentre: {d} m is no neck offset"
+        t = np.clip((V[:, 2] - (rim_z - deep)) / (deep - hold), 0.0, 1.0)
+        q = np.clip((r_none - np.hypot(V[:, 0] - cx, V[:, 1] - cy)) / (r_none - r_full), 0.0, 1.0)
+        V[:, :2] += (t * t * (3 - 2 * t) * q * q * (3 - 2 * q))[:, None] * d
+        obj.data.vertices.foreach_set("co", V.ravel())
+        obj.data.update()
+        return [round(float(x) * 1000, 2) for x in d]
 
     def relax(low, rounds=4, lam=0.5, mu=-0.53):
         """Taubin lambda/mu smoothing (shrink-free): QuadriFlow leaves teeth on thin hems and ridges on the chest that
@@ -815,6 +1084,19 @@ def blender_main(argv):
 
     SKIN, NECK_SKIN = face_skin_tones()
 
+    def base_shoulder_line(xs=(0.06, 0.08, 0.10)):
+        """Top of the base body (torso + arms) at each |x|, averaged over both sides: the shoulder line the outfit's
+        must meet (a sunk outfit shoulder line reads as a long neck)."""
+        reset()
+        bpy.ops.import_scene.gltf(filepath=base_glb)
+        V = np.concatenate([np.array([(ob.matrix_world @ v.co)[:] for v in ob.data.vertices])
+                            for ob in bpy.data.objects if ob.type == "MESH" and ob.name.split(".")[0]
+                            in ("BodyTorsoMesh", "BodyArmsMesh")])
+        return {x: float(np.mean([V[(np.abs(V[:, 0] - s * x) < 0.005) & (V[:, 2] > 0.9), 2].max() for s in (1, -1)]))
+                for x in xs}
+
+    SHOULDERS = base_shoulder_line()
+
     def build_outfit(name, o):
         neck_profile = base_neck_profile()
         src_path = os.path.join(args.sources_dir, o["source"])
@@ -823,21 +1105,26 @@ def blender_main(argv):
         src_img = base_color_image(src)
         rep = place(src, vertex_colors(src, src_img))
         ctop = rep["collar_z"]
+        rep["neck_recentre_mm"] = recentre_neck(src, neck_profile)
+        rep["shoulder_lift"] = lift_shoulders(src, SHOULDERS, ctop, recipe.get("shoulderLiftMaxM", 0.0))
         cut_above(src, ctop + 0.0005)
         low, proxy, rep["remesh"] = remesh(src, o["quadFaces"], recipe["remeshInputTris"])
         rep["relax"] = relax(low)
         rep["neck_hug"] = {"face_rim_z": round(neck_profile[3], 4), **hug_neck(low, ctop, neck_profile)}
+        rep["shoulder_gap_mm"] = shoulder_gap(low, SHOULDERS)
         img = bake(src, low, name, recipe["bakePx"])
-        rep["tint"] = retint_skin(low, img, set(o["skinBones"]), ctop)
+        rep["unbaked"] = fill_unbaked(low, img)
+        rep["tint"] = retint_skin(low, img, set(o["skinBones"]), ctop, rep["crown_rgb"])
         rep["bleed"] = clean_bleed(img)
         rep["neck_paint"] = paint_neck_stump(low, img, neck_profile)
         bpy.data.objects.remove(proxy, do_unlink=True)  # its crumpled Meshy normals tore the clay; the relaxed remesh shades itself
         as_jpeg(img)
         chains, tail_w = hem_chains(low, ctop) if o.get("hemChains") else ({}, None)
         extras = {}
-        for chain, pts in chains.items():
+        for chain, pts in chains.items():  # front tails ride the thigh (Walk/Run swing it through the skirt)
+            root = ("LeftUpLeg" if chain[8] == "l" else "RightUpLeg") if chain[9] == "f" else "Hips"
             for k in (1, 2, 3):
-                extras[f"{chain}_{k}"] = ("Hips" if k == 1 else f"{chain}_{k - 1}", pts[k - 1], pts[k])
+                extras[f"{chain}_{k}"] = (root if k == 1 else f"{chain}_{k - 1}", pts[k - 1], pts[k])
         arm = armature(CORE, extras)
         for b in arm.data.bones:
             b.use_deform = b.name not in NO_DEFORM_OUTFIT and not b.name.startswith("sec_")
@@ -858,6 +1145,7 @@ def blender_main(argv):
             co = low.data.vertices[vid].co
             set_row(low, vid, [(min(deform, key=lambda b: seg_dist(co, *segs[b])), 1.0)])
         rep["rigid_locked_verts"] = rigid_lock(low, o.get("rigid", []))
+        rep["feet"] = sanitize_feet(low, tail_w)
         if chains:
             R = rows(low)
             for v in low.data.vertices:
@@ -874,6 +1162,11 @@ def blender_main(argv):
                     back = smoothstep(core_y - 0.03, core_y + 0.03, v.co.y)
                     fb = {c: (back if c[9] == "b" else 1 - back) for c in mine}
                 row = {b: w * (1 - t) for b, w in R[v.index]}
+                up = "LeftUpLeg" if s == "l" else "RightUpLeg"
+                follow = sum(x for c, x in fb.items() if c[9] == "f") * smoothstep(
+                    table[up][0].z, table[up][0].z - 0.10, v.co.z)
+                hips = row.pop("Hips", 0.0)
+                row.update({"Hips": hips * (1 - follow), up: row.get(up, 0.0) + hips * follow})
                 for c, share in fb.items():
                     for b, w in chain_weights(v.co, [f"{c}_{k}" for k in (1, 2, 3)], segs).items():
                         row[b] = row.get(b, 0) + t * share * w
