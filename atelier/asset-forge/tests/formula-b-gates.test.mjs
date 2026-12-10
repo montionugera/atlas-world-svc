@@ -6,11 +6,13 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   boundaryLoops,
+  bodyEdges,
   chestGuards,
   collarTop,
   evaluate,
   neckNormals,
   neckSeam,
+  neckVertRatio,
   pokeCount,
   hairGate,
   restParity,
@@ -195,6 +197,8 @@ function model() {
         seam: { stepMm: 1.2, pokeMm: -0.8, rimY: 1.115, visibleNeckM: 0.03 },
         neckNormals: { wall: 600, inward: 0, worst: 0.2 },
         chest: { long: 0, edgeMax: 0.045, bleed: 0, armMax: 0.05, verts: 150 },
+        neckVerts: { inBand: 500, total: 6000, ratio: 500 / 6000 },
+        body: { long: 0, edgeMax: 0.075, atY: 0.5, tris: 8400 },
         withCapelet: false,
       }),
       vanguard: part("outfit", {
@@ -205,6 +209,8 @@ function model() {
         seam: { stepMm: 1.5, pokeMm: -1, rimY: 1.115, visibleNeckM: 0.04 },
         neckNormals: { wall: 600, inward: 0, worst: 0.2 },
         chest: { long: 0, edgeMax: 0.045, bleed: 0, armMax: 0.05, verts: 150 },
+        neckVerts: { inBand: 500, total: 6000, ratio: 500 / 6000 },
+        body: { long: 0, edgeMax: 0.075, atY: 0.5, tris: 8400 },
         withCapelet: true,
       }),
       cape: part("capelet", {
@@ -245,7 +251,7 @@ test("sec_coat_* is banned and over-budget tris fail", () => {
   assert.deepEqual(failed(m).sort(), ["scout:bones", "vanguard:budget"]);
 });
 
-test("boot holes, HairBack poke and too few spring links fail; a neck-ring loop does not", () => {
+test("boot holes, a neck-ring loop, HairBack poke and too few spring links fail", () => {
   const m = model();
   m.parts.scout.loops = [
     { edges: 12, minY: 0.05, maxY: 0.1 },
@@ -259,6 +265,73 @@ test("boot holes, HairBack poke and too few spring links fail; a neck-ring loop 
     "look:vanguard",
     "scout:integrity",
   ]);
+  const n = model();
+  n.parts.vanguard.loops = [{ edges: 4, minY: 1.118, maxY: 1.12 }];
+  assert.deepEqual(failed(n), ["vanguard:integrity"]);
+});
+
+test("F-398: a neck band over 12% of the outfit verts or a body sliver over 8 cm fails; missing data fails closed", () => {
+  const m = model();
+  m.parts.scout.neckVerts = { inBand: 2463, total: 11581, ratio: 2463 / 11581 };
+  m.parts.vanguard.body = {
+    long: 193,
+    edgeMax: 0.1429,
+    atY: 0.518,
+    tris: 8428,
+  };
+  assert.deepEqual(failed(m).sort(), [
+    "scout:neck-vert-ratio",
+    "vanguard:body-max-edge",
+  ]);
+  const n = model();
+  delete n.parts.scout.neckVerts;
+  delete n.parts.scout.body;
+  assert.deepEqual(failed(n).sort(), [
+    "scout:body-max-edge",
+    "scout:neck-vert-ratio",
+  ]);
+});
+
+test("neckVertRatio counts only the rim band near the axis; bodyEdges finds the longest edge", () => {
+  const pos = Float32Array.from([
+    0.03,
+    1.115,
+    0, // in band
+    0,
+    1.14,
+    0.05, // in band (|dy| 0.025)
+    0.08,
+    1.115,
+    0, // too far from the axis
+    0,
+    1.2,
+    0, // above the band
+    0,
+    0.5,
+    0, // body
+    0.2,
+    0.5,
+    0, // body, 0.2 m from the previous one
+  ]);
+  const nv = neckVertRatio([{ pos }], [0, 0], 1.115);
+  assert.deepEqual([nv.inBand, nv.total], [2, 6]);
+  const idx = Uint32Array.from([0, 1, 2, 3, 4, 5]);
+  const be = bodyEdges([{ pos, idx }], 0.08);
+  assert.equal(be.tris, 2);
+  assert.equal(be.long, 2);
+  assert.ok(Math.abs(be.edgeMax - Math.hypot(0.2, 0.7)) < 1e-6);
+  assert.ok(Math.abs(be.atY - 0.733333) < 1e-5);
+  const fine = bodyEdges(
+    [
+      {
+        pos: Float32Array.from([0, 0, 0, 0.05, 0, 0, 0, 0.05, 0]),
+        idx: Uint32Array.from([0, 1, 2]),
+      },
+    ],
+    0.08,
+  );
+  assert.deepEqual([fine.long, fine.tris], [0, 1]);
+  assert.ok(fine.edgeMax < 0.08);
 });
 
 test("per-part caps sum to the 15,000 combined cap exactly", () => {

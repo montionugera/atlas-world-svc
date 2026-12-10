@@ -11,7 +11,7 @@
       "source": "glaze_singer_robe_v1.glb",
       "label": "Linde Folk Glaze Singer",
       "sheet": "glaze_singer",
-      "collapseTris": 7400,
+      "collapseTris": 5000,
       "skinBones": ["LeftForeArm", "RightForeArm", "LeftHand", "RightHand"],
       "hemChains": true,
       "rigid": []
@@ -20,9 +20,10 @@
       "source": "Meshy_AI_Azure_Vanguard_20261209_texture.glb",
       "label": "Linde Folk Azure Vanguard",
       "sheet": "azure_vanguard",
-      "collapseTris": 6000,
+      "collapseTris": 6500,
       "skinBones": ["LeftHand", "RightHand"],
       "hemChains": false,
+      "rearHemBlend": true,
       "rigid": [
         { "bone": "LeftArm", "at": "LeftArm", "radiusM": 0.075, "minAboveM": -0.03 },
         { "bone": "RightArm", "at": "RightArm", "radiusM": 0.075, "minAboveM": -0.03 },
@@ -63,6 +64,8 @@
     "neckSeamStepMm": 3.0,
     "neckPokeMm": 0.5,
     "chestMaxEdgeM": 0.065,
+    "neckVertRatioMax": 0.12,
+    "bodyMaxEdgeM": 0.08,
     "chestArmWeightMax": 0.1
   }
 }

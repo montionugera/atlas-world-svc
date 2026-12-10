@@ -235,6 +235,54 @@ export function neckNormals(
   return { wall, inward, worst };
 }
 
+const triEdge = (pos, a, b, c) =>
+  Math.max(
+    ...[
+      [a, b],
+      [b, c],
+      [c, a],
+    ].map(([u, v]) =>
+      Math.hypot(
+        pos[u] - pos[v],
+        pos[u + 1] - pos[v + 1],
+        pos[u + 2] - pos[v + 2],
+      ),
+    ),
+  );
+
+/**
+ * F-398 neck vertex budget: glTF vertices within `band` of the face rim height and `maxR` of the neck axis, over all
+ * vertices. hug_neck over-refinement and sharp-edge glTF splits both inflate it (F-397: 21-38%), starving the body.
+ */
+export function neckVertRatio(prims, axis, rimY, band = 0.03, maxR = 0.07) {
+  let [inBand, total] = [0, 0];
+  for (const { pos } of prims)
+    for (let i = 0; i < pos.length; i += 3) {
+      total++;
+      if (
+        Math.abs(pos[i + 1] - rimY) <= band &&
+        Math.hypot(pos[i] - axis[0], pos[i + 2] - axis[1]) < maxR
+      )
+        inBand++;
+    }
+  return { inBand, total, ratio: total ? inBand / total : NaN };
+}
+
+/** F-398 body sliver guard: triangles with an edge over `maxEdge`, the longest edge and its centre height. */
+export function bodyEdges(prims, maxEdge = 0.08) {
+  let [long, edgeMax, atY, tris] = [0, 0, NaN, 0];
+  for (const { pos, idx } of prims)
+    for (let t = 0; t < idx.length; t += 3) {
+      const [a, b, c] = [idx[t] * 3, idx[t + 1] * 3, idx[t + 2] * 3];
+      const e = triEdge(pos, a, b, c);
+      tris++;
+      if (e > maxEdge) long++;
+      if (e > edgeMax)
+        [edgeMax, atY] = [e, (pos[a + 1] + pos[b + 1] + pos[c + 1]) / 3];
+    }
+  return { long, edgeMax, atY, tris };
+}
+
 /** F-397 inner-chest box (glTF Y-up): |x| < CHEST.x, y in CHEST.y. */
 export const CHEST = { x: 0.06, y: [0.88, 1.06] };
 const inChest = (x, y) =>
@@ -260,19 +308,7 @@ export function chestGuards(prims, joints, maxEdge = 0.065, maxArm = 0.1) {
         )
       )
         continue;
-      const e = Math.max(
-        ...[
-          [a, b],
-          [b, c],
-          [c, a],
-        ].map(([u, v]) =>
-          Math.hypot(
-            pos[u] - pos[v],
-            pos[u + 1] - pos[v + 1],
-            pos[u + 2] - pos[v + 2],
-          ),
-        ),
-      );
+      const e = triEdge(pos, a, b, c);
       edgeMax = Math.max(edgeMax, e);
       if (e > maxEdge) long++;
     }
@@ -407,13 +443,25 @@ export function evaluate(model, budgets, coreJoints) {
         cg.verts > 0 && cg.bleed === 0,
         `inner-chest verts with arm weight > ${budgets.chestArmWeightMax}: ${cg.bleed}/${cg.verts} (max ${cg.armMax?.toFixed(3)})`,
       );
+      const nv = p.neckVerts ?? { inBand: NaN, total: 0, ratio: NaN };
+      gate(
+        `${name}:neck-vert-ratio`,
+        nv.total > 0 && nv.ratio <= budgets.neckVertRatioMax,
+        `neck-band verts ${nv.inBand}/${nv.total} = ${(100 * nv.ratio).toFixed(1)}% (max ${100 * budgets.neckVertRatioMax}%)`,
+      );
+      const be = p.body ?? { long: NaN, edgeMax: NaN, atY: NaN, tris: 0 };
+      gate(
+        `${name}:body-max-edge`,
+        be.tris > 0 && be.edgeMax <= budgets.bodyMaxEdgeM,
+        `tris over ${budgets.bodyMaxEdgeM} m: ${be.long}/${be.tris} (max edge ${be.edgeMax?.toFixed(4)} m at y ${be.atY?.toFixed(3)})`,
+      );
       const boots = p.loops.filter((l) => l.minY < base.kneeY).length;
       const bodice = p.loops.filter(
         (l) => l.minY >= base.kneeY && l.maxY < base.neckY - 0.03,
       ).length;
       gate(
         `${name}:integrity`,
-        boots === 0 && bodice === 0,
+        p.loops.length === 0, // F-398: the outfit is closed (neck cut capped), so a neck loop is a tear too
         `open loops boots ${boots}, bodice ${bodice}, other ${p.loops.length - boots - bodice}`,
       );
     } else if (p.role === "hair") {
@@ -602,6 +650,8 @@ export async function runGates(recipePath, cacheDir) {
       loops,
       seam,
       neckNormals: neckNormals(g.prims, [neck[0], neck[2]], seam.rimY),
+      neckVerts: neckVertRatio(g.prims, [neck[0], neck[2]], seam.rimY),
+      body: bodyEdges(g.prims, recipe.budgets.bodyMaxEdgeM),
       chest: chestGuards(
         g.prims,
         g.joints,
