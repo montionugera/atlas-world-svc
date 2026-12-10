@@ -24,6 +24,7 @@ uniform vec4 limestone_light : source_color = vec4(0.91, 0.88, 0.80, 1.0);
 uniform vec4 limestone_warm : source_color = vec4(0.78, 0.74, 0.66, 1.0);
 uniform vec4 limestone_cool : source_color = vec4(0.60, 0.62, 0.66, 1.0);
 uniform vec4 mortar_soft : source_color = vec4(0.45, 0.44, 0.42, 1.0);
+uniform vec4 stair_riser_color = vec4(0.28, 0.28, 0.33, 1.0);
 
 uniform vec4 cobble_warm : source_color = vec4(0.74, 0.71, 0.64, 1.0);
 uniform vec4 cobble_cream : source_color = vec4(0.85, 0.83, 0.76, 1.0);
@@ -259,7 +260,7 @@ void fragment() {
 
         if (surface_mode == 7) {
             float riser = 1.0 - smoothstep(0.45, 0.88, abs_up);
-            flag_col = mix(flag_col * 1.04, vec3(0.28, 0.28, 0.33) * mix(0.90, 1.08, fine_n), riser * 0.90);
+            flag_col = mix(flag_col * 1.04, stair_riser_color.rgb * mix(0.90, 1.08, fine_n), riser * 0.90);
         }
 
         vec3 seam_col = mortar_soft.rgb * (surface_mode == 7 ? 0.64 : 0.88);
