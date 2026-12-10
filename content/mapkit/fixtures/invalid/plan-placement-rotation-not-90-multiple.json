@@ -1,0 +1,39 @@
+{
+  "schema": "plan",
+  "instance": {
+    "mapId": "proto-a",
+    "name": "Proto A",
+    "seed": 1,
+    "mapKind": "hunting_zone",
+    "worldGrid": {
+      "gridVersion": 1,
+      "cellSizeM": 4,
+      "chunkSizeM": 64,
+      "levelStepM": 0.2,
+      "heightSampleM": 1,
+      "cells": [64, 64],
+      "originWorld": [-128, -128],
+      "baseLevelY": 0
+    },
+    "biomeId": "hearthbloom_meadow",
+    "baseGroundId": "meadow_grass",
+    "waterLevel": -1,
+    "groundPalettes": {},
+    "terrain": {
+      "source": "noise"
+    },
+    "placements": [
+      {
+        "id": "pl_a",
+        "moduleId": "conn_stair_a",
+        "cell": [3, 3],
+        "rotation": 45,
+        "level": 0
+      }
+    ],
+    "routes": [],
+    "spawnAreas": [],
+    "playerSpawn": {},
+    "boundarySocketIds": ["bs_gate_n"]
+  }
+}

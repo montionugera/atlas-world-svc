@@ -1,0 +1,24 @@
+{
+  "schema": "walkable-contract",
+  "instance": {
+    "contractVersion": 1,
+    "source": "docs/walkable-zone-contract.md",
+    "collisionWalkable": {
+      "groundingToleranceM": 0.05,
+      "bridgeAbutmentMaxStepM": 0.12,
+      "terrainParityMaxM": 0.02,
+      "maxWalkableSlopeDeg": 35,
+      "visualOnlySolidPropsAllowed": false
+    },
+    "exclusion": {
+      "routeMarginMinM": 0.25,
+      "maxScatterOriginsInside": 0
+    },
+    "playableGate": {
+      "avatarVisibleShots": true,
+      "traversalProbe": true,
+      "minObstacleProbes": 2,
+      "cameraPullbackProbe": true
+    }
+  }
+}

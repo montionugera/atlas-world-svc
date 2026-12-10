@@ -1,0 +1,171 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Mapkit walkable contract",
+  "description": "content/mapkit/walkable-contract.json (spec 2.1). All lengths metres.",
+  "type": "object",
+  "properties": {
+    "contractVersion": {
+      "const": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scale": {
+      "type": "object",
+      "properties": {
+        "avatarHeightM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "avatarVisibleInVerify": {
+          "type": "boolean"
+        },
+        "stairRiserM": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "max": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "hardFailAbove": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": ["min", "max", "hardFailAbove"],
+          "additionalProperties": false
+        },
+        "groundPropHeightM": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "max": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": ["min", "max"],
+          "additionalProperties": false
+        },
+        "doorwayClearMinM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "grassBladeM": {
+          "type": "object",
+          "properties": {
+            "maxHeight": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "maxWidth": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": ["maxHeight", "maxWidth"],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "avatarHeightM",
+        "avatarVisibleInVerify",
+        "stairRiserM",
+        "groundPropHeightM",
+        "doorwayClearMinM",
+        "grassBladeM"
+      ],
+      "additionalProperties": false
+    },
+    "collisionWalkable": {
+      "type": "object",
+      "properties": {
+        "groundingToleranceM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "bridgeAbutmentMaxStepM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "terrainParityMaxM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "maxWalkableSlopeDeg": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 90
+        },
+        "visualOnlySolidPropsAllowed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "groundingToleranceM",
+        "bridgeAbutmentMaxStepM",
+        "terrainParityMaxM",
+        "maxWalkableSlopeDeg",
+        "visualOnlySolidPropsAllowed"
+      ],
+      "additionalProperties": false
+    },
+    "exclusion": {
+      "type": "object",
+      "properties": {
+        "routeMarginMinM": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxScatterOriginsInside": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": ["routeMarginMinM", "maxScatterOriginsInside"],
+      "additionalProperties": false
+    },
+    "playableGate": {
+      "type": "object",
+      "properties": {
+        "avatarVisibleShots": {
+          "type": "boolean"
+        },
+        "traversalProbe": {
+          "type": "boolean"
+        },
+        "minObstacleProbes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cameraPullbackProbe": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "avatarVisibleShots",
+        "traversalProbe",
+        "minObstacleProbes",
+        "cameraPullbackProbe"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "contractVersion",
+    "source",
+    "scale",
+    "collisionWalkable",
+    "exclusion",
+    "playableGate"
+  ],
+  "additionalProperties": false
+}

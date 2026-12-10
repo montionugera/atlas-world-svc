@@ -1,0 +1,21 @@
+{
+  "schema": "boundary-sockets",
+  "instance": [
+    {
+      "id": "bs_gate_n",
+      "maps": ["proto-a", "proto-b"],
+      "edge": {
+        "proto-a": "N",
+        "proto-b": "S"
+      },
+      "cellSpan": {
+        "proto-a": [10, 12],
+        "proto-b": [10, 12]
+      },
+      "socketType": "road",
+      "level": 0,
+      "absY": 0,
+      "transitionModuleId": "tile_meadow_a"
+    }
+  ]
+}

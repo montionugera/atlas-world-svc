@@ -1,0 +1,252 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Mapkit baked map additions",
+  "description": "content/maps/<mapId>.json (spec 2.5). Top level is NOT additionalProperties:false because the existing UnifiedMap v3 keys are not enumerated here; only the NEW keys are validated, and every object under them is strict. Nothing is required so legacy and F-404 micro maps validate; maps with `bake` are expected to carry the full set (checkMapkit).",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 3
+    },
+    "mapKind": {
+      "enum": ["hunting_zone", "town"]
+    },
+    "worldGrid": {
+      "type": "object",
+      "properties": {
+        "gridVersion": {
+          "const": 1
+        },
+        "cellSizeM": {
+          "const": 4
+        },
+        "chunkSizeM": {
+          "const": 64
+        },
+        "levelStepM": {
+          "const": 0.2
+        },
+        "heightSampleM": {
+          "const": 1
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "originWorld": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "baseLevelY": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "gridVersion",
+        "cellSizeM",
+        "chunkSizeM",
+        "levelStepM",
+        "heightSampleM",
+        "cells",
+        "originWorld",
+        "baseLevelY"
+      ],
+      "additionalProperties": false
+    },
+    "walkableSurfaces": {
+      "type": "array",
+      "description": "World frame, metres. Rects are half-open [min,max). First match in array order wins; surfaces must not overlap.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": ["bridge", "stair", "terrace"]
+          },
+          "placementId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rect": {
+            "type": "object",
+            "properties": {
+              "minX": {
+                "type": "number"
+              },
+              "minZ": {
+                "type": "number"
+              },
+              "maxX": {
+                "type": "number"
+              },
+              "maxZ": {
+                "type": "number"
+              }
+            },
+            "required": ["minX", "minZ", "maxX", "maxZ"],
+            "additionalProperties": false,
+            "description": "World-frame metres, half-open [min, max) on both axes."
+          },
+          "profile": {
+            "enum": ["flat", "steps"]
+          },
+          "ascend": {
+            "enum": ["+X", "-X", "+Z", "-Z", null]
+          },
+          "yLow": {
+            "type": "number"
+          },
+          "yHigh": {
+            "type": "number"
+          },
+          "risers": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "placementId",
+          "rect",
+          "profile",
+          "ascend",
+          "yLow",
+          "yHigh",
+          "risers"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "scatterExclusions": {
+      "type": "array",
+      "description": "World frame XZ metres, [min,max).",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "placementId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minX": {
+            "type": "number"
+          },
+          "minZ": {
+            "type": "number"
+          },
+          "maxX": {
+            "type": "number"
+          },
+          "maxZ": {
+            "type": "number"
+          }
+        },
+        "required": ["id", "placementId", "minX", "minZ", "maxX", "maxZ"],
+        "additionalProperties": false
+      }
+    },
+    "boundarySockets": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "chunks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "coord": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "sceneNode": {
+            "type": "string",
+            "pattern": "^Chunk_-?[0-9]+_-?[0-9]+$"
+          },
+          "cellRect": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "heightWindow": {
+            "type": "object",
+            "properties": {
+              "ix0": {
+                "type": "integer"
+              },
+              "iz0": {
+                "type": "integer"
+              },
+              "nx": {
+                "const": 65
+              },
+              "nz": {
+                "const": 65
+              }
+            },
+            "required": ["ix0", "iz0", "nx", "nz"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["coord", "sceneNode", "cellRect", "heightWindow"],
+        "additionalProperties": false
+      }
+    },
+    "bake": {
+      "type": "object",
+      "properties": {
+        "formatVersion": {
+          "const": 1
+        },
+        "generator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planPath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "contractVersion": {
+          "const": 1
+        }
+      },
+      "required": [
+        "formatVersion",
+        "generator",
+        "planPath",
+        "planSha256",
+        "contractVersion"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}

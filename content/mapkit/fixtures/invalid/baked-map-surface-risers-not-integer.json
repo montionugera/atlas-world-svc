@@ -1,0 +1,67 @@
+{
+  "schema": "baked-map",
+  "instance": {
+    "version": 3,
+    "mapId": "proto-a",
+    "mapKind": "hunting_zone",
+    "worldGrid": {
+      "gridVersion": 1,
+      "cellSizeM": 4,
+      "chunkSizeM": 64,
+      "levelStepM": 0.2,
+      "heightSampleM": 1,
+      "cells": [64, 64],
+      "originWorld": [-128, -128],
+      "baseLevelY": 0
+    },
+    "walkableSurfaces": [
+      {
+        "id": "ws_a",
+        "kind": "stair",
+        "placementId": "pl_a",
+        "rect": {
+          "minX": 5,
+          "minZ": -20,
+          "maxX": 7.5,
+          "maxZ": -16.75
+        },
+        "profile": "steps",
+        "ascend": "+X",
+        "yLow": 1,
+        "yHigh": 2.6,
+        "risers": 2.5
+      }
+    ],
+    "scatterExclusions": [
+      {
+        "id": "ex_a",
+        "placementId": "pl_a",
+        "minX": 4.5,
+        "minZ": -20.5,
+        "maxX": 8,
+        "maxZ": -16
+      }
+    ],
+    "boundarySockets": ["bs_gate_n"],
+    "chunks": [
+      {
+        "coord": [-2, -2],
+        "sceneNode": "Chunk_-2_-2",
+        "cellRect": [0, 0, 15, 15],
+        "heightWindow": {
+          "ix0": 0,
+          "iz0": 0,
+          "nx": 65,
+          "nz": 65
+        }
+      }
+    ],
+    "bake": {
+      "formatVersion": 1,
+      "generator": "scripts/bake_zone_mapkit.py",
+      "planPath": "content/mapkit/plans/proto-a.plan.json",
+      "planSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "contractVersion": 1
+    }
+  }
+}

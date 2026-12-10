@@ -1,0 +1,345 @@
+{
+  "walkable-contract": {
+    "contractVersion": 1,
+    "source": "docs/walkable-zone-contract.md",
+    "scale": {
+      "avatarHeightM": 1.4,
+      "avatarVisibleInVerify": true,
+      "stairRiserM": {
+        "min": 0.18,
+        "max": 0.22,
+        "hardFailAbove": 0.24
+      },
+      "groundPropHeightM": {
+        "min": 0.35,
+        "max": 0.9
+      },
+      "doorwayClearMinM": 2,
+      "grassBladeM": {
+        "maxHeight": 0.22,
+        "maxWidth": 0.05
+      }
+    },
+    "collisionWalkable": {
+      "groundingToleranceM": 0.05,
+      "bridgeAbutmentMaxStepM": 0.12,
+      "terrainParityMaxM": 0.02,
+      "maxWalkableSlopeDeg": 35,
+      "visualOnlySolidPropsAllowed": false
+    },
+    "exclusion": {
+      "routeMarginMinM": 0.25,
+      "maxScatterOriginsInside": 0
+    },
+    "playableGate": {
+      "avatarVisibleShots": true,
+      "traversalProbe": true,
+      "minObstacleProbes": 2,
+      "cameraPullbackProbe": true
+    }
+  },
+  "socket-types": {
+    "compat": {
+      "ground": ["ground", "road", "bridge_end", "forest"],
+      "road": ["road", "ground", "bridge_end", "gate"],
+      "bridge_end": ["bridge_end", "ground", "road", "water_bank"],
+      "stair_low": ["stair_high"],
+      "stair_high": ["stair_low"],
+      "water_bank": ["water_bank", "bridge_end"],
+      "forest": ["forest", "ground"],
+      "wall": ["wall"],
+      "gate": ["gate", "road"]
+    },
+    "zoneTypes": {
+      "meadow": {
+        "walkable": true,
+        "scatter": true,
+        "spawnable": true
+      },
+      "forest_edge": {
+        "walkable": true,
+        "scatter": true,
+        "spawnable": true
+      },
+      "road": {
+        "walkable": true,
+        "scatter": false,
+        "spawnable": false
+      },
+      "water": {
+        "walkable": false,
+        "scatter": false,
+        "spawnable": false
+      },
+      "cliff": {
+        "walkable": false,
+        "scatter": false,
+        "spawnable": false
+      },
+      "structure_pad": {
+        "walkable": true,
+        "scatter": false,
+        "spawnable": false
+      },
+      "outpost": {
+        "walkable": true,
+        "scatter": false,
+        "spawnable": false
+      },
+      "boundary_transition": {
+        "walkable": true,
+        "scatter": false,
+        "spawnable": false
+      }
+    }
+  },
+  "boundary-sockets": [
+    {
+      "id": "bs_gate_n",
+      "maps": ["proto-a", "proto-b"],
+      "edge": {
+        "proto-a": "N",
+        "proto-b": "S"
+      },
+      "cellSpan": {
+        "proto-a": [10, 12],
+        "proto-b": [10, 12]
+      },
+      "socketType": "road",
+      "level": 0,
+      "absY": 0,
+      "pinnedHeights": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "transitionModuleId": "tile_meadow_a"
+    }
+  ],
+  "module": [
+    {
+      "moduleVersion": 1,
+      "zoneType": "meadow",
+      "biomeId": "hearthbloom_meadow",
+      "groundId": "meadow_grass",
+      "asset": null,
+      "allowedRotations": [0, 90],
+      "exclusionAabb": {
+        "min": [-2, 0, -2],
+        "max": [2, 1, 2]
+      },
+      "id": "tile_meadow_a",
+      "kind": "tile",
+      "collider": {
+        "solid": false
+      },
+      "walkableSurface": null,
+      "footprintCells": [1, 1],
+      "heightMode": "free",
+      "sockets": [
+        {
+          "id": "s0",
+          "type": "ground",
+          "side": "N",
+          "cell": [0, 0],
+          "levelOffset": 0,
+          "widthM": 3.2
+        }
+      ],
+      "spawnable": true,
+      "scatter": true
+    },
+    {
+      "moduleVersion": 1,
+      "zoneType": "structure_pad",
+      "biomeId": "hearthbloom_meadow",
+      "groundId": "meadow_grass",
+      "asset": {
+        "manifestId": "env:stair-a"
+      },
+      "allowedRotations": [0, 90],
+      "exclusionAabb": {
+        "min": [-2, 0, -2],
+        "max": [2, 1, 2]
+      },
+      "id": "conn_stair_a",
+      "kind": "connector",
+      "connectorType": "stair",
+      "collider": {
+        "solid": true,
+        "parts": [
+          {
+            "shape": "box",
+            "centerM": [0, 0.5, 0],
+            "halfExtentsM": [0.1, 0.5, 1]
+          }
+        ]
+      },
+      "walkableSurface": {
+        "kind": "stair",
+        "rect": {
+          "minX": 0,
+          "minZ": 0,
+          "maxX": 2.4,
+          "maxZ": 3.2
+        },
+        "profile": "steps",
+        "ascend": "+X",
+        "levelLow": 0,
+        "levelHigh": 8,
+        "risers": 8
+      },
+      "footprintCells": [1, 1],
+      "sockets": [
+        {
+          "id": "lo",
+          "type": "stair_low",
+          "side": "W",
+          "cell": [0, 0],
+          "levelOffset": 0,
+          "widthM": 3.2
+        },
+        {
+          "id": "hi",
+          "type": "stair_high",
+          "side": "E",
+          "cell": [0, 0],
+          "levelOffset": 0,
+          "widthM": 3.2
+        }
+      ],
+      "stair": {
+        "riserM": 0.2,
+        "risers": 8,
+        "treadM": 0.3,
+        "clearWidthM": 3.2
+      }
+    },
+    {
+      "moduleVersion": 1,
+      "zoneType": "meadow",
+      "biomeId": "hearthbloom_meadow",
+      "groundId": "meadow_grass",
+      "asset": null,
+      "allowedRotations": [0, 90],
+      "exclusionAabb": {
+        "min": [-2, 0, -2],
+        "max": [2, 1, 2]
+      },
+      "id": "prop_boulder_a",
+      "kind": "prop",
+      "propClass": "boulder",
+      "collider": {
+        "solid": true,
+        "parts": [
+          {
+            "shape": "cylinder",
+            "centerM": [0, 0.4, 0],
+            "radiusM": 0.8,
+            "heightM": 0.8
+          }
+        ]
+      },
+      "walkableSurface": null,
+      "visualHeightM": 0.8,
+      "footprintM": [1.6, 1.6],
+      "envSidecar": "game-client/assets/props/boulder_a.env.json"
+    }
+  ],
+  "plan": {
+    "mapId": "proto-a",
+    "name": "Proto A",
+    "seed": 1,
+    "mapKind": "hunting_zone",
+    "worldGrid": {
+      "gridVersion": 1,
+      "cellSizeM": 4,
+      "chunkSizeM": 64,
+      "levelStepM": 0.2,
+      "heightSampleM": 1,
+      "cells": [64, 64],
+      "originWorld": [-128, -128],
+      "baseLevelY": 0
+    },
+    "biomeId": "hearthbloom_meadow",
+    "baseGroundId": "meadow_grass",
+    "waterLevel": -1,
+    "groundPalettes": {},
+    "terrain": {
+      "source": "noise"
+    },
+    "placements": [
+      {
+        "id": "pl_a",
+        "moduleId": "conn_stair_a",
+        "cell": [3, 3],
+        "rotation": 0,
+        "level": 0
+      }
+    ],
+    "routes": [],
+    "spawnAreas": [],
+    "playerSpawn": {},
+    "boundarySocketIds": ["bs_gate_n"]
+  },
+  "baked-map": {
+    "version": 3,
+    "mapId": "proto-a",
+    "mapKind": "hunting_zone",
+    "worldGrid": {
+      "gridVersion": 1,
+      "cellSizeM": 4,
+      "chunkSizeM": 64,
+      "levelStepM": 0.2,
+      "heightSampleM": 1,
+      "cells": [64, 64],
+      "originWorld": [-128, -128],
+      "baseLevelY": 0
+    },
+    "walkableSurfaces": [
+      {
+        "id": "ws_a",
+        "kind": "stair",
+        "placementId": "pl_a",
+        "rect": {
+          "minX": 5,
+          "minZ": -20,
+          "maxX": 7.5,
+          "maxZ": -16.75
+        },
+        "profile": "steps",
+        "ascend": "+X",
+        "yLow": 1,
+        "yHigh": 2.6,
+        "risers": 8
+      }
+    ],
+    "scatterExclusions": [
+      {
+        "id": "ex_a",
+        "placementId": "pl_a",
+        "minX": 4.5,
+        "minZ": -20.5,
+        "maxX": 8,
+        "maxZ": -16
+      }
+    ],
+    "boundarySockets": ["bs_gate_n"],
+    "chunks": [
+      {
+        "coord": [-2, -2],
+        "sceneNode": "Chunk_-2_-2",
+        "cellRect": [0, 0, 15, 15],
+        "heightWindow": {
+          "ix0": 0,
+          "iz0": 0,
+          "nx": 65,
+          "nz": 65
+        }
+      }
+    ],
+    "bake": {
+      "formatVersion": 1,
+      "generator": "scripts/bake_zone_mapkit.py",
+      "planPath": "content/mapkit/plans/proto-a.plan.json",
+      "planSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "contractVersion": 1
+    }
+  }
+}
