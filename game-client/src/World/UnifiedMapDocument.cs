@@ -168,34 +168,34 @@ namespace AtlasWorld.Client.World
 
     public sealed class UnifiedMapSurfaceRect
     {
-        [JsonPropertyName("minX")] public float MinX { get; set; }
-        [JsonPropertyName("minZ")] public float MinZ { get; set; }
-        [JsonPropertyName("maxX")] public float MaxX { get; set; }
-        [JsonPropertyName("maxZ")] public float MaxZ { get; set; }
+        [JsonPropertyName("minX"), JsonRequired] public float MinX { get; set; }
+        [JsonPropertyName("minZ"), JsonRequired] public float MinZ { get; set; }
+        [JsonPropertyName("maxX"), JsonRequired] public float MaxX { get; set; }
+        [JsonPropertyName("maxZ"), JsonRequired] public float MaxZ { get; set; }
     }
 
     /// <summary>Baked analytic bridge/stair/terrace floor (world metres); mirrors server-rs <c>WalkableSurface</c>.</summary>
     public sealed class UnifiedMapWalkableSurface
     {
-        [JsonPropertyName("id")] public string Id { get; set; } = "";
-        [JsonPropertyName("kind")] public string Kind { get; set; } = "";
-        [JsonPropertyName("placementId")] public string PlacementId { get; set; } = "";
-        [JsonPropertyName("rect")] public UnifiedMapSurfaceRect Rect { get; set; } = new();
-        [JsonPropertyName("profile")] public string Profile { get; set; } = "flat";
+        [JsonPropertyName("id"), JsonRequired] public string Id { get; set; } = "";
+        [JsonPropertyName("kind"), JsonRequired] public string Kind { get; set; } = "";
+        [JsonPropertyName("placementId"), JsonRequired] public string PlacementId { get; set; } = "";
+        [JsonPropertyName("rect"), JsonRequired] public UnifiedMapSurfaceRect Rect { get; set; } = new();
+        [JsonPropertyName("profile"), JsonRequired] public string Profile { get; set; } = "flat";
         [JsonPropertyName("ascend")] public string? Ascend { get; set; }
-        [JsonPropertyName("yLow")] public float YLow { get; set; }
-        [JsonPropertyName("yHigh")] public float YHigh { get; set; }
+        [JsonPropertyName("yLow"), JsonRequired] public float YLow { get; set; }
+        [JsonPropertyName("yHigh"), JsonRequired] public float YHigh { get; set; }
         [JsonPropertyName("risers")] public int Risers { get; set; }
     }
 
     public sealed class UnifiedMapScatterExclusion
     {
-        [JsonPropertyName("id")] public string Id { get; set; } = "";
-        [JsonPropertyName("placementId")] public string PlacementId { get; set; } = "";
-        [JsonPropertyName("minX")] public float MinX { get; set; }
-        [JsonPropertyName("minZ")] public float MinZ { get; set; }
-        [JsonPropertyName("maxX")] public float MaxX { get; set; }
-        [JsonPropertyName("maxZ")] public float MaxZ { get; set; }
+        [JsonPropertyName("id"), JsonRequired] public string Id { get; set; } = "";
+        [JsonPropertyName("placementId"), JsonRequired] public string PlacementId { get; set; } = "";
+        [JsonPropertyName("minX"), JsonRequired] public float MinX { get; set; }
+        [JsonPropertyName("minZ"), JsonRequired] public float MinZ { get; set; }
+        [JsonPropertyName("maxX"), JsonRequired] public float MaxX { get; set; }
+        [JsonPropertyName("maxZ"), JsonRequired] public float MaxZ { get; set; }
     }
 
     public sealed class UnifiedMapWorldGrid

@@ -78,10 +78,22 @@ namespace AtlasWorld.Client.World
                 Doc(flatWithAscend), Doc(badProfile), Doc(badKind), Doc(zeroWidth), Doc(nanDepth),
                 Doc(Stair(ascend: "up")), Doc(Stair(ascend: null!)), Doc(Stair(risers: 0)), Doc(ex: badEx),
             };
-            int rejected = Array.FindAll(bad, Throws).Length;
+            static bool JsonRejects(string json)
+            {
+                try { System.Text.Json.JsonSerializer.Deserialize<UnifiedMapDocument>(json); return false; }
+                catch (System.Text.Json.JsonException) { return true; }
+            }
+            string[] badJson =
+            {
+                "{\"walkableSurfaces\":[{\"id\":\"a\",\"kind\":\"bridge\",\"placementId\":\"p\",\"profile\":\"flat\",\"yLow\":1,\"yHigh\":1,\"rect\":{\"minX\":-5,\"minZ\":-5}}]}",
+                "{\"walkableSurfaces\":[{\"id\":\"a\",\"kind\":\"stair\",\"placementId\":\"p\",\"profile\":\"steps\",\"ascend\":\"+X\",\"risers\":4,\"rect\":{\"minX\":0,\"minZ\":0,\"maxX\":2,\"maxZ\":2}}]}",
+                "{\"scatterExclusions\":[{\"id\":\"e\",\"placementId\":\"p\",\"minX\":-5,\"minZ\":-5}]}",
+            };
+            int jsonRejected = Array.FindAll(badJson, JsonRejects).Length;
+            int rejected = Array.FindAll(bad, Throws).Length + jsonRejected;
             bool validPass = !Throws(Doc(Stair(), okEx)) && !Throws(Doc(flatOk)) && !Throws(Doc());
-            bool ok = rejected == bad.Length && validPass;
-            GD.Print($"MAPKIT_VALIDATION ok={ok} rejected={rejected}/{bad.Length} valid_pass={validPass}");
+            bool ok = rejected == bad.Length + badJson.Length && validPass;
+            GD.Print($"MAPKIT_VALIDATION ok={ok} rejected={rejected}/{bad.Length + badJson.Length} valid_pass={validPass}");
             return ok;
         }
 

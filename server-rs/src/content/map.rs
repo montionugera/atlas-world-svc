@@ -327,6 +327,11 @@ impl WalkableSurface {
             r.max_x > r.min_x && r.max_z > r.min_z,
             "map '{map_id}' walkable surface '{id}' has an inverted or empty rect"
         );
+        assert!(
+            matches!(self.kind.as_str(), "bridge" | "stair" | "terrace"),
+            "map '{map_id}' walkable surface '{id}' has unknown kind '{}'",
+            self.kind
+        );
         match self.profile {
             SurfaceProfile::Steps => assert!(
                 self.ascend.is_some() && self.risers >= 1,
@@ -813,6 +818,7 @@ impl MapConfig {
             && doc.spawn_areas.is_empty()
             && doc.static_obstacles.is_empty()
             && doc.walkable_surfaces.is_empty()
+            && doc.map_kind.is_none()
         {
             return None;
         }
@@ -1663,11 +1669,12 @@ mod tests {
             };
             assert!(cfg.map_kind.is_none(), "{id}");
             assert!(cfg.walkable_surfaces.is_empty(), "{id}");
-            assert_eq!(
-                cfg.terrain_zones,
-                MapConfig::terrain_zones_for_map(&cfg.map_id, false),
-                "{id}"
-            );
+            let expected = if cfg.map_id == "clover-south-gate" {
+                Vec::new()
+            } else {
+                MapConfig::default_play_terrain_zones()
+            };
+            assert_eq!(cfg.terrain_zones, expected, "{id}");
             checked += 1;
         }
         assert!(checked >= 5, "only {checked} content maps checked");
@@ -1716,6 +1723,23 @@ mod tests {
             r#""rect":{"minX":0,"minZ":0,"maxX":1,"maxZ":1},"profile":"steps","ascend":"+X","risers":0,"#,
         );
         MapConfig::from_unified_json("m", &raw);
+    }
+
+    #[test]
+    #[should_panic(expected = "unknown kind 'ladder'")]
+    fn walkable_surface_unknown_kind_fails_closed() {
+        let raw = surface_json(
+            r#""rect":{"minX":0,"minZ":0,"maxX":1,"maxZ":1},"profile":"flat","ascend":null,"risers":0,"#,
+        )
+        .replace(r#""kind":"stair""#, r#""kind":"ladder""#);
+        MapConfig::from_unified_json("m", &raw);
+    }
+
+    #[test]
+    fn map_kind_only_unified_doc_is_not_an_empty_map() {
+        let cfg = MapConfig::from_unified_json("m", r#"{"mapId":"m","mapKind":"hunting_zone"}"#)
+            .expect("mapKind doc loads");
+        assert!(cfg.terrain_zones.is_empty());
     }
 
     #[test]
