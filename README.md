@@ -365,6 +365,10 @@ The atlas web surface is powered by a single web program (`scripts/catalog_explo
 - `slopes.json` - Movement speed modifiers (gradient, upMul/downMul).
 - `portals.json` - Floor-changing trigger zones.
 
+### Modular Map Kit (F-404, Phase 1A)
+- `content/schemas/mapkit-*.schema.json` + `content/mapkit/` — draft-07 schemas for the walkable contract, socket types, boundary sockets, modules, plans and baked maps; `node content/mapkit/fixtures/ajv-smoke.mjs` checks the valid/invalid fixtures and every `content/maps/*.json`.
+- Optional baked-map keys `mapKind`, `walkableSurfaces[]`, `scatterExclusions[]`: `server-rs` (`TerrainHeightfield::sample_walkable_height_world`) and the Godot client (`TerrainElevation.TryAnalyticWalkableSurface`) compute the same analytic deck/stair height (`walkY = max(ALHG, surface)`), fail closed on malformed surfaces, and replay one golden (`server-rs/tests/fixtures/walkable_v1_parity.golden.csv`, 1,000 points, `ATLAS_VERIFY_HEIGHTGRID=1`). Maps without these keys behave as before.
+
 ### Network Protocol (FlatBuffers Binary Delta Stream — Epic E-001 Slice 3)
 The real-time game state replication protocol uses schema-compiled Google FlatBuffers (`schemas/game_protocol.fbs`) for zero-allocation serialization in Rust and sub-millisecond decoding in TypeScript.
 1. **Server -> Client (`WorldSnapshot`):**
