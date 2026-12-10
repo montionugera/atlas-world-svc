@@ -269,6 +269,78 @@ impl BakedHeightGrid {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+pub enum Ascend {
+    #[serde(rename = "+X")]
+    PosX,
+    #[serde(rename = "-X")]
+    NegX,
+    #[serde(rename = "+Z")]
+    PosZ,
+    #[serde(rename = "-Z")]
+    NegZ,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+pub struct SurfaceRect {
+    #[serde(rename = "minX")]
+    pub min_x: f32,
+    #[serde(rename = "minZ")]
+    pub min_z: f32,
+    #[serde(rename = "maxX")]
+    pub max_x: f32,
+    #[serde(rename = "maxZ")]
+    pub max_z: f32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SurfaceProfile {
+    Flat,
+    Steps,
+}
+
+/// Analytic bridge/stair/terrace floor in world metres; mirrored by the C# `SampleWalkableHeight`.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct WalkableSurface {
+    pub id: String,
+    pub kind: String,
+    #[serde(rename = "placementId")]
+    pub placement_id: String,
+    pub rect: SurfaceRect,
+    pub profile: SurfaceProfile,
+    #[serde(default)]
+    pub ascend: Option<Ascend>,
+    #[serde(rename = "yLow")]
+    pub y_low: f32,
+    #[serde(rename = "yHigh")]
+    pub y_high: f32,
+    #[serde(default)]
+    pub risers: i32,
+}
+
+impl WalkableSurface {
+    fn contains(&self, wx: f32, wz: f32) -> bool {
+        let r = &self.rect;
+        r.min_x <= wx && wx < r.max_x && r.min_z <= wz && wz < r.max_z
+    }
+
+    fn surface_y(&self, wx: f32, wz: f32) -> f32 {
+        if self.profile == SurfaceProfile::Flat {
+            return self.y_high;
+        }
+        let r = &self.rect;
+        let t = match self.ascend.unwrap_or(Ascend::PosX) {
+            Ascend::PosX => (wx - r.min_x) / (r.max_x - r.min_x),
+            Ascend::NegX => (r.max_x - wx) / (r.max_x - r.min_x),
+            Ascend::PosZ => (wz - r.min_z) / (r.max_z - r.min_z),
+            Ascend::NegZ => (r.max_z - wz) / (r.max_z - r.min_z),
+        };
+        let step = ((t * self.risers as f32).floor() as i32).clamp(0, (self.risers - 1).max(0));
+        self.y_low + (step + 1) as f32 * 0.20
+    }
+}
+
 /// Authoritative 3D heightfield & steep-cliff collision solver shared between `server-rs` and `game-client`.
 #[derive(Resource, Debug, Clone)]
 pub struct TerrainHeightfield {
@@ -280,6 +352,7 @@ pub struct TerrainHeightfield {
     pub max_walkable_slope_deg: f32,
     /// When set, the baked grid replaces the analytic hills and terraces entirely.
     pub height_grid: Option<BakedHeightGrid>,
+    pub walkable_surfaces: Vec<WalkableSurface>,
 }
 
 impl Default for TerrainHeightfield {
@@ -292,6 +365,7 @@ impl Default for TerrainHeightfield {
             height_terraces: Vec::new(),
             max_walkable_slope_deg: MAX_WALKABLE_SLOPE_DEG,
             height_grid: None,
+            walkable_surfaces: Vec::new(),
         }
     }
 }
@@ -306,6 +380,7 @@ impl TerrainHeightfield {
             height_terraces: cfg.height_terraces.clone(),
             max_walkable_slope_deg: MAX_WALKABLE_SLOPE_DEG,
             height_grid: cfg.height_grid.clone(),
+            walkable_surfaces: cfg.walkable_surfaces.clone(),
         }
     }
 
@@ -363,6 +438,15 @@ impl TerrainHeightfield {
         total_y
     }
 
+    /// Terrain height with analytic walkable surfaces on top; the flag is true inside a surface rect.
+    pub fn sample_walkable_height_world(&self, wx: f32, wz: f32) -> (f32, bool) {
+        let terrain = self.sample_height_world(wx, wz);
+        match self.walkable_surfaces.iter().find(|s| s.contains(wx, wz)) {
+            Some(s) => (terrain.max(s.surface_y(wx, wz)), true),
+            None => (terrain, false),
+        }
+    }
+
     /// Returns the local 3D surface normal `(nx, ny, nz)` at world coordinate `(wx, wz)`.
     pub fn sample_normal_world(&self, wx: f32, wz: f32) -> (f32, f32, f32) {
         const EPS: f32 = 0.25;
@@ -392,6 +476,9 @@ impl TerrainHeightfield {
             return false;
         }
         let (mut wx, mut wz) = self.server_to_world(*sx, *sy);
+        if self.walkable_surfaces.iter().any(|s| s.contains(wx, wz)) {
+            return false;
+        }
         let slope = self.sample_slope_deg_world(wx, wz);
         if slope <= self.max_walkable_slope_deg {
             return false;
@@ -462,6 +549,8 @@ pub struct MapConfig {
     pub dungeon_portals: Vec<DungeonPortalConfig>,
     /// Baked `ALHG` terrain declared by the map's `heightmap` field.
     pub height_grid: Option<BakedHeightGrid>,
+    pub map_kind: Option<String>,
+    pub walkable_surfaces: Vec<WalkableSurface>,
 }
 
 #[derive(Deserialize)]
@@ -492,6 +581,10 @@ struct UnifiedMapDoc {
     /// Optional repo-relative `ALHG` v1 path; a declared but unloadable file aborts the load.
     #[serde(default)]
     heightmap: Option<String>,
+    #[serde(rename = "mapKind", default)]
+    map_kind: Option<String>,
+    #[serde(rename = "walkableSurfaces", default)]
+    walkable_surfaces: Vec<WalkableSurface>,
 }
 
 fn default_map_dim() -> f32 {
@@ -545,7 +638,10 @@ impl MapConfig {
 
     /// Hearthbloom meadow maps are plain grass (the no-zone default); every other map keeps
     /// map-for-play's Ice/Sand/Mud layout.
-    fn terrain_zones_for_map(map_id: &str) -> Vec<TerrainZone> {
+    fn terrain_zones_for_map(map_id: &str, has_map_kind: bool) -> Vec<TerrainZone> {
+        if has_map_kind {
+            return Vec::new();
+        }
         match map_id {
             "clover-south-gate" => Vec::new(),
             _ => Self::default_play_terrain_zones(),
@@ -653,6 +749,8 @@ impl MapConfig {
             player_spawn: Some((200.0, 200.0)),
             dungeon_portals: Vec::new(),
             height_grid: None,
+            map_kind: None,
+            walkable_surfaces: Vec::new(),
         }
     }
 
@@ -675,7 +773,11 @@ impl MapConfig {
                     panic!("map '{map_id_fallback}' declares heightmap but it failed to load: {e}")
                 })
             });
-        if height_grid.is_none() && doc.spawn_areas.is_empty() && doc.static_obstacles.is_empty() {
+        if height_grid.is_none()
+            && doc.spawn_areas.is_empty()
+            && doc.static_obstacles.is_empty()
+            && doc.walkable_surfaces.is_empty()
+        {
             return None;
         }
         let resolved_id = if doc.map_id.is_empty() {
@@ -691,10 +793,12 @@ impl MapConfig {
             height_terraces: doc.height_terraces,
             spawn_areas: doc.spawn_areas,
             static_obstacles: doc.static_obstacles,
-            terrain_zones: Self::terrain_zones_for_map(resolved_id),
+            terrain_zones: Self::terrain_zones_for_map(resolved_id, doc.map_kind.is_some()),
             player_spawn: doc.player_spawn.map(|p| (p.x, p.y)),
             dungeon_portals: Self::portals_for_map(resolved_id),
             height_grid,
+            map_kind: doc.map_kind,
+            walkable_surfaces: doc.walkable_surfaces,
         })
     }
 
@@ -722,6 +826,8 @@ impl MapConfig {
                 player_spawn: None,
                 dungeon_portals: Vec::new(),
                 height_grid: None,
+                map_kind: None,
+                walkable_surfaces: Vec::new(),
             },
             "map-for-test-projectile" => Self {
                 map_id: map_id.to_string(),
@@ -743,6 +849,8 @@ impl MapConfig {
                 player_spawn: None,
                 dungeon_portals: Vec::new(),
                 height_grid: None,
+                map_kind: None,
+                walkable_surfaces: Vec::new(),
             },
             // Hand-testing sandbox: every terrain type as a 150-wide strip (fastest to slowest,
             // west to east) so a run along +X from the west-edge spawn crosses them all. South
@@ -789,6 +897,8 @@ impl MapConfig {
                 player_spawn: Some((2.5, 35.0)),
                 dungeon_portals: Vec::new(),
                 height_grid: None,
+                map_kind: None,
+                walkable_surfaces: Vec::new(),
             },
             "freja-south-gate" | "clover-south-gate" => {
                 for candidate in [
@@ -897,6 +1007,8 @@ impl MapConfig {
             player_spawn: None,
             dungeon_portals: Self::portals_for_map(map_id),
             height_grid: None,
+            map_kind: None,
+            walkable_surfaces: Vec::new(),
         }
     }
 }
@@ -1277,5 +1389,213 @@ mod tests {
         assert_eq!(cfg.width, 2000.0);
         assert_eq!(cfg.height, 2000.0);
         assert_eq!(cfg.spawn_areas[0].x, 900.0);
+    }
+
+    const WALKABLE_MICRO: &str = "server-rs/tests/fixtures/walkable_v1_micro.json";
+    const WALKABLE_GOLDEN: &str = "server-rs/tests/fixtures/walkable_v1_parity.golden.csv";
+
+    fn walkable_micro_cfg() -> MapConfig {
+        let raw = std::fs::read_to_string(repo_path(WALKABLE_MICRO)).expect("micro fixture");
+        MapConfig::from_unified_json("walkable-v1-micro", &raw).expect("micro fixture loads")
+    }
+
+    fn walkable_points(cfg: &MapConfig) -> Vec<(f32, f32)> {
+        let mut pts = Vec::new();
+        for s in &cfg.walkable_surfaces {
+            let r = s.rect;
+            pts.extend([
+                (r.min_x, r.min_z),
+                (r.max_x, r.min_z),
+                (r.min_x, r.max_z),
+                (r.max_x, r.max_z),
+                ((r.min_x + r.max_x) * 0.5, (r.min_z + r.max_z) * 0.5),
+            ]);
+            if s.profile == SurfaceProfile::Steps {
+                let (mx, mz) = ((r.min_x + r.max_x) * 0.5, (r.min_z + r.max_z) * 0.5);
+                for i in 0..=s.risers {
+                    let t = i as f32 / s.risers as f32;
+                    pts.push(match s.ascend {
+                        Some(Ascend::PosX) => (r.min_x + t * (r.max_x - r.min_x), mz),
+                        Some(Ascend::NegX) => (r.max_x - t * (r.max_x - r.min_x), mz),
+                        Some(Ascend::PosZ) => (mx, r.min_z + t * (r.max_z - r.min_z)),
+                        _ => (mx, r.max_z - t * (r.max_z - r.min_z)),
+                    });
+                }
+            }
+        }
+        let (hx, hz) = (cfg.width * 0.5, cfg.height * 0.5);
+        let mut state = 0x2545_F491u32;
+        let mut next = move || {
+            state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            (state >> 8) as f32 / (1u32 << 24) as f32
+        };
+        while pts.len() < 1000 {
+            let wx = -hx + next() * cfg.width;
+            let wz = -hz + next() * cfg.height;
+            pts.push((wx, wz));
+        }
+        pts.truncate(1000);
+        pts
+    }
+
+    fn walkable_hf(cfg: &MapConfig) -> TerrainHeightfield {
+        TerrainHeightfield::from_map_config(cfg)
+    }
+
+    /// Regenerate with `WALKABLE_WRITE_GOLDEN=1`; the C# `SampleWalkableHeight` replays the same golden.
+    #[test]
+    fn walkable_parity_fixture_matches_golden() {
+        let cfg = walkable_micro_cfg();
+        let hf = walkable_hf(&cfg);
+        let pts = walkable_points(&cfg);
+        if std::env::var("WALKABLE_WRITE_GOLDEN").as_deref() == Ok("1") {
+            let mut csv = String::from("wx,wz,y,on_surface\n");
+            for &(wx, wz) in &pts {
+                let (y, on) = hf.sample_walkable_height_world(wx, wz);
+                csv.push_str(&format!("{wx},{wz},{y},{}\n", on as u8));
+            }
+            std::fs::write(repo_path(WALKABLE_GOLDEN), csv).expect("write golden");
+        }
+        let golden = std::fs::read_to_string(repo_path(WALKABLE_GOLDEN)).expect("golden exists");
+        let rows: Vec<(f32, f32, f32, bool)> = golden
+            .lines()
+            .skip(1)
+            .map(|l| {
+                let v: Vec<&str> = l.split(',').collect();
+                (
+                    v[0].parse().expect("wx"),
+                    v[1].parse().expect("wz"),
+                    v[2].parse().expect("y"),
+                    v[3] == "1",
+                )
+            })
+            .collect();
+        assert_eq!(rows.len(), 1000);
+        assert_eq!(
+            rows.iter().map(|r| (r.0, r.1)).collect::<Vec<_>>(),
+            pts,
+            "golden points drifted from the generator"
+        );
+        for (wx, wz, y, on) in rows {
+            let (gy, gon) = hf.sample_walkable_height_world(wx, wz);
+            assert_eq!(gy.to_bits(), y.to_bits(), "({wx},{wz})");
+            assert_eq!(gon, on, "({wx},{wz})");
+        }
+    }
+
+    #[test]
+    fn walkable_surface_heights_follow_contract() {
+        let hf = walkable_hf(&walkable_micro_cfg());
+        let terrain = |x, z| hf.sample_height_world(x, z);
+        let (y, on) = hf.sample_walkable_height_world(-10.0, -2.0);
+        assert!(on);
+        assert_eq!(y, terrain(-10.0, -2.0).max(2.0));
+        let (_, on) = hf.sample_walkable_height_world(0.0, -2.0);
+        assert!(!on, "max edge is exclusive");
+        let (y, on) = hf.sample_walkable_height_world(5.0, -18.0);
+        assert!(on);
+        assert_eq!(y, terrain(5.0, -18.0).max(1.0 + 0.20));
+    }
+
+    #[test]
+    fn walkable_bridge_is_not_pushed_but_riverbank_is() {
+        let (nx, nz) = (41u32, 31u32);
+        let heights: Vec<f32> = (0..nz)
+            .flat_map(|_| (0..nx).map(|ix| if ix == 20 { 0.0 } else { 20.0 }))
+            .collect();
+        let grid =
+            BakedHeightGrid::from_bytes(&alhg_bytes(-20.0, -15.0, 1.0, nx, nz, &heights)).unwrap();
+        let mut cfg = walkable_micro_cfg();
+        cfg.width = 40.0;
+        cfg.height = 30.0;
+        cfg.height_grid = Some(grid);
+        cfg.walkable_surfaces = vec![WalkableSurface {
+            id: "ws".into(),
+            kind: "bridge".into(),
+            placement_id: "pl".into(),
+            rect: SurfaceRect {
+                min_x: -0.75,
+                min_z: -3.0,
+                max_x: 0.75,
+                max_z: 3.0,
+            },
+            profile: SurfaceProfile::Flat,
+            ascend: None,
+            y_low: 2.0,
+            y_high: 2.0,
+            risers: 0,
+        }];
+        let hf = TerrainHeightfield::from_map_config(&cfg);
+        let (mut bx, mut by) = hf.world_to_server(-0.5, 0.0);
+        assert!(hf.sample_slope_deg_world(-0.5, 0.0) > hf.max_walkable_slope_deg);
+        assert!(
+            !hf.resolve_against_cliffs(&mut bx, &mut by),
+            "bridge midpoint pushed"
+        );
+        let (mut rx, mut ry) = hf.world_to_server(-0.9, 0.0);
+        assert!(hf.sample_slope_deg_world(-0.9, 0.0) > hf.max_walkable_slope_deg);
+        assert!(
+            hf.resolve_against_cliffs(&mut rx, &mut ry),
+            "riverbank not pushed"
+        );
+    }
+
+    #[test]
+    fn walkable_stair_side_entry_is_blocked_by_wall_obstacle() {
+        let cfg = walkable_micro_cfg();
+        let wall = cfg
+            .static_obstacles
+            .iter()
+            .find(|o| o.id == "mk_pl_stair_pz_0")
+            .expect("side wall");
+        let bounds = crate::systems::ArenaBounds {
+            width: cfg.width,
+            height: cfg.height,
+            margin: 0.0,
+        };
+        let r = crate::ecs::components::PLAYER_BODY_RADIUS;
+        let (mut x, mut y) = (wall.min_x - 0.5, (wall.min_y + wall.max_y) * 0.5);
+        crate::systems::live::resolve_against_statics(
+            &bounds,
+            &cfg.static_obstacles,
+            &mut x,
+            &mut y,
+            r,
+        );
+        assert!(x <= wall.min_x - r, "player still overlaps the wall: x={x}");
+    }
+
+    #[test]
+    fn mapkit_map_has_no_terrain_zones_and_existing_maps_are_unchanged() {
+        assert!(walkable_micro_cfg().terrain_zones.is_empty());
+        for id in ["freja-south-gate", "maro-bell", "map-for-test-large"] {
+            let cfg = MapConfig::load(id);
+            assert!(cfg.walkable_surfaces.is_empty(), "{id}");
+            assert!(cfg.map_kind.is_none(), "{id}");
+            assert_eq!(
+                cfg.terrain_zones.is_empty(),
+                id == "clover-south-gate",
+                "{id}"
+            );
+        }
+        let play = MapConfig::load("freja-south-gate");
+        assert_eq!(
+            play.terrain_zones.len(),
+            MapConfig::default_play_terrain_zones().len()
+        );
+        assert!(MapConfig::load("clover-south-gate")
+            .terrain_zones
+            .is_empty());
+        let hf = TerrainHeightfield::from_map_config(&play);
+        assert_eq!(
+            hf.sample_walkable_height_world(3.0, 4.0),
+            (hf.sample_height_world(3.0, 4.0), false)
+        );
+    }
+
+    #[test]
+    fn surfaces_only_unified_doc_is_not_an_empty_map() {
+        let raw = r#"{"mapId":"m","walkableSurfaces":[{"id":"a","kind":"bridge","placementId":"p","rect":{"minX":0,"minZ":0,"maxX":1,"maxZ":1},"profile":"flat","ascend":null,"yLow":1,"yHigh":1,"risers":0}]}"#;
+        assert!(MapConfig::from_unified_json("m", raw).is_some());
     }
 }
