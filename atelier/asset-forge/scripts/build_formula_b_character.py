@@ -6,6 +6,9 @@ so the collar seats under the base `neck` joint, weld + neck cap + quadriflow re
 one BaseColor, data-transfer normals, re-tint mannequin-grey skin texels to the FaceMesh tone, ARMATURE_AUTO onto the
 24-joint master rest pose, coat-tails on sec_hem_* chains, rigid pauldron/knee locks. Hair: VRoid donor hair, HairBack
 stripped, bangs protected through decimation, 4 sec_hair chains. Capelet: draped half-capelet on Spine + sec_cape_*.
+F-394: Taubin relax of the remesh, neck stump seated by radial spoke cuts (seam step <= 3 mm) and never thinner than the
+face neck, limbs re-tinted to the FaceMesh skin texels (painted Meshy skin too), navy bake bleed on white panels filled,
+seated stump painted the FaceMesh neck-rim colour.
 Raw Meshy GLBs are private inputs: outputs go only to the gitignored studio-cache.
 
   blender -b --factory-startup --python atelier/asset-forge/scripts/build_formula_b_character.py -- \
@@ -84,6 +87,33 @@ def slate_mask(rgb):
     lum = rgb @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
     return ((rgb[:, 2] - rgb[:, 0] > SLATE["cool"]) & (lum > SLATE["lum"][0]) & (lum < SLATE["lum"][1])
             & (rgb.max(1) - rgb.min(1) < SLATE["chroma"]))
+
+
+def skin_like_mask(rgb):
+    """Meshy-painted bare skin (warm, lightly saturated, bright) over an (N, 3) array of sRGB texels: the Meshy thighs and
+    forearms are painted peach, not mannequin slate, so a slate-only re-tint leaves them off the FaceMesh tone. Cream
+    cloth is under 0.12 saturation and gold trim over 0.45, so neither matches."""
+    import numpy as np
+    mx, mn = rgb.max(1), rgb.min(1)
+    sat = (mx - mn) / np.maximum(mx, 1e-6)
+    r, g, b = rgb[:, 0], rgb[:, 1], rgb[:, 2]
+    return (r >= g) & (g >= b) & (sat > 0.12) & (sat < 0.45) & (mx > 0.55) & (r - g < 0.6 * (r - b) + 0.02)
+
+
+def bleed_mask(rgb, px, window=31, bright=0.6):
+    """Dark navy texels inside a mostly white neighbourhood (window x window texels): the bake rays that passed a thin
+    white panel and hit the navy layer behind it."""
+    import numpy as np
+    lum = rgb @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+    navy = (rgb[:, 2] - rgb[:, 0] > 0.06) & (lum < 0.4)
+    light = (lum > 0.7).reshape(px, px).astype(np.float32)
+    c = np.pad(light, ((1, 0), (1, 0))).cumsum(0).cumsum(1)
+    h = window // 2
+    i0 = np.clip(np.arange(px) - h, 0, px)
+    i1 = np.clip(np.arange(px) + h + 1, 0, px)
+    box = c[i1][:, i1] - c[i0][:, i1] - c[i1][:, i0] + c[i0][:, i0]
+    area = (i1 - i0)[:, None] * (i1 - i0)[None, :]
+    return navy & ((box / area).ravel() > bright)
 
 
 def update_slots(path, recipe):
@@ -281,11 +311,27 @@ def blender_main(argv):
         img.pixels.foreach_get(a)
         return a.reshape(-1, 4)
 
-    def face_skin_tone():
-        p = pixels(glb_image(base_glb, "Face_00"))
-        return np.median(p[(p[:, 3] > 0.5) & (p[:, :3].sum(1) > 1.5), :3], axis=0)
+    def face_skin_tones():
+        """(face, neck) skin colours: medians over the texels the FaceMesh covers (area-weighted) — Face_00 under the
+        front of the face, Body_00 under the neck within 3 cm of its open rim. The Face_00 atlas is mostly warm padding
+        and neck shade, so its whole-image median (F-393) painted the limbs peach against a pale face."""
+        reset()
+        bpy.ops.import_scene.gltf(filepath=base_glb)
+        face = next(ob for ob in bpy.data.objects if ob.type == "MESH" and ob.name.startswith("FaceMesh"))
+        me = face.data
+        neck = table["neck"][0]
+        zs = {p.index: (face.matrix_world @ p.center).z for p in me.polygons}
+        rim = min(zs.values())
 
-    SKIN = face_skin_tone()
+        def tone(key, keep):
+            slot = next(i for i, m in enumerate(me.materials) if key in m.name)
+            img = base_color_image_of(me.materials[slot])
+            assert img.size[0] == img.size[1], f"{key} is {tuple(img.size)}, expected square"
+            faces = {p.index for p in me.polygons if p.material_index == slot and keep(zs[p.index])}
+            assert len(faces) > 10, f"FaceMesh {key}: {len(faces)} polygons"
+            c = pixels(img)[raster_mask(face, faces, img.size[0]).ravel(), :3]
+            return np.median(c[c.sum(1) > 1.0], axis=0)
+        return tone("Face_00", lambda z: z > neck.z + 0.04), tone("Body_00", lambda z: z < rim + 0.03)
 
     # ---- outfits
 
@@ -303,14 +349,15 @@ def blender_main(argv):
                 bpy.data.objects.remove(o, do_unlink=True)
         return obj
 
+    def base_color_image_of(mat):
+        bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        node = bsdf.inputs["Base Color"].links[0].from_node
+        while node.type != "TEX_IMAGE":
+            node = node.inputs[0].links[0].from_node
+        return node.image
+
     def base_color_image(obj):
-        for mat in obj.data.materials:
-            bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-            link = bsdf.inputs["Base Color"].links[0]
-            node = link.from_node
-            while node.type != "TEX_IMAGE":
-                node = node.inputs[0].links[0].from_node
-            return node.image
+        return base_color_image_of(obj.data.materials[0])
 
     def vertex_colors(obj, img):
         """sRGB base colour at each vertex's first loop UV."""
@@ -551,14 +598,59 @@ def blender_main(argv):
         px = img.size[0]
         mask = raster_mask(low, faces, px).ravel()
         P = pixels(img)
-        hit = mask & slate_mask(P[:, :3])
-        if hit.any():
-            lum = P[hit, :3] @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
-            P[hit, :3] = np.clip(SKIN[None, :] * (lum / np.median(lum))[:, None], 0, 1)
-            img.pixels.foreach_set(P.ravel())
-            img.update()
-        left = int((mask & slate_mask(P[:, :3])).sum())
-        return {"skin_faces": len(faces), "retinted_texels": int(hit.sum()), "slate_left": left}
+        luma = np.array([0.299, 0.587, 0.114], dtype=np.float32)
+        slate, painted = mask & slate_mask(P[:, :3]), mask & skin_like_mask(P[:, :3]) & ~slate_mask(P[:, :3])
+        for hit in (slate, painted):
+            if hit.any():
+                lum = P[hit, :3] @ luma
+                P[hit, :3] = np.clip(SKIN[None, :] * (lum / np.median(lum))[:, None], 0, 1)
+        img.pixels.foreach_set(P.ravel())
+        img.update()
+        skin = slate | painted
+        delta = float(np.abs(np.median(P[skin, :3], axis=0) - SKIN).max()) if skin.any() else 0.0
+        return {"skin_faces": len(faces), "retinted_texels": int(slate.sum()), "painted_skin_texels": int(painted.sum()),
+                "slate_left": int((mask & slate_mask(P[:, :3])).sum()), "skin_tone_delta": round(delta, 4),
+                "skin_rgb": [round(float(x), 4) for x in SKIN]}
+
+    def paint_neck_stump(low, img, profile, hold=0.012):
+        """The seated stump (from `hold` under the face rim up) was moved up to 2 cm off the Meshy surface, so its bake
+        is shards of collar, trim and skin: it takes the FaceMesh neck-rim colour, so the seam carries no colour step."""
+        cx, cy, _, rim_z = profile
+        faces = {p.index for p in low.data.polygons
+                 if p.center.z > rim_z - hold and math.hypot(p.center.x - cx, p.center.y - cy) < 0.06}
+        mask = raster_mask(low, faces, img.size[0]).ravel()
+        P = pixels(img)
+        P[mask, :3] = NECK_SKIN
+        img.pixels.foreach_set(P.ravel())
+        img.update()
+        return {"faces": len(faces), "texels": int(mask.sum()), "rgb": [round(float(x), 4) for x in NECK_SKIN]}
+
+    def clean_bleed(img, rounds=12, k=5):
+        """Navy bake bleed on white panels takes the mean colour of the white texels around it, growing in from the
+        blotch rim a few texels per round."""
+        px = img.size[0]
+        P = pixels(img)
+        bad = bleed_mask(P[:, :3], px, window=63, bright=0.55)
+        found = int(bad.sum())
+        lum = P[:, :3] @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+        light = (lum > 0.7) & ~bad
+        for _ in range(rounds):
+            if not bad.any():
+                break
+            grid = (light[:, None] * P[:, :3]).reshape(px, px, 3)
+            w = light.reshape(px, px).astype(np.float32)
+            acc, cnt = np.zeros_like(grid), np.zeros_like(w)
+            for dy in range(-k, k + 1):
+                for dx in range(-k, k + 1):
+                    acc += np.roll(grid, (dy, dx), (0, 1))
+                    cnt += np.roll(w, (dy, dx), (0, 1))
+            ok = bad & (cnt.ravel() > 0)
+            P[ok, :3] = (acc / np.maximum(cnt, 1)[..., None]).reshape(-1, 3)[ok]
+            light |= ok
+            bad &= ~ok
+        img.pixels.foreach_set(P.ravel())
+        img.update()
+        return {"bleed_texels": found, "bleed_left": int(bad.sum())}
 
     def hem_chains(low, ctop):
         """4 coat-tail chains (left/right x front/back): vertices below the belt and clear of the leg cores."""
@@ -617,40 +709,83 @@ def blender_main(argv):
         tree = BVHTree.FromPolygons([Vector(v) for v in V], [p.vertices[:] for p in face.data.polygons])
         return float(cx), float(cy), tree, rim_z
 
-    def hug_neck(low, ctop, profile, inset=0.001, blend=0.03, hold=0.012):
+    def hug_neck(low, ctop, profile, inset=0.001, blend=0.03, hold=0.012, spokes=24, deep=0.075):
         """Seat the Meshy neck stump flush under the VRoid FaceMesh neck: every wall vertex from the face rim up sits
         `inset` inside the face neck (per angle and height, in or out), held at the rim radius `hold` below the rim
-        (one remesh edge, so the edge crossing the rim is flush) and blending back to the Meshy shape by `blend`, so no ledge, gap or overhang shows at the seam. Neck-cap interior vertices (at the
-        collar top, under a quarter of the target radius) stay put; the coarse remesh spans the rim with triangles
-        from the cap ring, so that ring must reach the wall."""
+        (one remesh edge, so the edge crossing the rim is flush) and blending back to the Meshy shape by `blend`, so no
+        ledge, gap or overhang shows at the seam. Neck-cap interior vertices (at the collar top, under a quarter of the
+        target radius) stay put. The quad remesh rings the neck with a few vertices whose chords sag millimetres inside
+        the face neck (the F-393 seam step), so the seated neck wall is cut by `spokes` vertical planes through the
+        neck axis (a vertex every 360 / (2 * spokes) degrees) and seated again. Down to `deep` below the rim no vertex
+        stays thinner than the face neck: the scaled Meshy neck is ~2 cm narrower, which left a ledge and a V-notch fin
+        at the throat under the seated band."""
         cx, cy, tree, rim_z = profile
-        band = lambda v: v.co.z > rim_z - blend and math.hypot(v.co.x - cx, v.co.y - cy) < 0.09
+        radius = lambda co: math.hypot(co.x - cx, co.y - cy)
+        band = lambda co: co.z > rim_z - deep and radius(co) < 0.09
+        wall = lambda co: co.z > rim_z - blend and radius(co) < 0.055
+
+        def seat(bm):
+            moved = 0
+            for v in bm.verts:
+                c = v.co
+                dx, dy = c.x - cx, c.y - cy
+                r = math.hypot(dx, dy)
+                if r < 1e-6 or not band(c):
+                    continue
+                o = Vector((cx, cy, max(c.z, rim_z + 0.001)))
+                hit = tree.ray_cast(o, Vector((dx / r, dy / r, 0)), 0.12)[0]
+                if hit is None:
+                    continue
+                target = (hit - o).length - inset
+                if c.z > ctop - 0.003 and r < 0.25 * target:
+                    continue
+                w = smoothstep(rim_z - blend, rim_z - hold, c.z)
+                if r < target:
+                    w = max(w, smoothstep(rim_z - deep, rim_z - deep + 0.02, c.z))
+                k = (r + w * (target - r)) / r
+                c.x, c.y = cx + dx * k, cy + dy * k
+                moved += 1
+            return moved
+
         bm = bmesh.new()
-        bm.from_mesh(low.data)  # the quad remesh rings the neck with ~5 verts: cut its edges so the stump can be round
-        bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if all(band(v) for v in e.verts)], cuts=2,
-                                  use_grid_fill=True)
+        bm.from_mesh(low.data)
+        seat(bm)
+        before = len(bm.faces)
+        for k in range(spokes):
+            a = math.pi * k / spokes
+            faces = [f for f in bm.faces if any(wall(v.co) for v in f.verts)]
+            edges = list({e for f in faces for e in f.edges})
+            bmesh.ops.bisect_plane(bm, geom=faces + edges + list({v for e in edges for v in e.verts}), dist=1e-5,
+                                   plane_co=(cx, cy, 0), plane_no=(-math.sin(a), math.cos(a), 0))
+        moved = seat(bm)
+        added = len(bm.faces) - before
         bm.to_mesh(low.data)
         bm.free()
-        moved = 0
-        for v in low.data.vertices:
-            c = v.co
-            dx, dy = c.x - cx, c.y - cy
-            r = math.hypot(dx, dy)
-            if r < 1e-6 or r > 0.09 or c.z <= rim_z - blend:
-                continue
-            o = Vector((cx, cy, max(c.z, rim_z + 0.001)))
-            hit = tree.ray_cast(o, Vector((dx / r, dy / r, 0)), 0.12)[0]
-            if hit is None:
-                continue
-            target = (hit - o).length - inset
-            if c.z > ctop - 0.003 and r < 0.25 * target:
-                continue
-            w = smoothstep(rim_z - blend, rim_z - hold, c.z)
-            k = (r + w * (target - r)) / r
-            c.x, c.y = cx + dx * k, cy + dy * k
-            moved += 1
         low.data.update()
-        return moved
+        return {"moved_verts": moved, "spoke_faces_added": added}
+
+    def relax(low, rounds=4, lam=0.5, mu=-0.53):
+        """Taubin lambda/mu smoothing (shrink-free): QuadriFlow leaves teeth on thin hems and ridges on the chest that
+        the bake cannot hide. Returns the mean and max vertex shift (mm)."""
+        me = low.data
+        V = verts(low)
+        E = np.empty(len(me.edges) * 2, dtype=np.int64)
+        me.edges.foreach_get("vertices", E)
+        E = E.reshape(-1, 2)
+        deg = np.bincount(E.ravel(), minlength=len(V)).astype(np.float64)[:, None]
+        P = V.copy()
+        for _ in range(rounds):
+            for f in (lam, mu):
+                acc = np.zeros_like(P)
+                np.add.at(acc, E[:, 0], P[E[:, 1]])
+                np.add.at(acc, E[:, 1], P[E[:, 0]])
+                P = P + f * (acc / np.maximum(deg, 1) - P)
+        me.vertices.foreach_set("co", P.ravel())
+        me.update()
+        d = np.linalg.norm(P - V, axis=1)
+        return {"mean_shift_mm": round(float(d.mean()) * 1000, 3), "max_shift_mm": round(float(d.max()) * 1000, 3)}
+
+    SKIN, NECK_SKIN = face_skin_tones()
 
     def build_outfit(name, o):
         neck_profile = base_neck_profile()
@@ -662,11 +797,13 @@ def blender_main(argv):
         ctop = rep["collar_z"]
         cut_above(src, ctop + 0.0005)
         low, proxy, rep["remesh"] = remesh(src, o["quadFaces"], recipe["remeshInputTris"])
-        rep["neck_hug"] = {"face_rim_z": round(neck_profile[3], 4), "moved_verts": hug_neck(low, ctop, neck_profile)}
+        rep["relax"] = relax(low)
+        rep["neck_hug"] = {"face_rim_z": round(neck_profile[3], 4), **hug_neck(low, ctop, neck_profile)}
         img = bake(src, low, name, recipe["bakePx"])
         rep["tint"] = retint_skin(low, img, set(o["skinBones"]), ctop)
-        rep["remesh"]["normal_loops_kept_own"] = transfer_normals(proxy, low)
-        bpy.data.objects.remove(proxy, do_unlink=True)
+        rep["bleed"] = clean_bleed(img)
+        rep["neck_paint"] = paint_neck_stump(low, img, neck_profile)
+        bpy.data.objects.remove(proxy, do_unlink=True)  # its crumpled Meshy normals tore the clay; the relaxed remesh shades itself
         as_jpeg(img)
         chains, tail_w = hem_chains(low, ctop) if o.get("hemChains") else ({}, None)
         extras = {}
@@ -883,6 +1020,8 @@ def blender_main(argv):
                     break
                 if i == 12:  # the protected bangs set a floor above budget: let them thin a little
                     mod.vertex_group_factor = 4.0
+                if i == 18:  # a long donor's bangs alone can floor above budget: decimate them like the rest
+                    mod.vertex_group_factor = 1.0
                 mod.ratio = min(1.0, mod.ratio * target / have)
             activate(hair)
             bpy.ops.object.modifier_apply(modifier=mod.name)
@@ -894,7 +1033,7 @@ def blender_main(argv):
             for part in ("f", "b"):
                 pick = [v.co for v in me.vertices if v.co.x * sgn > 0.01 and v.co.z < head.z + 0.02
                         and ((v.co.y < head.y - 0.02) if part == "f" else (v.co.y >= head.y - 0.02))]
-                assert len(pick) > 30, f"hair chain {side}{part}: only {len(pick)} vertices"
+                assert len(pick) >= 12, f"hair chain {side}{part}: only {len(pick)} vertices"  # a decimated long donor keeps few front-lock verts
                 zlo = min(c.z for c in pick)
                 pts = []
                 for k in range(4):

@@ -248,6 +248,29 @@ pose-aware `relief` pass pushes out any face a base clip pokes through, until al
 contact sheet pins the canonical Linde Folk sheets (`content/concept-art/images/character-race-*.webp`). Base cloth is routed by material: the `Tops`
 collar goes to `BodyTorsoMesh`, `Shoes` cuffs to `BodyFeetMesh`, so `FaceMesh` and `BodyLegsMesh` carry none.
 
+### Formula B Linde Folk pilot (F-393, F-394)
+
+`scripts/build_formula_b_character.py` remeshes the owner's private Meshy Linde Folk GLBs onto the base master rig
+(recipe `recipes/formula_b_linde.json`; outputs only to the gitignored `game-client/studio-cache`), and
+`scripts/formula_b_gates.mjs` checks the built cache (neck clearance, neck seam step <= 3 mm / poke <= 0.5 mm, open
+loops, budgets, bone grammar, rest parity):
+
+```bash
+blender -b --factory-startup --python atelier/asset-forge/scripts/build_elf_modular_hero.py -- --out-dir game-client/studio-cache
+blender -b --factory-startup --python atelier/asset-forge/scripts/build_formula_b_character.py -- \
+    --recipe atelier/asset-forge/recipes/formula_b_linde.json --sources-dir <dir with the Meshy GLBs> \
+    --out-dir game-client/studio-cache
+node atelier/asset-forge/scripts/formula_b_gates.mjs --report game-client/studio-cache/formula_b_report.json
+blender -b --factory-startup --python atelier/asset-forge/scripts/render_formula_b_sheets.py -- \
+    --recipe atelier/asset-forge/recipes/formula_b_linde.json --cache game-client/studio-cache --out-dir <review dir>
+```
+
+The hair slot `hair_elf_glaze_bob` is built from the CC0 `Sendagaya_Shino.vrm` donor (long hair, `HAIR_02` clip
+primitives stripped, <= 3,500 tris). `formula_b_report.json` records per outfit the relax shift, neck hug (spoke faces
+added), skin re-tint (slate and painted-skin texels, FaceMesh skin RGB), bake-bleed texels filled, and the neck-stump paint.
+Godot renders come from a windowed (not `--headless`) Mono run with `ATLAS_VERIFY_MODULAR_OUTFIT=1
+ATLAS_RENDER_MODULAR_OUTFIT=<dir>` (`~/.local/bin/godot-bg --path game-client --rendering-method forward_plus`).
+
 ## Command block (end-to-end)
 
 ```bash

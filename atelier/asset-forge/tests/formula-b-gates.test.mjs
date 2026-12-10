@@ -245,7 +245,7 @@ test("boot holes, HairBack poke and too few spring links fail; a neck-ring loop 
     { edges: 12, minY: 0.05, maxY: 0.1 },
     { edges: 8, minY: 1.12, maxY: 1.14 },
   ];
-  m.parts.hair.poke = 3;
+  m.parts.hair.poke = { ok: false, count: 3 };
   m.parts.hair.joints = ["Head"];
   assert.deepEqual(failed(m).sort(), [
     "hair:hairback-poke",
