@@ -586,3 +586,54 @@ test("manifest: every hairPart entry is a wig the capped scalp must clear", asyn
     /outfit:elf_f_test: scalp-clearance: hair reference .*unpulled\.glb not found/,
   );
 });
+
+// --- M1/M2 regression guards (Audy H4, 2026-12-10) ------------------------------------
+const PILOT_PY = readFileSync(
+  path.join(HERE, "..", "scripts", "build_whole_body_pilot.py"),
+  "utf8",
+);
+
+test("M1 regression: front_render reads baseColorFactor from doc['materials'], not Principled BSDF", () => {
+  // Audy H4 rule: Blender glTF importer leaves BSDF base color white when both texture and factor exist
+  assert.match(
+    PILOT_PY,
+    /mat_factors\.get\(m\.name\)/,
+    "front_render must look up baseColorFactor by material name from doc",
+  );
+  assert.match(
+    PILOT_PY,
+    /doc\.get\(["']materials["']/,
+    "build_body must extract mat_factors from doc['materials']",
+  );
+  assert.match(
+    PILOT_PY,
+    /pbrMetallicRoughness.*baseColorFactor/s,
+    "must read pbrMetallicRoughness.baseColorFactor",
+  );
+});
+
+test("M2 regression: dither_intensity = 0.0 and zero-clamp < 0.02 on iris mask", () => {
+  assert.match(
+    PILOT_PY,
+    /dither_intensity\s*=\s*0\.0/,
+    "front_render must set dither_intensity = 0.0 to eliminate 1/255 noise",
+  );
+  assert.match(
+    PILOT_PY,
+    /mask\[mask\s*<\s*0\.02\]\s*=\s*0\.0/,
+    "bake_face must zero-clamp mask < 0.02",
+  );
+});
+
+test("M2 regression: eyebrow_03_confident arch lift >= 0.60 (8+ px delta vs straight)", () => {
+  // Extract the lift value for eyebrow_03_confident from the for-loop tuple
+  const match = PILOT_PY.match(
+    /eyebrow_03_confident\.png["'],\s*([\d.]+)\)/,
+  );
+  assert.ok(match, "eyebrow_03_confident.png lift must be in the script");
+  const lift = parseFloat(match[1]);
+  assert.ok(
+    lift >= 0.6,
+    `eyebrow_03_confident lift ${lift} must be >= 0.60 for 8+ px arch delta`,
+  );
+});

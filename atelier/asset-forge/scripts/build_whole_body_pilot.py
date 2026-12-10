@@ -267,6 +267,13 @@ def blender_main(argv):
 
     def build_body(arm):
         doc = check_license(os.path.join(args.donors, DONOR))
+        # M1 fix: build mat_factors from doc["materials"] (Audy H4 rule: read baseColorFactor directly, not via BSDF)
+        mat_factors = {}
+        for mat in doc.get("materials", []):
+            pbr = mat.get("pbrMetallicRoughness", {})
+            bcf = pbr.get("baseColorFactor")
+            if bcf and mat.get("name"):
+                mat_factors[mat["name"]] = bcf
         before = set(bpy.data.objects)
         bpy.ops.import_scene.gltf(filepath=os.path.join(args.donors, DONOR))
         new = [o for o in bpy.data.objects if o not in before]
@@ -307,7 +314,7 @@ def blender_main(argv):
         bm.to_mesh(body.data)
         bm.free()
         match_tone(body)
-        return body, round(off[worst] * 1000, 4)
+        return body, round(off[worst] * 1000, 4), mat_factors
 
     def open_skin_edges(body):
         skin = {i for i, m in enumerate(body.data.materials) if m.name.endswith("_SKIN")}
@@ -337,8 +344,9 @@ def blender_main(argv):
                     out.append(p.index)
         return out
 
-    def front_render(body, fr, shade, path):
-        """Unlit front-orthographic render of the face frame; shade(material) -> (rgb, use_alpha, image) or None."""
+    def front_render(body, fr, shade, path, mat_factors=None):
+        """Unlit front-orthographic render of the face frame; shade(material) -> (rgb, use_alpha, image) or None.
+        mat_factors: {material_name: baseColorFactor} from glTF doc to multiply tex color (Audy H4 rule)."""
         x0, x1, z0, z1 = fr
         sc = bpy.context.scene
         originals = list(body.data.materials)
@@ -358,7 +366,19 @@ def blender_main(argv):
                 if tex:
                     tex.image = img
                 if rgb is None:
-                    nt.links.new(tex.outputs["Color"], emit.inputs["Color"])
+                    # M1 fix: read baseColorFactor from doc["materials"] by name, not Principled BSDF
+                    factor = mat_factors.get(m.name) if mat_factors else None
+                    if factor and tex:
+                        # Multiply texture color by baseColorFactor via MixRGB
+                        mul = nt.nodes.new("ShaderNodeMix")
+                        mul.data_type = "RGBA"
+                        mul.blend_type = "MULTIPLY"
+                        mul.inputs[0].default_value = 1.0  # factor (fully mixed)
+                        nt.links.new(tex.outputs["Color"], mul.inputs["A"])
+                        mul.inputs["B"].default_value = (*factor[:3], 1.0)
+                        nt.links.new(mul.outputs["Result"], emit.inputs["Color"])
+                    else:
+                        nt.links.new(tex.outputs["Color"], emit.inputs["Color"])
                 else:
                     emit.inputs["Color"].default_value = (*rgb, 1)
                 mix = nt.nodes.new("ShaderNodeMixShader")
@@ -379,6 +399,7 @@ def blender_main(argv):
             sc.eevee.taa_render_samples = 64
         sc.view_settings.view_transform = "Standard"
         sc.render.film_transparent = True
+        sc.render.dither_intensity = 0.0  # M2 fix: eliminate 1/255 dither noise on mask renders
         sc.render.resolution_x = sc.render.resolution_y = BAKE_PX
         sc.render.resolution_percentage = 100
         cam = bpy.data.objects.new("bake_cam", bpy.data.cameras.new("bake_cam"))
@@ -400,9 +421,9 @@ def blender_main(argv):
     def alpha_mat(m):
         return not m.name.endswith("_SKIN") and m.name != "F00_000_00_EyeWhite_00_EYE"
 
-    def bake_face(body, fr, tmp):
+    def bake_face(body, fr, tmp, mat_factors=None):
         albedo = front_render(body, fr, lambda m: None if "FaceBrow" in m.name else (None, alpha_mat(m), image_of(m)),
-                              tmp + ".albedo.png")
+                              tmp + ".albedo.png", mat_factors)
         albedo[..., 3] = 1.0
 
         def mask_shade(m):
@@ -424,6 +445,8 @@ def blender_main(argv):
         cols = np.arange(BAKE_PX)
         right_half = (fr[0] + (cols + 0.5) / BAKE_PX * (fr[1] - fr[0])) > cx
         mask = np.where(right_half[None, :, None], renders["left"], renders["right"])
+        # M2 fix: zero-clamp < 0.02 to eliminate 1/255 dither noise on iris_mask_standard.png
+        mask[mask < 0.02] = 0.0
         mask[..., 3] = 1.0
         iris = np.maximum(mask[..., 0], mask[..., 1])[..., None]  # neutral grey iris: the shader tints it per eye
         lum = albedo[..., :3] @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
@@ -575,7 +598,8 @@ def blender_main(argv):
         thick = 0.5 * (ys.max() - ys.min()) / 2
         r0, r1 = max(0, int(ys.min() - 4 * thick)), min(BAKE_PX, int(ys.max() + 4 * thick))
         yy, xx = np.mgrid[r0:r1, 0:BAKE_PX]
-        for name, lift in (("eyebrow_02_straight.png", 0.0), ("eyebrow_03_confident.png", 0.45)):
+        # M2 fix: widen eyebrow_03_confident arch (>= 8 px delta vs eyebrow_02_straight)
+        for name, lift in (("eyebrow_02_straight.png", 0.0), ("eyebrow_03_confident.png", 0.65)):
             band = np.zeros((r1 - r0, BAKE_PX), dtype=np.float32)
             for side in (xs < mid, xs >= mid):
                 sx, sy = xs[side], ys[side]
@@ -612,12 +636,12 @@ def blender_main(argv):
         arm = base_armature()
         head_z = joint(arm, layout["anchorJoint"]).z
         centre = sum((joint(arm, j) for j in scalp["centreJoints"]), Vector()) / len(scalp["centreJoints"])
-        body, joint_off_mm = build_body(arm)
+        body, joint_off_mm, mat_factors = build_body(arm)
         open_edges = open_skin_edges(body)
         assert open_edges == 0, f"{name}: {open_edges} open skin edges (the whole-body skin must be closed)"
         fr = frame(head_z)
         cap = cap_scalp(body, centre, hair_bvhs([os.path.join(cache, h) for h in HAIRS]))
-        albedo, mask, brow = bake_face(body, fr, tmp)  # after the cap: bake and Face UVs see the final rest shape
+        albedo, mask, brow = bake_face(body, fr, tmp, mat_factors)  # after the cap: bake and Face UVs see the final rest shape
         drop_material_polys(body, DROPPED_AFTER_BAKE)
         polys = face_polys(body, fr)
         albedo_img = packed_png(albedo, tmp + ".face.png")
