@@ -99,7 +99,7 @@ shader_parameter/limestone_light = Color(0.8, 0.73, 0.6, 1)
 shader_parameter/limestone_warm = Color(0.68, 0.59, 0.47, 1)
 shader_parameter/limestone_cool = Color(0.55, 0.54, 0.52, 1)
 shader_parameter/mortar_soft = Color(0.36, 0.33, 0.29, 1)
-shader_parameter/stair_riser_color = Color(0.68, 0.59, 0.47, 1)
+shader_parameter/stair_riser_color = Color(0.42, 0.307, 0.187, 1)
 
 [sub_resource type="StandardMaterial3D" id="Mat_islet_meadow"]
 resource_name = "islet_meadow"
@@ -136,7 +136,7 @@ buffer = PackedFloat32Array(1.1938, 0, -0.881, 7.0236, 0, 1, 0, 0.3095, 3.1835, 
 transform_format = 1
 instance_count = 4
 mesh = SubResource("Mesh_unit_box")
-buffer = PackedFloat32Array(-0.1124, -0.2208, 3.5957, 7.6959, 0, 0.564, 1.732, 1.5383, -0.2996, 0.0828, -1.3484, 2.0651, -0.1124, -0.2208, 3.5957, 9.002, 0, 0.564, 1.732, 1.5383, -0.2996, 0.0828, -1.3484, 5.5482, -0.2263, -0.1649, 2.7502, 10.6233, 0, 0.5811, 1.4695, 3.3493, -0.2263, 0.1649, -2.7502, 0.2399, -0.2263, -0.1649, 2.7502, 13.2537, 0, 0.5811, 1.4695, 3.349, -0.2263, 0.1649, -2.7502, 2.8703)
+buffer = PackedFloat32Array(-0.1124, -0.2208, 3.5957, 7.6959, 0, 0.564, 1.732, 1.5383, -0.2996, 0.0828, -1.3484, 2.0651, -0.1124, -0.2208, 3.5957, 9.002, 0, 0.564, 1.732, 1.5383, -0.2996, 0.0828, -1.3484, 5.5482, -0.2263, -0.1649, 2.4752, 10.7608, 0, 0.5811, 1.3226, 3.4228, -0.2263, 0.1649, -2.4752, 0.1024, -0.2263, -0.1649, 2.3377, 13.46, 0, 0.5811, 1.2491, 3.4592, -0.2263, 0.1649, -2.3377, 2.664)
 
 [sub_resource type="MultiMesh" id="MM_curbs"]
 transform_format = 1

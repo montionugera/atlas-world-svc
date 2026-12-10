@@ -88,7 +88,7 @@ namespace AtlasWorld.Client.World
                 foreach (Marker3D m in cams.GetChildren().OfType<Marker3D>().OrderBy(m => m.Name.ToString(), StringComparer.Ordinal))
                 {
                     Vector3 eye = m.GlobalPosition, target = m.GetMeta("look_target").AsVector3();
-                    _shots.Add(new Shot($"{m.Name}.png", eye, target, (float)m.GetMeta("fov").AsDouble(), false, () => PlaceNearLookTarget(m.Name, eye, target)));
+                    _shots.Add(new Shot($"{m.Name}.png", eye, target, (float)m.GetMeta("fov").AsDouble(), false, () => PlaceNearLookTarget(m.Name, eye, target, (float)m.GetMeta("fov").AsDouble())));
                 }
             }
             if (_shots.Count < 2)
@@ -359,40 +359,62 @@ namespace AtlasWorld.Client.World
             TerrainElevation.SampleWalkableHeight(x, z, _sandbox.MapDocument, _sandbox.GetWorld3D(), float.NaN);
 
         /// <summary>
-        /// Avatar on dry walkable ground on the eye->target ray, at most 12 m out so the 1.40 m reference reads;
-        /// steps sideways when a foreground collider (shrine lantern post) hides the chest from the eye.
+        /// Avatar on dry walkable ground on the eye->target ray, at most 12 m out so the 1.40 m reference reads.
+        /// A spot counts only if the avatar is in frame head to boots and its chest is seen past colliders
+        /// (shrine lantern posts) and terrain (overlook lips); otherwise it steps sideways and closer.
         /// </summary>
-        private (Vector3, Vector3) PlaceNearLookTarget(string shot, Vector3 eye, Vector3 target)
+        private (Vector3, Vector3) PlaceNearLookTarget(string shot, Vector3 eye, Vector3 target, float fov)
         {
-            float water = _sandbox.MapDocument!.WaterLevel;
+            UnifiedMapDocument doc = _sandbox.MapDocument!;
             var flat = new Vector3(target.X - eye.X, 0f, target.Z - eye.Z);
             Vector3 dir = flat.Normalized();
             Vector3 right = dir.Cross(Vector3.Up);
             float dist = Mathf.Min(flat.Length(), 12f);
-            Vector3 Spot(float side)
-            {
-                Vector3 q = eye + dir * dist + right * side;
-                for (float d = dist; d >= 3f; d -= 1f)
-                {
-                    q = eye + dir * d + right * side;
-                    if (WalkableY(q.X, q.Z) > water + 0.2f)
-                        break;
-                }
-                return q;
-            }
+            Vector3 fwd = (target - eye).Normalized();
+            Vector3 camRight = fwd.Cross(Vector3.Up).Normalized();
+            Vector3 camUp = camRight.Cross(fwd);
+            float tanV = Mathf.Tan(Mathf.DegToRad(fov * 0.5f)) * 0.9f;
+            float tanH = tanV * ShotW / ShotH;
             var space = _sandbox.GetWorld3D().DirectSpaceState;
-            bool Clear(Vector3 q) => space.IntersectRay(PhysicsRayQueryParameters3D.Create(
-                eye, new Vector3(q.X, WalkableY(q.X, q.Z) + 0.9f, q.Z), HuntingZoneSceneLoader.CameraCollisionMask)).Count == 0;
-            Vector3 p = Spot(SightlineOffsets[0]);
-            bool clear = Clear(p);
-            for (int i = 1; i < SightlineOffsets.Length && !clear; i++)
+            bool InFrame(Vector3 q)
             {
-                Vector3 q = Spot(SightlineOffsets[i]);
-                if (Clear(q))
-                    (p, clear) = (q, true);
+                Vector3 v = q - eye;
+                float z = v.Dot(fwd);
+                return z > 0.5f && Math.Abs(v.Dot(camUp)) < z * tanV && Math.Abs(v.Dot(camRight)) < z * tanH;
             }
-            if (!clear)
+            bool Visible(Vector3 foot)
+            {
+                Vector3 chest = foot + Vector3.Up * 0.9f;
+                if (!InFrame(foot) || !InFrame(foot + Vector3.Up * PlaytestSandboxRoot.ScaleReferenceHeightM))
+                    return false;
+                for (int i = 1; i < 32; i++)
+                {
+                    Vector3 s = eye.Lerp(chest, i / 32f);
+                    if (TerrainElevation.SampleBaseTerrainHeight(s.X, s.Z, doc) > s.Y)
+                        return false;
+                }
+                return space.IntersectRay(PhysicsRayQueryParameters3D.Create(eye, chest, HuntingZoneSceneLoader.CameraCollisionMask)).Count == 0;
+            }
+            Vector3? dry = null, seen = null;
+            foreach (float side in SightlineOffsets)
+            {
+                for (float d = dist; d >= 3f && seen == null; d -= 1f)
+                {
+                    Vector3 q = eye + dir * d + right * side;
+                    float y = WalkableY(q.X, q.Z);
+                    if (!(y > doc.WaterLevel + 0.2f))
+                        continue;
+                    var foot = new Vector3(q.X, y, q.Z);
+                    dry ??= foot;
+                    if (Visible(foot))
+                        seen = foot;
+                }
+                if (seen != null)
+                    break;
+            }
+            if (seen == null)
                 _reasons.Add($"avatar_sightline_blocked {shot}");
+            Vector3 p = seen ?? dry ?? eye + dir * 3f + right * SightlineOffsets[0];
             float yaw = YawFacing(p, eye) + 0.5f;
             PlaceAvatar(p.X, p.Z, yaw);
             return (eye, target);
