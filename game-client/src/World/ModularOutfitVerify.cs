@@ -923,6 +923,11 @@ namespace AtlasWorld.Client.World
         private async Task SwapArmorFrozen(string id)
         {
             WardrobeModal.AttachEquipmentToAvatar(_avatar, id);
+            await SettleFrozen();
+        }
+
+        private async Task SettleFrozen()
+        {
             Engine.TimeScale = 1.0;
             await NextFrames(2);
             _player.Seek(0.5, true);
@@ -938,8 +943,8 @@ namespace AtlasWorld.Client.World
         }
 
         /// <summary>
-        /// F-403 Wave 2: rows Glaze Singer front/3-4/back, Silvercrest Vanguard front/3-4/back (long-wave hair + capelet,
-        /// weapon/shield hidden), then four bare-head Glaze Singer face tiles: mouthless, heterochromia, EB01, EB03.
+        /// F-403 Wave 2: rows Glaze Singer front/3-4/back, Silvercrest Vanguard front/3-4/back (long-wave hair on front/3-4,
+        /// bare head on back so the capelet shows, weapon/shield hidden), then four bare-head Glaze Singer face tiles: mouthless, heterochromia, EB01, EB03.
         /// Leaves the Vanguard equipped with hair, weapon and shield restored.
         /// </summary>
         private async Task RenderWave2HeroSheet(ModularAvatarAssembler assembler, Node3D? weapon, Node3D shield, string path)
@@ -966,10 +971,7 @@ namespace AtlasWorld.Client.World
                 await CaptureBodyRow("elf_f_glaze_singer", 0);
 
                 assembler.Unequip("hair");
-                Engine.TimeScale = 1.0;
-                await NextFrames(2);
-                _player.Seek(0.5, true);
-                Engine.TimeScale = 0.0;
+                await SettleFrozen();
                 AimCamera(0f, face: true, headCloseUp: true);
                 int faceY = rowH * 2;
                 CharacterCustomization.SetEyeColor(_avatar, SkyBlue);
@@ -1006,11 +1008,20 @@ namespace AtlasWorld.Client.World
             {
                 for (int col = 0; col < views.Length; col++)
                 {
+                    bool back = views[col].yaw >= 180f;
+                    // Both hair GLBs reach the waist (bob AABB min y 0.907 m) and cover the capelet, so back panels go bare-head.
+                    if (back)
+                    {
+                        assembler.Unequip("hair");
+                        await SettleFrozen();
+                        Report($"{outfit} back panel: hair slot empty so the capelet is unobstructed", assembler.GetSlotRoot("hair") == null);
+                    }
                     AimCamera(views[col].yaw, face: false);
                     Paste(sheet, await Shot(), cellW, cellH, col * cellW, y);
                     captions.Add((new Vector2I(col * cellW, y + cellH), cellW,
-                        $"{outfit} - {views[col].label}{(views[col].yaw >= 180f ? " (capelet check)" : "")}\n{HairId} + {CapeletId}"));
+                        $"{outfit} - {views[col].label}{(back ? " (capelet check, hair hidden)" : "")}\n{(back ? "bare head" : HairId)} + {CapeletId}"));
                 }
+                await SwapArmorFrozen(HairId);
             }
 
             Image labeled = await DrawCaptions(sheet, captions, capH);
