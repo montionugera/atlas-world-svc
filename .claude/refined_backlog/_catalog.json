@@ -5156,8 +5156,9 @@
     "title": "Formula B neck budget cap, global max-edge split and double-wall lockstep weights",
     "from_idea": "I-485",
     "created_at": "2026-12-10T03:40:30.161583+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-10T03:40:54.620594+00:00"
   }
 ]
