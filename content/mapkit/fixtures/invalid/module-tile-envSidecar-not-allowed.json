@@ -1,5 +1,6 @@
 {
   "schema": "module",
+  "expect": "not",
   "instance": {
     "moduleVersion": 1,
     "zoneType": "meadow",

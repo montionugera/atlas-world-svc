@@ -1,5 +1,6 @@
 {
   "schema": "module",
+  "expect": "/risers type",
   "instance": {
     "moduleVersion": 1,
     "zoneType": "structure_pad",

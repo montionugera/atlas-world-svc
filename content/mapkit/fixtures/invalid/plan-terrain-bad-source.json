@@ -1,5 +1,6 @@
 {
   "schema": "plan",
+  "expect": "/terrain/source enum",
   "instance": {
     "mapId": "proto-a",
     "name": "Proto A",

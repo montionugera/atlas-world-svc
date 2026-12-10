@@ -1,5 +1,6 @@
 {
   "schema": "module",
+  "expect": "/walkableSurface/ascend enum",
   "instance": {
     "moduleVersion": 1,
     "zoneType": "structure_pad",

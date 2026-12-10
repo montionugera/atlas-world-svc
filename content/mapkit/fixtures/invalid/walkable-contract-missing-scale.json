@@ -1,5 +1,6 @@
 {
   "schema": "walkable-contract",
+  "expect": "required {\"missingProperty\":\"scale\"}",
   "instance": {
     "contractVersion": 1,
     "source": "docs/walkable-zone-contract.md",

@@ -1,5 +1,6 @@
 {
   "schema": "module",
+  "expect": "required {\"missingProperty\":\"collider\"}",
   "instance": {
     "moduleVersion": 1,
     "zoneType": "meadow",

@@ -340,6 +340,7 @@
       "planPath": "content/mapkit/plans/proto-a.plan.json",
       "planSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "contractVersion": 1
-    }
+    },
+    "chunkSizeWorld": 64
   }
 }

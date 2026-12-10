@@ -1,5 +1,6 @@
 {
   "schema": "plan",
+  "expect": "/worldGrid/cellSizeM const",
   "instance": {
     "mapId": "proto-a",
     "name": "Proto A",

@@ -1,5 +1,6 @@
 {
   "schema": "baked-map",
+  "expect": "/bake/planSha256 pattern",
   "instance": {
     "version": 3,
     "mapId": "proto-a",
@@ -62,6 +63,7 @@
       "planPath": "content/mapkit/plans/proto-a.plan.json",
       "planSha256": "xyz",
       "contractVersion": 1
-    }
+    },
+    "chunkSizeWorld": 64
   }
 }

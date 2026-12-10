@@ -1,5 +1,6 @@
 {
   "schema": "plan",
+  "expect": "/mapKind enum",
   "instance": {
     "mapId": "proto-a",
     "name": "Proto A",

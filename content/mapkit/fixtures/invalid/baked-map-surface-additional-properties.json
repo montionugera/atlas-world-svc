@@ -1,5 +1,6 @@
 {
   "schema": "baked-map",
+  "expect": "/walkableSurfaces/0 additionalProperties {\"additionalProperty\":\"bogus\"}",
   "instance": {
     "version": 3,
     "mapId": "proto-a",
@@ -63,6 +64,7 @@
       "planPath": "content/mapkit/plans/proto-a.plan.json",
       "planSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "contractVersion": 1
-    }
+    },
+    "chunkSizeWorld": 64
   }
 }

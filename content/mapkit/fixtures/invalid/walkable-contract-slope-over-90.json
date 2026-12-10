@@ -1,5 +1,6 @@
 {
   "schema": "walkable-contract",
+  "expect": "maxWalkableSlopeDeg maximum",
   "instance": {
     "contractVersion": 1,
     "source": "docs/walkable-zone-contract.md",

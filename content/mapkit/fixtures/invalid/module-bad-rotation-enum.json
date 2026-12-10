@@ -1,5 +1,6 @@
 {
   "schema": "module",
+  "expect": "/allowedRotations/0 enum",
   "instance": {
     "moduleVersion": 1,
     "zoneType": "meadow",

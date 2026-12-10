@@ -178,7 +178,37 @@
         "risers"
       ],
       "additionalProperties": false,
-      "description": "Module-local, axis-aligned; rect is [min,max) metres."
+      "description": "Module-local, axis-aligned; rect is [min,max) metres.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "profile": {
+                "const": "steps"
+              }
+            },
+            "required": ["profile"]
+          },
+          "then": {
+            "properties": {
+              "ascend": {
+                "enum": ["+X", "-X", "+Z", "-Z"]
+              },
+              "risers": { "type": "integer", "minimum": 1 }
+            }
+          },
+          "else": {
+            "properties": {
+              "ascend": {
+                "const": null
+              },
+              "risers": {
+                "const": 0
+              }
+            }
+          }
+        }
+      ]
     },
     "Socket": {
       "type": "object",

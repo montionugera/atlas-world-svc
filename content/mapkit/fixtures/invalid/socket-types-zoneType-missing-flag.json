@@ -1,5 +1,6 @@
 {
   "schema": "socket-types",
+  "expect": "/zoneTypes/road required {\"missingProperty\":\"scatter\"}",
   "instance": {
     "compat": {
       "ground": ["ground", "road", "bridge_end", "forest"],

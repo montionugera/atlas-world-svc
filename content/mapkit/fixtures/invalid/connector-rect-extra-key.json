@@ -1,5 +1,6 @@
 {
   "schema": "module",
+  "expect": "/walkableSurface/rect additionalProperties",
   "instance": {
     "moduleVersion": 1,
     "zoneType": "structure_pad",

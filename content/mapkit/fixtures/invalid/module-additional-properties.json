@@ -1,5 +1,6 @@
 {
   "schema": "module",
+  "expect": "additionalProperties {\"additionalProperty\":\"bogus\"}",
   "instance": {
     "moduleVersion": 1,
     "zoneType": "meadow",

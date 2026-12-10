@@ -1,5 +1,6 @@
 {
   "schema": "boundary-sockets",
+  "expect": "/0/maps maxItems",
   "instance": [
     {
       "id": "bs_gate_n",

@@ -1,5 +1,6 @@
 {
   "schema": "module",
+  "expect": "/collider",
   "instance": {
     "moduleVersion": 1,
     "zoneType": "structure_pad",

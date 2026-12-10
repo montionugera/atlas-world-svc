@@ -1,5 +1,6 @@
 {
   "schema": "baked-map",
+  "expect": "/bake additionalProperties {\"additionalProperty\":\"extra\"}",
   "instance": {
     "version": 3,
     "mapId": "proto-a",
@@ -63,6 +64,7 @@
       "planSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "contractVersion": 1,
       "extra": 1
-    }
+    },
+    "chunkSizeWorld": 64
   }
 }

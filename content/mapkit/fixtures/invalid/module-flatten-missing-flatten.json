@@ -1,5 +1,6 @@
 {
   "schema": "module",
+  "expect": "required {\"missingProperty\":\"flatten\"}",
   "instance": {
     "moduleVersion": 1,
     "zoneType": "meadow",

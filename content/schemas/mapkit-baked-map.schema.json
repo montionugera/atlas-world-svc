@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Mapkit baked map additions",
-  "description": "content/maps/<mapId>.json (spec 2.5). Top level is NOT additionalProperties:false because the existing UnifiedMap v3 keys are not enumerated here; only the NEW keys are validated, and every object under them is strict. Nothing is required so legacy and F-404 micro maps validate; maps with `bake` are expected to carry the full set (checkMapkit).",
+  "description": "content/maps/<mapId>.json (spec 2.5). Top level is NOT additionalProperties:false because the existing UnifiedMap v3 keys are not enumerated here; only the NEW keys are validated, and every object under them is strict. Nothing is required unless `bake` is present, in which case the full set and chunkSizeWorld == 64 are required.",
   "type": "object",
   "properties": {
     "version": {
@@ -126,7 +126,37 @@
           "yHigh",
           "risers"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "profile": {
+                  "const": "steps"
+                }
+              },
+              "required": ["profile"]
+            },
+            "then": {
+              "properties": {
+                "ascend": {
+                  "enum": ["+X", "-X", "+Z", "-Z"]
+                },
+                "risers": { "type": "integer", "minimum": 1 }
+              }
+            },
+            "else": {
+              "properties": {
+                "ascend": {
+                  "const": null
+                },
+                "risers": {
+                  "const": 0
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "scatterExclusions": {
@@ -246,7 +276,33 @@
         "contractVersion"
       ],
       "additionalProperties": false
+    },
+    "chunkSizeWorld": {
+      "type": "integer"
     }
   },
-  "additionalProperties": true
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {
+        "required": ["bake"]
+      },
+      "then": {
+        "required": [
+          "mapKind",
+          "worldGrid",
+          "walkableSurfaces",
+          "scatterExclusions",
+          "chunks",
+          "bake",
+          "chunkSizeWorld"
+        ],
+        "properties": {
+          "chunkSizeWorld": {
+            "const": 64
+          }
+        }
+      }
+    }
+  ]
 }

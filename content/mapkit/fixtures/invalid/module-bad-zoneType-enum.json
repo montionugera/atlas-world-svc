@@ -1,5 +1,6 @@
 {
   "schema": "module",
+  "expect": "/zoneType enum",
   "instance": {
     "moduleVersion": 1,
     "zoneType": "swamp",

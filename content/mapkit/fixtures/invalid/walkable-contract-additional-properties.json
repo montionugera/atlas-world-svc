@@ -1,5 +1,6 @@
 {
   "schema": "walkable-contract",
+  "expect": "additionalProperties {\"additionalProperty\":\"bogus\"}",
   "instance": {
     "contractVersion": 1,
     "source": "docs/walkable-zone-contract.md",

@@ -1,5 +1,6 @@
 {
   "schema": "module",
+  "expect": "/sockets",
   "instance": {
     "moduleVersion": 1,
     "zoneType": "structure_pad",

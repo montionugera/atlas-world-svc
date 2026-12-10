@@ -1,5 +1,6 @@
 {
   "schema": "walkable-contract",
+  "expect": "/contractVersion const",
   "instance": {
     "contractVersion": 2,
     "source": "docs/walkable-zone-contract.md",

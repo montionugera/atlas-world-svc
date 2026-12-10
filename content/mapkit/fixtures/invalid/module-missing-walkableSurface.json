@@ -1,5 +1,6 @@
 {
   "schema": "module",
+  "expect": "required {\"missingProperty\":\"walkableSurface\"}",
   "instance": {
     "moduleVersion": 1,
     "zoneType": "meadow",
