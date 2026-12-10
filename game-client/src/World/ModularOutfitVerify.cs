@@ -198,6 +198,7 @@ namespace AtlasWorld.Client.World
             Metric("glaze_singer_sec_hem_bones", glazeHem.ToString());
             Report($"glaze_singer: sec_hem_* bones present (1..{MaxHemBones}, got {glazeHem})", glazeHem >= 1 && glazeHem <= MaxHemBones);
             Report("glaze_singer: Face material uses cel_character_face.gdshader", glazeRoot != null && VerifyFaceShaderActive(glazeRoot));
+            await MotionCheck("run_glaze_singer", 1.2, 3.5f, weaponSocket, weapon, shieldSocket, shield, clip: "run", hemCheck: assembler, expectHem: true);
 
             string? wave2SheetPath = OS.GetEnvironment("ATLAS_WAVE2_CONTACT_SHEET");
             if (string.IsNullOrEmpty(wave2SheetPath))
@@ -444,7 +445,7 @@ namespace AtlasWorld.Client.World
         }
 
         private async Task MotionCheck(string label, double seconds, float speed, BoneAttachment3D? weaponSocket, Node3D? weapon,
-            BoneAttachment3D shieldSocket, Node3D shield, string? clip = null, ModularAvatarAssembler? hemCheck = null)
+            BoneAttachment3D shieldSocket, Node3D shield, string? clip = null, ModularAvatarAssembler? hemCheck = null, bool expectHem = false)
         {
             clip ??= label;
             Skeleton3D? hemSkel = hemCheck?.GetSlotRoot("armor") is { } armor ? FindFirst<Skeleton3D>(armor) : null;
@@ -535,14 +536,14 @@ namespace AtlasWorld.Client.World
             if (hemCheck == null)
                 return;
             int hemLinks = hemCheck.GetSlotSprings("armor")?.ActiveLinkCount ?? 0;
-            Metric("hem_links", hemLinks.ToString());
-            Metric("hem_max_deflection_m", hemStats.MaxDeflection.ToString("F4"));
-            Metric("hem_min_leg_clearance_m", hemStats.MinClearance.ToString("F4"));
-            Metric("hem_clearance_samples", hemStats.ClearanceSamples.ToString());
-            Metric("hem_nonfinite", hemStats.NonFinite.ToString());
-            Metric("outfit_core_pose_max_mm", (hemStats.CorePoseMaxM * 1000f).ToString("F3"));
-            // Gate sec_hem_* assertions on hem.Count > 0: Wave 1A pilots have sec_bones: 0 / 24 canonical joints only
-            if (hem.Count > 0)
+            Metric($"{label}_hem_links", hemLinks.ToString());
+            Metric($"{label}_hem_max_deflection_m", hemStats.MaxDeflection.ToString("F4"));
+            Metric($"{label}_hem_min_leg_clearance_m", hemStats.MinClearance.ToString("F4"));
+            Metric($"{label}_hem_clearance_samples", hemStats.ClearanceSamples.ToString());
+            Metric($"{label}_hem_nonfinite", hemStats.NonFinite.ToString());
+            Metric($"{label}_outfit_core_pose_max_mm", (hemStats.CorePoseMaxM * 1000f).ToString("F3"));
+            // Wave 1A pilots carry no sec_hem_* bones; an outfit that expects them fails every hem assertion when none are found.
+            if (hem.Count > 0 || expectHem)
             {
                 Report($"{label}: armor springs drive >= {MinHemLinks} coat-tail links (links={hemLinks}, sec_hem bones={hem.Count})",
                     hemLinks >= MinHemLinks && hem.Count >= MinHemLinks);
@@ -648,12 +649,18 @@ namespace AtlasWorld.Client.World
                 while (Time.GetTicksMsec() - t0 < t * 1000.0)
                     await NextFrames(1);
                 Engine.TimeScale = 0.0;
-                for (int col = 0; col < Views.Length; col++)
+                try
                 {
-                    AimCamera(ViewYawDeg[col], face: false);
-                    Paste(sheet, await Shot(), cellW, cellH, col * cellW, row * cellH);
+                    for (int col = 0; col < Views.Length; col++)
+                    {
+                        AimCamera(ViewYawDeg[col], face: false);
+                        Paste(sheet, await Shot(), cellW, cellH, col * cellW, row * cellH);
+                    }
                 }
-                Engine.TimeScale = 1.0;
+                finally
+                {
+                    Engine.TimeScale = 1.0;
+                }
             }
             DirAccess.MakeDirRecursiveAbsolute(dir);
             string path = System.IO.Path.Combine(dir, file);

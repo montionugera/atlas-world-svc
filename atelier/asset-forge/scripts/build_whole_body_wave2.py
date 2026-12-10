@@ -12,7 +12,7 @@ The three outfits merge into elf_f_whole_body.slots.json; each hero must pass va
 Meshy sources are private inputs: outputs go only to the gitignored studio-cache.
 
   blender -b --factory-startup --python atelier/asset-forge/scripts/build_whole_body_wave2.py -- \
-      --cache-dir game-client/studio-cache [--glaze-src <glb>] [--vanguard-src <glb>] [--sheet <png>] \\
+      --cache-dir game-client/studio-cache [--glaze-src <glb>] [--vanguard-src <glb>] --sheet <png> \\
       [--formula-b-dir <dir>]
 """
 
@@ -104,11 +104,13 @@ def blender_main(argv):
     ap.add_argument("--glaze-src", default=HEROES["elf_f_glaze_singer"][1])
     ap.add_argument("--vanguard-src", default=HEROES["elf_f_silvercrest_vanguard"][1])
     ap.add_argument("--formula-b-dir", help="reuse this earlier formula B output dir (kept) instead of rebuilding")
-    ap.add_argument("--sheet", default=f"{REVIEWS}/whole-body-pilot/wave2-blender-turnaround.png")
+    ap.add_argument("--sheet", required=True)
     args = ap.parse_args(argv)
     cache = os.path.abspath(args.cache_dir)
     sources = {"elf_f_glaze_singer": os.path.abspath(args.glaze_src),
                "elf_f_silvercrest_vanguard": os.path.abspath(args.vanguard_src)}
+    for name, src in sources.items():
+        assert os.path.isfile(src), f"{name} Meshy source {src} missing: pass it with --glaze-src / --vanguard-src"
     scout_glb = os.path.join(cache, SCOUT + ".glb")
     assert os.path.exists(scout_glb), f"{scout_glb} missing: run build_whole_body_pilot.py --only {SCOUT} first"
     config = read_json(os.path.join(FORGE, "forge.config.json"))
@@ -465,12 +467,15 @@ def blender_main(argv):
     slots_path = os.path.join(stage, SLOTS)
     Path(slots_path).write_text(json.dumps(slots, indent=2))
     self_check(stage, cache, slots_path, HEROES)
+    hair_link = os.path.join(stage, HAIRS[0])  # the sheet renders the staged heroes, so a render failure publishes nothing
+    os.symlink(os.path.join(cache, HAIRS[0]), hair_link)
+    report["sheet"] = render_sheet(args.sheet, stage, import_glb, reset, pixels, save_png, np, HEROES, neck=True)
+    os.remove(hair_link)
     for f in os.listdir(stage):
         os.replace(os.path.join(stage, f), os.path.join(cache, f))
     os.rmdir(stage)
     if not args.formula_b_dir:
         shutil.rmtree(work)
-    report["sheet"] = render_sheet(args.sheet, cache, import_glb, reset, pixels, save_png, np, HEROES, neck=True)
     Path(cache, "whole_body_wave2_report.json").write_text(json.dumps(report, indent=2))
     print("WHOLE_BODY_WAVE2_REPORT " + json.dumps(report, indent=2))
 
