@@ -2988,5 +2988,11 @@
     "title": "Clover South Gate walkable-zone contract and 8 playtest P1 fixes (#326)",
     "created_at": "2026-12-10T01:22:18.319236+00:00",
     "promoted_to": "F-396"
+  },
+  {
+    "id": "I-484",
+    "title": "Formula B chest collapse, neck normals and Gate-1 normal/weight guards",
+    "created_at": "2026-12-10T02:14:40.591789+00:00",
+    "promoted_to": null
   }
 ]
