@@ -3018,5 +3018,11 @@
     "title": "Whole-body outfit schema, validator and capped-scalp pilot builder (Wave 1A)",
     "created_at": "2026-12-10T07:46:40.241247+00:00",
     "promoted_to": null
+  },
+  {
+    "id": "I-489",
+    "title": "Whole-body outfit schema, validator and $0 capped-scalp pilot (Wave 1A #336)",
+    "created_at": "2026-12-10T07:47:52.667378+00:00",
+    "promoted_to": null
   }
 ]
