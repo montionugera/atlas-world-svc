@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b4dcll164p4xi"
-path="res://.godot/imported/eyebrow_01_soft_arch.png-97bd9d5efe658cc07c61608e2cfda3f9.ctex"
+path.s3tc="res://.godot/imported/eyebrow_01_soft_arch.png-97bd9d5efe658cc07c61608e2cfda3f9.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/characters/face/eyebrow_01_soft_arch.png"
-dest_files=["res://.godot/imported/eyebrow_01_soft_arch.png-97bd9d5efe658cc07c61608e2cfda3f9.ctex"]
+dest_files=["res://.godot/imported/eyebrow_01_soft_arch.png-97bd9d5efe658cc07c61608e2cfda3f9.s3tc.ctex"]
 
 [params]
 

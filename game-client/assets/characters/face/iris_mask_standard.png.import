@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bd5on4elt8qo7"
-path="res://.godot/imported/iris_mask_standard.png-0b61ce4f86cc4e3f8f1c3ff805b2d87c.ctex"
+path.bptc="res://.godot/imported/iris_mask_standard.png-0b61ce4f86cc4e3f8f1c3ff805b2d87c.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/characters/face/iris_mask_standard.png"
-dest_files=["res://.godot/imported/iris_mask_standard.png-0b61ce4f86cc4e3f8f1c3ff805b2d87c.ctex"]
+dest_files=["res://.godot/imported/iris_mask_standard.png-0b61ce4f86cc4e3f8f1c3ff805b2d87c.bptc.ctex"]
 
 [params]
 

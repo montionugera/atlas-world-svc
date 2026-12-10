@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dt0lwkje0xxsl"
-path="res://.godot/imported/eyebrow_03_confident.png-fe88361355942f0b4de1e3c978702359.ctex"
+path.s3tc="res://.godot/imported/eyebrow_03_confident.png-fe88361355942f0b4de1e3c978702359.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/characters/face/eyebrow_03_confident.png"
-dest_files=["res://.godot/imported/eyebrow_03_confident.png-fe88361355942f0b4de1e3c978702359.ctex"]
+dest_files=["res://.godot/imported/eyebrow_03_confident.png-fe88361355942f0b4de1e3c978702359.s3tc.ctex"]
 
 [params]
 
