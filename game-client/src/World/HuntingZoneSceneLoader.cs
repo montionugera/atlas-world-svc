@@ -13,6 +13,15 @@ namespace AtlasWorld.Client.World
     public static class HuntingZoneSceneLoader
     {
         public const string BiomeMetaKey = "biome_id";
+        /// <summary>Node metadata flag: the node's geometry gets <see cref="WalkableSurfaceLayer"/> colliders that grounding samples.</summary>
+        public const string WalkableSurfaceMetaKey = "walkable_surface";
+        /// <summary>Node metadata flag: the node's footprint joins <see cref="Handle.ScatterExclusions"/> even when it has no collider.</summary>
+        public const string ScatterExclusionMetaKey = "scatter_exclusion";
+        public const uint SolidPropLayer = 1u << 0;
+        public const uint WalkableSurfaceLayer = 1u << 4;
+        /// <summary>Camera-only blockers (foliage canopies): the third-person camera pulls in, the avatar walks through.</summary>
+        public const uint CameraBlockerLayer = 1u << 5;
+        public const uint CameraCollisionMask = SolidPropLayer | WalkableSurfaceLayer | CameraBlockerLayer;
         private const string PbrCalibratorPath = "res://src/World/PropPbrCalibrator.gd";
         private static GDScript? _pbrCalibrator;
 
@@ -25,6 +34,8 @@ namespace AtlasWorld.Client.World
             public int BatchCount { get; internal set; }
             /// <summary>The map's <c>biomeId</c> kit, or null when the map declares none.</summary>
             public BiomeKit? Biome { get; internal set; }
+            /// <summary>World-space footprints procedural grass and scatter must stay out of (roads are excluded separately by margin).</summary>
+            public List<Aabb> ScatterExclusions { get; } = new();
 
             internal Handle(Node3D root) => Root = root;
 
@@ -71,16 +82,17 @@ namespace AtlasWorld.Client.World
                 var batcher = new ZoneAssetBatcher(biome);
                 foreach (var anchor in anchors)
                 {
-                    if (Hydrate(anchor, doc, batcher, biome, root))
+                    if (Hydrate(anchor, doc, batcher, biome, root, handle.ScatterExclusions))
                         handle.HydratedCount++;
                     else
                         handle.ProxyCount++;
                 }
+                ZoneCollisionBuilder.AddFlaggedNodes(root, handle.ScatterExclusions);
                 if (biome != null)
-                    BiomeGrassCarpet.Scatter(doc, biome, batcher);
+                    BiomeGrassCarpet.Scatter(doc, biome, batcher, handle.ScatterExclusions);
                 handle.BatchedCount = batcher.InstanceCount;
                 handle.BatchCount = batcher.Flush(root);
-                if (biome != null && BiomeGrassCarpet.Build(doc, biome) is { } grass)
+                if (biome != null && BiomeGrassCarpet.Build(doc, biome, handle.ScatterExclusions) is { } grass)
                     root.AddChild(grass);
             }
             catch
@@ -89,7 +101,7 @@ namespace AtlasWorld.Client.World
                 throw;
             }
 
-            GD.Print($"[HuntingZoneSceneLoader] map={doc.MapId} scene={scene.ResourcePath} hydrated={handle.HydratedCount} proxies={handle.ProxyCount} batched={handle.BatchedCount} batches={handle.BatchCount} biome={doc.BiomeId ?? "-"}");
+            GD.Print($"[HuntingZoneSceneLoader] map={doc.MapId} scene={scene.ResourcePath} hydrated={handle.HydratedCount} proxies={handle.ProxyCount} batched={handle.BatchedCount} batches={handle.BatchCount} exclusions={handle.ScatterExclusions.Count} biome={doc.BiomeId ?? "-"}");
             return handle;
         }
 
@@ -104,7 +116,8 @@ namespace AtlasWorld.Client.World
         }
 
         /// <summary>Returns true when a real asset was hydrated, false when the labeled debug proxy was used.</summary>
-        private static bool Hydrate(ZoneAssetAnchor anchor, UnifiedMapDocument doc, ZoneAssetBatcher batcher, BiomeKit? biome, Node3D root)
+        private static bool Hydrate(ZoneAssetAnchor anchor, UnifiedMapDocument doc, ZoneAssetBatcher batcher, BiomeKit? biome, Node3D root,
+            List<Aabb> exclusions)
         {
             if (anchor.SnapToTerrain)
             {
@@ -114,9 +127,14 @@ namespace AtlasWorld.Client.World
 
             string id = anchor.ManifestId?.Trim() ?? "";
             PackedScene? scene = ResolveScene(id);
+            bool foliage = scene != null && ZoneCollisionBuilder.IsFoliage(id, scene, biome);
             if (scene != null && anchor.Batch)
             {
-                AddCollider(anchor, batcher.Add(id, scene, anchor, root));
+                Aabb batched = batcher.Add(id, scene, anchor, root);
+                AddCollider(anchor, batched);
+                if (IsFlagged(anchor, WalkableSurfaceMetaKey))
+                    ZoneCollisionBuilder.AddBody(anchor, "WalkableSurface", WalkableSurfaceLayer, new CollisionShape3D { Shape = new BoxShape3D { Size = batched.Size }, Position = batched.GetCenter() });
+                ZoneCollisionBuilder.AddFootprint(anchor, batched, foliage ? batched : null, exclusions);
                 return true;
             }
             if (scene != null && anchor.ApplyPbrCalibration)
@@ -133,14 +151,21 @@ namespace AtlasWorld.Client.World
             anchor.AddChild(visual);
             if (hydrated && ZoneAssetBatcher.IsCleanKit(id))
                 HuntingZoneV3Lookdev.ApplyCleanKitMaterials(visual);
-            if (hydrated && biome?.FoliageMaterialFor(id) is { } foliage)
-                ApplyFoliage(visual, foliage);
+            if (hydrated && biome?.FoliageMaterialFor(id) is { } foliageMaterial)
+                ApplyFoliage(visual, foliageMaterial);
             if (hydrated)
                 StartSpin(anchor, visual);
 
-            AddCollider(anchor, LocalVisualAabb(anchor, visual));
+            Aabb local = LocalVisualAabb(anchor, visual);
+            AddCollider(anchor, local);
+            if (IsFlagged(anchor, WalkableSurfaceMetaKey))
+                ZoneCollisionBuilder.AddWalkableTrimesh(root, anchor);
+            if (hydrated || IsFlagged(anchor, ScatterExclusionMetaKey))
+                ZoneCollisionBuilder.AddFootprint(anchor, local, foliage ? ZoneCollisionBuilder.MergedMeshAabb(anchor.GlobalTransform.AffineInverse(), visual, ZoneAssetBatcher.IsLeafMesh) ?? local : null, exclusions);
             return hydrated;
         }
+
+        internal static bool IsFlagged(Node node, string key) => node.HasMeta(key) && node.GetMeta(key).AsBool();
 
         private static void ApplyFoliage(Node visual, ShaderMaterial foliage)
         {
@@ -226,22 +251,7 @@ namespace AtlasWorld.Client.World
 
         internal static Aabb LocalVisualAabb(Node3D anchor, Node3D visual)
         {
-            Transform3D toAnchor = anchor.GlobalTransform.AffineInverse();
-            Aabb? merged = null;
-            var stack = new Stack<Node>();
-            stack.Push(visual);
-            while (stack.Count > 0)
-            {
-                Node n = stack.Pop();
-                if (n is MeshInstance3D vi)
-                {
-                    Aabb local = (toAnchor * vi.GlobalTransform) * vi.GetAabb();
-                    merged = merged is { } m ? m.Merge(local) : local;
-                }
-                foreach (Node c in n.GetChildren())
-                    stack.Push(c);
-            }
-            if (merged is { } found)
+            if (ZoneCollisionBuilder.MergedMeshAabb(anchor.GlobalTransform.AffineInverse(), visual, null) is { } found)
                 return found;
             GD.PushWarning($"[HuntingZoneSceneLoader] '{anchor.GetPath()}' has no meshes; collider uses a 1 m box");
             return new Aabb(new Vector3(-0.5f, 0f, -0.5f), Vector3.One);

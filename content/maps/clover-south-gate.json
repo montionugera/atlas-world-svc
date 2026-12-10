@@ -1450,6 +1450,69 @@
    "min_y": 100.28,
    "max_x": 94.28,
    "max_y": 101.18
+  },
+  {
+   "id": "kit_shoreline_boulder_arc_01",
+   "min_x": 55.0,
+   "min_y": 92.2,
+   "max_x": 56.8,
+   "max_y": 95.9
+  },
+  {
+   "id": "kit_shoreline_boulder_arc_02",
+   "min_x": 75.6,
+   "min_y": 95.7,
+   "max_x": 77.1,
+   "max_y": 98.9
+  },
+  {
+   "id": "kit_shoreline_boulder_arc_03",
+   "min_x": 9.8,
+   "min_y": 25.6,
+   "max_x": 13.3,
+   "max_y": 27.7
+  },
+  {
+   "id": "kit_shoreline_boulder_arc_04",
+   "min_x": 4.1,
+   "min_y": 14.5,
+   "max_x": 9.2,
+   "max_y": 17.9
+  },
+  {
+   "id": "kit_shoreline_boulder_arc_05",
+   "min_x": 3.0,
+   "min_y": 39.3,
+   "max_x": 5.6,
+   "max_y": 43.7
+  },
+  {
+   "id": "kit_shoreline_boulder_arc_06",
+   "min_x": 6.6,
+   "min_y": 32.8,
+   "max_x": 8.9,
+   "max_y": 36.1
+  },
+  {
+   "id": "kit_shoreline_boulder_arc_07",
+   "min_x": 73.6,
+   "min_y": 90.1,
+   "max_x": 76.6,
+   "max_y": 94.2
+  },
+  {
+   "id": "kit_shoreline_boulder_arc_08",
+   "min_x": 72.1,
+   "min_y": 95.7,
+   "max_x": 74.8,
+   "max_y": 100.1
+  },
+  {
+   "id": "kit_shoreline_boulder_arc_09",
+   "min_x": 66.7,
+   "min_y": 100.1,
+   "max_x": 71.3,
+   "max_y": 102.3
   }
  ]
 }

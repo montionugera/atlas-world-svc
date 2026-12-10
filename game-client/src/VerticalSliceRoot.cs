@@ -650,7 +650,7 @@ namespace AtlasWorld.Client
                 {
                     if (PlayerAvatar != null)
                     {
-                        float groundY = TerrainElevation.SampleHeight(PlayerAvatar.Position.X, PlayerAvatar.Position.Z, _mapDoc, PlayerAvatar.Position.Y);
+                        float groundY = TerrainElevation.SampleWalkableHeight(PlayerAvatar.Position.X, PlayerAvatar.Position.Z, _mapDoc, GetWorld3D(), PlayerAvatar.Position.Y);
                         float lowestY = MeasurePlayerLowestVertexWorldY(PlayerAvatar);
                         float deltaM = lowestY - groundY;
                         bool groundedOk = Mathf.Abs(deltaM) <= 0.02f;
@@ -2214,26 +2214,11 @@ namespace AtlasWorld.Client
                 float desiredX = curX + normDir.X * _playerSpeed * dt;
                 float desiredZ = curZ + normDir.Z * _playerSpeed * dt;
 
-                // Enforce 3D steep cliff & wall-sliding gate + Multi-Floor Watchtower / Crystal Cave height resolution
-                Vector2 resolvedXZ = TerrainElevation.ResolveSteepSlopeMove(
-                    curX,
-                    curZ,
-                    desiredX,
-                    desiredZ,
-                    _mapDoc,
-                    out _,
-                    out _,
-                    currentEntityY: curY);
-                PlayerAvatar.Position = new Vector3(resolvedXZ.X, curY, resolvedXZ.Y);
-
+                // Obstacles, cliff/slope gate and walkable-surface grounding (bridge decks, zone stairs) in one step.
                 // Local PlayerAvatar position is 100% client-responsive (never warped or pushed by 2D server-rs mobs)
-
-                // Snap PlayerAvatar Y altitude smoothly and responsively to the active floor / stair / cavern elevation
-                float targetGroundY = TerrainElevation.SampleHeight(
-                    PlayerAvatar.Position.X,
-                    PlayerAvatar.Position.Z,
-                    _mapDoc,
-                    PlayerAvatar.Position.Y);
+                Vector2 resolvedXZ = TerrainElevation.ResolveWalkableMove(
+                    curX, curZ, desiredX, desiredZ, _mapDoc, GetWorld3D(), curY, out float targetGroundY);
+                PlayerAvatar.Position = new Vector3(resolvedXZ.X, curY, resolvedXZ.Y);
                 PlayerAvatar.Position = new Vector3(
                     PlayerAvatar.Position.X,
                     targetGroundY,
