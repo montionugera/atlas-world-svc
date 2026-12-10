@@ -107,6 +107,9 @@ namespace AtlasWorld.Client.UI.Widgets
                 new("arm_elf_silvercrest_vanguard", "Silvercrest Vanguard [เกราะหน้ากองซิลเวอร์เครสต์]", "armor", 4, "P.DEF +85 | VIT +6 | HP +900", Design.Palette.Info,
                     "res://studio-cache/elf_f_silvercrest_vanguard.glb", HideBodyRegions: new[] { "head", "torso", "arms", "legs", "hands", "feet" },
                     ManifestId: "outfit:elf_f_silvercrest_vanguard"),
+                new("arm_elf_glaze_singer", "Lunar Glaze Singer Robe [ชุดคลุมนักร้องเคลือบจันทรา]", "armor", 4, "M.DEF +80 | INT +7 | MAX SP +400", Design.Palette.Info,
+                    "res://studio-cache/elf_f_glaze_singer.glb", HideBodyRegions: new[] { "head", "torso", "arms", "legs", "hands", "feet" },
+                    ManifestId: "outfit:elf_f_glaze_singer"),
             },
             ["hair"] = new()
             {

@@ -11,6 +11,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import os from "node:os";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Document, NodeIO } from "@gltf-transform/core";
@@ -636,4 +637,120 @@ test("M2 regression: eyebrow_03_confident arch lift >= 0.60 (8+ px delta vs stra
     lift >= 0.6,
     `eyebrow_03_confident lift ${lift} must be >= 0.60 for 8+ px arch delta`,
   );
+});
+
+// --- F-403 Wave 2: --only / merge-write / mouthless pixel gate / hero recipe --------------------------------
+const py = (code) => {
+  const r = spawnSync("python3", ["-c", `import sys, json; sys.path.insert(0, ${JSON.stringify(path.join(HERE, "..", "scripts"))})\n${code}`], {
+    encoding: "utf8",
+  });
+  assert.equal(r.status, 0, r.stderr);
+  return JSON.parse(r.stdout);
+};
+
+test("pilot: never builds a wave 2 hero, so a pilot re-bake cannot clobber a hero GLB", () => {
+  const { pilot, heroes } = py(
+    "import build_whole_body_pilot as p, build_whole_body_wave2 as w\n" +
+      "print(json.dumps({'pilot': sorted(p.OUTFITS), 'heroes': sorted(w.HEROES)}))",
+  );
+  assert.deepEqual(pilot, ["elf_f_hearthbloom_scout"]);
+  assert.deepEqual(heroes, ["elf_f_glaze_singer", "elf_f_silvercrest_vanguard"]);
+  assert.match(PILOT_PY, /ap\.add_argument\("--only", nargs="\+", choices=sorted\(OUTFITS\)/);
+});
+
+test("merge_slots: a rebuild replaces only its own keys; every entry passes checkSlotMeta", () => {
+  const slots = path.join(TMP, "slots.json");
+  writeFileSync(slots, JSON.stringify({ "outfit:elf_f_glaze_singer": { keep: 1 }, "outfit:elf_f_hearthbloom_scout": { old: 1 } }));
+  const doc = py(
+    "import build_whole_body_pilot as p, build_whole_body_wave2 as w\n" +
+      `d = p.merge_slots(${JSON.stringify(slots)}, {'outfit:elf_f_hearthbloom_scout': p.outfit_slot('elf_f_hearthbloom_scout', p.RIGHTS)})\n` +
+      "d['hero'] = p.outfit_slot('elf_f_silvercrest_vanguard', w.HERO_RIGHTS)\nprint(json.dumps(d))",
+  );
+  assert.deepEqual(doc["outfit:elf_f_glaze_singer"], { keep: 1 });
+  for (const key of ["outfit:elf_f_hearthbloom_scout", "hero"]) {
+    const { scene, kind, ...meta } = doc[key];
+    assert.equal(kind, "wholeBodyOutfit");
+    assert.deepEqual(checkSlotMeta(kind, meta), []);
+  }
+  assert.match(doc.hero.rights, /Meshy/);
+  assert.doesNotMatch(doc.hero.rights, /^CC0/);
+  assert.equal(doc.hero.scene, "res://studio-cache/elf_f_silvercrest_vanguard.glb");
+});
+
+test("mouth_defects: a dark lip line or white gloss in the canonical mouth patch fails; clean skin passes", () => {
+  const { clean, line, gloss, outside } = py(
+    "import build_whole_body_pilot as p\n" +
+      "skin = [0.96, 0.84, 0.78, 1]\n" +
+      "img = lambda f: [[f(r, c) for c in range(100)] for r in range(100)]\n" +
+      "print(json.dumps({'clean': len(p.mouth_defects(img(lambda r, c: skin))),\n" +
+      " 'line': len(p.mouth_defects(img(lambda r, c: [0.55, 0.32, 0.3, 1] if r == 75 and 45 <= c < 55 else skin))),\n" +
+      " 'gloss': len(p.mouth_defects(img(lambda r, c: [1, 1, 1, 1] if r == 80 and 48 <= c < 52 else skin))),\n" +
+      " 'outside': len(p.mouth_defects(img(lambda r, c: [0, 0, 0, 1] if r < 60 else skin)))}))",
+  );
+  assert.equal(clean, 0);
+  assert.equal(line, 10);
+  assert.equal(gloss, 4);
+  assert.equal(outside, 0, "texels outside u 0.38..0.62, v 0.68..0.85 are not the mouth patch");
+});
+
+test("pilot: FaceMouth is never baked and is dropped after the bake; the wave 2 builder re-asserts the mouth patch", () => {
+  assert.match(PILOT_PY, /DROPPED_AFTER_BAKE = \([^)]*"FaceMouth"\)/);
+  assert.match(PILOT_PY, /NOT_BAKED = \("FaceBrow", "FaceMouth"\)/);
+  assert.match(PILOT_PY, /MOUTH_UV = \(\(0\.38, 0\.62\), \(0\.68, 0\.85\)\)/);
+  const wave2 = readFileSync(path.join(HERE, "..", "scripts", "build_whole_body_wave2.py"), "utf8");
+  assert.match(wave2, /mouth_defects\(pixels\(image_of\(face\)\)\[::-1\]\)/);
+});
+
+test("hero_recipe: the two heroes reuse the formula B outfit entries, minus capelet and aliases, from the given sources", () => {
+  const r = py(
+    "import build_whole_body_wave2 as w, build_whole_body_pilot as p\n" +
+      "rec = p.read_json(w.os.path.join(w.FORGE, 'recipes', 'formula_b_linde.json'))\n" +
+      "print(json.dumps(w.hero_recipe(rec, {n: '/src/' + n for n in w.HEROES}, {n: 1000 for n in w.HEROES})))",
+  );
+  assert.deepEqual(Object.keys(r.outfits).sort(), ["elf_f_glaze_singer", "elf_f_silvercrest_vanguard"]);
+  assert.deepEqual(r.hair, {});
+  for (const [name, o] of Object.entries(r.outfits)) {
+    assert.equal(o.source, `/src/${name}`);
+    assert.equal(o.collapseTris, 1000);
+    assert.equal(o.capelet, undefined);
+    assert.equal(o.aliases, undefined);
+  }
+  assert.equal(r.outfits.elf_f_glaze_singer.hemChains, true);
+  assert.equal(r.outfits.elf_f_silvercrest_vanguard.rigid.length, 4);
+});
+
+test("ring_params + ring_cuts: two neck rings of different counts resample to equal counts that pair in order", () => {
+  const r = py(
+    "import math, build_whole_body_wave2 as w\n" +
+      "ring = lambda n, r, ph, cw: [(r * math.cos(s * (2 * math.pi * i / n + ph)), r * math.sin(s * (2 * math.pi * i / n + ph))) for i in range(n) for s in [-1 if cw else 1]]\n" +
+      "a, b = ring(6, 0.03, 0.3, False), ring(9, 0.025, 1.1, True)\n" +
+      "(oa, fa), (ob, fb) = w.ring_params(a), w.ring_params(b)\n" +
+      "ca, cb = w.ring_cuts(fa, fb), w.ring_cuts(fb, fa)\n" +
+      "na, nb = len(fa) + sum(map(len, ca)), len(fb) + sum(map(len, cb))\n" +
+      "merged = lambda f, c: [x for i, s in enumerate(f) for x in [s] + [s + t * ((f + [1.0])[i + 1] - s) for t in c[i]]]\n" +
+      "ma, mb = merged(fa, ca), merged(fb, cb)\n" +
+      "area = lambda p, o: sum(p[o[i - 1]][0] * p[o[i]][1] - p[o[i]][0] * p[o[i - 1]][1] for i in range(len(o)))\n" +
+      "print(json.dumps({'na': na, 'nb': nb, 'gap': max(abs(x - y) for x, y in zip(ma, mb)), 'starts': [min(p[1] for p in a) == a[oa[0]][1], min(p[1] for p in b) == b[ob[0]][1]],\n" +
+      " 'ccw': [area(a, oa) > 0, area(b, ob) > 0], 'fr0': [fa[0], fb[0]], 'cuts_in_unit': all(0 < t < 1 for c in ca + cb for t in c),\n" +
+      " 'same': w.ring_cuts([0, 0.5], [0, 0.5]), 'near': w.ring_cuts([0, 0.5], [0, 0.50001, 0.75])}))",
+  );
+  assert.equal(r.na, 12, "6 + 9 vertices, minus the 3 fractions (0, 1/3, 2/3) the two regular rings share");
+  assert.equal(r.nb, 12, "every vertex of one ring gets a partner on the other");
+  assert.ok(r.gap < 1e-9, `paired fractions differ by ${r.gap}`);
+  assert.deepEqual(r.starts, [true, true], "both rings start at their front-most (lowest y) vertex");
+  assert.deepEqual(r.ccw, [true, true], "a clockwise ring is reversed");
+  assert.deepEqual(r.fr0, [0, 0]);
+  assert.ok(r.cuts_in_unit);
+  assert.deepEqual(r.same, [[], []], "coincident fractions add no cuts");
+  assert.deepEqual(r.near, [[], [0.5]], "a fraction within eps of a vertex is that vertex");
+});
+
+test("wave 2 neck: a topological bridge (no overlap seat), stump and smear UVs refilled; pilot smooths mouth normals and pads the Face albedo", () => {
+  const wave2 = readFileSync(path.join(HERE, "..", "scripts", "build_whole_body_wave2.py"), "utf8");
+  assert.match(wave2, /ring_cuts\(fr, other\)/);
+  assert.match(wave2, /bm\.faces\.new\(\(outer\[i\], outer\[\(i \+ 1\) % n\], head\[\(i \+ 1\) % n\], head\[i\]\)\)/);
+  assert.doesNotMatch(wave2, /def seat_neck|NECK_OUTSET/);
+  assert.match(wave2, /assert not seam\["smear_unreached"\]/);
+  assert.match(PILOT_PY, /mouth\["smoothed_loops"\] = smooth_mouth_normals\(/);
+  assert.match(PILOT_PY, /pad_outside\(albedo, face_coverage\(body, polys, fr\) & solid, np\)/);
 });
