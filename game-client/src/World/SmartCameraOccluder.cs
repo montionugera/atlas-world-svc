@@ -61,15 +61,64 @@ namespace AtlasWorld.Client.World
         /// </summary>
         public void RegisterZoneScene(Node3D? zoneRoot)
         {
+            if (zoneRoot == null || !GodotObject.IsInstanceValid(zoneRoot))
+                return;
+            var stack = new Stack<Node>();
+            stack.Push(zoneRoot);
+            while (stack.Count > 0)
+            {
+                Node n = stack.Pop();
+                if (n is MultiMeshInstance3D)
+                    continue;
+                if (n is ZoneAssetAnchor anchor)
+                {
+                    foreach (Node c in anchor.GetChildren())
+                    {
+                        if (c is not Node3D visual || c is StaticBody3D or MultiMeshInstance3D)
+                            continue;
+                        Aabb box = HuntingZoneSceneLoader.LocalVisualAabb(anchor, visual);
+                        if (box.Size.Y >= MinOccluderHeight)
+                            RegisterPropRoot(visual, Mathf.Max(box.Size.X, box.Size.Z) * 0.5f, visual.Scale.X);
+                        break;
+                    }
+                    continue;
+                }
+                foreach (Node c in n.GetChildren())
+                    stack.Push(c);
+            }
         }
+
+        private const float MinOccluderHeight = 1.2f;
+
+        private static SphereShape3D? _probeShape;
+        private static PhysicsShapeQueryParameters3D? _probeParams;
 
         /// <summary>
         /// Collider-raycast pullback: sweeps a <see cref="CameraProbeRadius"/> sphere from <paramref name="focus"/> to
         /// <paramref name="desired"/> against <paramref name="mask"/> and returns the camera position pulled in front of the
         /// first hit (never closer than <see cref="MinCameraDistance"/>). Returns <paramref name="desired"/> when clear.
         /// </summary>
-        public static Vector3 ResolveCameraPullback(PhysicsDirectSpaceState3D space, Vector3 focus, Vector3 desired, uint mask) =>
-            desired;
+        public static Vector3 ResolveCameraPullback(PhysicsDirectSpaceState3D space, Vector3 focus, Vector3 desired, uint mask)
+        {
+            Vector3 delta = desired - focus;
+            float len = delta.Length();
+            if (len < 1e-4f || !float.IsFinite(len))
+                return desired;
+
+            _probeShape ??= new SphereShape3D { Radius = CameraProbeRadius };
+            _probeParams ??= new PhysicsShapeQueryParameters3D { Shape = _probeShape };
+            _probeParams.CollisionMask = mask;
+            _probeParams.Transform = new Transform3D(Basis.Identity, focus);
+            _probeParams.Motion = delta;
+
+            float[] result = space.CastMotion(_probeParams);
+            float safe = result.Length > 0 ? result[0] : 1f;
+            if (safe >= 1f)
+                return desired;
+
+            Vector3 dir = delta / len;
+            return focus + dir * Mathf.Max(MinCameraDistance, safe * len);
+        }
 
         public int RegisteredPropCount => _entries.Count;
         public int CurrentlyFadedPropCount => _currentlyFadedCount;
