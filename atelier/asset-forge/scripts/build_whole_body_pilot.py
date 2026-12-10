@@ -124,6 +124,24 @@ def inpaint_mouth(albedo, np, tol=MOUTH_TOL / 5, grow=3, rounds=400, margin=12):
     return int(bad.sum())
 
 
+def pad_outside(albedo, keep, np, rounds=64):
+    """Texels no Face polygon covers (the render's black background past the jaw, the neck under the chin) bleed
+    into the jaw edge through bilinear filtering and mips as brown patches: edge-extend the covered colours into
+    them, `rounds` px deep, the rest the covered median. In place on an RGBA array; returns texels refilled."""
+    fill, known = albedo[..., :3].copy(), keep.copy()
+    for _ in range(rounds):
+        p = np.pad(fill * known[..., None], ((1, 1), (1, 1), (0, 0)))
+        k = np.pad(known, 1).astype(np.float32)
+        s = p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]
+        n = k[:-2, 1:-1] + k[2:, 1:-1] + k[1:-1, :-2] + k[1:-1, 2:]
+        grow = ~known & (n > 0)
+        fill[grow] = s[grow] / n[grow][:, None]
+        known |= grow
+    fill[~known] = np.median(albedo[keep][:, :3], axis=0)
+    albedo[..., :3] = fill
+    return int((~keep).sum())
+
+
 # ---- Blender helpers shared with build_whole_body_wave2.py -------------------------------------------
 def reset():
     import bpy
@@ -456,7 +474,31 @@ def blender_main(argv):
             for kb in keys:
                 kb.data[i].co += off
             moved += 1
-        return {"flattened_verts": moved, "ring_verts": len(ring)}
+        return {"flattened_verts": moved, "ring_verts": len(ring), "coef": [float(c) for c in coef]}
+
+    def smooth_mouth_normals(body, centre, coef):
+        """The flattened zone kept its lip facets, which shade as a V under the nose: every corner inside MOUTH_RING
+        takes the fitted cheek/chin surface normal (the surrounding face's), fading back to its own at the ring. Runs
+        after the FaceMouth drop, so no later topology change re-derives these corners."""
+        me, mw = body.data, body.matrix_world
+        ell = [math.hypot((c.x - centre.x) / MOUTH_ZONE_M[0], (c.z - centre.z) / MOUTH_ZONE_M[1])
+               for c in (mw @ v.co for v in me.vertices)]
+        me.update()
+        normals = [n.vector.copy() for n in me.corner_normals]
+        to_local = mw.to_3x3().inverted().transposed()
+        _, c1, c2, c3, c4, c5 = coef
+        done = 0
+        for lp in me.loops:
+            i = lp.vertex_index
+            c = mw @ me.vertices[i].co
+            if ell[i] >= MOUTH_RING or c.y > centre.y + 0.012:
+                continue
+            x, z = c.x - centre.x, c.z - centre.z
+            n = (to_local @ Vector((c1 + 2 * c3 * x + c5 * z, -1.0, c2 + 2 * c4 * z + c5 * x))).normalized()
+            normals[lp.index] = normals[lp.index].lerp(n, 1.0 - smoothstep(1.0, MOUTH_RING, ell[i])).normalized()
+            done += 1
+        me.normals_split_custom_set(normals)
+        return done
 
     # ---- unified Face material --------------------------------------------------------------------------------
     def frame(head_z):
@@ -562,6 +604,7 @@ def blender_main(argv):
     def bake_face(body, fr, tmp, mat_factors=None):
         albedo = front_render(body, fr, lambda m: None if any(k in m.name for k in NOT_BAKED)
                               else (None, alpha_mat(m), image_of(m)), tmp + ".albedo.png", mat_factors)
+        solid = albedo[..., 3] > 0.99  # the silhouette's anti-aliased texels are darkened by the clear background
         albedo[..., 3] = 1.0
 
         def mask_shade(m):
@@ -595,7 +638,32 @@ def blender_main(argv):
         report.setdefault("mouth_patch", {"uv": MOUTH_UV, "inpainted_px": inpainted, "defect_px": len(bad)})
         brow = front_render(body, fr, lambda m: ((1, 1, 1), True, image_of(m)) if "FaceBrow" in m.name else None,
                             tmp + ".brow.png")
-        return albedo, mask, brow
+        return albedo, mask, brow, solid
+
+    def face_coverage(body, polys, fr, grow=2):
+        """Bottom-up BAKE_PX mask of the texels the Face polygons' front projection covers, grown `grow` px."""
+        x0, x1, z0, z1 = fr
+        keep = np.zeros((BAKE_PX, BAKE_PX), dtype=bool)
+        mw = body.matrix_world
+        for pi in polys:
+            p = body.data.polygons[pi]
+            uv = [((c.x - x0) / (x1 - x0) * BAKE_PX, (c.z - z0) / (z1 - z0) * BAKE_PX)
+                  for c in (mw @ body.data.vertices[v].co for v in p.vertices)]
+            for a, b, c in ((uv[0], uv[k], uv[k + 1]) for k in range(1, len(uv) - 1)):
+                (c0, c1), (r0, r1) = [(max(0, int(min(t) - 1)), min(BAKE_PX, int(max(t) + 2))) for t in zip(a, b, c)]
+                if c0 >= c1 or r0 >= r1:
+                    continue
+                yy, xx = np.mgrid[r0:r1, c0:c1] + 0.5
+                d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+                if abs(d) < 1e-9:
+                    continue
+                l0 = ((b[1] - c[1]) * (xx - c[0]) + (c[0] - b[0]) * (yy - c[1])) / d
+                l1 = ((c[1] - a[1]) * (xx - c[0]) + (a[0] - c[0]) * (yy - c[1])) / d
+                keep[r0:r1, c0:c1] |= (l0 >= 0) & (l1 >= 0) & (l0 + l1 <= 1)
+        for _ in range(grow):
+            p = np.pad(keep, 1)
+            keep = keep | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+        return keep
 
     def assign_face(body, polys, fr, albedo_img):
         x0, x1, z0, z1 = fr
@@ -782,11 +850,14 @@ def blender_main(argv):
         mouth = seal_mouth(body, joint(arm, "Head"))
         fr = frame(head_z)
         cap = cap_scalp(body, centre, hair_bvhs([os.path.join(cache, h) for h in HAIRS]))
-        albedo, mask, brow = bake_face(body, fr, tmp, mat_factors)  # after the cap: bake and Face UVs see the final rest shape
+        albedo, mask, brow, solid = bake_face(body, fr, tmp, mat_factors)  # after the cap: bake and Face UVs see the final rest shape
         drop_material_polys(body, DROPPED_AFTER_BAKE)
         open_edges = open_skin_edges(body)
         assert open_edges == 0, f"{name}: {open_edges} open skin edges (the whole-body skin must be closed)"
-        polys = face_polys(body, fr, Vector(mouth.pop("centre")))
+        mouth_centre = Vector(mouth.pop("centre"))
+        mouth["smoothed_loops"] = smooth_mouth_normals(body, mouth_centre, mouth.pop("coef"))
+        polys = face_polys(body, fr, mouth_centre)
+        mouth["albedo_padded_px"] = pad_outside(albedo, face_coverage(body, polys, fr) & solid, np)
         albedo_img = packed_png(albedo, tmp + ".face.png")
         if shared is None:
             shared = {"iris_mask_standard.png": mask, **eyebrows(brow, fr)}
@@ -827,9 +898,9 @@ def blender_main(argv):
     print(json.dumps(report, indent=2))
 
 
-def render_sheet(sheet, cache, import_glb, reset, pixels, save_png, np, outfits=OUTFITS):
-    """4 views (front, 3/4, side, back) + face and crown close-ups per row: each outfit bare (capped scalp), then
-    with the long-wave wig."""
+def render_sheet(sheet, cache, import_glb, reset, pixels, save_png, np, outfits=OUTFITS, neck=False):
+    """4 views (front, 3/4, side, back) + face and crown close-ups per row (+ back and side neck close-ups with
+    `neck`): each outfit bare (capped scalp), then with the long-wave wig."""
     import bpy
     rows = []
     for name in outfits:
@@ -854,8 +925,10 @@ def render_sheet(sheet, cache, import_glb, reset, pixels, save_png, np, outfits=
             cam.data.type, cam.data.ortho_scale = "ORTHO", 1.5
             tiles = []
             head = arm.matrix_world @ arm.data.bones["Head"].head_local
+            nz = (arm.matrix_world @ arm.data.bones["neck"].head_local).z - 0.01
             for deg, z, scale in [(d, 0.70, 1.5) for d in (0, 35, 90, 180)] + [(0, head.z + 0.06, 0.30),
-                                                                            (145, head.z + 0.08, 0.30)]:
+                                                                            (145, head.z + 0.08, 0.30)] + (
+                    [(180, nz, 0.15), (90, nz, 0.15)] if neck else []):
                 a = math.radians(deg)
                 cam.data.ortho_scale = scale
                 cam.location = (3 * math.sin(a), -3 * math.cos(a), z)
@@ -869,7 +942,8 @@ def render_sheet(sheet, cache, import_glb, reset, pixels, save_png, np, outfits=
     os.makedirs(os.path.dirname(sheet), exist_ok=True)
     save_png(np.concatenate(rows[::-1], axis=0), sheet)  # Blender rows are bottom-up: first outfit on top
     return {"path": sheet, "rows": [f"{n} {'+ ' + HAIRS[0] if h else 'bare scalp'}" for n in outfits
-                                    for h in (None, HAIRS[0])], "cols": ["front", "3/4", "side", "back", "face close-up", "crown 3/4-back close-up"]}
+                                    for h in (None, HAIRS[0])], "cols": ["front", "3/4", "side", "back", "face close-up", "crown 3/4-back close-up"]
+            + (["back neck close-up", "side neck close-up"] if neck else [])}
 
 
 def self_check(stage, cache, slots_path, outfits):

@@ -6,12 +6,14 @@ Run after `build_whole_body_pilot.py --only elf_f_hearthbloom_scout`. Per hero:
     re-tints the skin to the face tone, ARMATURE_AUTO-binds onto the 24 master joints (+ sec_hem_* chains, rigid
     locks) and seats the neck stump flush inside the base face neck;
   - the scout's head (Face + Head_SKIN: sealed, inpainted mouth, capped scalp, 5 eye morphs, canonical Face UVs)
-    is cut at that same face-neck rim and joined onto the hero body on the hero armature.
+    is cut just above the face rim, the hero body just under it (dropping formula B's NECK_SKIN stump and fixing
+    its smeared collar UVs), and the two neck rings are resampled to one count and bridged into one surface.
 The three outfits merge into elf_f_whole_body.slots.json; each hero must pass validate.mjs --kind wholeBodyOutfit.
 Meshy sources are private inputs: outputs go only to the gitignored studio-cache.
 
   blender -b --factory-startup --python atelier/asset-forge/scripts/build_whole_body_wave2.py -- \
-      --cache-dir game-client/studio-cache [--glaze-src <glb>] [--vanguard-src <glb>] [--sheet <png>]
+      --cache-dir game-client/studio-cache [--glaze-src <glb>] [--vanguard-src <glb>] [--sheet <png>] \\
+      [--formula-b-dir <dir>]
 """
 
 import argparse
@@ -45,13 +47,15 @@ HEROES = {
 HERO_RIGHTS = ("owner-generated Meshy AI hero outfit (private input, never committed, not CC0) on the CC0 VRoid "
                f"head of {SCOUT}; F-403 build_whole_body_wave2.py")
 HEAD_MATERIALS = ("Face", "Head_SKIN", "Body_SKIN")  # the donor neck runs on into Body_SKIN
-NECK_SEAT_MM = 3.0  # recipe budgets.neckSeamStepMm
-NECK_R = 0.05  # the neck (stump and donor column) lies within this of the neck axis
-NECK_RAY_M = 0.12  # reaches the stump from any head neck vertex
-NECK_OUTSET = 0.0007  # head neck skin sits this far outside the stump (formula B hug_neck inset)
-NECK_CUT_M = 0.008  # the head is cut this far above the stump top, under the donor trapezius flare
-NECK_TUCK_M = 0.006  # the bridged neck strip reaches this far below the stump top
-NECK_HOLD_M, NECK_FADE_M = 0.004, 0.03  # seat fully up to this far above the stump top, then taper out
+NECK_BAND_R = 0.06  # the neck (stump, collar walls and donor column) lies within this of the neck axis
+BODY_CUT_BELOW_RIM_M = 0.002  # formula B paints the stump NECK_SKIN from this far under the face rim up: cut here
+NECK_BRIDGE_M = 0.042  # the head is cut this far above the body ring, in the donor neck column (its trapezius flares out under ~1.15 m)
+BRIDGE_ROWS = 6  # quad rows up the bridge: an eased loft that bends with the neck joint inside it
+UV_JUMP = 0.05  # a bridge face whose donor-projected corner UVs spread wider than this straddles a UV seam
+BRIDGE_LEAN = 0.6  # the bridge's widest radial step per unit of its height (~31 deg off vertical): no ledge
+NECK_SMOOTH_M = 0.008  # corners this far either side of the bridge take the smooth vertex normal
+SMEAR_DENSITY = 0.25  # a collar face squeezed under this share of the median texel density is a smear sliver
+STRIP_LO = 1012 / 1024  # build_formula_b_character.py STRIP_LO: atlas texels at or past this are its NECK_SKIN strip
 PIVOT_XZ_M, PIVOT_MARGIN_M = 0.1, 0.003  # validate.mjs PIVOT_XZ_TOLERANCE
 HEM_Y0_M = 0.12  # fit_footprint squeezes the hem only behind this (Blender +Y is the back)
 
@@ -66,17 +70,40 @@ def hero_recipe(recipe, sources, collapse):
     return out
 
 
+def ring_params(xy):
+    """A closed 2D ring's vertex order (counter-clockwise seen from above, from its front-most, lowest-y, vertex) and
+    each ordered vertex's arc-length fraction, ascending from 0."""
+    n = len(xy)
+    area = sum(xy[i - 1][0] * xy[i][1] - xy[i][0] * xy[i - 1][1] for i in range(n))
+    order = list(range(n)) if area > 0 else list(range(n))[::-1]
+    k = order.index(min(order, key=lambda i: xy[i][1]))
+    order = order[k:] + order[:k]
+    seg = [math.dist(xy[order[i]], xy[order[(i + 1) % n]]) for i in range(n)]
+    fr = [0.0]
+    for d in seg[:-1]:
+        fr.append(fr[-1] + d / sum(seg))
+    return order, fr
+
+
+def ring_cuts(src, dst, eps=1e-4):
+    """For each edge of a ring whose vertices sit at arc fractions `src` (ascending from 0), the fractions along that
+    edge where a vertex of the other ring (`dst`) falls, skipping any within `eps` of a src vertex. Cutting both rings
+    so gives each a vertex at every fraction of the other: equal counts that pair one to one, in order."""
+    return [[(d - a) / (b - a) for d in dst if a + eps < d < b - eps] for a, b in zip(src, list(src[1:]) + [1.0])]
+
+
 def blender_main(argv):
     import bmesh
     import bpy
     import numpy as np
-    from mathutils import Matrix, Vector
+    from mathutils import Matrix, Vector, geometry
     from mathutils.bvhtree import BVHTree
 
     ap = argparse.ArgumentParser(prog="build_whole_body_wave2.py")
     ap.add_argument("--cache-dir", required=True)
     ap.add_argument("--glaze-src", default=HEROES["elf_f_glaze_singer"][1])
     ap.add_argument("--vanguard-src", default=HEROES["elf_f_silvercrest_vanguard"][1])
+    ap.add_argument("--formula-b-dir", help="reuse this earlier formula B output dir (kept) instead of rebuilding")
     ap.add_argument("--sheet", default=f"{REVIEWS}/whole-body-pilot/wave2-blender-turnaround.png")
     args = ap.parse_args(argv)
     cache = os.path.abspath(args.cache_dir)
@@ -87,26 +114,35 @@ def blender_main(argv):
     config = read_json(os.path.join(FORGE, "forge.config.json"))
     scalp = config["scalpClearance"]
     face_name = config["kinds"]["wholeBodyOutfit"]["faceMaterialName"]
-    work = os.path.join(cache, ".wave2_formula_b")
-    shutil.rmtree(work, ignore_errors=True)
-    os.makedirs(work)
-    recipe_path = os.path.join(work, "recipe.json")
+    work = os.path.abspath(args.formula_b_dir) if args.formula_b_dir else os.path.join(cache, ".wave2_formula_b")
     recipe = hero_recipe(read_json(os.path.join(FORGE, "recipes", "formula_b_linde.json")), sources,
                          {n: c for n, (_, _, c) in HEROES.items()})
-    Path(recipe_path).write_text(json.dumps(recipe, indent=2))
-    subprocess.run([bpy.app.binary_path, "-b", "--factory-startup", "--python",
-                    os.path.join(HERE, "build_formula_b_character.py"), "--", "--recipe", recipe_path,
-                    "--sources-dir", work, "--out-dir", work, "--no-stamp"], check=True)
+    if not args.formula_b_dir:
+        shutil.rmtree(work, ignore_errors=True)
+        os.makedirs(work)
+        recipe_path = os.path.join(work, "recipe.json")
+        Path(recipe_path).write_text(json.dumps(recipe, indent=2))
+        subprocess.run([bpy.app.binary_path, "-b", "--factory-startup", "--python",
+                        os.path.join(HERE, "build_formula_b_character.py"), "--", "--recipe", recipe_path,
+                        "--sources-dir", work, "--out-dir", work, "--no-stamp"], check=True)
     fb = read_json(os.path.join(work, recipe["report"]))
 
     def keep_head(body, z_cut):
         """Only the scout's head and neck skin above z_cut, where the donor neck is still a clean column (below it
-        the trapezius flares out past the hero collar); the plane cut interpolates every shape key."""
+        the trapezius flares out past the hero collar); the plane cut interpolates every shape key. Returns the uncut
+        skin as (BVH, [(triangle corners, corner UVs, material name)]): the neck bridge samples its texture there."""
         names = [m.name for m in body.data.materials]
         bm = bmesh.new()
         bm.from_mesh(body.data)
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if names[f.material_index] not in HEAD_MATERIALS],
                          context="FACES")
+        skin = bm.copy()
+        bmesh.ops.triangulate(skin, faces=skin.faces[:])
+        skin.faces.ensure_lookup_table()
+        suv = skin.loops.layers.uv.active
+        donor = (BVHTree.FromBMesh(skin), [([lp.vert.co.copy() for lp in f.loops], [lp[suv].uv.to_3d() for lp in f.loops],
+                                            names[f.material_index]) for f in skin.faces])
+        skin.free()
         bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-5,
                                plane_co=(0, 0, z_cut), plane_no=(0, 0, 1), clear_inner=True)
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
@@ -116,6 +152,7 @@ def blender_main(argv):
         body.select_set(True)
         bpy.context.view_layer.objects.active = body
         bpy.ops.object.material_slot_remove_unused()
+        return donor
 
     def root_hem_chains(arm):
         """validate.mjs roots sec_* chains on the spine/hips/shoulders: formula B's front tails ride the thigh."""
@@ -141,73 +178,202 @@ def blender_main(argv):
                 v.co.y = HEM_Y0_M + (v.co.y - HEM_Y0_M) * k
         return round(-2 * back * 1000, 2)
 
-    def bridge_neck(head, top):
-        """Bridge the head down onto the hero neck stump: its open bottom edge (the clean neck cut, and higher at the
-        back where the scout's collar covered the skin) is extruded straight down to NECK_TUCK_M under the stump
-        top, one quad per edge, for seat_neck to lay onto the stump wall."""
-        bm = bmesh.new()
-        bm.from_mesh(head.data)
-        open_edges = [e for e in bm.edges if e.is_boundary]
-        old, todo = set(), [min((v for e in open_edges for v in e.verts), key=lambda v: v.co.z)]
-        while todo:  # the whole open loop through the lowest open vertex: the neck edge
-            v = todo.pop()
-            if v not in old:
-                old.add(v)
-                todo += [e.other_vert(v) for e in v.link_edges if e.is_boundary]
-        rim = [e for e in open_edges if all(v in old for v in e.verts)]
-        geom = bmesh.ops.extrude_edge_only(bm, edges=rim)["geom"]
-        new = [g for g in geom if isinstance(g, bmesh.types.BMVert)]
+    def ring_of(edges):
+        """The boundary edges as one ordered closed vertex ring, or None when they are an open arc or branch."""
+        nxt = {}
+        for e in edges:
+            a, b = e.verts
+            nxt.setdefault(a, []).append(b)
+            nxt.setdefault(b, []).append(a)
+        if any(len(n) != 2 for n in nxt.values()):
+            return None
+        ring = [edges[0].verts[0], edges[0].verts[1]]
+        while len(ring) < len(nxt):
+            ring.append(next(n for n in nxt[ring[-1]] if n is not ring[-2]))
+        return ring if ring[0] in nxt[ring[-1]] else None
+
+    def boundary_loops(bm, keep):
+        """Connected boundary-edge components whose every vertex passes keep(v)."""
+        todo = dict.fromkeys(e for e in bm.edges if e.is_boundary and all(keep(v) for v in e.verts))
+        out = []
+        while todo:
+            comp, stack = [], [todo.popitem()[0]]
+            while stack:
+                e = stack.pop()
+                comp.append(e)
+                for v in e.verts:
+                    for o in v.link_edges:
+                        if o in todo:
+                            del todo[o]
+                            stack.append(o)
+            out.append(comp)
+        return out
+
+    def fix_smear(bm, cloth, axis, z_lo):
+        """Collar faces the formula B neck seat squeezed to a sliver of UV space smear one Meshy texel into a
+        white/gold streak, and the NECK_SKIN stump faces left under the cut show its lighter skin: each such face in
+        the neck band takes the UV centre of an edge-adjacent well-mapped cloth face (spreading inward round by
+        round), so the band reads as its neighbouring fabric."""
         uv = bm.loops.layers.uv.active
-        for f in (g for g in geom if isinstance(g, bmesh.types.BMFace)):  # one inner skin texel per strip quad
-            src = next(o for e in f.edges if e in rim for o in e.link_faces if o is not f)
-            mean = sum((lp[uv].uv for lp in src.loops), Vector((0, 0))) / len(src.loops)
-            for lp in f.loops:
-                lp[uv].uv = mean
-        layers = bm.verts.layers.shape.values()
-        for v in new:
-            v.co.z = min(v.co.z, top - NECK_TUCK_M)
-            for lay in layers:
-                v[lay] = v.co
-        bm.to_mesh(head.data)
-        bm.free()
-        return len(new)
 
-    def face_verts(head):
-        """Vertices of the Face surface: its UVs are the front projection, so the neck work never moves them."""
-        face = [m.name for m in head.data.materials].index(face_name)
-        return {i for p in head.data.polygons if p.material_index == face for i in p.vertices}
+        def density(f):
+            """Texels per metre along the face's most squeezed direction (the smaller singular value of its first
+            triangle's 3D -> UV map): a sliver in UV space streaks even when its area looks fine."""
+            (p0, p1, p2), (u0, u1, u2) = ([lp.vert.co for lp in f.loops[:3]], [lp[uv].uv for lp in f.loops[:3]])
+            e1, e2 = p1 - p0, p2 - p0
+            x1 = e1.length
+            if x1 < 1e-9 or e1.cross(e2).length < 1e-12:
+                return None
+            x2, y2 = e2.dot(e1) / x1, e1.cross(e2).length / x1
+            a, b = u1 - u0, u2 - u0
+            j = ((a.x / x1, (b.x - a.x * x2 / x1) / y2), (a.y / x1, (b.y - a.y * x2 / x1) / y2))
+            fro = sum(c * c for r in j for c in r)
+            det = abs(j[0][0] * j[1][1] - j[0][1] * j[1][0])
+            return math.sqrt(max(0.0, (fro - math.sqrt(max(0.0, fro * fro - 4 * det * det))) / 2))
 
-    def seat_neck(head, outfit, axis, top):
-        """Seat the bridged neck strip NECK_OUTSET outside the hero neck stump, radially from the neck axis, fading
-        out above the stump top so the donor neck keeps its shape; every shape key gets the same offset. Returns the
-        widest gap left between the head's open neck edge and the stump."""
-        tree = BVHTree.FromPolygons([v.co for v in outfit.data.vertices], [p.vertices[:] for p in outfit.data.polygons])
-        keys = head.data.shape_keys.key_blocks
-        moved = missed = 0
-        fixed = face_verts(head)
-        for v in head.data.vertices:
-            w = 1.0 - smoothstep(top + NECK_HOLD_M, top + NECK_FADE_M, v.co.z)
-            d = Vector((v.co.x - axis.x, v.co.y - axis.y, 0))
-            if w <= 0 or d.length < 1e-6 or v.index in fixed or (d.length > NECK_R and v.co.z > top):  # jaw stays
-                continue
-            hit = tree.ray_cast(Vector((axis.x, axis.y, min(v.co.z, top - 0.001))), d.normalized(), NECK_RAY_M)
-            if hit[0] is None:
-                missed += 1
-                continue
-            off = (hit[0] + d.normalized() * NECK_OUTSET - v.co) * w
-            off.z = 0
-            for kb in keys:
-                kb.data[v.index].co += off
-            v.co += off
-            moved += 1
-        assert not missed, f"{missed} neck vertices found no hero neck stump to seat on"
+        def strip(f):
+            return all(lp[uv].uv.x >= STRIP_LO or lp[uv].uv.y >= STRIP_LO for lp in f.loops)
+        cl = [f for f in bm.faces if f.material_index == cloth]
+        dens = {f: density(f) for f in cl}
+        known = sorted(d for f, d in dens.items() if d and not strip(f))
+        med = known[len(known) // 2]
+        in_band = lambda c: c.z > z_lo and math.hypot(c.x - axis.x, c.y - axis.y) < NECK_BAND_R  # noqa: E731
+        bad = dict.fromkeys(f for f in cl if in_band(f.calc_center_median()) and (strip(f) or dens[f] is None
+                                                                                or dens[f] < SMEAR_DENSITY * med))
+        found, stump = len(bad), sum(map(strip, bad))
+        while bad:
+            done = {}
+            for f in bad:
+                good = [(e.calc_length(), g) for e in f.edges for g in e.link_faces
+                        if g is not f and g.material_index == cloth and g not in bad]
+                if good:
+                    g = max(good, key=lambda t: t[0])[1]
+                    done[f] = sum((lp[uv].uv for lp in g.loops), Vector((0, 0))) / len(g.loops)
+            if not done:
+                break
+            for f, c in done.items():
+                for lp in f.loops:
+                    lp[uv].uv = c
+            for f in done:
+                del bad[f]
+        return {"smear_faces": found - stump, "stump_faces_recoloured": stump, "smear_unreached": len(bad),
+                "uv_density_median": round(med, 4)}
+
+    def bridge_neck(body, donor, head_mats, cloth, axis, z_b, z_h):
+        """A real topological join: the hero body is cut at the clean horizontal ring z_b (under formula B's lighter
+        NECK_SKIN stump), the head was cut at z_h; the outermost full body ring and the head's neck ring are resampled
+        to the same arc-length fractions (ring_cuts) and joined by BRIDGE_ROWS quad rows. The bridge is head skin (each
+        column takes its head vertex's texel), its vertices interpolate both sides' weights and shape keys, and every
+        outward corner near the seam gets the smooth vertex normal."""
         bm = bmesh.new()
-        bm.from_mesh(head.data)
-        edge = {v.index for e in bm.edges if e.is_boundary for v in e.verts if v.co.z < top}
+        bm.from_mesh(body.data)
+        rad = lambda co: math.hypot(co.x - axis.x, co.y - axis.y)  # noqa: E731
+        band = [v for v in bm.verts if rad(v.co) < NECK_BAND_R and z_b - 0.05 < v.co.z < z_h + 0.03]
+        bmesh.ops.remove_doubles(bm, verts=band, dist=1e-6)  # glTF splits every UV seam: weld them into one surface
+        near = [f for f in bm.faces if f.material_index == cloth and any(rad(v.co) < NECK_BAND_R and v.co.z > z_b - 0.01
+                                                                          for v in f.verts)]
+        edges = list(dict.fromkeys(e for f in near for e in f.edges))  # ordered: set order follows memory addresses
+        bmesh.ops.bisect_plane(bm, geom=near + edges + list(dict.fromkeys(v for e in edges for v in e.verts)), dist=1e-5,
+                               plane_co=(0, 0, z_b), plane_no=(0, 0, 1))
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index == cloth and rad(f.calc_center_median())
+                                   < NECK_BAND_R and f.calc_center_median().z > z_b], context="FACES")
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+        smear = fix_smear(bm, cloth, axis, z_b - 0.045)
+        at_b = lambda v: abs(v.co.z - z_b) < 1e-4 and rad(v.co) < NECK_BAND_R  # noqa: E731
+        body_loops = [r for r in map(ring_of, boundary_loops(bm, at_b)) if r]
+        sweep = lambda r: abs(sum(math.remainder(math.atan2(b.co.y - axis.y, b.co.x - axis.x)  # noqa: E731
+                                                 - math.atan2(a.co.y - axis.y, a.co.x - axis.x), math.tau)
+                                  for a, b in zip(r, r[1:] + r[:1])))
+        full = [r for r in body_loops if sweep(r) > math.pi]  # winds once round the neck axis
+        assert full, f"no body ring round the neck at z {z_b:.4f}: {[len(r) for r in body_loops]} closed rings"
+        outer = max(full, key=lambda r: sum(rad(v.co) for v in r) / len(r))
+        heads = [ring_of(c) for c in boundary_loops(bm, lambda v: v.co.z < z_h + 1e-4 and rad(v.co) < NECK_BAND_R and any(
+            f.material_index in head_mats for f in v.link_faces))]
+        assert len(heads) == 1 and heads[0], f"head neck has {len(heads)} open boundaries, not one ring at z {z_h:.4f}"
+        rings = []
+        for r in (outer, heads[0]):
+            order, fr = ring_params([v.co.xy[:] for v in r])
+            rings.append(([r[i] for i in order], fr))
+        dw = bm.verts.layers.deform.active
+        resampled = []
+        for (ring, fr), (_, other) in zip(rings, rings[::-1]):
+            out = []
+            for i, ts in enumerate(ring_cuts(fr, other)):
+                cur, end, done = ring[i], ring[(i + 1) % len(ring)], 0.0
+                out.append(cur)
+                for t in ts:
+                    cur = bmesh.utils.edge_split(bm.edges.get((cur, end)), cur, (t - done) / (1 - done))[1]
+                    out.append(cur)
+                    done = t
+            resampled.append(out)
+        outer, head = resampled
+        assert len(outer) == len(head), f"resampled rings differ: {len(outer)} vs {len(head)}"
+        assert all(v[dw] for v in outer + head), "a resampled ring vertex lost its skin weights"
+        n = len(head)
+        uv = bm.loops.layers.uv.active
+        skin = next(f for v in head for f in v.link_faces).material_index
+        texel = {v: next(iter(v.link_loops))[uv].uv.copy() for v in head}
+        cx, cy = (sum(v.co[k] for v in head) / n for k in (0, 1))
+        steps = [abs(math.hypot(a.co.x - cx, a.co.y - cy) - math.hypot(b.co.x - cx, b.co.y - cy))
+                 for a, b in zip(outer, head)]
+        quads = [bm.faces.new((outer[i], outer[(i + 1) % n], head[(i + 1) % n], head[i])) for i in range(n)]
+        shapes = bm.verts.layers.shape.values()
+        cols = []
+        for h, b in zip(head, outer):  # each rung split into BRIDGE_ROWS, eased off both rings: no crease at either
+            col, cur, done = [h], h, 0.0
+            for k in range(1, BRIDGE_ROWS):
+                t = k / BRIDGE_ROWS
+                cur = bmesh.utils.edge_split(bm.edges.get((cur, b)), cur, (t - done) / (1 - done))[1]
+                done = t
+                move = (h.co.xy.lerp(b.co.xy, smoothstep(0.0, 1.0, t)) - cur.co.xy).to_3d()
+                assert all((cur[lay] - cur.co).length < 1e-4 for lay in shapes), "a bridge vertex lost its shape keys"
+                cur.co += move
+                for lay in shapes:
+                    cur[lay] += move
+                col.append(cur)
+            cols.append(col + [b])
+        for i in range(n):
+            for k in range(1, BRIDGE_ROWS):
+                bmesh.ops.connect_verts(bm, verts=[cols[i][k], cols[(i + 1) % n][k]])
+        top_of = {v: c[0] for c in cols for v in c}
+        bridge = [f for f in dict.fromkeys(f for c in cols for v in c for f in v.link_faces)
+                  if all(v in top_of for v in f.verts)]
+        assert len(bridge) == n * BRIDGE_ROWS, f"bridge has {len(bridge)} faces, expected {n * BRIDGE_ROWS}"
+        tree, tris = donor
+        skin_name = body.data.materials[skin].name
+
+        def donor_uv(co):
+            loc, _, i, _ = tree.find_nearest(co)
+            vs, uvs, mat = tris[i]
+            return geometry.barycentric_transform(loc, *vs, *uvs).xy if mat == skin_name else None
+        column = 0
+        for f in bridge:
+            f.material_index, f.smooth = skin, True
+            got = [donor_uv(lp.vert.co) for lp in f.loops]
+            if None in got or max((a - b).length for a in got for b in got) > UV_JUMP:
+                mid = donor_uv(f.calc_center_median())  # straddles a donor UV seam: one texel, its centre's
+                got = [mid or texel[top_of[lp.vert]] for lp in f.loops]
+                column += 1
+            for lp, u in zip(f.loops, got):
+                lp[uv].uv = u
+        bmesh.ops.recalc_face_normals(bm, faces=bridge)
+        bm.normal_update()
+        seam = {v.index: v.normal.copy() for v in bm.verts if rad(v.co) < NECK_BAND_R
+                and z_b - NECK_SMOOTH_M < v.co.z < z_h + NECK_SMOOTH_M
+                and v.normal.x * (v.co.x - axis.x) + v.normal.y * (v.co.y - axis.y) > 0}  # the lining keeps its own
+        bm.to_mesh(body.data)
         bm.free()
-        gaps = [tree.find_nearest(head.data.vertices[i].co)[3] for i in edge]
-        assert gaps, "the head has no open neck edge"
-        return {"moved_verts": moved, "edge_verts": len(gaps), "max_gap_mm": round(max(gaps) * 1000, 2)}
+        me = body.data
+        me.update()
+        normals = [n.vector.copy() for n in me.corner_normals]
+        for lp in me.loops:
+            if lp.vertex_index in seam:
+                normals[lp.index] = seam[lp.vertex_index]
+        me.normals_split_custom_set(normals)
+        return {"ring_verts": n, "body_rings_at_cut": len(body_loops), "bridge_faces": len(bridge),
+                "bridge_faces_flat_uv": column,
+                "max_radial_step_mm": round(max(steps) * 1000, 2), "bridge_height_mm": round((z_h - z_b) * 1000, 1),
+                "seam_smoothed_verts": len(seam), **smear}
 
     def scalp_clearance_mm(body, arm):
         """validate.mjs rule: every crown vertex vs the first inward ray hit on each fitted wig, the worst one."""
@@ -251,14 +417,11 @@ def blender_main(argv):
         scout_arm, (head,) = import_glb(scout_glb)
         arm, (outfit,) = import_glb(os.path.join(work, name + ".glb"))
         assert head.matrix_world == outfit.matrix_world == Matrix.Identity(4), "imported meshes must sit at identity"
-        axis = arm.data.bones["neck"].head_local
-        top = max(v.co.z for v in outfit.data.vertices if math.hypot(v.co.x - axis.x, v.co.y - axis.y) < NECK_R)
+        axis = arm.data.bones["neck"].head_local.copy()  # a live view: root_hem_chains rebuilds the bones
+        z_b = fb[name]["neck_hug"]["face_rim_z"] - BODY_CUT_BELOW_RIM_M
         sec_rerooted = root_hem_chains(arm)
         hem_squeeze_mm = fit_footprint(outfit)
-        keep_head(head, top + NECK_CUT_M)
-        bridged = bridge_neck(head, top)
-        seat = dict(seat_neck(head, outfit, axis, top), bridged_verts=bridged)
-        assert seat["max_gap_mm"] <= NECK_SEAT_MM, f"{name}: head neck edge sits {seat} off the hero neck stump"
+        donor = keep_head(head, z_b + NECK_BRIDGE_M)
         mw = head.matrix_world.copy()
         head.parent = arm
         head.matrix_world = mw
@@ -273,6 +436,11 @@ def blender_main(argv):
         bpy.ops.object.join()
         body = head
         body.name = body.data.name = "WholeBody"
+        names = [m.name for m in body.data.materials]
+        seam = bridge_neck(body, donor, {names.index(n) for n in HEAD_MATERIALS if n in names}, names.index("Outfit_CLOTH"),
+                           axis, z_b, z_b + NECK_BRIDGE_M)
+        assert seam["max_radial_step_mm"] <= BRIDGE_LEAN * seam["bridge_height_mm"], f"{name}: neck bridge leans {seam}"
+        assert not seam["smear_unreached"], f"{name}: neck band left {seam}"
         face = next(m for m in body.data.materials if m.name == face_name)
         bad = mouth_defects(pixels(image_of(face))[::-1])
         assert not bad, f"{name}: Face mouth patch has {len(bad)} lip/gloss texels"
@@ -287,8 +455,8 @@ def blender_main(argv):
         mm, deg, _ = rest_parity({k: v for k, v in rest_pose(out).items() if k in base_rest}, base_rest)
         report["heroes"][name] = {
             "tris": sum(len(p.vertices) - 2 for p in body.data.polygons), "bytes": os.path.getsize(out),
-            "outfit_tris": fb[name]["tris"], "neck_seat": seat, "sec_rerooted_to_hips": sec_rerooted,
-            "back_hem_squeeze_mm": hem_squeeze_mm, "neck_stump_top_z": round(top, 4),
+            "outfit_tris": fb[name]["tris"], "neck_bridge": seam, "sec_rerooted_to_hips": sec_rerooted,
+            "back_hem_squeeze_mm": hem_squeeze_mm, "body_cut_z": round(z_b, 4),
             "rest_max_mm": round(mm, 4), "rest_max_deg": round(deg, 5), "scalp_clearance": clearance,
             "mouth_defect_px": len(bad), "morphs": keys, "sec_bones": fb[name]["sec_bones"],
             "materials": sorted(m.name for m in body.data.materials), "source": sources[name]}
@@ -300,8 +468,9 @@ def blender_main(argv):
     for f in os.listdir(stage):
         os.replace(os.path.join(stage, f), os.path.join(cache, f))
     os.rmdir(stage)
-    shutil.rmtree(work)
-    report["sheet"] = render_sheet(args.sheet, cache, import_glb, reset, pixels, save_png, np, HEROES)
+    if not args.formula_b_dir:
+        shutil.rmtree(work)
+    report["sheet"] = render_sheet(args.sheet, cache, import_glb, reset, pixels, save_png, np, HEROES, neck=True)
     Path(cache, "whole_body_wave2_report.json").write_text(json.dumps(report, indent=2))
     print("WHOLE_BODY_WAVE2_REPORT " + json.dumps(report, indent=2))
 

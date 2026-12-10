@@ -718,3 +718,39 @@ test("hero_recipe: the two heroes reuse the formula B outfit entries, minus cape
   assert.equal(r.outfits.elf_f_glaze_singer.hemChains, true);
   assert.equal(r.outfits.elf_f_silvercrest_vanguard.rigid.length, 4);
 });
+
+test("ring_params + ring_cuts: two neck rings of different counts resample to equal counts that pair in order", () => {
+  const r = py(
+    "import math, build_whole_body_wave2 as w\n" +
+      "ring = lambda n, r, ph, cw: [(r * math.cos(s * (2 * math.pi * i / n + ph)), r * math.sin(s * (2 * math.pi * i / n + ph))) for i in range(n) for s in [-1 if cw else 1]]\n" +
+      "a, b = ring(6, 0.03, 0.3, False), ring(9, 0.025, 1.1, True)\n" +
+      "(oa, fa), (ob, fb) = w.ring_params(a), w.ring_params(b)\n" +
+      "ca, cb = w.ring_cuts(fa, fb), w.ring_cuts(fb, fa)\n" +
+      "na, nb = len(fa) + sum(map(len, ca)), len(fb) + sum(map(len, cb))\n" +
+      "merged = lambda f, c: [x for i, s in enumerate(f) for x in [s] + [s + t * ((f + [1.0])[i + 1] - s) for t in c[i]]]\n" +
+      "ma, mb = merged(fa, ca), merged(fb, cb)\n" +
+      "area = lambda p, o: sum(p[o[i - 1]][0] * p[o[i]][1] - p[o[i]][0] * p[o[i - 1]][1] for i in range(len(o)))\n" +
+      "print(json.dumps({'na': na, 'nb': nb, 'gap': max(abs(x - y) for x, y in zip(ma, mb)), 'starts': [min(p[1] for p in a) == a[oa[0]][1], min(p[1] for p in b) == b[ob[0]][1]],\n" +
+      " 'ccw': [area(a, oa) > 0, area(b, ob) > 0], 'fr0': [fa[0], fb[0]], 'cuts_in_unit': all(0 < t < 1 for c in ca + cb for t in c),\n" +
+      " 'same': w.ring_cuts([0, 0.5], [0, 0.5]), 'near': w.ring_cuts([0, 0.5], [0, 0.50001, 0.75])}))",
+  );
+  assert.equal(r.na, 12, "6 + 9 vertices, minus the 3 fractions (0, 1/3, 2/3) the two regular rings share");
+  assert.equal(r.nb, 12, "every vertex of one ring gets a partner on the other");
+  assert.ok(r.gap < 1e-9, `paired fractions differ by ${r.gap}`);
+  assert.deepEqual(r.starts, [true, true], "both rings start at their front-most (lowest y) vertex");
+  assert.deepEqual(r.ccw, [true, true], "a clockwise ring is reversed");
+  assert.deepEqual(r.fr0, [0, 0]);
+  assert.ok(r.cuts_in_unit);
+  assert.deepEqual(r.same, [[], []], "coincident fractions add no cuts");
+  assert.deepEqual(r.near, [[], [0.5]], "a fraction within eps of a vertex is that vertex");
+});
+
+test("wave 2 neck: a topological bridge (no overlap seat), stump and smear UVs refilled; pilot smooths mouth normals and pads the Face albedo", () => {
+  const wave2 = readFileSync(path.join(HERE, "..", "scripts", "build_whole_body_wave2.py"), "utf8");
+  assert.match(wave2, /ring_cuts\(fr, other\)/);
+  assert.match(wave2, /bm\.faces\.new\(\(outer\[i\], outer\[\(i \+ 1\) % n\], head\[\(i \+ 1\) % n\], head\[i\]\)\)/);
+  assert.doesNotMatch(wave2, /def seat_neck|NECK_OUTSET/);
+  assert.match(wave2, /assert not seam\["smear_unreached"\]/);
+  assert.match(PILOT_PY, /mouth\["smoothed_loops"\] = smooth_mouth_normals\(/);
+  assert.match(PILOT_PY, /pad_outside\(albedo, face_coverage\(body, polys, fr\) & solid, np\)/);
+});
