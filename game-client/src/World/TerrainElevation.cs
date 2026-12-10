@@ -967,12 +967,15 @@ namespace AtlasWorld.Client.World
                     surfaceY = s.YHigh;
                     return true;
                 }
+                if (s.Profile != "steps")
+                    throw new InvalidOperationException($"walkableSurface '{s.Id}' has unvalidated profile '{s.Profile}'");
                 float t = s.Ascend switch
                 {
+                    "+X" => (x - r.MinX) / (r.MaxX - r.MinX),
                     "-X" => (r.MaxX - x) / (r.MaxX - r.MinX),
                     "+Z" => (z - r.MinZ) / (r.MaxZ - r.MinZ),
                     "-Z" => (r.MaxZ - z) / (r.MaxZ - r.MinZ),
-                    _ => (x - r.MinX) / (r.MaxX - r.MinX),
+                    _ => throw new InvalidOperationException($"walkableSurface '{s.Id}' has unvalidated ascend '{s.Ascend}'"),
                 };
                 int step = Math.Clamp((int)MathF.Floor(t * (float)s.Risers), 0, Math.Max(s.Risers - 1, 0));
                 surfaceY = s.YLow + (float)(step + 1) * 0.20f;

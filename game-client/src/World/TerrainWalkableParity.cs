@@ -18,6 +18,7 @@ namespace AtlasWorld.Client.World
         {
             var doc = JsonSerializer.Deserialize<UnifiedMapDocument>(File.ReadAllText(mapJsonPath))
                 ?? throw new InvalidDataException($"map fixture deserialized to null: {mapJsonPath}");
+            doc.ValidateMapKit();
             doc.LoadDeclaredHeightGrid();
             if (doc.HeightGrid == null || doc.WalkableSurfaces.Count == 0)
                 throw new InvalidDataException($"map fixture needs a heightmap and walkableSurfaces: {mapJsonPath}");

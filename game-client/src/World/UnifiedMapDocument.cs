@@ -241,6 +241,12 @@ namespace AtlasWorld.Client.World
         public HeightGridLoadException(string message, Exception inner) : base(message, inner) { }
     }
 
+    /// <summary>Invalid baked mapkit data (walkableSurfaces / scatterExclusions); never swallowed into the default-map fallback.</summary>
+    public sealed class MapKitValidationException : Exception
+    {
+        public MapKitValidationException(string message, Exception? inner = null) : base(message, inner) { }
+    }
+
     public sealed class UnifiedMapDocument
     {
         [JsonPropertyName("version")] public int Version { get; set; } = 3;
@@ -1024,6 +1030,7 @@ namespace AtlasWorld.Client.World
                     var doc = JsonSerializer.Deserialize<UnifiedMapDocument>(raw);
                     if (doc != null)
                     {
+                        doc.ValidateMapKit();
                         doc.LoadDeclaredHeightGrid();
                         if (doc.IsSceneFirst)
                             doc.EnsureDefaultGroundPalettes();
@@ -1039,7 +1046,11 @@ namespace AtlasWorld.Client.World
                 // Mirrors server-rs map.rs: a scene-first map with broken JSON must not fall back to the default meadow.
                 throw new HeightGridLoadException($"map '{mapId}' declares heightmap/visualScene but its JSON is invalid: {ex.Message}", ex);
             }
-            catch (Exception ex) when (ex is not HeightGridLoadException)
+            catch (JsonException ex) when (DeclaresMapKit(raw))
+            {
+                throw new MapKitValidationException($"map '{mapId}' declares walkableSurfaces/scatterExclusions/mapKind but its JSON is invalid: {ex.Message}", ex);
+            }
+            catch (Exception ex) when (ex is not HeightGridLoadException and not MapKitValidationException)
             {
                 GD.Print($"[UnifiedMapDocument] Load fallback ({ex.Message})");
             }
@@ -1052,6 +1063,34 @@ namespace AtlasWorld.Client.World
 
         internal static bool DeclaresSceneFirst(string raw) =>
             raw.Contains("\"heightmap\"", StringComparison.Ordinal) || raw.Contains("\"visualScene\"", StringComparison.Ordinal);
+
+        internal static bool DeclaresMapKit(string raw) =>
+            raw.Contains("\"walkableSurfaces\"", StringComparison.Ordinal) || raw.Contains("\"scatterExclusions\"", StringComparison.Ordinal) || raw.Contains("\"mapKind\"", StringComparison.Ordinal);
+
+        /// <summary>C1 fail-closed check, mirrors server-rs: throws <see cref="MapKitValidationException"/> naming the map and record id.</summary>
+        public void ValidateMapKit()
+        {
+            foreach (var s in WalkableSurfaces)
+            {
+                string? fault = s.Rect is not { } r ? "rect is missing"
+                    : !(r.MaxX > r.MinX && r.MaxZ > r.MinZ) ? $"rect needs maxX > minX and maxZ > minZ (got {r.MinX},{r.MinZ}..{r.MaxX},{r.MaxZ})"
+                    : s.Kind is not ("bridge" or "stair" or "terrace") ? $"kind '{s.Kind}' must be bridge, stair or terrace"
+                    : s.Profile switch
+                    {
+                        "flat" => s.Ascend == null ? null : $"flat surface must have ascend null (got '{s.Ascend}')",
+                        "steps" => s.Ascend is not ("+X" or "-X" or "+Z" or "-Z") ? $"steps surface needs ascend +X, -X, +Z or -Z (got '{s.Ascend ?? "null"}')"
+                            : s.Risers < 1 ? $"steps surface needs risers >= 1 (got {s.Risers})" : null,
+                        _ => $"profile '{s.Profile}' must be flat or steps",
+                    };
+                if (fault != null)
+                    throw new MapKitValidationException($"map '{MapId}' walkableSurface '{s.Id}': {fault}");
+            }
+            foreach (var ex in ScatterExclusions)
+            {
+                if (!(ex.MaxX > ex.MinX && ex.MaxZ > ex.MinZ))
+                    throw new MapKitValidationException($"map '{MapId}' scatterExclusion '{ex.Id}': needs maxX > minX and maxZ > minZ (got {ex.MinX},{ex.MinZ}..{ex.MaxX},{ex.MaxZ})");
+            }
+        }
 
         public void LoadDeclaredHeightGrid()
         {

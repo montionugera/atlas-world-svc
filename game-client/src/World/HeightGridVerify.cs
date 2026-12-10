@@ -19,7 +19,8 @@ namespace AtlasWorld.Client.World
             bool parityOk = RunParity();
             bool loaderOk = RunLoaderSmoke(host);
             bool walkableOk = RunWalkableParity();
-            bool ok = parityOk && loaderOk && walkableOk;
+            bool validationOk = RunMapKitValidation();
+            bool ok = parityOk && loaderOk && walkableOk && validationOk;
             GD.Print($"[HeightGridVerify] RESULT: {(ok ? "PASS" : "FAIL")}");
             return ok ? 0 : 1;
         }
@@ -40,6 +41,48 @@ namespace AtlasWorld.Client.World
                 GD.PrintErr($"WALKABLE_PARITY error={ex.GetType().Name}: {ex.Message}");
                 return false;
             }
+        }
+
+        /// <summary>C1: every malformed surface/exclusion must throw <see cref="MapKitValidationException"/>; a valid one must not.</summary>
+        private static bool RunMapKitValidation()
+        {
+            static UnifiedMapWalkableSurface Stair(string ascend = "+X", int risers = 4) => new()
+            {
+                Id = "s", Kind = "stair", Profile = "steps", Ascend = ascend, Risers = risers,
+                Rect = new UnifiedMapSurfaceRect { MinX = 0f, MinZ = 0f, MaxX = 2f, MaxZ = 2f },
+            };
+            static UnifiedMapDocument Doc(UnifiedMapWalkableSurface? s = null, UnifiedMapScatterExclusion? ex = null)
+            {
+                var d = new UnifiedMapDocument { MapId = "mapkit-validate" };
+                if (s != null) d.WalkableSurfaces.Add(s);
+                if (ex != null) d.ScatterExclusions.Add(ex);
+                return d;
+            }
+            static bool Throws(UnifiedMapDocument d)
+            {
+                try { d.ValidateMapKit(); return false; }
+                catch (MapKitValidationException) { return true; }
+            }
+
+            var flatWithAscend = Stair(); flatWithAscend.Profile = "flat";
+            var badProfile = Stair(); badProfile.Profile = "ramp";
+            var badKind = Stair(); badKind.Kind = "ladder";
+            var zeroWidth = Stair(); zeroWidth.Rect.MaxX = zeroWidth.Rect.MinX;
+            var nanDepth = Stair(); nanDepth.Rect.MaxZ = float.NaN;
+            var flatOk = Stair(); flatOk.Profile = "flat"; flatOk.Ascend = null; flatOk.Risers = 0; flatOk.Kind = "bridge";
+            var badEx = new UnifiedMapScatterExclusion { Id = "e", MinX = 1f, MinZ = 0f, MaxX = 1f, MaxZ = 1f };
+            var okEx = new UnifiedMapScatterExclusion { Id = "e", MinX = 0f, MinZ = 0f, MaxX = 1f, MaxZ = 1f };
+
+            UnifiedMapDocument[] bad =
+            {
+                Doc(flatWithAscend), Doc(badProfile), Doc(badKind), Doc(zeroWidth), Doc(nanDepth),
+                Doc(Stair(ascend: "up")), Doc(Stair(ascend: null!)), Doc(Stair(risers: 0)), Doc(ex: badEx),
+            };
+            int rejected = Array.FindAll(bad, Throws).Length;
+            bool validPass = !Throws(Doc(Stair(), okEx)) && !Throws(Doc(flatOk)) && !Throws(Doc());
+            bool ok = rejected == bad.Length && validPass;
+            GD.Print($"MAPKIT_VALIDATION ok={ok} rejected={rejected}/{bad.Length} valid_pass={validPass}");
+            return ok;
         }
 
         private static bool RunParity()

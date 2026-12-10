@@ -92,6 +92,8 @@ namespace AtlasWorld.Client.World
                     handle.ScatterExclusions.Add(new Aabb(new Vector3(ex.MinX, -1000f, ex.MinZ),
                         new Vector3(ex.MaxX - ex.MinX, 2000f, ex.MaxZ - ex.MinZ)));
                 ZoneCollisionBuilder.AddFlaggedNodes(root, handle.ScatterExclusions);
+                if (doc.WalkableSurfaces.Count > 0 && HasWalkableSurfaceCollider(root))
+                    GD.PushWarning($"[HuntingZoneSceneLoader] map '{doc.MapId}' has analytic walkableSurfaces; its WalkableSurfaceLayer colliders are ignored by grounding (analytic path supersedes them)");
                 if (biome != null)
                     BiomeGrassCarpet.Scatter(doc, biome, batcher, handle.ScatterExclusions);
                 handle.BatchedCount = batcher.InstanceCount;
@@ -107,6 +109,21 @@ namespace AtlasWorld.Client.World
 
             GD.Print($"[HuntingZoneSceneLoader] map={doc.MapId} scene={scene.ResourcePath} hydrated={handle.HydratedCount} proxies={handle.ProxyCount} batched={handle.BatchedCount} batches={handle.BatchCount} exclusions={handle.ScatterExclusions.Count} biome={doc.BiomeId ?? "-"}");
             return handle;
+        }
+
+        private static bool HasWalkableSurfaceCollider(Node root)
+        {
+            var stack = new Stack<Node>();
+            stack.Push(root);
+            while (stack.Count > 0)
+            {
+                Node n = stack.Pop();
+                if (n is CollisionObject3D co && (co.CollisionLayer & WalkableSurfaceLayer) != 0)
+                    return true;
+                foreach (Node c in n.GetChildren())
+                    stack.Push(c);
+            }
+            return false;
         }
 
         private static void CollectAnchors(Node node, List<ZoneAssetAnchor> into)
