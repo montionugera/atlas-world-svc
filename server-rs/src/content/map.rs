@@ -320,6 +320,25 @@ pub struct WalkableSurface {
 }
 
 impl WalkableSurface {
+    fn validate(&self, map_id: &str) {
+        let r = &self.rect;
+        let id = &self.id;
+        assert!(
+            r.max_x > r.min_x && r.max_z > r.min_z,
+            "map '{map_id}' walkable surface '{id}' has an inverted or empty rect"
+        );
+        match self.profile {
+            SurfaceProfile::Steps => assert!(
+                self.ascend.is_some() && self.risers >= 1,
+                "map '{map_id}' walkable surface '{id}' is steps but ascend is null or risers < 1"
+            ),
+            SurfaceProfile::Flat => assert!(
+                self.ascend.is_none(),
+                "map '{map_id}' walkable surface '{id}' is flat but declares ascend"
+            ),
+        }
+    }
+
     fn contains(&self, wx: f32, wz: f32) -> bool {
         let r = &self.rect;
         r.min_x <= wx && wx < r.max_x && r.min_z <= wz && wz < r.max_z
@@ -761,8 +780,25 @@ impl MapConfig {
             Err(e) if raw_json.contains("\"heightmap\"") => {
                 panic!("map '{map_id_fallback}' declares heightmap but its JSON is invalid: {e}")
             }
+            Err(e)
+                if ["walkableSurfaces", "scatterExclusions", "mapKind"]
+                    .iter()
+                    .any(|k| raw_json.contains(&format!("\"{k}\""))) =>
+            {
+                panic!(
+                    "map '{map_id_fallback}' declares mapkit fields but its JSON is invalid: {e}"
+                )
+            }
             Err(_) => return None,
         };
+        let validate_id = if doc.map_id.is_empty() {
+            map_id_fallback
+        } else {
+            &doc.map_id
+        };
+        for surf in &doc.walkable_surfaces {
+            surf.validate(validate_id);
+        }
         let height_grid = doc
             .heightmap
             .as_deref()
@@ -1484,6 +1520,51 @@ mod tests {
     }
 
     #[test]
+    fn walkable_golden_exercises_step_formula_on_every_axis() {
+        let cfg = walkable_micro_cfg();
+        let hf = walkable_hf(&cfg);
+        let golden = std::fs::read_to_string(repo_path(WALKABLE_GOLDEN)).expect("golden exists");
+        let mut counts = std::collections::HashMap::new();
+        for l in golden.lines().skip(1) {
+            let v: Vec<&str> = l.split(',').collect();
+            let (wx, wz): (f32, f32) = (v[0].parse().unwrap(), v[1].parse().unwrap());
+            let y: f32 = v[2].parse().unwrap();
+            for s in cfg
+                .walkable_surfaces
+                .iter()
+                .filter(|s| s.profile == SurfaceProfile::Steps)
+            {
+                if !s.contains(wx, wz) {
+                    continue;
+                }
+                let r = s.rect;
+                let (span, along) = match s.ascend.unwrap() {
+                    Ascend::PosX => (r.max_x - r.min_x, wx - r.min_x),
+                    Ascend::NegX => (r.max_x - r.min_x, r.max_x - wx),
+                    Ascend::PosZ => (r.max_z - r.min_z, wz - r.min_z),
+                    Ascend::NegZ => (r.max_z - r.min_z, r.max_z - wz),
+                };
+                let step = ((along / span * s.risers as f32).floor() as i32).clamp(0, s.risers - 1);
+                let expect = s.y_low + (step + 1) as f32 * 0.20;
+                let terrain = hf.sample_height_world(wx, wz);
+                assert_eq!(
+                    y.to_bits(),
+                    terrain.max(expect).to_bits(),
+                    "{} ({wx},{wz})",
+                    s.id
+                );
+                if expect > terrain {
+                    *counts.entry(s.ascend.unwrap() as u8).or_insert(0) += 1;
+                }
+            }
+        }
+        for axis in [Ascend::PosX, Ascend::NegX, Ascend::PosZ, Ascend::NegZ] {
+            let n = counts.get(&(axis as u8)).copied().unwrap_or(0);
+            assert!(n >= 5, "{axis:?}: only {n} golden rows above terrain");
+        }
+    }
+
+    #[test]
     fn walkable_surface_heights_follow_contract() {
         let hf = walkable_hf(&walkable_micro_cfg());
         let terrain = |x, z| hf.sample_height_world(x, z);
@@ -1494,7 +1575,7 @@ mod tests {
         assert!(!on, "max edge is exclusive");
         let (y, on) = hf.sample_walkable_height_world(5.0, -18.0);
         assert!(on);
-        assert_eq!(y, terrain(5.0, -18.0).max(1.0 + 0.20));
+        assert_eq!(y, terrain(5.0, -18.0).max(7.0 + 0.20));
     }
 
     #[test]
@@ -1568,29 +1649,73 @@ mod tests {
     #[test]
     fn mapkit_map_has_no_terrain_zones_and_existing_maps_are_unchanged() {
         assert!(walkable_micro_cfg().terrain_zones.is_empty());
-        for id in ["freja-south-gate", "maro-bell", "map-for-test-large"] {
-            let cfg = MapConfig::load(id);
-            assert!(cfg.walkable_surfaces.is_empty(), "{id}");
+        let mut checked = 0;
+        for entry in std::fs::read_dir(repo_path("content/maps")).expect("content/maps") {
+            let path = entry.expect("dir entry").path();
+            let name = path.file_name().unwrap().to_string_lossy().to_string();
+            if name.starts_with('_') || path.extension().and_then(|e| e.to_str()) != Some("json") {
+                continue;
+            }
+            let id = path.file_stem().unwrap().to_string_lossy().to_string();
+            let raw = std::fs::read_to_string(&path).expect("map json");
+            let Some(cfg) = MapConfig::from_unified_json(&id, &raw) else {
+                continue;
+            };
             assert!(cfg.map_kind.is_none(), "{id}");
+            assert!(cfg.walkable_surfaces.is_empty(), "{id}");
             assert_eq!(
-                cfg.terrain_zones.is_empty(),
-                id == "clover-south-gate",
+                cfg.terrain_zones,
+                MapConfig::terrain_zones_for_map(&cfg.map_id, false),
                 "{id}"
             );
+            checked += 1;
         }
+        assert!(checked >= 5, "only {checked} content maps checked");
         let play = MapConfig::load("freja-south-gate");
-        assert_eq!(
-            play.terrain_zones.len(),
-            MapConfig::default_play_terrain_zones().len()
-        );
-        assert!(MapConfig::load("clover-south-gate")
-            .terrain_zones
-            .is_empty());
         let hf = TerrainHeightfield::from_map_config(&play);
         assert_eq!(
             hf.sample_walkable_height_world(3.0, 4.0),
             (hf.sample_height_world(3.0, 4.0), false)
         );
+    }
+
+    fn surface_json(extra: &str) -> String {
+        format!(
+            r#"{{"mapId":"m","walkableSurfaces":[{{"id":"s1","kind":"stair","placementId":"p",{extra}"yLow":1,"yHigh":2}}]}}"#
+        )
+    }
+
+    #[test]
+    #[should_panic(expected = "declares mapkit fields")]
+    fn walkable_surfaces_serde_error_fails_closed() {
+        MapConfig::from_unified_json("m", r#"{"mapId":"m","walkableSurfaces":5}"#);
+    }
+
+    #[test]
+    #[should_panic(expected = "'s1' has an inverted")]
+    fn walkable_surface_inverted_rect_fails_closed() {
+        let raw = surface_json(
+            r#""rect":{"minX":2,"minZ":0,"maxX":1,"maxZ":1},"profile":"flat","ascend":null,"risers":0,"#,
+        );
+        MapConfig::from_unified_json("m", &raw);
+    }
+
+    #[test]
+    #[should_panic(expected = "'s1' is steps")]
+    fn walkable_steps_with_null_ascend_fails_closed() {
+        let raw = surface_json(
+            r#""rect":{"minX":0,"minZ":0,"maxX":1,"maxZ":1},"profile":"steps","ascend":null,"risers":3,"#,
+        );
+        MapConfig::from_unified_json("m", &raw);
+    }
+
+    #[test]
+    #[should_panic(expected = "'s1' is steps")]
+    fn walkable_steps_with_zero_risers_fails_closed() {
+        let raw = surface_json(
+            r#""rect":{"minX":0,"minZ":0,"maxX":1,"maxZ":1},"profile":"steps","ascend":"+X","risers":0,"#,
+        );
+        MapConfig::from_unified_json("m", &raw);
     }
 
     #[test]

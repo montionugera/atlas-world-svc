@@ -10,10 +10,10 @@
   "walkableSurfaces": [
     { "id": "ws_bridge", "kind": "bridge", "placementId": "pl_bridge", "rect": { "minX": -20, "minZ": -4, "maxX": 0, "maxZ": 0 }, "profile": "flat", "ascend": null, "yLow": 2.0, "yHigh": 2.0, "risers": 0 },
     { "id": "ws_terrace", "kind": "terrace", "placementId": "pl_terrace", "rect": { "minX": -30, "minZ": 10, "maxX": -22, "maxZ": 18 }, "profile": "flat", "ascend": null, "yLow": 3.0, "yHigh": 3.0, "risers": 0 },
-    { "id": "ws_stair_px", "kind": "stair", "placementId": "pl_stair_px", "rect": { "minX": 5, "minZ": -20, "maxX": 7.5, "maxZ": -16.75 }, "profile": "steps", "ascend": "+X", "yLow": 1.0, "yHigh": 2.6, "risers": 8 },
-    { "id": "ws_stair_nx", "kind": "stair", "placementId": "pl_stair_nx", "rect": { "minX": 15, "minZ": -20, "maxX": 17.5, "maxZ": -16.75 }, "profile": "steps", "ascend": "-X", "yLow": 0.0, "yHigh": 1.6, "risers": 8 },
+    { "id": "ws_stair_px", "kind": "stair", "placementId": "pl_stair_px", "rect": { "minX": 5, "minZ": -20, "maxX": 7.5, "maxZ": -16.75 }, "profile": "steps", "ascend": "+X", "yLow": 7.0, "yHigh": 8.6, "risers": 8 },
+    { "id": "ws_stair_nx", "kind": "stair", "placementId": "pl_stair_nx", "rect": { "minX": 15, "minZ": -20, "maxX": 17.5, "maxZ": -16.75 }, "profile": "steps", "ascend": "-X", "yLow": 7.0, "yHigh": 8.6, "risers": 8 },
     { "id": "ws_stair_pz", "kind": "stair", "placementId": "pl_stair_pz", "rect": { "minX": 10, "minZ": 5, "maxX": 13.25, "maxZ": 7.5 }, "profile": "steps", "ascend": "+Z", "yLow": 2.0, "yHigh": 3.6, "risers": 8 },
-    { "id": "ws_stair_nz", "kind": "stair", "placementId": "pl_stair_nz", "rect": { "minX": 20, "minZ": 5, "maxX": 23.25, "maxZ": 7.5 }, "profile": "steps", "ascend": "-Z", "yLow": -1.0, "yHigh": 0.6, "risers": 8 }
+    { "id": "ws_stair_nz", "kind": "stair", "placementId": "pl_stair_nz", "rect": { "minX": 20, "minZ": 5, "maxX": 23.25, "maxZ": 7.5 }, "profile": "steps", "ascend": "-Z", "yLow": 7.0, "yHigh": 8.6, "risers": 8 }
   ],
   "scatterExclusions": [
     { "id": "ex_bridge", "placementId": "pl_bridge", "minX": -20.25, "minZ": -4.5, "maxX": 0.25, "maxZ": 0.5 },
