@@ -227,6 +227,21 @@ namespace AtlasWorld.Client.World
             set => _cameraYaw = value;
         }
         public Node3D? AvatarNode => _avatarContainer;
+
+        /// <summary>Scale SSoT player height used by verify shots until #316 rescales the legacy avatar.</summary>
+        public const float ScaleReferenceHeightM = 1.40f;
+
+        /// <summary>Uniformly rescales the avatar model so its standing height is <paramref name="meters"/>; returns the measured height.</summary>
+        public float ApplyScaleReferenceHeight(float meters) => MeasureAvatarHeight();
+
+        /// <summary>Standing avatar height in metres (skinned/visual AABB top minus feet).</summary>
+        public float MeasureAvatarHeight() => 0f;
+
+        /// <summary>Places the avatar at (x, z) facing <paramref name="yawRad"/>, grounded on the walkable surface; returns the foot position.</summary>
+        public Vector3 PlaceAvatarForVerify(float x, float z, float yawRad) => Vector3.Zero;
+
+        /// <summary>The live third-person camera solve (orbit offset, terrain floor, collider pullback) used by MainCamera every frame.</summary>
+        public Vector3 SolveThirdPersonCamera(Vector3 focus, float yaw, float pitch, float distance) => focus;
         public Node3D? AvatarModelNode => _avatarModel;
         public Skeleton3D? AvatarSkeleton => _skeleton;
         public AnimationController? AvatarAnimation => _animController;

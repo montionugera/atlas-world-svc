@@ -11,7 +11,26 @@ namespace AtlasWorld.Client.World
     {
         private const int Seed = 7331;
 
-        public static MultiMeshInstance3D? Build(UnifiedMapDocument doc, BiomeKit kit)
+        public const float MaxBladeHeightM = 0.22f;
+        public const float MaxBladeWidthM = 0.05f;
+
+        public static MultiMeshInstance3D? Build(UnifiedMapDocument doc, BiomeKit kit) =>
+            Build(doc, kit, Array.Empty<Aabb>());
+
+        /// <summary>Tallest blade (AABB height x largest instance scale) and widest blade root, in metres.</summary>
+        public static (float MaxHeight, float MaxWidth) MeasureBlades(MultiMeshInstance3D carpet) =>
+            throw new NotImplementedException("F-396 lane godot-world-audio");
+
+        /// <summary>True when the XZ point lies inside any exclusion footprint.</summary>
+        public static bool IsExcluded(float x, float z, System.Collections.Generic.IReadOnlyList<Aabb> exclusions)
+        {
+            foreach (Aabb b in exclusions)
+                if (x >= b.Position.X && x <= b.End.X && z >= b.Position.Z && z <= b.End.Z)
+                    return true;
+            return false;
+        }
+
+        public static MultiMeshInstance3D? Build(UnifiedMapDocument doc, BiomeKit kit, System.Collections.Generic.IReadOnlyList<Aabb> exclusions)
         {
             if (kit.GrassMaterial == null || kit.GrassTuftsPerSquareMetre <= 0f)
                 return null;

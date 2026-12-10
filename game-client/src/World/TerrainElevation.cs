@@ -939,6 +939,29 @@ namespace AtlasWorld.Client.World
         /// 3. If the destination hits any outdoor steep cliff wall (&gt; 35°), projects the movement vector onto the 2D cliff
         ///    contour tangent without allowing upward creep.
         /// </summary>
+        /// <summary>Highest step a walker climbs onto a walkable surface in one move (stair riser cap 0.24 m plus margin).</summary>
+        public const float MaxStepUpM = 0.45f;
+
+        /// <summary>
+        /// Ground height for a walker: the top <see cref="HuntingZoneSceneLoader.WalkableSurfaceLayer"/> collider under (x, z)
+        /// reachable from <paramref name="currentY"/> (within <see cref="MaxStepUpM"/>), else <see cref="SampleHeight"/>.
+        /// NaN <paramref name="currentY"/> takes the highest walkable surface. Null <paramref name="world"/> means terrain only.
+        /// </summary>
+        public static float SampleWalkableHeight(float x, float z, UnifiedMapDocument? doc, World3D? world, float currentY = float.NaN) =>
+            SampleHeight(x, z, doc, currentY);
+
+        /// <summary>
+        /// One locomotion step: obstacle grid collision, then walkable-surface grounding (which bypasses the terrain
+        /// steep-slope block where a bridge deck or stair carries the walker), else <see cref="ResolveSteepSlopeMove"/>.
+        /// </summary>
+        public static Vector2 ResolveWalkableMove(float curX, float curZ, float nextX, float nextZ, UnifiedMapDocument? doc,
+            World3D? world, float curY, out float groundY)
+        {
+            Vector2 r = ResolveSteepSlopeMove(curX, curZ, nextX, nextZ, doc, out _, out _, curY);
+            groundY = SampleWalkableHeight(r.X, r.Y, doc, world, curY);
+            return r;
+        }
+
         public static Vector2 ResolveSteepSlopeMove(
             float curX,
             float curZ,

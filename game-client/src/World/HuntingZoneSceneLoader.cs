@@ -13,6 +13,15 @@ namespace AtlasWorld.Client.World
     public static class HuntingZoneSceneLoader
     {
         public const string BiomeMetaKey = "biome_id";
+        /// <summary>Node metadata flag: the node's geometry gets <see cref="WalkableSurfaceLayer"/> colliders that grounding samples.</summary>
+        public const string WalkableSurfaceMetaKey = "walkable_surface";
+        /// <summary>Node metadata flag: the node's footprint joins <see cref="Handle.ScatterExclusions"/> even when it has no collider.</summary>
+        public const string ScatterExclusionMetaKey = "scatter_exclusion";
+        public const uint SolidPropLayer = 1u << 0;
+        public const uint WalkableSurfaceLayer = 1u << 4;
+        /// <summary>Camera-only blockers (foliage canopies): the third-person camera pulls in, the avatar walks through.</summary>
+        public const uint CameraBlockerLayer = 1u << 5;
+        public const uint CameraCollisionMask = SolidPropLayer | WalkableSurfaceLayer | CameraBlockerLayer;
         private const string PbrCalibratorPath = "res://src/World/PropPbrCalibrator.gd";
         private static GDScript? _pbrCalibrator;
 
@@ -25,6 +34,8 @@ namespace AtlasWorld.Client.World
             public int BatchCount { get; internal set; }
             /// <summary>The map's <c>biomeId</c> kit, or null when the map declares none.</summary>
             public BiomeKit? Biome { get; internal set; }
+            /// <summary>World-space footprints procedural grass and scatter must stay out of (roads are excluded separately by margin).</summary>
+            public List<Aabb> ScatterExclusions { get; } = new();
 
             internal Handle(Node3D root) => Root = root;
 

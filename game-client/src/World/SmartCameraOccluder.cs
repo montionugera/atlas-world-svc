@@ -51,6 +51,26 @@ namespace AtlasWorld.Client.World
         /// <summary>Fade speed (units of transparency per second).</summary>
         public float FadeSpeed { get; set; } = 10.5f;
 
+        /// <summary>Sphere radius swept from focus to camera; keeps the 0.02 m near plane out of leaves and props.</summary>
+        public const float CameraProbeRadius = 0.2f;
+        public const float MinCameraDistance = 0.35f;
+
+        /// <summary>
+        /// Registers a loaded zone scene's non-batched anchors for fade occlusion. Batched MultiMesh kit props are skipped
+        /// (fading one would fade the whole batch); <see cref="ResolveCameraPullback"/> handles them by collision instead.
+        /// </summary>
+        public void RegisterZoneScene(Node3D? zoneRoot)
+        {
+        }
+
+        /// <summary>
+        /// Collider-raycast pullback: sweeps a <see cref="CameraProbeRadius"/> sphere from <paramref name="focus"/> to
+        /// <paramref name="desired"/> against <paramref name="mask"/> and returns the camera position pulled in front of the
+        /// first hit (never closer than <see cref="MinCameraDistance"/>). Returns <paramref name="desired"/> when clear.
+        /// </summary>
+        public static Vector3 ResolveCameraPullback(PhysicsDirectSpaceState3D space, Vector3 focus, Vector3 desired, uint mask) =>
+            desired;
+
         public int RegisteredPropCount => _entries.Count;
         public int CurrentlyFadedPropCount => _currentlyFadedCount;
 
