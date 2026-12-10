@@ -166,6 +166,75 @@ namespace AtlasWorld.Client.World
         [JsonPropertyName("max_y")] public float MaxY { get; set; }
     }
 
+    public sealed class UnifiedMapSurfaceRect
+    {
+        [JsonPropertyName("minX")] public float MinX { get; set; }
+        [JsonPropertyName("minZ")] public float MinZ { get; set; }
+        [JsonPropertyName("maxX")] public float MaxX { get; set; }
+        [JsonPropertyName("maxZ")] public float MaxZ { get; set; }
+    }
+
+    /// <summary>Baked analytic bridge/stair/terrace floor (world metres); mirrors server-rs <c>WalkableSurface</c>.</summary>
+    public sealed class UnifiedMapWalkableSurface
+    {
+        [JsonPropertyName("id")] public string Id { get; set; } = "";
+        [JsonPropertyName("kind")] public string Kind { get; set; } = "";
+        [JsonPropertyName("placementId")] public string PlacementId { get; set; } = "";
+        [JsonPropertyName("rect")] public UnifiedMapSurfaceRect Rect { get; set; } = new();
+        [JsonPropertyName("profile")] public string Profile { get; set; } = "flat";
+        [JsonPropertyName("ascend")] public string? Ascend { get; set; }
+        [JsonPropertyName("yLow")] public float YLow { get; set; }
+        [JsonPropertyName("yHigh")] public float YHigh { get; set; }
+        [JsonPropertyName("risers")] public int Risers { get; set; }
+    }
+
+    public sealed class UnifiedMapScatterExclusion
+    {
+        [JsonPropertyName("id")] public string Id { get; set; } = "";
+        [JsonPropertyName("placementId")] public string PlacementId { get; set; } = "";
+        [JsonPropertyName("minX")] public float MinX { get; set; }
+        [JsonPropertyName("minZ")] public float MinZ { get; set; }
+        [JsonPropertyName("maxX")] public float MaxX { get; set; }
+        [JsonPropertyName("maxZ")] public float MaxZ { get; set; }
+    }
+
+    public sealed class UnifiedMapWorldGrid
+    {
+        [JsonPropertyName("gridVersion")] public int GridVersion { get; set; } = 1;
+        [JsonPropertyName("cellSizeM")] public float CellSizeM { get; set; }
+        [JsonPropertyName("chunkSizeM")] public float ChunkSizeM { get; set; }
+        [JsonPropertyName("levelStepM")] public float LevelStepM { get; set; }
+        [JsonPropertyName("heightSampleM")] public float HeightSampleM { get; set; }
+        [JsonPropertyName("cells")] public int[] Cells { get; set; } = Array.Empty<int>();
+        [JsonPropertyName("originWorld")] public float[] OriginWorld { get; set; } = Array.Empty<float>();
+        [JsonPropertyName("baseLevelY")] public float BaseLevelY { get; set; }
+    }
+
+    public sealed class UnifiedMapHeightWindow
+    {
+        [JsonPropertyName("ix0")] public int Ix0 { get; set; }
+        [JsonPropertyName("iz0")] public int Iz0 { get; set; }
+        [JsonPropertyName("nx")] public int Nx { get; set; }
+        [JsonPropertyName("nz")] public int Nz { get; set; }
+    }
+
+    public sealed class UnifiedMapChunk
+    {
+        [JsonPropertyName("coord")] public int[] Coord { get; set; } = Array.Empty<int>();
+        [JsonPropertyName("sceneNode")] public string SceneNode { get; set; } = "";
+        [JsonPropertyName("cellRect")] public int[] CellRect { get; set; } = Array.Empty<int>();
+        [JsonPropertyName("heightWindow")] public UnifiedMapHeightWindow HeightWindow { get; set; } = new();
+    }
+
+    public sealed class UnifiedMapBake
+    {
+        [JsonPropertyName("formatVersion")] public int FormatVersion { get; set; }
+        [JsonPropertyName("generator")] public string Generator { get; set; } = "";
+        [JsonPropertyName("planPath")] public string PlanPath { get; set; } = "";
+        [JsonPropertyName("planSha256")] public string PlanSha256 { get; set; } = "";
+        [JsonPropertyName("contractVersion")] public int ContractVersion { get; set; }
+    }
+
     /// <summary>A declared <c>heightmap</c> that cannot load; never swallowed into the default-map fallback.</summary>
     public sealed class HeightGridLoadException : Exception
     {
@@ -201,6 +270,29 @@ namespace AtlasWorld.Client.World
         [JsonPropertyName("heightmap"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Heightmap { get; set; }
         [JsonPropertyName("visualScene"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? VisualScene { get; set; }
         [JsonPropertyName("biomeId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BiomeId { get; set; }
+        [JsonPropertyName("mapKind"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? MapKind { get; set; }
+        [JsonPropertyName("worldGrid"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public UnifiedMapWorldGrid? WorldGrid { get; set; }
+        [JsonPropertyName("boundarySockets"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<string>? BoundarySockets { get; set; }
+        [JsonPropertyName("chunks"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<UnifiedMapChunk>? Chunks { get; set; }
+        [JsonPropertyName("bake"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public UnifiedMapBake? Bake { get; set; }
+
+        [JsonIgnore] public List<UnifiedMapWalkableSurface> WalkableSurfaces { get; set; } = new();
+        [JsonIgnore] public List<UnifiedMapScatterExclusion> ScatterExclusions { get; set; } = new();
+
+        // Empty lists serialize as absent so SaveToDisk on the pre-mapkit maps adds no keys.
+        [JsonPropertyName("walkableSurfaces"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<UnifiedMapWalkableSurface>? WalkableSurfacesJson
+        {
+            get => WalkableSurfaces.Count > 0 ? WalkableSurfaces : null;
+            set => WalkableSurfaces = value ?? new();
+        }
+
+        [JsonPropertyName("scatterExclusions"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<UnifiedMapScatterExclusion>? ScatterExclusionsJson
+        {
+            get => ScatterExclusions.Count > 0 ? ScatterExclusions : null;
+            set => ScatterExclusions = value ?? new();
+        }
 
         [JsonIgnore] public BakedHeightGrid? HeightGrid { get; set; }
 

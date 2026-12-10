@@ -5,8 +5,9 @@ using Godot;
 namespace AtlasWorld.Client.World
 {
     /// <summary>
-    /// <c>ATLAS_VERIFY_HEIGHTGRID=1</c> probe: ALHG v1 parity against the server-rs golden CSV, then a
-    /// <see cref="HuntingZoneSceneLoader"/> smoke run on an in-code scene over an in-memory grid. Returns an exit code.
+    /// <c>ATLAS_VERIFY_HEIGHTGRID=1</c> probe: ALHG v1 parity against the server-rs golden CSV, a
+    /// <see cref="HuntingZoneSceneLoader"/> smoke run on an in-code scene over an in-memory grid, then the walkable-surface
+    /// golden replay (<see cref="TerrainWalkableParity"/>). Returns an exit code.
     /// </summary>
     public static class HeightGridVerify
     {
@@ -17,8 +18,28 @@ namespace AtlasWorld.Client.World
         {
             bool parityOk = RunParity();
             bool loaderOk = RunLoaderSmoke(host);
-            GD.Print($"[HeightGridVerify] RESULT: {(parityOk && loaderOk ? "PASS" : "FAIL")}");
-            return parityOk && loaderOk ? 0 : 1;
+            bool walkableOk = RunWalkableParity();
+            bool ok = parityOk && loaderOk && walkableOk;
+            GD.Print($"[HeightGridVerify] RESULT: {(ok ? "PASS" : "FAIL")}");
+            return ok ? 0 : 1;
+        }
+
+        private static bool RunWalkableParity()
+        {
+            try
+            {
+                string repoRoot = UnifiedMapDocument.ResolveRepoRoot();
+                var (points, maxDiff, flagMismatches) = TerrainWalkableParity.Run(
+                    Path.Combine(repoRoot, TerrainWalkableParity.FixtureRelPath),
+                    Path.Combine(repoRoot, TerrainWalkableParity.GoldenRelPath));
+                GD.Print($"WALKABLE_PARITY points={points} max_abs_diff={maxDiff:R} flag_mismatches={flagMismatches}");
+                return points == ExpectedPoints && maxDiff <= MaxAllowedDiff && flagMismatches == 0;
+            }
+            catch (Exception ex)
+            {
+                GD.PrintErr($"WALKABLE_PARITY error={ex.GetType().Name}: {ex.Message}");
+                return false;
+            }
         }
 
         private static bool RunParity()

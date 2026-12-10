@@ -87,6 +87,10 @@ namespace AtlasWorld.Client.World
                     else
                         handle.ProxyCount++;
                 }
+                // Exclusion tests are XZ-only; the Y span just has to hold any terrain.
+                foreach (var ex in doc.ScatterExclusions)
+                    handle.ScatterExclusions.Add(new Aabb(new Vector3(ex.MinX, -1000f, ex.MinZ),
+                        new Vector3(ex.MaxX - ex.MinX, 2000f, ex.MaxZ - ex.MinZ)));
                 ZoneCollisionBuilder.AddFlaggedNodes(root, handle.ScatterExclusions);
                 if (biome != null)
                     BiomeGrassCarpet.Scatter(doc, biome, batcher, handle.ScatterExclusions);
