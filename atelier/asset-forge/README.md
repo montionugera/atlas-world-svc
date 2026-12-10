@@ -252,8 +252,10 @@ collar goes to `BodyTorsoMesh`, `Shoes` cuffs to `BodyFeetMesh`, so `FaceMesh` a
 
 `scripts/build_formula_b_character.py` remeshes the owner's private Meshy Linde Folk GLBs onto the base master rig
 (recipe `recipes/formula_b_linde.json`; outputs only to the gitignored `game-client/studio-cache`), and
-`scripts/formula_b_gates.mjs` checks the built cache (neck clearance, neck seam step <= 3 mm / poke <= 0.5 mm, open
-loops, budgets, bone grammar, rest parity):
+`scripts/formula_b_gates.mjs` checks the built cache (neck clearance, neck seam step <= 3 mm / poke <= 0.5 mm, any
+open loop, budgets, bone grammar, rest parity; F-398: neck-band glTF vertices <= 12% of the outfit, no outfit triangle
+edge over 0.08 m). The builder splits outfit edges over 0.075 m after the collapse, keeps the outfit closed through the
+neck seat, and gives double-wall lining vertices the weights of the outer shell they face:
 
 ```bash
 blender -b --factory-startup --python atelier/asset-forge/scripts/build_elf_modular_hero.py -- --out-dir game-client/studio-cache

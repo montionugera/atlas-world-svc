@@ -217,3 +217,50 @@ test(
       assert.ok(Math.abs(sum(out[k]) - 1) < 1e-9, `${k} sums to 1`);
   },
 );
+
+// F-398: the Vanguard rear hip hem blends LeftUpLeg/RightUpLeg across x = 0 with a midline Hips share.
+const PY_F398 = `
+import sys, json
+sys.path.insert(0, ${JSON.stringify(SCRIPTS)})
+from build_formula_b_character import blend_rear_midline
+pts = {"mid": (0.0, 0.08, 0.65), "left_in": (0.03, 0.08, 0.65), "edge": (0.045, 0.08, 0.65),
+       "front": (0.0, -0.08, 0.65), "high": (0.0, 0.08, 0.85), "no_leg": (0.0, 0.08, 0.65)}
+R = [[("RightUpLeg", 1.0)], [("LeftUpLeg", 1.0)], [("LeftUpLeg", 1.0)], [("RightUpLeg", 1.0)],
+     [("RightUpLeg", 1.0)], [("Hips", 1.0)]]
+out = blend_rear_midline(list(pts.values()), R)
+print("RESULT " + json.dumps({k: (dict(out[i]) if i in out else None) for i, k in enumerate(pts)}))
+`;
+
+test(
+  "F-398 rear midline: x = 0 splits UpLeg evenly with Hips 0.5, fades to none at |x| = 0.045, front untouched",
+  { skip: !hasBlender && "blender not on PATH" },
+  () => {
+    const r = spawnSync(
+      "blender",
+      ["-b", "--factory-startup", "--python-expr", PY_F398],
+      { encoding: "utf8" },
+    );
+    const line = r.stdout.split("\n").find((l) => l.startsWith("RESULT "));
+    assert.ok(line, r.stderr || r.stdout);
+    const out = JSON.parse(line.slice(7));
+    const near = (a, b) => Math.abs(a - b) < 1e-9;
+    assert.ok(near(out.mid.Hips, 0.5), JSON.stringify(out.mid));
+    assert.ok(near(out.mid.LeftUpLeg, 0.25) && near(out.mid.RightUpLeg, 0.25));
+    assert.ok(
+      out.left_in.LeftUpLeg > out.left_in.RightUpLeg &&
+        out.left_in.Hips > 0 &&
+        out.left_in.Hips < 0.5,
+      JSON.stringify(out.left_in),
+    );
+    for (const k of ["edge", "front", "high", "no_leg"])
+      assert.equal(out[k], null, `${k} untouched`);
+    for (const k of ["mid", "left_in"])
+      assert.ok(
+        near(
+          Object.values(out[k]).reduce((s, w) => s + w, 0),
+          1,
+        ),
+        `${k} sums to 1`,
+      );
+  },
+);

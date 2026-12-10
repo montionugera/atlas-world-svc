@@ -214,6 +214,33 @@ def sanitize_torso_weights(V, R, spine, band=(0.88, 1.06), x_full=0.06, x_none=0
     return out
 
 
+def blend_rear_midline(V, R, half=0.045, band=(0.55, 0.80), back=0.04, hips=0.5, fade=0.02,
+                       legs=("LeftUpLeg", "RightUpLeg")):
+    """F-398: bone heat split the Vanguard rear hip hem 100% RightUpLeg / 100% LeftUpLeg across x = 0 with no Hips,
+    so Run tore a spike at the seam. Rear centre vertices (|x| < `half`, Blender z in `band`, y > `back`; full effect
+    `fade` inside the band) blend their UpLeg weight across x = 0 (LeftUpLeg on +x) and give a midline share to Hips
+    (`hips` at x = 0, none at |x| = `half`). V: (n, 3); R: rows [(bone, w)]. Returns {index: new row}, top 4, normalised."""
+    ramp = lambda e0, e1, x: (lambda t: t * t * (3 - 2 * t))(min(max((x - e0) / (e1 - e0), 0.0), 1.0))  # noqa: E731
+    out = {}
+    for i, row in enumerate(R):
+        x, y, z = (float(c) for c in V[i])
+        leg = sum(w for b, w in row if b in legs)
+        if leg <= 0 or abs(x) >= half or not band[0] <= z <= band[1] or y <= back:
+            continue
+        f = ramp(band[0], band[0] + fade, z) * (1 - ramp(band[1] - fade, band[1], z)) * ramp(back, back + fade, y)
+        h = hips * (1 - ramp(0.0, half, abs(x)))
+        left = ramp(-half, half, x)
+        old = dict(row)
+        new = {b: w for b, w in row if b not in legs}
+        for b, share in ((legs[0], left), (legs[1], 1 - left)):
+            new[b] = (1 - f) * old.get(b, 0.0) + f * leg * (1 - h) * share
+        new["Hips"] = new.get("Hips", 0.0) + f * leg * h
+        top = sorted(((b, w) for b, w in new.items() if w > 0), key=lambda kv: -kv[1])[:4]
+        tot = sum(w for _, w in top)
+        out[i] = [(b, w / tot) for b, w in top]
+    return out
+
+
 ATLAS_PX, ATLAS_IN = 1024, 1008  # F-397: Meshy BaseColor resized into ATLAS_IN; [1012, 1024] is the NECK_SKIN strip
 ATLAS_FILL, STRIP_LO, STRIP_UV = ATLAS_IN / ATLAS_PX, 1012 / ATLAS_PX, (1018 / ATLAS_PX, 1018 / ATLAS_PX)
 
@@ -831,7 +858,7 @@ def blender_main(argv):
         return float(cx), float(cy), tree, rim_z
 
     def hug_neck(low, ctop, profile, inset=0.0007, blend=0.03, hold=0.012, deep=0.075, snap=0.0015, smooth=3,
-                 refine=4, max_sag=0.0004, over=0.004, lining_gap=0.0045, guard=0.03, guard_r=0.075):
+                 refine=1, max_sag=0.0012, over=0.004, lining_gap=0.0045, guard=0.03, guard_r=0.075, ring_min=0.01, max_edge=0.07):
         """Seat the Meshy neck stump flush under the VRoid FaceMesh neck: every wall vertex from the face rim up sits
         `inset` inside the face neck (per angle and height, in or out), held at the rim radius `hold` below the rim
         and blending back to the Meshy shape by `blend`, so no ledge, gap or overhang shows at the seam. Neck-cap
@@ -846,7 +873,7 @@ def blender_main(argv):
         cx, cy, tree, rim_z = profile
         radius = lambda co: math.hypot(co.x - cx, co.y - cy)
         band = lambda co: co.z > rim_z - deep and radius(co) < 0.09
-        wall = lambda co: co.z > rim_z - blend and radius(co) < 0.055
+        near = lambda co: co.z > rim_z - blend - 0.01 and radius(co) < 0.09  # noqa: E731
         ring = lambda co: rim_z - hold - snap <= co.z <= rim_z + over + snap and radius(co) < 0.055
 
         def face_r(c):
@@ -893,13 +920,13 @@ def blender_main(argv):
         bm = bmesh.new()
         bm.from_mesh(low.data)
         before = len(bm.faces)
-        for z in (rim_z + over, rim_z, rim_z - hold):
-            faces = [f for f in bm.faces if any(wall(v.co) for v in f.verts)]
+        for z in (rim_z + over, rim_z, rim_z - hold):  # F-398: every face crossing the plane near the neck (a wall-only
+            faces = [f for f in bm.faces if any(near(v.co) for v in f.verts)]  # selection left Vanguard 2 open loops)
             edges = list({e for f in faces for e in f.edges})
             bmesh.ops.bisect_plane(bm, geom=faces + edges + list({v for e in edges for v in e.verts}), dist=snap,
                                    plane_co=(cx, cy, z), plane_no=(0, 0, 1))
-        bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if all(ring(v.co) for v in e.verts)], cuts=1,
-                                  use_grid_fill=True)
+        bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if all(ring(v.co) for v in e.verts)
+                                             and e.calc_length() > ring_min], cuts=1, use_grid_fill=True)  # F-398
         bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
         in_ring = lambda co: ring(co) and co.z > rim_z - hold - snap  # noqa: E731
         seat(bm, in_ring)
@@ -917,7 +944,7 @@ def blender_main(argv):
             if not sag:
                 break
             refined += len(sag)
-            bmesh.ops.subdivide_edges(bm, edges=sag, cuts=1, use_grid_fill=True)
+            bmesh.ops.subdivide_edges(bm, edges=sag, cuts=1)  # F-398: grid fill made 4-face edges on Vanguard
             bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
             seat(bm, in_ring)
         lam_mu = (0.5, -0.53)
@@ -930,6 +957,34 @@ def blender_main(argv):
                 for v, c in zip(moving, new):
                     v.co = c
         moved = seat(bm)
+        seen, twins = {}, set()  # F-398: refine can fold a sliver into coincident opposite twins (Vanguard's loops)
+        for f in bm.faces:
+            key = frozenset(v.index for v in f.verts)
+            if key in seen:
+                twins.update((f, seen[key]))
+            seen[key] = f
+        if twins:
+            bmesh.ops.delete(bm, geom=list(twins), context="FACES_ONLY")
+            bmesh.ops.delete(bm, geom=[e for e in bm.edges if e.is_wire], context="EDGES")
+            bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_edges], context="VERTS")
+        stretched = 0
+        for _ in range(3):  # F-398: seating stretches band edges past Gate 1's body-max-edge; midpoints stay on the edge
+            long = [e for e in bm.edges if e.calc_length() > max_edge and any(band(v.co) for v in e.verts)]
+            if not long:
+                break
+            stretched += len(long)
+            bmesh.ops.subdivide_edges(bm, edges=long, cuts=1)
+            bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+        holes = [e for e in bm.edges if e.is_boundary]
+        filled = bmesh.ops.holes_fill(bm, edges=holes, sides=0)["faces"] if holes else []
+        uv = bm.loops.layers.uv.active
+        for f in filled:
+            for lp in f.loops:
+                lp[uv].uv = STRIP_UV
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+        bad = [(len(e.link_faces), round(e.verts[0].co.z, 4), round(radius(e.verts[0].co), 4), round(e.calc_length(), 5))
+               for e in bm.edges if not e.is_manifold]
+        assert not bad, f"hug_neck left {len(bad)} open edges (faces, z, r, length): {bad[:8]}"
         added = len(bm.faces) - before
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])  # F-397: seating can fold a wall face over
         bm.to_mesh(low.data)
@@ -951,23 +1006,21 @@ def blender_main(argv):
                     normals[li] = Vector(((q.x - cx) / rq, (q.y - cy) / rq, 0.0))
                     shaded += 1
         mirrored = 0
+        jx, jy = table["neck"][0].x, table["neck"][0].y  # F-398: Gate 1 measures about the neck joint, not this axis
         for li, lp in enumerate(me.loops):  # through the Gate-1 band no wall normal points into the neck
             q = me.vertices[lp.vertex_index].co
-            rq = radius(q)
-            if abs(q.z - rim_z) > guard or not 1e-6 < rq < guard_r:  # Gate 1 band (0.025 m, r 0.065) + axis offset
+            rq = math.hypot(q.x - jx, q.y - jy)
+            if abs(q.z - rim_z) > guard or not 1e-6 < rq < guard_r:  # Gate 1 band (0.025 m, r 0.065) + margin
                 continue
-            out = Vector(((q.x - cx) / rq, (q.y - cy) / rq, 0.0))
+            out = Vector(((q.x - jx) / rq, (q.y - jy) / rq, 0.0))
             d = normals[li].dot(out)
             if d < 0.2:  # margin: Gate 1 measures from the neck joint, a few mm off this face-neck axis
                 normals[li] = (normals[li] + (0.2 - d) * out).normalized()
                 mirrored += 1
-        in_guard = [abs(v.co.z - rim_z) <= guard and radius(v.co) < guard_r for v in me.vertices]
-        for e in me.edges:  # F-397: one fan per corner in the band; a folded or sliver fan loses its custom normal
-            if in_guard[e.vertices[0]] or in_guard[e.vertices[1]]:
-                e.use_edge_sharp = True
-        me.normals_split_custom_set(normals)
+        me.normals_split_custom_set(normals)  # F-398: no sharp edges (they split every neck corner ~3x in glTF)
         me.update()
         return {"moved_verts": moved, "radial_normal_loops": shaded, "mirrored_normal_loops": mirrored, "ring_cuts": 3, "sag_edges_split": refined, "ring_faces_added": added,
+                "twin_faces_dropped": len(twins), "stretched_edges_split": stretched, "holes_filled": len(filled),
                 "spoke_faces_added": 0}
 
     def recentre_neck(obj, profile, below=0.012, above=0.01, deep=0.075, hold=0.012, r_full=0.05, r_none=0.10):
@@ -1013,18 +1066,16 @@ def blender_main(argv):
         me.update()
         return {v.index for v, _ in moves}
 
-    def split_chest_edges(low, max_edge=0.06, rounds=4, margin=0.02):
-        """F-397: triangulate the inner chest (Gate 1's |x| < 0.06, z 0.88-1.06, plus `margin`: an exported border quad
-        can split into a triangle centred inside) and split edges over `max_edge` there, so no coarse QuadriFlow quad
-        (its diagonal) or hole-fill chord folds across the bust. Returns edges split."""
+    def split_long_edges(low, max_edge, inside=lambda c: True, rounds=6):
+        """Triangulate the faces centred `inside` and split their edges over `max_edge` (UVs interpolate), up to
+        `rounds` times. Returns edges split."""
         bm = bmesh.new()
         bm.from_mesh(low.data)
-        box = lambda c: abs(c.x) < 0.06 + margin and 0.88 - margin <= c.z <= 1.06 + margin  # noqa: E731
         split = 0
         for _ in range(rounds):
-            faces = [f for f in bm.faces if box(f.calc_center_median())]
+            faces = [f for f in bm.faces if inside(f.calc_center_median())]
             bmesh.ops.triangulate(bm, faces=faces, quad_method="BEAUTY", ngon_method="BEAUTY")
-            long = list({e for f in bm.faces if box(f.calc_center_median()) for e in f.edges
+            long = list({e for f in bm.faces if inside(f.calc_center_median()) for e in f.edges
                          if e.calc_length() > max_edge})
             if not long:
                 break
@@ -1036,6 +1087,66 @@ def blender_main(argv):
         for p in low.data.polygons:
             p.use_smooth = True
         return split
+
+    def split_chest_edges(low, max_edge=0.06, margin=0.02):
+        """F-397: the inner chest (Gate 1's |x| < 0.06, z 0.88-1.06, plus `margin`: an exported border quad can split
+        into a triangle centred inside) splits edges over `max_edge`, so no coarse quad diagonal or hole-fill chord
+        folds across the bust."""
+        return split_long_edges(low, max_edge, lambda c: abs(c.x) < 0.06 + margin and 0.88 - margin <= c.z <= 1.06 + margin,
+                                rounds=4)
+
+    def lock_double_wall_weights(low, segs, profile, reach=0.012, opposed=-0.3, near=0.0015, clear=0.0005,
+                                 neck_below=0.03, neck_r=0.09):
+        """F-398: the Meshy sleeves and skirt are double walls ~3 mm apart whose layers bone heat weighted apart, so the
+        purple lining poked through the cloth in Run/Attack. An inner-lining vertex (normal toward its nearest deform
+        bone axis; boot vertices, which carry Foot/ToeBase weight, and the seated neck are left alone) casts outward up
+        to `reach`; on an opposite-facing (dot < `opposed`) outer polygon it takes that polygon's barycentric-interpolated
+        weights, and one closer than `near` steps `clear` further in. Run after every other weight pass but limit4."""
+        from mathutils.interpolate import poly_3d_calc
+        cx, cy, _, rim_z = profile
+        me = low.data
+        me.update()
+        co = [v.co.copy() for v in me.vertices]
+        tree = BVHTree.FromPolygons(co, [p.vertices[:] for p in me.polygons])
+        R = rows(low)
+        axes = [segs[b] for b in segs if not b.startswith("sec_") and b not in NO_DEFORM_OUTFIT]
+        def lining(v):
+            c, n = co[v.index], v.normal
+            if any(b.endswith(("Foot", "ToeBase")) for b, _ in R[v.index]):
+                return False
+            if c.z > rim_z - neck_below and math.hypot(c.x - cx, c.y - cy) < neck_r:
+                return False
+            a, b = min(axes, key=lambda ab: seg_dist(c, *ab))
+            ab = b - a
+            return n.dot(c - (a + ab * max(0.0, min(1.0, (c - a).dot(ab) / ab.length_squared)))) < 0
+
+        inner = {v.index for v in me.vertices if lining(v)}  # classify first: only outer polygons give weights
+        new, cleared = {}, 0
+        for vid in inner:
+            v = me.vertices[vid]
+            c, n = co[vid], v.normal.copy()
+            hit, hn, fi, d = tree.ray_cast(c - n * 1e-4, -n, reach)
+            if hit is None or hn.dot(n) >= opposed:
+                continue
+            ids = me.polygons[fi].vertices[:]
+            if vid in ids or any(i in inner for i in ids):
+                continue
+            row = {}
+            for i, w in zip(ids, poly_3d_calc([co[i] for i in ids], hit)):
+                for bone, x in R[i]:
+                    row[bone] = row.get(bone, 0.0) + w * x
+            top = sorted(((bn, w) for bn, w in row.items() if w > 0), key=lambda kv: -kv[1])[:4]
+            tot = sum(w for _, w in top)
+            if tot <= 0:
+                continue
+            new[vid] = [(bn, w / tot) for bn, w in top]
+            if d + 1e-4 < near:
+                v.co = c + n * clear
+                cleared += 1
+        for vid, row in new.items():
+            set_row(low, vid, row)
+        me.update()
+        return {"inner_lining_verts": len(inner), "locked": len(new), "cleared": cleared}
 
     SKIN, NECK_SKIN = face_skin_tones()
 
@@ -1067,6 +1178,7 @@ def blender_main(argv):
         bpy.data.objects.remove(src, do_unlink=True)
         rep["inner_chest_sunk"] = len(sink_inner_chest(low))
         rep["chest_edges_split"] = split_chest_edges(low)  # before hug_neck: its custom neck normals are written last
+        rep["long_edges_split"] = split_long_edges(low, 0.075)  # F-398: COLLAPSE leaves 14-26 cm body slivers
         rep["neck_hug"] = {"face_rim_z": round(neck_profile[3], 4), **hug_neck(low, ctop, neck_profile)}
         rep["shoulder_gap_mm"] = shoulder_gap(low, SHOULDERS)
         img = atlas_image(src_img, name)
@@ -1134,6 +1246,12 @@ def blender_main(argv):
             for b in arm.data.bones:
                 if b.name.startswith("sec_"):
                     b.use_deform = True
+        if o.get("rearHemBlend"):
+            mid = blend_rear_midline(verts(low), rows(low))
+            for vid, row in mid.items():
+                set_row(low, vid, row)
+            rep["rear_midline_blended"] = len(mid)
+        rep["double_wall"] = lock_double_wall_weights(low, segs, neck_profile)  # after hem chains, before limit4
         for b in arm.data.bones:
             b.use_deform = True
         limit4(low)
