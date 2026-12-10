@@ -516,7 +516,7 @@ def check_nav(grid: Grid, doc: dict) -> str:
                 continue
             # a 1 m node step can span several risers, so one deck is connected by construction
             if deck[k] is None or deck[k] != deck[here]:
-                max_deg = limit[k] if deck[k] is None and deck[here] is None else DEFAULT_MAX_SLOPE_DEG
+                max_deg = limit[k] if deck[k] is None and deck[here] is None else min(limit[k], limit[here])
                 if math.degrees(math.atan2(abs(heights[k] - heights[here]), g.cell)) > max_deg:
                     continue
             seen[k] = 1
@@ -587,13 +587,13 @@ def check_sightline(grid: Grid, doc: dict, anchors: list, repo: Path, manifest: 
         occluders.append((f"anchor:{a['scene']}:{a['node']}", *box))
 
     sx, sz = spawn_world(doc)
-    eye = (sx, sample(grid, sx, sz) + EYE_M, sz)
+    eye = (sx, walk_y(grid, doc, sx, sz) + EYE_M, sz)
     targets = [(f"route:{r.get('id')}", float(r["points"][-1][0]), float(r["points"][-1][1]))
                for r in doc.get("routes", []) if r.get("points")]
     targets += [(f"landmark:{p.get('id', n)}", *point_world(doc, p)) for n, p in enumerate(doc.get("landmarks") or [])]
     count, blocked = 0, []
     for label, tx, tz in targets:
-        tgt = (tx, sample(grid, tx, tz) + EYE_M, tz)
+        tgt = (tx, walk_y(grid, doc, tx, tz) + EYE_M, tz)
         d = tuple(tgt[k] - eye[k] for k in range(3))
         dist = math.sqrt(sum(c * c for c in d))
         if dist < 1.0:

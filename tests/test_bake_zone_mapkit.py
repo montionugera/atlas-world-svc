@@ -55,13 +55,14 @@ def modules():
                bridge={"deckLevelOffset": 0, "deckWidthM": 3.6, "parapet": {"heightM": 1.0, "thickM": 0.45}}),
         module("conn_stair", kind="connector", zone="structure_pad", connectorType="stair", footprintCells=[1, 1],
                asset={"manifestId": "env:stair"},
-               sockets=[socket("lo", "stair_low", "W", [0, 0]), socket("hi", "stair_high", "E", [0, 0])],
-               collider={"solid": True, "parts": [box(0, -1.925, 0.15, 0.225), box(0, 1.925, 0.15, 0.225)]},
-               walkableSurface=surface("stair", (-0.15, -1.7, 0.15, 1.7), profile="steps", ascend="+X",
+               sockets=[socket("lo", "stair_low", "W", [0, 0]), socket("hi", "stair_high", "E", [0, 0]) | {"levelOffset": 1}],
+               collider={"solid": True, "parts": [box(1.85, -1.925, 0.15, 0.225), box(1.85, 1.925, 0.15, 0.225)]},
+               walkableSurface=surface("stair", (1.7, -1.7, 2.0, 1.7), profile="steps", ascend="+X",
                                        levelHigh=1, risers=1),
                stair={"riserM": 0.2, "risers": 1, "treadM": 0.3, "clearWidthM": 3.4}),
         module("tile_low", zone="road", sockets=[socket("s", "stair_high", "E", [0, 0])]),
-        module("tile_high", zone="road", sockets=[socket("s", "stair_low", "W", [0, 0])]),
+        module("tile_high", zone="road", heightMode="flatten", flatten={"levelOffset": 1, "collarM": 2},
+               sockets=[socket("s", "stair_low", "W", [0, 0]) | {"levelOffset": 1}]),
         module("prop_boulder", kind="prop", propClass="boulder", visualHeightM=0.8, footprintM=[1.6, 1.6],
                collider={"solid": True, "parts": [{"shape": "cylinder", "centerM": [0, 0.4, 0],
                                                    "radiusM": 0.8, "heightM": 0.8}]}),
@@ -185,8 +186,17 @@ def drop_obstacle(doc, oid):
 
 def test_missing_stair_sidewall_fails_g4(repo):
     p, kit, doc, alhg, _ = baked(repo)
-    errors = mk.lint(p, kit, drop_obstacle(doc, "mk_stair_0"), alhg)
-    assert codes(errors) == {"MK-G4"} and "ws_stair" in errors[0]
+    grid = s1.parse_alhg(alhg)
+    rect = mk.rect_of(next(w for w in doc["walkableSurfaces"] if w["kind"] == "stair"))
+    heights = list(grid.h)
+    # dig a drop just outside both long sides of the stair
+    for z in (rect[1] - 0.3, rect[3] + 0.3):
+        for x in range(int(rect[0]) - 1, int(rect[2]) + 2):
+            heights[round(z - grid.z0) * grid.nx + round(x - grid.x0)] = -1.0
+    dug = s1.Grid(grid.x0, grid.z0, grid.cell, grid.nx, grid.nz, tuple(heights))
+    assert not [e for e in mk.lint_edges(p, kit, doc, dug) if "side N" in e]
+    errors = mk.lint_edges(p, kit, drop_obstacle(doc, "mk_stair_0"), dug)
+    assert any(e.startswith("MK-G4: surface 'ws_stair' side N") for e in errors)
 
 
 def test_missing_water_obstacle_fails_g4(repo):
@@ -268,3 +278,39 @@ def test_surface_y_matches_the_rust_golden():
     worst = max(abs(s1.walk_y(grid, doc, float(wx), float(wz)) - float(y))
                 for wx, wz, y, _ in (row.split(",") for row in rows))
     assert len(rows) >= 1000 and worst <= 0.001
+
+
+def test_module_rules_apply_with_no_plan(repo):
+    (repo / f"content/mapkit/plans/{MAP_ID}.plan.json").unlink()
+    rock = next(m for m in modules() if m["id"] == "prop_boulder") | {"collider": {"solid": False}}
+    write(repo, "content/mapkit/modules/prop_boulder.json", rock)
+    assert any("prop_boulder" in e for e in mk.run(repo, "check"))
+
+
+def test_socket_facing_off_the_map_without_a_seam_fails_g3(repo):
+    p, kit, doc, alhg, _ = baked(repo)
+    next(pl for pl in p["placements"] if pl["id"] == "bridge")["cell"] = [10, 0]
+    assert any("bridge.n' faces off the map" in e for e in mk.lint_sockets(p, kit, doc, s1.parse_alhg(alhg)))
+
+
+def test_diagonal_slope_over_35_degrees_fails_g2(repo):
+    p, kit, doc, alhg, _ = baked(repo)
+    grid = s1.parse_alhg(alhg)
+    ramp = [0.69 * (i + j) for j in range(grid.nz) for i in range(grid.nx)]
+    errors = mk.lint_grid(p, kit, doc, s1.Grid(grid.x0, grid.z0, grid.cell, grid.nx, grid.nz, tuple(ramp)))
+    assert any("walkable slope" in e for e in errors)
+
+
+def test_stair_top_that_misses_the_upper_ground_fails_g4(repo):
+    p, kit, doc, alhg, _ = baked(repo)
+    kit["modules"]["tile_high"]["flatten"]["levelOffset"] = 0
+    write(repo, "content/mapkit/modules/tile_high.json", kit["modules"]["tile_high"])
+    assert any(e.startswith(f"{MAP_ID}: MK-G4") and "ws_stair' side E" in e for e in mk.run(repo, "lint"))
+
+
+def test_quoted_placement_id_cannot_reach_the_scene(repo):
+    bad = plan()
+    next(pl for pl in bad["placements"] if pl["id"] == "stair")["id"] = 'x"]\n[node name="evil'
+    write(repo, f"content/mapkit/plans/{MAP_ID}.plan.json", bad)
+    assert any("cannot be written" in e for e in mk.run(repo, "bake"))
+    assert not mk.outputs(repo, MAP_ID)[2].exists()

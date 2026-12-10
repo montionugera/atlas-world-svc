@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import struct
 import sys
 from pathlib import Path
@@ -124,9 +125,12 @@ def base_heights(repo: Path, plan: dict, nx: int, nz: int) -> list:
     grid_def, terrain = plan["worldGrid"], plan["terrain"]
     ox, oz = grid_def["originWorld"]
     if terrain["source"] == "file":
-        src = parse_alhg((repo / terrain["path"]).read_bytes())
-        if (src.nx, src.nz) != (nx, nz):
-            raise CheckFail(f"MK-G2: terrain file is {src.nx}x{src.nz}, map needs {nx}x{nz}")
+        path = (repo / terrain["path"]).resolve()
+        if not path.is_relative_to(repo.resolve()):
+            raise CheckFail(f"MK-G2: terrain path '{terrain['path']}' leaves the repo")
+        src = parse_alhg(path.read_bytes())
+        if (src.x0, src.z0, src.cell, src.nx, src.nz) != (ox, oz, SAMPLE_M, nx, nz):
+            raise CheckFail(f"MK-G2: terrain file header does not match the {nx}x{nz} map grid")
         return list(src.h)
     amp, scale = terrain.get("amplitudeM", 0.0), terrain.get("scaleM", 32.0)
     base = grid_def["baseLevelY"]
@@ -202,7 +206,7 @@ def needs_exclusion(module: dict) -> bool:
     if module["kind"] == "prop":
         return module["propClass"] not in NO_EXCLUSION
     # a scatter tile is the ground that grass grows on; excluding it would bare the whole map
-    return not module.get("scatter", False)
+    return not (module["kind"] == "tile" and module["scatter"])
 
 
 # ---- bake -------------------------------------------------------------------------------------
@@ -312,6 +316,12 @@ def bake(repo: Path, plan_path: Path, kit: dict) -> tuple[dict, bytes, str]:
     return doc, alhg, scene(plan, modules, chunks)
 
 
+def safe(value: str, pattern: str = r"[A-Za-z0-9_-]+") -> str:
+    if not re.fullmatch(pattern, value):
+        raise CheckFail(f"MK-G1: {value!r} cannot be written into a .tscn")
+    return value
+
+
 def scene(plan: dict, modules: dict, chunks: list) -> str:
     resources, body = {"res://src/World/ZoneAssetAnchor.cs": ("Script", "1_anchor")}, []
     names = {tuple(c["coord"]): c["sceneNode"] for c in chunks}
@@ -321,21 +331,23 @@ def scene(plan: dict, modules: dict, chunks: list) -> str:
         m = modules[pl["moduleId"]]
         if not m["asset"]:
             continue
+        pid = safe(pl["id"])
         x, z = centre_of(plan, m, pl)
         parent = names.get((math.floor(x / CHUNK_M), math.floor(z / CHUNK_M)), ".")
         c, s = rotate(1, 0, pl["rotation"])[0], -rotate(1, 0, pl["rotation"])[1]
         basis = f"{c}, 0, {s}, 0, 1, 0, {-s}, 0, {c}"
         transform = f"transform = Transform3D({basis}, {num(x)}, {level_y(plan['worldGrid'], pl['level'])}, {num(z)})\n"
         if path := m["asset"].get("scene"):
+            safe(path, r"res://[^\"\\\n\]]+")
             _, rid = resources.setdefault(path, ("PackedScene", f"{len(resources) + 1}_asset"))
-            body.append(f'[node name="{pl["id"]}" parent="{parent}" instance=ExtResource("{rid}")]\n{transform}')
+            body.append(f'[node name="{pid}" parent="{parent}" instance=ExtResource("{rid}")]\n{transform}')
         else:
-            body.append(f'[node name="{pl["id"]}" type="Marker3D" parent="{parent}"]\n{transform}'
-                        f'script = ExtResource("1_anchor")\nManifestId = "{m["asset"]["manifestId"]}"\n'
+            body.append(f'[node name="{pid}" type="Marker3D" parent="{parent}"]\n{transform}'
+                        f'script = ExtResource("1_anchor")\nManifestId = "{safe(m["asset"]["manifestId"], r"[A-Za-z0-9_.:/#-]+")}"\n'
                         "SnapToTerrain = false\n")
     ext = "".join(f'[ext_resource type="{t}" path="{p}" id="{rid}"]\n' for p, (t, rid) in resources.items())
     return (f"[gd_scene load_steps={len(resources) + 1} format=3]\n\n{ext}\n"
-            f'[node name="{plan["mapId"]}" type="Node3D"]\n\n' + "\n".join(body))
+            f'[node name="{safe(plan["mapId"])}" type="Node3D"]\n\n' + "\n".join(body))
 
 
 def encode(doc: dict) -> bytes:
@@ -343,6 +355,47 @@ def encode(doc: dict) -> bytes:
 
 
 # ---- lint -------------------------------------------------------------------------------------
+
+def lint_modules(kit: dict) -> list:
+    """Rules that hold for a module whether or not any plan places it."""
+    errors = []
+    scale = kit["contract"]["scale"]
+    riser, heights = scale["stairRiserM"], scale["groundPropHeightM"]
+    for mid, m in kit["modules"].items():
+        cls, ws, stair = m.get("propClass"), m.get("walkableSurface"), m.get("stair")
+        if m["kind"] in ("prop", "setpiece", "connector") and not m["collider"]["solid"] and cls not in NON_SOLID_OK:
+            errors.append(f"MK-G4: '{mid}' is not solid but is not one of {NON_SOLID_OK}")
+        if m["kind"] == "connector" and not ws:
+            errors.append(f"MK-G4: connector '{mid}' has no walkableSurface")
+        if ws and ws["profile"] == "steps":
+            r = ws["rect"]
+            run = r["maxX"] - r["minX"] if ws["ascend"].endswith("X") else r["maxZ"] - r["minZ"]
+            if ws["levelHigh"] - ws["levelLow"] != ws["risers"]:
+                errors.append(f"MK-G2: '{mid}' risers disagree with its surface levels")
+            if run / ws["risers"] < 0.30 - EPS:
+                errors.append(f"MK-G2: '{mid}' tread {run / ws['risers']:.3f} < 0.30")
+        if stair:
+            if not riser["min"] - EPS <= stair["riserM"] <= riser["max"] + EPS:
+                errors.append(f"MK-G2: stair '{mid}' riser {stair['riserM']} outside {riser['min']}-{riser['max']}")
+            if stair["treadM"] < 0.30 - EPS:
+                errors.append(f"MK-G2: stair '{mid}' treadM {stair['treadM']} < 0.30")
+            if stair["risers"] != ws["risers"]:
+                errors.append(f"MK-G2: stair '{mid}' risers disagree with its surface")
+            elif abs(stair["treadM"] * stair["risers"] - run) > 1e-4:
+                errors.append(f"MK-G2: stair '{mid}' length {run} != treadM*risers")
+        if m.get("connectorType") == "bridge":
+            parapet = m.get("bridge", {}).get("parapet", {})
+            thin = [p for p in m["collider"].get("parts", [])
+                    if 2 * (min(p["halfExtentsM"][0], p["halfExtentsM"][2]) if p["shape"] == "box" else p["radiusM"])
+                    < PARAPET_MIN_THICK_M - EPS
+                    or (2 * p["halfExtentsM"][1] if p["shape"] == "box" else p["heightM"]) < PARAPET_MIN_HEIGHT_M - EPS]
+            if (thin or parapet.get("heightM", 0) < PARAPET_MIN_HEIGHT_M
+                    or parapet.get("thickM", 0) < PARAPET_MIN_THICK_M):
+                errors.append(f"MK-G4: bridge '{mid}' parapet below {PARAPET_MIN_HEIGHT_M} x {PARAPET_MIN_THICK_M} m")
+        if cls in GROUND_HEIGHT_CLASSES and not heights["min"] <= m["visualHeightM"] <= heights["max"]:
+            errors.append(f"MK-G4: '{mid}' height {m['visualHeightM']} outside {heights['min']}-{heights['max']}")
+    return errors
+
 
 def lint_symmetry(kit: dict) -> list:
     compat = kit["sockets"]["compat"]
@@ -368,22 +421,10 @@ def lint_grid(plan: dict, kit: dict, doc: dict, grid: Grid) -> list:
         errors.append(f"MK-G2: ALHG header {grid.nx}x{grid.nz} cell={grid.cell} does not match worldGrid")
         return errors
 
-    riser = contract["scale"]["stairRiserM"]
     for pl in plan["placements"]:
         m = modules[pl["moduleId"]]
         if any(not (0 <= i < g["cells"][0] and 0 <= j < g["cells"][1]) for i, j in cells_of(m, pl)):
             errors.append(f"MK-G2: placement '{pl['id']}' leaves the map")
-        if stair := m.get("stair"):
-            ws, r = m["walkableSurface"], m["walkableSurface"]["rect"]
-            if not riser["min"] - EPS <= stair["riserM"] <= riser["max"] + EPS:
-                errors.append(f"MK-G2: stair '{m['id']}' riser {stair['riserM']} outside {riser['min']}-{riser['max']}")
-            if stair["treadM"] < 0.30 - EPS:
-                errors.append(f"MK-G2: stair '{m['id']}' treadM {stair['treadM']} < 0.30")
-            if stair["risers"] != ws["risers"] or ws["levelHigh"] - ws["levelLow"] != ws["risers"]:
-                errors.append(f"MK-G2: stair '{m['id']}' risers disagree with its surface levels")
-            run = r["maxX"] - r["minX"] if (ws["ascend"] or "").endswith("X") else r["maxZ"] - r["minZ"]
-            if abs(stair["treadM"] * stair["risers"] - run) > 1e-4:
-                errors.append(f"MK-G2: stair '{m['id']}' length {run} != treadM*risers")
 
     for s in doc["walkableSurfaces"]:
         x0, z0, x1, z1 = rect_of(s)
@@ -400,21 +441,21 @@ def lint_grid(plan: dict, kit: dict, doc: dict, grid: Grid) -> list:
     solid = world_obstacles(doc)
     limit = math.tan(math.radians(contract["collisionWalkable"]["maxWalkableSlopeDeg"]))
     steep = []
-    for j in range(grid.nz):
-        for i in range(grid.nx):
-            for di, dj in ((1, 0), (0, 1)):
-                if i + di >= grid.nx or j + dj >= grid.nz:
+    for j in range(grid.nz - 1):
+        for i in range(grid.nx - 1):
+            h00, h10 = grid.h[j * grid.nx + i], grid.h[j * grid.nx + i + 1]
+            h01, h11 = grid.h[(j + 1) * grid.nx + i], grid.h[(j + 1) * grid.nx + i + 1]
+            for gx, gz, at in ((h10 - h00, h01 - h00, 1 / 3), (h11 - h01, h11 - h10, 2 / 3)):
+                if math.hypot(gx, gz) <= limit:
                     continue
-                if abs(grid.h[(j + dj) * grid.nx + i + di] - grid.h[j * grid.nx + i]) <= limit:
-                    continue
-                x, z = grid.x0 + i + di / 2, grid.z0 + j + dj / 2
+                x, z = grid.x0 + i + at, grid.z0 + j + at
                 cell = (math.floor((x - grid.x0) / CELL_M), math.floor((z - grid.z0) / CELL_M))
                 if cell in blocked_cells or surface_at(doc, x, z) or within(solid, x, z):
                     continue
                 steep.append((x, z))
     if steep:
         errors.append(f"MK-G2: walkable slope over {contract['collisionWalkable']['maxWalkableSlopeDeg']} deg "
-                      f"at {len(steep)} edge(s), first {steep[0]}")
+                      f"at {len(steep)} triangle(s), first {steep[0]}")
     return errors
 
 
@@ -435,6 +476,11 @@ def lint_sockets(plan: dict, kit: dict, doc: dict, grid: Grid) -> list:
             cell, side = socket_pose(plan, m, pl, sock)
             placed.setdefault((cell, side), []).append(
                 (pl["id"], sock, level_y(g, pl["level"] + sock["levelOffset"])))
+    seams = set()
+    for bid in plan["boundarySocketIds"]:
+        b = kit["boundary"][bid]
+        edge, span = b["edge"][plan["mapId"]], b["cellSpan"][plan["mapId"]]
+        seams |= {(edge, n) for n in range(span[0], span[1] + 1)}
     for (cell, side), entries in placed.items():
         near = (cell[0] + STEP[side][0], cell[1] + STEP[side][1])
         inside = 0 <= near[0] < g["cells"][0] and 0 <= near[1] < g["cells"][1]
@@ -442,6 +488,8 @@ def lint_sockets(plan: dict, kit: dict, doc: dict, grid: Grid) -> list:
             if sock["widthM"] < CORRIDOR_MIN_M - EPS and sock["type"] not in ("wall", "water_bank"):
                 errors.append(f"MK-G3: socket '{pid}.{sock['id']}' widthM {sock['widthM']} < {CORRIDOR_MIN_M}")
             if not inside:
+                if (side, cell[0] if side in ("N", "S") else cell[1]) not in seams:
+                    errors.append(f"MK-G3: socket '{pid}.{sock['id']}' faces off the map with no boundary socket")
                 continue
             partners = [(q, o, oy) for q, o, oy in placed.get((near, OPPOSITE[side]), []) if q != pid]
             if not any(o["type"] in compat[sock["type"]] and abs(oy - y) <= 0.01 for _, o, oy in partners):
@@ -502,9 +550,9 @@ def lint_edges(plan: dict, kit: dict, doc: dict, grid: Grid) -> list:
         m = modules[pl["moduleId"]]
         ends = {socket_pose(plan, m, pl, sock)[1] for sock in m.get("sockets", [])}
         along_x = (s["ascend"] or "").endswith("X")
+        low_end = {"+X": "W", "-X": "E", "+Z": "N", "-Z": "S"}.get(s["ascend"])
         for side in SIDES:
-            step_end = s["profile"] == "steps" and (side in ("E", "W")) == along_x
-            allowed = riser_max if step_end else max_step
+            allowed = riser_max if side == low_end else max_step
             leaks, open_flags = [], []
             for (x, z), (ix, iz) in edge_probes(rect, side):
                 inner = walk_y(grid, doc, x + ix * 0.01, z + iz * 0.01)
@@ -535,22 +583,10 @@ def lint_edges(plan: dict, kit: dict, doc: dict, grid: Grid) -> list:
 
 def lint_collision(plan: dict, kit: dict, doc: dict, grid: Grid) -> list:
     errors, modules = [], kit["modules"]
-    heights = kit["contract"]["scale"]["groundPropHeightM"]
-    excluded = {e["placementId"] for e in doc["scatterExclusions"]}
+    boxes = {e["placementId"]: e for e in doc["scatterExclusions"]}
     for pl in plan["placements"]:
-        m = modules[pl["moduleId"]]
-        cls = m.get("propClass")
-        if m["kind"] in ("prop", "setpiece", "connector") and not m["collider"]["solid"] and cls not in NON_SOLID_OK:
-            errors.append(f"MK-G4: '{m['id']}' is not solid but is not one of {NON_SOLID_OK}")
-        if m["kind"] == "connector" and not m.get("walkableSurface"):
-            errors.append(f"MK-G4: connector '{m['id']}' has no walkableSurface")
-        if m.get("connectorType") == "bridge":
-            parapet = m.get("bridge", {}).get("parapet", {})
-            if (parapet.get("heightM", 0) < PARAPET_MIN_HEIGHT_M or parapet.get("thickM", 0) < PARAPET_MIN_THICK_M):
-                errors.append(f"MK-G4: bridge '{m['id']}' parapet below {PARAPET_MIN_HEIGHT_M} x {PARAPET_MIN_THICK_M} m")
-        if cls in GROUND_HEIGHT_CLASSES and not heights["min"] <= m["visualHeightM"] <= heights["max"]:
-            errors.append(f"MK-G4: '{m['id']}' height {m['visualHeightM']} outside {heights['min']}-{heights['max']}")
-        if needs_exclusion(m) and pl["id"] not in excluded:
+        e = boxes.get(pl["id"])
+        if needs_exclusion(modules[pl["moduleId"]]) and not (e and e["maxX"] > e["minX"] and e["maxZ"] > e["minZ"]):
             errors.append(f"MK-G4: placement '{pl['id']}' has no scatter exclusion")
 
     surfaces = doc["walkableSurfaces"]
@@ -582,7 +618,7 @@ def lint_collision(plan: dict, kit: dict, doc: dict, grid: Grid) -> list:
 
 def lint(plan: dict, kit: dict, doc: dict, alhg: bytes) -> list:
     grid = parse_alhg(alhg)
-    errors = lint_grid(plan, kit, doc, grid)
+    errors = lint_modules(kit) + lint_grid(plan, kit, doc, grid)
     if any("ALHG header" in e for e in errors):
         return errors
     for check in (lint_sockets, lint_edges, lint_collision):
@@ -599,7 +635,7 @@ def outputs(repo: Path, map_id: str):
 
 def run(repo: Path, mode: str, only: str | None = None) -> list:
     kit = load_kit(repo)
-    errors = lint_symmetry(kit)
+    errors = lint_symmetry(kit) + lint_modules(kit)
     plans = {p.name.removesuffix(".plan.json"): p for p in sorted((repo / "content/mapkit/plans").glob("*.plan.json"))}
     if only and only not in plans:
         return errors + [f"MK-G5: no plan for map '{only}'"]
@@ -614,14 +650,20 @@ def run(repo: Path, mode: str, only: str | None = None) -> list:
         if plan["mapId"] != map_id:
             errors.append(f"MK-G5: {plan_path.name} declares mapId '{plan['mapId']}'")
             continue
-        doc, alhg, tscn = bake(repo, plan_path, kit)
-        found = lint(plan, kit, doc, alhg)
+        try:
+            doc, alhg, tscn = bake(repo, plan_path, kit)
+            found = lint(plan, kit, doc, alhg)
+        except (CheckFail, OSError, ValueError, KeyError) as e:
+            errors.append(f"{map_id}: {type(e).__name__}: {e}")
+            continue
         errors += [f"{map_id}: {e}" for e in found]
         blobs = (encode(doc), alhg, tscn.encode("utf-8"))
         if mode == "bake" and not found:
             target = outputs(repo, map_id)[0]
-            if target.is_file() and "bake" not in load_json(target):
-                errors.append(f"MK-G5: refusing to overwrite hand-made map {target.name}")
+            hand_made = "bake" not in load_json(target) if target.is_file() else \
+                any(p.is_file() for p in outputs(repo, map_id))
+            if hand_made:
+                errors.append(f"MK-G5: refusing to overwrite hand-made files of {map_id}")
                 continue
             for path, blob in zip(outputs(repo, map_id), blobs):
                 path.parent.mkdir(parents=True, exist_ok=True)
