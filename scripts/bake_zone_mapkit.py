@@ -374,7 +374,7 @@ def lint_modules(kit: dict) -> list:
                 errors.append(f"MK-G2: '{mid}' risers disagree with its surface levels")
             if run / ws["risers"] < 0.30 - EPS:
                 errors.append(f"MK-G2: '{mid}' tread {run / ws['risers']:.3f} < 0.30")
-        if stair:
+        if stair and ws:
             if not riser["min"] - EPS <= stair["riserM"] <= riser["max"] + EPS:
                 errors.append(f"MK-G2: stair '{mid}' riser {stair['riserM']} outside {riser['min']}-{riser['max']}")
             if stair["treadM"] < 0.30 - EPS:

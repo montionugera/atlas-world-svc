@@ -516,7 +516,7 @@ def check_nav(grid: Grid, doc: dict) -> str:
                 continue
             # a 1 m node step can span several risers, so one deck is connected by construction
             if deck[k] is None or deck[k] != deck[here]:
-                max_deg = limit[k] if deck[k] is None and deck[here] is None else min(limit[k], limit[here])
+                max_deg = limit[k] if deck[k] is None and deck[here] is None else min(limit[k], limit[here], DEFAULT_MAX_SLOPE_DEG)
                 if math.degrees(math.atan2(abs(heights[k] - heights[here]), g.cell)) > max_deg:
                     continue
             seen[k] = 1

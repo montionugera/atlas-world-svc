@@ -314,3 +314,10 @@ def test_quoted_placement_id_cannot_reach_the_scene(repo):
     write(repo, f"content/mapkit/plans/{MAP_ID}.plan.json", bad)
     assert any("cannot be written" in e for e in mk.run(repo, "bake"))
     assert not mk.outputs(repo, MAP_ID)[2].exists()
+
+
+def test_stair_with_null_surface_is_reported_not_crashed(repo):
+    stair = next(m for m in modules() if m["id"] == "conn_stair") | {"walkableSurface": None}
+    kit = mk.load_kit(repo)
+    kit["modules"]["conn_stair"] = stair
+    assert any("has no walkableSurface" in e for e in mk.lint_modules(kit))
