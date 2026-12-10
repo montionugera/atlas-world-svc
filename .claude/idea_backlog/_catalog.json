@@ -2994,5 +2994,11 @@
     "title": "Formula B chest collapse, neck normals and Gate-1 normal/weight guards",
     "created_at": "2026-12-10T02:14:40.591789+00:00",
     "promoted_to": "F-397"
+  },
+  {
+    "id": "I-485",
+    "title": "Formula B neck budget cap, global max-edge split and double-wall lockstep weights",
+    "created_at": "2026-12-10T03:38:34.842054+00:00",
+    "promoted_to": null
   }
 ]
