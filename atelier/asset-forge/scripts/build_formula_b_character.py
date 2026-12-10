@@ -2,13 +2,12 @@
 
 Recipe-driven (atelier/asset-forge/recipes/formula_b_linde.json). Height comes only from scale_anchor (via the built
 base GLB, whose joints are read back, never retyped). Per outfit: cut the Meshy head at the collar, scale feet-to-collar
-so the collar seats under the base `neck` joint, weld + neck cap + quadriflow remesh, Smart UV, Cycles CPU DIFFUSE colour bake to
-one BaseColor, re-tint mannequin-grey skin texels to the FaceMesh tone, ARMATURE_AUTO onto the
+so the collar seats under the base `neck` joint, weld + neck cap + COLLAPSE decimate keeping the Meshy UVs (F-397), the
+Meshy BaseColor resized into one 1024 atlas with a NECK_SKIN strip for the cap and seated stump, re-tint mannequin-grey skin texels to the FaceMesh tone, ARMATURE_AUTO onto the
 24-joint master rest pose, coat-tails on sec_hem_* chains, rigid pauldron/knee locks. Hair: VRoid donor hair, HairBack
 stripped, bangs protected through decimation, 4 sec_hair chains. Capelet: draped half-capelet on Spine + sec_cape_*.
 F-394: Taubin relax of the remesh, neck stump seated by radial spoke cuts (seam step <= 3 mm) and never thinner than the
-face neck, limbs re-tinted to the FaceMesh skin texels (painted Meshy skin too), navy bake bleed on white panels filled,
-seated stump painted the FaceMesh neck-rim colour.
+face neck, limbs re-tinted to the FaceMesh skin texels (painted Meshy skin too).
 Raw Meshy GLBs are private inputs: outputs go only to the gitignored studio-cache.
 
   blender -b --factory-startup --python atelier/asset-forge/scripts/build_formula_b_character.py -- \
@@ -39,7 +38,7 @@ CORE = ("Hips", "Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "head
           for b in ("Shoulder", "Arm", "ForeArm", "Hand", "UpLeg", "Leg", "Foot", "ToeBase")))
 NO_DEFORM_OUTFIT = ("Head", "head_end", "headfront")  # the collar follows neck/Spine, never head turns
 OUTFIT_RIGHTS = ("owner-generated Meshy AI Linde Folk outfit (private input, never committed); "
-                 "Formula B remesh+bake by F-393 build_formula_b_character.py")
+                 "Formula B collapse+atlas by F-393 build_formula_b_character.py")
 HAIR_RIGHTS = "CC0 (VRoid Studio sample model {donor}); F-393 build_formula_b_character.py"
 CAPELET_RIGHTS = "atlas-original (procedural Blender, F-393 build_formula_b_character.py)"
 HIDE_ALL = ["torso", "arms", "legs", "hands", "feet"]
@@ -215,51 +214,8 @@ def sanitize_torso_weights(V, R, spine, band=(0.88, 1.06), x_full=0.06, x_none=0
     return out
 
 
-BLEED_WINDOW, BLEED_BRIGHT, BLEED_MAX_TEXELS = 63, 0.55, 1200
-UNBAKED = (1.0, 0.0, 1.0)  # bake target fill: no Meshy texel is pure magenta
-
-
-def box_sum(grid, h):
-    """Sum over a (2h+1)-square window, clipped at the image border (no wrap); grid is (px, px[, C])."""
-    import numpy as np
-    px = grid.shape[0]
-    c = np.pad(grid, ((1, 0), (1, 0)) + ((0, 0),) * (grid.ndim - 2)).cumsum(0).cumsum(1)
-    i0 = np.clip(np.arange(px) - h, 0, px)
-    i1 = np.clip(np.arange(px) + h + 1, 0, px)
-    return c[i1][:, i1] - c[i0][:, i1] - c[i1][:, i0] + c[i0][:, i0]
-
-
-def bleed_mask(rgb, px, window=BLEED_WINDOW, bright=BLEED_BRIGHT, max_texels=BLEED_MAX_TEXELS):
-    """Navy bake bleed on white panels: connected regions of dark navy texels that are compact (filling >= 35 % of a
-    bounding box whose short side is >= 40 % of its long side, <= max_texels) and mostly inside a white window. Regions
-    are taken whole, so designed navy stripes, piping and bands stay (long and thin) even where the window is white."""
-    import numpy as np
-    lum = rgb @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
-    navy = ((rgb[:, 2] - rgb[:, 0] > 0.06) & (lum < 0.4)).reshape(px, px)
-    light = (lum > 0.7).reshape(px, px).astype(np.float32)
-    h = window // 2
-    area = box_sum(np.ones((px, px), np.float32), h)
-    cand = navy & (box_sum(light, h) / area > bright)
-    keep = np.zeros_like(cand)
-    seen = np.zeros_like(cand)
-    for y0, x0 in zip(*np.nonzero(cand)):
-        if seen[y0, x0]:
-            continue
-        seen[y0, x0] = True
-        comp, stack = [], [(y0, x0)]
-        while stack:
-            y, x = stack.pop()
-            comp.append((y, x))
-            for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
-                if 0 <= yy < px and 0 <= xx < px and navy[yy, xx] and not seen[yy, xx]:
-                    seen[yy, xx] = True
-                    stack.append((yy, xx))
-        ys, xs = np.array(comp).T
-        bh, bw = np.ptp(ys) + 1, np.ptp(xs) + 1
-        if (len(comp) <= max_texels and min(bh, bw) >= 0.4 * max(bh, bw) and len(comp) >= 0.35 * bh * bw
-                and cand[ys, xs].mean() > 0.5):
-            keep[ys, xs] = True
-    return keep.ravel()
+ATLAS_PX, ATLAS_IN = 1024, 1008  # F-397: Meshy BaseColor resized into ATLAS_IN; [1012, 1024] is the NECK_SKIN strip
+ATLAS_FILL, STRIP_LO, STRIP_UV = ATLAS_IN / ATLAS_PX, 1012 / ATLAS_PX, (1018 / ATLAS_PX, 1018 / ATLAS_PX)
 
 
 def update_slots(path, recipe):
@@ -573,16 +529,6 @@ def blender_main(argv):
         bm.to_mesh(obj.data)
         bm.free()
 
-    def close_surface(bm):
-        """Meshy textured GLBs import split along UV seams only; welding gives back the closed surface, and capping the
-        neck cut keeps it closed (QuadriFlow needs a manifold input)."""
-        bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)
-        loops = boundary_loops(bm)
-        bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
-        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-        return loops
-
     def boundary_loops(bm):
         edges, n = {e for e in bm.edges if e.is_boundary}, 0
         while edges:
@@ -614,148 +560,107 @@ def blender_main(argv):
             out.append(comp)
         return out
 
-    def islands(bm):
-        return len(island_sets(bm))
-
-    def mend(bm, crumb=0.01, max_hole=24):
-        """QuadriFlow on thin split cloth (an ankle-length robe's panels) can leave a crumb island or a few small holes
-        on an otherwise whole surface: crumbs (< `crumb` of the vertices) go, holes of <= `max_hole` edges are filled.
-        Returns (crumb verts removed, holes filled); anything bigger stays open and fails the caller's check."""
-        comps = island_sets(bm)
-        big = max(len(c) for c in comps)
-        crumbs = [v for c in comps if len(c) < crumb * big for v in c]
-        if crumbs:
-            bmesh.ops.delete(bm, geom=crumbs, context="VERTS")
-        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
-        filled = bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=max_hole)["faces"]
-        bmesh.ops.triangulate(bm, faces=[f for f in filled if len(f.verts) > 4])
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-        return len(crumbs), len(filled)
-
     def open_edges(bm):
         return sum(1 for e in bm.edges if not e.is_manifold)
 
-    def remesh(src, quads, input_tris):
-        """Weld + cap the cut, collapse to a size QuadriFlow solves in bounded memory (it is retopologised afterwards,
-        so the asset itself is never collapse-decimated), then QuadriFlow. Returns the remesh and the proxy that
-        the normals transfer from."""
-        proxy = src.copy()
-        proxy.data = src.data.copy()
-        proxy.name = proxy.data.name = "RemeshProxy"
-        bpy.context.scene.collection.objects.link(proxy)
-        proxy.data.materials.clear()
+    def in_strip(uv):
+        return uv[0] >= STRIP_LO or uv[1] >= STRIP_LO
+
+    def collapse(src, target_tris, crumb=0.01):
+        """F-397: deterministic and UV-preserving (QuadriFlow + bake drifted between runs and baked the robe's inner
+        wall grey onto the bust). Weld the UV-seam splits, drop crumb islands (< `crumb` of the largest), squeeze the
+        Meshy UVs into the atlas's [0, ATLAS_FILL] square, cap the neck cut with its UVs on the NECK_SKIN strip (a
+        cap's UVs otherwise bridge opposite atlas islands), then COLLAPSE-decimate to `target_tris`."""
+        low = src.copy()
+        low.data = src.data.copy()
+        low.name = low.data.name = "OutfitMesh"
+        bpy.context.scene.collection.objects.link(low)
         bm = bmesh.new()
-        bm.from_mesh(proxy.data)
-        cut_loops = close_surface(bm)
+        bm.from_mesh(low.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)
+        comps = island_sets(bm)
+        big = max(len(c) for c in comps)
+        crumbs = [v for c in comps if len(c) < crumb * big for v in c]
+        bmesh.ops.delete(bm, geom=crumbs, context="VERTS")
+        uv = bm.loops.layers.uv.active
+        lo, hi = Vector((1, 1)), Vector((0, 0))
+        for f in bm.faces:
+            for lp in f.loops:
+                u = lp[uv].uv
+                lo, hi = Vector(map(min, lo, u)), Vector(map(max, hi, u))
+                lp[uv].uv = (u.x * ATLAS_FILL, u.y * ATLAS_FILL)
+        assert min(lo) >= -1e-4 and max(hi) <= 1 + 1e-4, f"Meshy UVs outside [0, 1]: {tuple(lo)}..{tuple(hi)}"
+        cut_loops = boundary_loops(bm)
+        cap = bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)["faces"]
+        for f in cap:
+            for lp in f.loops:
+                lp[uv].uv = STRIP_UV
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
         welded = (len(bm.faces), open_edges(bm))
-        bm.to_mesh(proxy.data)
+        bm.to_mesh(low.data)
         bm.free()
         assert welded[1] == 0, f"{welded[1]} open edges after weld + cap"
-        dec = proxy.modifiers.new("Proxy", "DECIMATE")
-        dec.ratio = min(1.0, input_tris / welded[0])
-        activate(proxy)
+        dec = low.modifiers.new("Collapse", "DECIMATE")
+        ratio = min(1.0, target_tris / tris([low]))
+        dec.decimate_type, dec.ratio = "COLLAPSE", ratio
+        activate(low)
         bpy.ops.object.modifier_apply(modifier=dec.name)
         bm = bmesh.new()
-        bm.from_mesh(proxy.data)
-        if open_edges(bm):  # collapse can pinch a thin shell; re-close it
-            bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.is_manifold], context="VERTS")
-            close_surface(bm)
-        proxy_open = open_edges(bm)
-        bm.to_mesh(proxy.data)
+        bm.from_mesh(low.data)
+        low_open, parts = open_edges(bm), len(island_sets(bm))
         bm.free()
-        assert proxy_open == 0, f"{proxy_open} open edges on the QuadriFlow input"
-        tried, best = [], None
-        for seed in (7, 3, 11, 19, 23):  # QuadriFlow can tear a thin wrist into a loose island; another seed does not
-            low = proxy.copy()
-            low.data = proxy.data.copy()
-            low.name = low.data.name = "OutfitMesh"
-            bpy.context.scene.collection.objects.link(low)
-            activate(low)
-            bpy.ops.object.quadriflow_remesh(mode="FACES", target_faces=quads, use_mesh_symmetry=False,
-                                             use_preserve_sharp=False, use_preserve_boundary=False,
-                                             preserve_attributes=False, smooth_normals=False, seed=seed)
-            bm = bmesh.new()
-            bm.from_mesh(low.data)
-            bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-            raw = (islands(bm), open_edges(bm))
-            crumbs, holes = mend(bm) if raw != (1, 0) else (0, 0)
-            low_open, parts = open_edges(bm), islands(bm)
-            chest = [max(e.calc_length() for e in f.edges) for f in bm.faces
-                     if abs(f.calc_center_median().x) < 0.06 and 0.88 <= f.calc_center_median().z <= 1.06]
-            bm.to_mesh(low.data)
-            bm.free()
-            t = {"seed": seed, "raw_islands": raw[0], "raw_open_edges": raw[1], "crumb_verts": crumbs,
-                 "holes_filled": holes, "islands": parts, "open_edges": low_open, "tris": tris([low]),
-                 "chest_max_edge_m": round(max(chest, default=0.0), 4)}
-            tried.append(t)
-            # F-397: a filled hole is a chord across the cloth (seed 7 folded the bust on 9.4 cm ones); the first clean
-            # seed wins, else the fewest holes, then the shortest chest edge
-            ok = parts == 1 and low_open == 0 and len(low.data.polygons) < len(proxy.data.polygons)
-            key = (holes, t["chest_max_edge_m"])
-            if ok and (best is None or key < best[0]):
-                if best:
-                    bpy.data.objects.remove(best[1], do_unlink=True)
-                best = (key, low, seed)
-            else:
-                bpy.data.objects.remove(low, do_unlink=True)
-            if best and best[0][0] == 0:
-                break
-        if best is None:
-            raise RuntimeError(f"QuadriFlow gave no single closed surface: {tried}")
-        _, low, chosen = best
         for p in low.data.polygons:
             p.use_smooth = True
-        return low, proxy, {"route": "weld+cap+collapse+quadriflow", "neck_cut_loops": cut_loops,
-                            "welded_tris": welded[0], "quadriflow_input_tris": len(proxy.data.polygons),
-                            "quadriflow_tries": tried, "seed": chosen}
+        return low, {"route": "weld+crumbs+cap+collapse", "neck_cut_loops": cut_loops, "welded_tris": welded[0],
+                     "crumb_verts": len(crumbs), "cap_faces": len(cap), "ratio": round(ratio, 6),
+                     "tris": tris([low]), "open_edges": low_open, "islands": parts}
 
-    def bake(src, low, name, px, cage=0.03):
-        """F-397: rays start `cage` outside the remesh. At 12 mm a bust that QuadriFlow laid between the Meshy bodice
-        and the mannequin torso under it started inside the gap and baked the torso grey onto the bodice."""
-        for mat in src.data.materials:  # DIFFUSE colour is base*(1-metallic): bake the plain albedo
-            bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-            for sock in ("Metallic", "Transmission Weight"):
-                for link in list(bsdf.inputs[sock].links):
-                    mat.node_tree.links.remove(link)
-                bsdf.inputs[sock].default_value = 0.0
-        activate(low)
-        bpy.ops.object.mode_set(mode="EDIT")
-        bpy.ops.mesh.select_all(action="SELECT")
-        bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.004)
-        bpy.ops.object.mode_set(mode="OBJECT")
-        img = bpy.data.images.new(name + "_BaseColor", px, px, alpha=False)
-        img.generated_color = (*UNBAKED, 1.0)
-        low.data.materials.append(image_material(name, img))
-        sc = bpy.context.scene
-        sc.render.engine = "CYCLES"
-        sc.cycles.device = "CPU"
-        sc.cycles.samples = 1
-        activate(low, src)
-        bpy.ops.object.bake(type="DIFFUSE", pass_filter={"COLOR"}, use_selected_to_active=True,
-                            cage_extrusion=cage, max_ray_distance=cage + 0.028, margin=6, target="IMAGE_TEXTURES")
-        return img
+    def atlas_image(src_img, name):
+        """One 1024 BaseColor, no bake: the Meshy BaseColor resized into the [0, ATLAS_FILL] square (edge texels
+        repeated 4 px for mips), the rest NECK_SKIN: the strip the cap and the seated neck stump sample."""
+        img = src_img.copy()
+        img.scale(ATLAS_IN, ATLAS_IN)
+        P = pixels(img).reshape(ATLAS_IN, ATLAS_IN, 4)
+        bpy.data.images.remove(img)
+        C = np.empty((ATLAS_PX, ATLAS_PX, 4), dtype=np.float32)
+        C[:] = (*NECK_SKIN, 1.0)
+        pad = ATLAS_IN + 4
+        C[:ATLAS_IN, :ATLAS_IN] = P
+        C[ATLAS_IN:pad, :ATLAS_IN] = P[-1]
+        C[:pad, ATLAS_IN:pad] = C[:pad, ATLAS_IN - 1:ATLAS_IN]
+        C[:, :, 3] = 1.0
+        out = bpy.data.images.new(name + "_BaseColor", ATLAS_PX, ATLAS_PX, alpha=False)
+        out.pixels.foreach_set(C.ravel())
+        out.update()
+        return out
 
-    def fill_unbaked(low, img, rounds=48, k=3):
-        """Texels no bake ray reached keep the sentinel colour (QuadriFlow caps over sleeve and keyhole openings have
-        no Meshy surface within reach, and baked black): they take the mean of their baked neighbours, growing in k
-        texels per round. Returns sentinel texels inside the UV islands before and after."""
-        px = img.size[0]
-        P = pixels(img)
-        bad = np.abs(P[:, :3] - np.array(UNBAKED, dtype=np.float32)).max(1) < 0.02
-        inside = raster_mask(low, {p.index for p in low.data.polygons}, px).ravel()
-        found = int((bad & inside).sum())
-        for _ in range(rounds):
-            if not bad.any():
-                break
-            good = (~bad).astype(np.float32)
-            acc = box_sum((good[:, None] * P[:, :3]).reshape(px, px, 3), k)
-            cnt = box_sum(good.reshape(px, px), k)
-            ok = bad & (cnt.ravel() > 0)
-            P[ok, :3] = (acc / np.maximum(cnt, 1)[..., None]).reshape(-1, 3)[ok]
-            bad &= ~ok
-        img.pixels.foreach_set(P.ravel())
-        img.update()
-        return {"unbaked_texels": found, "unbaked_left": int((bad & inside).sum())}
+    def snap_neck_uvs(low, profile, below=0.002, seated=0.002, inset=0.0007, long_uv=0.25):
+        """The stump seated inside the face neck (from `below` under the face rim up, within `seated` of the seat
+        radius) left the Meshy surface, so its own UVs show collar shards: its loops (and any face already touching
+        the strip, the cap's border) sample the NECK_SKIN strip. Never paints the shared Meshy atlas (F-397: painting
+        the stump's islands turned ~2,000 garment faces peach). Returns faces snapped and garment faces whose UV
+        edge still spans over `long_uv` of the atlas (a bridge across islands)."""
+        cx, cy, tree, rim_z = profile
+
+        def on_wall(c):
+            r = math.hypot(c.x - cx, c.y - cy)
+            if c.z <= rim_z - below or r < 1e-6 or r > 0.06:
+                return False
+            o = Vector((cx, cy, max(c.z, rim_z + 0.001)))
+            hit = tree.ray_cast(o, Vector(((c.x - cx) / r, (c.y - cy) / r, 0)), 0.12)[0]
+            return hit is not None and abs((hit - o).length - inset - r) < seated
+        uv = low.data.uv_layers.active.data
+        snapped, long_body = 0, 0
+        for p in low.data.polygons:
+            us = [uv[li].uv.copy() for li in p.loop_indices]
+            if on_wall(p.center) or any(in_strip(u) for u in us):
+                for li in p.loop_indices:
+                    uv[li].uv = STRIP_UV
+                snapped += 1
+            elif max((us[i] - us[i - 1]).length for i in range(len(us))) > long_uv:
+                long_body += 1
+        return {"faces": snapped, "long_uv_body": long_body, "rgb": [round(float(x), 4) for x in NECK_SKIN]}
 
     def transfer_normals(src, low):
         """DATA_TRANSFER custom normals (nearest face, interpolated) from a source of bounded size. On thin closed
@@ -837,50 +742,6 @@ def blender_main(argv):
                 "crown_left": int((mask & crown_mask(P[:, :3], crown)).sum()),
                 "painted_skin_shift": round(float(np.abs(before - SKIN).max()), 4),
                 "skin_rgb": [round(float(x), 4) for x in SKIN]}
-
-    def paint_neck_stump(low, img, profile, below=0.002, seated=0.002, inset=0.0007):
-        """The stump seated inside the face neck (from `below` under the face rim up, within `seated` of the seat
-        radius) was moved off the Meshy surface, so its bake is shards of collar, trim and skin: it takes the FaceMesh
-        neck-rim colour. F-395: only the seated wall; a radius test alone also painted the re-centred collar front and
-        the lifted shoulders flat skin."""
-        cx, cy, tree, rim_z = profile
-
-        def on_wall(c):
-            r = math.hypot(c.x - cx, c.y - cy)
-            if c.z <= rim_z - below or r < 1e-6 or r > 0.06:
-                return False
-            o = Vector((cx, cy, max(c.z, rim_z + 0.001)))
-            hit = tree.ray_cast(o, Vector(((c.x - cx) / r, (c.y - cy) / r, 0)), 0.12)[0]
-            return hit is not None and abs((hit - o).length - inset - r) < seated
-        faces = {p.index for p in low.data.polygons if on_wall(p.center)}
-        mask = raster_mask(low, faces, img.size[0]).ravel()
-        P = pixels(img)
-        P[mask, :3] = NECK_SKIN
-        img.pixels.foreach_set(P.ravel())
-        img.update()
-        return {"faces": len(faces), "texels": int(mask.sum()), "rgb": [round(float(x), 4) for x in NECK_SKIN]}
-
-    def clean_bleed(img, rounds=12, k=5):
-        """Navy bake bleed blobs on white panels take the mean colour of the white texels around them, growing in from
-        the blob rim k texels per round."""
-        px = img.size[0]
-        P = pixels(img)
-        bad = bleed_mask(P[:, :3], px)
-        found = int(bad.sum())
-        lum = P[:, :3] @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
-        light = (lum > 0.7) & ~bad
-        for _ in range(rounds):
-            if not bad.any():
-                break
-            acc = box_sum((light[:, None] * P[:, :3]).reshape(px, px, 3), k)
-            cnt = box_sum(light.reshape(px, px).astype(np.float32), k)
-            ok = bad & (cnt.ravel() > 0)
-            P[ok, :3] = (acc / np.maximum(cnt, 1)[..., None]).reshape(-1, 3)[ok]
-            light |= ok
-            bad &= ~ok
-        img.pixels.foreach_set(P.ravel())
-        img.update()
-        return {"bleed_texels": found, "bleed_left": int(bad.sum())}
 
     def hem_chains(low, ctop):
         """4 coat-tail chains (left/right x front/back): vertices below the belt and clear of the leg cores."""
@@ -970,7 +831,7 @@ def blender_main(argv):
         return float(cx), float(cy), tree, rim_z
 
     def hug_neck(low, ctop, profile, inset=0.0007, blend=0.03, hold=0.012, deep=0.075, snap=0.0015, smooth=3,
-                 refine=4, max_sag=0.0004, over=0.004, lining_gap=0.002, guard=0.03, guard_r=0.075):
+                 refine=4, max_sag=0.0004, over=0.004, lining_gap=0.0045, guard=0.03, guard_r=0.075):
         """Seat the Meshy neck stump flush under the VRoid FaceMesh neck: every wall vertex from the face rim up sits
         `inset` inside the face neck (per angle and height, in or out), held at the rim radius `hold` below the rim
         and blending back to the Meshy shape by `blend`, so no ledge, gap or overhang shows at the seam. Neck-cap
@@ -1060,7 +921,8 @@ def blender_main(argv):
             bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
             seat(bm, in_ring)
         lam_mu = (0.5, -0.53)
-        moving = [v for v in bm.verts if ring(v.co) and not (v.co.z > ctop - 0.003)]
+        bm.normal_update()  # F-397: the lining stays recessed; smoothing it with the wall dragged it up onto the rim
+        moving = [v for v in bm.verts if ring(v.co) and not (v.co.z > ctop - 0.003) and not lining(v)]
         for _ in range(smooth):
             for f in lam_mu:
                 new = [v.co + f * (sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges) - v.co)
@@ -1099,6 +961,10 @@ def blender_main(argv):
             if d < 0.2:  # margin: Gate 1 measures from the neck joint, a few mm off this face-neck axis
                 normals[li] = (normals[li] + (0.2 - d) * out).normalized()
                 mirrored += 1
+        in_guard = [abs(v.co.z - rim_z) <= guard and radius(v.co) < guard_r for v in me.vertices]
+        for e in me.edges:  # F-397: one fan per corner in the band; a folded or sliver fan loses its custom normal
+            if in_guard[e.vertices[0]] or in_guard[e.vertices[1]]:
+                e.use_edge_sharp = True
         me.normals_split_custom_set(normals)
         me.update()
         return {"moved_verts": moved, "radial_normal_loops": shaded, "mirrored_normal_loops": mirrored, "ring_cuts": 3, "sag_edges_split": refined, "ring_faces_added": added,
@@ -1126,34 +992,6 @@ def blender_main(argv):
         obj.data.update()
         return [round(float(x) * 1000, 2) for x in d]
 
-    def relax(low, rounds=4, lam=0.5, mu=-0.53, max_shift=0.004, clamp_below=math.inf):
-        """Taubin lambda/mu smoothing (shrink-free): QuadriFlow leaves teeth on thin hems and ridges on the chest that
-        the bake cannot hide. Under `clamp_below` a vertex moves at most `max_shift` (F-397: a 37 mm pull sank the bust
-        behind the Meshy outer shell and the bake hit the hollow inner wall); the neck band over it is re-seated by
-        hug_neck and keeps the full smoothing. Returns the mean and max vertex shift (mm), clamped zone apart."""
-        me = low.data
-        V = verts(low)
-        E = np.empty(len(me.edges) * 2, dtype=np.int64)
-        me.edges.foreach_get("vertices", E)
-        E = E.reshape(-1, 2)
-        deg = np.bincount(E.ravel(), minlength=len(V)).astype(np.float64)[:, None]
-        P = V.copy()
-        for _ in range(rounds):
-            for f in (lam, mu):
-                acc = np.zeros_like(P)
-                np.add.at(acc, E[:, 0], P[E[:, 1]])
-                np.add.at(acc, E[:, 1], P[E[:, 0]])
-                P = P + f * (acc / np.maximum(deg, 1) - P)
-        D = P - V
-        n = np.linalg.norm(D, axis=1, keepdims=True)
-        lo = V[:, 2] < clamp_below
-        P[lo] = V[lo] + D[lo] * np.minimum(1.0, max_shift / np.maximum(n[lo], 1e-12))
-        me.vertices.foreach_set("co", P.ravel())
-        me.update()
-        d = np.linalg.norm(P - V, axis=1)
-        return {"mean_shift_mm": round(float(d.mean()) * 1000, 3), "max_shift_mm": round(float(d.max()) * 1000, 3),
-                "max_shift_clamped_mm": round(float(d[lo].max()) * 1000, 3) if lo.any() else 0.0}
-
     def sink_inner_chest(low, depth=0.006, reach=0.03, half_w=0.08, z_lo=0.86, z_hi=1.08):
         """F-397: the Meshy robe is a shell over the mannequin torso, and QuadriFlow keeps both layers; at the bust they
         touch, so the torso layer (baked mannequin grey) poked through the ivory bodice. A front-facing chest vertex
@@ -1174,29 +1012,6 @@ def blender_main(argv):
             v.co = c
         me.update()
         return {v.index for v, _ in moves}
-
-    def wrap_chest_outward(low, src, sunk, start=0.04, reach=0.03, lift=0.0005, half_w=0.09, z_lo=0.86, z_hi=1.08):
-        """F-397: a front-facing chest vertex left between the Meshy bodice and the mannequin torso baked the torso grey.
-        Cast from `start` in front of it back along the normal onto the placed Meshy surface: the first hit is the outer
-        bodice; a vertex behind it within `reach` moves out onto it (`lift` proud), never inward. Sunk torso vertices
-        stay. Returns vertices moved and the max move (mm)."""
-        tree = BVHTree.FromPolygons([v.co.copy() for v in src.data.vertices], [p.vertices[:] for p in src.data.polygons])
-        me = low.data
-        me.update()
-        moved, far = 0, 0.0
-        for v in me.vertices:
-            c, n = v.co.copy(), v.normal.copy()
-            if v.index in sunk or abs(c.x) >= half_w or not z_lo <= c.z <= z_hi or n.y > -0.3:
-                continue
-            hit = tree.ray_cast(c + n * start, -n, start + reach)[0]
-            if hit is None:
-                continue
-            ahead = (hit - c).dot(n)
-            if 0 < ahead < reach:
-                v.co = hit + n * lift
-                moved, far = moved + 1, max(far, ahead)
-        me.update()
-        return {"verts": moved, "max_move_mm": round(far * 1000, 2)}
 
     def split_chest_edges(low, max_edge=0.06, rounds=4, margin=0.02):
         """F-397: triangulate the inner chest (Gate 1's |x| < 0.06, z 0.88-1.06, plus `margin`: an exported border quad
@@ -1248,20 +1063,17 @@ def blender_main(argv):
         rep["neck_recentre_mm"] = recentre_neck(src, neck_profile)
         rep["shoulder_lift"] = lift_shoulders(src, SHOULDERS, ctop, recipe.get("shoulderLiftMaxM", 0.0))
         cut_above(src, ctop + 0.0005)
-        low, proxy, rep["remesh"] = remesh(src, o["quadFaces"], recipe["remeshInputTris"])
-        rep["relax"] = relax(low, clamp_below=neck_profile[3] - 0.04)
-        sunk = sink_inner_chest(low)
-        rep["inner_chest_sunk"] = len(sunk)
-        rep["chest_wrap"] = wrap_chest_outward(low, src, sunk)
+        low, rep["mesh"] = collapse(src, o["collapseTris"])
+        bpy.data.objects.remove(src, do_unlink=True)
+        rep["inner_chest_sunk"] = len(sink_inner_chest(low))
         rep["chest_edges_split"] = split_chest_edges(low)  # before hug_neck: its custom neck normals are written last
         rep["neck_hug"] = {"face_rim_z": round(neck_profile[3], 4), **hug_neck(low, ctop, neck_profile)}
         rep["shoulder_gap_mm"] = shoulder_gap(low, SHOULDERS)
-        img = bake(src, low, name, recipe["bakePx"])
-        rep["unbaked"] = fill_unbaked(low, img)
+        img = atlas_image(src_img, name)
+        low.data.materials.clear()  # drops the Meshy 2048 px normal/roughness/metallic maps
+        low.data.materials.append(image_material(name, img))
+        rep["neck_uv"] = snap_neck_uvs(low, neck_profile)
         rep["tint"] = retint_skin(low, img, set(o["skinBones"]), ctop, rep["crown_rgb"])
-        rep["bleed"] = clean_bleed(img)
-        rep["neck_paint"] = paint_neck_stump(low, img, neck_profile)
-        bpy.data.objects.remove(proxy, do_unlink=True)  # its crumpled Meshy normals tore the clay; the relaxed remesh shades itself
         as_jpeg(img)
         chains, tail_w = hem_chains(low, ctop) if o.get("hemChains") else ({}, None)
         extras = {}
@@ -1327,7 +1139,7 @@ def blender_main(argv):
         limit4(low)
         n = tris([low])
         cap = B["outfitTris"] if o.get("capelet") else B["outfitTrisNoCapelet"]
-        assert n <= cap, f"{name}: {n} tris > {cap} (lower quadFaces)"
+        assert n <= cap, f"{name}: {n} tris > {cap} (lower collapseTris)"
         staged = os.path.join(args.out_dir, name + ".staged.glb")
         size = export(staged, arm, [low])
         assert size <= B["outfitBytes"], f"{name}: {size} B > {B['outfitBytes']}"
