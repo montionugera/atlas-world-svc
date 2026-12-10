@@ -33,6 +33,8 @@ namespace AtlasWorld.Client.World
         private const float MaxRiser = 0.22f;
         private const float MaxFootToSurface = 0.05f;
         private const float MaxAbutmentStep = 0.12f;
+        private const float TreadPokeTolerance = 0.01f;
+        private static readonly float[] SightlineOffsets = { 0.8f, -0.8f, 1.8f, -1.8f };
         private const float WalkSampleM = 0.05f;
         private const int SheetTileW = 640;
         private const int SheetTileH = 360;
@@ -86,7 +88,7 @@ namespace AtlasWorld.Client.World
                 foreach (Marker3D m in cams.GetChildren().OfType<Marker3D>().OrderBy(m => m.Name.ToString(), StringComparer.Ordinal))
                 {
                     Vector3 eye = m.GlobalPosition, target = m.GetMeta("look_target").AsVector3();
-                    _shots.Add(new Shot($"{m.Name}.png", eye, target, (float)m.GetMeta("fov").AsDouble(), false, () => PlaceNearLookTarget(eye, target)));
+                    _shots.Add(new Shot($"{m.Name}.png", eye, target, (float)m.GetMeta("fov").AsDouble(), false, () => PlaceNearLookTarget(m.Name, eye, target, (float)m.GetMeta("fov").AsDouble())));
                 }
             }
             if (_shots.Count < 2)
@@ -356,21 +358,77 @@ namespace AtlasWorld.Client.World
         private float WalkableY(float x, float z) =>
             TerrainElevation.SampleWalkableHeight(x, z, _sandbox.MapDocument, _sandbox.GetWorld3D(), float.NaN);
 
-        /// <summary>Avatar on dry walkable ground on the eye->target ray, at most 12 m out so the 1.40 m reference reads.</summary>
-        private (Vector3, Vector3) PlaceNearLookTarget(Vector3 eye, Vector3 target)
+        /// <summary>
+        /// Avatar on dry walkable ground on the eye->target ray, at most 12 m out so the 1.40 m reference reads.
+        /// A spot counts only if the avatar is in frame head to boots and its chest is seen past colliders
+        /// (shrine lantern posts) and terrain (overlook lips); otherwise it steps sideways and closer.
+        /// </summary>
+        private (Vector3, Vector3) PlaceNearLookTarget(string shot, Vector3 eye, Vector3 target, float fov)
         {
-            float water = _sandbox.MapDocument!.WaterLevel;
+            UnifiedMapDocument doc = _sandbox.MapDocument!;
             var flat = new Vector3(target.X - eye.X, 0f, target.Z - eye.Z);
             Vector3 dir = flat.Normalized();
             Vector3 right = dir.Cross(Vector3.Up);
             float dist = Mathf.Min(flat.Length(), 12f);
-            Vector3 p = eye + dir * dist + right * 0.8f;
-            for (float d = dist; d >= 3f; d -= 1f)
+            Vector3 fwd = (target - eye).Normalized();
+            Vector3 camRight = fwd.Cross(Vector3.Up).Normalized();
+            Vector3 camUp = camRight.Cross(fwd);
+            float tanV = Mathf.Tan(Mathf.DegToRad(fov * 0.5f)) * 0.9f;
+            float tanH = tanV * ShotW / ShotH;
+            var space = _sandbox.GetWorld3D().DirectSpaceState;
+            // Lantern posts and shrine pillars carry no camera collider, so rendered mesh boxes occlude too.
+            var solids = (_sandbox.ZoneScene is { } zs ? SolidFootprints(zs.Root, zs.Biome) : new List<Footprint>())
+                .Where(f => !f.Local.HasPoint(f.Inverse * eye)).ToList();
+            bool InFrame(Vector3 q)
             {
-                p = eye + dir * d + right * 0.8f;
-                if (WalkableY(p.X, p.Z) > water + 0.2f)
-                    break;
+                Vector3 v = q - eye;
+                float z = v.Dot(fwd);
+                return z > 0.5f && Math.Abs(v.Dot(camUp)) < z * tanV && Math.Abs(v.Dot(camRight)) < z * tanH;
             }
+            bool Visible(Vector3 foot)
+            {
+                Vector3 chest = foot + Vector3.Up * 0.9f;
+                if (!InFrame(foot) || !InFrame(foot + Vector3.Up * PlaytestSandboxRoot.ScaleReferenceHeightM))
+                    return false;
+                for (int i = 1; i < 32; i++)
+                {
+                    Vector3 s = eye.Lerp(chest, i / 32f);
+                    if (TerrainElevation.SampleBaseTerrainHeight(s.X, s.Z, doc) > s.Y)
+                        return false;
+                }
+                if (solids.Any(f => f.Local.IntersectsSegment(f.Inverse * eye, f.Inverse * chest)))
+                    return false;
+                return space.IntersectRay(PhysicsRayQueryParameters3D.Create(eye, chest, HuntingZoneSceneLoader.CameraCollisionMask)).Count == 0;
+            }
+            Vector3? dry = null, seen = null;
+            // Wide high cameras see nothing within 12 m, so a second pass reaches further out.
+            foreach (float reach in new[] { dist, Mathf.Min(flat.Length(), 40f) })
+            foreach (float side in SightlineOffsets)
+            {
+                if (seen != null)
+                    break;
+                for (float d = reach; d >= 3f && seen == null; d -= 1f)
+                {
+                    Vector3 q = eye + dir * d + right * side;
+                    float y = WalkableY(q.X, q.Z);
+                    if (!(y > doc.WaterLevel + 0.2f))
+                        continue;
+                    var foot = new Vector3(q.X, y, q.Z);
+                    dry ??= foot;
+                    if (Visible(foot))
+                        seen = foot;
+                }
+            }
+            if (seen == null)
+                _reasons.Add($"avatar_sightline_blocked {shot}");
+            Vector3 p = seen ?? dry ?? eye + dir * 3f + right * SightlineOffsets[0];
+            Vector3 c = p + Vector3.Up * 0.9f - eye;
+            float cz = Math.Max(c.Dot(fwd), 0.01f);
+            _walkable[$"avatar_px {shot}"] = new[]
+            {
+                (int)(ShotW * 0.5f * (1f + c.Dot(camRight) / cz / (tanH / 0.9f))),
+                (int)(ShotH * 0.5f * (1f - c.Dot(camUp) / cz / (tanV / 0.9f))),
+            };
             float yaw = YawFacing(p, eye) + 0.5f;
             PlaceAvatar(p.X, p.Z, yaw);
             return (eye, target);
@@ -451,12 +509,24 @@ namespace AtlasWorld.Client.World
                 {
                     Vector3 t = tree.GlobalPosition;
                     Vector3 u = new Vector3(-t.X, 0f, -t.Z).Normalized();
-                    Vector3 p = t + u * 1.7f;
+                    Vector3 p = t + u * 2.6f;
                     // Camera offset is (sin yaw, cos yaw): aim it back into the canopy so the live pullback has to work.
                     float yaw = Mathf.Atan2(-u.X, -u.Z);
                     Vector3 foot = PlaceAvatar(p.X, p.Z, yaw);
-                    Vector3 focus = foot + up * 0.45f;
+                    Vector3 focus = foot + up * 0.80f;
                     Vector3 eye = _sandbox.SolveThirdPersonCamera(focus, yaw, 0.28f, 2.6f);
+                    Vector3 look = foot + up * 0.7f;
+                    float halfFov = Mathf.DegToRad((_sandbox.MainCamera?.Fov ?? 70f) * 0.5f) - 0.05f;
+                    Vector3 fwd = (look - eye).Normalized();
+                    bool framed = new[] { foot, foot + up * PlaytestSandboxRoot.ScaleReferenceHeightM }
+                        .All(q => fwd.AngleTo(q - eye) < halfFov);
+                    float pullback = 2.6f - eye.DistanceTo(focus);
+                    _walkable["live_camera_avatar_framed"] = framed;
+                    _walkable["live_camera_pullback_m"] = Math.Round(pullback, 2);
+                    if (!framed)
+                        _reasons.Add("live_camera_avatar_cropped");
+                    if (pullback < 0.05f)
+                        _reasons.Add("live_camera_pullback_not_exercised");
                     var sight = PhysicsRayQueryParameters3D.Create(eye, focus, HuntingZoneSceneLoader.CameraCollisionMask);
                     var blocker = _sandbox.GetWorld3D().DirectSpaceState.IntersectRay(sight);
                     _walkable["live_camera_line_of_sight"] = blocker.Count == 0;
@@ -464,7 +534,7 @@ namespace AtlasWorld.Client.World
                     _walkable["camera_blocker_bodies"] = zone.FindChildren("CameraBlocker*", nameof(StaticBody3D), true, false).Count;
                     if (blocker.Count > 0)
                         _reasons.Add($"live_camera_avatar_occluded by {(blocker["collider"].AsGodotObject() as Node)?.GetParent()?.Name}");
-                    return (eye, foot + up * 0.7f);
+                    return (eye, look);
                 }));
             }
         }
@@ -558,6 +628,7 @@ namespace AtlasWorld.Client.World
             try
             {
                 CheckGrass(zone);
+                CheckMultiMeshWinding(zone.Root);
                 CheckStair(doc, zone.Root);
                 CheckBridge(doc, zone.Root);
                 CheckObstacles(doc, zone.Root);
@@ -642,6 +713,52 @@ namespace AtlasWorld.Client.World
         private static float MaxJump(List<Vector3> samples) =>
             samples.Count < 2 ? 0f : Enumerable.Range(1, samples.Count - 1).Max(i => Math.Abs(samples[i].Y - samples[i - 1].Y));
 
+        /// <summary>A negative instance determinant turns a MultiMesh box inside out (back-face culled, dark interior walls).</summary>
+        private void CheckMultiMeshWinding(Node3D zone)
+        {
+            var bad = new List<string>();
+            foreach (MultiMeshInstance3D m in zone.FindChildren("*", nameof(MultiMeshInstance3D), true, false).OfType<MultiMeshInstance3D>())
+                if (m.Multimesh is { } mm)
+                    for (int i = 0; i < mm.InstanceCount; i++)
+                        if ((m.GlobalTransform * mm.GetInstanceTransform(i)).Basis.Determinant() <= 0f)
+                            bad.Add($"{m.Name}[{i}]");
+            _walkable["multimesh_negative_det_count"] = bad.Count;
+            if (bad.Count > 0)
+                _reasons.Add($"multimesh_negative_det_count={bad.Count} ({string.Join(",", bad.Take(6))})");
+        }
+
+        /// <summary>Terrain above an exposed tread pokes through it; samples under a higher step are buried and skipped.</summary>
+        private void CheckStairTerrainPoke(UnifiedMapDocument doc, List<Transform3D> steps, List<float> tops)
+        {
+            int pokes = 0;
+            float worst = float.NegativeInfinity;
+            string worstAt = "";
+            for (int k = 0; k < steps.Count; k++)
+                for (float u = -0.44f; u <= 0.4401f; u += 0.11f)
+                    for (float w = -0.44f; w <= 0.4401f; w += 0.11f)
+                    {
+                        Vector3 p = steps[k] * new Vector3(u, 0.5f, w);
+                        float cover = tops[k];
+                        for (int j = 0; j < steps.Count; j++)
+                        {
+                            Vector3 l = steps[j].AffineInverse() * p;
+                            if (Math.Abs(l.X) <= 0.5f && Math.Abs(l.Z) <= 0.5f)
+                                cover = Math.Max(cover, tops[j]);
+                        }
+                        if (cover > tops[k] + 1e-4f)
+                            continue;
+                        float poke = TerrainElevation.SampleBaseTerrainHeight(p.X, p.Z, doc) - tops[k];
+                        if (poke > TreadPokeTolerance)
+                            pokes++;
+                        if (poke > worst)
+                            (worst, worstAt) = (poke, $"step{k}");
+                    }
+            _walkable["stair_terrain_poke_count"] = pokes;
+            _walkable["stair_terrain_poke_worst"] = string.Create(CultureInfo.InvariantCulture, $"{worstAt} {worst:+0.000;-0.000}");
+            if (pokes > 0)
+                _reasons.Add(string.Create(CultureInfo.InvariantCulture, $"stair_terrain_poke_count={pokes} worst {worstAt} {worst:+0.000}"));
+        }
+
         private void CheckStair(UnifiedMapDocument doc, Node3D zone)
         {
             var steps = StairSteps(zone);
@@ -657,6 +774,7 @@ namespace AtlasWorld.Client.World
             _walkable["stair_riser_max"] = Math.Round(risers.Max(), 3);
             if (risers.Any(r => r < MinRiser || r > MaxRiser))
                 _reasons.Add(string.Create(CultureInfo.InvariantCulture, $"stair_risers {risers.Min():F3}..{risers.Max():F3} outside {MinRiser}..{MaxRiser}"));
+            CheckStairTerrainPoke(doc, steps, tops);
 
             var centers = steps.Select(x => x.Origin).ToList();
             Vector3 d0 = (centers[1] - centers[0]) with { Y = 0f };

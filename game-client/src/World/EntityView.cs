@@ -262,6 +262,11 @@ namespace AtlasWorld.Client.World
                 for (int i = 0; i < surfaceCount; i++)
                 {
                     Material? existing = meshInst.GetSurfaceOverrideMaterial(i) ?? meshInst.Mesh.SurfaceGetMaterial(i);
+                    // M1: Idempotent face shader guard (must be outside StandardMaterial3D branch to be reachable)
+                    const string FaceShaderPath = "res://assets/shaders/cel_character_face.gdshader";
+                    if (existing is ShaderMaterial sm && ResourceLoader.Exists(FaceShaderPath) &&
+                        sm.Shader == GD.Load<Shader>(FaceShaderPath))
+                        continue;
                     if (existing is StandardMaterial3D stdMat)
                     {
                         var toonMat = (StandardMaterial3D)stdMat.Duplicate();
@@ -278,6 +283,9 @@ namespace AtlasWorld.Client.World
                             matName.Contains("eyeline") ||
                             (matName.Contains("brow") && !matName.Contains("brown")) ||
                             matName.Contains("mouth");
+                        // F-402: face material match for shader upgrade (VRoid format: "face" only, strict match)
+                        // matName is already ToLowerInvariant(), so simple == works
+                        bool isExactFace = matName == "face";
                         bool isFaceSkin =
                             matName.Contains("face") ||
                             matName.Contains("skin") ||
@@ -312,6 +320,57 @@ namespace AtlasWorld.Client.World
                             toonMat.Emission = new Color(0.28f, 0.26f, 0.32f, 1.0f);
                             toonMat.EmissionEnergyMultiplier = 0.14f;
                             toonMat.NextPass = null;
+                        }
+                        else if (isExactFace)
+                        {
+                            // F-402: Upgrade exact "face" material to cel_character_face.gdshader for eye color/heterochromia/eyebrows
+                            const string IrisMaskPath = "res://assets/characters/face/iris_mask_standard.png";
+                            const string DefaultEyebrowPath = "res://assets/characters/face/eyebrow_01_soft_arch.png";
+                            Shader? faceShader = ResourceLoader.Exists(FaceShaderPath) ? GD.Load<Shader>(FaceShaderPath) : null;
+                            if (faceShader != null)
+                            {
+                                var faceMat = new ShaderMaterial { Shader = faceShader };
+                                // Copy base albedo from StandardMaterial3D if it has a texture
+                                if (stdMat.AlbedoTexture != null)
+                                    faceMat.SetShaderParameter("base_face_albedo", stdMat.AlbedoTexture);
+                                // Load & bind iris mask and default eyebrow
+                                if (ResourceLoader.Exists(IrisMaskPath))
+                                    faceMat.SetShaderParameter("iris_mask_texture", GD.Load<Texture2D>(IrisMaskPath));
+                                if (ResourceLoader.Exists(DefaultEyebrowPath))
+                                {
+                                    faceMat.SetShaderParameter("eyebrow_overlay_texture", GD.Load<Texture2D>(DefaultEyebrowPath));
+                                    faceMat.SetShaderParameter("eyebrow_color", new Color(0.25f, 0.20f, 0.18f, 1.0f));
+                                }
+                                // Attach outline as NextPass
+                                if (outlineShader != null)
+                                {
+                                    var outlineMat = new ShaderMaterial { Shader = outlineShader };
+                                    outlineMat.SetShaderParameter("outline_color", new Color(0.22f, 0.15f, 0.17f, 1.0f));
+                                    outlineMat.SetShaderParameter("outline_thickness", 0.0018f);
+                                    faceMat.NextPass = outlineMat;
+                                }
+                                meshInst.SetSurfaceOverrideMaterial(i, faceMat);
+                                continue;
+                            }
+                            // Fallback to standard face skin treatment if shader unavailable
+                            toonMat.ShadingMode = BaseMaterial3D.ShadingModeEnum.PerPixel;
+                            toonMat.DiffuseMode = BaseMaterial3D.DiffuseModeEnum.Toon;
+                            toonMat.SpecularMode = BaseMaterial3D.SpecularModeEnum.Disabled;
+                            toonMat.Roughness = 0.95f;
+                            toonMat.DisableReceiveShadows = true;
+                            toonMat.RimEnabled = true;
+                            toonMat.Rim = 0.09f;
+                            toonMat.RimTint = 0.25f;
+                            toonMat.EmissionEnabled = true;
+                            toonMat.Emission = new Color(toonMat.AlbedoColor.R * 0.32f, toonMat.AlbedoColor.G * 0.28f, toonMat.AlbedoColor.B * 0.28f, 1.0f);
+                            toonMat.EmissionEnergyMultiplier = 0.14f;
+                            if (outlineShader != null)
+                            {
+                                var outlineMat = new ShaderMaterial { Shader = outlineShader };
+                                outlineMat.SetShaderParameter("outline_color", new Color(0.22f, 0.15f, 0.17f, 1.0f));
+                                outlineMat.SetShaderParameter("outline_thickness", 0.0018f);
+                                toonMat.NextPass = outlineMat;
+                            }
                         }
                         else if (isFaceSkin)
                         {

@@ -383,7 +383,12 @@ namespace AtlasWorld.Client.World
                     for (int si = 0; si < faceSurfCount; si++)
                     {
                         Material? mat = faceMesh.GetSurfaceOverrideMaterial(si) ?? faceMesh.Mesh.SurfaceGetMaterial(si);
-                        if (mat is StandardMaterial3D sm)
+                        // F-402 W1B: Face shader upgrade uses ShaderMaterial instead of StandardMaterial3D
+                        if (mat is ShaderMaterial shaderMat && shaderMat.Shader?.ResourcePath?.EndsWith("cel_character_face.gdshader", System.StringComparison.Ordinal) == true)
+                        {
+                            faceToonOk = true;
+                        }
+                        else if (mat is StandardMaterial3D sm)
                         {
                             string rname = (sm.ResourceName ?? "").ToLowerInvariant();
                             if (rname.Contains("skin") || rname.Contains("face_00"))

@@ -47,7 +47,22 @@ namespace AtlasWorld.Client.UI.Widgets
         private Button? _socketCardBtn;
         private Label? _growthSummaryLabel;
 
+        // F-402 W1B: face customization controls created programmatically
+        private Button? _tabAccessories;
+        private OptionButton? _eyeColorPicker;
+        private CheckButton? _heterochromiaToggle;
+        private OptionButton? _eyeColorRightPicker;
+        private OptionButton? _eyebrowPicker;
+
+        // F-402 W1B: cached face customization state for re-apply across outfit swaps
+        private Color _cachedEyeColorLeft = new(0.25f, 0.60f, 0.85f, 1.0f);
+        private Color? _cachedEyeColorRight;
+        private string? _cachedEyebrowPath = "res://assets/characters/face/eyebrow_01_soft_arch.png";
+        private Color _cachedEyebrowTint = new(0.25f, 0.20f, 0.18f, 1.0f);
+
         public event Action<string>? GrowthActionTriggered;
+        public event Action<Color, Color?>? EyeColorChanged;
+        public event Action<Texture2D?, Color?>? EyebrowOverlayChanged;
 
         public record WardrobeItem(string Id, string Name, string Slot, int Rarity, string Stats, Color ColorTint, string? AssetPath = null,
             string? AttachBone = null, string[]? HideBodyRegions = null, string? ManifestId = null);
@@ -87,11 +102,11 @@ namespace AtlasWorld.Client.UI.Widgets
                 new("arm_robe_01", "Mage's Silk Robe [เสื้อคลุมผ้าไหม]", "armor", 3, "M.DEF +75 | MAX SP +350 | INT +8", Design.Palette.Info),
                 new("arm_sailor_01", "Sailor Uniform [ชุดกลาสี]", "armor", 4, "ALL STATS +5 | MOVEMENT +15%", Design.Palette.Bronze400),
                 new("arm_elf_hearthbloom_scout", "Hearthbloom Explorer [ชุดนักสำรวจฮาร์ธบลูม]", "armor", 3, "P.DEF +40 | AGI +6 | MOVEMENT +5%", Design.Palette.Success,
-                    "res://studio-cache/outfit_elf_hearthbloom_scout.glb", HideBodyRegions: new[] { "BodyTorsoMesh", "BodyArmsMesh", "BodyHandsMesh", "BodyLegsMesh", "BodyFeetMesh" },
-                    ManifestId: "outfit:elf_hearthbloom_scout"),
-                new("arm_elf_cala_knight", "Cala-Pattern Light Brigandine [เกราะเบาลายคาล่า]", "armor", 4, "P.DEF +85 | VIT +6 | HP +900", Design.Palette.Info,
-                    "res://studio-cache/outfit_elf_cala_knight.glb", HideBodyRegions: new[] { "BodyTorsoMesh", "BodyArmsMesh", "BodyHandsMesh", "BodyLegsMesh", "BodyFeetMesh" },
-                    ManifestId: "outfit:elf_cala_knight"),
+                    "res://studio-cache/elf_f_hearthbloom_scout.glb", HideBodyRegions: new[] { "head", "torso", "arms", "legs", "hands", "feet" },
+                    ManifestId: "outfit:elf_f_hearthbloom_scout"),
+                new("arm_elf_silvercrest_vanguard", "Silvercrest Vanguard [เกราะหน้ากองซิลเวอร์เครสต์]", "armor", 4, "P.DEF +85 | VIT +6 | HP +900", Design.Palette.Info,
+                    "res://studio-cache/elf_f_silvercrest_vanguard.glb", HideBodyRegions: new[] { "head", "torso", "arms", "legs", "hands", "feet" },
+                    ManifestId: "outfit:elf_f_silvercrest_vanguard"),
             },
             ["hair"] = new()
             {
@@ -108,6 +123,11 @@ namespace AtlasWorld.Client.UI.Widgets
                 new("set_sailor_bunny", "Sailor Bunny Set [กระต่ายน้อยกลาสี]", "set", 4, "SET: HP +1,500 | ALL DMG +12% | ATK SPD +10%", Design.Palette.Gold500),
                 new("set_phantom_dance", "Phantom Dance Set [ระบำมายา]", "set", 4, "SET: CRIT +20 | CRIT DMG +35% | BLINK", Design.Palette.Bronze400),
                 new("set_crossroads", "Crossroads Traveler [ผู้เดินทางแยกทิศ]", "set", 3, "SET: MOVE SPEED +20% | EXP +15%", Design.Palette.Info),
+            },
+            ["accessories"] = new()
+            {
+                new("acc_elf_silvercrest_capelet", "Silvercrest Capelet [ผ้าคลุมซิลเวอร์เครสต์]", "accessory", 3, "M.DEF +25 | CHARM +8", Design.Palette.Gold400,
+                    "res://studio-cache/acc_elf_silvercrest_capelet.glb", AttachBone: "Spine", ManifestId: "acc:elf_silvercrest_capelet"),
             },
         };
 
@@ -162,6 +182,9 @@ namespace AtlasWorld.Client.UI.Widgets
             WireTab(TabArmor, "armor");
             WireTab(TabHair, "hair");
             WireTab(TabSets, "sets");
+
+            // F-402 W1B: Create TabAccessories programmatically (parented to TabsRow)
+            EnsureAccessoriesTabAndFaceControls();
 
             if (TryOnBtn != null)
             {
@@ -276,6 +299,113 @@ namespace AtlasWorld.Client.UI.Widgets
             }
         }
 
+        private void EnsureAccessoriesTabAndFaceControls()
+        {
+            if (_tabAccessories != null || TabWeapons == null)
+                return;
+
+            var tabsRow = TabWeapons.GetParent();
+            if (tabsRow == null)
+                return;
+
+            // Create TabAccessories programmatically
+            _tabAccessories = new Button
+            {
+                Name = "TabAccessories",
+                Text = "Accessories",
+                CustomMinimumSize = new Vector2(90, 32),
+                ThemeTypeVariation = Design.Variants.GhostButton
+            };
+            WireTab(_tabAccessories, "accessories");
+            tabsRow.AddChild(_tabAccessories);
+
+            // F-402 W1B: Create Eye Color, Heterochromia, and Eyebrow controls programmatically
+            if (SelectedItemStats?.GetParent() is Control infoParent)
+            {
+                // Eye Color picker
+                var eyeColorRow = new HBoxContainer { Name = "EyeColorRow" };
+                eyeColorRow.AddChild(new Label { Text = "Eye Color:", CustomMinimumSize = new Vector2(80, 24) });
+                _eyeColorPicker = new OptionButton { Name = "EyeColorPicker", CustomMinimumSize = new Vector2(100, 28) };
+                for (int i = 0; i < CharacterCustomization.EyeColorPresets.Count; i++)
+                    _eyeColorPicker.AddItem(CharacterCustomization.EyeColorPresets[i].Name, i);
+                _eyeColorPicker.Selected = 0;
+                _eyeColorPicker.ItemSelected += idx => ApplyEyeColorFromPickers();
+                eyeColorRow.AddChild(_eyeColorPicker);
+                infoParent.AddChild(eyeColorRow);
+
+                // Heterochromia toggle + right eye picker
+                var heteroRow = new HBoxContainer { Name = "HeteroRow" };
+                _heterochromiaToggle = new CheckButton { Name = "HeteroToggle", Text = "Heterochromia", ButtonPressed = false };
+                _heterochromiaToggle.Toggled += on =>
+                {
+                    if (_eyeColorRightPicker != null)
+                        _eyeColorRightPicker.Visible = on;
+                    ApplyEyeColorFromPickers();
+                };
+                heteroRow.AddChild(_heterochromiaToggle);
+
+                _eyeColorRightPicker = new OptionButton { Name = "EyeColorRightPicker", CustomMinimumSize = new Vector2(100, 28), Visible = false };
+                for (int i = 0; i < CharacterCustomization.EyeColorPresets.Count; i++)
+                    _eyeColorRightPicker.AddItem(CharacterCustomization.EyeColorPresets[i].Name, i);
+                _eyeColorRightPicker.Selected = 4; // Ruby Red for heterochromia default
+                _eyeColorRightPicker.ItemSelected += idx => ApplyEyeColorFromPickers();
+                heteroRow.AddChild(_eyeColorRightPicker);
+                infoParent.AddChild(heteroRow);
+
+                // Eyebrow shape picker
+                var browRow = new HBoxContainer { Name = "EyebrowRow" };
+                browRow.AddChild(new Label { Text = "Eyebrow:", CustomMinimumSize = new Vector2(80, 24) });
+                _eyebrowPicker = new OptionButton { Name = "EyebrowPicker", CustomMinimumSize = new Vector2(100, 28) };
+                for (int i = 0; i < CharacterCustomization.EyebrowPresets.Count; i++)
+                    _eyebrowPicker.AddItem(CharacterCustomization.EyebrowPresets[i].Name, i);
+                _eyebrowPicker.Selected = 0;
+                _eyebrowPicker.ItemSelected += idx =>
+                {
+                    if (idx >= 0 && idx < CharacterCustomization.EyebrowPresets.Count)
+                    {
+                        _cachedEyebrowPath = CharacterCustomization.EyebrowPresets[(int)idx].Path;
+                        SetEyebrowOverlay(_cachedEyebrowPath, _cachedEyebrowTint);
+                    }
+                };
+                browRow.AddChild(_eyebrowPicker);
+                infoParent.AddChild(browRow);
+            }
+        }
+
+        private void ApplyEyeColorFromPickers()
+        {
+            if (_eyeColorPicker == null)
+                return;
+            int leftIdx = _eyeColorPicker.Selected;
+            if (leftIdx < 0 || leftIdx >= CharacterCustomization.EyeColorPresets.Count)
+                return;
+            _cachedEyeColorLeft = CharacterCustomization.EyeColorPresets[leftIdx].Color;
+
+            if (_heterochromiaToggle?.ButtonPressed == true && _eyeColorRightPicker != null)
+            {
+                int rightIdx = _eyeColorRightPicker.Selected;
+                if (rightIdx >= 0 && rightIdx < CharacterCustomization.EyeColorPresets.Count)
+                    _cachedEyeColorRight = CharacterCustomization.EyeColorPresets[rightIdx].Color;
+            }
+            else
+            {
+                _cachedEyeColorRight = null;
+            }
+
+            SetEyeColor(_cachedEyeColorLeft, _cachedEyeColorRight);
+        }
+
+        public void ReapplyFaceCustomization(Node? target = null)
+        {
+            Node? avatar = target ?? PreviewAvatar;
+            CharacterCustomization.SetEyeColor(avatar, _cachedEyeColorLeft, _cachedEyeColorRight);
+            if (!string.IsNullOrEmpty(_cachedEyebrowPath))
+            {
+                Texture2D? overlay = ResourceLoader.Exists(_cachedEyebrowPath) ? GD.Load<Texture2D>(_cachedEyebrowPath) : null;
+                CharacterCustomization.SetEyebrowOverlay(avatar, overlay, _cachedEyebrowTint);
+            }
+        }
+
         private void OnRefinePressed()
         {
             if (_growth == null) return;
@@ -329,6 +459,7 @@ namespace AtlasWorld.Client.UI.Widgets
             HighlightTab(TabArmor, category == "armor");
             HighlightTab(TabHair, category == "hair");
             HighlightTab(TabSets, category == "sets");
+            HighlightTab(_tabAccessories, category == "accessories");
 
             PopulateItems();
         }
@@ -445,6 +576,7 @@ namespace AtlasWorld.Client.UI.Widgets
             if (_selectedItemId == null || PreviewAvatar == null) return;
 
             AttachEquipmentToAvatar(PreviewAvatar, _selectedItemId);
+            ReapplyFaceCustomization();
 
             // Visual feedback: animate avatar scale bounce to show try-on
             var tween = CreateTween();
@@ -540,6 +672,24 @@ namespace AtlasWorld.Client.UI.Widgets
             4 => "★★★★",
             _ => "★☆☆☆",
         };
+
+        public void SetEyeColor(Color left, Color? right = null)
+        {
+            _cachedEyeColorLeft = left;
+            _cachedEyeColorRight = right;
+            CharacterCustomization.SetEyeColor(PreviewAvatar, left, right);
+            EyeColorChanged?.Invoke(left, right);
+        }
+
+        public void SetEyebrowOverlay(string? presetPath, Color? tint = null)
+        {
+            _cachedEyebrowPath = presetPath;
+            _cachedEyebrowTint = tint ?? _cachedEyebrowTint;
+            Texture2D? overlay = string.IsNullOrEmpty(presetPath) ? null :
+                ResourceLoader.Exists(presetPath) ? GD.Load<Texture2D>(presetPath) : null;
+            CharacterCustomization.SetEyebrowOverlay(PreviewAvatar, overlay, tint);
+            EyebrowOverlayChanged?.Invoke(overlay, tint);
+        }
 
         public void Open()
         {

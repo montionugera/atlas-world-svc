@@ -6,6 +6,37 @@ Also indexed globally in `~/.claude/skills/game-character-3d/references/recipes.
 
 ---
 
+## 0. v3 Contract — Whole-Body Outfit + Hair Socket + Face (Option 1, F-401, owner decision 2026-12-10)
+
+**Formula B split-body neck-seam stitching is retired** (`#313/#317/#329/#331/#334`, `falsifier-findings.md#L155`): no `FaceMesh` neck cut, no headless outfit body, no neck-rim gate for whole-body skins. Sections 1–4 below describe the retired split-body route and stay only as history for `outfitPart`.
+
+| Slot | Asset | Mount | Contract |
+|---|---|---|---|
+| Whole-body outfit | `elf_f_<slug>.glb`, kind `wholeBodyOutfit`, id `outfit:elf_f_<slug>` | skinned meshes rebind onto the 24-bone Master Skeleton (`char_elf_f_base.glb` hosts the clips) | ONE continuous head+neck+body+outfit mesh, capped bald scalp, manifest `hideBodyRegions: ["head","torso","arms","legs","hands","feet"]` |
+| Hair | `hair_<race>_<style>.glb` (`hairPart`) | `BoneAttachment3D` on `Head` | wig must clear the scalp (below) |
+| Accessories / weapons | `acc_*.glb`, `WeaponSocket` | `Head`, `Spine*`, `Weapon_R/L` | unchanged |
+
+**`forge.config.json` `wholeBodyOutfit`:** `modular`, `wholeBody`, `cappedScalp`, `requireFaceMaterial`, `faceMaterialName: "Face"`, `standardFaceUvLayout`, `requireRestPose` (<= 1.0 mm / 0.01 rad per core joint vs `baseSkeleton`), `heightRange [1.10, 1.60]`, `maxTriangles 15000`, `maxBytes 3145728`, `maxExtraBones 12` (`sec_hem_*` / `sec_cape_*`), `maxTextureSize 1024`, `requiredStates []`, `requiredSlotFields ["slot","hideBodyRegions","baseSkeleton","cappedScalp","faceMaterial","rights"]`. `intake.mjs` checks `cappedScalp` (must be `true`) and `faceMaterial` (must equal `faceMaterialName`), and requires all six `hideBodyRegions`; `"head"` and both fields are refused on `outfitPart`.
+
+**Face material + standard Face UV layout (`faceUvLayout`).** Every whole-body skin carries one opaque material named `Face` covering the front of the face, the eyes and the mouth, apart from its `*_SKIN` / `*_CLOTH` materials. Its UV is a front orthographic projection in a Head-anchored metric frame: `u = (x - frameXM[0]) / width`, `v = 1 - (y - (Head.y + frameYAboveAnchorM[0])) / height` (glTF UV, `v` down), so `u > 0.5` is the character's left (+X). Normalized boxes `[u0, v0, u1, v1]`: `leftEye`, `rightEye`, `browBand`. `validate.mjs` fails a missing, only, untextured or non-`OPAQUE` `Face`, any `Face` UV outside [0,1], any `Face` UV more than 0.01 off the front projection of its rest position (a flipped, mirrored or unprojected layout), and a `Face` UV set that misses either eye box. The base face albedo is eyebrow-free, and its iris is neutral grey luminance, so runtime tinting composites cleanly.
+
+**Shared face textures on that UV** (studio-cache, pull-only): `iris_mask_standard.png` (`R` left iris, `G` right iris, `B` sclera + catchlight preserve) and `eyebrow_01_soft_arch.png`, `eyebrow_02_straight.png`, `eyebrow_03_confident.png` (white RGB, shape in alpha; `eyebrow_color` tints). Wave 1B `character_face.gdshader` uniforms: `iris_mask_texture`, `eye_color_left`, `eye_color_right` (equal unless heterochromia), `eyebrow_overlay_texture`, `eyebrow_color`, and a reserved `makeup_overlay_texture` slot (default transparent) for eye style, liner, blush and markings with no UV or material change.
+
+**Capped scalp (`scalpClearance`).** From the skull centre (mean of `Head` and `head_end`), every skin vertex at least `minElevationDeg` (10°) above it casts a ray outward; the first hit on each fitted wig must lie `minM` (3 mm) beyond the vertex. `validate.mjs --hair-glb a.glb,b.glb` (manifest mode: every `hairPart` entry) fails anything closer, through the wig, a wig file that is missing, a wig hit by fewer than `minCoverage` (90%) of the crown rays (authored in the wrong space or offset), and a skin with no hair reference. Elf ears sit below the crown band and may pass through hair.
+
+**VRoid to AI-3D, one runtime path.** `$0` pilots come from `scripts/build_whole_body_pilot.py` (Blender 4.5): fail-closed `check_license` on the CC0 donor `HairSample_Female.vrm` (`AvatarSample_A/B/C` declare `licenseName='Other'` and are refused), the F-386 normalize + A-pose (every donor joint asserted <= 1 mm from the base skeleton), weights folded onto the 24 master joints, the base's own armature (handslot/prop extras dropped), the donor's watertight Face+Body welded (0 open skin edges), every VRoid face sub-material (`Face_00_SKIN` front, `EyeWhite`, `EyeIris`, `EyeHighlight`, `EyeExtra_01`, `FaceEyeline`, `FaceEyelash`, `FaceMouth`; never `FaceBrow`) flattened by an unlit front-ortho bake into `Face`, the overlay cards then dropped, the crown pulled `targetM` (4 mm) inside both elf wigs, the cloth retinted per outfit, and the result self-checked by `validate.mjs` + `checkSlotMeta`. Future paid AI-3D skins run the same Blender post-step: split the facial region into `Face` on this UV layout with an eyebrow-free albedo, so `character_face.gdshader` needs no source-specific branch.
+
+```bash
+blender -b --factory-startup --python atelier/asset-forge/scripts/build_whole_body_pilot.py -- \
+    --cache-dir <_release>/game-client/studio-cache --sheet <review-dir>/wave1a-turnaround-sheet.png
+node atelier/asset-forge/validate.mjs <cache>/elf_f_hearthbloom_scout.glb --kind wholeBodyOutfit \
+    --base-glb <cache>/char_elf_f_base.glb --hair-glb <cache>/hair_elf_long_wave.glb,<cache>/hair_elf_glaze_bob.glb
+```
+
+Shortcut: both `$0` pilots (`elf_f_hearthbloom_scout`, `elf_f_silvercrest_vanguard`) share the donor's own dress and boots in two palettes; a second donor or an AI-3D outfit needs a conform onto the master rest pose first.
+
+---
+
 ## 1. Modular Slot Architecture (How Outfit, 360° Head, Hair, Ornaments, and Weapons Swap)
 
 Because Image-to-3D generators (`Meshy AI`, `Tripo`) reconstruct a single outer shell from whatever is visible in the 2D image—and carving a VRoid `FaceMesh` into an AI 3D head tears the sideburns and leaves a side seam—**we join the AI 3D Body/Outfit and the Full 360° VRoid Head + Hair at the Neck Collar Socket (`collar_z ≈ 0.764m`)** via [`atelier/asset-forge/scripts/modular_vroid_head.py`](file:///Users/pasitnusso/workspace/repos/atlas-world-svc/.claude/worktrees/F-188-interactive-playtest-sandbox-client-shar/atelier/asset-forge/scripts/modular_vroid_head.py):

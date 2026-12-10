@@ -33,16 +33,18 @@ namespace AtlasWorld.Client.World
             ["legs"] = "BodyLegsMesh",
             ["hands"] = "BodyHandsMesh",
             ["feet"] = "BodyFeetMesh",
+            ["head"] = "FaceMesh",
             ["BodyTorsoMesh"] = "BodyTorsoMesh",
             ["BodyArmsMesh"] = "BodyArmsMesh",
             ["BodyLegsMesh"] = "BodyLegsMesh",
             ["BodyHandsMesh"] = "BodyHandsMesh",
             ["BodyFeetMesh"] = "BodyFeetMesh",
+            ["FaceMesh"] = "FaceMesh",
         };
 
         public static readonly IReadOnlyList<string> BodyRegionMeshNames = new[]
         {
-            "BodyTorsoMesh", "BodyArmsMesh", "BodyLegsMesh", "BodyHandsMesh", "BodyFeetMesh",
+            "BodyTorsoMesh", "BodyArmsMesh", "BodyLegsMesh", "BodyHandsMesh", "BodyFeetMesh", "FaceMesh",
         };
 
         private sealed class Slot
@@ -177,7 +179,7 @@ namespace AtlasWorld.Client.World
             return true;
         }
 
-        public bool EquipAccessory(string slot, PackedScene scene, string attachBone, IReadOnlyList<string>? hideBodyRegions = null)
+        public bool EquipAccessory(string slot, PackedScene scene, string attachBone, IReadOnlyList<string>? hideBodyRegions = null, Color? tint = null)
         {
             LastError = "";
             if (!TryResolveRegions(hideBodyRegions ?? Array.Empty<string>(), out string[] regions))
@@ -199,6 +201,10 @@ namespace AtlasWorld.Client.World
             partRoot.Transform = MasterSkeleton.GetBoneGlobalRest(boneIdx).AffineInverse();
             attachment.AddChild(partRoot);
             EntityView.ApplyAnimeToonShading(partRoot, EntityKind.Player);
+
+            // Apply hair tint if provided (runtime hair color tinting on "Hair" surfaces)
+            if (tint.HasValue)
+                ApplyHairTint(partRoot, tint.Value);
 
             SecondarySpringPhysics? springs = null;
             Skeleton3D? slotSkeleton = FindSkeleton(partRoot);
@@ -277,6 +283,28 @@ namespace AtlasWorld.Client.World
                 nodes[i] = node;
             }
             return true;
+        }
+
+        private static void ApplyHairTint(Node root, Color tint)
+        {
+            foreach (Node child in root.GetChildren())
+            {
+                if (child is MeshInstance3D mesh && mesh.Mesh != null)
+                {
+                    for (int i = 0; i < mesh.Mesh.GetSurfaceCount(); i++)
+                    {
+                        Material? mat = mesh.GetSurfaceOverrideMaterial(i) ?? mesh.Mesh.SurfaceGetMaterial(i);
+                        string matName = (mat?.ResourceName ?? "").ToLowerInvariant();
+                        if (matName.Contains("hair") && !matName.Contains("ornament") && mat is StandardMaterial3D stdMat)
+                        {
+                            var tinted = (StandardMaterial3D)stdMat.Duplicate();
+                            tinted.AlbedoColor = tint;
+                            mesh.SetSurfaceOverrideMaterial(i, tinted);
+                        }
+                    }
+                }
+                ApplyHairTint(child, tint);
+            }
         }
 
         private bool Fail(string message)

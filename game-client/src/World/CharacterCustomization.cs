@@ -42,6 +42,23 @@ namespace AtlasWorld.Client.World
             ("Blink", "eye_blink"),
         };
 
+        public static readonly IReadOnlyList<(string Name, Color Color)> EyeColorPresets = new (string, Color)[]
+        {
+            ("Sky Blue", new Color(0.25f, 0.60f, 0.85f, 1.0f)),
+            ("Forest Green", new Color(0.20f, 0.65f, 0.35f, 1.0f)),
+            ("Amber Gold", new Color(0.85f, 0.65f, 0.20f, 1.0f)),
+            ("Violet", new Color(0.60f, 0.30f, 0.75f, 1.0f)),
+            ("Ruby Red", new Color(0.80f, 0.20f, 0.25f, 1.0f)),
+            ("Storm Grey", new Color(0.50f, 0.52f, 0.58f, 1.0f)),
+        };
+
+        public static readonly IReadOnlyList<(string Name, string Path)> EyebrowPresets = new (string, string)[]
+        {
+            ("Soft Arch", "res://assets/characters/face/eyebrow_01_soft_arch.png"),
+            ("Straight", "res://assets/characters/face/eyebrow_02_straight.png"),
+            ("Confident", "res://assets/characters/face/eyebrow_03_confident.png"),
+        };
+
         private static readonly string[] AllEyeShapeKeys =
         {
             "eye_blink",
@@ -142,6 +159,85 @@ namespace AtlasWorld.Client.World
             if (root == null)
                 return null;
             return FindSurfaceColorRecursive(root, wantHair: true);
+        }
+
+        /// <summary>
+        /// Sets the eye color(s) on the face shader material under <paramref name="root"/>.
+        /// Pass <paramref name="right"/> to enable heterochromia (different left/right eye colors).
+        /// Returns the number of face shader materials updated.
+        /// </summary>
+        public static int SetEyeColor(Node root, Color left, Color? right = null)
+        {
+            if (root == null)
+                return 0;
+            int updated = 0;
+            ApplyEyeColorRecursive(root, left, right ?? left, ref updated);
+            return updated;
+        }
+
+        /// <summary>
+        /// Sets the eyebrow overlay texture and tint on the face shader material under <paramref name="root"/>.
+        /// Pass null <paramref name="overlay"/> to clear the eyebrows.
+        /// Returns the number of face shader materials updated.
+        /// </summary>
+        public static int SetEyebrowOverlay(Node root, Texture2D? overlay, Color? tint = null)
+        {
+            if (root == null)
+                return 0;
+            int updated = 0;
+            Color eyebrowColor = tint ?? new Color(0.25f, 0.20f, 0.18f, 1.0f);
+            ApplyEyebrowOverlayRecursive(root, overlay, eyebrowColor, ref updated);
+            return updated;
+        }
+
+        private static void ApplyEyeColorRecursive(Node node, Color left, Color right, ref int updated)
+        {
+            if (node is MeshInstance3D meshInst && meshInst.Mesh != null)
+            {
+                for (int i = 0; i < meshInst.Mesh.GetSurfaceCount(); i++)
+                {
+                    Material? mat = meshInst.GetSurfaceOverrideMaterial(i) ?? meshInst.Mesh.SurfaceGetMaterial(i);
+                    // Handle face shader (for iris mask approach)
+                    if (mat is ShaderMaterial sm && sm.Shader?.ResourcePath?.EndsWith("cel_character_face.gdshader", StringComparison.Ordinal) == true)
+                    {
+                        sm.SetShaderParameter("eye_color_left", left);
+                        sm.SetShaderParameter("eye_color_right", right);
+                        updated++;
+                    }
+                    // Handle VRoid EyeIris material directly (separate eye mesh)
+                    string matName = (mat?.ResourceName ?? "").ToLowerInvariant();
+                    bool isIris = matName.Contains("eyeiris") || (matName.Contains("eye") && matName.Contains("iris"));
+                    if (isIris && mat is StandardMaterial3D stdMat)
+                    {
+                        // For heterochromia with single iris material, blend left+right to show visible change
+                        var tinted = (StandardMaterial3D)stdMat.Duplicate();
+                        tinted.AlbedoColor = left.Lerp(right, 0.5f);
+                        meshInst.SetSurfaceOverrideMaterial(i, tinted);
+                        updated++;
+                    }
+                }
+            }
+            foreach (Node child in node.GetChildren())
+                ApplyEyeColorRecursive(child, left, right, ref updated);
+        }
+
+        private static void ApplyEyebrowOverlayRecursive(Node node, Texture2D? overlay, Color tint, ref int updated)
+        {
+            if (node is MeshInstance3D meshInst && meshInst.Mesh != null)
+            {
+                for (int i = 0; i < meshInst.Mesh.GetSurfaceCount(); i++)
+                {
+                    Material? mat = meshInst.GetSurfaceOverrideMaterial(i) ?? meshInst.Mesh.SurfaceGetMaterial(i);
+                    if (mat is ShaderMaterial sm && sm.Shader?.ResourcePath?.EndsWith("cel_character_face.gdshader", StringComparison.Ordinal) == true)
+                    {
+                        sm.SetShaderParameter("eyebrow_overlay_texture", overlay ?? new Godot.Variant());
+                        sm.SetShaderParameter("eyebrow_color", tint);
+                        updated++;
+                    }
+                }
+            }
+            foreach (Node child in node.GetChildren())
+                ApplyEyebrowOverlayRecursive(child, overlay, tint, ref updated);
         }
 
         /// <summary>Reads the current AlbedoColor of the first non-hair character body surface under <paramref name="root"/>.</summary>

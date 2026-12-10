@@ -3000,5 +3000,35 @@
     "title": "Formula B neck budget cap, global max-edge split and double-wall lockstep weights",
     "created_at": "2026-12-10T03:38:34.842054+00:00",
     "promoted_to": "F-398"
+  },
+  {
+    "id": "I-486",
+    "title": "Clover South Gate F-400 visual polish and MultiMesh winding guard (#L166)",
+    "created_at": "2026-12-10T05:24:57.112640+00:00",
+    "promoted_to": "F-400"
+  },
+  {
+    "id": "I-487",
+    "title": "Formula B decisive L155 close: neck rim pin, outer-only sleeve lockstep, UV gutter dilation, back-to-back weight parity gate",
+    "created_at": "2026-12-10T05:25:03.128678+00:00",
+    "promoted_to": "F-399"
+  },
+  {
+    "id": "I-488",
+    "title": "Whole-body outfit schema, validator and capped-scalp pilot builder (Wave 1A)",
+    "created_at": "2026-12-10T07:46:40.241247+00:00",
+    "promoted_to": null
+  },
+  {
+    "id": "I-489",
+    "title": "Whole-body outfit schema, validator and $0 capped-scalp pilot (Wave 1A #336)",
+    "created_at": "2026-12-10T07:47:52.667378+00:00",
+    "promoted_to": "F-401"
+  },
+  {
+    "id": "I-490",
+    "title": "Wave 1B: Godot 4.7 whole-body outfit swap runtime with face shader (eye color/heterochromia/eyebrows), wardrobe UI integration, and ModularOutfitVerify test harness updates",
+    "created_at": "2026-12-10T09:14:47.786086+00:00",
+    "promoted_to": "F-402"
   }
 ]
