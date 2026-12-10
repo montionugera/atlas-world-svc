@@ -183,3 +183,53 @@ test(
       );
   },
 );
+
+// F-397: inner-chest arm weight moves to the spine pair around the vertex height; shoulders keep their blend.
+const PY_F397 = `
+import sys, json
+sys.path.insert(0, ${JSON.stringify(SCRIPTS)})
+from build_formula_b_character import sanitize_torso_weights
+spine = {"Spine": 0.80, "Spine01": 0.90, "Spine02": 1.00}
+pts = {"bust": (0.03, -0.08, 0.95), "midline_high": (0.0, -0.05, 1.05), "side": (0.08, -0.05, 0.95),
+       "shoulder": (0.10, 0.0, 1.0), "belly": (0.02, -0.07, 0.80), "no_arm": (0.01, -0.08, 0.95)}
+arm = [("LeftArm", 0.7), ("Spine02", 0.3)]
+R = [arm, [("RightArm", 0.5), ("neck", 0.5)], arm, arm, arm, [("Spine01", 1.0)]]
+out = sanitize_torso_weights(list(pts.values()), R, spine)
+print("RESULT " + json.dumps({k: (dict(out[i]) if i in out else None) for i, k in enumerate(pts)}))
+`;
+
+test(
+  "F-397 torso weights: inner-chest arm weight goes to Spine bones, rows sum to 1, shoulders untouched",
+  { skip: !hasBlender && "blender not on PATH" },
+  () => {
+    const r = spawnSync(
+      "blender",
+      ["-b", "--factory-startup", "--python-expr", PY_F397],
+      { encoding: "utf8" },
+    );
+    const line = r.stdout.split("\n").find((l) => l.startsWith("RESULT "));
+    assert.ok(line, r.stderr || r.stdout);
+    const out = JSON.parse(line.slice(7));
+    const sum = (row) => Object.values(row).reduce((s, w) => s + w, 0);
+    assert.equal(out.bust.LeftArm, undefined, "no arm weight left on the bust");
+    assert.ok(
+      Math.abs(out.bust.Spine01 - 0.35) < 1e-9,
+      JSON.stringify(out.bust),
+    );
+    assert.ok(
+      Math.abs(out.bust.Spine02 - 0.65) < 1e-9,
+      JSON.stringify(out.bust),
+    );
+    assert.equal(out.midline_high.RightArm, undefined);
+    assert.ok(out.midline_high.Spine02 > 0.49 && out.midline_high.neck === 0.5);
+    assert.ok(
+      out.side.LeftArm > 0 && out.side.LeftArm < 0.7,
+      "between the midline and the shoulder the arm share fades",
+    );
+    assert.equal(out.shoulder, null, "a shoulder vertex keeps its arm weight");
+    assert.equal(out.belly, null, "under the chest band nothing changes");
+    assert.equal(out.no_arm, null, "a row without arm weight is untouched");
+    for (const k of ["bust", "midline_high", "side"])
+      assert.ok(Math.abs(sum(out[k]) - 1) < 1e-9, `${k} sums to 1`);
+  },
+);

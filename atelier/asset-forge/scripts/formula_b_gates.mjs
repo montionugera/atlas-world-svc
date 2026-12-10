@@ -203,6 +203,96 @@ export function neckSeam(face, outfit, axis, collarTopY, column = 0.09) {
   return { rimY, stepMm, pokeMm, jawY, visibleNeckM: jawY - collarTopY };
 }
 
+/**
+ * F-397 neck-wall normals: outfit vertices within `band` of the face rim height and `maxR` of the neck axis whose
+ * normal points into the neck (n . radial_out < -tol). An inverted wall shades as a dark collar ring. Vertices within
+ * `minR` of the axis are the neck cap inside the face neck, where radial has no direction.
+ */
+export function neckNormals(
+  prims,
+  axis,
+  rimY,
+  band = 0.025,
+  maxR = 0.065,
+  tol = 0.1,
+  minR = 0.02,
+) {
+  let wall = 0;
+  let inward = 0;
+  let worst = 1;
+  for (const { pos, nrm } of prims) {
+    if (!nrm) return { wall, inward: Infinity, worst: NaN };
+    for (let i = 0; i < pos.length; i += 3) {
+      const [dx, dz] = [pos[i] - axis[0], pos[i + 2] - axis[1]];
+      const r = Math.hypot(dx, dz);
+      if (Math.abs(pos[i + 1] - rimY) > band || r >= maxR || r < minR) continue;
+      wall++;
+      const d = (nrm[i] * dx + nrm[i + 2] * dz) / r;
+      worst = Math.min(worst, d);
+      if (d < -tol) inward++;
+    }
+  }
+  return { wall, inward, worst };
+}
+
+/** F-397 inner-chest box (glTF Y-up): |x| < CHEST.x, y in CHEST.y. */
+export const CHEST = { x: 0.06, y: [0.88, 1.06] };
+const inChest = (x, y) =>
+  Math.abs(x) < CHEST.x && y >= CHEST.y[0] && y <= CHEST.y[1];
+
+/**
+ * F-397 inner-chest geometry and skinning. long: triangles centred in the chest box with an edge over `maxEdge`
+ * (a QuadriFlow hole-fill chord folds the bust inward); bleed: chest vertices carrying more than `maxArm` of
+ * LeftArm/RightArm (bone heat across the chest stretches the bust when the arm lifts in Attack).
+ */
+export function chestGuards(prims, joints, maxEdge = 0.065, maxArm = 0.1) {
+  const arms = new Set(
+    ["LeftArm", "RightArm"].map((n) => joints.indexOf(n)).filter((i) => i >= 0),
+  );
+  let [long, edgeMax, bleed, armMax, verts] = [0, 0, 0, 0, 0];
+  for (const { pos, idx, jnt, wgt } of prims) {
+    for (let t = 0; t < idx.length; t += 3) {
+      const [a, b, c] = [idx[t] * 3, idx[t + 1] * 3, idx[t + 2] * 3];
+      if (
+        !inChest(
+          (pos[a] + pos[b] + pos[c]) / 3,
+          (pos[a + 1] + pos[b + 1] + pos[c + 1]) / 3,
+        )
+      )
+        continue;
+      const e = Math.max(
+        ...[
+          [a, b],
+          [b, c],
+          [c, a],
+        ].map(([u, v]) =>
+          Math.hypot(
+            pos[u] - pos[v],
+            pos[u + 1] - pos[v + 1],
+            pos[u + 2] - pos[v + 2],
+          ),
+        ),
+      );
+      edgeMax = Math.max(edgeMax, e);
+      if (e > maxEdge) long++;
+    }
+    for (let v = 0; v < pos.length / 3; v++) {
+      if (!inChest(pos[3 * v], pos[3 * v + 1])) continue;
+      verts++;
+      if (!jnt || !wgt) {
+        bleed = Infinity;
+        continue;
+      }
+      let w = 0;
+      for (let k = 0; k < 4; k++)
+        if (arms.has(jnt[4 * v + k])) w += wgt[4 * v + k];
+      armMax = Math.max(armMax, w);
+      if (w > maxArm) bleed++;
+    }
+  }
+  return { long, edgeMax, bleed, armMax, verts };
+}
+
 /** Joint world-matrix parity (column-major 4x4): max position mm and rotation degrees over shared joints. */
 export function restParity(part, base) {
   let mm = 0;
@@ -294,6 +384,29 @@ export function evaluate(model, budgets, coreJoints) {
         sm.stepMm <= budgets.neckSeamStepMm && sm.pokeMm <= budgets.neckPokeMm,
         `rim step ${sm.stepMm?.toFixed(2)}/${budgets.neckSeamStepMm} mm, poke ${sm.pokeMm?.toFixed(2)}/${budgets.neckPokeMm} mm (rim y ${sm.rimY?.toFixed(4)}), visible neck ${sm.visibleNeckM?.toFixed(4)} m`,
       );
+      const nn = p.neckNormals ?? { wall: 0, inward: NaN, worst: NaN };
+      gate(
+        `${name}:neck-normals`,
+        nn.wall > 0 && nn.inward === 0,
+        `inward neck-wall verts ${nn.inward}/${nn.wall} (worst radial dot ${nn.worst?.toFixed(3)})`,
+      );
+      const cg = p.chest ?? {
+        long: NaN,
+        edgeMax: NaN,
+        bleed: NaN,
+        armMax: NaN,
+        verts: 0,
+      };
+      gate(
+        `${name}:chest-edge`,
+        cg.verts > 0 && cg.long === 0,
+        `inner-chest tris over ${budgets.chestMaxEdgeM} m: ${cg.long} (max edge ${cg.edgeMax?.toFixed(4)} m)`,
+      );
+      gate(
+        `${name}:chest-arm-weight`,
+        cg.verts > 0 && cg.bleed === 0,
+        `inner-chest verts with arm weight > ${budgets.chestArmWeightMax}: ${cg.bleed}/${cg.verts} (max ${cg.armMax?.toFixed(3)})`,
+      );
       const boots = p.loops.filter((l) => l.minY < base.kneeY).length;
       const bodice = p.loops.filter(
         (l) => l.minY >= base.kneeY && l.maxY < base.neckY - 0.03,
@@ -367,11 +480,22 @@ async function readGlb(path) {
         }
         pos = q;
       }
+      const attr = (n) => {
+        const a = p.getAttribute(n);
+        if (!a) return null;
+        const arr = a.getArray();
+        if (!a.getNormalized()) return arr;
+        const scale = arr instanceof Uint8Array ? 255 : 65535;
+        return Float32Array.from(arr, (x) => x / scale);
+      };
       prims.push({
         mesh: mesh.getName(),
         material: p.getMaterial()?.getName() ?? "",
         pos,
         idx: p.getIndices().getArray(),
+        nrm: attr("NORMAL"),
+        jnt: p.getAttribute("JOINTS_0")?.getArray() ?? null,
+        wgt: attr("WEIGHTS_0"),
       });
     }
   }
@@ -464,17 +588,25 @@ export async function runGates(recipePath, cacheDir) {
     const g = await readGlb(join(cacheDir, `${name}.glb`));
     const pos = concat(g.prims.map((p) => p.pos));
     const loops = g.prims.flatMap((p) => boundaryLoops(p.pos, p.idx));
+    const seam = neckSeam(
+      b.prims.filter((p) => p.mesh === "FaceMesh"),
+      g.prims,
+      [neck[0], neck[2]],
+      collarTop(pos, neck, 0.07),
+    );
     parts[name] = {
       ...g,
       role: "outfit",
       withCapelet: Boolean(o.capelet),
       collarTop: collarTop(pos, neck, 0.07),
       loops,
-      seam: neckSeam(
-        b.prims.filter((p) => p.mesh === "FaceMesh"),
+      seam,
+      neckNormals: neckNormals(g.prims, [neck[0], neck[2]], seam.rimY),
+      chest: chestGuards(
         g.prims,
-        [neck[0], neck[2]],
-        collarTop(pos, neck, 0.07),
+        g.joints,
+        recipe.budgets.chestMaxEdgeM,
+        recipe.budgets.chestArmWeightMax,
       ),
     };
     looks[name] = [hairName, name];

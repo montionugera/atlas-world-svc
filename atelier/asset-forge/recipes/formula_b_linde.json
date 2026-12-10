@@ -63,6 +63,8 @@
     "restRotDeg": 0.5,
     "neckClearanceFrac": 0.25,
     "neckSeamStepMm": 3.0,
-    "neckPokeMm": 0.5
+    "neckPokeMm": 0.5,
+    "chestMaxEdgeM": 0.065,
+    "chestArmWeightMax": 0.1
   }
 }

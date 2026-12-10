@@ -184,6 +184,37 @@ def foot_shares(V, feet, tail_w=None, reach=0.055, above=0.025, toe_blend=0.03, 
     return side, foot, toe
 
 
+def sanitize_torso_weights(V, R, spine, band=(0.88, 1.06), x_full=0.06, x_none=0.095, fade=0.02,
+                           arms=("LeftArm", "RightArm")):
+    """F-397: bone heat binds inner-chest vertices to LeftArm/RightArm (0% Spine), so the Attack arm raise stretched the
+    bust. In the chest band (Blender z in `band`, fading out over `fade`) a vertex's arm weight moves to the spine bone
+    pair around its height: all of it within `x_full` of the midline, none from `x_none` out (the shoulder keeps its
+    blend). V: (n, 3) positions; R: rows [(bone, w)]; spine: {bone: joint z}. Returns {index: new row}, top 4,
+    normalised."""
+    import numpy as np
+    ramp = lambda e0, e1, x: (lambda t: t * t * (3 - 2 * t))(min(max((x - e0) / (e1 - e0), 0.0), 1.0))  # noqa: E731
+    names = sorted(spine, key=spine.get)
+    zs = [spine[n] for n in names]
+    out = {}
+    for i, row in enumerate(R):
+        arm = sum(w for b, w in row if b in arms)
+        if arm <= 0:
+            continue
+        x, z = abs(float(V[i][0])), float(V[i][2])
+        share = (1 - ramp(x_full, x_none, x)) * ramp(band[0] - fade, band[0], z) * (1 - ramp(band[1], band[1] + fade, z))
+        if share <= 0:
+            continue
+        new = {b: (w * (1 - share) if b in arms else w) for b, w in row}
+        k = int(np.clip(np.searchsorted(zs, z) - 1, 0, len(zs) - 2))
+        t = float(np.clip((z - zs[k]) / (zs[k + 1] - zs[k]), 0.0, 1.0))
+        for b, f in ((names[k], 1 - t), (names[k + 1], t)):
+            new[b] = new.get(b, 0.0) + arm * share * f
+        top = sorted(((b, w) for b, w in new.items() if w > 0), key=lambda kv: -kv[1])[:4]
+        tot = sum(w for _, w in top)
+        out[i] = [(b, w / tot) for b, w in top]
+    return out
+
+
 BLEED_WINDOW, BLEED_BRIGHT, BLEED_MAX_TEXELS = 63, 0.55, 1200
 UNBAKED = (1.0, 0.0, 1.0)  # bake target fill: no Meshy texel is pure magenta
 
@@ -633,7 +664,7 @@ def blender_main(argv):
         bm.to_mesh(proxy.data)
         bm.free()
         assert proxy_open == 0, f"{proxy_open} open edges on the QuadriFlow input"
-        tried = []
+        tried, best = [], None
         for seed in (7, 3, 11, 19, 23):  # QuadriFlow can tear a thin wrist into a loose island; another seed does not
             low = proxy.copy()
             low.data = proxy.data.copy()
@@ -649,22 +680,38 @@ def blender_main(argv):
             raw = (islands(bm), open_edges(bm))
             crumbs, holes = mend(bm) if raw != (1, 0) else (0, 0)
             low_open, parts = open_edges(bm), islands(bm)
+            chest = [max(e.calc_length() for e in f.edges) for f in bm.faces
+                     if abs(f.calc_center_median().x) < 0.06 and 0.88 <= f.calc_center_median().z <= 1.06]
             bm.to_mesh(low.data)
             bm.free()
-            tried.append({"seed": seed, "raw_islands": raw[0], "raw_open_edges": raw[1], "crumb_verts": crumbs,
-                          "holes_filled": holes, "islands": parts, "open_edges": low_open, "tris": tris([low])})
-            if parts == 1 and low_open == 0 and len(low.data.polygons) < len(proxy.data.polygons):
+            t = {"seed": seed, "raw_islands": raw[0], "raw_open_edges": raw[1], "crumb_verts": crumbs,
+                 "holes_filled": holes, "islands": parts, "open_edges": low_open, "tris": tris([low]),
+                 "chest_max_edge_m": round(max(chest, default=0.0), 4)}
+            tried.append(t)
+            # F-397: a filled hole is a chord across the cloth (seed 7 folded the bust on 9.4 cm ones); the first clean
+            # seed wins, else the fewest holes, then the shortest chest edge
+            ok = parts == 1 and low_open == 0 and len(low.data.polygons) < len(proxy.data.polygons)
+            key = (holes, t["chest_max_edge_m"])
+            if ok and (best is None or key < best[0]):
+                if best:
+                    bpy.data.objects.remove(best[1], do_unlink=True)
+                best = (key, low, seed)
+            else:
+                bpy.data.objects.remove(low, do_unlink=True)
+            if best and best[0][0] == 0:
                 break
-            bpy.data.objects.remove(low, do_unlink=True)
-        else:
+        if best is None:
             raise RuntimeError(f"QuadriFlow gave no single closed surface: {tried}")
+        _, low, chosen = best
         for p in low.data.polygons:
             p.use_smooth = True
         return low, proxy, {"route": "weld+cap+collapse+quadriflow", "neck_cut_loops": cut_loops,
                             "welded_tris": welded[0], "quadriflow_input_tris": len(proxy.data.polygons),
-                            "quadriflow_tries": tried}
+                            "quadriflow_tries": tried, "seed": chosen}
 
-    def bake(src, low, name, px):
+    def bake(src, low, name, px, cage=0.03):
+        """F-397: rays start `cage` outside the remesh. At 12 mm a bust that QuadriFlow laid between the Meshy bodice
+        and the mannequin torso under it started inside the gap and baked the torso grey onto the bodice."""
         for mat in src.data.materials:  # DIFFUSE colour is base*(1-metallic): bake the plain albedo
             bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
             for sock in ("Metallic", "Transmission Weight"):
@@ -685,7 +732,7 @@ def blender_main(argv):
         sc.cycles.samples = 1
         activate(low, src)
         bpy.ops.object.bake(type="DIFFUSE", pass_filter={"COLOR"}, use_selected_to_active=True,
-                            cage_extrusion=0.012, max_ray_distance=0.04, margin=6, target="IMAGE_TEXTURES")
+                            cage_extrusion=cage, max_ray_distance=cage + 0.028, margin=6, target="IMAGE_TEXTURES")
         return img
 
     def fill_unbaked(low, img, rounds=48, k=3):
@@ -923,7 +970,7 @@ def blender_main(argv):
         return float(cx), float(cy), tree, rim_z
 
     def hug_neck(low, ctop, profile, inset=0.0007, blend=0.03, hold=0.012, deep=0.075, snap=0.0015, smooth=3,
-                 refine=4, max_sag=0.0004, over=0.004):
+                 refine=4, max_sag=0.0004, over=0.004, lining_gap=0.002, guard=0.03, guard_r=0.075):
         """Seat the Meshy neck stump flush under the VRoid FaceMesh neck: every wall vertex from the face rim up sits
         `inset` inside the face neck (per angle and height, in or out), held at the rim radius `hold` below the rim
         and blending back to the Meshy shape by `blend`, so no ledge, gap or overhang shows at the seam. Neck-cap
@@ -951,10 +998,16 @@ def blender_main(argv):
             hit = tree.ray_cast(o, Vector((dx / r, dy / r, 0)), 0.12)[0]
             return None if hit is None else (hit - o).length - inset
 
+        def lining(v):
+            """F-397: the stand collar's inner lining (vertex normal into the neck) seats `lining_gap` behind the
+            outer wall; laid on it, the two coincident walls z-fought into the dark collar sawtooth."""
+            return v.normal.x * (v.co.x - cx) + v.normal.y * (v.co.y - cy) < 0
+
         def seat(bm, only=band):
             """Called on ring vertices while refining (their weight is 1, so repeats are idempotent) and once on the
             whole band at the end: the blend below the ring must not compound."""
             moved = 0
+            bm.normal_update()
             for v in bm.verts:
                 c = v.co
                 dx, dy = c.x - cx, c.y - cy
@@ -966,6 +1019,8 @@ def blender_main(argv):
                     continue
                 if c.z > ctop - 0.003 and r < 0.25 * target:
                     continue
+                if lining(v):
+                    target -= lining_gap
                 w = smoothstep(rim_z - blend, rim_z - hold, c.z)
                 if r < target:
                     w = max(w, smoothstep(rim_z - deep, rim_z - deep + 0.02, c.z))
@@ -990,8 +1045,9 @@ def blender_main(argv):
         refined = 0
         for _ in range(refine):  # the face neck is not round: split ring edges whose chord sags inside it
             sag = []
+            bm.normal_update()
             for e in bm.edges:
-                if not all(ring(v.co) and v.co.z > rim_z - hold - snap for v in e.verts):
+                if not all(ring(v.co) and v.co.z > rim_z - hold - snap for v in e.verts) or all(map(lining, e.verts)):
                     continue
                 m = (e.verts[0].co + e.verts[1].co) / 2
                 t = face_r(m)
@@ -1013,7 +1069,7 @@ def blender_main(argv):
                     v.co = c
         moved = seat(bm)
         added = len(bm.faces) - before
-        bm.normal_update()
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])  # F-397: seating can fold a wall face over
         bm.to_mesh(low.data)
         bm.free()
         me = low.data
@@ -1023,10 +1079,8 @@ def blender_main(argv):
         normals = [n.vector.copy() for n in me.corner_normals]
         shaded = 0
         for p in me.polygons:  # the seated wall shades like the face neck tube, not its thin facets
-            c = p.center
-            r = radius(c)
-            facing_out = p.normal.x * (c.x - cx) + p.normal.y * (c.y - cy) >= 0
-            if c.z <= rim_z - hold - snap or not 1e-6 < r < 0.055 or not facing_out:
+            c = p.center  # F-397: lining faces laid on the wall too, else their inward normals ring the collar dark
+            if c.z <= rim_z - hold - snap or not 1e-6 < radius(c) < 0.055:
                 continue
             for li in p.loop_indices:
                 q = me.vertices[me.loops[li].vertex_index].co
@@ -1034,9 +1088,20 @@ def blender_main(argv):
                 if rq > 1e-6:
                     normals[li] = Vector(((q.x - cx) / rq, (q.y - cy) / rq, 0.0))
                     shaded += 1
+        mirrored = 0
+        for li, lp in enumerate(me.loops):  # through the Gate-1 band no wall normal points into the neck
+            q = me.vertices[lp.vertex_index].co
+            rq = radius(q)
+            if abs(q.z - rim_z) > guard or not 1e-6 < rq < guard_r:  # Gate 1 band (0.025 m, r 0.065) + axis offset
+                continue
+            out = Vector(((q.x - cx) / rq, (q.y - cy) / rq, 0.0))
+            d = normals[li].dot(out)
+            if d < 0.2:  # margin: Gate 1 measures from the neck joint, a few mm off this face-neck axis
+                normals[li] = (normals[li] + (0.2 - d) * out).normalized()
+                mirrored += 1
         me.normals_split_custom_set(normals)
         me.update()
-        return {"moved_verts": moved, "radial_normal_loops": shaded, "ring_cuts": 3, "sag_edges_split": refined, "ring_faces_added": added,
+        return {"moved_verts": moved, "radial_normal_loops": shaded, "mirrored_normal_loops": mirrored, "ring_cuts": 3, "sag_edges_split": refined, "ring_faces_added": added,
                 "spoke_faces_added": 0}
 
     def recentre_neck(obj, profile, below=0.012, above=0.01, deep=0.075, hold=0.012, r_full=0.05, r_none=0.10):
@@ -1061,9 +1126,11 @@ def blender_main(argv):
         obj.data.update()
         return [round(float(x) * 1000, 2) for x in d]
 
-    def relax(low, rounds=4, lam=0.5, mu=-0.53):
+    def relax(low, rounds=4, lam=0.5, mu=-0.53, max_shift=0.004, clamp_below=math.inf):
         """Taubin lambda/mu smoothing (shrink-free): QuadriFlow leaves teeth on thin hems and ridges on the chest that
-        the bake cannot hide. Returns the mean and max vertex shift (mm)."""
+        the bake cannot hide. Under `clamp_below` a vertex moves at most `max_shift` (F-397: a 37 mm pull sank the bust
+        behind the Meshy outer shell and the bake hit the hollow inner wall); the neck band over it is re-seated by
+        hug_neck and keeps the full smoothing. Returns the mean and max vertex shift (mm), clamped zone apart."""
         me = low.data
         V = verts(low)
         E = np.empty(len(me.edges) * 2, dtype=np.int64)
@@ -1077,10 +1144,83 @@ def blender_main(argv):
                 np.add.at(acc, E[:, 0], P[E[:, 1]])
                 np.add.at(acc, E[:, 1], P[E[:, 0]])
                 P = P + f * (acc / np.maximum(deg, 1) - P)
+        D = P - V
+        n = np.linalg.norm(D, axis=1, keepdims=True)
+        lo = V[:, 2] < clamp_below
+        P[lo] = V[lo] + D[lo] * np.minimum(1.0, max_shift / np.maximum(n[lo], 1e-12))
         me.vertices.foreach_set("co", P.ravel())
         me.update()
         d = np.linalg.norm(P - V, axis=1)
-        return {"mean_shift_mm": round(float(d.mean()) * 1000, 3), "max_shift_mm": round(float(d.max()) * 1000, 3)}
+        return {"mean_shift_mm": round(float(d.mean()) * 1000, 3), "max_shift_mm": round(float(d.max()) * 1000, 3),
+                "max_shift_clamped_mm": round(float(d[lo].max()) * 1000, 3) if lo.any() else 0.0}
+
+    def sink_inner_chest(low, depth=0.006, reach=0.03, half_w=0.08, z_lo=0.86, z_hi=1.08):
+        """F-397: the Meshy robe is a shell over the mannequin torso, and QuadriFlow keeps both layers; at the bust they
+        touch, so the torso layer (baked mannequin grey) poked through the ivory bodice. A front-facing chest vertex
+        whose forward ray meets the back of another layer within `reach` is hidden torso: it sinks `depth` back.
+        Returns vertices sunk."""
+        me = low.data
+        me.update()
+        tree = BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [p.vertices[:] for p in me.polygons])
+        moves = []
+        for v in me.vertices:
+            c, n = v.co, v.normal
+            if abs(c.x) >= half_w or not z_lo <= c.z <= z_hi or n.y > -0.3:
+                continue
+            hit, hn, _, _ = tree.ray_cast(c + n * 0.0005, n, reach)
+            if hit is not None and hn.dot(n) < -0.3:
+                moves.append((v, c - n * depth))
+        for v, c in moves:
+            v.co = c
+        me.update()
+        return {v.index for v, _ in moves}
+
+    def wrap_chest_outward(low, src, sunk, start=0.04, reach=0.03, lift=0.0005, half_w=0.09, z_lo=0.86, z_hi=1.08):
+        """F-397: a front-facing chest vertex left between the Meshy bodice and the mannequin torso baked the torso grey.
+        Cast from `start` in front of it back along the normal onto the placed Meshy surface: the first hit is the outer
+        bodice; a vertex behind it within `reach` moves out onto it (`lift` proud), never inward. Sunk torso vertices
+        stay. Returns vertices moved and the max move (mm)."""
+        tree = BVHTree.FromPolygons([v.co.copy() for v in src.data.vertices], [p.vertices[:] for p in src.data.polygons])
+        me = low.data
+        me.update()
+        moved, far = 0, 0.0
+        for v in me.vertices:
+            c, n = v.co.copy(), v.normal.copy()
+            if v.index in sunk or abs(c.x) >= half_w or not z_lo <= c.z <= z_hi or n.y > -0.3:
+                continue
+            hit = tree.ray_cast(c + n * start, -n, start + reach)[0]
+            if hit is None:
+                continue
+            ahead = (hit - c).dot(n)
+            if 0 < ahead < reach:
+                v.co = hit + n * lift
+                moved, far = moved + 1, max(far, ahead)
+        me.update()
+        return {"verts": moved, "max_move_mm": round(far * 1000, 2)}
+
+    def split_chest_edges(low, max_edge=0.06, rounds=4, margin=0.02):
+        """F-397: triangulate the inner chest (Gate 1's |x| < 0.06, z 0.88-1.06, plus `margin`: an exported border quad
+        can split into a triangle centred inside) and split edges over `max_edge` there, so no coarse QuadriFlow quad
+        (its diagonal) or hole-fill chord folds across the bust. Returns edges split."""
+        bm = bmesh.new()
+        bm.from_mesh(low.data)
+        box = lambda c: abs(c.x) < 0.06 + margin and 0.88 - margin <= c.z <= 1.06 + margin  # noqa: E731
+        split = 0
+        for _ in range(rounds):
+            faces = [f for f in bm.faces if box(f.calc_center_median())]
+            bmesh.ops.triangulate(bm, faces=faces, quad_method="BEAUTY", ngon_method="BEAUTY")
+            long = list({e for f in bm.faces if box(f.calc_center_median()) for e in f.edges
+                         if e.calc_length() > max_edge})
+            if not long:
+                break
+            split += len(long)
+            bmesh.ops.subdivide_edges(bm, edges=long, cuts=1)
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+        bm.to_mesh(low.data)
+        bm.free()
+        for p in low.data.polygons:
+            p.use_smooth = True
+        return split
 
     SKIN, NECK_SKIN = face_skin_tones()
 
@@ -1109,7 +1249,11 @@ def blender_main(argv):
         rep["shoulder_lift"] = lift_shoulders(src, SHOULDERS, ctop, recipe.get("shoulderLiftMaxM", 0.0))
         cut_above(src, ctop + 0.0005)
         low, proxy, rep["remesh"] = remesh(src, o["quadFaces"], recipe["remeshInputTris"])
-        rep["relax"] = relax(low)
+        rep["relax"] = relax(low, clamp_below=neck_profile[3] - 0.04)
+        sunk = sink_inner_chest(low)
+        rep["inner_chest_sunk"] = len(sunk)
+        rep["chest_wrap"] = wrap_chest_outward(low, src, sunk)
+        rep["chest_edges_split"] = split_chest_edges(low)  # before hug_neck: its custom neck normals are written last
         rep["neck_hug"] = {"face_rim_z": round(neck_profile[3], 4), **hug_neck(low, ctop, neck_profile)}
         rep["shoulder_gap_mm"] = shoulder_gap(low, SHOULDERS)
         img = bake(src, low, name, recipe["bakePx"])
@@ -1144,6 +1288,10 @@ def blender_main(argv):
         for vid in unweighted:  # bone heat leaves islands it cannot solve; nearest deform bone takes them
             co = low.data.vertices[vid].co
             set_row(low, vid, [(min(deform, key=lambda b: seg_dist(co, *segs[b])), 1.0)])
+        torso = sanitize_torso_weights(verts(low), rows(low), {b: table[b][0].z for b in ("Spine", "Spine01", "Spine02")})
+        for vid, row in torso.items():
+            set_row(low, vid, row)
+        rep["torso_weights_fixed"] = len(torso)
         rep["rigid_locked_verts"] = rigid_lock(low, o.get("rigid", []))
         rep["feet"] = sanitize_feet(low, tail_w)
         if chains:
@@ -1457,6 +1605,7 @@ def blender_main(argv):
                       "race_height_m": height,
                       "neck_threshold_z": round(neck_z + B["neckClearanceFrac"] * (head_z - neck_z), 4)}
     merged = json.load(open(report_path)) if os.path.exists(report_path) else {}  # --only runs add to the report
+    merged.pop("gates", None)  # F-397: stale; formula_b_gates.mjs --report writes the live run
     merged.update(report)
     with open(report_path, "w") as fh:
         json.dump(merged, fh, indent=1)
