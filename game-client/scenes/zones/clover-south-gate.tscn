@@ -169,14 +169,14 @@ material_override = SubResource("Mat_terrace_stone")
 multimesh = SubResource("MM_curbs")
 
 [node name="L3_BridgeAbutment_N" type="MeshInstance3D" parent="Massing"]
-transform = Transform3D(0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, 0.8192, -0.44, -1.07, 20.4875)
+transform = Transform3D(0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, 0.8192, -0.44, -1.11, 20.4875)
 mesh = SubResource("Mesh_bridge_abutment")
 material_override = SubResource("Mat_terrace_stone")
 metadata/walkable_surface = true
-metadata/swap_note = "Approach slab, top 0.46 m = bank road height; fills the bridge's sunken end trough so the road meets the deck where the arch rises through 0.46 m (bridge-local z -5.0..-1.6)."
+metadata/swap_note = "Approach slab, top 0.42 m = bank road height; fills the bridge's sunken end trough so the road meets the deck where the arch rises through 0.46 m (bridge-local z -5.0..-1.6)."
 
 [node name="L3_BridgeAbutment_S" type="MeshInstance3D" parent="Massing"]
-transform = Transform3D(0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, 0.8192, -6.1186, -1.07, 28.5975)
+transform = Transform3D(0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, 0.8192, -6.1186, -1.11, 28.5975)
 mesh = SubResource("Mesh_bridge_abutment")
 material_override = SubResource("Mat_terrace_stone")
 metadata/walkable_surface = true

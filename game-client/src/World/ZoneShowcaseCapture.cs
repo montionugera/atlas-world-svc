@@ -745,12 +745,23 @@ namespace AtlasWorld.Client.World
             var clipped = new List<string>();
             foreach (Node3D spot in spots)
             {
-                Vector3 t = spot.GlobalPosition;
-                Vector3 p = t + new Vector3(1.7f, 0f, 0f);
-                float y = WalkableY(p.X, p.Z);
-                if (y < doc.WaterLevel + 0.2f)
+                // The avatar stands beside the foliage, not inside a walk-through bush: step out until the focus is clear.
+                Vector3 focus = Vector3.Inf;
+                for (float d = 1.7f; d <= 6f; d += 0.5f)
+                {
+                    Vector3 p = spot.GlobalPosition + new Vector3(d, 0f, 0f);
+                    float y = WalkableY(p.X, p.Z);
+                    if (y < doc.WaterLevel + 0.2f)
+                        break;
+                    query.Transform = new Transform3D(Basis.Identity, new Vector3(p.X, y + 0.45f, p.Z));
+                    if (space.IntersectShape(query, 1).Count == 0)
+                    {
+                        focus = query.Transform.Origin;
+                        break;
+                    }
+                }
+                if (!float.IsFinite(focus.X))
                     continue;
-                Vector3 focus = new(p.X, y + 0.45f, p.Z);
                 for (int i = 0; i < 8; i++)
                 {
                     float yaw = i * Mathf.Tau / 8f;
@@ -758,7 +769,11 @@ namespace AtlasWorld.Client.World
                     query.Transform = new Transform3D(Basis.Identity, eye);
                     checks++;
                     if (space.IntersectShape(query, 4).Count > 0)
-                        clipped.Add($"{spot.Name}@{i * 45}");
+                        {
+                        Node? hn = space.IntersectShape(query, 1)[0]["collider"].AsGodotObject() as Node;
+                        string hitName = hn == null ? "?" : $"{hn.GetParent()?.Name}/{hn.Name}";
+                        clipped.Add(string.Create(CultureInfo.InvariantCulture, $"{spot.Name}@{i * 45} d={eye.DistanceTo(focus):F2} hit={hitName}"));
+                    }
                 }
             }
             _walkable["camera_checks"] = checks;

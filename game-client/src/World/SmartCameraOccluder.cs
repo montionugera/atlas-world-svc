@@ -116,16 +116,29 @@ namespace AtlasWorld.Client.World
             foreach (var hit in space.IntersectShape(_probeParams, 16))
                 startOverlaps.Add(hit["rid"].AsRid());
             _probeParams.Exclude = startOverlaps;
-            _probeParams.Motion = delta;
 
-            float[] result = space.CastMotion(_probeParams);
-            float safe = result.Length > 0 ? result[0] : 1f;
-            if (safe >= 1f)
-                return desired;
-
-            Vector3 dir = delta / len;
-            return focus + dir * Mathf.Max(MinCameraDistance, safe * len);
+            // A blocker closer than MinCameraDistance (a bush right behind the avatar) cranes the arm up over it instead of
+            // parking the lens inside it.
+            Vector3 best = focus + delta / len * MinCameraDistance;
+            for (int lift = 0; lift <= CraneSteps + 1; lift++)
+            {
+                // Last resort hugs-a-bush case: straight overhead, where low foliage around the avatar cannot be.
+                Vector3 target = lift <= CraneSteps ? desired + Vector3.Up * (lift * CraneStepM) : focus + Vector3.Up * len;
+                Vector3 motion = target - focus;
+                float motionLen = motion.Length();
+                _probeParams.Motion = motion;
+                float[] result = space.CastMotion(_probeParams);
+                float safe = result.Length > 0 ? result[0] : 1f;
+                if (safe >= 1f)
+                    return target;
+                if (safe * motionLen >= MinCameraDistance)
+                    return focus + motion * safe;
+            }
+            return best;
         }
+
+        private const int CraneSteps = 4;
+        private const float CraneStepM = 0.6f;
 
         public int RegisteredPropCount => _entries.Count;
         public int CurrentlyFadedPropCount => _currentlyFadedCount;

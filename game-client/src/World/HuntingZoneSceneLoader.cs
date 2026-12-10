@@ -195,31 +195,49 @@ namespace AtlasWorld.Client.World
         {
             if (biome?.FoliageMaterialFor(id) != null)
                 return true;
+            // shortcut: a planter is a solid box that happens to carry flower surfaces; add a meta flag if more such props appear.
+            if (id.Contains("planter", StringComparison.Ordinal))
+                return false;
             if (FoliageById.TryGetValue(id, out bool known))
                 return known;
-            Node prototype = scene.Instantiate();
-            bool found = false;
-            try
-            {
-                foreach (Node n in prototype.FindChildren("*", nameof(MeshInstance3D), true, false))
-                {
-                    if (n is not MeshInstance3D { Mesh: { } mesh })
-                        continue;
-                    for (int s = 0; s < mesh.GetSurfaceCount() && !found; s++)
-                    {
-                        string name = (mesh.SurfaceGetMaterial(s)?.ResourceName ?? "").ToLowerInvariant();
-                        found = Array.Exists(FoliageSurfaceWords, w => name.Contains(w, StringComparison.Ordinal));
-                    }
-                    if (found)
-                        break;
-                }
-            }
-            finally
-            {
-                prototype.Free();
-            }
+            bool found = HasFoliageSurface(scene, 0);
             FoliageById[id] = found;
             return found;
+        }
+
+        /// <summary>
+        /// Reads mesh surface materials from the packed <see cref="SceneState"/>: instantiating and freeing a probe copy
+        /// left child wrappers for the .NET finalizer to dispose after free (SIGBUS in FinalizeAllObjects).
+        /// </summary>
+        private static bool HasFoliageSurface(PackedScene scene, int depth)
+        {
+            SceneState state = scene.GetState();
+            for (int n = 0; n < state.GetNodeCount(); n++)
+            {
+                if (depth < 4 && state.GetNodeInstance(n) is { } nested && HasFoliageSurface(nested, depth + 1))
+                    return true;
+                for (int p = 0; p < state.GetNodePropertyCount(n); p++)
+                {
+                    Variant value = state.GetNodePropertyValue(n, p);
+                    if (value.VariantType != Variant.Type.Object)
+                        continue;
+                    if (value.AsGodotObject() is Mesh mesh)
+                    {
+                        for (int si = 0; si < mesh.GetSurfaceCount(); si++)
+                            if (IsFoliageName(mesh.SurfaceGetMaterial(si)?.ResourceName))
+                                return true;
+                    }
+                    else if (value.AsGodotObject() is Material mat && IsFoliageName(mat.ResourceName))
+                        return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool IsFoliageName(string? name)
+        {
+            string lower = (name ?? "").ToLowerInvariant();
+            return Array.Exists(FoliageSurfaceWords, w => lower.Contains(w, StringComparison.Ordinal));
         }
 
         private static bool IsFlagged(Node node, string key) => node.HasMeta(key) && node.GetMeta(key).AsBool();
