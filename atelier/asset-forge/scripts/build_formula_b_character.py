@@ -3,7 +3,7 @@
 Recipe-driven (atelier/asset-forge/recipes/formula_b_linde.json). Height comes only from scale_anchor (via the built
 base GLB, whose joints are read back, never retyped). Per outfit: cut the Meshy head at the collar, scale feet-to-collar
 so the collar seats under the base `neck` joint, weld + neck cap + quadriflow remesh, Smart UV, Cycles CPU DIFFUSE colour bake to
-one BaseColor, data-transfer normals, re-tint mannequin-grey skin texels to the FaceMesh tone, ARMATURE_AUTO onto the
+one BaseColor, re-tint mannequin-grey skin texels to the FaceMesh tone, ARMATURE_AUTO onto the
 24-joint master rest pose, coat-tails on sec_hem_* chains, rigid pauldron/knee locks. Hair: VRoid donor hair, HairBack
 stripped, bangs protected through decimation, 4 sec_hair chains. Capelet: draped half-capelet on Spine + sec_cape_*.
 F-394: Taubin relax of the remesh, neck stump seated by radial spoke cuts (seam step <= 3 mm) and never thinner than the
@@ -89,31 +89,63 @@ def slate_mask(rgb):
             & (rgb.max(1) - rgb.min(1) < SLATE["chroma"]))
 
 
-def skin_like_mask(rgb):
-    """Meshy-painted bare skin (warm, lightly saturated, bright) over an (N, 3) array of sRGB texels: the Meshy thighs and
-    forearms are painted peach, not mannequin slate, so a slate-only re-tint leaves them off the FaceMesh tone. Cream
-    cloth is under 0.12 saturation and gold trim over 0.45, so neither matches."""
+def skin_like_mask(rgb, ref, tol=0.1):
+    """Meshy-painted bare skin over an (N, 3) array of sRGB texels: warm, lightly saturated, bright, and within `tol` of
+    the reference skin's g/r and b/r ratios. The Meshy thighs and forearms are painted peach, not mannequin slate, so a
+    slate-only re-tint leaves them off the FaceMesh tone; cream cloth (saturation < 0.12), gold trim and tan leather
+    (b/r far below skin's) do not match. Rose gold reads as skin by colour alone, so callers mask to skin faces."""
     import numpy as np
     mx, mn = rgb.max(1), rgb.min(1)
     sat = (mx - mn) / np.maximum(mx, 1e-6)
-    r, g, b = rgb[:, 0], rgb[:, 1], rgb[:, 2]
-    return (r >= g) & (g >= b) & (sat > 0.12) & (sat < 0.45) & (mx > 0.55) & (r - g < 0.6 * (r - b) + 0.02)
+    r = np.maximum(rgb[:, 0], 1e-6)
+    near = (np.abs(rgb[:, 1] / r - ref[1] / ref[0]) < tol) & (np.abs(rgb[:, 2] / r - ref[2] / ref[0]) < tol)
+    return (sat > 0.12) & (sat < 0.45) & (mx > 0.55) & near
 
 
-def bleed_mask(rgb, px, window=31, bright=0.6):
-    """Dark navy texels inside a mostly white neighbourhood (window x window texels): the bake rays that passed a thin
-    white panel and hit the navy layer behind it."""
+BLEED_WINDOW, BLEED_BRIGHT, BLEED_MAX_TEXELS = 63, 0.55, 1200
+
+
+def box_sum(grid, h):
+    """Sum over a (2h+1)-square window, clipped at the image border (no wrap); grid is (px, px[, C])."""
     import numpy as np
-    lum = rgb @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
-    navy = (rgb[:, 2] - rgb[:, 0] > 0.06) & (lum < 0.4)
-    light = (lum > 0.7).reshape(px, px).astype(np.float32)
-    c = np.pad(light, ((1, 0), (1, 0))).cumsum(0).cumsum(1)
-    h = window // 2
+    px = grid.shape[0]
+    c = np.pad(grid, ((1, 0), (1, 0)) + ((0, 0),) * (grid.ndim - 2)).cumsum(0).cumsum(1)
     i0 = np.clip(np.arange(px) - h, 0, px)
     i1 = np.clip(np.arange(px) + h + 1, 0, px)
-    box = c[i1][:, i1] - c[i0][:, i1] - c[i1][:, i0] + c[i0][:, i0]
-    area = (i1 - i0)[:, None] * (i1 - i0)[None, :]
-    return navy & ((box / area).ravel() > bright)
+    return c[i1][:, i1] - c[i0][:, i1] - c[i1][:, i0] + c[i0][:, i0]
+
+
+def bleed_mask(rgb, px, window=BLEED_WINDOW, bright=BLEED_BRIGHT, max_texels=BLEED_MAX_TEXELS):
+    """Navy bake bleed on white panels: connected regions of dark navy texels that are compact (filling >= 35 % of a
+    bounding box whose short side is >= 40 % of its long side, <= max_texels) and mostly inside a white window. Regions
+    are taken whole, so designed navy stripes, piping and bands stay (long and thin) even where the window is white."""
+    import numpy as np
+    lum = rgb @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+    navy = ((rgb[:, 2] - rgb[:, 0] > 0.06) & (lum < 0.4)).reshape(px, px)
+    light = (lum > 0.7).reshape(px, px).astype(np.float32)
+    h = window // 2
+    area = box_sum(np.ones((px, px), np.float32), h)
+    cand = navy & (box_sum(light, h) / area > bright)
+    keep = np.zeros_like(cand)
+    seen = np.zeros_like(cand)
+    for y0, x0 in zip(*np.nonzero(cand)):
+        if seen[y0, x0]:
+            continue
+        seen[y0, x0] = True
+        comp, stack = [], [(y0, x0)]
+        while stack:
+            y, x = stack.pop()
+            comp.append((y, x))
+            for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= yy < px and 0 <= xx < px and navy[yy, xx] and not seen[yy, xx]:
+                    seen[yy, xx] = True
+                    stack.append((yy, xx))
+        ys, xs = np.array(comp).T
+        bh, bw = np.ptp(ys) + 1, np.ptp(xs) + 1
+        if (len(comp) <= max_texels and min(bh, bw) >= 0.4 * max(bh, bw) and len(comp) >= 0.35 * bh * bw
+                and cand[ys, xs].mean() > 0.5):
+            keep[ys, xs] = True
+    return keep.ravel()
 
 
 def update_slots(path, recipe):
@@ -330,7 +362,9 @@ def blender_main(argv):
             faces = {p.index for p in me.polygons if p.material_index == slot and keep(zs[p.index])}
             assert len(faces) > 10, f"FaceMesh {key}: {len(faces)} polygons"
             c = pixels(img)[raster_mask(face, faces, img.size[0]).ravel(), :3]
-            return np.median(c[c.sum(1) > 1.0], axis=0)
+            c = c[c.sum(1) > 1.0]
+            assert len(c) > 100, f"FaceMesh {key}: {len(c)} bright skin texels"
+            return np.median(c, axis=0)
         return tone("Face_00", lambda z: z > neck.z + 0.04), tone("Body_00", lambda z: z < rim + 0.03)
 
     # ---- outfits
@@ -599,17 +633,17 @@ def blender_main(argv):
         mask = raster_mask(low, faces, px).ravel()
         P = pixels(img)
         luma = np.array([0.299, 0.587, 0.114], dtype=np.float32)
-        slate, painted = mask & slate_mask(P[:, :3]), mask & skin_like_mask(P[:, :3]) & ~slate_mask(P[:, :3])
+        slate, painted = mask & slate_mask(P[:, :3]), mask & skin_like_mask(P[:, :3], SKIN) & ~slate_mask(P[:, :3])
+        before = np.median(P[painted, :3], axis=0) if painted.any() else SKIN
         for hit in (slate, painted):
             if hit.any():
                 lum = P[hit, :3] @ luma
                 P[hit, :3] = np.clip(SKIN[None, :] * (lum / np.median(lum))[:, None], 0, 1)
         img.pixels.foreach_set(P.ravel())
         img.update()
-        skin = slate | painted
-        delta = float(np.abs(np.median(P[skin, :3], axis=0) - SKIN).max()) if skin.any() else 0.0
         return {"skin_faces": len(faces), "retinted_texels": int(slate.sum()), "painted_skin_texels": int(painted.sum()),
-                "slate_left": int((mask & slate_mask(P[:, :3])).sum()), "skin_tone_delta": round(delta, 4),
+                "slate_left": int((mask & slate_mask(P[:, :3])).sum()),
+                "painted_skin_shift": round(float(np.abs(before - SKIN).max()), 4),
                 "skin_rgb": [round(float(x), 4) for x in SKIN]}
 
     def paint_neck_stump(low, img, profile, hold=0.012):
@@ -626,24 +660,19 @@ def blender_main(argv):
         return {"faces": len(faces), "texels": int(mask.sum()), "rgb": [round(float(x), 4) for x in NECK_SKIN]}
 
     def clean_bleed(img, rounds=12, k=5):
-        """Navy bake bleed on white panels takes the mean colour of the white texels around it, growing in from the
-        blotch rim a few texels per round."""
+        """Navy bake bleed blobs on white panels take the mean colour of the white texels around them, growing in from
+        the blob rim k texels per round."""
         px = img.size[0]
         P = pixels(img)
-        bad = bleed_mask(P[:, :3], px, window=63, bright=0.55)
+        bad = bleed_mask(P[:, :3], px)
         found = int(bad.sum())
         lum = P[:, :3] @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
         light = (lum > 0.7) & ~bad
         for _ in range(rounds):
             if not bad.any():
                 break
-            grid = (light[:, None] * P[:, :3]).reshape(px, px, 3)
-            w = light.reshape(px, px).astype(np.float32)
-            acc, cnt = np.zeros_like(grid), np.zeros_like(w)
-            for dy in range(-k, k + 1):
-                for dx in range(-k, k + 1):
-                    acc += np.roll(grid, (dy, dx), (0, 1))
-                    cnt += np.roll(w, (dy, dx), (0, 1))
+            acc = box_sum((light[:, None] * P[:, :3]).reshape(px, px, 3), k)
+            cnt = box_sum(light.reshape(px, px).astype(np.float32), k)
             ok = bad & (cnt.ravel() > 0)
             P[ok, :3] = (acc / np.maximum(cnt, 1)[..., None]).reshape(-1, 3)[ok]
             light |= ok
@@ -749,7 +778,6 @@ def blender_main(argv):
 
         bm = bmesh.new()
         bm.from_mesh(low.data)
-        seat(bm)
         before = len(bm.faces)
         for k in range(spokes):
             a = math.pi * k / spokes
