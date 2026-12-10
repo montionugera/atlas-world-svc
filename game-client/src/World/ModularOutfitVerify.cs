@@ -149,6 +149,9 @@ namespace AtlasWorld.Client.World
             {
                 CharacterCustomization.SetEyeColor(_avatar, SkyBlue);
                 Image faceSkyBlue = await CaptureFaceCrop();
+                int repeatDelta = ComputePixelDelta(faceSkyBlue, await CaptureFaceCrop());
+                Metric("frozen_repeat_pixel_delta", repeatDelta.ToString());
+                Report($"frozen repeat face capture is pixel-identical (delta {repeatDelta} == 0)", repeatDelta == 0);
                 CharacterCustomization.SetEyeColor(_avatar, SkyBlue, RubyRed);
                 Image faceHetero = await CaptureFaceCrop();
                 int eyeDelta = ComputePixelDelta(faceSkyBlue, faceHetero);
@@ -825,10 +828,10 @@ namespace AtlasWorld.Client.World
             return false;
         }
 
-        private void AimCamera(float yawDeg, bool face)
+        private void AimCamera(float yawDeg, bool face, bool headCloseUp = false)
         {
-            Vector3 target = new(0f, _height * (face ? 0.85f : 0.5f), 0f);
-            _camera.Size = _height * (face ? 0.5f : 1.35f);
+            Vector3 target = new(0f, _height * (headCloseUp ? 0.89f : face ? 0.85f : 0.5f), 0f);
+            _camera.Size = _height * (headCloseUp ? 0.3f : face ? 0.5f : 1.35f);
             _camera.Position = target + _forward.Rotated(Vector3.Up, Mathf.DegToRad(yawDeg)) * (face ? 2f : 4f);
             _camera.LookAt(target, Vector3.Up);
         }
@@ -941,7 +944,7 @@ namespace AtlasWorld.Client.World
         /// </summary>
         private async Task RenderWave2HeroSheet(ModularAvatarAssembler assembler, Node3D? weapon, Node3D shield, string path)
         {
-            const int cellW = 512, cellH = 576, faceW = 384, faceH = 432, capH = 56;
+            const int cellW = 512, cellH = 576, faceW = 384, faceH = 432, capH = 64;
             const int rowH = cellH + capH;
             (string label, float yaw)[] views = { ("Front", 0f), ("3/4", 45f), ("Back", 180f) };
             Image sheet = Image.CreateEmpty(cellW * views.Length, rowH * 2 + faceH + capH, false, Image.Format.Rgba8);
@@ -967,7 +970,7 @@ namespace AtlasWorld.Client.World
                 await NextFrames(2);
                 _player.Seek(0.5, true);
                 Engine.TimeScale = 0.0;
-                AimCamera(0f, face: true);
+                AimCamera(0f, face: true, headCloseUp: true);
                 int faceY = rowH * 2;
                 CharacterCustomization.SetEyeColor(_avatar, SkyBlue);
                 await FaceTile(0, "bare head: mouthless, Sky Blue eyes");
@@ -981,7 +984,7 @@ namespace AtlasWorld.Client.World
                 async Task FaceTile(int col, string text)
                 {
                     Paste(sheet, await Shot(), faceW, faceH, col * faceW, faceY);
-                    captions.Add((new Vector2I(col * faceW, faceY + faceH), faceW, $"elf_f_glaze_singer - {text}"));
+                    captions.Add((new Vector2I(col * faceW, faceY + faceH), faceW, $"elf_f_glaze_singer\n{text}"));
                 }
 
                 WardrobeModal.AttachEquipmentToAvatar(_avatar, HairId);
@@ -1006,7 +1009,7 @@ namespace AtlasWorld.Client.World
                     AimCamera(views[col].yaw, face: false);
                     Paste(sheet, await Shot(), cellW, cellH, col * cellW, y);
                     captions.Add((new Vector2I(col * cellW, y + cellH), cellW,
-                        $"{outfit} - {views[col].label} | {HairId} + {CapeletId}{(views[col].yaw >= 180f ? " (capelet check)" : "")}"));
+                        $"{outfit} - {views[col].label}{(views[col].yaw >= 180f ? " (capelet check)" : "")}\n{HairId} + {CapeletId}"));
                 }
             }
 
@@ -1024,15 +1027,11 @@ namespace AtlasWorld.Client.World
             vp.AddChild(new TextureRect { Texture = ImageTexture.CreateFromImage(sheet), Size = size, StretchMode = TextureRect.StretchModeEnum.Keep });
             foreach ((Vector2I at, int width, string text) in captions)
             {
-                var label = new Label
-                {
-                    Text = text,
-                    Position = new Vector2(at.X + 8, at.Y + 4),
-                    Size = new Vector2(width - 16, capH - 8),
-                    AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                    ClipText = true,
-                };
+                var label = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, ClipText = true };
                 label.AddThemeFontSizeOverride("font_size", 16);
+                // Size after autowrap/clip: set earlier, the unwrapped text's minimum width wins and captions overlap.
+                label.Position = new Vector2(at.X + 8, at.Y + 4);
+                label.Size = new Vector2(width - 16, capH - 8);
                 label.AddThemeColorOverride("font_color", Colors.White);
                 vp.AddChild(label);
             }
