@@ -376,6 +376,9 @@ namespace AtlasWorld.Client.World
             float tanV = Mathf.Tan(Mathf.DegToRad(fov * 0.5f)) * 0.9f;
             float tanH = tanV * ShotW / ShotH;
             var space = _sandbox.GetWorld3D().DirectSpaceState;
+            // Lantern posts and shrine pillars carry no camera collider, so rendered mesh boxes occlude too.
+            var solids = (_sandbox.ZoneScene is { } zs ? SolidFootprints(zs.Root, zs.Biome) : new List<Footprint>())
+                .Where(f => !f.Local.HasPoint(f.Inverse * eye)).ToList();
             bool InFrame(Vector3 q)
             {
                 Vector3 v = q - eye;
@@ -393,6 +396,8 @@ namespace AtlasWorld.Client.World
                     if (TerrainElevation.SampleBaseTerrainHeight(s.X, s.Z, doc) > s.Y)
                         return false;
                 }
+                if (solids.Any(f => f.Local.IntersectsSegment(f.Inverse * eye, f.Inverse * chest)))
+                    return false;
                 return space.IntersectRay(PhysicsRayQueryParameters3D.Create(eye, chest, HuntingZoneSceneLoader.CameraCollisionMask)).Count == 0;
             }
             Vector3? dry = null, seen = null;
@@ -417,6 +422,13 @@ namespace AtlasWorld.Client.World
             if (seen == null)
                 _reasons.Add($"avatar_sightline_blocked {shot}");
             Vector3 p = seen ?? dry ?? eye + dir * 3f + right * SightlineOffsets[0];
+            Vector3 c = p + Vector3.Up * 0.9f - eye;
+            float cz = Math.Max(c.Dot(fwd), 0.01f);
+            _walkable[$"avatar_px {shot}"] = new[]
+            {
+                (int)(ShotW * 0.5f * (1f + c.Dot(camRight) / cz / (tanH / 0.9f))),
+                (int)(ShotH * 0.5f * (1f - c.Dot(camUp) / cz / (tanV / 0.9f))),
+            };
             float yaw = YawFacing(p, eye) + 0.5f;
             PlaceAvatar(p.X, p.Z, yaw);
             return (eye, target);
