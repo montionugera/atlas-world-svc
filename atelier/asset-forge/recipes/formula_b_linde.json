@@ -5,11 +5,12 @@
   "slotsJson": "elf_f_pilot.slots.json",
   "report": "formula_b_report.json",
   "collarBelowNeckM": 0.002,
+  "shoulderLiftMaxM": 0.035,
   "remeshInputTris": 150000,
   "bakePx": 1024,
   "outfits": {
     "outfit_elf_hearthbloom_scout": {
-      "source": "Meshy_AI_Linde_Folk_Glaze_Singer_20261209_texture.glb",
+      "source": "glaze_singer_robe_v1.glb",
       "label": "Linde Folk Glaze Singer",
       "sheet": "glaze_singer",
       "quadFaces": 4350,
