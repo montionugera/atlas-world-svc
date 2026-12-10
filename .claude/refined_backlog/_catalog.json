@@ -5208,8 +5208,9 @@
     "title": "Whole-body outfit schema, validator and $0 capped-scalp pilot (Wave 1A #336)",
     "from_idea": "I-489",
     "created_at": "2026-12-10T07:50:13.815054+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-10T07:50:34.337254+00:00"
   }
 ]
