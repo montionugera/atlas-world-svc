@@ -6,8 +6,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   boundaryLoops,
+  chestGuards,
   collarTop,
   evaluate,
+  neckNormals,
   neckSeam,
   pokeCount,
   hairGate,
@@ -191,6 +193,8 @@ function model() {
         collarTop: 1.133,
         loops: [],
         seam: { stepMm: 1.2, pokeMm: -0.8, rimY: 1.115, visibleNeckM: 0.03 },
+        neckNormals: { wall: 600, inward: 0, worst: 0.2 },
+        chest: { long: 0, edgeMax: 0.045, bleed: 0, armMax: 0.05, verts: 150 },
         withCapelet: false,
       }),
       vanguard: part("outfit", {
@@ -199,6 +203,8 @@ function model() {
         collarTop: 1.12,
         loops: [],
         seam: { stepMm: 1.5, pokeMm: -1, rimY: 1.115, visibleNeckM: 0.04 },
+        neckNormals: { wall: 600, inward: 0, worst: 0.2 },
+        chest: { long: 0, edgeMax: 0.045, bleed: 0, armMax: 0.05, verts: 150 },
         withCapelet: true,
       }),
       cape: part("capelet", {
@@ -358,4 +364,118 @@ test("hairGate fails closed without bangs and passes a stripped HairBack only be
   assert.equal(hairGate(new Float32Array(), new Float32Array()).ok, false);
   assert.equal(hairGate(new Float32Array(), bangs).ok, true);
   assert.equal(hairGate(new Float32Array([0, 1.3, 0.2]), bangs).ok, false);
+});
+
+// F-397: a neck tube with outward normals; flipping a strip of them inward fails the neck-normals gate.
+function neckWithNormals(flip) {
+  const t = tube(() => 0.04, 1.095, 1.135);
+  const nrm = new Float32Array(t.pos.length);
+  for (let i = 0; i < t.pos.length; i += 3) {
+    const r = Math.hypot(t.pos[i], t.pos[i + 2]);
+    const s = flip(i / 3) ? -1 : 1;
+    [nrm[i], nrm[i + 2]] = [(s * t.pos[i]) / r, (s * t.pos[i + 2]) / r];
+  }
+  return { ...t, nrm };
+}
+
+test("neck-wall normals: an outward tube passes, inward vertices fail, missing normals fail closed", () => {
+  const good = neckNormals([neckWithNormals(() => false)], [0, 0], 1.115);
+  assert.ok(
+    good.wall > 100 && good.inward === 0 && good.worst > 0.99,
+    JSON.stringify(good),
+  );
+  const bad = neckNormals([neckWithNormals((v) => v % 24 < 3)], [0, 0], 1.115);
+  assert.ok(bad.inward > 0 && bad.worst < -0.99, JSON.stringify(bad));
+  const far = neckNormals([neckWithNormals(() => true)], [0, 0], 1.3);
+  assert.equal(far.wall, 0, "only the band around the face rim counts");
+  const cap = {
+    pos: Float32Array.from([0.005, 1.13, 0]),
+    nrm: Float32Array.from([-1, 0, 0]),
+    idx: [],
+  };
+  assert.equal(
+    neckNormals([cap], [0, 0], 1.115).wall,
+    0,
+    "the neck cap at the axis is no wall",
+  );
+  assert.equal(
+    neckNormals([{ pos: new Float32Array(3), idx: [] }], [0, 0], 1.115).inward,
+    Infinity,
+  );
+  const m = model();
+  m.parts.scout.neckNormals = bad;
+  delete m.parts.vanguard.neckNormals;
+  assert.deepEqual(failed(m).sort(), [
+    "scout:neck-normals",
+    "vanguard:neck-normals",
+  ]);
+});
+
+// A chest patch of triangles at |x| < 6 cm, y 0.9-1.0, one vertex weighted to LeftArm per `arm`.
+function chestPatch(edge, arm) {
+  const pos = [];
+  const idx = [];
+  const n = Math.max(1, Math.round(0.1 / edge));
+  for (let j = 0; j <= n; j++)
+    for (let i = 0; i <= n; i++)
+      pos.push(-0.05 + (0.1 * i) / n, 0.9 + (0.1 * j) / n, 0.2);
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const a = j * (n + 1) + i;
+      idx.push(a, a + 1, a + n + 2, a, a + n + 2, a + n + 1);
+    }
+  const v = pos.length / 3;
+  const jnt = new Uint16Array(v * 4);
+  const wgt = new Float32Array(v * 4);
+  for (let k = 0; k < v; k++) {
+    jnt.set([0, 1, 0, 0], 4 * k);
+    wgt.set([1 - arm, arm, 0, 0], 4 * k);
+  }
+  return { pos: Float32Array.from(pos), idx, jnt, wgt };
+}
+
+test("inner-chest guards: fine clean mesh passes, a 9.4 cm chord or arm bleed fails, unskinned fails closed", () => {
+  const J = ["Spine02", "LeftArm"];
+  const ok = chestGuards(
+    [chestPatch(0.02, 0.05)],
+    J,
+    B.chestMaxEdgeM,
+    B.chestArmWeightMax,
+  );
+  assert.ok(
+    ok.verts > 0 && ok.long === 0 && ok.bleed === 0,
+    JSON.stringify(ok),
+  );
+  const fold = chestGuards(
+    [chestPatch(0.094, 0.0)],
+    J,
+    B.chestMaxEdgeM,
+    B.chestArmWeightMax,
+  );
+  assert.ok(fold.long > 0 && fold.edgeMax > 0.094, JSON.stringify(fold));
+  const bleed = chestGuards(
+    [chestPatch(0.02, 0.3)],
+    J,
+    B.chestMaxEdgeM,
+    B.chestArmWeightMax,
+  );
+  assert.ok(
+    bleed.bleed === bleed.verts && Math.abs(bleed.armMax - 0.3) < 1e-6,
+    JSON.stringify(bleed),
+  );
+  const { jnt, wgt, ...bare } = chestPatch(0.02, 0);
+  assert.equal(chestGuards([bare], J).bleed, Infinity);
+  const m = model();
+  m.parts.scout.chest = fold;
+  m.parts.vanguard.chest = bleed;
+  assert.deepEqual(failed(m).sort(), [
+    "scout:chest-edge",
+    "vanguard:chest-arm-weight",
+  ]);
+  delete m.parts.vanguard.chest;
+  assert.deepEqual(failed(m).sort(), [
+    "scout:chest-edge",
+    "vanguard:chest-arm-weight",
+    "vanguard:chest-edge",
+  ]);
 });

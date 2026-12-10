@@ -6,15 +6,13 @@
   "report": "formula_b_report.json",
   "collarBelowNeckM": 0.002,
   "shoulderLiftMaxM": 0.035,
-  "remeshInputTris": 150000,
-  "bakePx": 1024,
   "outfits": {
     "outfit_elf_hearthbloom_scout": {
       "source": "glaze_singer_robe_v1.glb",
       "label": "Linde Folk Glaze Singer",
       "sheet": "glaze_singer",
-      "quadFaces": 4350,
-      "skinBones": ["LeftForeArm", "RightForeArm", "LeftHand", "RightHand", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"],
+      "collapseTris": 7400,
+      "skinBones": ["LeftForeArm", "RightForeArm", "LeftHand", "RightHand"],
       "hemChains": true,
       "rigid": []
     },
@@ -22,7 +20,7 @@
       "source": "Meshy_AI_Azure_Vanguard_20261209_texture.glb",
       "label": "Linde Folk Azure Vanguard",
       "sheet": "azure_vanguard",
-      "quadFaces": 3750,
+      "collapseTris": 6000,
       "skinBones": ["LeftHand", "RightHand"],
       "hemChains": false,
       "rigid": [
@@ -63,6 +61,8 @@
     "restRotDeg": 0.5,
     "neckClearanceFrac": 0.25,
     "neckSeamStepMm": 3.0,
-    "neckPokeMm": 0.5
+    "neckPokeMm": 0.5,
+    "chestMaxEdgeM": 0.065,
+    "chestArmWeightMax": 0.1
   }
 }
