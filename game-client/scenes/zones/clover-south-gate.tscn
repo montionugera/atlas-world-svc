@@ -99,7 +99,7 @@ shader_parameter/limestone_light = Color(0.8, 0.73, 0.6, 1)
 shader_parameter/limestone_warm = Color(0.68, 0.59, 0.47, 1)
 shader_parameter/limestone_cool = Color(0.55, 0.54, 0.52, 1)
 shader_parameter/mortar_soft = Color(0.36, 0.33, 0.29, 1)
-shader_parameter/stair_riser_color = Color(0.56, 0.48, 0.38, 1)
+shader_parameter/stair_riser_color = Color(0.68, 0.59, 0.47, 1)
 
 [sub_resource type="StandardMaterial3D" id="Mat_islet_meadow"]
 resource_name = "islet_meadow"
