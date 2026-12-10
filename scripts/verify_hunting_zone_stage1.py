@@ -144,6 +144,35 @@ def sample(g: Grid, wx: float, wz: float) -> float:
     return h11 + (1.0 - u) * (h01 - h11) + (1.0 - v) * (h10 - h11)
 
 
+# ---- walkable surfaces ------------------------------------------------------------------------
+
+def surface_at(doc: dict | None, wx: float, wz: float):
+    """First walkableSurfaces[] entry whose half-open [min, max) rect holds the point."""
+    for s in (doc or {}).get("walkableSurfaces") or []:
+        r = s["rect"]
+        if r["minX"] <= wx < r["maxX"] and r["minZ"] <= wz < r["maxZ"]:
+            return s
+    return None
+
+
+def surface_y(s: dict, wx: float, wz: float) -> float:
+    """Mirrors server-rs WalkableSurface::surface_y."""
+    if s["profile"] == "flat":
+        return float(s["yHigh"])
+    r, ascend = s["rect"], s["ascend"]
+    lo, hi, p = (r["minX"], r["maxX"], wx) if ascend.endswith("X") else (r["minZ"], r["maxZ"], wz)
+    t = (p - lo) / (hi - lo) if ascend.startswith("+") else (hi - p) / (hi - lo)
+    risers = int(s["risers"])
+    step = min(max(math.floor(t * risers), 0), max(risers - 1, 0))
+    return float(s["yLow"]) + (step + 1) * 0.20
+
+
+def walk_y(grid: Grid, doc: dict | None, wx: float, wz: float) -> float:
+    terrain = sample(grid, wx, wz)
+    s = surface_at(doc, wx, wz)
+    return terrain if s is None else max(terrain, surface_y(s, wx, wz))
+
+
 # ---- transforms ------------------------------------------------------------------------------
 
 def compose(a, b):
@@ -370,7 +399,7 @@ def check_height_parity(repo: Path, skip_godot_run: bool) -> str:
     return f"points={len(rows)} max_abs_diff={worst:.3g}"
 
 
-def check_anchor_grounding(grid: Grid, anchors: list) -> str:
+def check_anchor_grounding(grid: Grid, anchors: list, doc: dict | None = None) -> str:
     if not anchors:
         raise CheckFail("0 ZoneAssetAnchor nodes in the scene (empty scene cannot pass)")
     bad, distant = [], 0
@@ -381,7 +410,7 @@ def check_anchor_grounding(grid: Grid, anchors: list) -> str:
         if not snap and not (grid.x0 <= x <= x_max and grid.z0 <= z <= z_max):
             distant += 1
             continue
-        dy = off if snap else y - sample(grid, x, z)
+        dy = off if snap else y - walk_y(grid, doc, x, z)
         lo, hi = SKIRT_OFFSET_RANGE if snap else (BURIED_MIN_M, FLOAT_MAX_M)
         if dy > hi:
             bad.append(f"floating {a['scene']}:{a['node']} dy={dy:+.2f}")
@@ -470,16 +499,26 @@ def check_nav(grid: Grid, doc: dict) -> str:
         raise CheckFail(f"playerSpawn world ({sx:.1f}, {sz:.1f}) is off-grid or inside an obstacle")
     seen = bytearray(g.nx * g.nz)
     seen[start[1] * g.nx + start[0]] = 1
+    heights, deck = list(g.h), [None] * (g.nx * g.nz)
+    if doc.get("walkableSurfaces"):
+        for j in range(g.nz):
+            for i in range(g.nx):
+                x, z, k = g.x0 + i * g.cell, g.z0 + j * g.cell, j * g.nx + i
+                if (s := surface_at(doc, x, z)) is not None:
+                    deck[k], heights[k] = s["id"], max(heights[k], surface_y(s, x, z))
     q = deque([start])
     while q:
         i, j = q.popleft()
-        h0 = g.h[j * g.nx + i]
+        here = j * g.nx + i
         for ni, nj in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
             k = nj * g.nx + ni
             if not (0 <= ni < g.nx and 0 <= nj < g.nz) or seen[k] or blocked[k]:
                 continue
-            if math.degrees(math.atan2(abs(g.h[k] - h0), g.cell)) > limit[k]:
-                continue
+            # a 1 m node step can span several risers, so one deck is connected by construction
+            if deck[k] is None or deck[k] != deck[here]:
+                max_deg = limit[k] if deck[k] is None and deck[here] is None else DEFAULT_MAX_SLOPE_DEG
+                if math.degrees(math.atan2(abs(heights[k] - heights[here]), g.cell)) > max_deg:
+                    continue
             seen[k] = 1
             q.append((ni, nj))
 
@@ -1014,7 +1053,7 @@ def verify_zone(repo: Path, map_id: str, doc: dict, manifest: dict, gpu_report, 
     grid = grid_box[0] if grid_box else None
     parsed = checks["scene_parse"]["ok"]
     for name, fn, needs in (
-        ("anchor_grounding", lambda: check_anchor_grounding(grid, walk.anchors), (grid, parsed)),
+        ("anchor_grounding", lambda: check_anchor_grounding(grid, walk.anchors, doc), (grid, parsed)),
         ("check_w_clean", lambda: check_w_clean(doc["visualScene"], walk.files), (parsed,)),
         ("nav_connectivity", lambda: check_nav(grid, doc), (grid,)),
         ("sightline_occlusion", lambda: check_sightline(grid, doc, walk.anchors, repo, manifest), (grid, parsed)),
