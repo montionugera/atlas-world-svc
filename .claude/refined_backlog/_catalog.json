@@ -5145,8 +5145,10 @@
     "from_idea": "I-484",
     "created_at": "2026-12-10T02:15:17.098516+00:00",
     "claimed_by": "claude-a6c35399",
-    "status": "claimed",
-    "release_version": null,
-    "claimed_at": "2026-12-10T02:15:47.622587+00:00"
+    "status": "shipped",
+    "release_version": "1.40",
+    "claimed_at": "2026-12-10T02:15:47.622587+00:00",
+    "shipped_at": "2026-12-10T03:24:38.451748+00:00",
+    "shipped_sha": "48f84cd7da3096e0ab9c82a8543f81f4eafca75d"
   }
 ]
