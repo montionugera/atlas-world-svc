@@ -464,7 +464,7 @@ namespace AtlasWorld.Client.World
                     _walkable["camera_blocker_bodies"] = zone.FindChildren("CameraBlocker*", nameof(StaticBody3D), true, false).Count;
                     if (blocker.Count > 0)
                         _reasons.Add($"live_camera_avatar_occluded by {(blocker["collider"].AsGodotObject() as Node)?.GetParent()?.Name}");
-                    return (eye, foot + up * 0.95f);
+                    return (eye, foot + up * 0.7f);
                 }));
             }
         }
@@ -665,13 +665,30 @@ namespace AtlasWorld.Client.World
             path.AddRange(centers);
             path.Add(centers[^1] + d1.Normalized() * 1.2f);
             var samples = Walk(doc, path, out bool reached);
+            // Treads overlap under the next step, so the surface under a foot is the highest step whose footprint holds it.
             float worst = 0f;
-            for (int k = 0; k < centers.Count; k++)
+            int onStair = 0;
+            foreach (Vector3 p in samples)
             {
-                Vector3 c = centers[k];
-                Vector3 nearest = samples.OrderBy(p => new Vector2(p.X - c.X, p.Z - c.Z).LengthSquared()).First();
-                worst = Math.Max(worst, Math.Abs(nearest.Y - tops[k]));
+                float top = float.NegativeInfinity;
+                for (int k = 0; k < steps.Count; k++)
+                {
+                    Vector3 local = steps[k].AffineInverse() * p;
+                    if (Math.Abs(local.X) <= 0.5f && Math.Abs(local.Z) <= 0.5f)
+                        top = Math.Max(top, tops[k]);
+                }
+                if (float.IsNegativeInfinity(top))
+                    continue;
+                onStair++;
+                float err = Math.Abs(p.Y - top);
+                if (err > worst)
+                    _walkable["stair_foot_worst"] = string.Create(CultureInfo.InvariantCulture,
+                        $"x={p.X:F2} z={p.Z:F2} foot={p.Y:F3} tread={top:F3} terrain={TerrainElevation.SampleHeight(p.X, p.Z, doc, top):F3}");
+                worst = Math.Max(worst, err);
             }
+            _walkable["stair_samples_on_treads"] = onStair;
+            if (onStair < steps.Count)
+                _reasons.Add($"stair_samples_on_treads={onStair}<{steps.Count}");
             float jump = MaxJump(samples);
             _walkable["stair_foot_to_top_max"] = Math.Round(worst, 3);
             _walkable["stair_max_step"] = Math.Round(jump, 3);
