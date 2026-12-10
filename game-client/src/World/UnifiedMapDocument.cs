@@ -166,10 +166,85 @@ namespace AtlasWorld.Client.World
         [JsonPropertyName("max_y")] public float MaxY { get; set; }
     }
 
+    public sealed class UnifiedMapSurfaceRect
+    {
+        [JsonPropertyName("minX"), JsonRequired] public float MinX { get; set; }
+        [JsonPropertyName("minZ"), JsonRequired] public float MinZ { get; set; }
+        [JsonPropertyName("maxX"), JsonRequired] public float MaxX { get; set; }
+        [JsonPropertyName("maxZ"), JsonRequired] public float MaxZ { get; set; }
+    }
+
+    /// <summary>Baked analytic bridge/stair/terrace floor (world metres); mirrors server-rs <c>WalkableSurface</c>.</summary>
+    public sealed class UnifiedMapWalkableSurface
+    {
+        [JsonPropertyName("id"), JsonRequired] public string Id { get; set; } = "";
+        [JsonPropertyName("kind"), JsonRequired] public string Kind { get; set; } = "";
+        [JsonPropertyName("placementId"), JsonRequired] public string PlacementId { get; set; } = "";
+        [JsonPropertyName("rect"), JsonRequired] public UnifiedMapSurfaceRect Rect { get; set; } = new();
+        [JsonPropertyName("profile"), JsonRequired] public string Profile { get; set; } = "flat";
+        [JsonPropertyName("ascend")] public string? Ascend { get; set; }
+        [JsonPropertyName("yLow"), JsonRequired] public float YLow { get; set; }
+        [JsonPropertyName("yHigh"), JsonRequired] public float YHigh { get; set; }
+        [JsonPropertyName("risers")] public int Risers { get; set; }
+    }
+
+    public sealed class UnifiedMapScatterExclusion
+    {
+        [JsonPropertyName("id"), JsonRequired] public string Id { get; set; } = "";
+        [JsonPropertyName("placementId"), JsonRequired] public string PlacementId { get; set; } = "";
+        [JsonPropertyName("minX"), JsonRequired] public float MinX { get; set; }
+        [JsonPropertyName("minZ"), JsonRequired] public float MinZ { get; set; }
+        [JsonPropertyName("maxX"), JsonRequired] public float MaxX { get; set; }
+        [JsonPropertyName("maxZ"), JsonRequired] public float MaxZ { get; set; }
+    }
+
+    public sealed class UnifiedMapWorldGrid
+    {
+        [JsonPropertyName("gridVersion")] public int GridVersion { get; set; } = 1;
+        [JsonPropertyName("cellSizeM")] public float CellSizeM { get; set; }
+        [JsonPropertyName("chunkSizeM")] public float ChunkSizeM { get; set; }
+        [JsonPropertyName("levelStepM")] public float LevelStepM { get; set; }
+        [JsonPropertyName("heightSampleM")] public float HeightSampleM { get; set; }
+        [JsonPropertyName("cells")] public int[] Cells { get; set; } = Array.Empty<int>();
+        [JsonPropertyName("originWorld")] public float[] OriginWorld { get; set; } = Array.Empty<float>();
+        [JsonPropertyName("baseLevelY")] public float BaseLevelY { get; set; }
+    }
+
+    public sealed class UnifiedMapHeightWindow
+    {
+        [JsonPropertyName("ix0")] public int Ix0 { get; set; }
+        [JsonPropertyName("iz0")] public int Iz0 { get; set; }
+        [JsonPropertyName("nx")] public int Nx { get; set; }
+        [JsonPropertyName("nz")] public int Nz { get; set; }
+    }
+
+    public sealed class UnifiedMapChunk
+    {
+        [JsonPropertyName("coord")] public int[] Coord { get; set; } = Array.Empty<int>();
+        [JsonPropertyName("sceneNode")] public string SceneNode { get; set; } = "";
+        [JsonPropertyName("cellRect")] public int[] CellRect { get; set; } = Array.Empty<int>();
+        [JsonPropertyName("heightWindow")] public UnifiedMapHeightWindow HeightWindow { get; set; } = new();
+    }
+
+    public sealed class UnifiedMapBake
+    {
+        [JsonPropertyName("formatVersion")] public int FormatVersion { get; set; }
+        [JsonPropertyName("generator")] public string Generator { get; set; } = "";
+        [JsonPropertyName("planPath")] public string PlanPath { get; set; } = "";
+        [JsonPropertyName("planSha256")] public string PlanSha256 { get; set; } = "";
+        [JsonPropertyName("contractVersion")] public int ContractVersion { get; set; }
+    }
+
     /// <summary>A declared <c>heightmap</c> that cannot load; never swallowed into the default-map fallback.</summary>
     public sealed class HeightGridLoadException : Exception
     {
         public HeightGridLoadException(string message, Exception inner) : base(message, inner) { }
+    }
+
+    /// <summary>Invalid baked mapkit data (walkableSurfaces / scatterExclusions); never swallowed into the default-map fallback.</summary>
+    public sealed class MapKitValidationException : Exception
+    {
+        public MapKitValidationException(string message, Exception? inner = null) : base(message, inner) { }
     }
 
     public sealed class UnifiedMapDocument
@@ -201,6 +276,29 @@ namespace AtlasWorld.Client.World
         [JsonPropertyName("heightmap"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Heightmap { get; set; }
         [JsonPropertyName("visualScene"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? VisualScene { get; set; }
         [JsonPropertyName("biomeId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BiomeId { get; set; }
+        [JsonPropertyName("mapKind"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? MapKind { get; set; }
+        [JsonPropertyName("worldGrid"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public UnifiedMapWorldGrid? WorldGrid { get; set; }
+        [JsonPropertyName("boundarySockets"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<string>? BoundarySockets { get; set; }
+        [JsonPropertyName("chunks"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<UnifiedMapChunk>? Chunks { get; set; }
+        [JsonPropertyName("bake"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public UnifiedMapBake? Bake { get; set; }
+
+        [JsonIgnore] public List<UnifiedMapWalkableSurface> WalkableSurfaces { get; set; } = new();
+        [JsonIgnore] public List<UnifiedMapScatterExclusion> ScatterExclusions { get; set; } = new();
+
+        // Empty lists serialize as absent so SaveToDisk on the pre-mapkit maps adds no keys.
+        [JsonPropertyName("walkableSurfaces"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<UnifiedMapWalkableSurface>? WalkableSurfacesJson
+        {
+            get => WalkableSurfaces.Count > 0 ? WalkableSurfaces : null;
+            set => WalkableSurfaces = value ?? new();
+        }
+
+        [JsonPropertyName("scatterExclusions"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<UnifiedMapScatterExclusion>? ScatterExclusionsJson
+        {
+            get => ScatterExclusions.Count > 0 ? ScatterExclusions : null;
+            set => ScatterExclusions = value ?? new();
+        }
 
         [JsonIgnore] public BakedHeightGrid? HeightGrid { get; set; }
 
@@ -932,6 +1030,7 @@ namespace AtlasWorld.Client.World
                     var doc = JsonSerializer.Deserialize<UnifiedMapDocument>(raw);
                     if (doc != null)
                     {
+                        doc.ValidateMapKit();
                         doc.LoadDeclaredHeightGrid();
                         if (doc.IsSceneFirst)
                             doc.EnsureDefaultGroundPalettes();
@@ -947,7 +1046,11 @@ namespace AtlasWorld.Client.World
                 // Mirrors server-rs map.rs: a scene-first map with broken JSON must not fall back to the default meadow.
                 throw new HeightGridLoadException($"map '{mapId}' declares heightmap/visualScene but its JSON is invalid: {ex.Message}", ex);
             }
-            catch (Exception ex) when (ex is not HeightGridLoadException)
+            catch (JsonException ex) when (DeclaresMapKit(raw))
+            {
+                throw new MapKitValidationException($"map '{mapId}' declares walkableSurfaces/scatterExclusions/mapKind but its JSON is invalid: {ex.Message}", ex);
+            }
+            catch (Exception ex) when (ex is not HeightGridLoadException and not MapKitValidationException)
             {
                 GD.Print($"[UnifiedMapDocument] Load fallback ({ex.Message})");
             }
@@ -960,6 +1063,34 @@ namespace AtlasWorld.Client.World
 
         internal static bool DeclaresSceneFirst(string raw) =>
             raw.Contains("\"heightmap\"", StringComparison.Ordinal) || raw.Contains("\"visualScene\"", StringComparison.Ordinal);
+
+        internal static bool DeclaresMapKit(string raw) =>
+            raw.Contains("\"walkableSurfaces\"", StringComparison.Ordinal) || raw.Contains("\"scatterExclusions\"", StringComparison.Ordinal) || raw.Contains("\"mapKind\"", StringComparison.Ordinal);
+
+        /// <summary>C1 fail-closed check, mirrors server-rs: throws <see cref="MapKitValidationException"/> naming the map and record id.</summary>
+        public void ValidateMapKit()
+        {
+            foreach (var s in WalkableSurfaces)
+            {
+                string? fault = s.Rect is not { } r ? "rect is missing"
+                    : !(r.MaxX > r.MinX && r.MaxZ > r.MinZ) ? $"rect needs maxX > minX and maxZ > minZ (got {r.MinX},{r.MinZ}..{r.MaxX},{r.MaxZ})"
+                    : s.Kind is not ("bridge" or "stair" or "terrace") ? $"kind '{s.Kind}' must be bridge, stair or terrace"
+                    : s.Profile switch
+                    {
+                        "flat" => s.Ascend == null ? null : $"flat surface must have ascend null (got '{s.Ascend}')",
+                        "steps" => s.Ascend is not ("+X" or "-X" or "+Z" or "-Z") ? $"steps surface needs ascend +X, -X, +Z or -Z (got '{s.Ascend ?? "null"}')"
+                            : s.Risers < 1 ? $"steps surface needs risers >= 1 (got {s.Risers})" : null,
+                        _ => $"profile '{s.Profile}' must be flat or steps",
+                    };
+                if (fault != null)
+                    throw new MapKitValidationException($"map '{MapId}' walkableSurface '{s.Id}': {fault}");
+            }
+            foreach (var ex in ScatterExclusions)
+            {
+                if (!(ex.MaxX > ex.MinX && ex.MaxZ > ex.MinZ))
+                    throw new MapKitValidationException($"map '{MapId}' scatterExclusion '{ex.Id}': needs maxX > minX and maxZ > minZ (got {ex.MinX},{ex.MinZ}..{ex.MaxX},{ex.MaxZ})");
+            }
+        }
 
         public void LoadDeclaredHeightGrid()
         {

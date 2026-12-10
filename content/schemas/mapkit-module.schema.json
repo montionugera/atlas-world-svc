@@ -1,0 +1,830 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Mapkit module",
+  "description": "content/mapkit/modules/<moduleId>.json (spec 2.4): TileModule | Connector | Prop. Metres; rects [min,max).",
+  "oneOf": [
+    {
+      "$ref": "#/definitions/TileModule"
+    },
+    {
+      "$ref": "#/definitions/Connector"
+    },
+    {
+      "$ref": "#/definitions/Prop"
+    }
+  ],
+  "definitions": {
+    "ColliderPart": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "shape": {
+              "const": "box"
+            },
+            "centerM": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "halfExtentsM": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": ["shape", "centerM", "halfExtentsM"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "shape": {
+              "const": "cylinder"
+            },
+            "centerM": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "radiusM": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "heightM": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": ["shape", "centerM", "radiusM", "heightM"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Collider": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "solid": {
+              "const": false
+            }
+          },
+          "required": ["solid"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "solid": {
+              "const": true
+            },
+            "parts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ColliderPart"
+              },
+              "minItems": 1
+            }
+          },
+          "required": ["solid", "parts"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Aabb": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": ["min", "max"],
+      "additionalProperties": false
+    },
+    "WalkableSurfaceDef": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": ["bridge", "stair", "terrace"]
+        },
+        "rect": {
+          "type": "object",
+          "properties": {
+            "minX": {
+              "type": "number"
+            },
+            "minZ": {
+              "type": "number"
+            },
+            "maxX": {
+              "type": "number"
+            },
+            "maxZ": {
+              "type": "number"
+            }
+          },
+          "required": ["minX", "minZ", "maxX", "maxZ"],
+          "additionalProperties": false,
+          "description": "World-frame metres, half-open [min, max) on both axes."
+        },
+        "profile": {
+          "enum": ["flat", "steps"]
+        },
+        "ascend": {
+          "enum": ["+X", "-X", "+Z", "-Z", null]
+        },
+        "levelLow": {
+          "type": "integer"
+        },
+        "levelHigh": {
+          "type": "integer"
+        },
+        "risers": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "kind",
+        "rect",
+        "profile",
+        "ascend",
+        "levelLow",
+        "levelHigh",
+        "risers"
+      ],
+      "additionalProperties": false,
+      "description": "Module-local, axis-aligned; rect is [min,max) metres.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "profile": {
+                "const": "steps"
+              }
+            },
+            "required": ["profile"]
+          },
+          "then": {
+            "properties": {
+              "ascend": {
+                "enum": ["+X", "-X", "+Z", "-Z"]
+              },
+              "risers": { "type": "integer", "minimum": 1 }
+            }
+          },
+          "else": {
+            "properties": {
+              "ascend": {
+                "const": null
+              },
+              "risers": {
+                "const": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Socket": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "ground",
+            "road",
+            "bridge_end",
+            "stair_low",
+            "stair_high",
+            "water_bank",
+            "forest",
+            "wall",
+            "gate"
+          ]
+        },
+        "side": {
+          "enum": ["N", "E", "S", "W"]
+        },
+        "cell": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "levelOffset": {
+          "type": "integer"
+        },
+        "widthM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": ["id", "type", "side", "cell", "levelOffset", "widthM"],
+      "additionalProperties": false
+    },
+    "TileModule": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "moduleVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "zoneType": {
+          "enum": [
+            "meadow",
+            "forest_edge",
+            "road",
+            "water",
+            "cliff",
+            "structure_pad",
+            "outpost",
+            "boundary_transition"
+          ]
+        },
+        "biomeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "groundId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asset": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "scene": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": ["scene"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "manifestId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": ["manifestId"],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "allowedRotations": {
+          "type": "array",
+          "items": {
+            "enum": [0, 90, 180, 270]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "collider": {
+          "$ref": "#/definitions/Collider"
+        },
+        "walkableSurface": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/WalkableSurfaceDef"
+            }
+          ]
+        },
+        "exclusionAabb": {
+          "$ref": "#/definitions/Aabb"
+        },
+        "kind": {
+          "enum": ["tile", "transition", "setpiece"]
+        },
+        "footprintCells": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "heightMode": {
+          "enum": ["free", "flatten"]
+        },
+        "flatten": {
+          "type": "object",
+          "properties": {
+            "levelOffset": {
+              "type": "integer"
+            },
+            "collarM": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": ["levelOffset", "collarM"],
+          "additionalProperties": false
+        },
+        "sockets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Socket"
+          }
+        },
+        "spawnable": {
+          "type": "boolean"
+        },
+        "scatter": {
+          "type": "boolean"
+        },
+        "envSidecar": {
+          "type": "string",
+          "description": "Path to the <stem>.env.json schema_version 2 sidecar (SSoT alignment). Only for kind prop or setpiece."
+        }
+      },
+      "required": [
+        "id",
+        "moduleVersion",
+        "zoneType",
+        "biomeId",
+        "groundId",
+        "asset",
+        "allowedRotations",
+        "collider",
+        "walkableSurface",
+        "exclusionAabb",
+        "kind",
+        "footprintCells",
+        "heightMode",
+        "sockets",
+        "spawnable",
+        "scatter"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": ["tile", "transition"]
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": ["envSidecar"]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "heightMode": {
+                "const": "flatten"
+              }
+            },
+            "required": ["heightMode"]
+          },
+          "then": {
+            "required": ["flatten"]
+          }
+        }
+      ]
+    },
+    "Connector": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "moduleVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "zoneType": {
+          "enum": [
+            "meadow",
+            "forest_edge",
+            "road",
+            "water",
+            "cliff",
+            "structure_pad",
+            "outpost",
+            "boundary_transition"
+          ]
+        },
+        "biomeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "groundId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asset": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "scene": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": ["scene"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "manifestId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": ["manifestId"],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "allowedRotations": {
+          "type": "array",
+          "items": {
+            "enum": [0, 90, 180, 270]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "collider": {
+          "type": "object",
+          "properties": {
+            "solid": {
+              "const": true
+            },
+            "parts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ColliderPart"
+              },
+              "minItems": 1
+            }
+          },
+          "required": ["solid", "parts"],
+          "additionalProperties": false
+        },
+        "walkableSurface": {
+          "$ref": "#/definitions/WalkableSurfaceDef"
+        },
+        "exclusionAabb": {
+          "$ref": "#/definitions/Aabb"
+        },
+        "kind": {
+          "const": "connector"
+        },
+        "connectorType": {
+          "enum": ["bridge", "stair", "terrace"]
+        },
+        "footprintCells": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "sockets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Socket"
+          }
+        },
+        "stair": {
+          "type": "object",
+          "properties": {
+            "riserM": {
+              "const": 0.2
+            },
+            "risers": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "treadM": {
+              "type": "number",
+              "minimum": 0.3
+            },
+            "clearWidthM": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": ["riserM", "risers", "treadM", "clearWidthM"],
+          "additionalProperties": false
+        },
+        "bridge": {
+          "type": "object",
+          "properties": {
+            "deckLevelOffset": {
+              "type": "integer"
+            },
+            "deckWidthM": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "parapet": {
+              "type": "object",
+              "properties": {
+                "heightM": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "thickM": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": ["heightM", "thickM"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["deckLevelOffset", "deckWidthM", "parapet"],
+          "additionalProperties": false
+        },
+        "terrace": {
+          "type": "object",
+          "properties": {
+            "levelOffset": {
+              "type": "integer"
+            },
+            "retainingSides": {
+              "type": "array",
+              "items": {
+                "enum": ["N", "E", "S", "W"]
+              },
+              "uniqueItems": true
+            },
+            "balustradeHeightM": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": ["levelOffset", "retainingSides", "balustradeHeightM"],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "moduleVersion",
+        "zoneType",
+        "biomeId",
+        "groundId",
+        "asset",
+        "allowedRotations",
+        "collider",
+        "walkableSurface",
+        "exclusionAabb",
+        "kind",
+        "connectorType",
+        "footprintCells",
+        "sockets"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "connectorType": {
+                "enum": ["bridge", "stair"]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sockets": {
+                "type": "array",
+                "minItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "connectorType": {
+                "const": "stair"
+              }
+            }
+          },
+          "then": {
+            "required": ["stair"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "connectorType": {
+                "const": "bridge"
+              }
+            }
+          },
+          "then": {
+            "required": ["bridge"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "connectorType": {
+                "const": "terrace"
+              }
+            }
+          },
+          "then": {
+            "required": ["terrace"]
+          }
+        }
+      ]
+    },
+    "Prop": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "moduleVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "zoneType": {
+          "enum": [
+            "meadow",
+            "forest_edge",
+            "road",
+            "water",
+            "cliff",
+            "structure_pad",
+            "outpost",
+            "boundary_transition"
+          ]
+        },
+        "biomeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "groundId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asset": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "scene": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": ["scene"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "manifestId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": ["manifestId"],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "allowedRotations": {
+          "type": "array",
+          "items": {
+            "enum": [0, 90, 180, 270]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "collider": {
+          "$ref": "#/definitions/Collider"
+        },
+        "walkableSurface": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/WalkableSurfaceDef"
+            }
+          ]
+        },
+        "exclusionAabb": {
+          "$ref": "#/definitions/Aabb"
+        },
+        "kind": {
+          "const": "prop"
+        },
+        "propClass": {
+          "enum": [
+            "boulder",
+            "structure",
+            "furniture",
+            "container",
+            "lamp",
+            "fence",
+            "tree",
+            "ground_cover",
+            "flora_soft",
+            "decal"
+          ]
+        },
+        "visualHeightM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "footprintM": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "envSidecar": {
+          "type": "string",
+          "description": "Path to the <stem>.env.json schema_version 2 sidecar (SSoT alignment). Only for kind prop or setpiece."
+        }
+      },
+      "required": [
+        "id",
+        "moduleVersion",
+        "zoneType",
+        "biomeId",
+        "groundId",
+        "asset",
+        "allowedRotations",
+        "collider",
+        "walkableSurface",
+        "exclusionAabb",
+        "kind",
+        "propClass",
+        "visualHeightM",
+        "footprintM"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

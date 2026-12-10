@@ -1,0 +1,43 @@
+{
+  "schema": "walkable-contract",
+  "expect": "maxWalkableSlopeDeg maximum",
+  "instance": {
+    "contractVersion": 1,
+    "source": "docs/walkable-zone-contract.md",
+    "scale": {
+      "avatarHeightM": 1.4,
+      "avatarVisibleInVerify": true,
+      "stairRiserM": {
+        "min": 0.18,
+        "max": 0.22,
+        "hardFailAbove": 0.24
+      },
+      "groundPropHeightM": {
+        "min": 0.35,
+        "max": 0.9
+      },
+      "doorwayClearMinM": 2,
+      "grassBladeM": {
+        "maxHeight": 0.22,
+        "maxWidth": 0.05
+      }
+    },
+    "collisionWalkable": {
+      "groundingToleranceM": 0.05,
+      "bridgeAbutmentMaxStepM": 0.12,
+      "terrainParityMaxM": 0.02,
+      "maxWalkableSlopeDeg": 120,
+      "visualOnlySolidPropsAllowed": false
+    },
+    "exclusion": {
+      "routeMarginMinM": 0.25,
+      "maxScatterOriginsInside": 0
+    },
+    "playableGate": {
+      "avatarVisibleShots": true,
+      "traversalProbe": true,
+      "minObstacleProbes": 2,
+      "cameraPullbackProbe": true
+    }
+  }
+}

@@ -942,7 +942,46 @@ namespace AtlasWorld.Client.World
         public static float SampleWalkableHeight(float x, float z, UnifiedMapDocument? doc, World3D? world, float currentY = float.NaN)
         {
             float terrain = SampleHeight(x, z, doc, currentY);
+            if (doc != null && doc.WalkableSurfaces.Count > 0)
+                return TryAnalyticWalkableSurface(x, z, doc, out float surfaceY) ? MathF.Max(terrain, surfaceY) : terrain;
             return WalkableSurfaceHit(x, z, terrain, world, currentY) is { } hit ? Mathf.Max(terrain, hit) : terrain;
+        }
+
+        /// <summary>
+        /// Baked analytic floor at (x, z): the first <see cref="UnifiedMapDocument.WalkableSurfaces"/> rect holding the point
+        /// (half-open), flat at <c>yHigh</c> or stepped by 0.20 m risers. Same f32 expression order as server-rs
+        /// <c>WalkableSurface::surface_y</c>; the golden replay in <see cref="TerrainWalkableParity"/> pins it.
+        /// </summary>
+        public static bool TryAnalyticWalkableSurface(float x, float z, UnifiedMapDocument? doc, out float surfaceY)
+        {
+            surfaceY = 0f;
+            if (doc == null)
+                return false;
+            foreach (var s in doc.WalkableSurfaces)
+            {
+                var r = s.Rect;
+                if (!(r.MinX <= x && x < r.MaxX && r.MinZ <= z && z < r.MaxZ))
+                    continue;
+                if (s.Profile == "flat")
+                {
+                    surfaceY = s.YHigh;
+                    return true;
+                }
+                if (s.Profile != "steps")
+                    throw new InvalidOperationException($"walkableSurface '{s.Id}' has unvalidated profile '{s.Profile}'");
+                float t = s.Ascend switch
+                {
+                    "+X" => (x - r.MinX) / (r.MaxX - r.MinX),
+                    "-X" => (r.MaxX - x) / (r.MaxX - r.MinX),
+                    "+Z" => (z - r.MinZ) / (r.MaxZ - r.MinZ),
+                    "-Z" => (r.MaxZ - z) / (r.MaxZ - r.MinZ),
+                    _ => throw new InvalidOperationException($"walkableSurface '{s.Id}' has unvalidated ascend '{s.Ascend}'"),
+                };
+                int step = Math.Clamp((int)MathF.Floor(t * (float)s.Risers), 0, Math.Max(s.Risers - 1, 0));
+                surfaceY = s.YLow + (float)(step + 1) * 0.20f;
+                return true;
+            }
+            return false;
         }
 
         /// <summary>Top of the highest <see cref="HuntingZoneSceneLoader.WalkableSurfaceLayer"/> collider at (x, z) a walker at <paramref name="currentY"/> can step onto.</summary>
@@ -966,8 +1005,14 @@ namespace AtlasWorld.Client.World
         {
             Vector2 next = doc?.ResolveObstacleCollision(curX, curZ, nextX, nextZ, 0.26f, curY) ?? new Vector2(nextX, nextZ);
             float terrain = SampleHeight(next.X, next.Y, doc, curY);
+            bool analytic = doc != null && doc.WalkableSurfaces.Count > 0;
+            if (analytic && TryAnalyticWalkableSurface(next.X, next.Y, doc, out float surfaceY))
+            {
+                groundY = MathF.Max(terrain, surfaceY);
+                return next;
+            }
             // A surface buried under terrain (bank rising over an abutment) must not unlock the slope and cliff guards.
-            if (WalkableSurfaceHit(next.X, next.Y, terrain, world, curY) is { } deck && deck >= terrain - 0.05f)
+            if (!analytic && WalkableSurfaceHit(next.X, next.Y, terrain, world, curY) is { } deck && deck >= terrain - 0.05f)
             {
                 groundY = Mathf.Max(terrain, deck);
                 return next;
