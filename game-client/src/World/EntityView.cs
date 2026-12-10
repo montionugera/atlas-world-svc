@@ -262,6 +262,11 @@ namespace AtlasWorld.Client.World
                 for (int i = 0; i < surfaceCount; i++)
                 {
                     Material? existing = meshInst.GetSurfaceOverrideMaterial(i) ?? meshInst.Mesh.SurfaceGetMaterial(i);
+                    // M1: Idempotent face shader guard (must be outside StandardMaterial3D branch to be reachable)
+                    const string FaceShaderPath = "res://assets/shaders/cel_character_face.gdshader";
+                    if (existing is ShaderMaterial sm && ResourceLoader.Exists(FaceShaderPath) &&
+                        sm.Shader == GD.Load<Shader>(FaceShaderPath))
+                        continue;
                     if (existing is StandardMaterial3D stdMat)
                     {
                         var toonMat = (StandardMaterial3D)stdMat.Duplicate();
@@ -278,10 +283,9 @@ namespace AtlasWorld.Client.World
                             matName.Contains("eyeline") ||
                             (matName.Contains("brow") && !matName.Contains("brown")) ||
                             matName.Contains("mouth");
-                        // F-402: face material match for shader upgrade (VRoid format: F00_000_00_Face_00_SKIN, legacy: "face")
-                        // matName is already ToLowerInvariant(), so use lowercase string checks
-                        bool isExactFace = matName == "face" ||
-                            (matName.Contains("_face_") && matName.Contains("_skin"));
+                        // F-402: face material match for shader upgrade (VRoid format: "face" only, strict match)
+                        // matName is already ToLowerInvariant(), so simple == works
+                        bool isExactFace = matName == "face";
                         bool isFaceSkin =
                             matName.Contains("face") ||
                             matName.Contains("skin") ||
@@ -320,15 +324,9 @@ namespace AtlasWorld.Client.World
                         else if (isExactFace)
                         {
                             // F-402: Upgrade exact "face" material to cel_character_face.gdshader for eye color/heterochromia/eyebrows
-                            const string FaceShaderPath = "res://assets/shaders/cel_character_face.gdshader";
                             const string IrisMaskPath = "res://assets/characters/face/iris_mask_standard.png";
                             const string DefaultEyebrowPath = "res://assets/characters/face/eyebrow_01_soft_arch.png";
                             Shader? faceShader = ResourceLoader.Exists(FaceShaderPath) ? GD.Load<Shader>(FaceShaderPath) : null;
-                            // Idempotent: skip if already upgraded to this shader (preserves user eye/eyebrow uniforms)
-                            if (existing is ShaderMaterial sm && sm.Shader == faceShader)
-                            {
-                                continue;
-                            }
                             if (faceShader != null)
                             {
                                 var faceMat = new ShaderMaterial { Shader = faceShader };

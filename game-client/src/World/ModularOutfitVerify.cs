@@ -146,12 +146,12 @@ namespace AtlasWorld.Client.World
             Color rubyRed = new(0.80f, 0.20f, 0.25f, 1.0f);
             CharacterCustomization.SetEyeColor(_avatar, skyBlue);
             await NextFrames(3);
-            Image faceSkyBlue = CaptureFaceCrop();
+            Image faceSkyBlue = await CaptureFaceCrop();
 
             // Test heterochromia
             CharacterCustomization.SetEyeColor(_avatar, skyBlue, rubyRed);
             await NextFrames(3);
-            Image faceHetero = CaptureFaceCrop();
+            Image faceHetero = await CaptureFaceCrop();
             int eyeDelta = ComputePixelDelta(faceSkyBlue, faceHetero);
             Metric("eye_color_pixel_delta", eyeDelta.ToString());
             Report($"heterochromia Sky Blue vs Ruby Red produces non-zero face pixel delta ({eyeDelta} > 0)", eyeDelta > 0);
@@ -161,11 +161,11 @@ namespace AtlasWorld.Client.World
             const string Eyebrow03 = "res://assets/characters/face/eyebrow_03_confident.png";
             CharacterCustomization.SetEyebrowOverlay(_avatar, ResourceLoader.Load<Texture2D>(Eyebrow01));
             await NextFrames(2);
-            Image faceBrow01 = CaptureFaceCrop();
+            Image faceBrow01 = await CaptureFaceCrop();
 
             CharacterCustomization.SetEyebrowOverlay(_avatar, ResourceLoader.Load<Texture2D>(Eyebrow03));
             await NextFrames(2);
-            Image faceBrow03 = CaptureFaceCrop();
+            Image faceBrow03 = await CaptureFaceCrop();
             int browDelta = ComputePixelDelta(faceBrow01, faceBrow03);
             Metric("eyebrow_pixel_delta", browDelta.ToString());
             Report($"eyebrow_01 vs eyebrow_03 produces non-zero face pixel delta ({browDelta} > 0)", browDelta > 0);
@@ -818,9 +818,13 @@ namespace AtlasWorld.Client.World
         }
 
         // F-402 W1B: Capture the face region from the viewport (camera should already be positioned for face close-up)
-        private Image CaptureFaceCrop()
+        // H4b: Freeze Engine.TimeScale + FramePostDraw to prevent idle breathing/hair sway from inflating pixel delta
+        private async Task<Image> CaptureFaceCrop()
         {
+            Engine.TimeScale = 0.0;
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             Image full = _vp.GetTexture().GetImage();
+            Engine.TimeScale = 1.0;
             full.Convert(Image.Format.Rgba8);
             // With face close-up camera, capture center 50% of frame (excludes edges/background)
             int cropX = full.GetWidth() / 4;

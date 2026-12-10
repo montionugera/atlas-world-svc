@@ -40,9 +40,7 @@ void fragment() {
 
     // Normalize linear iris luma before tinting so bright colors don't crush to black
     // (base_face_albedo iris regions average ~0.058 linear luma)
-    float base_luma = dot(base.rgb, vec3(0.2126, 0.7152, 0.0722));
-    float norm_factor = base_luma > 0.001 ? IRIS_LUMA_NORM / base_luma : 1.0;
-    vec3 iris_base = clamp(base.rgb * norm_factor, vec3(0.0), vec3(1.0));
+    vec3 iris_base = clamp(base.rgb / IRIS_LUMA_NORM, vec3(0.0), vec3(1.5));
 
     vec3 iris_tinted = base.rgb;
     iris_tinted = mix(iris_tinted, eye_color_left.rgb * iris_base * preserve_white + base.rgb * (1.0 - preserve_white), left_mask);

@@ -584,7 +584,7 @@ namespace AtlasWorld.Client
                         WardrobeModal.AttachEquipmentToAvatar(PlayerAvatar, itemId);
                         EntityView.ApplyAnimeToonShading(PlayerAvatar, EntityKind.Player);
                         // F-402 W1B: Re-apply cached face customization (eye color/heterochromia/eyebrows) after outfit swap
-                        EquipmentWardrobeModal.ReapplyFaceCustomization();
+                        EquipmentWardrobeModal.ReapplyFaceCustomization(PlayerAvatar);
                         AudioRegistry.Instance?.Play("sfx:attack", PlayerAvatar.GlobalPosition);
                         var tween = CreateTween();
                         tween.TweenProperty(PlayerAvatar, "scale", new Vector3(1.18f, 0.88f, 1.18f), 0.1);

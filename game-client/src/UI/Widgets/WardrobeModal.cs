@@ -395,13 +395,14 @@ namespace AtlasWorld.Client.UI.Widgets
             SetEyeColor(_cachedEyeColorLeft, _cachedEyeColorRight);
         }
 
-        public void ReapplyFaceCustomization()
+        public void ReapplyFaceCustomization(Node? target = null)
         {
-            CharacterCustomization.SetEyeColor(PreviewAvatar, _cachedEyeColorLeft, _cachedEyeColorRight);
+            Node? avatar = target ?? PreviewAvatar;
+            CharacterCustomization.SetEyeColor(avatar, _cachedEyeColorLeft, _cachedEyeColorRight);
             if (!string.IsNullOrEmpty(_cachedEyebrowPath))
             {
                 Texture2D? overlay = ResourceLoader.Exists(_cachedEyebrowPath) ? GD.Load<Texture2D>(_cachedEyebrowPath) : null;
-                CharacterCustomization.SetEyebrowOverlay(PreviewAvatar, overlay, _cachedEyebrowTint);
+                CharacterCustomization.SetEyebrowOverlay(avatar, overlay, _cachedEyebrowTint);
             }
         }
 
@@ -575,6 +576,7 @@ namespace AtlasWorld.Client.UI.Widgets
             if (_selectedItemId == null || PreviewAvatar == null) return;
 
             AttachEquipmentToAvatar(PreviewAvatar, _selectedItemId);
+            ReapplyFaceCustomization();
 
             // Visual feedback: animate avatar scale bounce to show try-on
             var tween = CreateTween();
@@ -673,12 +675,16 @@ namespace AtlasWorld.Client.UI.Widgets
 
         public void SetEyeColor(Color left, Color? right = null)
         {
+            _cachedEyeColorLeft = left;
+            _cachedEyeColorRight = right;
             CharacterCustomization.SetEyeColor(PreviewAvatar, left, right);
             EyeColorChanged?.Invoke(left, right);
         }
 
         public void SetEyebrowOverlay(string? presetPath, Color? tint = null)
         {
+            _cachedEyebrowPath = presetPath;
+            _cachedEyebrowTint = tint ?? _cachedEyebrowTint;
             Texture2D? overlay = string.IsNullOrEmpty(presetPath) ? null :
                 ResourceLoader.Exists(presetPath) ? GD.Load<Texture2D>(presetPath) : null;
             CharacterCustomization.SetEyebrowOverlay(PreviewAvatar, overlay, tint);
