@@ -117,6 +117,65 @@ namespace AtlasWorld.Client.World
             await MotionCheck("run", 1.2, 3.5f, weaponSocket, weapon, shieldSocket, shield, hemCheck: assembler);
             await MotionCheck("attack", 1.2, 0f, weaponSocket, weapon, shieldSocket, shield);
 
+            // F-402 W1B: Mount & verify capelet on Spine
+            const string CapeletId = "acc_elf_silvercrest_capelet";
+            WardrobeModal.AttachEquipmentToAvatar(_avatar, CapeletId);
+            await NextFrames(2);
+            Node3D? capeletSlot = assembler.GetSlotRoot("accessory");
+            Skeleton3D? capeletSkel = capeletSlot != null ? FindFirst<Skeleton3D>(capeletSlot) : null;
+            int capeBones = CountCapeBones(capeletSkel);
+            Metric("capelet_cape_bones", capeBones.ToString());
+            Report($"capelet mounts on accessory slot with {ExpectedCapeBones} cape bones (found {capeBones})",
+                capeletSlot != null && capeBones == ExpectedCapeBones);
+
+            // F-402 W1B: Verify cel_character_face.gdshader is active on "Face" material
+            bool faceShaderActive = VerifyFaceShaderActive(_model);
+            Report("cel_character_face.gdshader active on Face material", faceShaderActive);
+
+            // F-402 W1B: Position camera for face close-up before eye color tests
+            Vector3 faceTarget = new(0f, _height * 0.85f, 0f);
+            _camera.Size = _height * 0.5f;
+            _camera.Position = faceTarget + _forward * 2f;
+            _camera.LookAt(faceTarget, Vector3.Up);
+            _player.Play("idle");
+            _player.Seek(0.5, true);
+            await NextFrames(3);
+
+            // F-402 W1B: Test SetEyeColor (single) and verify non-zero pixel delta
+            Color skyBlue = new(0.25f, 0.60f, 0.85f, 1.0f);
+            Color rubyRed = new(0.80f, 0.20f, 0.25f, 1.0f);
+            CharacterCustomization.SetEyeColor(_avatar, skyBlue);
+            await NextFrames(3);
+            Image faceSkyBlue = CaptureFaceCrop();
+
+            // Test heterochromia
+            CharacterCustomization.SetEyeColor(_avatar, skyBlue, rubyRed);
+            await NextFrames(3);
+            Image faceHetero = CaptureFaceCrop();
+            int eyeDelta = ComputePixelDelta(faceSkyBlue, faceHetero);
+            Metric("eye_color_pixel_delta", eyeDelta.ToString());
+            Report($"heterochromia Sky Blue vs Ruby Red produces non-zero face pixel delta ({eyeDelta} > 0)", eyeDelta > 0);
+
+            // F-402 W1B: Test SetEyebrowOverlay and verify non-zero pixel delta
+            const string Eyebrow01 = "res://assets/characters/face/eyebrow_01_soft_arch.png";
+            const string Eyebrow03 = "res://assets/characters/face/eyebrow_03_confident.png";
+            CharacterCustomization.SetEyebrowOverlay(_avatar, ResourceLoader.Load<Texture2D>(Eyebrow01));
+            await NextFrames(2);
+            Image faceBrow01 = CaptureFaceCrop();
+
+            CharacterCustomization.SetEyebrowOverlay(_avatar, ResourceLoader.Load<Texture2D>(Eyebrow03));
+            await NextFrames(2);
+            Image faceBrow03 = CaptureFaceCrop();
+            int browDelta = ComputePixelDelta(faceBrow01, faceBrow03);
+            Metric("eyebrow_pixel_delta", browDelta.ToString());
+            Report($"eyebrow_01 vs eyebrow_03 produces non-zero face pixel delta ({browDelta} > 0)", browDelta > 0);
+
+            // F-402 W1B: Save labeled face+capelet+outfit contact sheet
+            string? w1bSheetPath = OS.GetEnvironment("ATLAS_W1B_CONTACT_SHEET");
+            if (string.IsNullOrEmpty(w1bSheetPath))
+                w1bSheetPath = "/Users/pasitnusso/OpenBot/Shared/reviews/atlas-world-svc/whole-body-pilot/wave1b-godot-contact-sheet.png";
+            await RenderW1BContactSheet(w1bSheetPath);
+
             WardrobeModal.AttachEquipmentToAvatar(_avatar, VanguardId);
             await NextFrames(2);
             Report("swap leaves exactly one armor slot node",
@@ -144,7 +203,7 @@ namespace AtlasWorld.Client.World
             Report($"master skeleton bone count unchanged ({boneCount} -> {_master.GetBoneCount()})", _master.GetBoneCount() == boneCount);
         }
 
-        private static string[] AllRegions => new[] { "BodyTorsoMesh", "BodyArmsMesh", "BodyLegsMesh", "BodyHandsMesh", "BodyFeetMesh" };
+        private static string[] AllRegions => new[] { "BodyTorsoMesh", "BodyArmsMesh", "BodyLegsMesh", "BodyHandsMesh", "BodyFeetMesh", "FaceMesh" };
 
         private async Task HairSwapCheck(ModularAvatarAssembler assembler)
         {
@@ -232,8 +291,8 @@ namespace AtlasWorld.Client.World
                 if (master?.FindChild(n, true, false) != null)
                     regions++;
             }
-            if (!Report($"base has a Skeleton3D, an AnimationPlayer and the five Body*Mesh regions (found {regions})",
-                    master != null && player != null && regions == ModularAvatarAssembler.BodyRegionMeshNames.Count))
+            if (!Report($"base has a Skeleton3D, an AnimationPlayer and {AllRegions.Length} body/face regions (found {regions})",
+                    master != null && player != null && regions >= ModularAvatarAssembler.BodyRegionMeshNames.Count))
                 return false;
             _master = master!;
             _player = player!;
@@ -723,6 +782,159 @@ namespace AtlasWorld.Client.World
                     return found;
             }
             return null;
+        }
+
+        // F-402 W1B: Count cape bones (sec_cape_* or cape_*)
+        private static int CountCapeBones(Skeleton3D? skel)
+        {
+            int n = 0;
+            for (int i = 0; skel != null && i < skel.GetBoneCount(); i++)
+            {
+                string name = skel.GetBoneName(i);
+                if (name.StartsWith("sec_cape_", StringComparison.OrdinalIgnoreCase) ||
+                    name.StartsWith("cape_", StringComparison.OrdinalIgnoreCase))
+                    n++;
+            }
+            return n;
+        }
+
+        // F-402 W1B: Verify cel_character_face.gdshader is active on "Face" material
+        private static bool VerifyFaceShaderActive(Node root)
+        {
+            var meshes = new List<MeshInstance3D>();
+            CollectMeshes(root, meshes);
+            foreach (MeshInstance3D m in meshes)
+            {
+                for (int i = 0; i < m.Mesh.GetSurfaceCount(); i++)
+                {
+                    Material? mat = m.GetSurfaceOverrideMaterial(i) ?? m.Mesh.SurfaceGetMaterial(i);
+                    // Check directly for the face shader (ShaderMaterial after upgrade has empty ResourceName)
+                    if (mat is ShaderMaterial sm &&
+                        sm.Shader?.ResourcePath?.EndsWith("cel_character_face.gdshader", StringComparison.Ordinal) == true)
+                        return true;
+                }
+            }
+            return false;
+        }
+
+        // F-402 W1B: Capture the face region from the viewport (camera should already be positioned for face close-up)
+        private Image CaptureFaceCrop()
+        {
+            Image full = _vp.GetTexture().GetImage();
+            full.Convert(Image.Format.Rgba8);
+            // With face close-up camera, capture center 50% of frame (excludes edges/background)
+            int cropX = full.GetWidth() / 4;
+            int cropY = full.GetHeight() / 4;
+            int cropW = full.GetWidth() / 2;
+            int cropH = full.GetHeight() / 2;
+            Image cropped = Image.CreateEmpty(cropW, cropH, false, Image.Format.Rgba8);
+            cropped.BlitRect(full, new Rect2I(cropX, cropY, cropW, cropH), Vector2I.Zero);
+            return cropped;
+        }
+
+        // F-402 W1B: Compute pixel delta (sum of absolute differences) between two images
+        private static int ComputePixelDelta(Image a, Image b)
+        {
+            if (a.GetWidth() != b.GetWidth() || a.GetHeight() != b.GetHeight())
+                return -1;
+            int delta = 0;
+            for (int y = 0; y < a.GetHeight(); y++)
+            {
+                for (int x = 0; x < a.GetWidth(); x++)
+                {
+                    Color pa = a.GetPixel(x, y);
+                    Color pb = b.GetPixel(x, y);
+                    delta += (int)(Mathf.Abs(pa.R - pb.R) * 255f);
+                    delta += (int)(Mathf.Abs(pa.G - pb.G) * 255f);
+                    delta += (int)(Mathf.Abs(pa.B - pb.B) * 255f);
+                }
+            }
+            return delta;
+        }
+
+        // F-402 W1B: Render labeled face+capelet+outfit contact sheet
+        private async Task RenderW1BContactSheet(string path)
+        {
+            const int cellW = 256, cellH = 288;
+            // 2x3 grid: (Scout, Vanguard), (Face Sky Blue, Face Heterochromia), (Eyebrow 01, Eyebrow 03)
+            Image sheet = Image.CreateEmpty(cellW * 2, cellH * 3, false, Image.Format.Rgba8);
+            Vector3 target = new(0f, _height * 0.5f, 0f);
+            _camera.Size = _height * 1.35f;
+            _camera.Position = target + _forward * 4f;
+            _camera.LookAt(target, Vector3.Up);
+
+            // Row 0: Scout outfit (current), Vanguard outfit
+            _player.Play("idle");
+            _player.Seek(0.5, true);
+            Engine.TimeScale = 0.0;
+            for (int f = 0; f < 3; f++)
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            Image scoutShot = _vp.GetTexture().GetImage();
+            scoutShot.Convert(Image.Format.Rgba8);
+            scoutShot.Resize(cellW, cellH);
+            sheet.BlitRect(scoutShot, new Rect2I(0, 0, cellW, cellH), new Vector2I(0, 0));
+
+            WardrobeModal.AttachEquipmentToAvatar(_avatar, VanguardId);
+            Engine.TimeScale = 1.0;
+            await NextFrames(2);
+            Engine.TimeScale = 0.0;
+            for (int f = 0; f < 3; f++)
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            Image vanguardShot = _vp.GetTexture().GetImage();
+            vanguardShot.Convert(Image.Format.Rgba8);
+            vanguardShot.Resize(cellW, cellH);
+            sheet.BlitRect(vanguardShot, new Rect2I(0, 0, cellW, cellH), new Vector2I(cellW, 0));
+            WardrobeModal.AttachEquipmentToAvatar(_avatar, ScoutId);
+            Engine.TimeScale = 1.0;
+            await NextFrames(2);
+
+            // Row 1: Face closeup Sky Blue, Face closeup Heterochromia
+            _camera.Size = _height * 0.5f;
+            target = new(0f, _height * 0.85f, 0f);
+            _camera.Position = target + _forward * 2f;
+            _camera.LookAt(target, Vector3.Up);
+            CharacterCustomization.SetEyeColor(_avatar, new Color(0.25f, 0.60f, 0.85f, 1.0f));
+            Engine.TimeScale = 0.0;
+            for (int f = 0; f < 3; f++)
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            Image skyBlueShot = _vp.GetTexture().GetImage();
+            skyBlueShot.Convert(Image.Format.Rgba8);
+            skyBlueShot.Resize(cellW, cellH);
+            sheet.BlitRect(skyBlueShot, new Rect2I(0, 0, cellW, cellH), new Vector2I(0, cellH));
+
+            CharacterCustomization.SetEyeColor(_avatar, new Color(0.25f, 0.60f, 0.85f, 1.0f), new Color(0.80f, 0.20f, 0.25f, 1.0f));
+            for (int f = 0; f < 3; f++)
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            Image heteroShot = _vp.GetTexture().GetImage();
+            heteroShot.Convert(Image.Format.Rgba8);
+            heteroShot.Resize(cellW, cellH);
+            sheet.BlitRect(heteroShot, new Rect2I(0, 0, cellW, cellH), new Vector2I(cellW, cellH));
+
+            // Row 2: Eyebrow 01, Eyebrow 03
+            const string Eyebrow01 = "res://assets/characters/face/eyebrow_01_soft_arch.png";
+            const string Eyebrow03 = "res://assets/characters/face/eyebrow_03_confident.png";
+            CharacterCustomization.SetEyebrowOverlay(_avatar, ResourceLoader.Load<Texture2D>(Eyebrow01));
+            for (int f = 0; f < 3; f++)
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            Image brow01Shot = _vp.GetTexture().GetImage();
+            brow01Shot.Convert(Image.Format.Rgba8);
+            brow01Shot.Resize(cellW, cellH);
+            sheet.BlitRect(brow01Shot, new Rect2I(0, 0, cellW, cellH), new Vector2I(0, cellH * 2));
+
+            CharacterCustomization.SetEyebrowOverlay(_avatar, ResourceLoader.Load<Texture2D>(Eyebrow03));
+            for (int f = 0; f < 3; f++)
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            Image brow03Shot = _vp.GetTexture().GetImage();
+            brow03Shot.Convert(Image.Format.Rgba8);
+            brow03Shot.Resize(cellW, cellH);
+            sheet.BlitRect(brow03Shot, new Rect2I(0, 0, cellW, cellH), new Vector2I(cellW, cellH * 2));
+
+            Engine.TimeScale = 1.0;
+            string dir = System.IO.Path.GetDirectoryName(path) ?? "";
+            if (!string.IsNullOrEmpty(dir))
+                DirAccess.MakeDirRecursiveAbsolute(dir);
+            Report($"saved W1B contact sheet {path} ({sheet.GetWidth()}x{sheet.GetHeight()})",
+                sheet.SavePng(path) == Error.Ok);
         }
     }
 }

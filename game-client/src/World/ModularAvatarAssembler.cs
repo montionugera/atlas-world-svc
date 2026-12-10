@@ -295,7 +295,7 @@ namespace AtlasWorld.Client.World
                     {
                         Material? mat = mesh.GetSurfaceOverrideMaterial(i) ?? mesh.Mesh.SurfaceGetMaterial(i);
                         string matName = (mat?.ResourceName ?? "").ToLowerInvariant();
-                        if (matName.Contains("hair") && mat is StandardMaterial3D stdMat)
+                        if (matName.Contains("hair") && !matName.Contains("ornament") && mat is StandardMaterial3D stdMat)
                         {
                             var tinted = (StandardMaterial3D)stdMat.Duplicate();
                             tinted.AlbedoColor = tint;

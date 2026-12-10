@@ -278,8 +278,10 @@ namespace AtlasWorld.Client.World
                             matName.Contains("eyeline") ||
                             (matName.Contains("brow") && !matName.Contains("brown")) ||
                             matName.Contains("mouth");
-                        // F-402: exact "face" match ONLY for shader upgrade (preserves Head_SKIN, Body_SKIN, legacy FaceMesh)
-                        bool isExactFace = matName.Equals("face", System.StringComparison.OrdinalIgnoreCase);
+                        // F-402: face material match for shader upgrade (VRoid format: F00_000_00_Face_00_SKIN, legacy: "face")
+                        // matName is already ToLowerInvariant(), so use lowercase string checks
+                        bool isExactFace = matName == "face" ||
+                            (matName.Contains("_face_") && matName.Contains("_skin"));
                         bool isFaceSkin =
                             matName.Contains("face") ||
                             matName.Contains("skin") ||
@@ -319,18 +321,28 @@ namespace AtlasWorld.Client.World
                         {
                             // F-402: Upgrade exact "face" material to cel_character_face.gdshader for eye color/heterochromia/eyebrows
                             const string FaceShaderPath = "res://assets/shaders/cel_character_face.gdshader";
+                            const string IrisMaskPath = "res://assets/characters/face/iris_mask_standard.png";
+                            const string DefaultEyebrowPath = "res://assets/characters/face/eyebrow_01_soft_arch.png";
                             Shader? faceShader = ResourceLoader.Exists(FaceShaderPath) ? GD.Load<Shader>(FaceShaderPath) : null;
+                            // Idempotent: skip if already upgraded to this shader (preserves user eye/eyebrow uniforms)
+                            if (existing is ShaderMaterial sm && sm.Shader == faceShader)
+                            {
+                                continue;
+                            }
                             if (faceShader != null)
                             {
-                                // Idempotent: skip if already upgraded to this shader
-                                if (existing is ShaderMaterial sm && sm.Shader == faceShader)
-                                {
-                                    continue;
-                                }
                                 var faceMat = new ShaderMaterial { Shader = faceShader };
                                 // Copy base albedo from StandardMaterial3D if it has a texture
                                 if (stdMat.AlbedoTexture != null)
                                     faceMat.SetShaderParameter("base_face_albedo", stdMat.AlbedoTexture);
+                                // Load & bind iris mask and default eyebrow
+                                if (ResourceLoader.Exists(IrisMaskPath))
+                                    faceMat.SetShaderParameter("iris_mask_texture", GD.Load<Texture2D>(IrisMaskPath));
+                                if (ResourceLoader.Exists(DefaultEyebrowPath))
+                                {
+                                    faceMat.SetShaderParameter("eyebrow_overlay_texture", GD.Load<Texture2D>(DefaultEyebrowPath));
+                                    faceMat.SetShaderParameter("eyebrow_color", new Color(0.25f, 0.20f, 0.18f, 1.0f));
+                                }
                                 // Attach outline as NextPass
                                 if (outlineShader != null)
                                 {

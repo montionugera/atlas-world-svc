@@ -47,6 +47,19 @@ namespace AtlasWorld.Client.UI.Widgets
         private Button? _socketCardBtn;
         private Label? _growthSummaryLabel;
 
+        // F-402 W1B: face customization controls created programmatically
+        private Button? _tabAccessories;
+        private OptionButton? _eyeColorPicker;
+        private CheckButton? _heterochromiaToggle;
+        private OptionButton? _eyeColorRightPicker;
+        private OptionButton? _eyebrowPicker;
+
+        // F-402 W1B: cached face customization state for re-apply across outfit swaps
+        private Color _cachedEyeColorLeft = new(0.25f, 0.60f, 0.85f, 1.0f);
+        private Color? _cachedEyeColorRight;
+        private string? _cachedEyebrowPath = "res://assets/characters/face/eyebrow_01_soft_arch.png";
+        private Color _cachedEyebrowTint = new(0.25f, 0.20f, 0.18f, 1.0f);
+
         public event Action<string>? GrowthActionTriggered;
         public event Action<Color, Color?>? EyeColorChanged;
         public event Action<Texture2D?, Color?>? EyebrowOverlayChanged;
@@ -170,6 +183,9 @@ namespace AtlasWorld.Client.UI.Widgets
             WireTab(TabHair, "hair");
             WireTab(TabSets, "sets");
 
+            // F-402 W1B: Create TabAccessories programmatically (parented to TabsRow)
+            EnsureAccessoriesTabAndFaceControls();
+
             if (TryOnBtn != null)
             {
                 TryOnBtn.ThemeTypeVariation = Design.Variants.GhostButton;
@@ -283,6 +299,112 @@ namespace AtlasWorld.Client.UI.Widgets
             }
         }
 
+        private void EnsureAccessoriesTabAndFaceControls()
+        {
+            if (_tabAccessories != null || TabWeapons == null)
+                return;
+
+            var tabsRow = TabWeapons.GetParent();
+            if (tabsRow == null)
+                return;
+
+            // Create TabAccessories programmatically
+            _tabAccessories = new Button
+            {
+                Name = "TabAccessories",
+                Text = "Accessories",
+                CustomMinimumSize = new Vector2(90, 32),
+                ThemeTypeVariation = Design.Variants.GhostButton
+            };
+            WireTab(_tabAccessories, "accessories");
+            tabsRow.AddChild(_tabAccessories);
+
+            // F-402 W1B: Create Eye Color, Heterochromia, and Eyebrow controls programmatically
+            if (SelectedItemStats?.GetParent() is Control infoParent)
+            {
+                // Eye Color picker
+                var eyeColorRow = new HBoxContainer { Name = "EyeColorRow" };
+                eyeColorRow.AddChild(new Label { Text = "Eye Color:", CustomMinimumSize = new Vector2(80, 24) });
+                _eyeColorPicker = new OptionButton { Name = "EyeColorPicker", CustomMinimumSize = new Vector2(100, 28) };
+                for (int i = 0; i < CharacterCustomization.EyeColorPresets.Count; i++)
+                    _eyeColorPicker.AddItem(CharacterCustomization.EyeColorPresets[i].Name, i);
+                _eyeColorPicker.Selected = 0;
+                _eyeColorPicker.ItemSelected += idx => ApplyEyeColorFromPickers();
+                eyeColorRow.AddChild(_eyeColorPicker);
+                infoParent.AddChild(eyeColorRow);
+
+                // Heterochromia toggle + right eye picker
+                var heteroRow = new HBoxContainer { Name = "HeteroRow" };
+                _heterochromiaToggle = new CheckButton { Name = "HeteroToggle", Text = "Heterochromia", ButtonPressed = false };
+                _heterochromiaToggle.Toggled += on =>
+                {
+                    if (_eyeColorRightPicker != null)
+                        _eyeColorRightPicker.Visible = on;
+                    ApplyEyeColorFromPickers();
+                };
+                heteroRow.AddChild(_heterochromiaToggle);
+
+                _eyeColorRightPicker = new OptionButton { Name = "EyeColorRightPicker", CustomMinimumSize = new Vector2(100, 28), Visible = false };
+                for (int i = 0; i < CharacterCustomization.EyeColorPresets.Count; i++)
+                    _eyeColorRightPicker.AddItem(CharacterCustomization.EyeColorPresets[i].Name, i);
+                _eyeColorRightPicker.Selected = 4; // Ruby Red for heterochromia default
+                _eyeColorRightPicker.ItemSelected += idx => ApplyEyeColorFromPickers();
+                heteroRow.AddChild(_eyeColorRightPicker);
+                infoParent.AddChild(heteroRow);
+
+                // Eyebrow shape picker
+                var browRow = new HBoxContainer { Name = "EyebrowRow" };
+                browRow.AddChild(new Label { Text = "Eyebrow:", CustomMinimumSize = new Vector2(80, 24) });
+                _eyebrowPicker = new OptionButton { Name = "EyebrowPicker", CustomMinimumSize = new Vector2(100, 28) };
+                for (int i = 0; i < CharacterCustomization.EyebrowPresets.Count; i++)
+                    _eyebrowPicker.AddItem(CharacterCustomization.EyebrowPresets[i].Name, i);
+                _eyebrowPicker.Selected = 0;
+                _eyebrowPicker.ItemSelected += idx =>
+                {
+                    if (idx >= 0 && idx < CharacterCustomization.EyebrowPresets.Count)
+                    {
+                        _cachedEyebrowPath = CharacterCustomization.EyebrowPresets[(int)idx].Path;
+                        SetEyebrowOverlay(_cachedEyebrowPath, _cachedEyebrowTint);
+                    }
+                };
+                browRow.AddChild(_eyebrowPicker);
+                infoParent.AddChild(browRow);
+            }
+        }
+
+        private void ApplyEyeColorFromPickers()
+        {
+            if (_eyeColorPicker == null)
+                return;
+            int leftIdx = _eyeColorPicker.Selected;
+            if (leftIdx < 0 || leftIdx >= CharacterCustomization.EyeColorPresets.Count)
+                return;
+            _cachedEyeColorLeft = CharacterCustomization.EyeColorPresets[leftIdx].Color;
+
+            if (_heterochromiaToggle?.ButtonPressed == true && _eyeColorRightPicker != null)
+            {
+                int rightIdx = _eyeColorRightPicker.Selected;
+                if (rightIdx >= 0 && rightIdx < CharacterCustomization.EyeColorPresets.Count)
+                    _cachedEyeColorRight = CharacterCustomization.EyeColorPresets[rightIdx].Color;
+            }
+            else
+            {
+                _cachedEyeColorRight = null;
+            }
+
+            SetEyeColor(_cachedEyeColorLeft, _cachedEyeColorRight);
+        }
+
+        public void ReapplyFaceCustomization()
+        {
+            CharacterCustomization.SetEyeColor(PreviewAvatar, _cachedEyeColorLeft, _cachedEyeColorRight);
+            if (!string.IsNullOrEmpty(_cachedEyebrowPath))
+            {
+                Texture2D? overlay = ResourceLoader.Exists(_cachedEyebrowPath) ? GD.Load<Texture2D>(_cachedEyebrowPath) : null;
+                CharacterCustomization.SetEyebrowOverlay(PreviewAvatar, overlay, _cachedEyebrowTint);
+            }
+        }
+
         private void OnRefinePressed()
         {
             if (_growth == null) return;
@@ -336,6 +458,7 @@ namespace AtlasWorld.Client.UI.Widgets
             HighlightTab(TabArmor, category == "armor");
             HighlightTab(TabHair, category == "hair");
             HighlightTab(TabSets, category == "sets");
+            HighlightTab(_tabAccessories, category == "accessories");
 
             PopulateItems();
         }

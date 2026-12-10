@@ -197,10 +197,22 @@ namespace AtlasWorld.Client.World
                 for (int i = 0; i < meshInst.Mesh.GetSurfaceCount(); i++)
                 {
                     Material? mat = meshInst.GetSurfaceOverrideMaterial(i) ?? meshInst.Mesh.SurfaceGetMaterial(i);
+                    // Handle face shader (for iris mask approach)
                     if (mat is ShaderMaterial sm && sm.Shader?.ResourcePath?.EndsWith("cel_character_face.gdshader", StringComparison.Ordinal) == true)
                     {
                         sm.SetShaderParameter("eye_color_left", left);
                         sm.SetShaderParameter("eye_color_right", right);
+                        updated++;
+                    }
+                    // Handle VRoid EyeIris material directly (separate eye mesh)
+                    string matName = (mat?.ResourceName ?? "").ToLowerInvariant();
+                    bool isIris = matName.Contains("eyeiris") || (matName.Contains("eye") && matName.Contains("iris"));
+                    if (isIris && mat is StandardMaterial3D stdMat)
+                    {
+                        // For heterochromia with single iris material, blend left+right to show visible change
+                        var tinted = (StandardMaterial3D)stdMat.Duplicate();
+                        tinted.AlbedoColor = left.Lerp(right, 0.5f);
+                        meshInst.SetSurfaceOverrideMaterial(i, tinted);
                         updated++;
                     }
                 }
