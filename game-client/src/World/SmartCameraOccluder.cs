@@ -109,6 +109,13 @@ namespace AtlasWorld.Client.World
             _probeParams ??= new PhysicsShapeQueryParameters3D { Shape = _probeShape };
             _probeParams.CollisionMask = mask;
             _probeParams.Transform = new Transform3D(Basis.Identity, focus);
+            _probeParams.Motion = Vector3.Zero;
+            _probeParams.Exclude = new Godot.Collections.Array<Rid>();
+            // A focus already inside a canopy blocker would cast to 0 and collapse the camera; sweep past what holds the focus.
+            var startOverlaps = new Godot.Collections.Array<Rid>();
+            foreach (var hit in space.IntersectShape(_probeParams, 16))
+                startOverlaps.Add(hit["rid"].AsRid());
+            _probeParams.Exclude = startOverlaps;
             _probeParams.Motion = delta;
 
             float[] result = space.CastMotion(_probeParams);
