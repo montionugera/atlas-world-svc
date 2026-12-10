@@ -152,11 +152,28 @@ export function checkSlotMeta(kind, meta, config = loadConfig()) {
       failures.push(`slot: attachBone '${meta.attachBone}' is not a master rig joint (${path.basename(masterRig)})`);
     }
   }
+  const kindConfig = config.kinds[kind] ?? {};
+  if (kindConfig.wholeBody) {
+    if (meta.cappedScalp !== undefined && meta.cappedScalp !== Boolean(kindConfig.cappedScalp)) {
+      failures.push(`slot: ${kind} 'cappedScalp' must be ${Boolean(kindConfig.cappedScalp)}`);
+    }
+    if (isText(meta.faceMaterial) && meta.faceMaterial !== kindConfig.faceMaterialName) {
+      failures.push(`slot: ${kind} 'faceMaterial' must be '${kindConfig.faceMaterialName}'`);
+    }
+  } else {
+    const wholeOnly = ["cappedScalp", "faceMaterial"].filter((f) => meta[f] !== undefined);
+    if (wholeOnly.length) failures.push(`slot: ${wholeOnly.join(", ")} only apply to whole-body kinds`);
+    if (Array.isArray(meta.hideBodyRegions) && meta.hideBodyRegions.includes("head")) {
+      failures.push("slot: only a whole-body kind may hide the head");
+    }
+  }
   const regions = meta.hideBodyRegions;
   const regionsOk = Array.isArray(regions) && regions.every((r) => BODY_REGIONS.includes(r)) &&
     new Set(regions).size === regions.length;
   if (regions === undefined ? required.includes("hideBodyRegions") : !regionsOk) {
     failures.push(`slot: 'hideBodyRegions' must be a list of distinct regions from ${BODY_REGIONS.join(", ")}`);
+  } else if (kindConfig.wholeBody && regionsOk && regions.length !== BODY_REGIONS.length) {
+    failures.push(`slot: ${kind} hides the whole base: 'hideBodyRegions' must be all of ${BODY_REGIONS.join(", ")}`);
   }
   return failures;
 }

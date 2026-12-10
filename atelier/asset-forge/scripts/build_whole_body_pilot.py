@@ -21,6 +21,7 @@ import hashlib
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -457,6 +458,11 @@ def blender_main(argv):
         bmesh.ops.delete(bm, geom=doomed, context="FACES")
         bm.to_mesh(body.data)
         bm.free()
+        remove_unused_slots(body)
+
+    def remove_unused_slots(body):
+        bpy.ops.object.select_all(action="DESELECT")
+        body.select_set(True)
         bpy.context.view_layer.objects.active = body
         bpy.ops.object.material_slot_remove_unused()
 
@@ -597,6 +603,9 @@ def blender_main(argv):
     # ---- build ------------------------------------------------------------------------------------------------------
     report = {"donor": DONOR, "base": BASE, "hairs": list(HAIRS), "outfits": {}}
     tmp = os.path.join(cache, ".whole_body_tmp")
+    stage = os.path.join(cache, ".whole_body_staged")  # published into the cache only after self_check passes
+    shutil.rmtree(stage, ignore_errors=True)
+    os.makedirs(stage)
     shared = None
     for name, (tops, shoes) in OUTFITS.items():
         reset()
@@ -609,7 +618,8 @@ def blender_main(argv):
         fr = frame(head_z)
         albedo, mask, brow = bake_face(body, fr, tmp)
         drop_material_polys(body, DROPPED_AFTER_BAKE)
-        polys = face_polys(body, fr)
+        cap = cap_scalp(body, centre, hair_bvhs([os.path.join(cache, h) for h in HAIRS]))
+        polys = face_polys(body, fr)  # after the cap: Face UVs project the final rest positions
         albedo_img = packed_png(albedo, tmp + ".face.png")
         if shared is None:
             shared = {"iris_mask_standard.png": mask, **eyebrows(brow, fr)}
@@ -618,20 +628,18 @@ def blender_main(argv):
                 assert in_box(uv, layout[box]), f"iris {box} centroid {uv} outside layout box {layout[box]}"
             report["iris_centroids_uv"] = cen
         assign_face(body, polys, fr, albedo_img)
-        bpy.context.view_layer.objects.active = body
-        bpy.ops.object.material_slot_remove_unused()
+        remove_unused_slots(body)
         assert not any(k in m.name for m in body.data.materials for k in DROPPED_AFTER_BAKE)
         for m in body.data.materials:
             m.name = RENAME.get(m.name, m.name)
         assert {m.name for m in body.data.materials} == {face_name, *RENAME.values()}, \
             f"unexpected materials {[m.name for m in body.data.materials]}"
-        cap = cap_scalp(body, centre, hair_bvhs([os.path.join(cache, h) for h in HAIRS]))
         retint(body, tops, shoes)
         flatten(body)
         keys = sorted(k.name for k in body.data.shape_keys.key_blocks[1:]) if body.data.shape_keys else []
         assert keys == sorted(EXPRESSIONS), f"{name}: morphs {keys}"
         tris = sum(len(p.vertices) - 2 for p in body.data.polygons)
-        out = os.path.join(cache, name + ".glb")
+        out = os.path.join(stage, name + ".glb")
         export(out, arm, body)
         subprocess.run(["node", os.path.join(FORGE, "stamp.mjs"), out, "--blender", bpy.app.version_string.split()[0],
                         "--blend-sha", hashlib.sha256(Path(__file__).read_bytes()).hexdigest()], check=True)
@@ -639,16 +647,19 @@ def blender_main(argv):
                                    "open_skin_edges": open_edges, "donor_joint_off_mm": joint_off_mm, "morphs": keys, "scalp_cap": cap,
                                    "materials": sorted(m.name for m in body.data.materials)}
     for fname, arr in shared.items():
-        save_png(arr, os.path.join(cache, fname))
+        save_png(arr, os.path.join(stage, fname))
     slots = {f"outfit:{n}": {
         "scene": f"res://studio-cache/{n}.glb", "kind": "wholeBodyOutfit", "slot": "outfit",
         "hideBodyRegions": REGIONS, "baseSkeleton": "char_elf_f_base", "cappedScalp": True,
         "faceMaterial": face_name, "rights": RIGHTS} for n in OUTFITS}
-    slots_path = os.path.join(cache, "elf_f_whole_body.slots.json")
+    slots_path = os.path.join(stage, "elf_f_whole_body.slots.json")
     Path(slots_path).write_text(json.dumps(slots, indent=2))
+    self_check(stage, cache, slots_path)
+    for f in os.listdir(stage):
+        os.replace(os.path.join(stage, f), os.path.join(cache, f))
+    os.rmdir(stage)
     report["sheet"] = render_sheet(args.sheet, cache, import_glb, reset, pixels, save_png, np)
     Path(cache, "whole_body_pilot_report.json").write_text(json.dumps(report, indent=2))
-    self_check(cache, slots_path)
     print(json.dumps(report, indent=2))
 
 
@@ -697,11 +708,11 @@ def render_sheet(sheet, cache, import_glb, reset, pixels, save_png, np):
                                     for h in (None, HAIRS[0])], "cols": ["front", "3/4", "side", "back", "face close-up", "crown 3/4-back close-up"]}
 
 
-def self_check(cache, slots_path):
+def self_check(stage, cache, slots_path):
     """Every pilot must pass the wholeBodyOutfit validator and its slot entry checkSlotMeta, or the run fails."""
     base, hairs = os.path.join(cache, BASE), ",".join(os.path.join(cache, h) for h in HAIRS)
     for name in OUTFITS:
-        r = subprocess.run(["node", os.path.join(FORGE, "validate.mjs"), os.path.join(cache, name + ".glb"),
+        r = subprocess.run(["node", os.path.join(FORGE, "validate.mjs"), os.path.join(stage, name + ".glb"),
                             "--kind", "wholeBodyOutfit", "--base-glb", base, "--hair-glb", hairs],
                            capture_output=True, text=True, check=False)
         print(r.stdout, end="")

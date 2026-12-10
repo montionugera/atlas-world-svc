@@ -522,9 +522,12 @@ function skinnedMeshNodes(doc) {
   return doc.getRoot().listNodes().filter((n) => n.getSkin() && n.getMesh());
 }
 
-/** World-space [x, y, z] of every vertex of a primitive under its node's world matrix. */
+/**
+ * World-space [x, y, z] of every vertex of a primitive at rest: a skinned mesh's vertices are already in bind
+ * (rest) space and its node transform is ignored (glTF spec); any other mesh goes through its node's world matrix.
+ */
 function worldPositions(node, prim) {
-  const m = node.getWorldMatrix();
+  const m = node.getSkin() ? [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] : node.getWorldMatrix();
   const acc = prim.getAttribute("POSITION");
   const out = [];
   const v = [0, 0, 0];
@@ -541,42 +544,69 @@ function worldPositions(node, prim) {
 
 const inBox = (u, v, [u0, v0, u1, v1]) => u >= u0 && u <= u1 && v >= v0 && v <= v1;
 const FACE_UV_SLACK = 1e-4;
+// Max |UV - front projection| of a standard-layout Face vertex (1% of the frame, ~2 mm).
+const FACE_UV_PROJECTION_TOLERANCE = 0.01;
 
 /**
- * Whole-body Face contract: a material named faceName on a skinned primitive, apart from at least one
- * body/outfit material, textured, with every TEXCOORD_0 in [0,1] and (standard layout) UVs inside both
- * eye boxes of the canonical faceUvLayout. Returns [rule, detail] pairs.
+ * Whole-body Face contract: an opaque, textured material named faceName on a skinned primitive, apart from at
+ * least one body/outfit material, with every TEXCOORD_0 in [0,1]. With a standard layout, every Face UV must equal
+ * the front projection of its rest position in the Head-anchored faceUvLayout frame (so a flipped or mirrored
+ * layout fails), and UVs must land in both eye boxes. Returns [rule, detail] pairs.
  */
-function checkFaceMaterial(doc, faceName, layout) {
-  const prims = skinnedMeshNodes(doc).flatMap((n) => n.getMesh().listPrimitives());
-  const face = prims.filter((p) => p.getMaterial()?.getName() === faceName);
+function checkFaceMaterial(doc, faceName, layout, anchor) {
+  const nodes = skinnedMeshNodes(doc);
+  const prims = nodes.flatMap((n) => n.getMesh().listPrimitives());
+  const face = nodes.flatMap((n) =>
+    n.getMesh().listPrimitives().filter((p) => p.getMaterial()?.getName() === faceName).map((p) => [n, p]),
+  );
   if (face.length === 0) return [["face-material", `no '${faceName}' material on a skinned mesh`]];
   const out = [];
   if (face.length === prims.length) {
     out.push(["face-material", `'${faceName}' is the only material (the face must be its own surface beside body/outfit)`]);
   }
-  if (face.some((p) => !p.getMaterial().getBaseColorTexture())) {
+  if (face.some(([, p]) => !p.getMaterial().getBaseColorTexture())) {
     out.push(["face-material", `'${faceName}' has no base colour texture`]);
   }
+  if (face.some(([, p]) => p.getMaterial().getAlphaMode() !== "OPAQUE")) {
+    out.push(["face-material", `'${faceName}' must be OPAQUE (overlays composite in the face shader)`]);
+  }
+  if (layout && !anchor) out.push(["face-uv", `no '${layout.anchorJoint}' joint to anchor the Face UV layout`]);
   const boxes = layout ? ["leftEye", "rightEye"] : [];
   const hits = Object.fromEntries(boxes.map((b) => [b, 0]));
   let outside = 0;
   let total = 0;
+  let offProjection = 0;
+  let worstOff = 0;
   const t = [0, 0];
-  for (const prim of face) {
+  for (const [node, prim] of face) {
     const uv = prim.getAttribute("TEXCOORD_0");
     if (!uv) {
       out.push(["face-uv", `'${faceName}' primitive has no TEXCOORD_0`]);
       continue;
     }
+    const pos = worldPositions(node, prim);
     for (let i = 0; i < uv.getCount(); i++) {
       uv.getElement(i, t);
       total++;
       if (t.some((c) => !(c >= -FACE_UV_SLACK && c <= 1 + FACE_UV_SLACK))) outside++;
       for (const b of boxes) if (inBox(t[0], t[1], layout[b])) hits[b]++;
+      if (layout && anchor) {
+        const [x0, x1] = layout.frameXM;
+        const [y0, y1] = layout.frameYAboveAnchorM.map((d) => anchor[1] + d);
+        const off = Math.max(Math.abs(t[0] - (pos[i][0] - x0) / (x1 - x0)), Math.abs(t[1] - (1 - (pos[i][1] - y0) / (y1 - y0))));
+        if (off > FACE_UV_PROJECTION_TOLERANCE) offProjection++;
+        worstOff = Math.max(worstOff, off);
+      }
     }
   }
   if (outside) out.push(["face-uv", `${outside}/${total} '${faceName}' UVs outside [0,1]`]);
+  if (offProjection) {
+    out.push([
+      "face-uv",
+      `${offProjection}/${total} '${faceName}' UVs off the standard front projection by > ${FACE_UV_PROJECTION_TOLERANCE} ` +
+        `(worst ${worstOff.toFixed(3)}; flipped, mirrored or not projected)`,
+    ]);
+  }
   for (const b of boxes) {
     if (total && !hits[b]) out.push(["face-uv", `no '${faceName}' UV inside the standard ${b} box [${layout[b].join(", ")}]`]);
   }
@@ -648,13 +678,22 @@ async function checkScalpClearance(doc, joints, hairGlbs, cfg) {
     const tris = meshTriangles(await loadGlb(hairPath));
     let worst = null;
     let under = 0;
+    let hits = 0;
     for (const v of crown) {
       let hit = Infinity;
       for (const [a, b, t] of tris) hit = Math.min(hit, rayTriangle(c, v.dir, a, b, t));
       if (hit === Infinity) continue;
+      hits++;
       const clearance = hit - v.r;
       if (clearance < cfg.minM) under++;
       if (!worst || clearance < worst.clearance) worst = { clearance, p: v.p };
+    }
+    if (hits < cfg.minCoverage * crown.length) {
+      out.push([
+        "scalp-clearance",
+        `${path.basename(hairPath)} covers ${hits}/${crown.length} crown rays (< ${cfg.minCoverage * 100}%): ` +
+          "not fitted on this rest pose (wrong space or offset?)",
+      ]);
     }
     if (worst && worst.clearance < cfg.minM) {
       out.push([
@@ -667,12 +706,13 @@ async function checkScalpClearance(doc, joints, hairGlbs, cfg) {
   return out;
 }
 
-/** Scene paths (that exist) of every hairPart entry: the wigs a capped scalp must clear. */
+/** Scene paths of every hairPart entry: the wigs a capped scalp must clear (an unpulled wig fails as not found). */
+// shortcut: every hairPart is fitted to every capped scalp (all wigs today are elf); scope by race once a second
+// race ships wigs.
 export function hairPartScenes(entries, repoRoot) {
   return Object.values(entries ?? {})
     .filter((e) => e?.kind === "hairPart" && typeof e.scene === "string" && e.scene !== "")
-    .map((e) => resolveScenePath(e.scene, repoRoot))
-    .filter((p) => existsSync(p));
+    .map((e) => resolveScenePath(e.scene, repoRoot));
 }
 
 function licenseLedgerHasEntry(ledgerPath, assetKey) {
@@ -964,14 +1004,16 @@ export async function validateGlb(glbPath, opts = {}) {
 
   // 5a2. Whole-body outfits (Option 1): one dedicated Face surface on the standard Face UV layout, and a capped
   // scalp that sits inside every fitted wig. There is no neck cut, so no neck-seam rule.
+  const { positions: restJoints } = restPoseFromDoc(doc);
   if (kindConfig.requireFaceMaterial) {
     const layout = kindConfig.standardFaceUvLayout ? config.faceUvLayout : null;
-    for (const [rule, detail] of checkFaceMaterial(doc, kindConfig.faceMaterialName ?? "Face", layout)) {
+    const anchor = layout ? restJoints.get(layout.anchorJoint) : undefined;
+    for (const [rule, detail] of checkFaceMaterial(doc, kindConfig.faceMaterialName ?? "Face", layout, anchor)) {
       report(rule, detail);
     }
   }
   if (kindConfig.cappedScalp) {
-    const { positions } = restPoseFromDoc(doc);
+    const positions = restJoints;
     for (const [rule, detail] of await checkScalpClearance(doc, positions, hairGlbs, config.scalpClearance)) {
       report(rule, detail);
     }

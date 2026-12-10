@@ -30,9 +30,18 @@ const PNG_1PX = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
   "base64",
 );
-const EYE_UVS = [
-  0.6, 0.5, 0.7, 0.55, 0.65, 0.6, 0.3, 0.5, 0.4, 0.55, 0.35, 0.6,
+// Face triangles over each eye; their UVs are the standard front projection: Head joint y 1.20, frame x
+// [-0.10, 0.10] and y [1.16, 1.36], glTF v down (u = (x + 0.1) / 0.2, v = 1 - (y - 1.16) / 0.2).
+const FACE_POS = [
+  0.03, 1.25, 0.08, 0.05, 1.25, 0.08, 0.04, 1.27, 0.08, -0.03, 1.25, 0.08,
+  -0.05, 1.25, 0.08, -0.04, 1.27, 0.08,
 ];
+const project = (pos) =>
+  Array.from({ length: pos.length / 3 }, (_, i) => [
+    (pos[i * 3] + 0.1) / 0.2,
+    1 - (pos[i * 3 + 1] - 1.16) / 0.2,
+  ]).flat();
+const EYE_UVS = project(FACE_POS);
 
 const translationOf = (name) =>
   ({
@@ -130,10 +139,7 @@ const BODY = {
 };
 const face = (uvs = EYE_UVS, extra = {}) => ({
   material: "Face",
-  positions: [
-    0.03, 1.23, 0.08, 0.05, 1.23, 0.08, 0.04, 1.25, 0.08, -0.03, 1.23, 0.08,
-    -0.05, 1.23, 0.08, -0.04, 1.25, 0.08,
-  ],
+  positions: FACE_POS,
   uvs,
   ...extra,
 });
@@ -278,6 +284,41 @@ test("slot: wholeBodyOutfit rejects a non-boolean cappedScalp, an empty faceMate
   );
 });
 
+test("slot: wholeBodyOutfit pins cappedScalp true, faceMaterial to the config name and all six regions", () => {
+  const bad = (extra) =>
+    checkSlotMeta("wholeBodyOutfit", { ...SLOT, ...extra }).join();
+  assert.match(bad({ cappedScalp: false }), /cappedScalp' must be true/);
+  assert.match(bad({ faceMaterial: "Skin" }), /faceMaterial' must be 'Face'/);
+  assert.match(
+    bad({ hideBodyRegions: ["head", "torso"] }),
+    /must be all of head, torso/,
+  );
+});
+
+test("slot: outfitPart keeps its contract: no head region, no whole-body fields", () => {
+  const part = {
+    slot: "outfit",
+    hideBodyRegions: ["torso"],
+    baseSkeleton: "b",
+    rights: "r",
+  };
+  assert.match(
+    checkSlotMeta("outfitPart", {
+      ...part,
+      hideBodyRegions: ["head", "torso"],
+    }).join(),
+    /only a whole-body kind may hide the head/,
+  );
+  assert.match(
+    checkSlotMeta("outfitPart", {
+      ...part,
+      cappedScalp: true,
+      faceMaterial: "Face",
+    }).join(),
+    /cappedScalp, faceMaterial only apply to whole-body kinds/,
+  );
+});
+
 test("slot: outfitPart / hairPart do not require the whole-body fields", () => {
   assert.deepEqual(
     checkSlotMeta("outfitPart", {
@@ -350,6 +391,30 @@ test("validate: Face UVs outside [0,1] or missing an eye box fail the standard l
   assert.doesNotMatch(noLeft.failures.join(), /rightEye box/);
 });
 
+test("validate: a vertically flipped or left/right mirrored Face layout fails the projection check", async () => {
+  const flipped = EYE_UVS.map((c, i) => (i % 2 ? 1 - c : c));
+  const mirrored = EYE_UVS.map((c, i) => (i % 2 ? c : 1 - c));
+  for (const uvs of [flipped, mirrored]) {
+    const r = await wholeBody(await writeOutfit({ prims: [BODY, face(uvs)] }));
+    assert.match(r.failures.join(), /UVs off the standard front projection/);
+  }
+});
+
+test("validate: a non-opaque Face fails", async () => {
+  const file = await writeOutfit();
+  const doc = await new NodeIO().read(file);
+  doc
+    .getRoot()
+    .listMaterials()
+    .find((m) => m.getName() === "Face")
+    .setAlphaMode("BLEND");
+  await new NodeIO().write(file, doc);
+  assert.match(
+    (await wholeBody(file)).failures.join(),
+    /'Face' must be OPAQUE/,
+  );
+});
+
 test("validate: a scalp through the wig, or within 3 mm of it, fails; a missing hair reference fails", async () => {
   const through = await wholeBody(await writeOutfit(), {
     hairGlbs: [await writeHair(CROWN_R - 0.002)],
@@ -368,6 +433,16 @@ test("validate: a scalp through the wig, or within 3 mm of it, fails; a missing 
   assert.deepEqual(loose.failures, []);
   const none = await wholeBody(await writeOutfit(), { hairGlbs: [] });
   assert.match(none.failures.join(), /needs fitted hair references/);
+});
+
+test("validate: a wig that misses the crown (wrong space or offset) fails instead of passing silently", async () => {
+  const far = await writeHair(-0.5); // the roof sits below the skull centre: every upward crown ray misses it
+  const r = await wholeBody(await writeOutfit(), { hairGlbs: [far] });
+  assert.match(r.failures.join(), /covers 0\/\d+ crown rays/);
+  const gone = await wholeBody(await writeOutfit(), {
+    hairGlbs: [path.join(TMP, "absent.glb")],
+  });
+  assert.match(gone.failures.join(), /absent\.glb not found/);
 });
 
 test("validate: core rest pose holds to 1.0 mm", async () => {
@@ -453,4 +528,15 @@ test("manifest: every hairPart entry is a wig the capped scalp must clear", asyn
   assert.match(tight.failures.join(), /outfit:elf_f_test: scalp-clearance/);
   const ok = await run({ "hair:ok": { kind: "hairPart", scene: HAIR_OK } });
   assert.doesNotMatch(ok.failures.join(), /outfit:elf_f_test: scalp-clearance/);
+  const unpulled = await run({
+    "hair:ok": { kind: "hairPart", scene: HAIR_OK },
+    "hair:unpulled": {
+      kind: "hairPart",
+      scene: path.join(TMP, "unpulled.glb"),
+    },
+  });
+  assert.match(
+    unpulled.failures.join(),
+    /outfit:elf_f_test: scalp-clearance: hair reference .*unpulled\.glb not found/,
+  );
 });

@@ -131,7 +131,8 @@
     "minM": 0.003,
     "targetM": 0.004,
     "centreJoints": ["Head", "head_end"],
-    "minElevationDeg": 10
+    "minElevationDeg": 10,
+    "minCoverage": 0.9
   },
   "pipelineClips": ["attack", "attack_2", "attack_3", "block", "block_idle", "cast", "death", "hit", "idle", "idle_look", "run", "walk"],
   "pipelineClipMap": {
