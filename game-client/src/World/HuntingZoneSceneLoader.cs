@@ -23,6 +23,10 @@ namespace AtlasWorld.Client.World
         public const uint CameraBlockerLayer = 1u << 5;
         public const uint CameraCollisionMask = SolidPropLayer | WalkableSurfaceLayer | CameraBlockerLayer;
         private const string PbrCalibratorPath = "res://src/World/PropPbrCalibrator.gd";
+        private const float FootprintMarginM = 0.15f;
+        private const float CameraBlockerMinHeightM = 0.5f;
+        private static readonly string[] FoliageSurfaceWords = { "leaf", "foliage", "canopy", "grass", "clover", "ivy", "flower", "blossom" };
+        private static readonly Dictionary<string, bool> FoliageById = new(StringComparer.Ordinal);
         private static GDScript? _pbrCalibrator;
 
         public sealed class Handle : IDisposable
@@ -82,16 +86,17 @@ namespace AtlasWorld.Client.World
                 var batcher = new ZoneAssetBatcher(biome);
                 foreach (var anchor in anchors)
                 {
-                    if (Hydrate(anchor, doc, batcher, biome, root))
+                    if (Hydrate(anchor, doc, batcher, biome, root, handle.ScatterExclusions))
                         handle.HydratedCount++;
                     else
                         handle.ProxyCount++;
                 }
+                AddFlaggedNodes(root, handle.ScatterExclusions);
                 if (biome != null)
-                    BiomeGrassCarpet.Scatter(doc, biome, batcher);
+                    BiomeGrassCarpet.Scatter(doc, biome, batcher, handle.ScatterExclusions);
                 handle.BatchedCount = batcher.InstanceCount;
                 handle.BatchCount = batcher.Flush(root);
-                if (biome != null && BiomeGrassCarpet.Build(doc, biome) is { } grass)
+                if (biome != null && BiomeGrassCarpet.Build(doc, biome, handle.ScatterExclusions) is { } grass)
                     root.AddChild(grass);
             }
             catch
@@ -100,7 +105,7 @@ namespace AtlasWorld.Client.World
                 throw;
             }
 
-            GD.Print($"[HuntingZoneSceneLoader] map={doc.MapId} scene={scene.ResourcePath} hydrated={handle.HydratedCount} proxies={handle.ProxyCount} batched={handle.BatchedCount} batches={handle.BatchCount} biome={doc.BiomeId ?? "-"}");
+            GD.Print($"[HuntingZoneSceneLoader] map={doc.MapId} scene={scene.ResourcePath} hydrated={handle.HydratedCount} proxies={handle.ProxyCount} batched={handle.BatchedCount} batches={handle.BatchCount} exclusions={handle.ScatterExclusions.Count} biome={doc.BiomeId ?? "-"}");
             return handle;
         }
 
@@ -115,7 +120,8 @@ namespace AtlasWorld.Client.World
         }
 
         /// <summary>Returns true when a real asset was hydrated, false when the labeled debug proxy was used.</summary>
-        private static bool Hydrate(ZoneAssetAnchor anchor, UnifiedMapDocument doc, ZoneAssetBatcher batcher, BiomeKit? biome, Node3D root)
+        private static bool Hydrate(ZoneAssetAnchor anchor, UnifiedMapDocument doc, ZoneAssetBatcher batcher, BiomeKit? biome, Node3D root,
+            List<Aabb> exclusions)
         {
             if (anchor.SnapToTerrain)
             {
@@ -125,9 +131,14 @@ namespace AtlasWorld.Client.World
 
             string id = anchor.ManifestId?.Trim() ?? "";
             PackedScene? scene = ResolveScene(id);
+            bool foliage = scene != null && IsFoliage(id, scene, biome);
             if (scene != null && anchor.Batch)
             {
-                AddCollider(anchor, batcher.Add(id, scene, anchor, root));
+                Aabb batched = batcher.Add(id, scene, anchor, root);
+                AddCollider(anchor, batched);
+                if (IsFlagged(anchor, WalkableSurfaceMetaKey))
+                    AddBody(anchor, "WalkableSurface", WalkableSurfaceLayer, new CollisionShape3D { Shape = new BoxShape3D { Size = batched.Size }, Position = batched.GetCenter() });
+                AddFootprint(anchor, batched, foliage ? batched : null, exclusions);
                 return true;
             }
             if (scene != null && anchor.ApplyPbrCalibration)
@@ -144,13 +155,162 @@ namespace AtlasWorld.Client.World
             anchor.AddChild(visual);
             if (hydrated && ZoneAssetBatcher.IsCleanKit(id))
                 HuntingZoneV3Lookdev.ApplyCleanKitMaterials(visual);
-            if (hydrated && biome?.FoliageMaterialFor(id) is { } foliage)
-                ApplyFoliage(visual, foliage);
+            if (hydrated && biome?.FoliageMaterialFor(id) is { } foliageMaterial)
+                ApplyFoliage(visual, foliageMaterial);
             if (hydrated)
                 StartSpin(anchor, visual);
 
-            AddCollider(anchor, LocalVisualAabb(anchor, visual));
+            Aabb local = LocalVisualAabb(anchor, visual);
+            AddCollider(anchor, local);
+            if (IsFlagged(anchor, WalkableSurfaceMetaKey))
+                AddWalkableTrimesh(root, anchor);
+            if (hydrated || IsFlagged(anchor, ScatterExclusionMetaKey))
+                AddFootprint(anchor, local, foliage ? MergedMeshAabb(anchor.GlobalTransform.AffineInverse(), visual, ZoneAssetBatcher.IsLeafMesh) ?? local : null, exclusions);
             return hydrated;
+        }
+
+        /// <summary>
+        /// Solid props exclude their whole footprint; foliage only a small trunk core (grass grows under a canopy) and
+        /// gets a camera-only canopy box so the third-person camera pulls in front of leaves instead of through them.
+        /// </summary>
+        private static void AddFootprint(ZoneAssetAnchor anchor, Aabb local, Aabb? canopy, List<Aabb> exclusions)
+        {
+            Aabb footprint = local;
+            if (canopy is { } leaves)
+            {
+                if (leaves.Size.Y >= CameraBlockerMinHeightM)
+                    AddBody(anchor, "CameraBlocker", CameraBlockerLayer, new CollisionShape3D { Shape = new BoxShape3D { Size = leaves.Size }, Position = leaves.GetCenter() });
+                if (!IsFlagged(anchor, ScatterExclusionMetaKey))
+                {
+                    Vector3 mid = local.GetCenter();
+                    float half = Mathf.Clamp(0.15f * Mathf.Min(local.Size.X, local.Size.Z), 0.1f, 0.35f);
+                    footprint = new Aabb(new Vector3(mid.X - half, local.Position.Y, mid.Z - half), new Vector3(half * 2f, local.Size.Y, half * 2f));
+                }
+            }
+            exclusions.Add((anchor.GlobalTransform * footprint).Grow(FootprintMarginM));
+        }
+
+        /// <summary>Foliage = the biome tints it as foliage, or any surface material is leaf/grass/flower-like.</summary>
+        private static bool IsFoliage(string id, PackedScene scene, BiomeKit? biome)
+        {
+            if (biome?.FoliageMaterialFor(id) != null)
+                return true;
+            if (FoliageById.TryGetValue(id, out bool known))
+                return known;
+            Node prototype = scene.Instantiate();
+            bool found = false;
+            try
+            {
+                foreach (Node n in prototype.FindChildren("*", nameof(MeshInstance3D), true, false))
+                {
+                    if (n is not MeshInstance3D { Mesh: { } mesh })
+                        continue;
+                    for (int s = 0; s < mesh.GetSurfaceCount() && !found; s++)
+                    {
+                        string name = (mesh.SurfaceGetMaterial(s)?.ResourceName ?? "").ToLowerInvariant();
+                        found = Array.Exists(FoliageSurfaceWords, w => name.Contains(w, StringComparison.Ordinal));
+                    }
+                    if (found)
+                        break;
+                }
+            }
+            finally
+            {
+                prototype.Free();
+            }
+            FoliageById[id] = found;
+            return found;
+        }
+
+        private static bool IsFlagged(Node node, string key) => node.HasMeta(key) && node.GetMeta(key).AsBool();
+
+        /// <summary>Non-anchor nodes flagged <see cref="WalkableSurfaceMetaKey"/> or <see cref="ScatterExclusionMetaKey"/>.</summary>
+        private static void AddFlaggedNodes(Node3D root, List<Aabb> exclusions)
+        {
+            var flagged = new List<Node3D>();
+            var stack = new Stack<Node>();
+            stack.Push(root);
+            while (stack.Count > 0)
+            {
+                Node n = stack.Pop();
+                if (n is Node3D n3 && n is not ZoneAssetAnchor && (IsFlagged(n, WalkableSurfaceMetaKey) || IsFlagged(n, ScatterExclusionMetaKey)))
+                    flagged.Add(n3);
+                foreach (Node c in n.GetChildren())
+                    stack.Push(c);
+            }
+
+            Transform3D toRoot = root.GlobalTransform.AffineInverse();
+            foreach (Node3D node in flagged)
+            {
+                bool walkable = IsFlagged(node, WalkableSurfaceMetaKey);
+                if (node is MultiMeshInstance3D { Multimesh: { Mesh: { } mesh } mm } mmi)
+                {
+                    Aabb box = mesh.GetAabb();
+                    StaticBody3D? body = walkable ? NewBody($"WalkableSurface_{node.Name}", WalkableSurfaceLayer) : null;
+                    for (int i = 0; i < mm.InstanceCount; i++)
+                    {
+                        Transform3D world = mmi.GlobalTransform * mm.GetInstanceTransform(i);
+                        exclusions.Add((world * box).Grow(FootprintMarginM));
+                        if (body == null)
+                            continue;
+                        // Scale goes into the box size and the shape keeps rotation only: physics shapes reject non-uniform scale.
+                        Transform3D rel = toRoot * world;
+                        body.AddChild(new CollisionShape3D
+                        {
+                            Shape = new BoxShape3D { Size = (box.Size * rel.Basis.Scale).Abs() },
+                            Transform = new Transform3D(rel.Basis.Orthonormalized(), rel * box.GetCenter()),
+                        });
+                    }
+                    if (body != null)
+                        root.AddChild(body);
+                    continue;
+                }
+                if (MergedMeshAabb(Transform3D.Identity, node, null) is { } footprint)
+                    exclusions.Add(footprint.Grow(FootprintMarginM));
+                else
+                    GD.PushWarning($"[HuntingZoneSceneLoader] '{node.GetPath()}' is flagged but has no meshes");
+                if (walkable)
+                    AddWalkableTrimesh(root, node);
+            }
+        }
+
+        /// <summary>One concave body of every mesh under <paramref name="node"/>, faces baked into zone-root space (scale-safe).</summary>
+        private static void AddWalkableTrimesh(Node3D root, Node3D node)
+        {
+            Transform3D toRoot = root.GlobalTransform.AffineInverse();
+            var faces = new List<Vector3>();
+            var stack = new Stack<Node>();
+            stack.Push(node);
+            while (stack.Count > 0)
+            {
+                Node n = stack.Pop();
+                if (n is MeshInstance3D { Mesh: { } mesh } mi)
+                {
+                    Transform3D rel = toRoot * mi.GlobalTransform;
+                    foreach (Vector3 v in mesh.GetFaces())
+                        faces.Add(rel * v);
+                }
+                foreach (Node c in n.GetChildren())
+                    stack.Push(c);
+            }
+            if (faces.Count == 0)
+            {
+                GD.PushWarning($"[HuntingZoneSceneLoader] '{node.GetPath()}' is walkable_surface but has no meshes; no collider");
+                return;
+            }
+            StaticBody3D body = NewBody($"WalkableSurface_{node.Name}", WalkableSurfaceLayer);
+            body.AddChild(new CollisionShape3D { Shape = new ConcavePolygonShape3D { Data = faces.ToArray() } });
+            root.AddChild(body);
+        }
+
+        private static StaticBody3D NewBody(string name, uint layer) =>
+            new() { Name = name, CollisionLayer = layer, CollisionMask = 0 };
+
+        private static void AddBody(Node3D parent, string name, uint layer, CollisionShape3D shape)
+        {
+            StaticBody3D body = NewBody(name, layer);
+            body.AddChild(shape);
+            parent.AddChild(body);
         }
 
         private static void ApplyFoliage(Node visual, ShaderMaterial foliage)
@@ -237,25 +397,30 @@ namespace AtlasWorld.Client.World
 
         internal static Aabb LocalVisualAabb(Node3D anchor, Node3D visual)
         {
-            Transform3D toAnchor = anchor.GlobalTransform.AffineInverse();
+            if (MergedMeshAabb(anchor.GlobalTransform.AffineInverse(), visual, null) is { } found)
+                return found;
+            GD.PushWarning($"[HuntingZoneSceneLoader] '{anchor.GetPath()}' has no meshes; collider uses a 1 m box");
+            return new Aabb(new Vector3(-0.5f, 0f, -0.5f), Vector3.One);
+        }
+
+        /// <summary>Merged bounds of the meshes under <paramref name="from"/> (optionally only those passing <paramref name="include"/>), in <paramref name="toSpace"/> * global space.</summary>
+        private static Aabb? MergedMeshAabb(Transform3D toSpace, Node from, Func<Mesh, bool>? include)
+        {
             Aabb? merged = null;
             var stack = new Stack<Node>();
-            stack.Push(visual);
+            stack.Push(from);
             while (stack.Count > 0)
             {
                 Node n = stack.Pop();
-                if (n is MeshInstance3D vi)
+                if (n is MeshInstance3D vi && (include == null || (vi.Mesh is { } mesh && include(mesh))))
                 {
-                    Aabb local = (toAnchor * vi.GlobalTransform) * vi.GetAabb();
-                    merged = merged is { } m ? m.Merge(local) : local;
+                    Aabb box = (toSpace * vi.GlobalTransform) * vi.GetAabb();
+                    merged = merged is { } m ? m.Merge(box) : box;
                 }
                 foreach (Node c in n.GetChildren())
                     stack.Push(c);
             }
-            if (merged is { } found)
-                return found;
-            GD.PushWarning($"[HuntingZoneSceneLoader] '{anchor.GetPath()}' has no meshes; collider uses a 1 m box");
-            return new Aabb(new Vector3(-0.5f, 0f, -0.5f), Vector3.One);
+            return merged;
         }
     }
 }

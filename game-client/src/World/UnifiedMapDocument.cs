@@ -1021,8 +1021,17 @@ namespace AtlasWorld.Client.World
 
             foreach (var o in _authoredStaticObstacles)
             {
-                if (!StaticObstacles.Exists(e => e.Id == o.Id))
-                    StaticObstacles.Add(o);
+                if (StaticObstacles.Exists(e => e.Id == o.Id))
+                    continue;
+                StaticObstacles.Add(o);
+                var worldRect = new Rect2(
+                    (o.MinX - serverCenter.X) * serverCoordScale,
+                    (o.MinY - serverCenter.Y) * serverCoordScale,
+                    (o.MaxX - o.MinX) * serverCoordScale,
+                    (o.MaxY - o.MinY) * serverCoordScale);
+                Vector2 mid = worldRect.GetCenter();
+                float groundY = TerrainElevation.SampleBaseTerrainHeight(mid.X, mid.Y, this);
+                IndexWorldRect(new SpatialObstacleRecord(o.Id, worldRect, groundY - 1.0f, groundY + 5.0f, o));
             }
         }
 
@@ -1210,8 +1219,12 @@ namespace AtlasWorld.Client.World
                 MaxY = Mathf.Round(syMax * 10f) / 10f,
             };
             StaticObstacles.Add(obs);
+            IndexWorldRect(new SpatialObstacleRecord(id, worldRect, minHeightY, maxHeightY, obs));
+        }
 
-            var record = new SpatialObstacleRecord(id, worldRect, minHeightY, maxHeightY, obs);
+        private void IndexWorldRect(SpatialObstacleRecord record)
+        {
+            Rect2 worldRect = record.WorldRect;
             Vector2I minCell = WorldToObstacleCell(worldRect.Position.X, worldRect.Position.Y);
             Vector2I maxCell = WorldToObstacleCell(worldRect.Position.X + worldRect.Size.X, worldRect.Position.Y + worldRect.Size.Y);
 

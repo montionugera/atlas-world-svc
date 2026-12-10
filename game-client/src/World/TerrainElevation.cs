@@ -947,8 +947,23 @@ namespace AtlasWorld.Client.World
         /// reachable from <paramref name="currentY"/> (within <see cref="MaxStepUpM"/>), else <see cref="SampleHeight"/>.
         /// NaN <paramref name="currentY"/> takes the highest walkable surface. Null <paramref name="world"/> means terrain only.
         /// </summary>
-        public static float SampleWalkableHeight(float x, float z, UnifiedMapDocument? doc, World3D? world, float currentY = float.NaN) =>
-            SampleHeight(x, z, doc, currentY);
+        public static float SampleWalkableHeight(float x, float z, UnifiedMapDocument? doc, World3D? world, float currentY = float.NaN)
+        {
+            float terrain = SampleHeight(x, z, doc, currentY);
+            return WalkableSurfaceHit(x, z, terrain, world, currentY) is { } hit ? Mathf.Max(terrain, hit) : terrain;
+        }
+
+        /// <summary>Top of the highest <see cref="HuntingZoneSceneLoader.WalkableSurfaceLayer"/> collider at (x, z) a walker at <paramref name="currentY"/> can step onto.</summary>
+        private static float? WalkableSurfaceHit(float x, float z, float terrainY, World3D? world, float currentY)
+        {
+            if (world?.DirectSpaceState is not { } space)
+                return null;
+            float fromY = float.IsNaN(currentY) ? terrainY + 100f : currentY + MaxStepUpM;
+            var query = PhysicsRayQueryParameters3D.Create(new Vector3(x, fromY, z), new Vector3(x, Mathf.Min(fromY, terrainY) - 1f, z),
+                HuntingZoneSceneLoader.WalkableSurfaceLayer);
+            Godot.Collections.Dictionary hit = space.IntersectRay(query);
+            return hit.Count == 0 ? null : hit["position"].AsVector3().Y;
+        }
 
         /// <summary>
         /// One locomotion step: obstacle grid collision, then walkable-surface grounding (which bypasses the terrain
@@ -957,6 +972,13 @@ namespace AtlasWorld.Client.World
         public static Vector2 ResolveWalkableMove(float curX, float curZ, float nextX, float nextZ, UnifiedMapDocument? doc,
             World3D? world, float curY, out float groundY)
         {
+            Vector2 next = doc?.ResolveObstacleCollision(curX, curZ, nextX, nextZ, 0.26f, curY) ?? new Vector2(nextX, nextZ);
+            float terrain = SampleHeight(next.X, next.Y, doc, curY);
+            if (WalkableSurfaceHit(next.X, next.Y, terrain, world, curY) is { } deck)
+            {
+                groundY = Mathf.Max(terrain, deck);
+                return next;
+            }
             Vector2 r = ResolveSteepSlopeMove(curX, curZ, nextX, nextZ, doc, out _, out _, curY);
             groundY = SampleWalkableHeight(r.X, r.Y, doc, world, curY);
             return r;
