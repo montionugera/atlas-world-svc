@@ -662,10 +662,7 @@ impl MapConfig {
 
     /// Hearthbloom meadow maps are plain grass (the no-zone default); every other map keeps
     /// map-for-play's Ice/Sand/Mud layout.
-    fn terrain_zones_for_map(map_id: &str, has_map_kind: bool) -> Vec<TerrainZone> {
-        if has_map_kind {
-            return Vec::new();
-        }
+    fn terrain_zones_for_map(map_id: &str) -> Vec<TerrainZone> {
         match map_id {
             "clover-south-gate" => Vec::new(),
             _ => Self::default_play_terrain_zones(),
@@ -835,7 +832,11 @@ impl MapConfig {
             height_terraces: doc.height_terraces,
             spawn_areas: doc.spawn_areas,
             static_obstacles: doc.static_obstacles,
-            terrain_zones: Self::terrain_zones_for_map(resolved_id, doc.map_kind.is_some()),
+            terrain_zones: if doc.map_kind.is_some() {
+                Vec::new()
+            } else {
+                Self::terrain_zones_for_map(resolved_id)
+            },
             player_spawn: doc.player_spawn.map(|p| (p.x, p.y)),
             dungeon_portals: Self::portals_for_map(resolved_id),
             height_grid,
