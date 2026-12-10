@@ -3030,5 +3030,11 @@
     "title": "Wave 1B: Godot 4.7 whole-body outfit swap runtime with face shader (eye color/heterochromia/eyebrows), wardrobe UI integration, and ModularOutfitVerify test harness updates",
     "created_at": "2026-12-10T09:14:47.786086+00:00",
     "promoted_to": "F-402"
+  },
+  {
+    "id": "I-491",
+    "title": "Wave 2 whole-body hero outfits (glaze singer + silvercrest vanguard) with 100% mouthless face",
+    "created_at": "2026-12-10T14:19:15.551350+00:00",
+    "promoted_to": null
   }
 ]
