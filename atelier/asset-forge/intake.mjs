@@ -157,8 +157,9 @@ export function checkSlotMeta(kind, meta, config = loadConfig()) {
     if (meta.cappedScalp !== undefined && meta.cappedScalp !== Boolean(kindConfig.cappedScalp)) {
       failures.push(`slot: ${kind} 'cappedScalp' must be ${Boolean(kindConfig.cappedScalp)}`);
     }
-    if (isText(meta.faceMaterial) && meta.faceMaterial !== kindConfig.faceMaterialName) {
-      failures.push(`slot: ${kind} 'faceMaterial' must be '${kindConfig.faceMaterialName}'`);
+    const faceName = kindConfig.faceMaterialName ?? "Face"; // validate.mjs uses the same default
+    if (isText(meta.faceMaterial) && meta.faceMaterial !== faceName) {
+      failures.push(`slot: ${kind} 'faceMaterial' must be '${faceName}'`);
     }
   } else {
     const wholeOnly = ["cappedScalp", "faceMaterial"].filter((f) => meta[f] !== undefined);

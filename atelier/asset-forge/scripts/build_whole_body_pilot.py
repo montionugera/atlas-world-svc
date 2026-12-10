@@ -616,10 +616,10 @@ def blender_main(argv):
         open_edges = open_skin_edges(body)
         assert open_edges == 0, f"{name}: {open_edges} open skin edges (the whole-body skin must be closed)"
         fr = frame(head_z)
-        albedo, mask, brow = bake_face(body, fr, tmp)
-        drop_material_polys(body, DROPPED_AFTER_BAKE)
         cap = cap_scalp(body, centre, hair_bvhs([os.path.join(cache, h) for h in HAIRS]))
-        polys = face_polys(body, fr)  # after the cap: Face UVs project the final rest positions
+        albedo, mask, brow = bake_face(body, fr, tmp)  # after the cap: bake and Face UVs see the final rest shape
+        drop_material_polys(body, DROPPED_AFTER_BAKE)
+        polys = face_polys(body, fr)
         albedo_img = packed_png(albedo, tmp + ".face.png")
         if shared is None:
             shared = {"iris_mask_standard.png": mask, **eyebrows(brow, fr)}

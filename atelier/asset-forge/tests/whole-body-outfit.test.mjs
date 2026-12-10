@@ -3,7 +3,13 @@
 // Fixtures are built in memory, so nothing depends on the gitignored studio-cache.
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -61,6 +67,7 @@ async function writeSkinned(
     parents = MESHY.parents,
     extras = [],
     nudge = {},
+    meshNodeOffset = [0, 0, 0],
   },
 ) {
   const doc = new Document();
@@ -109,7 +116,13 @@ async function writeSkinned(
       prim.setAttribute("TEXCOORD_0", acc("VEC2", new Float32Array(p.uvs)));
     mesh.addPrimitive(prim);
   }
-  rig.addChild(doc.createNode("WholeBody").setMesh(mesh).setSkin(skin));
+  rig.addChild(
+    doc
+      .createNode("WholeBody")
+      .setTranslation(meshNodeOffset)
+      .setMesh(mesh)
+      .setSkin(skin),
+  );
   await new NodeIO().write(file, doc);
   return file;
 }
@@ -255,6 +268,39 @@ test("config: wholeBodyOutfit carries the Option 1 contract", () => {
   assert.ok(
     scalpClearance.minM >= 0.003 &&
       scalpClearance.targetM >= scalpClearance.minM,
+  );
+  assert.ok(scalpClearance.minCoverage > 0 && scalpClearance.minCoverage <= 1);
+});
+
+test("validate: the crown and Face checks read a skinned mesh in bind space (node transform ignored, per glTF)", async () => {
+  const r = await wholeBody(await writeOutfit({ meshNodeOffset: [0, 5, 0] }));
+  const owned = rules(r).filter((id) =>
+    ["scalp-clearance", "face-uv"].includes(id),
+  );
+  assert.deepEqual(owned, []);
+});
+
+test("validate: a broken scalpClearance or faceUvLayout config fails closed", async () => {
+  const dir = mkdtempSync(path.join(TMP, "cfg-"));
+  const raw = JSON.parse(
+    readFileSync(path.join(HERE, "..", "forge.config.json"), "utf8"),
+  );
+  delete raw.scalpClearance.minCoverage;
+  raw.faceUvLayout.frameXM = [0, 0];
+  writeFileSync(path.join(dir, "forge.config.json"), JSON.stringify(raw));
+  cpSync(
+    path.join(HERE, "..", "rig-reference"),
+    path.join(dir, "rig-reference"),
+    { recursive: true },
+  );
+  const r = await wholeBody(await writeOutfit(), { configDir: dir });
+  assert.match(
+    r.failures.join(),
+    /scalpClearance config needs minM > 0 and minCoverage/,
+  );
+  assert.match(
+    r.failures.join(),
+    /faceUvLayout frame must have a positive width and height/,
   );
 });
 

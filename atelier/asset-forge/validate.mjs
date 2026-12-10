@@ -571,6 +571,10 @@ function checkFaceMaterial(doc, faceName, layout, anchor) {
     out.push(["face-material", `'${faceName}' must be OPAQUE (overlays composite in the face shader)`]);
   }
   if (layout && !anchor) out.push(["face-uv", `no '${layout.anchorJoint}' joint to anchor the Face UV layout`]);
+  const span = (r) => Array.isArray(r) && r.length === 2 && r[1] - r[0] > 0;
+  if (layout && !(span(layout.frameXM) && span(layout.frameYAboveAnchorM))) {
+    return [...out, ["face-uv", "faceUvLayout frame must have a positive width and height"]];
+  }
   const boxes = layout ? ["leftEye", "rightEye"] : [];
   const hits = Object.fromEntries(boxes.map((b) => [b, 0]));
   let outside = 0;
@@ -653,6 +657,9 @@ function meshTriangles(doc) {
  */
 async function checkScalpClearance(doc, joints, hairGlbs, cfg) {
   if (!hairGlbs?.length) return [["scalp-clearance", "capped scalp needs fitted hair references (hairGlbs / --hair-glb)"]];
+  if (!(cfg?.minM > 0) || !(cfg.minCoverage > 0 && cfg.minCoverage <= 1)) {
+    return [["scalp-clearance", "scalpClearance config needs minM > 0 and minCoverage in (0, 1]"]];
+  }
   const centres = cfg.centreJoints.map((j) => joints.get(j));
   if (centres.some((c) => !c)) return [["scalp-clearance", `missing skull centre joint(s) ${cfg.centreJoints.join(", ")}`]];
   const c = [0, 1, 2].map((k) => centres.reduce((sum, p) => sum + p[k], 0) / centres.length);
