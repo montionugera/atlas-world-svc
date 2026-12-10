@@ -45,14 +45,21 @@ DONOR = "HairSample_Female.vrm"
 BASE = "char_elf_f_base.glb"
 HAIRS = ("hair_elf_long_wave.glb", "hair_elf_glaze_bob.glb")
 REGIONS = ["head", "torso", "arms", "legs", "hands", "feet"]
+SLOTS = "elf_f_whole_body.slots.json"
 RIGHTS = f"CC0 (VRoid Studio sample {DONOR}, via {BASE}); F-401 build_whole_body_pilot.py"
-# Outfit palettes: (Tops multiply tint, Shoes multiply tint) over the donor cloth luminance.
-OUTFITS = {"elf_f_hearthbloom_scout": ((1.00, 0.66, 0.40), (0.62, 0.42, 0.28)),
-           "elf_f_silvercrest_vanguard": ((0.66, 0.76, 1.00), (0.36, 0.40, 0.50))}
+# Outfit palettes: (Tops multiply tint, Shoes multiply tint) over the donor cloth luminance. The hero outfits
+# (elf_f_glaze_singer, elf_f_silvercrest_vanguard) come from build_whole_body_wave2.py on top of this scout.
+OUTFITS = {"elf_f_hearthbloom_scout": ((1.00, 0.66, 0.40), (0.62, 0.42, 0.28))}
 RENAME = {"F00_002_02_Body_00_SKIN": "Body_SKIN", "F00_000_00_Face_00_SKIN": "Head_SKIN",
           "F00_002_01_Tops_01_CLOTH": "Outfit_CLOTH", "F00_002_01_Shoes_01_CLOTH": "Shoes_CLOTH"}
 FACE_SKIN = "F00_000_00_Face_00_SKIN"
-DROPPED_AFTER_BAKE = ("FaceBrow", "FaceEyeline", "FaceEyelash", "EyeHighlight", "EyeExtra")
+DROPPED_AFTER_BAKE = ("FaceBrow", "FaceEyeline", "FaceEyelash", "EyeHighlight", "EyeExtra", "FaceMouth")
+NOT_BAKED = ("FaceBrow", "FaceMouth")
+MOUTH_SLIT_VERTS = 32  # HairSample_Female.vrm: the open mouth slit loop on FACE_SKIN
+MOUTH_ZONE_M = (0.02, 0.012)  # half width, half height around the slit: flattened, and its polygons all join Face
+MOUTH_RING = 1.7  # the cheek/chin ring the flat mouth surface is fitted to, in MOUTH_ZONE_M ellipse units
+MOUTH_UV = ((0.38, 0.62), (0.68, 0.85))  # canonical mouth patch on the Face layout: u, glTF v (rows top-down)
+MOUTH_TOL = 0.10  # a mouth-patch texel this far off the patch's median skin colour is a lip line or gloss
 FACE_FRONT_MIN = 0.3  # a face-skin polygon joins Face when its normal faces the camera at least this much
 WELD_M = 1e-5  # the donor's Face/Body seam and UV-split vertices coincide exactly
 REST_TOL_M = 0.001
@@ -61,6 +68,108 @@ BAKE_PX = 1024
 
 def read_json(path):
     return json.loads(Path(path).read_text())
+
+
+def merge_slots(path, entries):
+    """The slot sidecar with `entries` replacing only their own keys: other builders' outfits survive a rebuild."""
+    doc = read_json(path) if os.path.exists(path) else {}
+    doc.update(entries)
+    return doc
+
+
+def outfit_slot(name, rights):
+    return {"scene": f"res://studio-cache/{name}.glb", "kind": "wholeBodyOutfit", "slot": "outfit",
+            "hideBodyRegions": REGIONS, "baseSkeleton": "char_elf_f_base", "cappedScalp": True,
+            "faceMaterial": read_json(os.path.join(FORGE, "forge.config.json"))["kinds"]["wholeBodyOutfit"][
+                "faceMaterialName"], "rights": rights}
+
+
+def mouth_patch(rows):
+    """The MOUTH_UV texels of an image given as rows top-down (lists or a numpy array)."""
+    h, w = len(rows), len(rows[0])
+    (u0, u1), (v0, v1) = MOUTH_UV
+    return [row[int(u0 * w):math.ceil(u1 * w)] for row in rows[int(v0 * h):math.ceil(v1 * h)]]
+
+
+def mouth_defects(rows, tol=MOUTH_TOL):
+    """Mouth-patch texels more than `tol` off the patch's median skin colour on any channel (a painted lip line or
+    gloss highlight). [] = mouthless."""
+    px = [tuple(float(c) for c in p[:3]) for row in mouth_patch(rows) for p in row]
+    med = [sorted(ch)[len(ch) // 2] for ch in zip(*px)]
+    return [p for p in px if max(abs(a - b) for a, b in zip(p, med)) > tol]
+
+
+def inpaint_mouth(albedo, np, tol=MOUTH_TOL / 5, grow=3, rounds=400, margin=12):
+    """Overpaint the painted lips in the MOUTH_UV patch of a bottom-up RGBA array, in place: texels off the patch's
+    median skin colour (grown by `grow` px) are refilled by harmonic averaging from the clean skin around them, the
+    window reaching `margin` px past the patch so a masked texel at its edge continues the real skin outside."""
+    rows = albedo[::-1]
+    h, w = rows.shape[:2]
+    (u0, u1), (v0, v1) = MOUTH_UV
+    r0, r1, c0, c1 = int(v0 * h), math.ceil(v1 * h), int(u0 * w), math.ceil(u1 * w)
+    win = rows[r0 - margin:r1 + margin, c0 - margin:c1 + margin, :3]
+    patch = win[margin:-margin, margin:-margin]
+    med = np.median(patch.reshape(-1, 3), axis=0)
+    bad = np.zeros(win.shape[:2], dtype=bool)
+    bad[margin:-margin, margin:-margin] = np.abs(patch - med).max(-1) > tol
+    for _ in range(grow):
+        p = np.pad(bad, 1)
+        bad = bad | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+    fill = win.copy()
+    fill[bad] = med
+    for _ in range(rounds):
+        p = np.pad(fill, ((1, 1), (1, 1), (0, 0)), mode="edge")
+        fill[bad] = ((p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]) / 4)[bad]
+    win[...] = fill
+    return int(bad.sum())
+
+
+# ---- Blender helpers shared with build_whole_body_wave2.py -------------------------------------------
+def reset():
+    import bpy
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def import_glb(path):
+    import bpy
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=path, bone_heuristic="BLENDER")
+    new = [o for o in bpy.data.objects if o not in before]
+    for o in new:
+        if o.type == "MESH" and not o.vertex_groups:  # importer bone-shape icospheres
+            bpy.data.objects.remove(o, do_unlink=True)
+    new = [o for o in bpy.data.objects if o not in before]
+    arm = next(o for o in new if o.type == "ARMATURE")
+    arm.animation_data_clear()
+    arm.data.pose_position = "REST"
+    return arm, [o for o in new if o.type == "MESH"]
+
+
+def joint(arm, name):
+    return arm.matrix_world @ arm.data.bones[name].head_local
+
+
+def image_of(mat):
+    """The base-colour image of a material (the donor's MToon graph also carries normal/matcap images)."""
+    nodes = [n for n in (mat.node_tree.nodes if mat.node_tree else ()) if n.type == "TEX_IMAGE" and n.image]
+    linked = [n for n in nodes if any(lk.to_socket.name == "Base Color" for lk in n.outputs[0].links)]
+    pick = linked or nodes
+    return pick[0].image if pick else None
+
+
+def pixels(img):
+    import numpy as np
+    return np.array(img.pixels[:], dtype=np.float32).reshape(img.size[1], img.size[0], 4)
+
+
+def save_png(arr, path):
+    import bpy
+    import numpy as np
+    img = bpy.data.images.new(os.path.basename(path), arr.shape[1], arr.shape[0], alpha=True)
+    img.pixels[:] = np.clip(arr, 0, 1).ravel()
+    img.filepath_raw, img.file_format = path, "PNG"
+    img.save()
+    bpy.data.images.remove(img)
 
 
 def blender_main(argv):
@@ -74,7 +183,10 @@ def blender_main(argv):
     ap.add_argument("--cache-dir", required=True)
     ap.add_argument("--donors", default=DONORS)
     ap.add_argument("--sheet", required=True)
+    ap.add_argument("--only", nargs="+", choices=sorted(OUTFITS), default=sorted(OUTFITS),
+                    help="outfits to rebuild; every other outfit's GLB and slot entry is left untouched")
     args = ap.parse_args(argv)
+    built = {n: OUTFITS[n] for n in args.only}
     cache = os.path.abspath(args.cache_dir)
     check_license(os.path.join(args.donors, DONOR))
     config = read_json(os.path.join(FORGE, "forge.config.json"))
@@ -82,42 +194,6 @@ def blender_main(argv):
     face_name = config["kinds"]["wholeBodyOutfit"]["faceMaterialName"]
     masters = set(read_json(os.path.join(FORGE, config["kinds"]["wholeBodyOutfit"]["masterRig"]))["joints"])
     engines = {e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items}
-
-    def reset():
-        bpy.ops.wm.read_factory_settings(use_empty=True)
-
-    def import_glb(path):
-        before = set(bpy.data.objects)
-        bpy.ops.import_scene.gltf(filepath=path, bone_heuristic="BLENDER")
-        new = [o for o in bpy.data.objects if o not in before]
-        for o in new:
-            if o.type == "MESH" and not o.vertex_groups:  # importer bone-shape icospheres
-                bpy.data.objects.remove(o, do_unlink=True)
-        new = [o for o in bpy.data.objects if o not in before]
-        arm = next(o for o in new if o.type == "ARMATURE")
-        arm.animation_data_clear()
-        arm.data.pose_position = "REST"
-        return arm, [o for o in new if o.type == "MESH"]
-
-    def joint(arm, name):
-        return arm.matrix_world @ arm.data.bones[name].head_local
-
-    def image_of(mat):
-        """The base-colour image of a material (the donor's MToon graph also carries normal/matcap images)."""
-        nodes = [n for n in (mat.node_tree.nodes if mat.node_tree else ()) if n.type == "TEX_IMAGE" and n.image]
-        linked = [n for n in nodes if any(lk.to_socket.name == "Base Color" for lk in n.outputs[0].links)]
-        pick = linked or nodes
-        return pick[0].image if pick else None
-
-    def pixels(img):
-        return np.array(img.pixels[:], dtype=np.float32).reshape(img.size[1], img.size[0], 4)
-
-    def save_png(arr, path):
-        img = bpy.data.images.new(os.path.basename(path), arr.shape[1], arr.shape[0], alpha=True)
-        img.pixels[:] = np.clip(arr, 0, 1).ravel()
-        img.filepath_raw, img.file_format = path, "PNG"
-        img.save()
-        bpy.data.images.remove(img)
 
     def packed_png(arr, path):
         """An image the exporter embeds byte-for-byte: written to disk, loaded, packed, file removed."""
@@ -324,12 +400,72 @@ def blender_main(argv):
         bm.free()
         return n
 
+    def seal_mouth(body, head):
+        """Close the donor's open mouth slit with skin triangles across its rim (no new vertices, so every morph
+        is untouched); the inner FaceMouth surface is dropped after the bake, leaving the skin closed."""
+        names = [m.name for m in body.data.materials]
+        skin, skins = names.index(FACE_SKIN), {i for i, n in enumerate(names) if n.endswith("_SKIN")}
+        bm = bmesh.new()
+        bm.from_mesh(body.data)
+        uv = bm.loops.layers.uv.active
+        mw = body.matrix_world
+
+        def at_mouth(v):
+            c = mw @ v.co
+            return abs(c.x) < 0.03 and -0.03 < c.z - head.z < 0.04 and c.y < head.y
+
+        rim = [e for e in bm.edges if sum(f.material_index in skins for f in e.link_faces) == 1
+               and any(f.material_index == skin for f in e.link_faces) and all(at_mouth(v) for v in e.verts)]
+        ring = {v for e in rim for v in e.verts}
+        assert len(ring) == MOUTH_SLIT_VERTS, f"mouth slit rim has {len(ring)} vertices, expected {MOUTH_SLIT_VERTS}"
+        new = [g for g in bmesh.ops.triangle_fill(bm, use_beauty=True, use_dissolve=False, edges=rim)["geom"]
+               if isinstance(g, bmesh.types.BMFace)]
+        assert new, "mouth slit fill produced no faces"
+        for f in new:
+            f.material_index, f.smooth = skin, True
+            if (mw.to_3x3() @ f.normal).y > 0:
+                f.normal_flip()
+            for lp in f.loops:
+                src = next(o for o in lp.vert.link_loops if o.face.material_index == skin and o.face not in new)
+                lp[uv].uv = src[uv].uv
+        centre = sum((mw @ v.co for v in ring), Vector()) / len(ring)
+        bm.to_mesh(body.data)
+        bm.free()
+        return {"rim_verts": len(ring), "fill_tris": len(new), **flatten_mouth(body, centre), "centre": centre[:]}
+
+    def flatten_mouth(body, centre):
+        """The lips still bulge around the sealed slit and shade as lips: every vertex inside the MOUTH_ZONE_M
+        ellipse (curled-in lips too) is laid onto a quadratic depth surface y = f(x, z) fitted to the cheek/chin
+        ring around it, blended out over the zone's outer quarter; the same offset goes on every shape key."""
+        me, mw = body.data, body.matrix_world
+        inv = mw.to_3x3().inverted()
+        world = [mw @ v.co for v in me.vertices]
+        ell = [math.hypot((c.x - centre.x) / MOUTH_ZONE_M[0], (c.z - centre.z) / MOUTH_ZONE_M[1]) for c in world]
+        ring = [c for c, d in zip(world, ell) if 1.0 <= d <= MOUTH_RING and c.y < centre.y + 0.004]
+        terms = lambda x, z: [1.0, x, z, x * x, z * z, x * z]  # noqa: E731
+        coef = np.linalg.lstsq(np.array([terms(c.x - centre.x, c.z - centre.z) for c in ring]),
+                               np.array([c.y for c in ring]), rcond=None)[0]
+        keys = me.shape_keys.key_blocks if me.shape_keys else []
+        moved = 0
+        for i, (c, d) in enumerate(zip(world, ell)):
+            if d >= 1.0 or c.y > centre.y + 0.012:
+                continue
+            y = float(np.dot(coef, terms(c.x - centre.x, c.z - centre.z)))
+            off = inv @ Vector((0, (y - c.y) * (1.0 - smoothstep(0.75, 1.0, d)), 0))
+            me.vertices[i].co += off
+            for kb in keys:
+                kb.data[i].co += off
+            moved += 1
+        return {"flattened_verts": moved, "ring_verts": len(ring)}
+
     # ---- unified Face material --------------------------------------------------------------------------------
     def frame(head_z):
         (x0, x1), (y0, y1) = layout["frameXM"], layout["frameYAboveAnchorM"]
         return x0, x1, head_z + y0, head_z + y1
 
-    def face_polys(body, fr):
+    def face_polys(body, fr, mouth):
+        """Face-skin polygons facing the camera, plus every one in the sealed mouth zone: the curled lips face
+        up/down, and left on Head_SKIN they would show the donor texture's painted lips."""
         x0, x1, z0, z1 = fr
         mats = body.data.materials
         out = []
@@ -340,7 +476,9 @@ def blender_main(argv):
             elif name == FACE_SKIN:
                 co = [body.matrix_world @ body.data.vertices[v].co for v in p.vertices]
                 n = (body.matrix_world.to_3x3() @ p.normal).normalized()
-                if -n.y >= FACE_FRONT_MIN and all(x0 <= c.x <= x1 and z0 <= c.z <= z1 for c in co):
+                at_mouth = all(abs(c.x - mouth.x) <= MOUTH_ZONE_M[0] and abs(c.z - mouth.z) <= MOUTH_ZONE_M[1]
+                               and c.y < mouth.y + MOUTH_ZONE_M[1] for c in co)
+                if (-n.y >= FACE_FRONT_MIN or at_mouth) and all(x0 <= c.x <= x1 and z0 <= c.z <= z1 for c in co):
                     out.append(p.index)
         return out
 
@@ -422,12 +560,12 @@ def blender_main(argv):
         return not m.name.endswith("_SKIN") and m.name != "F00_000_00_EyeWhite_00_EYE"
 
     def bake_face(body, fr, tmp, mat_factors=None):
-        albedo = front_render(body, fr, lambda m: None if "FaceBrow" in m.name else (None, alpha_mat(m), image_of(m)),
-                              tmp + ".albedo.png", mat_factors)
+        albedo = front_render(body, fr, lambda m: None if any(k in m.name for k in NOT_BAKED)
+                              else (None, alpha_mat(m), image_of(m)), tmp + ".albedo.png", mat_factors)
         albedo[..., 3] = 1.0
 
         def mask_shade(m):
-            if "FaceBrow" in m.name:
+            if any(k in m.name for k in NOT_BAKED):
                 return None
             if "EyeIris" in m.name:
                 return "iris"
@@ -451,6 +589,10 @@ def blender_main(argv):
         iris = np.maximum(mask[..., 0], mask[..., 1])[..., None]  # neutral grey iris: the shader tints it per eye
         lum = albedo[..., :3] @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
         albedo[..., :3] = albedo[..., :3] * (1 - iris) + lum[..., None] * iris
+        inpainted = inpaint_mouth(albedo, np)
+        bad = mouth_defects(albedo[::-1])
+        assert not bad, f"mouth patch keeps {len(bad)} lip/gloss texels after the inpaint"
+        report.setdefault("mouth_patch", {"uv": MOUTH_UV, "inpainted_px": inpainted, "defect_px": len(bad)})
         brow = front_render(body, fr, lambda m: ((1, 1, 1), True, image_of(m)) if "FaceBrow" in m.name else None,
                             tmp + ".brow.png")
         return albedo, mask, brow
@@ -631,19 +773,20 @@ def blender_main(argv):
     shutil.rmtree(stage, ignore_errors=True)
     os.makedirs(stage)
     shared = None
-    for name, (tops, shoes) in OUTFITS.items():
+    for name, (tops, shoes) in built.items():
         reset()
         arm = base_armature()
         head_z = joint(arm, layout["anchorJoint"]).z
         centre = sum((joint(arm, j) for j in scalp["centreJoints"]), Vector()) / len(scalp["centreJoints"])
         body, joint_off_mm, mat_factors = build_body(arm)
-        open_edges = open_skin_edges(body)
-        assert open_edges == 0, f"{name}: {open_edges} open skin edges (the whole-body skin must be closed)"
+        mouth = seal_mouth(body, joint(arm, "Head"))
         fr = frame(head_z)
         cap = cap_scalp(body, centre, hair_bvhs([os.path.join(cache, h) for h in HAIRS]))
         albedo, mask, brow = bake_face(body, fr, tmp, mat_factors)  # after the cap: bake and Face UVs see the final rest shape
         drop_material_polys(body, DROPPED_AFTER_BAKE)
-        polys = face_polys(body, fr)
+        open_edges = open_skin_edges(body)
+        assert open_edges == 0, f"{name}: {open_edges} open skin edges (the whole-body skin must be closed)"
+        polys = face_polys(body, fr, Vector(mouth.pop("centre")))
         albedo_img = packed_png(albedo, tmp + ".face.png")
         if shared is None:
             shared = {"iris_mask_standard.png": mask, **eyebrows(brow, fr)}
@@ -668,31 +811,28 @@ def blender_main(argv):
         subprocess.run(["node", os.path.join(FORGE, "stamp.mjs"), out, "--blender", bpy.app.version_string.split()[0],
                         "--blend-sha", hashlib.sha256(Path(__file__).read_bytes()).hexdigest()], check=True)
         report["outfits"][name] = {"tris": tris, "bytes": os.path.getsize(out), "face_polys": len(polys),
-                                   "open_skin_edges": open_edges, "donor_joint_off_mm": joint_off_mm, "morphs": keys, "scalp_cap": cap,
+                                   "open_skin_edges": open_edges, "mouth_seal": mouth, "donor_joint_off_mm": joint_off_mm, "morphs": keys, "scalp_cap": cap,
                                    "materials": sorted(m.name for m in body.data.materials)}
     for fname, arr in shared.items():
         save_png(arr, os.path.join(stage, fname))
-    slots = {f"outfit:{n}": {
-        "scene": f"res://studio-cache/{n}.glb", "kind": "wholeBodyOutfit", "slot": "outfit",
-        "hideBodyRegions": REGIONS, "baseSkeleton": "char_elf_f_base", "cappedScalp": True,
-        "faceMaterial": face_name, "rights": RIGHTS} for n in OUTFITS}
-    slots_path = os.path.join(stage, "elf_f_whole_body.slots.json")
+    slots = merge_slots(os.path.join(cache, SLOTS), {f"outfit:{n}": outfit_slot(n, RIGHTS) for n in built})
+    slots_path = os.path.join(stage, SLOTS)
     Path(slots_path).write_text(json.dumps(slots, indent=2))
-    self_check(stage, cache, slots_path)
+    self_check(stage, cache, slots_path, built)
     for f in os.listdir(stage):
         os.replace(os.path.join(stage, f), os.path.join(cache, f))
     os.rmdir(stage)
-    report["sheet"] = render_sheet(args.sheet, cache, import_glb, reset, pixels, save_png, np)
+    report["sheet"] = render_sheet(args.sheet, cache, import_glb, reset, pixels, save_png, np, built)
     Path(cache, "whole_body_pilot_report.json").write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))
 
 
-def render_sheet(sheet, cache, import_glb, reset, pixels, save_png, np):
+def render_sheet(sheet, cache, import_glb, reset, pixels, save_png, np, outfits=OUTFITS):
     """4 views (front, 3/4, side, back) + face and crown close-ups per row: each outfit bare (capped scalp), then
     with the long-wave wig."""
     import bpy
     rows = []
-    for name in OUTFITS:
+    for name in outfits:
         for hair in (None, HAIRS[0]):
             reset()
             sc = bpy.context.scene
@@ -728,14 +868,15 @@ def render_sheet(sheet, cache, import_glb, reset, pixels, save_png, np):
             rows.append(np.concatenate(tiles, axis=1))
     os.makedirs(os.path.dirname(sheet), exist_ok=True)
     save_png(np.concatenate(rows[::-1], axis=0), sheet)  # Blender rows are bottom-up: first outfit on top
-    return {"path": sheet, "rows": [f"{n} {'+ ' + HAIRS[0] if h else 'bare scalp'}" for n in OUTFITS
+    return {"path": sheet, "rows": [f"{n} {'+ ' + HAIRS[0] if h else 'bare scalp'}" for n in outfits
                                     for h in (None, HAIRS[0])], "cols": ["front", "3/4", "side", "back", "face close-up", "crown 3/4-back close-up"]}
 
 
-def self_check(stage, cache, slots_path):
-    """Every pilot must pass the wholeBodyOutfit validator and its slot entry checkSlotMeta, or the run fails."""
+def self_check(stage, cache, slots_path, outfits):
+    """Every built outfit must pass the wholeBodyOutfit validator and every slot entry checkSlotMeta, or the run
+    fails."""
     base, hairs = os.path.join(cache, BASE), ",".join(os.path.join(cache, h) for h in HAIRS)
-    for name in OUTFITS:
+    for name in outfits:
         r = subprocess.run(["node", os.path.join(FORGE, "validate.mjs"), os.path.join(stage, name + ".glb"),
                             "--kind", "wholeBodyOutfit", "--base-glb", base, "--hair-glb", hairs],
                            capture_output=True, text=True, check=False)
