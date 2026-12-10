@@ -10,6 +10,14 @@ This README is the AUTHOR runbook plus the command reference for the rest
 of the pipeline. See `docs/superpowers/specs/2026-07-15-asset-forge-design.md`
 for the full design.
 
+## Scale source of truth
+
+Player heights come from one place: `content/studio/world_history_and_concept.json#character_scale_law`
+(range 1.10-1.60 m, reference 1.40 m, per-race `race_heights_m`, boss floor 9.80 m).
+Python builders import `REFERENCE_HEIGHT_M` / `get_race_height_m` from `scripts/lib/scale_anchor.py`;
+`forge.config.json#playerScaleAnchor` and `kinds.mvpBoss` mirror the law, and
+`tests/scale-ssot.test.mjs` plus `tests/test_validate_studio_hierarchy.py` (law / forge / `server-rs` races) fail on drift.
+
 ## Stage: AUTHOR (Blender, interactive — this is guidance, not a script)
 
 1. **Import a donor.** Open Blender and import a rigged character glb from
@@ -107,7 +115,9 @@ rules; `seed`-tier entries only warn (the known seed-scale bug is tracked
 as an F-002 follow-up, not something CI should redden today).
 
 Kind `pipelineCharacter` (F-174, Tripo + Mixamo characters pulled from Asset
-Studio): height 0.90-1.20, at most 15,000 triangles, at most 3,145,728 bytes
+Studio): height 0.90-1.60 (the scale law band `playerScaleAnchor.heightRangeM`
+1.10-1.60, floored at `transitionalValidatorFloorM` 0.90 until the legacy 0.94-1.05 m
+NPCs are rescaled), at most 15,000 triangles, at most 3,145,728 bytes
 (`maxBytes`; legacy cap kept so `npc:maro_folk_girl` at 2,949,984 B passes), textures up to 1024. `requiredStates` are idle/walk/run/attack/death;
 `optionalStates` (combat_idle, block, hit, ready_in, ready_out) are checked
 only when `--anims` maps them, and any `--anims` value may be a list of clip
@@ -209,6 +219,61 @@ node atelier/asset-forge/intake.mjs --studio-asset <id> --tag <tag> --key <k> --
   `content/asset-taxonomy.json` before a real modular intake can land.
 - The last line is `intake: done in N.N s · credits spent S / est E (batch NAME total) · gen G s`
   (wall time plus the batch's Tripo credits), or `· credits n/a (no batch report)`.
+
+### Hero female elf modular set (F-386, F-389, F-390)
+
+`scripts/build_elf_modular_hero.py` builds the hero elf from CC0 VRoid donors (license firewall, exit 2 on anything
+else) and, with both outfit flags, conforms the owner's private Meshy Round-1 outfit GLBs onto the base skeleton:
+
+```bash
+blender -b --factory-startup --python atelier/asset-forge/scripts/build_elf_modular_hero.py -- \
+    --out-dir game-client/studio-cache \
+    --outfit-scout-glb <private>/Meshy_AI_Linde_Folk_Glaze_Singer_*.glb \
+    --outfit-vanguard-glb <private>/Meshy_AI_Azure_Vanguard_*.glb \
+    [--ref-plates <plate.png> ...] [--preview-dir DIR] [--sync-release-cache]
+```
+
+Outputs (gitignored cache only; never commit them): `char_elf_f_base` (violet eyes), `hair_elf_long_wave`
+(silver-lavender, native donor bangs kept by a protected decimation, 2.2x cupped temple blossom + ribbon), `outfit_elf_hearthbloom_scout` (the Linde Folk
+Glaze-Singer robe under the kept slot id; hides `torso, feet`, so bare thighs and forearms show the base),
+`outfit_elf_silvercrest_vanguard` (plus the `outfit_elf_cala_knight` path alias for Wave 3B; hides `torso, arms,
+legs, feet`), `acc_elf_silvercrest_capelet` (draped half-capelet, hairPart, `Spine` + 6 `sec_cape_*`),
+`elf_f_pilot.slots.json`, and `elf_hero_report.json` (L/R symmetry, vanguard wrist overlap, per-clip poke-through,
+slate faces deleted/repainted, skin-locked verts, relief push on the triangulated robe, bang verts kept;
+`tests/elf-hero-builder.test.mjs` checks it when present). The mannequin is trimmed spatially, never by colour
+(`TRIMS`: collar plane, mirrored cuff/wrist planes, the bare-thigh band between boot cuff and shorts hem); the only
+colour test (`is_slate`) removes leftover cool-slate mannequin faces within 4.5 cm of base skin (deleted over shown
+skin, repainted skin tone over hidden torso). Robe faces over shown skin take that skin's weights (`skin_lock`) and a
+pose-aware `relief` pass pushes out any face a base clip pokes through, until all 5 clips report 0. The
+contact sheet pins the canonical Linde Folk sheets (`content/concept-art/images/character-race-*.webp`). Base cloth is routed by material: the `Tops`
+collar goes to `BodyTorsoMesh`, `Shoes` cuffs to `BodyFeetMesh`, so `FaceMesh` and `BodyLegsMesh` carry none.
+
+### Formula B Linde Folk pilot (F-393, F-394)
+
+`scripts/build_formula_b_character.py` remeshes the owner's private Meshy Linde Folk GLBs onto the base master rig
+(recipe `recipes/formula_b_linde.json`; outputs only to the gitignored `game-client/studio-cache`), and
+`scripts/formula_b_gates.mjs` checks the built cache (neck clearance, neck seam step <= 3 mm / poke <= 0.5 mm, any
+open loop, budgets, bone grammar, rest parity; F-398: neck-band glTF vertices <= 12% of the outfit, no outfit triangle
+edge over 0.08 m). The builder splits outfit edges over 0.075 m after the collapse, keeps the outfit closed through the
+neck seat, and gives double-wall lining vertices the weights of the outer shell they face:
+
+```bash
+blender -b --factory-startup --python atelier/asset-forge/scripts/build_elf_modular_hero.py -- --out-dir game-client/studio-cache
+blender -b --factory-startup --python atelier/asset-forge/scripts/build_formula_b_character.py -- \
+    --recipe atelier/asset-forge/recipes/formula_b_linde.json --sources-dir <dir with the Meshy GLBs> \
+    --out-dir game-client/studio-cache
+node atelier/asset-forge/scripts/formula_b_gates.mjs --report game-client/studio-cache/formula_b_report.json
+blender -b --factory-startup --python atelier/asset-forge/scripts/render_formula_b_sheets.py -- \
+    --recipe atelier/asset-forge/recipes/formula_b_linde.json --cache game-client/studio-cache --out-dir <review dir>
+```
+
+The hair slot `hair_elf_glaze_bob` is built from the CC0 `Sendagaya_Shino.vrm` donor (long hair, `HAIR_02` clip
+primitives stripped, <= 3,500 tris). `formula_b_report.json` records per outfit the relax shift, neck hug (ring faces
+added), shoulder-line gap to the base body, boot skinning (boot vertices per side, hem vertices stripped of foot
+weight), skin re-tint (slate, crown-coloured and painted-skin texels, FaceMesh skin RGB), bake-bleed texels filled, and
+the neck-stump paint.
+Godot renders come from a windowed (not `--headless`) Mono run with `ATLAS_VERIFY_MODULAR_OUTFIT=1
+ATLAS_RENDER_MODULAR_OUTFIT=<dir>` (`~/.local/bin/godot-bg --path game-client --rendering-method forward_plus`).
 
 ## Command block (end-to-end)
 

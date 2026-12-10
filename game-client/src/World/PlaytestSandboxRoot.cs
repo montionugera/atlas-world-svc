@@ -227,6 +227,65 @@ namespace AtlasWorld.Client.World
             set => _cameraYaw = value;
         }
         public Node3D? AvatarNode => _avatarContainer;
+
+        /// <summary>Scale SSoT player height used by verify shots until #316 rescales the legacy avatar.</summary>
+        public const float ScaleReferenceHeightM = 1.40f;
+
+        /// <summary>Uniformly rescales the avatar model so its standing height is <paramref name="meters"/>; returns the measured height.</summary>
+        public float ApplyScaleReferenceHeight(float meters)
+        {
+            float h = MeasureAvatarHeight();
+            if (_avatarModel != null && h > 0.01f && meters > 0.01f)
+            {
+                _avatarModel.Scale *= meters / h;
+                h = MeasureAvatarHeight();
+            }
+            return h;
+        }
+
+        /// <summary>Standing avatar height in metres (skinned/visual AABB top minus feet).</summary>
+        public float MeasureAvatarHeight()
+        {
+            if (_avatarModel == null || _avatarContainer == null)
+                return 0f;
+            Transform3D toContainer = _avatarContainer.GlobalTransform.AffineInverse();
+            float top = float.MinValue;
+            var stack = new Stack<Node>();
+            stack.Push(_avatarModel);
+            while (stack.Count > 0)
+            {
+                Node n = stack.Pop();
+                foreach (Node c in n.GetChildren())
+                    stack.Push(c);
+                if (n is MeshInstance3D { Visible: true } mi && mi.Mesh != null)
+                    top = Mathf.Max(top, (toContainer * mi.GlobalTransform * mi.GetAabb()).End.Y);
+            }
+            return top == float.MinValue ? 0f : top;
+        }
+
+        /// <summary>Places the avatar at (x, z) facing <paramref name="yawRad"/>, grounded on the walkable surface; returns the foot position.</summary>
+        public Vector3 PlaceAvatarForVerify(float x, float z, float yawRad)
+        {
+            if (_avatarContainer == null)
+                return Vector3.Zero;
+            float y = TerrainElevation.SampleWalkableHeight(x, z, _mapDoc, GetWorld3D(), float.NaN);
+            _avatarContainer.Position = new Vector3(x, y, z);
+            _avatarContainer.Rotation = new Vector3(0f, yawRad, 0f);
+            _chunkStreamer?.UpdateStreaming(_avatarContainer.Position, forceReload: true);
+            return _avatarContainer.Position;
+        }
+
+        /// <summary>The live third-person camera solve (orbit offset, terrain floor, collider pullback) used by MainCamera every frame.</summary>
+        public Vector3 SolveThirdPersonCamera(Vector3 focus, float yaw, float pitch, float distance)
+        {
+            float hDist = distance * Mathf.Cos(pitch);
+            float vDist = distance * Mathf.Sin(pitch);
+            Vector3 desired = focus + new Vector3(Mathf.Sin(yaw) * hDist, vDist, Mathf.Cos(yaw) * hDist);
+            float camFloor = TerrainElevation.SampleBaseTerrainHeight(desired.X, desired.Z, _mapDoc);
+            desired.Y = Mathf.Max(desired.Y, camFloor + 0.12f);
+            return SmartCameraOccluder.ResolveCameraPullback(
+                GetWorld3D().DirectSpaceState, focus, desired, HuntingZoneSceneLoader.CameraCollisionMask);
+        }
         public Node3D? AvatarModelNode => _avatarModel;
         public Skeleton3D? AvatarSkeleton => _skeleton;
         public AnimationController? AvatarAnimation => _animController;
@@ -374,6 +433,7 @@ namespace AtlasWorld.Client.World
             }
             if (!string.IsNullOrWhiteSpace(_mapDoc.VisualScene))
                 _zoneScene = HuntingZoneSceneLoader.Load(_mapDoc, EnvironmentProps);
+            _cameraOccluder.RegisterZoneScene(_zoneScene?.Root);
             if (FloorMesh != null && _zoneScene?.Biome?.TerrainMaterial is { } biomeFloor)
                 FloorMesh.SetSurfaceOverrideMaterial(0, biomeFloor);
             _dayNightCycle.SetBiomeAtmosphereLock(this, _zoneScene?.Biome, _mapDoc.MapId);
@@ -1098,7 +1158,7 @@ namespace AtlasWorld.Client.World
                 bool authored = _mapDoc.MapId == "maro-bell" || clover;
                 float x = authored ? lm.X : 0f;
                 float z = authored ? lm.Z : -2.5f;
-                float y = TerrainElevation.SampleHeight(x, z, _mapDoc, 0f);
+                float y = TerrainElevation.SampleWalkableHeight(x, z, _mapDoc, GetWorld3D(), float.NaN);
                 _avatarContainer.Position = new Vector3(x, y, z);
                 _avatarContainer.Rotation = new Vector3(0f, lm.Yaw, 0f);
                 if (clover)
@@ -1123,7 +1183,7 @@ namespace AtlasWorld.Client.World
             _landmarkIndex = MaroBellLandmarks.Length - 1;
             if (_avatarContainer != null)
             {
-                float y = TerrainElevation.SampleHeight(pose.X, pose.Z, _mapDoc, 0f);
+                float y = TerrainElevation.SampleWalkableHeight(pose.X, pose.Z, _mapDoc, GetWorld3D(), float.NaN);
                 _avatarContainer.Position = new Vector3(pose.X, y, pose.Z);
                 _avatarContainer.Rotation = new Vector3(0f, pose.Yaw, 0f);
                 _cameraYaw = 0f;
@@ -1266,9 +1326,8 @@ namespace AtlasWorld.Client.World
                 float nextX = curX + norm.X * targetSpeed * dt;
                 float nextZ = curZ + norm.Z * targetSpeed * dt;
 
-                Vector2 resolved = TerrainElevation.ResolveSteepSlopeMove(
-                    curX, curZ, nextX, nextZ, _mapDoc, out _, out _, curY);
-                float groundY = TerrainElevation.SampleHeight(resolved.X, resolved.Y, _mapDoc, curY);
+                Vector2 resolved = TerrainElevation.ResolveWalkableMove(
+                    curX, curZ, nextX, nextZ, _mapDoc, GetWorld3D(), curY, out float groundY);
 
                 float newY = groundY;
                 if (!IsHeadlessProbe)
@@ -1309,8 +1368,8 @@ namespace AtlasWorld.Client.World
                 _lastVelocity = Vector3.Zero;
                 if (wasMoving || IsHeadlessProbe)
                 {
-                    float groundY = TerrainElevation.SampleHeight(
-                        _avatarContainer.Position.X, _avatarContainer.Position.Z, _mapDoc, _avatarContainer.Position.Y);
+                    float groundY = TerrainElevation.SampleWalkableHeight(
+                        _avatarContainer.Position.X, _avatarContainer.Position.Z, _mapDoc, GetWorld3D(), _avatarContainer.Position.Y);
                     _avatarContainer.Position = new Vector3(_avatarContainer.Position.X, groundY, _avatarContainer.Position.Z);
                 }
 
@@ -1593,12 +1652,7 @@ namespace AtlasWorld.Client.World
                 _smoothedFocusY = Mathf.Lerp(_smoothedFocusY, targetFocusY, 1f - Mathf.Exp(-18f * dt));
 
                 Vector3 focus = new(_avatarContainer.Position.X, _smoothedFocusY, _avatarContainer.Position.Z);
-                float hDist = _cameraDistance * Mathf.Cos(_cameraPitch);
-                float vDist = _cameraDistance * Mathf.Sin(_cameraPitch);
-                Vector3 offset = new(Mathf.Sin(_cameraYaw) * hDist, vDist, Mathf.Cos(_cameraYaw) * hDist);
-                Vector3 desired = focus + offset;
-                float camFloor = TerrainElevation.SampleBaseTerrainHeight(desired.X, desired.Z, _mapDoc);
-                desired.Y = Mathf.Max(desired.Y, camFloor + 0.12f);
+                Vector3 desired = SolveThirdPersonCamera(focus, _cameraYaw, _cameraPitch, _cameraDistance);
 
                 MainCamera.Position = desired;
                 MainCamera.LookAt(focus, Vector3.Up);

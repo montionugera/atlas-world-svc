@@ -3887,8 +3887,9 @@
     "from_idea": "I-382",
     "created_at": "2026-11-29T01:28:03.348647+00:00",
     "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "status": "retired",
+    "release_version": null,
+    "retired_note": "superseded 2026-12-09: warn-mode cross-project quality gates dropped from the backlog; Gate 1 fastcheck and the fail-closed precheck suites cover the live need (Retro Batch 2 auto-go, Orbi)"
   },
   {
     "id": "F-299",
@@ -4774,8 +4775,9 @@
     "from_idea": "I-454",
     "created_at": "2026-12-08T05:04:36.878421+00:00",
     "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "status": "retired",
+    "release_version": null,
+    "retired_note": "superseded 2026-12-09: Clover South Gate Wave 2C-2 Slice 4 godot-client lookdev folded into the Hearthbloom S3B work shipped as F-383 on 1.40 (Retro Batch 2 auto-go, Orbi)"
   },
   {
     "id": "F-368",
@@ -4970,5 +4972,197 @@
     "shipped_at": "2026-12-09T02:47:01.742915+00:00",
     "shipped_sha": "d2d39cda14c05d88234a3be53ef893079005bf1c",
     "promoted_at": "2026-12-09T03:30:10.347568+00:00"
+  },
+  {
+    "id": "F-383",
+    "title": "Hearthbloom foliage, grass perf and horizon kit (Clover S3B)",
+    "from_idea": "I-470",
+    "created_at": "2026-12-09T03:33:53.317281+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.40",
+    "claimed_at": "2026-12-09T03:34:16.883186+00:00",
+    "shipped_at": "2026-12-09T05:03:07.049667+00:00",
+    "shipped_sha": "8b531be78271c044e03c33a2e0306d57ba445f93"
+  },
+  {
+    "id": "F-384",
+    "title": "CI flow hygiene: precheck Node floor check, soft promote reminder at 8 shipped, retire F-298/F-367",
+    "from_idea": "I-471",
+    "created_at": "2026-12-09T05:13:43.592593+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.40",
+    "claimed_at": "2026-12-09T05:14:22.137200+00:00",
+    "shipped_at": "2026-12-09T05:37:31.160741+00:00",
+    "shipped_sha": "5a8b6372dc1e383aaf5e750f0f7c0c7e948962fe"
+  },
+  {
+    "id": "F-385",
+    "title": "Clover S3C maro-clean foliage swap, legacy blob-tree retirement and structural upgrade",
+    "from_idea": "I-472",
+    "created_at": "2026-12-09T05:40:27.857560+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.40",
+    "claimed_at": "2026-12-09T05:40:53.094870+00:00",
+    "shipped_at": "2026-12-09T07:35:50.315839+00:00",
+    "shipped_sha": "7ddc1d3ae14b449c7b1df4c39c6627ab62779bc1"
+  },
+  {
+    "id": "F-386",
+    "title": "Hero female elf modular builder (VRoid CC0 base+hair) and godot-verify textureless GLB guard",
+    "from_idea": "I-473",
+    "created_at": "2026-12-09T07:10:34.582441+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.40",
+    "claimed_at": "2026-12-09T07:11:14.885212+00:00",
+    "shipped_at": "2026-12-09T07:57:46.169126+00:00",
+    "shipped_sha": "34023c2435291157765d8cbf88d180d897a33d0e"
+  },
+  {
+    "id": "F-387",
+    "title": "Promote stage1_parity_guard checks into verify_hunting_zone_stage1",
+    "from_idea": "I-474",
+    "created_at": "2026-12-09T07:43:34.003109+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.40",
+    "claimed_at": "2026-12-09T08:08:42.892919+00:00",
+    "shipped_at": "2026-12-09T08:40:30.167259+00:00",
+    "shipped_sha": "cc003d50d6900a3223f1a3c07255232a0bf4cabe"
+  },
+  {
+    "id": "F-388",
+    "title": "Split godot-client into disjoint 3D Option B lanes (godot-core, godot-world-audio, godot-char-battle)",
+    "from_idea": "I-475",
+    "created_at": "2026-12-09T08:17:50.409684+00:00",
+    "claimed_by": "gina",
+    "status": "shipped",
+    "release_version": "1.40",
+    "claimed_at": "2026-12-09T08:25:58.764413+00:00",
+    "shipped_at": "2026-12-09T08:27:53.804557+00:00",
+    "shipped_sha": "1681ffbf3e2227b6d3f969e3e7f0ef083d5655d3"
+  },
+  {
+    "id": "F-389",
+    "title": "Wave 3A-2 hero elf outfit conform, hair-card upgrade and base M1/M2 fixes",
+    "from_idea": "I-476",
+    "created_at": "2026-12-09T08:31:39.440900+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.40",
+    "claimed_at": "2026-12-09T08:32:05.382820+00:00",
+    "shipped_at": "2026-12-09T09:18:47.223811+00:00",
+    "shipped_sha": "0bd340e607ac93536294be33de6b5d2568d269ab"
+  },
+  {
+    "id": "F-390",
+    "title": "Wave 3A-3 hero elf targeted polish: spatial trims, slim scout, draped capelet, bangs",
+    "from_idea": "I-477",
+    "created_at": "2026-12-09T09:37:08.580128+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.40",
+    "claimed_at": "2026-12-09T09:57:12.285979+00:00",
+    "shipped_at": "2026-12-09T13:13:46.271122+00:00",
+    "shipped_sha": "2503af92fbc943b49bd65ffd36a46d3258829bff"
+  },
+  {
+    "id": "F-391",
+    "title": "Clover South Gate Wave 4: live combat, mobs, ROOM_IDS, EntityKeys, Asset Studio wiring",
+    "from_idea": "I-478",
+    "created_at": "2026-12-09T12:12:15.023582+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.40",
+    "claimed_at": "2026-12-09T12:12:49.415292+00:00",
+    "shipped_at": "2026-12-09T12:46:13.022955+00:00",
+    "shipped_sha": "4bd33740a3ce4f5ddaee2840dc6b38786d76d285"
+  },
+  {
+    "id": "F-392",
+    "title": "Centralize playable character scale SSoT in asset-forge",
+    "from_idea": "I-479",
+    "created_at": "2026-12-09T14:01:42.650041+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.40",
+    "claimed_at": "2026-12-09T14:10:15.454954+00:00",
+    "shipped_at": "2026-12-09T14:34:59.197053+00:00",
+    "shipped_sha": "a4c98b42ee9175b70a6f848a5f18211f40cbb607"
+  },
+  {
+    "id": "F-393",
+    "title": "Formula B Linde Folk pilot: Meshy body+outfit, VRoid CC0 head/hair, Godot spring cloth",
+    "from_idea": "I-480",
+    "created_at": "2026-12-09T14:41:14.998508+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.40",
+    "claimed_at": "2026-12-09T14:41:37.060546+00:00",
+    "shipped_at": "2026-12-09T16:39:07.187574+00:00",
+    "shipped_sha": "16d00ae572356c9f629e224c8ee19e8e80aee5bb"
+  },
+  {
+    "id": "F-394",
+    "title": "Formula B Linde pilot polish: elf hair donor, neck seam, clay rims, skin tone, Godot renders",
+    "from_idea": "I-481",
+    "created_at": "2026-12-10T00:07:10.615941+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.40",
+    "claimed_at": "2026-12-10T00:07:40.228265+00:00",
+    "shipped_at": "2026-12-10T00:43:10.756884+00:00",
+    "shipped_sha": "7d51ca78dcd8694e89385f1cca5523e1dfded260"
+  },
+  {
+    "id": "F-395",
+    "title": "Formula B Linde P0 fixes: natural neck, boot toe weights, skirt-thigh, ankle robe",
+    "from_idea": "I-482",
+    "created_at": "2026-12-10T01:01:23.362340+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.40",
+    "claimed_at": "2026-12-10T01:02:20.370515+00:00",
+    "shipped_at": "2026-12-10T02:03:11.865754+00:00",
+    "shipped_sha": "6959a02ea97cc2dc578cab1f51061fe2d8d1e76e"
+  },
+  {
+    "id": "F-396",
+    "title": "Clover South Gate walkable-zone contract and 8 playtest P1 fixes (#326)",
+    "from_idea": "I-483",
+    "created_at": "2026-12-10T01:22:35.404889+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.40",
+    "claimed_at": "2026-12-10T01:22:59.312946+00:00",
+    "shipped_at": "2026-12-10T04:32:59.508278+00:00",
+    "shipped_sha": "2eb57ac344a51424958181a7fab491c31f89df14"
+  },
+  {
+    "id": "F-397",
+    "title": "Formula B chest collapse, neck normals and Gate-1 normal/weight guards",
+    "from_idea": "I-484",
+    "created_at": "2026-12-10T02:15:17.098516+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.40",
+    "claimed_at": "2026-12-10T02:15:47.622587+00:00",
+    "shipped_at": "2026-12-10T03:24:38.451748+00:00",
+    "shipped_sha": "48f84cd7da3096e0ab9c82a8543f81f4eafca75d"
+  },
+  {
+    "id": "F-398",
+    "title": "Formula B neck budget cap, global max-edge split and double-wall lockstep weights",
+    "from_idea": "I-485",
+    "created_at": "2026-12-10T03:40:30.161583+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.40",
+    "claimed_at": "2026-12-10T03:40:54.620594+00:00",
+    "shipped_at": "2026-12-10T04:10:30.109115+00:00",
+    "shipped_sha": "18c3034be33f068ce62b4f19c0f823ce6500728e"
   }
 ]

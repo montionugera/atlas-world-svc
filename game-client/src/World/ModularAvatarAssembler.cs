@@ -9,7 +9,9 @@ namespace AtlasWorld.Client.World
     /// <list type="bullet">
     /// <item><b>Outfits</b> (<c>outfitPart</c>): every skinned mesh moves under the master <see cref="Skeleton3D"/>;
     /// its <see cref="Skin"/> is duplicated and each bind is resolved by name onto the master bone index, keeping the
-    /// inverse bind matrices. Fails closed on an unknown bone or a rest-pose delta above <see cref="RestParityToleranceM"/>.</item>
+    /// inverse bind matrices. Fails closed on an unknown bone or a rest-pose delta above <see cref="RestParityToleranceM"/>.
+    /// An outfit whose skeleton carries <c>sec_*</c> bones passes the same core-bind parity, then keeps its own skeleton
+    /// (core poses copied from the master each frame) driven by a 2-arg <see cref="SecondarySpringPhysics"/>.</item>
     /// <item><b>Accessories</b> (<c>hairPart</c>, <c>sec_cape_*</c>): mounted on a <see cref="BoneAttachment3D"/> keeping
     /// their own slot skeleton, driven by a 2-arg <see cref="SecondarySpringPhysics"/> that collides with the master body.</item>
     /// <item><b>Body masks</b>: the five <c>Body*Mesh</c> region nodes toggle <see cref="Node3D.Visible"/>, so hidden
@@ -48,6 +50,9 @@ namespace AtlasWorld.Client.World
             public Node3D Root = null!;
             public string[] HiddenRegions = Array.Empty<string>();
             public SecondarySpringPhysics? Springs;
+            public Skeleton3D? PartSkeleton;
+            public (int Master, int Part)[] CorePoseMap = Array.Empty<(int, int)>();
+            public int MasterBoneCount;
         }
 
         private readonly Dictionary<string, Slot> _slots = new(StringComparer.Ordinal);
@@ -103,11 +108,12 @@ namespace AtlasWorld.Client.World
                 return Fail($"outfit '{scene.ResourcePath}' has no skinned mesh bound to a Skeleton3D");
             }
 
+            bool keepPartSkeleton = HasSecBones(partSkeleton);
             var rebound = new Skin[meshes.Count];
             var localToSkeleton = new Transform3D[meshes.Count];
             for (int i = 0; i < meshes.Count; i++)
             {
-                Skin? skin = RebindSkin(meshes[i].Skin, partSkeleton, MasterSkeleton, out string error);
+                Skin? skin = RebindSkin(meshes[i].Skin, partSkeleton, MasterSkeleton, out string error, keepPartSkeleton);
                 if (skin == null)
                 {
                     string message = $"outfit '{scene.ResourcePath}' mesh '{meshes[i].Name}': {error}";
@@ -117,10 +123,42 @@ namespace AtlasWorld.Client.World
                 rebound[i] = skin;
                 localToSkeleton[i] = RelativeTransform(meshes[i], partSkeleton);
             }
+            (int Master, int Part)[] corePoseMap = Array.Empty<(int, int)>();
+            if (keepPartSkeleton && !TryBuildCorePoseMap(partSkeleton, out corePoseMap, out string mapError))
+            {
+                partRoot.Free();
+                return Fail($"outfit '{scene.ResourcePath}': {mapError}");
+            }
 
             Unequip(slot);
             var container = new Node3D { Name = SlotNodePrefix + slot };
             MasterSkeleton.AddChild(container);
+            if (keepPartSkeleton)
+            {
+                // Spring bones (sec_*) exist only on the part rig, so it stays whole and follows the master pose by copy.
+                var keep = new HashSet<Node>();
+                foreach (Node mounted in new List<Node>(meshes) { partSkeleton })
+                {
+                    for (Node? n = mounted; n != null && n != partRoot; n = n.GetParent())
+                        keep.Add(n);
+                }
+                StripUnmounted(partRoot, keep);
+                partRoot.Transform = RelativeTransform(partSkeleton, partRoot).AffineInverse();
+                container.AddChild(partRoot);
+                EntityView.ApplyAnimeToonShading(container, EntityKind.Player);
+                var springs = new SecondarySpringPhysics(partSkeleton, MasterSkeleton);
+                _slots[slot] = new Slot
+                {
+                    Root = container,
+                    HiddenRegions = regions,
+                    PartSkeleton = partSkeleton,
+                    CorePoseMap = corePoseMap,
+                    MasterBoneCount = MasterSkeleton.GetBoneCount(),
+                    Springs = springs.ActiveLinkCount > 0 ? springs : null,
+                };
+                RefreshBodyMasks();
+                return true;
+            }
             for (int i = 0; i < meshes.Count; i++)
             {
                 MeshInstance3D mesh = meshes[i];
@@ -192,11 +230,17 @@ namespace AtlasWorld.Client.World
         {
             foreach (Slot slot in _slots.Values)
             {
-                if (slot.Springs == null || !IsInstanceValid(slot.Root))
+                if ((slot.Springs == null && slot.PartSkeleton == null) || !IsInstanceValid(slot.Root))
                     continue;
                 // The attachment otherwise follows the bone only after the deferred skeleton update, one frame late.
                 (slot.Root as BoneAttachment3D)?.OnSkeletonUpdate();
-                slot.Springs.Step(delta);
+                if (slot.PartSkeleton != null && IsInstanceValid(slot.PartSkeleton) && IsInstanceValid(MasterSkeleton) &&
+                    MasterSkeleton.GetBoneCount() == slot.MasterBoneCount)
+                {
+                    foreach ((int master, int part) in slot.CorePoseMap)
+                        slot.PartSkeleton.SetBonePose(part, MasterSkeleton.GetBonePose(master));
+                }
+                slot.Springs?.Step(delta);
             }
         }
 
@@ -245,8 +289,10 @@ namespace AtlasWorld.Client.World
         /// <summary>
         /// Duplicates <paramref name="source"/> with every bind resolved by name onto <paramref name="master"/>.
         /// Returns null (with <paramref name="error"/>) on an unknown bone or a rest-pose delta above 1 mm.
+        /// With <paramref name="keepPartSkeleton"/> the binds stay on the part skeleton: core binds are parity-checked
+        /// the same way and <c>sec_*</c> binds, which the master never has, are skipped.
         /// </summary>
-        public static Skin? RebindSkin(Skin? source, Skeleton3D partSkeleton, Skeleton3D master, out string error)
+        public static Skin? RebindSkin(Skin? source, Skeleton3D partSkeleton, Skeleton3D master, out string error, bool keepPartSkeleton = false)
         {
             error = "";
             if (source == null)
@@ -261,6 +307,8 @@ namespace AtlasWorld.Client.World
                 int partBone = string.IsNullOrEmpty(name) ? skin.GetBindBone(i) : partSkeleton.FindBone(name);
                 if (string.IsNullOrEmpty(name) && partBone >= 0 && partBone < partSkeleton.GetBoneCount())
                     name = partSkeleton.GetBoneName(partBone);
+                if (keepPartSkeleton && partBone >= 0 && IsSecBone(name))
+                    continue;
                 int masterBone = string.IsNullOrEmpty(name) ? -1 : master.FindBone(name);
                 if (masterBone < 0 || partBone < 0)
                 {
@@ -281,10 +329,73 @@ namespace AtlasWorld.Client.World
                     error = $"bone '{name}' rest rotation differs from master by {Mathf.RadToDeg(twist):F2} deg (> 0.5 deg)";
                     return null;
                 }
+                if (keepPartSkeleton)
+                    continue;
                 skin.SetBindName(i, name);
                 skin.SetBindBone(i, masterBone);
             }
             return skin;
+        }
+
+        private static bool IsSecBone(string name) => name.StartsWith("sec_", StringComparison.OrdinalIgnoreCase);
+
+        private static bool HasSecBones(Skeleton3D skeleton)
+        {
+            for (int i = 0; i < skeleton.GetBoneCount(); i++)
+            {
+                if (IsSecBone(skeleton.GetBoneName(i)))
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>Maps every non-<c>sec_*</c> part bone onto the same-named master bone with the same parent name.</summary>
+        private bool TryBuildCorePoseMap(Skeleton3D partSkeleton, out (int Master, int Part)[] map, out string error)
+        {
+            var pairs = new List<(int, int)>();
+            map = Array.Empty<(int, int)>();
+            error = "";
+            for (int part = 0; part < partSkeleton.GetBoneCount(); part++)
+            {
+                string name = partSkeleton.GetBoneName(part);
+                if (IsSecBone(name))
+                    continue;
+                int master = MasterSkeleton.FindBone(name);
+                if (master < 0)
+                {
+                    error = $"core bone '{name}' is missing from the master skeleton";
+                    return false;
+                }
+                string partParent = ParentName(partSkeleton, part), masterParent = ParentName(MasterSkeleton, master);
+                if (partParent != masterParent)
+                {
+                    error = $"core bone '{name}' parent '{partParent}' differs from master parent '{masterParent}'";
+                    return false;
+                }
+                pairs.Add((master, part));
+            }
+            map = pairs.ToArray();
+            return true;
+        }
+
+        private static string ParentName(Skeleton3D skeleton, int bone)
+        {
+            int parent = skeleton.GetBoneParent(bone);
+            return parent < 0 ? "" : skeleton.GetBoneName(parent);
+        }
+
+        private static void StripUnmounted(Node node, HashSet<Node> keep)
+        {
+            foreach (Node child in node.GetChildren())
+            {
+                if (!keep.Contains(child))
+                {
+                    node.RemoveChild(child);
+                    child.Free();
+                }
+                else if (child is not MeshInstance3D { Skin: not null })
+                    StripUnmounted(child, keep);
+            }
         }
 
         private static Transform3D RelativeTransform(Node3D node, Node ancestor)

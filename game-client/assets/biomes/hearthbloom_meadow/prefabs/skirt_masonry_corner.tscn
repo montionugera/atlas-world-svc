@@ -27,13 +27,13 @@ UniformScale = 0.9
 TerrainOffsetY = -0.15
 Batch = true
 
-[node name="maro_v3_volumetric_bushes_MaroV3_VolBush_Berry_3" type="Marker3D" parent="."]
+[node name="bush_emerald_large_3" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -0.7, 0, 0.6)
 script = ExtResource("1_anchor")
-ManifestId = "res://assets/models/env/maro-bell-v3/kit/maro_v3_volumetric_bushes.glb#MaroV3_VolBush_Berry"
-Tint = Color(0.58, 0.76, 0.46, 1)
-UniformScale = 0.78
-TerrainOffsetY = -0.16
+ManifestId = "res://assets/models/env/maro-clean/bush_emerald_large.glb"
+Tint = Color(0.94, 1, 0.9, 1)
+UniformScale = 1.014
+TerrainOffsetY = -0.06
 Batch = true
 
 [node name="ivy_wall_vine_4" type="Marker3D" parent="."]

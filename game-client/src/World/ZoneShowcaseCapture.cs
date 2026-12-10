@@ -26,13 +26,27 @@ namespace AtlasWorld.Client.World
         private const float SkirtMargin = 3f;
         private const int MinSkirtsPerHero = 2;
 
-        private sealed record Shot(string File, Vector3 Eye, Vector3 Target, float Fov, bool TopDown);
+        private const float MaxAvatarHeightError = 0.03f;
+        private const float MinJarHeight = 0.45f;
+        private const float MaxJarHeight = 0.85f;
+        private const float MinRiser = 0.18f;
+        private const float MaxRiser = 0.22f;
+        private const float MaxFootToSurface = 0.05f;
+        private const float MaxAbutmentStep = 0.12f;
+        private const float WalkSampleM = 0.05f;
+        private const int SheetTileW = 640;
+        private const int SheetTileH = 360;
+        private const int SheetCols = 3;
+
+        /// <summary>A shot; <paramref name="Setup"/> places the avatar and returns the camera, null keeps the authored eye.</summary>
+        private sealed record Shot(string File, Vector3 Eye, Vector3 Target, float Fov, bool TopDown, Func<(Vector3 Eye, Vector3 Target)>? Setup = null);
 
         private readonly PlaytestSandboxRoot _sandbox;
         private readonly string _outDir;
         private readonly List<Shot> _shots = new();
         private readonly List<Dictionary<string, object>> _shotStats = new();
         private readonly List<string> _reasons = new();
+        private readonly Dictionary<string, object> _walkable = new();
         private readonly bool _clay = OS.GetCmdlineArgs().Concat(OS.GetCmdlineUserArgs()).Contains("--clay-greybox");
         private readonly StandardMaterial3D _clayGround = ClayMaterial(new Color(0.60f, 0.58f, 0.55f));
         private readonly StandardMaterial3D _claySolid = ClayMaterial(new Color(0.84f, 0.82f, 0.78f));
@@ -40,7 +54,7 @@ namespace AtlasWorld.Client.World
         private Camera3D? _cam;
         private int _shot = -1;
         private int _frames;
-        private double _fpsSum;
+        private double _frameSecondsSum;
         private int _fpsSamples;
 
         public ZoneShowcaseCapture(PlaytestSandboxRoot sandbox, string outDir)
@@ -62,15 +76,30 @@ namespace AtlasWorld.Client.World
                 return;
             }
             Node3D zone = _sandbox.ZoneScene?.Root ?? throw new InvalidOperationException("scene-first map has no loaded zone scene");
+            // Grass positions are zone-root space while exclusions/footprints are world space.
+            if (!zone.GlobalTransform.IsEqualApprox(Transform3D.Identity))
+                _reasons.Add("zone_root_not_at_origin");
 
             _shots.Add(new Shot(_clay ? "S2_topdown_clay_plan.png" : "S2_topdown_plan.png", new Vector3(0f, 160f, 0.01f), Vector3.Zero, 0f, true));
             if (zone.GetNodeOrNull<Node>("ShowcaseCameras") is { } cams)
             {
                 foreach (Marker3D m in cams.GetChildren().OfType<Marker3D>().OrderBy(m => m.Name.ToString(), StringComparer.Ordinal))
-                    _shots.Add(new Shot($"{m.Name}.png", m.GlobalPosition, m.GetMeta("look_target").AsVector3(), (float)m.GetMeta("fov").AsDouble(), false));
+                {
+                    Vector3 eye = m.GlobalPosition, target = m.GetMeta("look_target").AsVector3();
+                    _shots.Add(new Shot($"{m.Name}.png", eye, target, (float)m.GetMeta("fov").AsDouble(), false, () => PlaceNearLookTarget(eye, target)));
+                }
             }
             if (_shots.Count < 2)
                 _reasons.Add("no_showcase_cameras");
+            float nativeH = _sandbox.MeasureAvatarHeight();
+            _walkable["avatar_native_height_m"] = Math.Round(nativeH, 3);
+            if (nativeH <= 0.1f)
+                _reasons.Add(string.Create(CultureInfo.InvariantCulture, $"avatar_native_height={nativeH:F3}"));
+            float avatarH = _sandbox.ApplyScaleReferenceHeight(PlaytestSandboxRoot.ScaleReferenceHeightM);
+            _walkable["avatar_height_m"] = Math.Round(avatarH, 3);
+            if (Math.Abs(avatarH - PlaytestSandboxRoot.ScaleReferenceHeightM) > MaxAvatarHeightError)
+                _reasons.Add(string.Create(CultureInfo.InvariantCulture, $"avatar_height={avatarH:F3}!={PlaytestSandboxRoot.ScaleReferenceHeightM:F2}"));
+            AddScaleShots(zone);
 
             _cam = new Camera3D { Name = "ZoneShowcaseCamera", Near = 0.1f, Far = 4000f };
             AddChild(_cam);
@@ -89,7 +118,9 @@ namespace AtlasWorld.Client.World
             int needed = _shot == 0 ? FirstShotFrames : ShotFrames;
             if (_frames > needed - 30)
             {
-                _fpsSum += Engine.GetFramesPerSecond();
+                // Frame time of the sampled frames themselves: Engine.GetFramesPerSecond() trails by a second and
+                // still counts the forced chunk reload at the start of the shot.
+                _frameSecondsSum += delta;
                 _fpsSamples++;
             }
             if (_frames < needed)
@@ -114,9 +145,22 @@ namespace AtlasWorld.Client.World
         {
             _shot = index;
             _frames = 0;
-            _fpsSum = 0;
+            _frameSecondsSum = 0;
             _fpsSamples = 0;
             Shot s = _shots[index];
+            if (s.Setup != null)
+            {
+                try
+                {
+                    var (eye, target) = s.Setup();
+                    s = s with { Eye = eye, Target = target };
+                    _shots[index] = s;
+                }
+                catch (Exception ex)
+                {
+                    _reasons.Add($"setup_exception {s.File}: {ex.Message}");
+                }
+            }
             var cam = _cam!;
             if (s.TopDown)
             {
@@ -142,7 +186,7 @@ namespace AtlasWorld.Client.World
             Shot s = _shots[_shot];
             long drawCalls = (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);
             long primitives = (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame);
-            double fps = _fpsSamples > 0 ? _fpsSum / _fpsSamples : 0;
+            double fps = _frameSecondsSum > 0 ? _fpsSamples / _frameSecondsSum : 0;
             Image img = GetViewport().GetTexture().GetImage();
             if (img.GetWidth() != ShotW || img.GetHeight() != ShotH)
                 img.Resize(ShotW, ShotH, Image.Interpolation.Lanczos);
@@ -156,6 +200,7 @@ namespace AtlasWorld.Client.World
             {
                 ["file"] = path, ["draw_calls"] = drawCalls, ["primitives"] = primitives, ["fps"] = Math.Round(fps, 1),
                 ["eye"] = new[] { s.Eye.X, s.Eye.Y, s.Eye.Z }, ["fov"] = s.Fov, ["top_down"] = s.TopDown,
+                ["avatar"] = s.Setup != null && _sandbox.AvatarNode is { Visible: true },
             });
             GD.Print(string.Create(CultureInfo.InvariantCulture, $"{Tag} png {path} draw_calls={drawCalls} primitives={primitives} fps={fps:F1}"));
         }
@@ -209,6 +254,12 @@ namespace AtlasWorld.Client.World
             if (DisplayServer.GetName() == "headless")
                 _reasons.Add("headless_display");
 
+            if (!_clay)
+            {
+                CheckWalkableContract(doc, zone);
+                WriteContactSheet();
+            }
+
             var eyeShots = _shotStats.Where(s => !(bool)s["top_down"]).ToList();
             WriteReport(doc, new Dictionary<string, object>
             { ["biome_id"] = doc.BiomeId ?? "", ["visual_scene"] = doc.VisualScene ?? "",
@@ -221,7 +272,7 @@ namespace AtlasWorld.Client.World
                 ["fps_mean"] = eyeShots.Count > 0 ? Math.Round(eyeShots.Average(s => (double)s["fps"]), 1) : 0,
                 ["hydrated"] = zone.HydratedCount, ["proxies"] = zone.ProxyCount, ["batched_instances"] = zone.BatchedCount,
                 ["multimesh_batches"] = zone.BatchCount, ["anchors"] = anchors.Count, ["floating"] = floating,
-                ["skirts_per_hero"] = skirts,
+                ["skirts_per_hero"] = skirts, ["walkable_contract"] = _walkable,
             });
         }
 
@@ -274,6 +325,584 @@ namespace AtlasWorld.Client.World
             }
         }
 
+        private Vector3 PlaceAvatar(float x, float z, float yaw)
+        {
+            Vector3 foot = _sandbox.PlaceAvatarForVerify(x, z, yaw);
+            PoseIdle();
+            return foot;
+        }
+
+        /// <summary>The frozen sandbox never ticks the controller, so seek the idle clip by hand to avoid a bind (T) pose.</summary>
+        private void PoseIdle()
+        {
+            if (_sandbox.AvatarModelNode is not { } model)
+                return;
+            AnimationPlayer? player = model.FindChildren("*", nameof(AnimationPlayer), true, false).OfType<AnimationPlayer>().FirstOrDefault();
+            string clip = _sandbox.AvatarAnimation?.GetMappedClip(AnimationController.StateIdle) ?? "";
+            if (player != null && !player.HasAnimation(clip))
+                clip = player.GetAnimationList().FirstOrDefault(n => n.Contains("idle", StringComparison.OrdinalIgnoreCase)) ?? "";
+            if (player == null || clip == "")
+            {
+                if (!_reasons.Contains("avatar_idle_clip_missing"))
+                    _reasons.Add("avatar_idle_clip_missing");
+                return;
+            }
+            player.Play(clip);
+            player.Seek(0.5, true);
+        }
+
+        private static float YawFacing(Vector3 from, Vector3 to) => Mathf.Atan2(from.X - to.X, from.Z - to.Z);
+
+        private float WalkableY(float x, float z) =>
+            TerrainElevation.SampleWalkableHeight(x, z, _sandbox.MapDocument, _sandbox.GetWorld3D(), float.NaN);
+
+        /// <summary>Avatar on dry walkable ground on the eye->target ray, at most 12 m out so the 1.40 m reference reads.</summary>
+        private (Vector3, Vector3) PlaceNearLookTarget(Vector3 eye, Vector3 target)
+        {
+            float water = _sandbox.MapDocument!.WaterLevel;
+            var flat = new Vector3(target.X - eye.X, 0f, target.Z - eye.Z);
+            Vector3 dir = flat.Normalized();
+            Vector3 right = dir.Cross(Vector3.Up);
+            float dist = Mathf.Min(flat.Length(), 12f);
+            Vector3 p = eye + dir * dist + right * 0.8f;
+            for (float d = dist; d >= 3f; d -= 1f)
+            {
+                p = eye + dir * d + right * 0.8f;
+                if (WalkableY(p.X, p.Z) > water + 0.2f)
+                    break;
+            }
+            float yaw = YawFacing(p, eye) + 0.5f;
+            PlaceAvatar(p.X, p.Z, yaw);
+            return (eye, target);
+        }
+
+        private List<Transform3D> StairSteps(Node3D zone)
+        {
+            if (zone.GetNodeOrNull<MultiMeshInstance3D>("Massing/L2_StoneStair") is not { Multimesh: { } mm } stair)
+                return new List<Transform3D>();
+            return Enumerable.Range(0, mm.InstanceCount).Select(i => stair.GlobalTransform * mm.GetInstanceTransform(i)).ToList();
+        }
+
+        private static float StepTop(Transform3D step) => (step * new Aabb(new Vector3(-0.5f, -0.5f, -0.5f), Vector3.One)).End.Y;
+
+        private void AddScaleShots(Node3D zone)
+        {
+            UnifiedMapDocument doc = _sandbox.MapDocument!;
+            var steps = StairSteps(zone);
+            Vector3 up = Vector3.Up;
+            _shots.Add(new Shot("10_scale_meadow_grass.png", default, default, 50f, false, () =>
+            {
+                Vector3 spot = FindMeadowSpot(doc);
+                Vector3 camDir = new Vector3(0.9f, 0f, 0.44f).Normalized();
+                Vector3 foot = PlaceAvatar(spot.X, spot.Z, YawFacing(spot, spot + camDir) + 0.4f);
+                return (foot + camDir * 3.2f + up * 0.9f, foot + up * 0.55f);
+            }));
+            if (steps.Count >= 6)
+            {
+                Vector3 Center(int k) => new(steps[k].Origin.X, 0f, steps[k].Origin.Z);
+                Vector3 dir = (Center(4) - Center(1)).Normalized();
+                Vector3 side = dir.Cross(up).Normalized();
+                float halfW = steps[2].Basis.X.Length() * 0.5f;
+                _shots.Add(new Shot("11_scale_stair_side.png", default, default, 55f, false, () =>
+                {
+                    Vector3 p = Center(2) + side * (halfW + 0.6f);
+                    Vector3 eye = p + side * 4.2f - dir * 2.6f;
+                    Vector3 foot = PlaceAvatar(p.X, p.Z, YawFacing(p, eye) + 0.3f);
+                    return (new Vector3(eye.X, foot.Y + 1.4f, eye.Z), Center(4) + up * (foot.Y + 0.8f));
+                }));
+                int mid = steps.Count / 2;
+                _shots.Add(new Shot("12_scale_on_stair.png", default, default, 55f, false, () =>
+                {
+                    Vector3 p = Center(mid);
+                    Vector3 foot = PlaceAvatar(p.X, p.Z, Mathf.Atan2(-dir.X, -dir.Z));
+                    Vector3 eye = p + side * 4.6f - dir * 1.6f;
+                    return (new Vector3(eye.X, foot.Y + 1.5f, eye.Z), p + up * (foot.Y + 0.7f));
+                }));
+            }
+            if (zone.GetNodeOrNull<Node3D>("Kit/kiln_courtyard_oil_jar_01") is { } jar)
+            {
+                _shots.Add(new Shot("13_scale_jars.png", default, default, 55f, false, () =>
+                {
+                    Vector3 j = jar.GlobalPosition;
+                    Vector3 p = j + new Vector3(0.85f, 0f, -0.35f);
+                    Vector3 eye = j + new Vector3(1.4f, 0f, -3.8f);
+                    Vector3 foot = PlaceAvatar(p.X, p.Z, YawFacing(p, eye) + 0.4f);
+                    return (new Vector3(eye.X, foot.Y + 1.25f, eye.Z), new Vector3(j.X + 0.4f, foot.Y + 0.6f, j.Z));
+                }));
+            }
+            if (zone.GetNodeOrNull<Node3D>("Landmarks/L3_StoneBridge") is { } bridge)
+            {
+                _shots.Add(new Shot("14_scale_bridge_abutment.png", default, default, 55f, false, () =>
+                {
+                    var (o, axis, side, scale) = BridgeFrame(bridge);
+                    Vector3 p = o + axis * (-2.0f * scale);
+                    Vector3 eye = o + axis * (-6.8f * scale) + side * 1.2f;
+                    Vector3 foot = PlaceAvatar(p.X, p.Z, YawFacing(p, eye) + 0.3f);
+                    return (new Vector3(eye.X, WalkableY(eye.X, eye.Z) + 1.5f, eye.Z), new Vector3(o.X, foot.Y + 0.7f, o.Z));
+                }));
+            }
+            var tree = zone.GetNodeOrNull<Node3D>("Kit")?.GetChildren().OfType<Node3D>()
+                .FirstOrDefault(n => n.Name.ToString().StartsWith("tree_emerald_broadleaf", StringComparison.Ordinal));
+            if (tree == null)
+                _reasons.Add("live_camera_shot_missing");
+            else
+            {
+                _shots.Add(new Shot("15_live_third_person_foliage.png", default, default, _sandbox.MainCamera?.Fov ?? 70f, false, () =>
+                {
+                    Vector3 t = tree.GlobalPosition;
+                    Vector3 u = new Vector3(-t.X, 0f, -t.Z).Normalized();
+                    Vector3 p = t + u * 1.7f;
+                    // Camera offset is (sin yaw, cos yaw): aim it back into the canopy so the live pullback has to work.
+                    float yaw = Mathf.Atan2(-u.X, -u.Z);
+                    Vector3 foot = PlaceAvatar(p.X, p.Z, yaw);
+                    Vector3 focus = foot + up * 0.45f;
+                    Vector3 eye = _sandbox.SolveThirdPersonCamera(focus, yaw, 0.28f, 2.6f);
+                    var sight = PhysicsRayQueryParameters3D.Create(eye, focus, HuntingZoneSceneLoader.CameraCollisionMask);
+                    var blocker = _sandbox.GetWorld3D().DirectSpaceState.IntersectRay(sight);
+                    _walkable["live_camera_line_of_sight"] = blocker.Count == 0;
+                    _walkable["live_camera_eye_focus_m"] = Math.Round(eye.DistanceTo(focus), 2);
+                    _walkable["camera_blocker_bodies"] = zone.FindChildren("CameraBlocker*", nameof(StaticBody3D), true, false).Count;
+                    if (blocker.Count > 0)
+                        _reasons.Add($"live_camera_avatar_occluded by {(blocker["collider"].AsGodotObject() as Node)?.GetParent()?.Name}");
+                    return (eye, foot + up * 0.7f);
+                }));
+            }
+        }
+
+        private static (Vector3 Origin, Vector3 Axis, Vector3 Side, float Scale) BridgeFrame(Node3D bridge)
+        {
+            float scale = bridge is ZoneAssetAnchor a ? a.UniformScale : 1f;
+            Basis b = bridge.GlobalBasis;
+            return (bridge.GlobalPosition, b.Z.Normalized(), b.X.Normalized(), scale * b.Z.Length());
+        }
+
+        /// <summary>Nearest dry, flat, off-road spot to the arrival plaza, outside every scatter exclusion.</summary>
+        private Vector3 FindMeadowSpot(UnifiedMapDocument doc)
+        {
+            var excl = _sandbox.ZoneScene?.ScatterExclusions ?? new List<Aabb>();
+            var seed = new Vector3(0f, 0f, -30f);
+            for (int r = 4; r <= 60; r += 2)
+            {
+                for (int i = 0; i < 24; i++)
+                {
+                    float a = i * Mathf.Tau / 24f;
+                    Vector3 p = seed + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
+                    float h = TerrainElevation.SampleBaseTerrainHeight(p.X, p.Z, doc);
+                    if (doc.SampleRouteEdgeDistance(p.X, p.Z) < 3.5f || h < doc.WaterLevel + 0.6f)
+                        continue;
+                    if (Math.Abs(TerrainElevation.SampleBaseTerrainHeight(p.X + 1f, p.Z, doc) - h) > 0.2f
+                        || Math.Abs(TerrainElevation.SampleBaseTerrainHeight(p.X, p.Z + 1f, doc) - h) > 0.2f)
+                        continue;
+                    if (excl.Any(b => b.Grow(2f).HasPoint(new Vector3(p.X, b.GetCenter().Y, p.Z))))
+                        continue;
+                    return p;
+                }
+            }
+            _reasons.Add("meadow_spot_not_found");
+            return seed;
+        }
+
+        private static readonly string[] FoliageWords = { "grass", "bush", "tree", "ivy", "vine", "apricot", "shrub", "wheat", "crop" };
+
+        private static bool IsFoliageId(string id, BiomeKit? biome) =>
+            FoliageWords.Any(w => id.Contains(w, StringComparison.OrdinalIgnoreCase)) || biome?.FoliageMaterialFor(id) != null;
+
+        /// <summary>Oriented XZ footprint: true when the point's local x/z lie inside the box, any height.</summary>
+        private sealed record Footprint(string Name, Transform3D Inverse, Aabb Local, Aabb World)
+        {
+            public static Footprint Of(string name, Transform3D xf, Aabb local) => new(name, xf.AffineInverse(), local, xf * local);
+
+            public bool Contains(Vector3 p)
+            {
+                if (p.X < World.Position.X || p.X > World.End.X || p.Z < World.Position.Z || p.Z > World.End.Z)
+                    return false;
+                Vector3 l = Inverse * p;
+                return l.X >= Local.Position.X && l.X <= Local.End.X && l.Z >= Local.Position.Z && l.Z <= Local.End.Z;
+            }
+        }
+
+        /// <summary>Footprints rebuilt from the rendered geometry, not from the loader's ScatterExclusions list.</summary>
+        private List<Footprint> SolidFootprints(Node3D zone, BiomeKit? biome)
+        {
+            var feet = new List<Footprint>();
+            var unit = new Aabb(new Vector3(-0.5f, -0.5f, -0.5f), Vector3.One);
+            foreach (Transform3D step in StairSteps(zone))
+                feet.Add(Footprint.Of("L2_StoneStair", step, unit));
+            var anchors = new List<ZoneAssetAnchor>();
+            Collect(zone, anchors);
+            foreach (ZoneAssetAnchor a in anchors.Where(a => !a.Batch && !IsFoliageId(a.ManifestId, biome)))
+                foreach (MeshInstance3D mi in a.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
+                    if (mi.Mesh != null && !(mi.GetParent() is CollisionObject3D))
+                        feet.Add(Footprint.Of(a.Name, mi.GlobalTransform, mi.GetAabb()));
+            foreach (MultiMeshInstance3D b in zone.GetChildren().OfType<MultiMeshInstance3D>()
+                         .Where(b => b.Name.ToString().StartsWith("Batch_", StringComparison.Ordinal) && !IsFoliageId(b.Name, biome)))
+            {
+                if (b.Multimesh?.Mesh is not { } mesh)
+                    continue;
+                for (int i = 0; i < b.Multimesh.InstanceCount; i++)
+                    feet.Add(Footprint.Of(b.Name, b.GlobalTransform * b.Multimesh.GetInstanceTransform(i), mesh.GetAabb()));
+            }
+            foreach (MultiMeshInstance3D m in zone.FindChildren("*", nameof(MultiMeshInstance3D), true, false).OfType<MultiMeshInstance3D>()
+                         .Where(m => m.HasMeta(HuntingZoneSceneLoader.WalkableSurfaceMetaKey) && m.GetMeta(HuntingZoneSceneLoader.WalkableSurfaceMetaKey).AsBool()))
+                if (m.Multimesh?.Mesh is { } wm)
+                    for (int i = 0; i < m.Multimesh.InstanceCount; i++)
+                        feet.Add(Footprint.Of(m.Name, m.GlobalTransform * m.Multimesh.GetInstanceTransform(i), wm.GetAabb()));
+            foreach (MeshInstance3D w in zone.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>()
+                         .Where(m => m.HasMeta(HuntingZoneSceneLoader.WalkableSurfaceMetaKey) && m.Mesh != null))
+                feet.Add(Footprint.Of(w.Name, w.GlobalTransform, w.Mesh.GetAabb()));
+            return feet;
+        }
+
+        private void CheckWalkableContract(UnifiedMapDocument doc, HuntingZoneSceneLoader.Handle zone)
+        {
+            try
+            {
+                CheckGrass(zone);
+                CheckStair(doc, zone.Root);
+                CheckBridge(doc, zone.Root);
+                CheckObstacles(doc, zone.Root);
+                CheckCameraClearance(doc, zone.Root);
+                CheckJars(zone.Root);
+            }
+            catch (Exception ex)
+            {
+                _reasons.Add($"walkable_contract_exception {ex.GetType().Name}: {ex.Message}");
+            }
+        }
+
+        private void CheckGrass(HuntingZoneSceneLoader.Handle zone)
+        {
+            if (zone.ScatterExclusions.Count == 0)
+                _reasons.Add("scatter_exclusions_empty");
+            var carpets = _sandbox.FindChildren("BiomeGrassCarpet*", nameof(MultiMeshInstance3D), true, false).OfType<MultiMeshInstance3D>().ToList();
+            if (carpets.Count == 0)
+            {
+                _reasons.Add("grass_carpet_missing");
+                return;
+            }
+            float maxH = 0f, maxW = 0f;
+            foreach (var c in carpets)
+            {
+                var (h, w) = BiomeGrassCarpet.MeasureBlades(c);
+                maxH = Math.Max(maxH, h);
+                maxW = Math.Max(maxW, w);
+            }
+            var feet = SolidFootprints(zone.Root, zone.Biome);
+            var inside = new Dictionary<string, int>();
+            int total = 0;
+            foreach (var c in carpets)
+            {
+                MultiMesh mm = c.Multimesh;
+                total += mm.InstanceCount;
+                for (int i = 0; i < mm.InstanceCount; i++)
+                {
+                    Vector3 o = c.GlobalTransform * mm.GetInstanceTransform(i).Origin;
+                    if (feet.FirstOrDefault(f => f.Contains(o)) is { } hit)
+                        inside[hit.Name] = inside.GetValueOrDefault(hit.Name) + 1;
+                }
+            }
+            _walkable["grass_blade_max_h"] = Math.Round(maxH, 3);
+            _walkable["grass_blade_max_w"] = Math.Round(maxW, 3);
+            _walkable["grass_instances"] = total;
+            _walkable["grass_footprints"] = feet.Count;
+            _walkable["grass_inside_footprints"] = inside;
+            _walkable["scatter_exclusions"] = zone.ScatterExclusions.Count;
+            if (maxH > BiomeGrassCarpet.MaxBladeHeightM)
+                _reasons.Add(string.Create(CultureInfo.InvariantCulture, $"grass_blade_h={maxH:F3}>{BiomeGrassCarpet.MaxBladeHeightM}"));
+            if (maxW > BiomeGrassCarpet.MaxBladeWidthM)
+                _reasons.Add(string.Create(CultureInfo.InvariantCulture, $"grass_blade_w={maxW:F3}>{BiomeGrassCarpet.MaxBladeWidthM}"));
+            if (inside.Count > 0)
+                _reasons.Add($"grass_in_footprints={inside.Values.Sum()} ({string.Join(",", inside.OrderByDescending(kv => kv.Value).Take(6).Select(kv => $"{kv.Key}:{kv.Value}"))})");
+        }
+
+        /// <summary>Walks the polyline with the live locomotion step; returns every (position, groundY) sample.</summary>
+        private List<Vector3> Walk(UnifiedMapDocument doc, IReadOnlyList<Vector3> path, out bool reachedEnd)
+        {
+            World3D world = _sandbox.GetWorld3D();
+            Vector3 cur = path[0];
+            cur.Y = TerrainElevation.SampleWalkableHeight(cur.X, cur.Z, doc, world, float.NaN);
+            var samples = new List<Vector3> { cur };
+            for (int s = 1; s < path.Count; s++)
+            {
+                Vector3 a = path[s - 1], b = path[s];
+                int n = Math.Max(1, (int)Mathf.Ceil(new Vector2(b.X - a.X, b.Z - a.Z).Length() / WalkSampleM));
+                for (int i = 1; i <= n; i++)
+                {
+                    Vector3 t = a.Lerp(b, i / (float)n);
+                    Vector2 r = TerrainElevation.ResolveWalkableMove(cur.X, cur.Z, t.X, t.Z, doc, world, cur.Y, out float g);
+                    cur = new Vector3(r.X, g, r.Y);
+                    samples.Add(cur);
+                }
+            }
+            Vector3 end = path[^1];
+            reachedEnd = new Vector2(cur.X - end.X, cur.Z - end.Z).Length() <= 0.3f;
+            return samples;
+        }
+
+        private static float MaxJump(List<Vector3> samples) =>
+            samples.Count < 2 ? 0f : Enumerable.Range(1, samples.Count - 1).Max(i => Math.Abs(samples[i].Y - samples[i - 1].Y));
+
+        private void CheckStair(UnifiedMapDocument doc, Node3D zone)
+        {
+            var steps = StairSteps(zone);
+            if (steps.Count < 2)
+            {
+                _reasons.Add("stair_missing");
+                return;
+            }
+            var tops = steps.Select(StepTop).ToList();
+            var risers = Enumerable.Range(1, tops.Count - 1).Select(i => tops[i] - tops[i - 1]).ToList();
+            _walkable["stair_steps"] = steps.Count;
+            _walkable["stair_riser_min"] = Math.Round(risers.Min(), 3);
+            _walkable["stair_riser_max"] = Math.Round(risers.Max(), 3);
+            if (risers.Any(r => r < MinRiser || r > MaxRiser))
+                _reasons.Add(string.Create(CultureInfo.InvariantCulture, $"stair_risers {risers.Min():F3}..{risers.Max():F3} outside {MinRiser}..{MaxRiser}"));
+
+            var centers = steps.Select(x => x.Origin).ToList();
+            Vector3 d0 = (centers[1] - centers[0]) with { Y = 0f };
+            Vector3 d1 = (centers[^1] - centers[^2]) with { Y = 0f };
+            var path = new List<Vector3> { centers[0] - d0.Normalized() * 1.2f };
+            path.AddRange(centers);
+            path.Add(centers[^1] + d1.Normalized() * 1.2f);
+            var samples = Walk(doc, path, out bool reached);
+            // Treads overlap under the next step, so the surface under a foot is the highest step whose footprint holds it.
+            float worst = 0f;
+            int onStair = 0;
+            foreach (Vector3 p in samples)
+            {
+                float top = float.NegativeInfinity;
+                for (int k = 0; k < steps.Count; k++)
+                {
+                    Vector3 local = steps[k].AffineInverse() * p;
+                    if (Math.Abs(local.X) <= 0.5f && Math.Abs(local.Z) <= 0.5f)
+                        top = Math.Max(top, tops[k]);
+                }
+                if (float.IsNegativeInfinity(top))
+                    continue;
+                onStair++;
+                float err = Math.Abs(p.Y - top);
+                if (err > worst)
+                    _walkable["stair_foot_worst"] = string.Create(CultureInfo.InvariantCulture,
+                        $"x={p.X:F2} z={p.Z:F2} foot={p.Y:F3} tread={top:F3} terrain={TerrainElevation.SampleHeight(p.X, p.Z, doc, top):F3}");
+                worst = Math.Max(worst, err);
+            }
+            _walkable["stair_samples_on_treads"] = onStair;
+            if (onStair < steps.Count)
+                _reasons.Add($"stair_samples_on_treads={onStair}<{steps.Count}");
+            float jump = MaxJump(samples);
+            _walkable["stair_foot_to_top_max"] = Math.Round(worst, 3);
+            _walkable["stair_max_step"] = Math.Round(jump, 3);
+            _walkable["stair_reached_top"] = reached;
+            if (!reached)
+                _reasons.Add("stair_traversal_blocked");
+            if (worst > MaxFootToSurface)
+                _reasons.Add(string.Create(CultureInfo.InvariantCulture, $"stair_foot_to_top={worst:F3}>{MaxFootToSurface}"));
+            if (jump > MaxRiser + 0.02f)
+                _reasons.Add(string.Create(CultureInfo.InvariantCulture, $"stair_step={jump:F3}>{MaxRiser + 0.02f:F2}"));
+        }
+
+        private void CheckBridge(UnifiedMapDocument doc, Node3D zone)
+        {
+            if (zone.GetNodeOrNull<Node3D>("Landmarks/L3_StoneBridge") is not { } bridge)
+            {
+                _reasons.Add("bridge_missing");
+                return;
+            }
+            var (o, axis, _, scale) = BridgeFrame(bridge);
+            // Bank to bank along the deck axis: 6.5 model units clears both abutment slabs (model z -5..-1.6, 1.6..5).
+            var path = new List<Vector3> { o - axis * (6.5f * scale), o, o + axis * (6.5f * scale) };
+            var samples = Walk(doc, path, out bool reached);
+            PhysicsDirectSpaceState3D space = _sandbox.GetWorld3D().DirectSpaceState;
+            float worst = 0f;
+            int deckSamples = 0, deckHits = 0;
+            foreach (Vector3 p in samples)
+            {
+                float terrain = TerrainElevation.SampleBaseTerrainHeight(p.X, p.Z, doc);
+                var ray = PhysicsRayQueryParameters3D.Create(new Vector3(p.X, 60f, p.Z), new Vector3(p.X, -60f, p.Z), HuntingZoneSceneLoader.WalkableSurfaceLayer);
+                var hit = space.IntersectRay(ray);
+                float top = terrain;
+                if (hit.Count > 0)
+                    top = Math.Max(top, hit["position"].AsVector3().Y);
+                bool onDeck = Math.Abs((p - o).Dot(axis)) <= 4.5f * scale;
+                if (onDeck)
+                {
+                    deckSamples++;
+                    if (hit.Count > 0)
+                        deckHits++;
+                }
+                worst = Math.Max(worst, Math.Abs(p.Y - top));
+            }
+            float jump = MaxJump(samples);
+            float bankY = Math.Min(samples[0].Y, samples[^1].Y);
+            float lowest = samples.Min(p => p.Y);
+            _walkable["bridge_foot_to_top_max"] = Math.Round(worst, 3);
+            _walkable["bridge_max_step"] = Math.Round(jump, 3);
+            _walkable["bridge_bank_y"] = Math.Round(bankY, 3);
+            _walkable["bridge_lowest_y"] = Math.Round(lowest, 3);
+            _walkable["bridge_deck_hit_ratio"] = deckSamples == 0 ? 0 : Math.Round(deckHits / (double)deckSamples, 3);
+            _walkable["bridge_reached_far_bank"] = reached;
+            if (!reached)
+                _reasons.Add("bridge_traversal_blocked");
+            if (deckSamples == 0 || deckHits < deckSamples * 0.8)
+                _reasons.Add($"bridge_walkable_collider_missing hits={deckHits}/{deckSamples}");
+            if (worst > MaxFootToSurface)
+                _reasons.Add(string.Create(CultureInfo.InvariantCulture, $"bridge_foot_to_top={worst:F3}>{MaxFootToSurface}"));
+            if (jump > MaxAbutmentStep)
+                _reasons.Add(string.Create(CultureInfo.InvariantCulture, $"bridge_step={jump:F3}>{MaxAbutmentStep}"));
+            if (lowest < bankY - MaxAbutmentStep)
+                _reasons.Add(string.Create(CultureInfo.InvariantCulture, $"bridge_water_drop lowest={lowest:F2} bank={bankY:F2}"));
+        }
+
+        private void CheckObstacles(UnifiedMapDocument doc, Node3D zone)
+        {
+            _walkable["obstacle_cells"] = doc.SpatialObstacleCellCount;
+            if (doc.SpatialObstacleCellCount <= 0)
+                _reasons.Add("obstacle_grid_empty");
+            bool Blocks(Vector3 c)
+            {
+                float y = TerrainElevation.SampleBaseTerrainHeight(c.X, c.Z, doc);
+                Vector2 r = doc.ResolveObstacleCollision(c.X + 3f, c.Z, c.X, c.Z, 0.42f, y);
+                return new Vector2(r.X - c.X, r.Y - c.Z).Length() > 0.3f;
+            }
+            var clusters = zone.GetNodeOrNull<Node>("Kit")?.GetChildren().OfType<Node3D>()
+                .Where(n => n.Name.ToString().StartsWith("kit_shoreline_boulder_arc_", StringComparison.Ordinal)).ToList() ?? new List<Node3D>();
+            int blocked = 0;
+            foreach (Node3D c in clusters)
+            {
+                var ob = doc.StaticObstacles.FirstOrDefault(o => o.Id == c.Name.ToString());
+                if (ob == null)
+                {
+                    _reasons.Add($"boulder_obstacle_missing {c.Name}");
+                    continue;
+                }
+                Vector2 mid = new((ob.MinX + ob.MaxX) * 0.5f, (ob.MinY + ob.MaxY) * 0.5f);
+                if (Blocks(new Vector3(mid.X - doc.ServerCenter.X, 0f, mid.Y - doc.ServerCenter.Y)))
+                    blocked++;
+            }
+            bool shrine = zone.GetNodeOrNull<Node3D>("Landmarks/L4_TovinShrine") is { } s && Blocks(s.GlobalPosition);
+            _walkable["boulder_clusters_blocking"] = $"{blocked}/{clusters.Count}";
+            _walkable["shrine_blocks"] = shrine;
+            if (blocked != clusters.Count || clusters.Count == 0)
+                _reasons.Add($"boulder_clusters_blocking={blocked}/{clusters.Count}");
+            if (!shrine)
+                _reasons.Add("shrine_not_blocking");
+        }
+
+        private void CheckCameraClearance(UnifiedMapDocument doc, Node3D zone)
+        {
+            var spots = zone.GetNodeOrNull<Node>("Kit")?.GetChildren().OfType<Node3D>()
+                .Where(n => n.Name.ToString().StartsWith("tree_", StringComparison.Ordinal) || n.Name.ToString().StartsWith("shrub_", StringComparison.Ordinal))
+                .Take(6).ToList() ?? new List<Node3D>();
+            PhysicsDirectSpaceState3D space = _sandbox.GetWorld3D().DirectSpaceState;
+            // Slightly under the probe radius: a pullback that stops exactly at the contact distance must not count as a hit.
+            var query = new PhysicsShapeQueryParameters3D
+            {
+                Shape = new SphereShape3D { Radius = SmartCameraOccluder.CameraProbeRadius * 0.95f },
+                CollisionMask = HuntingZoneSceneLoader.CameraCollisionMask,
+            };
+            int checks = 0;
+            var clipped = new List<string>();
+            var occluded = new List<string>();
+            var skipped = new List<string>();
+            foreach (Node3D spot in spots)
+            {
+                // The avatar stands beside the foliage, not inside a walk-through bush: step out until the focus is clear.
+                Vector3 focus = Vector3.Inf;
+                for (float d = 1.7f; d <= 6f; d += 0.5f)
+                {
+                    Vector3 p = spot.GlobalPosition + new Vector3(d, 0f, 0f);
+                    float y = WalkableY(p.X, p.Z);
+                    if (y < doc.WaterLevel + 0.2f)
+                        break;
+                    query.Transform = new Transform3D(Basis.Identity, new Vector3(p.X, y + 0.45f, p.Z));
+                    if (space.IntersectShape(query, 1).Count == 0)
+                    {
+                        focus = query.Transform.Origin;
+                        break;
+                    }
+                }
+                if (!float.IsFinite(focus.X))
+                {
+                    skipped.Add(spot.Name.ToString());
+                    continue;
+                }
+                for (int i = 0; i < 8; i++)
+                {
+                    float yaw = i * Mathf.Tau / 8f;
+                    Vector3 eye = _sandbox.SolveThirdPersonCamera(focus, yaw, 0.28f, 2.6f);
+                    query.Transform = new Transform3D(Basis.Identity, eye);
+                    checks++;
+                    var sight = PhysicsRayQueryParameters3D.Create(eye, focus, HuntingZoneSceneLoader.CameraCollisionMask);
+                    if (space.IntersectRay(sight).Count > 0)
+                        occluded.Add($"{spot.Name}@{i * 45}");
+                    if (space.IntersectShape(query, 4).Count > 0)
+                        {
+                        Node? hn = space.IntersectShape(query, 1)[0]["collider"].AsGodotObject() as Node;
+                        string hitName = hn == null ? "?" : $"{hn.GetParent()?.Name}/{hn.Name}";
+                        clipped.Add(string.Create(CultureInfo.InvariantCulture, $"{spot.Name}@{i * 45} d={eye.DistanceTo(focus):F2} hit={hitName}"));
+                    }
+                }
+            }
+            _walkable["camera_checks"] = checks;
+            _walkable["camera_clipped"] = clipped;
+            _walkable["camera_skipped"] = skipped;
+            _walkable["camera_occluded"] = occluded;
+            if (skipped.Count * 2 > spots.Count)
+                _reasons.Add($"camera_spots_skipped={skipped.Count}/{spots.Count}");
+            if (occluded.Count > 0)
+                _reasons.Add($"camera_occluded={occluded.Count} ({string.Join(",", occluded.Take(6))})");
+            if (checks == 0)
+                _reasons.Add("camera_checks=0");
+            if (clipped.Count > 0)
+                _reasons.Add($"camera_in_collider={clipped.Count} ({string.Join(",", clipped.Take(6))})");
+        }
+
+        private void CheckJars(Node3D zone)
+        {
+            var heights = new List<float>();
+            foreach (MultiMeshInstance3D b in zone.GetChildren().OfType<MultiMeshInstance3D>()
+                         .Where(b => b.Name.ToString().StartsWith("Batch_env_maro-oil-jar_", StringComparison.Ordinal)))
+            {
+                if (b.Multimesh?.Mesh is not { } mesh)
+                    continue;
+                for (int i = 0; i < b.Multimesh.InstanceCount; i++)
+                {
+                    float h = (b.GlobalTransform * b.Multimesh.GetInstanceTransform(i) * mesh.GetAabb()).Size.Y;
+                    if (i < heights.Count) heights[i] = Math.Max(heights[i], h);
+                    else heights.Add(h);
+                }
+            }
+            _walkable["jar_heights"] = heights.Select(h => Math.Round(h, 3)).ToList();
+            if (heights.Count == 0)
+                _reasons.Add("jars_missing");
+            else if (heights.Any(h => h < MinJarHeight || h > MaxJarHeight))
+                _reasons.Add(string.Create(CultureInfo.InvariantCulture, $"jar_height {heights.Min():F2}..{heights.Max():F2} outside {MinJarHeight}..{MaxJarHeight}"));
+        }
+
+        /// <summary>Stitches every avatar-in-frame shot into one review sheet next to the shots.</summary>
+        private void WriteContactSheet()
+        {
+            var files = _shotStats.Where(s => (bool)s["avatar"]).Select(s => (string)s["file"]).Where(File.Exists).ToList();
+            if (files.Count == 0)
+            {
+                _reasons.Add("contact_sheet_no_avatar_shots");
+                return;
+            }
+            int rows = (files.Count + SheetCols - 1) / SheetCols;
+            Image sheet = Image.CreateEmpty(SheetTileW * SheetCols, SheetTileH * rows, false, Image.Format.Rgb8);
+            for (int i = 0; i < files.Count; i++)
+            {
+                Image tile = Image.LoadFromFile(files[i]);
+                tile.Convert(Image.Format.Rgb8);
+                tile.Resize(SheetTileW, SheetTileH, Image.Interpolation.Bilinear);
+                sheet.BlitRect(tile, new Rect2I(0, 0, SheetTileW, SheetTileH), new Vector2I(i % SheetCols * SheetTileW, i / SheetCols * SheetTileH));
+            }
+            string path = Path.Combine(_outDir, "contact_sheet_avatar.png");
+            if (sheet.SavePng(path) != Error.Ok)
+                _reasons.Add("contact_sheet_write_failed");
+            _walkable["contact_sheet"] = path;
+        }
+
         private static StandardMaterial3D ClayMaterial(Color albedo) =>
             new() { AlbedoColor = albedo, Roughness = 1f, MetallicSpecular = 0.2f };
 
@@ -290,6 +919,8 @@ namespace AtlasWorld.Client.World
                 foreach (Node child in n.GetChildren())
                     stack.Push(child);
                 if (n is not (MeshInstance3D or MultiMeshInstance3D) || n is not GeometryInstance3D g)
+                    continue;
+                if (_sandbox.AvatarNode?.IsAncestorOf(n) == true)
                     continue;
                 string name = n.Name;
                 bool inZone = zone != null && zone.IsAncestorOf(n);
@@ -318,10 +949,11 @@ namespace AtlasWorld.Client.World
             return Mathf.Max(size.X, Mathf.Max(size.Y, size.Z)) < 0.9f;
         }
 
+        /// <summary>Hides HUD and debug rings; the avatar stays visible as the 1.40 m scale reference in every shot (#326).</summary>
         private void HideNonWorld()
         {
             if (_sandbox.AvatarNode != null)
-                _sandbox.AvatarNode.Visible = false;
+                _sandbox.AvatarNode.Visible = true;
             var stack = new Stack<Node>();
             stack.Push(_sandbox);
             while (stack.Count > 0)

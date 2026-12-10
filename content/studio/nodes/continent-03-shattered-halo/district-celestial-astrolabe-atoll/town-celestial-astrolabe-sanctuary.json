@@ -98,8 +98,8 @@
         "x": 1975.0,
         "y": 2010.0
       },
-      "counter_height_meters": 0.58,
-      "dialogue_greeting": "Welcome to Celestial Astrolabe Sanctuary! Step up to my 0.58 meter brass star-globe\u2014every ring of the Shattered Halo is charted from this plaza."
+      "counter_height_meters": 0.85,
+      "dialogue_greeting": "Welcome to Celestial Astrolabe Sanctuary! Step up to my 0.85 meter brass star-globe\u2014every ring of the Shattered Halo is charted from this plaza."
     },
     {
       "npc_id": "npc-vernier-wright-selene",
@@ -109,20 +109,20 @@
         "x": 2065.0,
         "y": 1970.0
       },
-      "counter_height_meters": 0.6,
+      "counter_height_meters": 0.85,
       "dialogue_greeting": "Beneath our sanctuary in the Starlight Orrery Nave, an orbital astrolabe colossus holds the Celestial Vernier Key needed for Equinox-Zenith Arch!"
     }
   ],
   "resident_spawns": [],
   "asset_kit_bindings": {
     "player_scale_band_meters": [
-      0.9,
-      1.2
+      1.1,
+      1.6
     ],
     "max_grass_height_meters": 0.18,
     "max_bush_height_meters": 0.42,
     "stair_riser_height_meters": 0.14,
-    "shop_counter_height_meters": 0.58,
+    "shop_counter_height_meters": 0.85,
     "doorway_clearance_meters": {
       "height": 2.2,
       "width": 1.65
@@ -146,7 +146,7 @@
     },
     "character_scale_consistency": {
       "verified": true,
-      "evidence": "0.58 to 0.60m star-globe tables, 0.14m basalt risers, 2.20m x 1.65m doorways, and 13.0m plazas for 1.05m characters."
+      "evidence": "0.85m star-globe tables, 0.14m basalt risers, 2.20m x 1.65m doorways, and 13.0m plazas for 1.40m characters."
     },
     "spatial_and_ecological_consistency": {
       "verified": true,

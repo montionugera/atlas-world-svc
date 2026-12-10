@@ -53,6 +53,13 @@ export const MAPS: readonly MapDef[] = [
     height: 400,
     art: "plain",
   },
+  {
+    id: "clover-south-gate",
+    label: "Clover South Gate",
+    width: 140,
+    height: 140,
+    art: "plain",
+  },
 ];
 
 /** Generated-world regions derived from `content/maps/*.json` via `generatedWorldMaps.json`. */

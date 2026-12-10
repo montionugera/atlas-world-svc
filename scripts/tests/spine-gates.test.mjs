@@ -1386,8 +1386,8 @@ test("G-ALIAS sweep: an art:town-* key with no town-tier node is a hard FAIL", (
 // resolution silently returns nothing still exits 0 while checking nothing.
 // Ruling 7b (Plan E Task 6f, owner-approved): six story regions and 26
 // bestiary rows now resolve through the resolved world — the sweep still
-// examines every record (35 alias lines: 10 story regions + 1 town plan +
-// 9 distinct bestiary regions + 1 placement + 8 character links + 6 art:town
+// examines every record (36 alias lines: 10 story regions + 1 town plan +
+// 10 distinct bestiary regions + 1 placement + 8 character links + 6 art:town
 // keys), but four of those lines print `(resolved)`/`(resolved-zone)` instead
 // of a spine tier. If the sweep stops examining records this number drops and
 // the test reds; the literal is compared against gate OUTPUT, never against a
@@ -1396,7 +1396,7 @@ t11("alias sweep: every record still resolves — spine primary, resolved world 
   const r = runGate(join(ROOT, "content"));
   assert11.equal(r.code, 0, r.stdout);
   const printed = r.stdout.split("\n").filter((l) => l.includes("spine-alias: "));
-  assert11.equal(printed.length, 35, printed.join("\n"));
+  assert11.equal(printed.length, 36, printed.join("\n"));
   // Spine-primary records are untouched by the rulings. Town slugs resolve
   // through the SPINE while their nodes exist (pre-redraw) and through the
   // resolved world's civil ids once the trunk shrinks (post-redraw) — the

@@ -2,13 +2,14 @@ import { DEFAULT_MAP_ID, MAPS, mapDef, mapIdFromSearch } from "./maps";
 
 describe("maps config", () => {
   // World sizes are a hand-kept copy of `MapConfig::load` (server-rs/src/content/map.rs).
-  it("offers the five server rooms, each with the server's world size", () => {
+  it("offers the six server rooms, each with the server's world size", () => {
     expect(MAPS.map((m) => [m.id, m.width, m.height])).toEqual([
       ["map-for-play", 100, 100],
       ["map-for-test-terrain", 100, 100],
       ["map-for-test-projectile", 100, 100],
       ["map-for-test-deflect", 10, 10],
       ["map-for-test-large", 400, 400],
+      ["clover-south-gate", 140, 140],
     ]);
   });
 

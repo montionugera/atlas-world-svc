@@ -1,4 +1,4 @@
-use crate::content::map::{room_id_for, MapConfig};
+use crate::content::map::{room_id_for, MapConfig, CLOVER_SOUTH_GATE_JSON};
 
 pub const MILLCROSS_FORD_JSON: &str = include_str!("../../../content/maps/millcross-ford.json");
 pub const THORNVEIL_JSON: &str = include_str!("../../../content/maps/thornveil.json");
@@ -38,6 +38,7 @@ pub fn embedded_region_json(region_id: &str) -> Option<&'static str> {
         "hollowmarch" => Some(HOLLOWMARCH_JSON),
         "rooktide-reach" => Some(ROOKTIDE_REACH_JSON),
         "maro-bell" => Some(MARO_BELL_JSON),
+        "clover-south-gate" => Some(CLOVER_SOUTH_GATE_JSON),
         _ => None,
     }
 }

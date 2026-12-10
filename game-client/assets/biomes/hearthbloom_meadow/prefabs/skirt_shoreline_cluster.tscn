@@ -27,13 +27,13 @@ UniformScale = 0.85
 TerrainOffsetY = -0.3
 Batch = true
 
-[node name="maro_v3_volumetric_bushes_MaroV3_VolBush_Blossom_3" type="Marker3D" parent="."]
+[node name="bush_emerald_large_3" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0.2, 0, 1.1)
 script = ExtResource("1_anchor")
-ManifestId = "res://assets/models/env/maro-bell-v3/kit/maro_v3_volumetric_bushes.glb#MaroV3_VolBush_Blossom"
-Tint = Color(0.76, 0.82, 0.56, 1)
-UniformScale = 0.78
-TerrainOffsetY = -0.16
+ManifestId = "res://assets/models/env/maro-clean/bush_emerald_large.glb"
+Tint = Color(1.04, 1.04, 0.92, 1)
+UniformScale = 0.819
+TerrainOffsetY = -0.06
 Batch = true
 
 [node name="grass_clump_b_4" type="Marker3D" parent="."]
@@ -68,11 +68,11 @@ UniformScale = 1.3
 TerrainOffsetY = -0.02
 Batch = true
 
-[node name="maro_v3_volumetric_bushes_MaroV3_VolBush_Lavender_8" type="Marker3D" parent="."]
+[node name="bush_blossom_small_8" type="Marker3D" parent="."]
 transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -1, 0, 1.4)
 script = ExtResource("1_anchor")
-ManifestId = "res://assets/models/env/maro-bell-v3/kit/maro_v3_volumetric_bushes.glb#MaroV3_VolBush_Blossom"
-Tint = Color(0.72, 0.58, 0.88, 1)
-UniformScale = 0.75
-TerrainOffsetY = -0.16
+ManifestId = "res://assets/models/env/maro-clean/bush_blossom_small.glb"
+Tint = Color(0.96, 0.9, 1, 1)
+UniformScale = 1.013
+TerrainOffsetY = -0.06
 Batch = true

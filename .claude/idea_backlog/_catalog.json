@@ -2904,5 +2904,101 @@
     "title": "Clover South Gate S3: hero swap, aqueduct basin move, foliage parity and obstacle sync",
     "created_at": "2026-12-09T01:39:18.757675+00:00",
     "promoted_to": "F-382"
+  },
+  {
+    "id": "I-470",
+    "title": "Hearthbloom foliage, grass perf and horizon kit (Clover S3B)",
+    "created_at": "2026-12-09T03:33:35.550898+00:00",
+    "promoted_to": "F-383"
+  },
+  {
+    "id": "I-471",
+    "title": "CI flow hygiene: precheck Node floor check, soft promote reminder at 8 shipped, retire F-298/F-367",
+    "created_at": "2026-12-09T05:13:36.302541+00:00",
+    "promoted_to": "F-384"
+  },
+  {
+    "id": "I-472",
+    "title": "Clover S3C maro-clean foliage swap, legacy blob-tree retirement and structural upgrade",
+    "created_at": "2026-12-09T05:39:58.776827+00:00",
+    "promoted_to": "F-385"
+  },
+  {
+    "id": "I-473",
+    "title": "Hero female elf modular builder (VRoid CC0 base+hair) and godot-verify textureless GLB guard",
+    "created_at": "2026-12-09T07:09:15.574603+00:00",
+    "promoted_to": "F-386"
+  },
+  {
+    "id": "I-474",
+    "title": "Promote stage1_parity_guard checks into verify_hunting_zone_stage1",
+    "created_at": "2026-12-09T07:43:03.098163+00:00",
+    "promoted_to": "F-387"
+  },
+  {
+    "id": "I-475",
+    "title": "Split godot-client into disjoint 3D Option B lanes (godot-core, godot-world-audio, godot-char-battle)",
+    "created_at": "2026-12-09T08:17:39.740896+00:00",
+    "promoted_to": "F-388"
+  },
+  {
+    "id": "I-476",
+    "title": "Wave 3A-2 hero elf outfit conform, hair-card upgrade and base M1/M2 fixes",
+    "created_at": "2026-12-09T08:31:20.287296+00:00",
+    "promoted_to": "F-389"
+  },
+  {
+    "id": "I-477",
+    "title": "Wave 3A-3 hero elf targeted polish: spatial trims, slim scout, draped capelet, bangs",
+    "created_at": "2026-12-09T09:36:45.367067+00:00",
+    "promoted_to": "F-390"
+  },
+  {
+    "id": "I-478",
+    "title": "Clover South Gate Wave 4: live combat, mobs, ROOM_IDS, EntityKeys, Asset Studio wiring",
+    "created_at": "2026-12-09T12:11:59.545739+00:00",
+    "promoted_to": "F-391"
+  },
+  {
+    "id": "I-479",
+    "title": "Centralize playable character scale SSoT in asset-forge",
+    "created_at": "2026-12-09T14:01:35.287830+00:00",
+    "promoted_to": "F-392"
+  },
+  {
+    "id": "I-480",
+    "title": "Formula B Linde Folk pilot: Meshy body+outfit, VRoid CC0 head/hair, Godot spring cloth",
+    "created_at": "2026-12-09T14:40:21.419806+00:00",
+    "promoted_to": "F-393"
+  },
+  {
+    "id": "I-481",
+    "title": "Formula B Linde pilot polish: elf hair donor, neck seam, clay rims, skin tone, Godot renders",
+    "created_at": "2026-12-10T00:06:51.457454+00:00",
+    "promoted_to": "F-394"
+  },
+  {
+    "id": "I-482",
+    "title": "Formula B Linde P0 fixes: natural neck, boot toe weights, skirt-thigh, ankle robe",
+    "created_at": "2026-12-10T01:00:59.562134+00:00",
+    "promoted_to": "F-395"
+  },
+  {
+    "id": "I-483",
+    "title": "Clover South Gate walkable-zone contract and 8 playtest P1 fixes (#326)",
+    "created_at": "2026-12-10T01:22:18.319236+00:00",
+    "promoted_to": "F-396"
+  },
+  {
+    "id": "I-484",
+    "title": "Formula B chest collapse, neck normals and Gate-1 normal/weight guards",
+    "created_at": "2026-12-10T02:14:40.591789+00:00",
+    "promoted_to": "F-397"
+  },
+  {
+    "id": "I-485",
+    "title": "Formula B neck budget cap, global max-edge split and double-wall lockstep weights",
+    "created_at": "2026-12-10T03:38:34.842054+00:00",
+    "promoted_to": "F-398"
   }
 ]

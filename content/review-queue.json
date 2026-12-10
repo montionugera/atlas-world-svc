@@ -3,9 +3,9 @@
   "verdicts": {},
   "workOrders": [],
   "playerScaleAnchor": {
-    "archetype": "chibi_toddler",
-    "heightRangeM": [0.90, 1.20],
-    "referenceHeightM": 1.05,
+    "archetype": "slim_adventurer",
+    "heightRangeM": [1.10, 1.60],
+    "referenceHeightM": 1.40,
     "foliageCapsM": { "grassMaxM": 0.35, "bushMaxM": 0.65, "terraceStepMaxM": 0.25 }
   },
   "proposals": [

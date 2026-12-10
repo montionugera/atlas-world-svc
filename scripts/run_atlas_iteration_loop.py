@@ -13349,7 +13349,7 @@ def _build_tech_art_asset_pipeline_gates(atlas: dict[str, Any]) -> list[dict[str
             "",
             "",
             "Technical Artist (Pipeline & DCC) & Asset Forge Director",
-            "100% Scale-Law Compliant (1.05m Cute Kid Reference Avatar Head 100% Visible Above Grass/Bushes)",
+            "100% Scale-Law Compliant (1.40m Cute Kid Reference Avatar Head 100% Visible Above Grass/Bushes)",
             "Grass <= 0.35m / Bush <= 0.65m / Mob Rig <= 4,200 Tris & <= 48 Bones / Wind Vertex Shader",
             [
                 "90–120cm Character Scale Law Automated Bounding-Box Gate",
@@ -14134,7 +14134,7 @@ def _build_platform_tools_squad_registry(atlas: dict[str, Any]) -> list[dict[str
         ),
         (
             "squad-tool-03-character-scale-street-corridor-ruler",
-            "1.05m Cute Character Scale & >=6.0m Dungeon Corridor Clearance Ruler",
+            "1.40m Cute Character Scale & >=6.0m Dungeon Corridor Clearance Ruler",
             "Stage_1_Content_And_World",
             "Technical_Artist_Pipeline_DCC",
             "zone-dungeon-kiln-cellar",
@@ -14142,7 +14142,7 @@ def _build_platform_tools_squad_registry(atlas: dict[str, Any]) -> list[dict[str
             "B1",
             "1_Internal_Customer_Embedded_DX",
             [
-                "Overlays 90–120cm (1.05m) Character Silhouette Against 12–16m Town Plazas & >=6.0m Corridors",
+                "Overlays 110–160cm (1.40m) Character Silhouette Against 12–16m Town Plazas & >=6.0m Corridors",
                 "Flags Camera Occlusion, Doorway Clipping (>2.6m) & Stair Step Height (>0.16m) Violations",
                 "Synchronizes Town Archetype Plates with 3D Godot Navigation Clearance",
             ],
@@ -17135,7 +17135,7 @@ def _build_godot_storybook_prefab_nodes(atlas: dict[str, Any]) -> list[dict[str,
             445,
             432,
             "#38bdf8",
-            "Godot 4.7 @tool scene with live orbit camera, 1.05m Cute Character Scale reference dummy, and baked 16 texels/m lightmap.",
+            "Godot 4.7 @tool scene with live orbit camera, 1.40m Cute Character Scale reference dummy, and baked 16 texels/m lightmap.",
         ),
         (
             "prefab-02-elven-mother-tree-glade",
@@ -19277,7 +19277,7 @@ def _build_studio_90d_master_ledger(atlas: dict[str, Any]) -> list[dict[str, Any
         ),
         (
             "ledger-90d-17-tapd-three-tier-glb-and-cute-scale-validator",
-            "Technical Artist Sign-Off I — 3-Tier GLB Asset Resolve, 1.05m Cute Character Scale & Godot World Chunk Baker",
+            "Technical Artist Sign-Off I — 3-Tier GLB Asset Resolve, 1.40m Cute Character Scale & Godot World Chunk Baker",
             "Ring B: Platform & Tools Squad",
             "Technical Artist (Pipeline & DCC)",
             "[Stage 2: Asset & Build Pipeline]",
@@ -22404,7 +22404,7 @@ def _build_centennial_100d_studio_charters(atlas: dict[str, Any]) -> list[dict[s
         ),
         (
             "charter-100d-17-tapd-three-tier-glb-and-cute-scale",
-            "Technical Artist Centennial Charter I — 3-Tier GLB Asset Resolve, 1.05m Cute Proportions & Godot Chunk Baker",
+            "Technical Artist Centennial Charter I — 3-Tier GLB Asset Resolve, 1.40m Cute Proportions & Godot Chunk Baker",
             "Ring B: Platform & Tools Squad",
             "Technical Artist (Pipeline & DCC)",
             "[Stage 2: Asset & Build Pipeline]",

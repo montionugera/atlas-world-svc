@@ -43,6 +43,8 @@ import sys
 import time
 import urllib.request
 from pathlib import Path
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts", "lib"))
+from scale_anchor import REFERENCE_HEIGHT_M  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 MESHY_BASE = "https://api.meshy.ai/openapi/v1"
@@ -214,7 +216,7 @@ def run_meshy_stage(front: Path, side: Path, back: Path, out_rigged: Path) -> Pa
         key,
         {
             "input_task_id": remesh_id,
-            "height_meters": 0.94,
+            "height_meters": REFERENCE_HEIGHT_M,
         },
     )
     rig_id = rig_created["result"]

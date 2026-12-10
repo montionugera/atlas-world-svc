@@ -1093,3 +1093,11 @@ def test_painterly_refuses_a_missing_step4_doc(
         s5g.generate_underlay_for_continent(HB, tmp_path, "", {}, {}, dry_run=True, step4_dir=tmp_path, layout_order=THREE)
     assert seen == {"layout_order": THREE}
     assert list(tmp_path.iterdir()) == []
+
+
+def test_scene_first_zone_spawns_bind_bestiary_mobs(tmp_path: Path) -> None:
+    (tmp_path / "zone.json").write_text(json.dumps({"visualScene": "res://z.tscn", "heightmap": "z.bin",
+                                                    "spawnAreas": [{"mobType": "mob-a"}, {"mobType": "mob-ghost"}]}))
+    (tmp_path / "plain.json").write_text(json.dumps({"spawnAreas": [{"mobType": "mob-b"}]}))
+    (tmp_path / "list.json").write_text("[]")
+    assert cwm.scene_zone_mobs({"mob-a", "mob-b"}, tmp_path) == {"mob-a"}

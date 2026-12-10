@@ -156,7 +156,8 @@ test("config: modular kinds carry the SSoT caps; legacy pipelineCharacter keeps 
   assert.equal(kinds.hairPart.maxExtraBones, 12);
   assert.deepEqual(kinds.hairPart.requiredStates, []);
   assert.equal(kinds.pipelineCharacter.maxBytes, 3145728);
-  assert.equal(kinds.chibiPlayer.modular, undefined);
+  assert.equal(kinds.chibiPlayer, undefined);
+  assert.equal(kinds.pipelineCharacter.modular, undefined);
 });
 
 // --- 0 clips / pivot --------------------------------------------------------

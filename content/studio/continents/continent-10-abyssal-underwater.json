@@ -32,7 +32,7 @@
   "civilization_style": {
     "culture_archetype": "Porcelain dome-keepers, deep-trench divers, and reef wardens",
     "architecture_motif": "Glazed celadon air-domes, brass airlock gates, and coral-encrusted trench stairs",
-    "character_scale_adaptation": "Dome boardwalks span 4.0m wide (>= 3.5m law) with 0.15m coral-stone stairs and 0.60m airlock desks for 1.05m adventurers."
+    "character_scale_adaptation": "Dome boardwalks span 4.0m wide (>= 3.5m law) with 0.15m coral-stone stairs and 0.85m airlock desks for 1.40m adventurers."
   },
   "travel_links": [
     {
@@ -71,7 +71,7 @@
     },
     "character_scale_consistency": {
       "verified": false,
-      "evidence": "Mystery status: full 1.05m character scale metrics and prop kits will be bound when promoted to Canon."
+      "evidence": "Mystery status: full 1.40m character scale metrics and prop kits will be bound when promoted to Canon."
     },
     "spatial_and_ecological_consistency": {
       "verified": false,

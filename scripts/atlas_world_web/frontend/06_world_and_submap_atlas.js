@@ -302,7 +302,7 @@ function renderDungeonSubMapAtlas(dng, tatlas) {
       summary: `Tactical Brief: ${roomMobSummary}. +1..+15 Refinement Drops: ${roomDrops.join(', ') || 'Orichalcum Ore, Flux Dust'}. Connected via ${rm.corridor_width_meters}m stone gallery corridors.`,
       address: `${rm.name} (${rm.room_id}) · ${activeFloor.name}`,
       coordinates: `Dungeon Entrance: loc=${dng.entrance_loc} · Floor ${activeFloor.floor_index} of ${floors.length}`,
-      scaleSpecs: `Corridor Clearance: ${rm.corridor_width_meters}m (>=6.0m law) · Ceiling Clearance >=4.5m for 1.05m camera`,
+      scaleSpecs: `Corridor Clearance: ${rm.corridor_width_meters}m (>=6.0m law) · Ceiling Clearance >=4.5m for 1.40m camera`,
       inspectId: dng.studio_node_id,
       connections: [
         ...(rm.key_mobs || []).map(m => ({ label: `👾 ${m}`, badge: rm.level_range })),
@@ -461,7 +461,7 @@ function renderDungeonSubMapAtlas(dng, tatlas) {
     summary: `Click any green/blue/gold Warp Point on the floor map (or the Floor buttons above) to traverse between ${floors.map(f => f.floor_id).join(' ⇄ ')} or return to the Overland Entrance.`,
     address: `${activeFloor.name} · Entrance loc=${dng.entrance_loc}`,
     coordinates: `Active Floor: ${activeFloor.floor_id} · ${warps.length} Warp Portals`,
-    scaleSpecs: `Corridors ≥7.5m–12.0m wide · Unobstructed camera sightlines for 90–120cm characters`,
+    scaleSpecs: `Corridors ≥7.5m–12.0m wide · Unobstructed camera sightlines for 110–160cm characters`,
     inspectId: dng.studio_node_id,
     connections: warps.map(w => ({ label: w.label, badge: w.target_floor_id }))
   };
@@ -597,7 +597,7 @@ function renderOrenSchematicBlueprintSvg(bp, townNode, visibleMarks, spawnPinSvg
       summary: b.function || 'Town service building and artisan counter.',
       address: `Room #${b.building_number} · ${bp.archetype_subtitle}`,
       coordinates: `loc=${npc.loc_coord || ''} · Archetype: ${bp.layout_archetype || 'schematic_grid_blueprint'}`,
-      scaleSpecs: `Doorway: 2.15m × 1.60m · Counter: 0.58m · Step Riser: 0.14m`,
+      scaleSpecs: `Doorway: 2.15m × 1.60m · Counter: 0.85m · Step Riser: 0.14m`,
       inspectId: (townNode && townNode.id) || 'town-lantern-hollow',
       shopAndRefinementCatalog: bp.shop_and_refinement_catalog || null,
       activeCatalogTab: bldgCatalogTab,
@@ -694,7 +694,7 @@ function renderTownStreetBlueprintAtlas(townNode, tatlas, whc) {
       summary: b.function || 'Town service building and artisan counter.',
       address: `Building #${b.building_number} · ${bp.archetype_subtitle}`,
       coordinates: `Footprint: ${b.w_pct}% × ${b.h_pct}% · Roof: ${b.roof_color}`,
-      scaleSpecs: `Doorway: 2.15m × 1.60m · Counter: 0.58m · Step Riser: 0.14m (90–120cm scale law)`,
+      scaleSpecs: `Doorway: 2.15m × 1.60m · Counter: 0.85m · Step Riser: 0.14m (110–160cm scale law)`,
       inspectId: (townNode && townNode.id) || 'town-lantern-hollow',
       shopAndRefinementCatalog: bp.shop_and_refinement_catalog || null,
       activeCatalogTab: bldgCatalogTab,
@@ -727,7 +727,7 @@ function renderTownStreetBlueprintAtlas(townNode, tatlas, whc) {
       summary: `${m.description} ${isShopOrRefine ? 'Inspect concrete Shop Stock (Weapons, Armor, Potions) and +1 to +15 Refinement Anvil Rates & Material Spoils below!' : ''}`,
       address: `Building #${m.building_number} · ${bp.archetype_subtitle}`,
       coordinates: `Mark ID: ${m.mark_id} · NPC: ${m.npc_name}`,
-      scaleSpecs: `0.58m Shop/Forge Counter · 4.4m Artisan Walkway`,
+      scaleSpecs: `0.85m Shop/Forge Counter · 4.4m Artisan Walkway`,
       inspectId: (townNode && townNode.id) || 'town-lantern-hollow',
       shopAndRefinementCatalog: bp.shop_and_refinement_catalog || null,
       activeCatalogTab: isShopOrRefine ? m.mark_type : 'all',
@@ -892,7 +892,7 @@ function renderTownStreetBlueprintAtlas(townNode, tatlas, whc) {
     summary: 'Click any ⚔️ Equip Shop, 🧪 Consumable Shop, or ⚒️ Refinement & Blacksmith on the Town Blueprint to inspect concrete Shop Stock (Weapons, Armor, Potions) and +1 to +15 Refinement Anvil Rates & Material Spoils.',
     address: bp.archetype_subtitle,
     coordinates: `Zoom: ${STUDIO_MAP_ZOOM.toFixed(2)}× · loc=${STUDIO_MAP_LOC.x}:${STUDIO_MAP_LOC.y}`,
-    scaleSpecs: `Layout Archetype: ${layoutArchetype} · Main Avenue: 14.0m · Crossway: 12.5m · Shop Counters: 0.58m`,
+    scaleSpecs: `Layout Archetype: ${layoutArchetype} · Main Avenue: 14.0m · Crossway: 12.5m · Shop Counters: 0.85m`,
     inspectId: (townNode && townNode.id) || 'town-lantern-hollow',
     shopAndRefinementCatalog: bp.shop_and_refinement_catalog || null,
     activeCatalogTab: 'all',
@@ -1168,7 +1168,7 @@ function renderFieldOrFortressTacticalBlueprintAtlas(targetIdOrEntry, tatlas) {
       <!-- 10 Canonical Area Biome Themes (Lineage II Background Making / Interlude Environmental Standard) -->
       <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(74,222,128,0.22)">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
-          <span style="font-size:11.5px;font-weight:900;color:#86efac">🌍 10 CANONICAL AREA BIOME THEMES (2D CARTOGRAPHIC SHADER + 3D .GLB KIT + 1.05M PLAYER SCALE LAW)</span>
+          <span style="font-size:11.5px;font-weight:900;color:#86efac">🌍 10 CANONICAL AREA BIOME THEMES (2D CARTOGRAPHIC SHADER + 3D .GLB KIT + 1.40M PLAYER SCALE LAW)</span>
           <span class="mono" style="font-size:10px;color:#fde047">Ref: legacy-lineage2.com/background/making.html &amp; interludelist.html</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:6px">
@@ -1736,7 +1736,7 @@ function renderDedicatedWorldAtlas() {
           : `Click "Zoom to Street Map" (or zoom >= 4.5×) to inspect the Town Street, #1..#12 Buildings, Shop/Refinement Service Marks, and NPC Roster.`,
         address: `${lm.label} · ${lm.districtId}`,
         coordinates: `World Coordinate: loc=${lm.loc}`,
-        scaleSpecs: `12.5m–14.0m Main Roads · 4.4m Walkways · 0.58m Counters`,
+        scaleSpecs: `12.5m–14.0m Main Roads · 4.4m Walkways · 0.85m Counters`,
         locCoord: lm.loc,
         townBlueprintId: lm.townBlueprintId || '',
         dungeonWarpId: lm.dungeonWarpId || '',
@@ -4596,7 +4596,7 @@ function renderDedicatedWorldAtlas() {
     summary: 'Uncluttered continuous geography with travel highways, 6 Playable Race Spawn markers, automatic 3-tier Semantic Zoom (1.0× Macro → 2.2× Regional → 4.5×+ Town Street Blueprint), and clickable Multi-Floor Dungeon Warps.',
     address: `Maro Bell (Gludin Archetype) · Teacup Meadows · Hearthbloom Basin`,
     coordinates: `loc=${STUDIO_MAP_LOC.x}:${STUDIO_MAP_LOC.y} · Semantic Zoom: ${STUDIO_MAP_ZOOM.toFixed(2)}×`,
-    scaleSpecs: '13.0m Main Plaza Road · 4.4m Cobblestone Walkways · 0.58m Counters · 0.14m Steps',
+    scaleSpecs: '13.0m Main Plaza Road · 4.4m Cobblestone Walkways · 0.85m Counters · 0.14m Steps',
     townBlueprintId: 'town-lantern-hollow',
     locCoord: '-84120:243500',
     drillLabel: 'Zoom to Street Map (5.2×)',

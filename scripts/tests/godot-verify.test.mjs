@@ -143,3 +143,43 @@ test("F-234: a stale studio-cache town GLB is overwritten by the committed one; 
   assert.equal(r2.status, 0, r2.stdout + r2.stderr);
   assert.doesNotMatch(r2.stdout, /synced committed town GLB/);
 });
+
+// L116 L2: only a GLB whose JSON chunk declares "images" can be missing extracted textures.
+function glb(json) {
+  const body = Buffer.from(JSON.stringify(json).padEnd(Math.ceil(JSON.stringify(json).length / 4) * 4, " "));
+  const head = Buffer.alloc(20);
+  head.write("glTF", 0); head.writeUInt32LE(2, 4); head.writeUInt32LE(20 + body.length, 8);
+  head.writeUInt32LE(body.length, 12); head.write("JSON", 16);
+  return Buffer.concat([head, body]);
+}
+function importedGlb(json) {
+  const proj = project();
+  mkdirSync(join(proj, "studio-cache"));
+  const g = join(proj, "studio-cache", "elf.glb");
+  writeFileSync(g, glb(json));
+  writeFileSync(join(proj, ".godot/imported/elf.glb-1.scn"), "scn");
+  writeFileSync(`${g}.import`, '[remap]\npath="res://.godot/imported/elf.glb-1.scn"\n');
+  return { proj, g };
+}
+test("a textureless GLB with a valid import keeps its .import and is not re-imported", () => {
+  const { proj, g } = importedGlb({ asset: { version: "2.0" }, meshes: [] });
+  const r = run(stubs({ body: 'echo "[PipelineCharVerify] VERDICT PASS"; exit 0' }), { proj });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(existsSync(`${g}.import`), ".import of a textureless GLB must survive");
+  assert.ok(r.calls.every((c) => !/--import/.test(c)), r.calls.join("\n"));
+});
+test("a GLB that embeds images but lost its extracted textures is still re-imported", () => {
+  const { proj, g } = importedGlb({ asset: { version: "2.0" }, images: [{ bufferView: 0, mimeType: "image/png" }] });
+  const r = run(stubs({ body: 'echo "[PipelineCharVerify] VERDICT PASS"; exit 0' }), { proj });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(!existsSync(`${g}.import`));
+  assert.match(r.calls[0], /--import/);
+});
+test("a truncated or non-glTF studio-cache GLB fails safe: its .import is dropped and the import runs", () => {
+  const { proj, g } = importedGlb({ asset: { version: "2.0" } });
+  writeFileSync(g, "gl");
+  const r = run(stubs({ body: 'echo "[PipelineCharVerify] VERDICT PASS"; exit 0' }), { proj });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(!existsSync(`${g}.import`));
+  assert.match(r.calls[0], /--import/);
+});

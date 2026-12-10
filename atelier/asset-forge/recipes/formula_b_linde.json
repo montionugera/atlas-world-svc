@@ -1,0 +1,71 @@
+{
+  "feature": "F-393",
+  "race": "lunar",
+  "baseGlb": "char_elf_f_base.glb",
+  "slotsJson": "elf_f_pilot.slots.json",
+  "report": "formula_b_report.json",
+  "collarBelowNeckM": 0.002,
+  "shoulderLiftMaxM": 0.035,
+  "outfits": {
+    "outfit_elf_hearthbloom_scout": {
+      "source": "glaze_singer_robe_v1.glb",
+      "label": "Linde Folk Glaze Singer",
+      "sheet": "glaze_singer",
+      "collapseTris": 5000,
+      "skinBones": ["LeftForeArm", "RightForeArm", "LeftHand", "RightHand"],
+      "hemChains": true,
+      "rigid": []
+    },
+    "outfit_elf_silvercrest_vanguard": {
+      "source": "Meshy_AI_Azure_Vanguard_20261209_texture.glb",
+      "label": "Linde Folk Azure Vanguard",
+      "sheet": "azure_vanguard",
+      "collapseTris": 6500,
+      "skinBones": ["LeftHand", "RightHand"],
+      "hemChains": false,
+      "rearHemBlend": true,
+      "rigid": [
+        { "bone": "LeftArm", "at": "LeftArm", "radiusM": 0.075, "minAboveM": -0.03 },
+        { "bone": "RightArm", "at": "RightArm", "radiusM": 0.075, "minAboveM": -0.03 },
+        { "bone": "LeftLeg", "at": "LeftLeg", "radiusM": 0.07, "minAboveM": -0.06 },
+        { "bone": "RightLeg", "at": "RightLeg", "radiusM": 0.07, "minAboveM": -0.06 }
+      ],
+      "aliases": ["outfit_elf_cala_knight"],
+      "capelet": "acc_elf_silvercrest_capelet"
+    }
+  },
+  "hair": {
+    "hair_elf_glaze_bob": {
+      "donor": "Sendagaya_Shino.vrm",
+      "mesh": "Hair001",
+      "stripMaterials": ["HAIR_02"],
+      "retint": [[0.6, 0.58, 0.7], [0.94, 0.93, 0.97]]
+    }
+  },
+  "budgets": {
+    "baseTris": 4700,
+    "faceTris": 2200,
+    "outfitTris": 8800,
+    "outfitTrisNoCapelet": 9300,
+    "outfitBytes": 2936012,
+    "hairTris": 3500,
+    "hairBytes": 629145,
+    "capeletTris": 500,
+    "capeletBytes": 614400,
+    "capeletSecBones": 6,
+    "partSecBones": 12,
+    "combinedTris": 15000,
+    "springLinks": [18, 24],
+    "springLinksCap": 30,
+    "texturePx": 1024,
+    "restPosMm": 1.0,
+    "restRotDeg": 0.5,
+    "neckClearanceFrac": 0.25,
+    "neckSeamStepMm": 3.0,
+    "neckPokeMm": 0.5,
+    "chestMaxEdgeM": 0.065,
+    "neckVertRatioMax": 0.12,
+    "bodyMaxEdgeM": 0.08,
+    "chestArmWeightMax": 0.1
+  }
+}

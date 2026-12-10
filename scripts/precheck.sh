@@ -174,7 +174,42 @@ rust_paths_relevant() {
   return 1
 }
 
+# Local Node must be >= the CI pin (.release.json nodeMajor); newer only warns.
+# PRECHECK_NODE_MAJOR overrides `node -v` so tests can drive both paths.
+check_node_pin() {
+  local root="${1:-.}" pin have
+  pin=$(node -e 'console.log(require(process.argv[1]).nodeMajor)' "$root/.release.json" 2>/dev/null) || pin=""
+  [[ "$pin" =~ ^[0-9]+$ ]] || { echo "⚠️  node pin: no nodeMajor in $root/.release.json, skipping Node check"; return 0; }
+  have="${PRECHECK_NODE_MAJOR:-$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null)}"
+  [[ "$have" =~ ^[0-9]+$ ]] || { echo "❌ node pin: cannot read local Node version (is node on PATH?)"; return 1; }
+  if [ "$have" -lt "$pin" ]; then
+    echo "❌ Node $have is older than the CI pin $pin (.release.json nodeMajor). Switch to Node >= $pin (e.g. 'nvm use $pin' or 'fnm use $pin') and rerun."
+    return 1
+  fi
+  [ "$have" -gt "$pin" ] && echo "⚠️  Node $have is newer than the CI pin $pin (.release.json nodeMajor); byte gates are pinned to $pin, so a CI-only failure is possible."
+  return 0
+}
+
+# Soft reminder only: always returns 0.
+promote_reminder() {
+  local root="${1:-.}" count
+  count=$(node -e '
+    const fs = require("fs"), root = process.argv[1];
+    const rel = JSON.parse(fs.readFileSync(root + "/.release.json", "utf8"));
+    const cat = JSON.parse(fs.readFileSync(root + "/.claude/refined_backlog/_catalog.json", "utf8"));
+    if (!rel.in_progress || !rel.version) process.exit(0);
+    console.log(cat.filter(f => f.status === "shipped" && f.release_version === rel.version).length + " " + rel.version);
+  ' "$root" 2>/dev/null) || return 0
+  [ -n "$count" ] || return 0
+  if [ "${count%% *}" -ge 8 ]; then
+    echo "💡 release/${count#* } has ${count%% *} shipped features (>= 8): consider 'psrw promote' before the backlog grows further. (non-blocking)"
+  fi
+  return 0
+}
+
 # Small diagnostic interfaces also exercise the real selector in tests.
+if [ "${1:-}" = "--check-node-pin" ]; then check_node_pin "${2:-.}"; exit $?; fi
+if [ "${1:-}" = "--promote-reminder" ]; then promote_reminder "${2:-.}"; exit $?; fi
 if [ "${1:-}" = "--print-gate-base" ]; then gate_base; exit $?; fi
 if [ "${1:-}" = "--print-changed-paths" ]; then changed_paths; exit $?; fi
 if [ "${1:-}" = "--print-rust-decision" ]; then
@@ -294,7 +329,9 @@ export RAYON_NUM_THREADS="${RAYON_NUM_THREADS:-$ATLAS_MAX_WORKERS}"
 export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=2048}"
 
 MAIN_ROOT="$(git worktree list --porcelain 2>/dev/null | awk 'NR==1{print $2}')"
+check_node_pin "$REPO_ROOT" || exit 1
 echo "📂 Gate 1 working tree: $REPO_ROOT (max workers: $ATLAS_MAX_WORKERS)"
+promote_reminder "$REPO_ROOT"
 [ -n "$MAIN_ROOT" ] && [ "$REPO_ROOT" != "$MAIN_ROOT" ] && \
   echo "   ↳ linked worktree (primary checkout: $MAIN_ROOT)"
 
@@ -489,7 +526,7 @@ content_spine() { node "$REPO_ROOT/scripts/check_content.mjs" --only=spine; }
 world_digest() { node "$REPO_ROOT/scripts/check_world_digest.mjs" --check; }
 
 # F-002: World-First L0-L4 Map Compiler invariant (44 playable maps across all
-# 13 continents, 40 surveyed zones, 10 story regions, and 116 bestiary creatures).
+# 13 continents, 40 surveyed zones, 10 story regions, and 118 bestiary creatures).
 world_map_compiler() {
   python3 "$REPO_ROOT/scripts/compile_world_maps.py" --check
 }
@@ -499,6 +536,9 @@ world_map_compiler() {
 studio_hierarchy() {
   python3 "$REPO_ROOT/scripts/validate_studio_hierarchy.py" --check || return 1
   python3 -m pytest "$REPO_ROOT/tests/test_world_topology_gates.py" -q -p no:cacheprovider || return 1
+  # F-392: character scale SSoT pinned + law / forge.config.json / races.rs parity (~2s).
+  python3 -m pytest "$REPO_ROOT/tests/test_validate_studio_hierarchy.py" -q -p no:cacheprovider \
+    -k "scale or parity or race or boss or band" || return 1
   # F-329: L0-derived Step 0-3 + Step 4 regenerated in a tmp studio pass WORLD-01..05 with no waivers (~60s).
   python3 -m pytest "$REPO_ROOT/tests/test_l0_derived_map_pipeline.py" -q -p no:cacheprovider || return 1
   # F-343: early map parity EV-1..4, WORLD-06 live locks, peninsula solver (~25s).

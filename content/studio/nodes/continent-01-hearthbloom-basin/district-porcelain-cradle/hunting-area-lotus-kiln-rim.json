@@ -128,13 +128,13 @@
   ],
   "asset_kit_bindings": {
     "player_scale_band_meters": [
-      0.9,
-      1.2
+      1.1,
+      1.6
     ],
     "max_grass_height_meters": 0.2,
     "max_bush_height_meters": 0.45,
     "stair_riser_height_meters": 0.14,
-    "shop_counter_height_meters": 0.58,
+    "shop_counter_height_meters": 0.85,
     "doorway_clearance_meters": {
       "height": 2.1,
       "width": 1.55
@@ -157,7 +157,7 @@
     },
     "character_scale_consistency": {
       "verified": true,
-      "evidence": "Enforces 0.20m clover, 0.45m shrubs, 0.14m stair risers, 2.10m x 1.55m doorways, and 12.5m main stairs for 1.05m characters."
+      "evidence": "Enforces 0.20m clover, 0.45m shrubs, 0.14m stair risers, 2.10m x 1.55m doorways, and 12.5m main stairs for 1.40m characters."
     },
     "spatial_and_ecological_consistency": {
       "verified": true,

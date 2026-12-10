@@ -32,7 +32,7 @@
   "civilization_style": {
     "culture_archetype": "Subterranean root-miners, forge-hearth smiths, and wyrm-ridge scouts",
     "architecture_motif": "Timber mine-ramps, stone canyon bridges, and dragon-scale obsidian gates",
-    "character_scale_adaptation": "Cavern ramps measure 4.2m wide (>= 3.5m law) with 0.15m mine-steps and 0.60m assay counters for 1.05m adventurers."
+    "character_scale_adaptation": "Cavern ramps measure 4.2m wide (>= 3.5m law) with 0.15m mine-steps and 0.85m assay counters for 1.40m adventurers."
   },
   "travel_links": [
     {
@@ -85,7 +85,7 @@
     },
     "character_scale_consistency": {
       "verified": false,
-      "evidence": "Mystery status: full 1.05m character scale metrics and prop kits will be bound when promoted to Canon."
+      "evidence": "Mystery status: full 1.40m character scale metrics and prop kits will be bound when promoted to Canon."
     },
     "spatial_and_ecological_consistency": {
       "verified": false,

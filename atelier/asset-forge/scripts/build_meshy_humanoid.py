@@ -6,7 +6,7 @@ Takes a Meshy AI auto-rigged humanoid GLB (or merged animations GLB) plus walk/r
 and produces a game-ready `pipelineCharacter` GLB that works across human/elf/silme races:
   1. Merges and renames Meshy animation clips to canonical pipeline clip names:
      idle, walk, run, combat_idle, block_idle, attack, attack_2, attack_3, block, hit, death.
-  2. Normalizes standing crown height to `--height` (default 0.94 m for female Maro Folk / Silme Seers),
+  2. Normalizes standing crown height to `--height` (default: `character_scale_law.reference_height_meters` via scripts/lib/scale_anchor.py),
      places feet at Z = 0, centers XZ pivot, and bakes Armature scale to 1.0.
   3. Centers Hips horizontally in-place (stripping root travel on walk/run/hit/combat_idle) and grounds feet on Z = 0.
   4. Adds portable weapon socket bones (`prop_weapon_r` -> `handslot.r` on `RightHand`) and secondary
@@ -23,6 +23,8 @@ import os
 import sys
 import bpy
 from mathutils import Matrix, Quaternion, Vector
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts", "lib"))
+from scale_anchor import REFERENCE_HEIGHT_M  # noqa: E402
 
 
 def parse_args():
@@ -32,7 +34,7 @@ def parse_args():
     ap.add_argument("--walk-glb", required=True, help="Meshy walking_glb_url GLB")
     ap.add_argument("--run-glb", required=True, help="Meshy running_glb_url GLB")
     ap.add_argument("--out", required=True, help="Output GLB path")
-    ap.add_argument("--height", type=float, default=0.94, help="Target crown height in meters (default: 0.94)")
+    ap.add_argument("--height", type=float, default=REFERENCE_HEIGHT_M, help="Target crown height in meters (default: scale law reference height)")
     ap.add_argument(
         "--hair-color",
         default="0.58,0.38,0.27",

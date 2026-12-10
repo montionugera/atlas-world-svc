@@ -222,7 +222,8 @@ namespace AtlasWorld.Client.World
         private void HideNonWorld()
         {
             var sandbox = _sandbox!;
-            if (sandbox.AvatarNode != null) sandbox.AvatarNode.Visible = false;
+            // The avatar is the 1.40 m scale reference (#326): hiding it masked oversized grass, jars and risers.
+            if (sandbox.AvatarNode != null) sandbox.AvatarNode.Visible = true;
             foreach (Node n in Descendants(sandbox))
             {
                 if (n is CanvasLayer cl) cl.Visible = false;

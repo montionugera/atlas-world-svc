@@ -18,7 +18,7 @@ all 10 Story Regions, and all 116 Bestiary creatures across 44 playable v3 maps:
   `skerryfast-fjord` on `c12`, `loamspit-bar` on `c13`)
 
 Enforces the Player Scale Anchor:
-- playerScaleBandM: [0.90, 1.20]
+- playerScaleBandM: character_scale_law.height_range_meters (scripts/lib/scale_anchor.py)
 - grass maxHeightM <= 0.35m
 - bush maxHeightM <= 0.65m
 - terrace step <= 0.25m, cliff slope wall > 38 deg
@@ -35,6 +35,9 @@ import re
 import sys
 from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+import scale_anchor  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = ROOT / "content"
@@ -62,7 +65,7 @@ STUDIO_SHARED_ROLES = (
 )
 LEGACY_VECTOR_RE = re.compile(r"-vector(-underlay)?\.[a-z]+$")
 
-PLAYER_SCALE_BAND = [0.9, 1.2]
+PLAYER_SCALE_BAND = list(scale_anchor.HEIGHT_RANGE_M)
 
 # Authoritative configuration for all 9 compiled Wealdmarch (c02) surveyed zone maps
 # (plus freja-south-gate which binds the 10th Wealdmarch surveyed zone: meltwash-terrace / c02/r16).
@@ -2241,6 +2244,16 @@ def check_spatial_bundle(path: Path = SPATIAL_BUNDLE_PATH) -> list[str]:
     return []
 
 
+def scene_zone_mobs(bestiary_ids: set[str], maps_dir: Path = MAPS_DIR) -> set[str]:
+    """Mobs spawned by hand-authored scene-first hunting zones (F-373: visualScene + heightmap), which bind mobs as compiled maps do."""
+    bound: set[str] = set()
+    for path in sorted(maps_dir.glob("*.json")):
+        doc = load_json(path)
+        if isinstance(doc, dict) and doc.get("visualScene") and doc.get("heightmap"):
+            bound |= {sp.get("mobType") for sp in doc.get("spawnAreas") or []} & bestiary_ids
+    return bound
+
+
 def verify_compiled_maps(
     compiled_docs: list[dict[str, Any]],
     bestiary: list[dict[str, Any]],
@@ -2303,6 +2316,8 @@ def verify_compiled_maps(
                 errors.append(f"{mid}: spawnArea '{sp.get('id')}' references unknown bestiary mob '{mob_type}'")
             else:
                 bound_mobs.add(mob_type)
+
+    bound_mobs |= scene_zone_mobs(all_bestiary_ids)
 
     missing_continents = expected_continents - bound_continents
     if missing_continents:

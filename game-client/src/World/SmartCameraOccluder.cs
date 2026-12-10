@@ -51,6 +51,92 @@ namespace AtlasWorld.Client.World
         /// <summary>Fade speed (units of transparency per second).</summary>
         public float FadeSpeed { get; set; } = 10.5f;
 
+        /// <summary>Sphere radius swept from focus to camera; keeps the 0.02 m near plane out of leaves and props.</summary>
+        public const float CameraProbeRadius = 0.2f;
+        public const float MinCameraDistance = 0.35f;
+
+        /// <summary>
+        /// Registers a loaded zone scene's non-batched anchors for fade occlusion. Batched MultiMesh kit props are skipped
+        /// (fading one would fade the whole batch); <see cref="ResolveCameraPullback"/> handles them by collision instead.
+        /// </summary>
+        public void RegisterZoneScene(Node3D? zoneRoot)
+        {
+            if (zoneRoot == null || !GodotObject.IsInstanceValid(zoneRoot))
+                return;
+            var stack = new Stack<Node>();
+            stack.Push(zoneRoot);
+            while (stack.Count > 0)
+            {
+                Node n = stack.Pop();
+                if (n is MultiMeshInstance3D)
+                    continue;
+                if (n is ZoneAssetAnchor anchor)
+                {
+                    foreach (Node c in anchor.GetChildren())
+                    {
+                        if (c is not Node3D visual || c is StaticBody3D or MultiMeshInstance3D)
+                            continue;
+                        Aabb box = HuntingZoneSceneLoader.LocalVisualAabb(anchor, visual);
+                        if (box.Size.Y >= MinOccluderHeight)
+                            RegisterPropRoot(visual, Mathf.Max(box.Size.X, box.Size.Z) * 0.5f, visual.Scale.X);
+                        break;
+                    }
+                    continue;
+                }
+                foreach (Node c in n.GetChildren())
+                    stack.Push(c);
+            }
+        }
+
+        private const float MinOccluderHeight = 1.2f;
+
+        /// <summary>
+        /// Collider-raycast pullback: sweeps a <see cref="CameraProbeRadius"/> sphere from <paramref name="focus"/> to
+        /// <paramref name="desired"/> against <paramref name="mask"/> and returns the camera position pulled in front of the
+        /// first hit, craning up over blockers closer than <see cref="MinCameraDistance"/>. Returns <paramref name="desired"/> when clear.
+        /// </summary>
+        public static Vector3 ResolveCameraPullback(PhysicsDirectSpaceState3D space, Vector3 focus, Vector3 desired, uint mask)
+        {
+            Vector3 delta = desired - focus;
+            float len = delta.Length();
+            if (len < 1e-4f || !float.IsFinite(len))
+                return desired;
+
+            using var shape = new SphereShape3D { Radius = CameraProbeRadius };
+            using var probe = new PhysicsShapeQueryParameters3D
+            {
+                Shape = shape,
+                CollisionMask = mask & HuntingZoneSceneLoader.CameraBlockerLayer,
+                Transform = new Transform3D(Basis.Identity, focus),
+            };
+            // Only walk-through canopy blockers can hold the focus; sweep past those. Solid and walkable bodies always count.
+            var startOverlaps = new Godot.Collections.Array<Rid>();
+            foreach (var hit in space.IntersectShape(probe, 32))
+                startOverlaps.Add(hit["rid"].AsRid());
+            probe.Exclude = startOverlaps;
+            probe.CollisionMask = mask;
+
+            Vector3 fallback = focus;
+            for (int lift = 0; lift <= CraneSteps + 1; lift++)
+            {
+                // Last resort, the avatar hugging a bush: straight overhead, where low foliage around it cannot be.
+                Vector3 target = lift <= CraneSteps ? desired + Vector3.Up * (lift * CraneStepM) : focus + Vector3.Up * len;
+                Vector3 motion = target - focus;
+                probe.Motion = motion;
+                float[] result = space.CastMotion(probe);
+                float safe = result.Length > 0 ? result[0] : 1f;
+                if (safe >= 1f)
+                    return target;
+                if (safe * motion.Length() >= MinCameraDistance)
+                    return focus + motion * safe;
+                fallback = focus + motion * safe;
+            }
+            return fallback;
+        }
+
+        private const int CraneSteps = 4;
+        private const float CraneStepM = 0.6f;
+
         public int RegisteredPropCount => _entries.Count;
         public int CurrentlyFadedPropCount => _currentlyFadedCount;
 

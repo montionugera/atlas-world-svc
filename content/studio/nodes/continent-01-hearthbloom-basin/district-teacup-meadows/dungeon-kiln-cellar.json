@@ -110,8 +110,8 @@
   ],
   "asset_kit_bindings": {
     "player_scale_band_meters": [
-      0.9,
-      1.2
+      1.1,
+      1.6
     ],
     "max_grass_height_meters": 0.1,
     "max_bush_height_meters": 0.25,
@@ -133,7 +133,7 @@
     },
     "character_scale_consistency": {
       "verified": true,
-      "evidence": "Wide 12.0m vaulted brick corridors and 0.16m stair steps prevent camera clipping for 1.05m characters."
+      "evidence": "Wide 12.0m vaulted brick corridors and 0.16m stair steps prevent camera clipping for 1.40m characters."
     },
     "spatial_and_ecological_consistency": {
       "verified": true,

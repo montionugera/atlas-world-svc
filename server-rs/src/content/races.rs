@@ -79,7 +79,7 @@ impl AtlasRace {
                 base_dex: 35,
                 base_luk: 35,
                 hitbox_radius_m: 0.45,
-                hitbox_height_m: 1.8,
+                hitbox_height_m: 1.4,
                 innate_trait_name: "Balanced Seal-Resonance",
                 innate_trait_description: "+10% adaptability to all weapon classes and accelerated Job Quest mastery.",
                 bonus_carry_weight: 0,
@@ -103,7 +103,7 @@ impl AtlasRace {
                 base_dex: 30,
                 base_luk: 45,
                 hitbox_radius_m: 0.35,
-                hitbox_height_m: 1.1,
+                hitbox_height_m: 1.15,
                 innate_trait_name: "Tontatta Mighty Impact",
                 innate_trait_description: "Miniature hitbox with colossal hammer/axe knockdown force and +15% Blacksmith forging yield.",
                 bonus_carry_weight: 1000,
@@ -127,7 +127,7 @@ impl AtlasRace {
                 base_dex: 25,
                 base_luk: 20,
                 hitbox_radius_m: 0.60,
-                hitbox_height_m: 2.3,
+                hitbox_height_m: 1.58,
                 innate_trait_name: "Crucible Blood-Fury",
                 innate_trait_description: "High thermal/physical fortitude, heavy cleave, and damage scaling up as HP drops.",
                 bonus_carry_weight: 500,
@@ -151,7 +151,7 @@ impl AtlasRace {
                 base_dex: 35,
                 base_luk: 35,
                 hitbox_radius_m: 0.45,
-                hitbox_height_m: 1.7,
+                hitbox_height_m: 1.2,
                 innate_trait_name: "Electro Claw & Sulong Surge",
                 innate_trait_description: "Imbues melee strikes/dashes with chain-lightning shock and high evasion.",
                 bonus_carry_weight: 0,
@@ -175,7 +175,7 @@ impl AtlasRace {
                 base_dex: 45,
                 base_luk: 25,
                 hitbox_radius_m: 0.40,
-                hitbox_height_m: 1.85,
+                hitbox_height_m: 1.4,
                 innate_trait_name: "Astral Grace & Bow/Spell Precision",
                 innate_trait_description: "Extended ranged/spell reach and low-gravity aerial step.",
                 bonus_carry_weight: 0,
@@ -199,7 +199,7 @@ impl AtlasRace {
                 base_dex: 35,
                 base_luk: 30,
                 hitbox_radius_m: 0.42,
-                hitbox_height_m: 1.85,
+                hitbox_height_m: 1.4,
                 innate_trait_name: "Umbral Refraction",
                 innate_trait_description: "Critical backstab/shadow-arts multiplier and high resistance to abyssal corruption.",
                 bonus_carry_weight: 0,
@@ -255,6 +255,36 @@ mod tests {
 
             let serialized = serde_json::to_string(&race).unwrap();
             assert_eq!(serialized, format!("\"{}\"", key));
+        }
+    }
+
+    #[test]
+    fn test_hitbox_heights_match_character_scale_law() {
+        let doc: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../content/studio/world_history_and_concept.json"
+        ))
+        .unwrap();
+        let law = &doc["character_scale_law"];
+        let (lo, hi) = (
+            law["height_range_meters"][0].as_f64().unwrap() as f32,
+            law["height_range_meters"][1].as_f64().unwrap() as f32,
+        );
+        for race in AtlasRace::ALL {
+            let key = match race {
+                AtlasRace::HumanDemiHuman => "human",
+                AtlasRace::OgreOrc => "orc",
+                other => other.as_key(),
+            };
+            let want = law["race_heights_m"][key].as_f64().expect(key) as f32;
+            let h = race.profile().hitbox_height_m;
+            assert!(
+                (h - want).abs() < 1e-4,
+                "{key}: hitbox {h} m != law {want} m"
+            );
+            assert!(
+                (lo..=hi).contains(&h),
+                "{key}: hitbox {h} m outside [{lo}, {hi}]"
+            );
         }
     }
 

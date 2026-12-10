@@ -776,7 +776,7 @@ function render() {
     studio:   'Systematic Top-Down World and Map Studio (World History and Concept ➔ Continent ➔ District ➔ Town or Hunting Area)',
     world:    'World & Continent Atlas (400×400 km · 13 Continents · Towns, Zones & Dungeons)',
     story:    'Story, 5-Act Chronology, Factions, NPCs & Quest Unlock Graph',
-    bestiary: 'World Bestiary, Regional Ecology & 3D/2D Visual Briefs (116 Creatures)',
+    bestiary: 'World Bestiary, Regional Ecology & 3D/2D Visual Briefs (118 Creatures)',
     review:   'Step 3 Review Gate Inbox — 1-Map Pilot (prontera_south_field)',
     brushes:  'Biome Brush & Smart Tag-Pool Studio (ground_id)',
     home:     'Atlas World DB',

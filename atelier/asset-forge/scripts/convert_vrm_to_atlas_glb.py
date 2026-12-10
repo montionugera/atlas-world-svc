@@ -24,6 +24,8 @@ import bpy
 import bmesh
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts", "lib"))
+from scale_anchor import REFERENCE_HEIGHT_M  # noqa: E402
 
 VRM_TO_CANONICAL_BONES = {
     "J_Bip_C_Hips": "Hips",
@@ -114,7 +116,7 @@ def parse_args():
         default="/Users/pasitnusso/asset-studio-private/atlas-3d-plan/vroid_bases/HairSample_Female.vrm",
         help="Optional VRM with twin-tails hair mesh to transplant and extend to hip length (#604042 dark brown)",
     )
-    ap.add_argument("--height", type=float, default=0.94)
+    ap.add_argument("--height", type=float, default=REFERENCE_HEIGHT_M)
     ap.add_argument("--out", default="/tmp/vroid_sample_base.glb")
     return ap.parse_args(argv)
 

@@ -1854,5 +1854,37 @@
     "faction": "faction-unaligned",
     "lore": "Under the far shelf there is water, and under the water there is this. It has surfaced twice in living memory and both times the ice road had to be surveyed again from the start. The expedition marks its two surfacing points on every chart and marks nothing else out that far.",
     "visualBrief": "A wyrm long enough to bridge a bay, plated in clear blue-white ice scale with a dark shape visible beneath. The jaws open in four parts and steam heavily in the cold."
+  },
+  {
+    "id": "mob-warm-soot-puff",
+    "name": "Warm Soot-Puff",
+    "family": "spirit",
+    "bodyPlan": "spirit",
+    "levelBand": "1-10",
+    "element": "fire",
+    "archetype": "skirmisher",
+    "threat": "melee",
+    "durability": "low",
+    "speed": "mid",
+    "region": "site-spawn-meadow",
+    "faction": "faction-unaligned",
+    "lore": "The old hearth-kiln above Clover South Gate was banked, not put out, and the ash terrace still breathes. What rises off it on cold mornings is a puff of soot that holds its shape and drifts toward anyone carrying a lamp. It singes rather than burns.",
+    "visualBrief": "A fist-sized round cloud of soot with an ember-orange core showing through thin spots. Two pinprick eyes the colour of a coal; wisps trail off the back like a tail of smoke."
+  },
+  {
+    "id": "mob-clover-dew-beetle",
+    "name": "Clover Dew-Beetle",
+    "family": "insect",
+    "bodyPlan": "insect-low",
+    "levelBand": "1-10",
+    "element": "earth",
+    "archetype": "bruiser",
+    "threat": "melee",
+    "durability": "low",
+    "speed": "low",
+    "region": "site-spawn-meadow",
+    "faction": "faction-unaligned",
+    "lore": "It grazes the clover by the dew basin at dawn and carries the wet on its shell until noon. It will not chase anyone. Children south of the gate learn to fight on them, because a beetle only butts back when it is hit first.",
+    "visualBrief": "A palm-sized round beetle with a domed moss-green shell beaded with dew drops, short stubby legs and a blunt brown head. A clover-leaf pattern is worn faintly into the shell."
   }
 ]
