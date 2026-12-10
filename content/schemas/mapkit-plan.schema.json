@@ -1,0 +1,190 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Mapkit placement plan",
+  "description": "content/mapkit/plans/<mapId>.plan.json (spec 2.4): explicit placements, input of the offline bake. routes/spawnAreas/playerSpawn/groundPalettes keep the UnifiedMapDocument shape and are only type-checked here.",
+  "type": "object",
+  "properties": {
+    "mapId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "mapKind": {
+      "enum": ["hunting_zone", "town"]
+    },
+    "worldGrid": {
+      "type": "object",
+      "properties": {
+        "gridVersion": {
+          "const": 1
+        },
+        "cellSizeM": {
+          "const": 4
+        },
+        "chunkSizeM": {
+          "const": 64
+        },
+        "levelStepM": {
+          "const": 0.2
+        },
+        "heightSampleM": {
+          "const": 1
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "originWorld": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "baseLevelY": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "gridVersion",
+        "cellSizeM",
+        "chunkSizeM",
+        "levelStepM",
+        "heightSampleM",
+        "cells",
+        "originWorld",
+        "baseLevelY"
+      ],
+      "additionalProperties": false
+    },
+    "biomeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "baseGroundId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "waterLevel": {
+      "type": "number"
+    },
+    "groundPalettes": {
+      "type": "object"
+    },
+    "terrain": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "enum": ["noise", "file"]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amplitudeM": {
+          "type": "number",
+          "minimum": 0
+        },
+        "scaleM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": ["source"],
+      "additionalProperties": false
+    },
+    "placements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "moduleId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cell": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "rotation": {
+            "enum": [0, 90, 180, 270]
+          },
+          "level": {
+            "type": "integer"
+          },
+          "offsetM": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": ["id", "moduleId", "cell", "rotation", "level"],
+        "additionalProperties": false
+      }
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "spawnAreas": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "playerSpawn": {
+      "type": "object"
+    },
+    "boundarySocketIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "mapId",
+    "name",
+    "seed",
+    "mapKind",
+    "worldGrid",
+    "biomeId",
+    "baseGroundId",
+    "waterLevel",
+    "groundPalettes",
+    "terrain",
+    "placements",
+    "routes",
+    "spawnAreas",
+    "playerSpawn",
+    "boundarySocketIds"
+  ],
+  "additionalProperties": false,
+  "definitions": {}
+}

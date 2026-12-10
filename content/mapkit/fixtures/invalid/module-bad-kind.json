@@ -1,0 +1,36 @@
+{
+  "schema": "module",
+  "expect": "/kind enum",
+  "instance": {
+    "moduleVersion": 1,
+    "zoneType": "meadow",
+    "biomeId": "hearthbloom_meadow",
+    "groundId": "meadow_grass",
+    "asset": null,
+    "allowedRotations": [0, 90],
+    "exclusionAabb": {
+      "min": [-2, 0, -2],
+      "max": [2, 1, 2]
+    },
+    "id": "tile_meadow_a",
+    "kind": "wizard",
+    "collider": {
+      "solid": false
+    },
+    "walkableSurface": null,
+    "footprintCells": [1, 1],
+    "heightMode": "free",
+    "sockets": [
+      {
+        "id": "s0",
+        "type": "ground",
+        "side": "N",
+        "cell": [0, 0],
+        "levelOffset": 0,
+        "widthM": 3.2
+      }
+    ],
+    "spawnable": true,
+    "scatter": true
+  }
+}

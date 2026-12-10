@@ -1,0 +1,324 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Mapkit socket types",
+  "description": "content/mapkit/socket-types.json (spec 2.3). compat must be symmetric (checked by checkMapkit, not expressible here).",
+  "type": "object",
+  "properties": {
+    "compat": {
+      "type": "object",
+      "properties": {
+        "ground": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ground",
+              "road",
+              "bridge_end",
+              "stair_low",
+              "stair_high",
+              "water_bank",
+              "forest",
+              "wall",
+              "gate"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "road": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ground",
+              "road",
+              "bridge_end",
+              "stair_low",
+              "stair_high",
+              "water_bank",
+              "forest",
+              "wall",
+              "gate"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "bridge_end": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ground",
+              "road",
+              "bridge_end",
+              "stair_low",
+              "stair_high",
+              "water_bank",
+              "forest",
+              "wall",
+              "gate"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "stair_low": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ground",
+              "road",
+              "bridge_end",
+              "stair_low",
+              "stair_high",
+              "water_bank",
+              "forest",
+              "wall",
+              "gate"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "stair_high": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ground",
+              "road",
+              "bridge_end",
+              "stair_low",
+              "stair_high",
+              "water_bank",
+              "forest",
+              "wall",
+              "gate"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "water_bank": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ground",
+              "road",
+              "bridge_end",
+              "stair_low",
+              "stair_high",
+              "water_bank",
+              "forest",
+              "wall",
+              "gate"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "forest": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ground",
+              "road",
+              "bridge_end",
+              "stair_low",
+              "stair_high",
+              "water_bank",
+              "forest",
+              "wall",
+              "gate"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "wall": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ground",
+              "road",
+              "bridge_end",
+              "stair_low",
+              "stair_high",
+              "water_bank",
+              "forest",
+              "wall",
+              "gate"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "gate": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ground",
+              "road",
+              "bridge_end",
+              "stair_low",
+              "stair_high",
+              "water_bank",
+              "forest",
+              "wall",
+              "gate"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "ground",
+        "road",
+        "bridge_end",
+        "stair_low",
+        "stair_high",
+        "water_bank",
+        "forest",
+        "wall",
+        "gate"
+      ],
+      "additionalProperties": false
+    },
+    "zoneTypes": {
+      "type": "object",
+      "properties": {
+        "meadow": {
+          "type": "object",
+          "properties": {
+            "walkable": {
+              "type": "boolean"
+            },
+            "scatter": {
+              "type": "boolean"
+            },
+            "spawnable": {
+              "type": "boolean"
+            }
+          },
+          "required": ["walkable", "scatter", "spawnable"],
+          "additionalProperties": false
+        },
+        "forest_edge": {
+          "type": "object",
+          "properties": {
+            "walkable": {
+              "type": "boolean"
+            },
+            "scatter": {
+              "type": "boolean"
+            },
+            "spawnable": {
+              "type": "boolean"
+            }
+          },
+          "required": ["walkable", "scatter", "spawnable"],
+          "additionalProperties": false
+        },
+        "road": {
+          "type": "object",
+          "properties": {
+            "walkable": {
+              "type": "boolean"
+            },
+            "scatter": {
+              "type": "boolean"
+            },
+            "spawnable": {
+              "type": "boolean"
+            }
+          },
+          "required": ["walkable", "scatter", "spawnable"],
+          "additionalProperties": false
+        },
+        "water": {
+          "type": "object",
+          "properties": {
+            "walkable": {
+              "type": "boolean"
+            },
+            "scatter": {
+              "type": "boolean"
+            },
+            "spawnable": {
+              "type": "boolean"
+            }
+          },
+          "required": ["walkable", "scatter", "spawnable"],
+          "additionalProperties": false
+        },
+        "cliff": {
+          "type": "object",
+          "properties": {
+            "walkable": {
+              "type": "boolean"
+            },
+            "scatter": {
+              "type": "boolean"
+            },
+            "spawnable": {
+              "type": "boolean"
+            }
+          },
+          "required": ["walkable", "scatter", "spawnable"],
+          "additionalProperties": false
+        },
+        "structure_pad": {
+          "type": "object",
+          "properties": {
+            "walkable": {
+              "type": "boolean"
+            },
+            "scatter": {
+              "type": "boolean"
+            },
+            "spawnable": {
+              "type": "boolean"
+            }
+          },
+          "required": ["walkable", "scatter", "spawnable"],
+          "additionalProperties": false
+        },
+        "outpost": {
+          "type": "object",
+          "properties": {
+            "walkable": {
+              "type": "boolean"
+            },
+            "scatter": {
+              "type": "boolean"
+            },
+            "spawnable": {
+              "type": "boolean"
+            }
+          },
+          "required": ["walkable", "scatter", "spawnable"],
+          "additionalProperties": false
+        },
+        "boundary_transition": {
+          "type": "object",
+          "properties": {
+            "walkable": {
+              "type": "boolean"
+            },
+            "scatter": {
+              "type": "boolean"
+            },
+            "spawnable": {
+              "type": "boolean"
+            }
+          },
+          "required": ["walkable", "scatter", "spawnable"],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "meadow",
+        "forest_edge",
+        "road",
+        "water",
+        "cliff",
+        "structure_pad",
+        "outpost",
+        "boundary_transition"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": ["compat", "zoneTypes"],
+  "additionalProperties": false
+}

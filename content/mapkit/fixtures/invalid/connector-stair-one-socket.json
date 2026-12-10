@@ -1,0 +1,62 @@
+{
+  "schema": "module",
+  "expect": "/sockets",
+  "instance": {
+    "moduleVersion": 1,
+    "zoneType": "structure_pad",
+    "biomeId": "hearthbloom_meadow",
+    "groundId": "meadow_grass",
+    "asset": {
+      "manifestId": "env:stair-a"
+    },
+    "allowedRotations": [0, 90],
+    "exclusionAabb": {
+      "min": [-2, 0, -2],
+      "max": [2, 1, 2]
+    },
+    "id": "conn_stair_a",
+    "kind": "connector",
+    "connectorType": "stair",
+    "collider": {
+      "solid": true,
+      "parts": [
+        {
+          "shape": "box",
+          "centerM": [0, 0.5, 0],
+          "halfExtentsM": [0.1, 0.5, 1]
+        }
+      ]
+    },
+    "walkableSurface": {
+      "kind": "stair",
+      "rect": {
+        "minX": 0,
+        "minZ": 0,
+        "maxX": 2.4,
+        "maxZ": 3.2
+      },
+      "profile": "steps",
+      "ascend": "+X",
+      "levelLow": 0,
+      "levelHigh": 8,
+      "risers": 8
+    },
+    "footprintCells": [1, 1],
+    "sockets": [
+      {
+        "id": "lo",
+        "type": "stair_low",
+        "side": "W",
+        "cell": [0, 0],
+        "levelOffset": 0,
+        "widthM": 3.2
+      }
+    ],
+    "stair": {
+      "riserM": 0.2,
+      "risers": 8,
+      "treadM": 0.3,
+      "clearWidthM": 3.2
+    }
+  }
+}
