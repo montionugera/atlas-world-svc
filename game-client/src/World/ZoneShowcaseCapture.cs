@@ -396,9 +396,13 @@ namespace AtlasWorld.Client.World
                 return space.IntersectRay(PhysicsRayQueryParameters3D.Create(eye, chest, HuntingZoneSceneLoader.CameraCollisionMask)).Count == 0;
             }
             Vector3? dry = null, seen = null;
+            // Wide high cameras see nothing within 12 m, so a second pass reaches further out.
+            foreach (float reach in new[] { dist, Mathf.Min(flat.Length(), 40f) })
             foreach (float side in SightlineOffsets)
             {
-                for (float d = dist; d >= 3f && seen == null; d -= 1f)
+                if (seen != null)
+                    break;
+                for (float d = reach; d >= 3f && seen == null; d -= 1f)
                 {
                     Vector3 q = eye + dir * d + right * side;
                     float y = WalkableY(q.X, q.Z);
@@ -409,8 +413,6 @@ namespace AtlasWorld.Client.World
                     if (Visible(foot))
                         seen = foot;
                 }
-                if (seen != null)
-                    break;
             }
             if (seen == null)
                 _reasons.Add($"avatar_sightline_blocked {shot}");
