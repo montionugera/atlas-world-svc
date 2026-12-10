@@ -1029,9 +1029,16 @@ namespace AtlasWorld.Client.World
                     (o.MinY - serverCenter.Y) * serverCoordScale,
                     (o.MaxX - o.MinX) * serverCoordScale,
                     (o.MaxY - o.MinY) * serverCoordScale);
-                Vector2 mid = worldRect.GetCenter();
-                float groundY = TerrainElevation.SampleBaseTerrainHeight(mid.X, mid.Y, this);
-                IndexWorldRect(new SpatialObstacleRecord(o.Id, worldRect, groundY - 1.0f, groundY + 5.0f, o));
+                // Large shore/kiln boxes span banks: the slab must cover the lowest and highest ground under the box.
+                float lo = float.MaxValue, hi = float.MinValue;
+                foreach (Vector2 c in new[] { worldRect.Position, worldRect.End, worldRect.GetCenter(),
+                    new Vector2(worldRect.Position.X, worldRect.End.Y), new Vector2(worldRect.End.X, worldRect.Position.Y) })
+                {
+                    float y = TerrainElevation.SampleBaseTerrainHeight(c.X, c.Y, this);
+                    lo = Mathf.Min(lo, y);
+                    hi = Mathf.Max(hi, y);
+                }
+                IndexWorldRect(new SpatialObstacleRecord(o.Id, worldRect, lo - 1.0f, hi + 5.0f, o));
             }
         }
 

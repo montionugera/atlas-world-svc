@@ -76,6 +76,9 @@ namespace AtlasWorld.Client.World
                 return;
             }
             Node3D zone = _sandbox.ZoneScene?.Root ?? throw new InvalidOperationException("scene-first map has no loaded zone scene");
+            // Grass positions are zone-root space while exclusions/footprints are world space.
+            if (!zone.GlobalTransform.IsEqualApprox(Transform3D.Identity))
+                _reasons.Add("zone_root_not_at_origin");
 
             _shots.Add(new Shot(_clay ? "S2_topdown_clay_plan.png" : "S2_topdown_plan.png", new Vector3(0f, 160f, 0.01f), Vector3.Zero, 0f, true));
             if (zone.GetNodeOrNull<Node>("ShowcaseCameras") is { } cams)
@@ -88,6 +91,10 @@ namespace AtlasWorld.Client.World
             }
             if (_shots.Count < 2)
                 _reasons.Add("no_showcase_cameras");
+            float nativeH = _sandbox.MeasureAvatarHeight();
+            _walkable["avatar_native_height_m"] = Math.Round(nativeH, 3);
+            if (nativeH <= 0.1f)
+                _reasons.Add(string.Create(CultureInfo.InvariantCulture, $"avatar_native_height={nativeH:F3}"));
             float avatarH = _sandbox.ApplyScaleReferenceHeight(PlaytestSandboxRoot.ScaleReferenceHeightM);
             _walkable["avatar_height_m"] = Math.Round(avatarH, 3);
             if (Math.Abs(avatarH - PlaytestSandboxRoot.ScaleReferenceHeightM) > MaxAvatarHeightError)
@@ -143,9 +150,16 @@ namespace AtlasWorld.Client.World
             Shot s = _shots[index];
             if (s.Setup != null)
             {
-                var (eye, target) = s.Setup();
-                s = s with { Eye = eye, Target = target };
-                _shots[index] = s;
+                try
+                {
+                    var (eye, target) = s.Setup();
+                    s = s with { Eye = eye, Target = target };
+                    _shots[index] = s;
+                }
+                catch (Exception ex)
+                {
+                    _reasons.Add($"setup_exception {s.File}: {ex.Message}");
+                }
             }
             var cam = _cam!;
             if (s.TopDown)
@@ -427,8 +441,11 @@ namespace AtlasWorld.Client.World
                     return (new Vector3(eye.X, WalkableY(eye.X, eye.Z) + 1.5f, eye.Z), new Vector3(o.X, foot.Y + 0.7f, o.Z));
                 }));
             }
-            if (zone.GetNodeOrNull<Node3D>("Kit")?.GetChildren().OfType<Node3D>()
-                    .FirstOrDefault(n => n.Name.ToString().StartsWith("tree_emerald_broadleaf", StringComparison.Ordinal)) is { } tree)
+            var tree = zone.GetNodeOrNull<Node3D>("Kit")?.GetChildren().OfType<Node3D>()
+                .FirstOrDefault(n => n.Name.ToString().StartsWith("tree_emerald_broadleaf", StringComparison.Ordinal));
+            if (tree == null)
+                _reasons.Add("live_camera_shot_missing");
+            else
             {
                 _shots.Add(new Shot("15_live_third_person_foliage.png", default, default, _sandbox.MainCamera?.Fov ?? 70f, false, () =>
                 {
@@ -447,7 +464,7 @@ namespace AtlasWorld.Client.World
                     _walkable["camera_blocker_bodies"] = zone.FindChildren("CameraBlocker*", nameof(StaticBody3D), true, false).Count;
                     if (blocker.Count > 0)
                         _reasons.Add($"live_camera_avatar_occluded by {(blocker["collider"].AsGodotObject() as Node)?.GetParent()?.Name}");
-                    return (eye, focus);
+                    return (eye, foot + up * 0.95f);
                 }));
             }
         }
@@ -525,6 +542,11 @@ namespace AtlasWorld.Client.World
                 for (int i = 0; i < b.Multimesh.InstanceCount; i++)
                     feet.Add(Footprint.Of(b.Name, b.GlobalTransform * b.Multimesh.GetInstanceTransform(i), mesh.GetAabb()));
             }
+            foreach (MultiMeshInstance3D m in zone.FindChildren("*", nameof(MultiMeshInstance3D), true, false).OfType<MultiMeshInstance3D>()
+                         .Where(m => m.HasMeta(HuntingZoneSceneLoader.WalkableSurfaceMetaKey) && m.GetMeta(HuntingZoneSceneLoader.WalkableSurfaceMetaKey).AsBool()))
+                if (m.Multimesh?.Mesh is { } wm)
+                    for (int i = 0; i < m.Multimesh.InstanceCount; i++)
+                        feet.Add(Footprint.Of(m.Name, m.GlobalTransform * m.Multimesh.GetInstanceTransform(i), wm.GetAabb()));
             foreach (MeshInstance3D w in zone.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>()
                          .Where(m => m.HasMeta(HuntingZoneSceneLoader.WalkableSurfaceMetaKey) && m.Mesh != null))
                 feet.Add(Footprint.Of(w.Name, w.GlobalTransform, w.Mesh.GetAabb()));
@@ -727,12 +749,24 @@ namespace AtlasWorld.Client.World
             }
             var clusters = zone.GetNodeOrNull<Node>("Kit")?.GetChildren().OfType<Node3D>()
                 .Where(n => n.Name.ToString().StartsWith("kit_shoreline_boulder_arc_", StringComparison.Ordinal)).ToList() ?? new List<Node3D>();
-            int blocked = clusters.Count(c => Blocks((c.GetNodeOrNull<Node3D>("rock_large_0") ?? c).GlobalPosition));
+            int blocked = 0;
+            foreach (Node3D c in clusters)
+            {
+                var ob = doc.StaticObstacles.FirstOrDefault(o => o.Id == c.Name.ToString());
+                if (ob == null)
+                {
+                    _reasons.Add($"boulder_obstacle_missing {c.Name}");
+                    continue;
+                }
+                Vector2 mid = new((ob.MinX + ob.MaxX) * 0.5f, (ob.MinY + ob.MaxY) * 0.5f);
+                if (Blocks(new Vector3(mid.X - doc.ServerCenter.X, 0f, mid.Y - doc.ServerCenter.Y)))
+                    blocked++;
+            }
             bool shrine = zone.GetNodeOrNull<Node3D>("Landmarks/L4_TovinShrine") is { } s && Blocks(s.GlobalPosition);
             _walkable["boulder_clusters_blocking"] = $"{blocked}/{clusters.Count}";
             _walkable["shrine_blocks"] = shrine;
-            if (blocked < 2)
-                _reasons.Add($"boulder_clusters_blocking={blocked}<2");
+            if (blocked != clusters.Count || clusters.Count == 0)
+                _reasons.Add($"boulder_clusters_blocking={blocked}/{clusters.Count}");
             if (!shrine)
                 _reasons.Add("shrine_not_blocking");
         }
@@ -751,6 +785,8 @@ namespace AtlasWorld.Client.World
             };
             int checks = 0;
             var clipped = new List<string>();
+            var occluded = new List<string>();
+            var skipped = new List<string>();
             foreach (Node3D spot in spots)
             {
                 // The avatar stands beside the foliage, not inside a walk-through bush: step out until the focus is clear.
@@ -769,13 +805,19 @@ namespace AtlasWorld.Client.World
                     }
                 }
                 if (!float.IsFinite(focus.X))
+                {
+                    skipped.Add(spot.Name.ToString());
                     continue;
+                }
                 for (int i = 0; i < 8; i++)
                 {
                     float yaw = i * Mathf.Tau / 8f;
                     Vector3 eye = _sandbox.SolveThirdPersonCamera(focus, yaw, 0.28f, 2.6f);
                     query.Transform = new Transform3D(Basis.Identity, eye);
                     checks++;
+                    var sight = PhysicsRayQueryParameters3D.Create(eye, focus, HuntingZoneSceneLoader.CameraCollisionMask);
+                    if (space.IntersectRay(sight).Count > 0)
+                        occluded.Add($"{spot.Name}@{i * 45}");
                     if (space.IntersectShape(query, 4).Count > 0)
                         {
                         Node? hn = space.IntersectShape(query, 1)[0]["collider"].AsGodotObject() as Node;
@@ -786,6 +828,12 @@ namespace AtlasWorld.Client.World
             }
             _walkable["camera_checks"] = checks;
             _walkable["camera_clipped"] = clipped;
+            _walkable["camera_skipped"] = skipped;
+            _walkable["camera_occluded"] = occluded;
+            if (skipped.Count * 2 > spots.Count)
+                _reasons.Add($"camera_spots_skipped={skipped.Count}/{spots.Count}");
+            if (occluded.Count > 0)
+                _reasons.Add($"camera_occluded={occluded.Count} ({string.Join(",", occluded.Take(6))})");
             if (checks == 0)
                 _reasons.Add("camera_checks=0");
             if (clipped.Count > 0)

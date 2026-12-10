@@ -90,13 +90,10 @@ namespace AtlasWorld.Client.World
 
         private const float MinOccluderHeight = 1.2f;
 
-        private static SphereShape3D? _probeShape;
-        private static PhysicsShapeQueryParameters3D? _probeParams;
-
         /// <summary>
         /// Collider-raycast pullback: sweeps a <see cref="CameraProbeRadius"/> sphere from <paramref name="focus"/> to
         /// <paramref name="desired"/> against <paramref name="mask"/> and returns the camera position pulled in front of the
-        /// first hit (never closer than <see cref="MinCameraDistance"/>). Returns <paramref name="desired"/> when clear.
+        /// first hit, craning up over blockers closer than <see cref="MinCameraDistance"/>. Returns <paramref name="desired"/> when clear.
         /// </summary>
         public static Vector3 ResolveCameraPullback(PhysicsDirectSpaceState3D space, Vector3 focus, Vector3 desired, uint mask)
         {
@@ -105,36 +102,36 @@ namespace AtlasWorld.Client.World
             if (len < 1e-4f || !float.IsFinite(len))
                 return desired;
 
-            _probeShape ??= new SphereShape3D { Radius = CameraProbeRadius };
-            _probeParams ??= new PhysicsShapeQueryParameters3D { Shape = _probeShape };
-            _probeParams.CollisionMask = mask;
-            _probeParams.Transform = new Transform3D(Basis.Identity, focus);
-            _probeParams.Motion = Vector3.Zero;
-            _probeParams.Exclude = new Godot.Collections.Array<Rid>();
-            // A focus already inside a canopy blocker would cast to 0 and collapse the camera; sweep past what holds the focus.
+            using var shape = new SphereShape3D { Radius = CameraProbeRadius };
+            using var probe = new PhysicsShapeQueryParameters3D
+            {
+                Shape = shape,
+                CollisionMask = mask & HuntingZoneSceneLoader.CameraBlockerLayer,
+                Transform = new Transform3D(Basis.Identity, focus),
+            };
+            // Only walk-through canopy blockers can hold the focus; sweep past those. Solid and walkable bodies always count.
             var startOverlaps = new Godot.Collections.Array<Rid>();
-            foreach (var hit in space.IntersectShape(_probeParams, 16))
+            foreach (var hit in space.IntersectShape(probe, 32))
                 startOverlaps.Add(hit["rid"].AsRid());
-            _probeParams.Exclude = startOverlaps;
+            probe.Exclude = startOverlaps;
+            probe.CollisionMask = mask;
 
-            // A blocker closer than MinCameraDistance (a bush right behind the avatar) cranes the arm up over it instead of
-            // parking the lens inside it.
-            Vector3 best = focus + delta / len * MinCameraDistance;
+            Vector3 fallback = focus;
             for (int lift = 0; lift <= CraneSteps + 1; lift++)
             {
-                // Last resort hugs-a-bush case: straight overhead, where low foliage around the avatar cannot be.
+                // Last resort, the avatar hugging a bush: straight overhead, where low foliage around it cannot be.
                 Vector3 target = lift <= CraneSteps ? desired + Vector3.Up * (lift * CraneStepM) : focus + Vector3.Up * len;
                 Vector3 motion = target - focus;
-                float motionLen = motion.Length();
-                _probeParams.Motion = motion;
-                float[] result = space.CastMotion(_probeParams);
+                probe.Motion = motion;
+                float[] result = space.CastMotion(probe);
                 float safe = result.Length > 0 ? result[0] : 1f;
                 if (safe >= 1f)
                     return target;
-                if (safe * motionLen >= MinCameraDistance)
+                if (safe * motion.Length() >= MinCameraDistance)
                     return focus + motion * safe;
+                fallback = focus + motion * safe;
             }
-            return best;
+            return fallback;
         }
 
         private const int CraneSteps = 4;

@@ -931,14 +931,6 @@ namespace AtlasWorld.Client.World
             return new Vector2(rx, rz);
         }
 
-        /// <summary>
-        /// Evaluates a horizontal movement step from (curX, curZ) to (nextX, nextZ) with multi-floor height awareness:
-        /// 1. Resolves O(1) Height-Aware Spatial Hash Grid solid prop &amp; cave/tower wall collisions.
-        /// 2. Enforces circular cliff-base barrier around sheer cliff mesas so entities slide smoothly around the base
-        ///    and never climb onto grey cliff rock faces.
-        /// 3. If the destination hits any outdoor steep cliff wall (&gt; 35°), projects the movement vector onto the 2D cliff
-        ///    contour tangent without allowing upward creep.
-        /// </summary>
         /// <summary>Highest step a walker climbs onto a walkable surface in one move (stair riser cap 0.24 m plus margin).</summary>
         public const float MaxStepUpM = 0.45f;
 
@@ -974,7 +966,8 @@ namespace AtlasWorld.Client.World
         {
             Vector2 next = doc?.ResolveObstacleCollision(curX, curZ, nextX, nextZ, 0.26f, curY) ?? new Vector2(nextX, nextZ);
             float terrain = SampleHeight(next.X, next.Y, doc, curY);
-            if (WalkableSurfaceHit(next.X, next.Y, terrain, world, curY) is { } deck)
+            // A surface buried under terrain (bank rising over an abutment) must not unlock the slope and cliff guards.
+            if (WalkableSurfaceHit(next.X, next.Y, terrain, world, curY) is { } deck && deck >= terrain - 0.05f)
             {
                 groundY = Mathf.Max(terrain, deck);
                 return next;
@@ -984,6 +977,14 @@ namespace AtlasWorld.Client.World
             return r;
         }
 
+        /// <summary>
+        /// Evaluates a horizontal movement step from (curX, curZ) to (nextX, nextZ) with multi-floor height awareness:
+        /// 1. Resolves O(1) Height-Aware Spatial Hash Grid solid prop &amp; cave/tower wall collisions.
+        /// 2. Enforces circular cliff-base barrier around sheer cliff mesas so entities slide smoothly around the base
+        ///    and never climb onto grey cliff rock faces.
+        /// 3. If the destination hits any outdoor steep cliff wall (&gt; 35°), projects the movement vector onto the 2D cliff
+        ///    contour tangent without allowing upward creep.
+        /// </summary>
         public static Vector2 ResolveSteepSlopeMove(
             float curX,
             float curZ,
