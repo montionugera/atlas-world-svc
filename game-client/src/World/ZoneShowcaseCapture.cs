@@ -439,7 +439,15 @@ namespace AtlasWorld.Client.World
                     float yaw = Mathf.Atan2(-u.X, -u.Z);
                     Vector3 foot = PlaceAvatar(p.X, p.Z, yaw);
                     Vector3 focus = foot + up * 0.45f;
-                    return (_sandbox.SolveThirdPersonCamera(focus, yaw, 0.28f, 2.6f), focus);
+                    Vector3 eye = _sandbox.SolveThirdPersonCamera(focus, yaw, 0.28f, 2.6f);
+                    var sight = PhysicsRayQueryParameters3D.Create(eye, focus, HuntingZoneSceneLoader.CameraCollisionMask);
+                    var blocker = _sandbox.GetWorld3D().DirectSpaceState.IntersectRay(sight);
+                    _walkable["live_camera_line_of_sight"] = blocker.Count == 0;
+                    _walkable["live_camera_eye_focus_m"] = Math.Round(eye.DistanceTo(focus), 2);
+                    _walkable["camera_blocker_bodies"] = zone.FindChildren("CameraBlocker*", nameof(StaticBody3D), true, false).Count;
+                    if (blocker.Count > 0)
+                        _reasons.Add($"live_camera_avatar_occluded by {(blocker["collider"].AsGodotObject() as Node)?.GetParent()?.Name}");
+                    return (eye, focus);
                 }));
             }
         }

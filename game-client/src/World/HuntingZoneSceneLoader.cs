@@ -169,6 +169,10 @@ namespace AtlasWorld.Client.World
             return hydrated;
         }
 
+        private const float TreeMinHeightM = 2.5f;
+        private const float TreeTrunkFraction = 0.4f;
+        private const float TreeTrunkMinHalfM = 0.3f;
+
         /// <summary>
         /// Solid props exclude their whole footprint; foliage only a small trunk core (grass grows under a canopy) and
         /// gets a camera-only canopy box so the third-person camera pulls in front of leaves instead of through them.
@@ -178,12 +182,29 @@ namespace AtlasWorld.Client.World
             Aabb footprint = local;
             if (canopy is { } leaves)
             {
+                Vector3 mid = local.GetCenter();
+                float half = Mathf.Clamp(0.15f * Mathf.Min(local.Size.X, local.Size.Z), 0.1f, 0.35f);
                 if (leaves.Size.Y >= CameraBlockerMinHeightM)
-                    AddBody(anchor, "CameraBlocker", CameraBlockerLayer, new CollisionShape3D { Shape = new BoxShape3D { Size = leaves.Size }, Position = leaves.GetCenter() });
+                {
+                    // Kit trees are one mesh with bark through the branches, so materials can't split crown from trunk.
+                    // A tree's crown box starts at 40% height and a core column carries the trunk; otherwise an avatar under
+                    // the canopy stands inside one ground-to-top box, the pullback sweeps past it and parks behind the bark.
+                    float crownBottom = local.Size.Y >= TreeMinHeightM ? Mathf.Max(leaves.Position.Y, local.Position.Y + TreeTrunkFraction * local.Size.Y) : leaves.Position.Y;
+                    var crown = new Aabb(new Vector3(leaves.Position.X, crownBottom, leaves.Position.Z), new Vector3(leaves.Size.X, leaves.End.Y - crownBottom, leaves.Size.Z));
+                    AddBody(anchor, "CameraBlocker", CameraBlockerLayer, new CollisionShape3D { Shape = new BoxShape3D { Size = crown.Size }, Position = crown.GetCenter() });
+                    float trunkH = crownBottom - local.Position.Y;
+                    if (trunkH > 0.3f)
+                    {
+                        float r = Mathf.Max(half, TreeTrunkMinHalfM);
+                        AddBody(anchor, "CameraBlockerTrunk", CameraBlockerLayer, new CollisionShape3D
+                        {
+                            Shape = new BoxShape3D { Size = new Vector3(r * 2f, trunkH, r * 2f) },
+                            Position = new Vector3(mid.X, local.Position.Y + trunkH * 0.5f, mid.Z),
+                        });
+                    }
+                }
                 if (!IsFlagged(anchor, ScatterExclusionMetaKey))
                 {
-                    Vector3 mid = local.GetCenter();
-                    float half = Mathf.Clamp(0.15f * Mathf.Min(local.Size.X, local.Size.Z), 0.1f, 0.35f);
                     footprint = new Aabb(new Vector3(mid.X - half, local.Position.Y, mid.Z - half), new Vector3(half * 2f, local.Size.Y, half * 2f));
                 }
             }
