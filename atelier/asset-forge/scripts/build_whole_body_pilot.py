@@ -41,8 +41,6 @@ from build_elf_modular_hero import (
 )
 
 DONOR = "HairSample_Female.vrm"
-
-
 BASE = "char_elf_f_base.glb"
 HAIRS = ("hair_elf_long_wave.glb", "hair_elf_glaze_bob.glb")
 REGIONS = ["head", "torso", "arms", "legs", "hands", "feet"]
