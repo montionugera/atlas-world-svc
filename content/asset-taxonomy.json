@@ -6,7 +6,7 @@
       "id": "character",
       "label": "Characters",
       "order": 10,
-      "kinds": ["character", "pipelineCharacter", "h1Vrm", "humanoidMob"]
+      "kinds": ["character", "pipelineCharacter", "h1Vrm", "humanoidMob", "wholeBodyOutfit"]
     },
     {
       "id": "creature",

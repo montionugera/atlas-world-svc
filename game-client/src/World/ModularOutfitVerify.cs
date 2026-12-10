@@ -23,7 +23,8 @@ namespace AtlasWorld.Client.World
         private const int MinHemLinks = 6;
         private const float MinHemDeflectionM = 0.01f;
         private const string ScoutId = "arm_elf_hearthbloom_scout";
-        private const string CalaId = "arm_elf_cala_knight";
+        private const string VanguardId = "arm_elf_silvercrest_vanguard";
+        private const int ExpectedCapeBones = 6;
         private const int ExpectedHairBones = 12;
         private const float SocketToleranceM = 0.001f;
         private static readonly string[] Views = { "front", "three_quarter", "side", "back" };
@@ -101,7 +102,7 @@ namespace AtlasWorld.Client.World
             await NextFrames(2);
             CheckMountedPart(assembler!, "hair", "hair_elf_long_wave");
             CheckMountedPart(assembler!, "armor", "scout");
-            CheckRebindParity("scout", "outfit:elf_hearthbloom_scout", "res://studio-cache/outfit_elf_hearthbloom_scout.glb");
+            CheckRebindParity("scout", "outfit:elf_f_hearthbloom_scout", "res://studio-cache/elf_f_hearthbloom_scout.glb");
             CheckMasks(assembler!, "scout", hidden: AllRegions);
 
             _hairAttachment = assembler!.GetSlotRoot("hair") as BoneAttachment3D;
@@ -116,18 +117,18 @@ namespace AtlasWorld.Client.World
             await MotionCheck("run", 1.2, 3.5f, weaponSocket, weapon, shieldSocket, shield, hemCheck: assembler);
             await MotionCheck("attack", 1.2, 0f, weaponSocket, weapon, shieldSocket, shield);
 
-            WardrobeModal.AttachEquipmentToAvatar(_avatar, CalaId);
+            WardrobeModal.AttachEquipmentToAvatar(_avatar, VanguardId);
             await NextFrames(2);
             Report("swap leaves exactly one armor slot node",
                 CountChildrenNamed(_master, ModularAvatarAssembler.SlotNodePrefix + "armor") == 1);
-            CheckMountedPart(assembler, "armor", "cala");
-            CheckRebindParity("cala", "outfit:elf_cala_knight", "res://studio-cache/outfit_elf_cala_knight.glb");
-            CheckMasks(assembler, "cala", hidden: AllRegions);
-            await MotionCheck("attack_cala", 1.2, 0f, weaponSocket, weapon, shieldSocket, shield, clip: "attack");
+            CheckMountedPart(assembler, "armor", "vanguard");
+            CheckRebindParity("vanguard", "outfit:elf_f_silvercrest_vanguard", "res://studio-cache/elf_f_silvercrest_vanguard.glb");
+            CheckMasks(assembler, "vanguard", hidden: AllRegions);
+            await MotionCheck("attack_vanguard", 1.2, 0f, weaponSocket, weapon, shieldSocket, shield, clip: "attack");
 
             if (OutputDir() is { } dir)
             {
-                await RenderSheet(dir, "w2c_cala_knight.png", Poses);
+                await RenderSheet(dir, "w2c_silvercrest_vanguard.png", Poses);
                 WardrobeModal.AttachEquipmentToAvatar(_avatar, ScoutId);
                 await NextFrames(2);
                 await RenderSheet(dir, "w2c_hearthbloom_scout.png", Poses);
@@ -169,19 +170,19 @@ namespace AtlasWorld.Client.World
             using (FileAccess? f = FileAccess.Open(fixture, FileAccess.ModeFlags.Write))
             {
                 f?.StoreString("{\"version\":2,\"entries\":{" +
-                    "\"outfit:elf_cala_knight\":{\"scene\":\"res://studio-cache/outfit_elf_cala_knight.glb\",\"kind\":\"outfitPart\",\"tier\":\"bespoke\"}," +
-                    "\"outfit:gone\":{\"scene\":\"res://studio-cache/f381_missing.glb\",\"kind\":\"outfitPart\",\"tier\":\"bespoke\"}}}");
+                    "\"outfit:elf_f_silvercrest_vanguard\":{\"scene\":\"res://studio-cache/elf_f_silvercrest_vanguard.glb\",\"kind\":\"wholeBodyOutfit\",\"tier\":\"bespoke\"}," +
+                    "\"outfit:gone\":{\"scene\":\"res://studio-cache/f381_missing.glb\",\"kind\":\"wholeBodyOutfit\",\"tier\":\"bespoke\"}}}");
             }
             var reg = new AssetRegistry();
             try
             {
                 reg.LoadManifest(fixture);
-                PackedScene? hit = WardrobeModal.ResolvePart("outfit:elf_cala_knight", "res://nowhere.glb", out string src, reg);
+                PackedScene? hit = WardrobeModal.ResolvePart("outfit:elf_f_silvercrest_vanguard", "res://nowhere.glb", out string src, reg);
                 Report($"registered id resolves through the manifest (source={src})",
-                    hit != null && src == "outfit:elf_cala_knight" && hit.ResourcePath.EndsWith("outfit_elf_cala_knight.glb", StringComparison.Ordinal));
+                    hit != null && src == "outfit:elf_f_silvercrest_vanguard" && hit.ResourcePath.EndsWith("elf_f_silvercrest_vanguard.glb", StringComparison.Ordinal));
                 PackedScene? gone = WardrobeModal.ResolvePart("outfit:gone", WardrobeModal.PilotBaseScenePath, out string goneSrc, reg);
                 Report("registered id with an unloadable scene yields null (no capsule, no pilot fallback)", gone == null && goneSrc == "outfit:gone");
-                PackedScene? pilot = WardrobeModal.ResolvePart("outfit:unregistered", "res://studio-cache/outfit_elf_hearthbloom_scout.glb", out string pilotSrc, reg);
+                PackedScene? pilot = WardrobeModal.ResolvePart("outfit:unregistered", "res://studio-cache/elf_f_hearthbloom_scout.glb", out string pilotSrc, reg);
                 Report("unregistered id falls back to the pilot cache path", pilot != null && pilotSrc.StartsWith("res://studio-cache/", StringComparison.Ordinal));
             }
             finally
@@ -462,14 +463,18 @@ namespace AtlasWorld.Client.World
             Metric("hem_clearance_samples", hemStats.ClearanceSamples.ToString());
             Metric("hem_nonfinite", hemStats.NonFinite.ToString());
             Metric("outfit_core_pose_max_mm", (hemStats.CorePoseMaxM * 1000f).ToString("F3"));
-            Report($"{label}: armor springs drive >= {MinHemLinks} coat-tail links (links={hemLinks}, sec_hem bones={hem.Count})",
-                hemLinks >= MinHemLinks && hem.Count >= MinHemLinks);
-            Report($"{label}: 0 NaN/Inf coat-tail bone transforms (got {hemStats.NonFinite})", hemSkel != null && hemStats.NonFinite == 0);
-            Report($"{label}: armor core bones follow the master pose (max {hemStats.CorePoseMaxM * 1000f:F3}mm <= 1)",
-                hemSkel != null && hemStats.CorePoseMaxM <= SocketToleranceM);
-            Report($"{label}: coat-tails deflect from rest ({hemStats.MaxDeflection:F4}m > {MinHemDeflectionM})", hemStats.MaxDeflection > MinHemDeflectionM);
-            Report($"{label}: 0 coat-tail leg clip (min thigh-capsule clearance {hemStats.MinClearance:F4}m >= 0 over {hemStats.ClearanceSamples} samples)",
-                hemStats.ClearanceSamples > 0 && hemStats.MinClearance >= 0f);
+            // Gate sec_hem_* assertions on hem.Count > 0: Wave 1A pilots have sec_bones: 0 / 24 canonical joints only
+            if (hem.Count > 0)
+            {
+                Report($"{label}: armor springs drive >= {MinHemLinks} coat-tail links (links={hemLinks}, sec_hem bones={hem.Count})",
+                    hemLinks >= MinHemLinks && hem.Count >= MinHemLinks);
+                Report($"{label}: 0 NaN/Inf coat-tail bone transforms (got {hemStats.NonFinite})", hemSkel != null && hemStats.NonFinite == 0);
+                Report($"{label}: armor core bones follow the master pose (max {hemStats.CorePoseMaxM * 1000f:F3}mm <= 1)",
+                    hemSkel != null && hemStats.CorePoseMaxM <= SocketToleranceM);
+                Report($"{label}: coat-tails deflect from rest ({hemStats.MaxDeflection:F4}m > {MinHemDeflectionM})", hemStats.MaxDeflection > MinHemDeflectionM);
+                Report($"{label}: 0 coat-tail leg clip (min thigh-capsule clearance {hemStats.MinClearance:F4}m >= 0 over {hemStats.ClearanceSamples} samples)",
+                    hemStats.ClearanceSamples > 0 && hemStats.MinClearance >= 0f);
+            }
         }
 
         private sealed class HemStats
@@ -614,6 +619,14 @@ namespace AtlasWorld.Client.World
                             outlined++;
                         else
                             notOutlined?.Add($"{m.Name}#{i}:{s.ResourceName}");
+                    }
+                    else if (active is ShaderMaterial sm)
+                    {
+                        // Face shader or other custom shaders are considered processed (not raw)
+                        if (sm.NextPass is ShaderMaterial)
+                            outlined++;
+                        else
+                            notOutlined?.Add($"{m.Name}#{i}:{sm.ResourceName}");
                     }
                     else if (active == null)
                     {

@@ -589,6 +589,16 @@ namespace AtlasWorld.Client
                         tween.TweenProperty(PlayerAvatar, "scale", Vector3.One, 0.15);
                     }
                 };
+                EquipmentWardrobeModal.EyeColorChanged += (left, right) =>
+                {
+                    if (PlayerAvatar != null)
+                        CharacterCustomization.SetEyeColor(PlayerAvatar, left, right);
+                };
+                EquipmentWardrobeModal.EyebrowOverlayChanged += (overlay, tint) =>
+                {
+                    if (PlayerAvatar != null)
+                        CharacterCustomization.SetEyebrowOverlay(PlayerAvatar, overlay, tint);
+                };
             }
 
             // Optional test camera pose to demonstrate Smart Camera LOS Occlusion Fading & 3D Altitude

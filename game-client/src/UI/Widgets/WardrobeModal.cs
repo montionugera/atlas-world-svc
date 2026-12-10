@@ -48,6 +48,8 @@ namespace AtlasWorld.Client.UI.Widgets
         private Label? _growthSummaryLabel;
 
         public event Action<string>? GrowthActionTriggered;
+        public event Action<Color, Color?>? EyeColorChanged;
+        public event Action<Texture2D?, Color?>? EyebrowOverlayChanged;
 
         public record WardrobeItem(string Id, string Name, string Slot, int Rarity, string Stats, Color ColorTint, string? AssetPath = null,
             string? AttachBone = null, string[]? HideBodyRegions = null, string? ManifestId = null);
@@ -87,11 +89,11 @@ namespace AtlasWorld.Client.UI.Widgets
                 new("arm_robe_01", "Mage's Silk Robe [เสื้อคลุมผ้าไหม]", "armor", 3, "M.DEF +75 | MAX SP +350 | INT +8", Design.Palette.Info),
                 new("arm_sailor_01", "Sailor Uniform [ชุดกลาสี]", "armor", 4, "ALL STATS +5 | MOVEMENT +15%", Design.Palette.Bronze400),
                 new("arm_elf_hearthbloom_scout", "Hearthbloom Explorer [ชุดนักสำรวจฮาร์ธบลูม]", "armor", 3, "P.DEF +40 | AGI +6 | MOVEMENT +5%", Design.Palette.Success,
-                    "res://studio-cache/outfit_elf_hearthbloom_scout.glb", HideBodyRegions: new[] { "BodyTorsoMesh", "BodyArmsMesh", "BodyHandsMesh", "BodyLegsMesh", "BodyFeetMesh" },
-                    ManifestId: "outfit:elf_hearthbloom_scout"),
-                new("arm_elf_cala_knight", "Cala-Pattern Light Brigandine [เกราะเบาลายคาล่า]", "armor", 4, "P.DEF +85 | VIT +6 | HP +900", Design.Palette.Info,
-                    "res://studio-cache/outfit_elf_cala_knight.glb", HideBodyRegions: new[] { "BodyTorsoMesh", "BodyArmsMesh", "BodyHandsMesh", "BodyLegsMesh", "BodyFeetMesh" },
-                    ManifestId: "outfit:elf_cala_knight"),
+                    "res://studio-cache/elf_f_hearthbloom_scout.glb", HideBodyRegions: new[] { "head", "torso", "arms", "legs", "hands", "feet" },
+                    ManifestId: "outfit:elf_f_hearthbloom_scout"),
+                new("arm_elf_silvercrest_vanguard", "Silvercrest Vanguard [เกราะหน้ากองซิลเวอร์เครสต์]", "armor", 4, "P.DEF +85 | VIT +6 | HP +900", Design.Palette.Info,
+                    "res://studio-cache/elf_f_silvercrest_vanguard.glb", HideBodyRegions: new[] { "head", "torso", "arms", "legs", "hands", "feet" },
+                    ManifestId: "outfit:elf_f_silvercrest_vanguard"),
             },
             ["hair"] = new()
             {
@@ -108,6 +110,11 @@ namespace AtlasWorld.Client.UI.Widgets
                 new("set_sailor_bunny", "Sailor Bunny Set [กระต่ายน้อยกลาสี]", "set", 4, "SET: HP +1,500 | ALL DMG +12% | ATK SPD +10%", Design.Palette.Gold500),
                 new("set_phantom_dance", "Phantom Dance Set [ระบำมายา]", "set", 4, "SET: CRIT +20 | CRIT DMG +35% | BLINK", Design.Palette.Bronze400),
                 new("set_crossroads", "Crossroads Traveler [ผู้เดินทางแยกทิศ]", "set", 3, "SET: MOVE SPEED +20% | EXP +15%", Design.Palette.Info),
+            },
+            ["accessories"] = new()
+            {
+                new("acc_elf_silvercrest_capelet", "Silvercrest Capelet [ผ้าคลุมซิลเวอร์เครสต์]", "accessory", 3, "M.DEF +25 | CHARM +8", Design.Palette.Gold400,
+                    "res://studio-cache/acc_elf_silvercrest_capelet.glb", AttachBone: "Spine", ManifestId: "acc:elf_silvercrest_capelet"),
             },
         };
 
@@ -540,6 +547,20 @@ namespace AtlasWorld.Client.UI.Widgets
             4 => "★★★★",
             _ => "★☆☆☆",
         };
+
+        public void SetEyeColor(Color left, Color? right = null)
+        {
+            CharacterCustomization.SetEyeColor(PreviewAvatar, left, right);
+            EyeColorChanged?.Invoke(left, right);
+        }
+
+        public void SetEyebrowOverlay(string? presetPath, Color? tint = null)
+        {
+            Texture2D? overlay = string.IsNullOrEmpty(presetPath) ? null :
+                ResourceLoader.Exists(presetPath) ? GD.Load<Texture2D>(presetPath) : null;
+            CharacterCustomization.SetEyebrowOverlay(PreviewAvatar, overlay, tint);
+            EyebrowOverlayChanged?.Invoke(overlay, tint);
+        }
 
         public void Open()
         {
