@@ -29,7 +29,10 @@ export function scaleDocs(root) {
 
 export const STALE_RULES = [
   ["retired 1.05 m reference", /(?<![\d.v])1\.05`?\s*(?:m\b|met(?:er|re))/i],
-  ["retired 1.05 m reference", /(?:target|ref(?:erence)?)\W{0,3}1\.05(?!\d)/i],
+  [
+    "retired 1.05 m reference",
+    /(?:target|ref(?:erence)?|height\w*|\|\|)\W{0,4}1\.05(?!\d)/i,
+  ],
   ["retired 105 cm reference", /(?<![\d.])105\s*(?:cm\b|centi)/i],
   [
     "retired 0.90-1.20 m band",

@@ -83,3 +83,4 @@ F-174 backlog (2026-11-06): NotifyHit only fires for hits the local player deals
 - (F-409 follow-up) `content/review-queue.json` proposals still carry retired `1.05m Chibi Player` titles/gates and `playerScaleBandM: [0.90, 1.20]`; rewrite via `review_queue.py` against `character_scale_law`.
 - (F-409 follow-up) Foliage caps disagree: `character_scale_law.environment_metrics.max_grass_height_meters` is 0.22 while `forge.config.json#playerScaleAnchor.foliageCapsM.grassMaxM` and the agent docs say 0.35.
 - (F-409 follow-up) Observatory ground-palette lineup labels overlap (grass/bush cap text, canopy text over the canopy ellipse) in `renderPlayerLineupSvg`.
+- (F-409 follow-up) `scripts/lib/scale-law-docs.mjs` band rules flag unitless ranges (`scale 0.9 to 1.2`) and miss `~`/mm/comma forms (`90~120cm`, `900-1200 mm`, `1,05 m`); root CLAUDE.md/AGENTS.md/GEMINI.md are not scanned; the lineup's hardcoded `{1.4,[1.1,1.6]}` fallback hides a missing anchor.

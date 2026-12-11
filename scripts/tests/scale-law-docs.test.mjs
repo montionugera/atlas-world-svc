@@ -26,6 +26,7 @@ const ELEVEN = [
   ".agents/skills/prop-weapon-3d/SKILL.md",
   ".cursor/rules/atlas-world-project.mdc",
   "README.md",
+  ".claude/rules/3d-env-town.md",
 ];
 const SCALE_DOCS = scaleDocs(ROOT);
 
@@ -65,6 +66,10 @@ test("each stale rule fires on a synthetic drift line", () => {
     "a 105 cm player",
     "5 POLY/BONE/90-120CM SCALE VALIDATORS",
     "| `chibiPlayer` | (target `1.05`) |",
+    "${scale.reference_height_meters || 1.05}m",
+    "referenceHeightM: 1.05,",
+    '"reference_height_meters": 1.05',
+    "player height: 1.05",
   ];
   for (const line of drift)
     assert.notDeepEqual(staleHits(line), [], `not caught: ${line}`);
