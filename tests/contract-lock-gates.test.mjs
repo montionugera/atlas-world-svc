@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,7 +10,9 @@ import { runSpineGateInProcess } from "../scripts/check_content.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SHA = "a".repeat(64);
 const OTHER = "b".repeat(64);
-const tmp = () => mkdtempSync(join(tmpdir(), "contract-lock-"));
+const tmpDirs = [];
+const tmp = () => tmpDirs[tmpDirs.push(mkdtempSync(join(tmpdir(), "contract-lock-"))) - 1];
+test.after(() => tmpDirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
 const writeJson = (path, doc) => {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, JSON.stringify(doc));
