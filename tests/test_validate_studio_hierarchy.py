@@ -118,6 +118,22 @@ class ValidateStudioHierarchyTests(unittest.TestCase):
                 f"Expected grass height scale violation, got: {errors}",
             )
 
+    def test_stair_riser_cap_is_0_22(self) -> None:
+        for riser, rejected in ((0.22, False), (0.23, True)):
+            with self._mutated_files(
+                {
+                    "world_history_and_concept.json": lambda d: d["character_scale_law"][
+                        "environment_metrics"
+                    ].__setitem__("max_stair_riser_meters", riser)
+                }
+            ) as studio_dir:
+                errors = validate_studio_directory(studio_dir)
+                self.assertEqual(
+                    any("max_stair_riser_meters" in err for err in errors),
+                    rejected,
+                    f"riser {riser}: {errors}",
+                )
+
     def test_rejects_chibi_head_to_body_ratio(self) -> None:
         with self._mutated_files(
             {

@@ -15,7 +15,7 @@
     },
     "character_scale_consistency": {
       "verified": true,
-      "evidence": "Enforces the 1.10 to 1.60 meter slim adventurer standard (1.40m reference height, per-race heights from dwarf 1.15m to orc 1.58m, 1:6 head-to-body, bosses 7x reference height or more, 2.0x1.5m doors, <=0.15m stairs, <=0.35m grass, >=3.5m roads, 0.75-0.95m counters) across all 6 racial home towns."
+      "evidence": "Enforces the 1.10 to 1.60 meter slim adventurer standard (1.40m reference height, per-race heights from dwarf 1.15m to orc 1.58m, 1:6 head-to-body, bosses 7x reference height or more, 2.0x1.5m doors, <=0.22m stairs, <=0.22m grass, >=3.5m roads, 0.75-0.95m counters) across all 6 racial home towns."
     },
     "spatial_and_ecological_consistency": {
       "verified": true,
@@ -52,7 +52,7 @@
     },
     "silhouette_rules": [
       "Headgear, ears, and backpack props must read clearly at 12 meter camera distance against ground terrain.",
-      "Ground foliage never exceeds knee height (0.35 meters) in traversal lanes; bushes never exceed chest height (0.65 meters)."
+      "Ground foliage never exceeds knee height (0.22 meters) in traversal lanes; bushes never exceed chest height (0.65 meters)."
     ],
     "camera_rig": {
       "look_at_height_meters": 0.75,
@@ -61,12 +61,12 @@
       "field_of_view_degrees": 45.0
     },
     "environment_metrics": {
-      "max_grass_height_meters": 0.35,
+      "max_grass_height_meters": 0.22,
       "max_bush_height_meters": 0.65,
       "min_trunk_collider_radius_meters": 0.35,
       "min_doorway_height_meters": 2.0,
       "min_doorway_width_meters": 1.5,
-      "max_stair_riser_meters": 0.15,
+      "max_stair_riser_meters": 0.22,
       "prop_counter_height_range_meters": [
         0.75,
         0.95

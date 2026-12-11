@@ -227,7 +227,7 @@ if [ "${1:-}" = "--print-rust-selector" ]; then
 fi
 
 # F-174 / F-320: the pipeline-character work runs as three sub-gates, each only when one of its paths changed.
-MANIFEST_HYGIENE_PATHS='^(game-client/|atelier/asset-forge/|\.gitignore$|\.github/workflows/ci\.yml$|content/asset-taxonomy\.json$|content/generated/asset-keys\.json$|art-source/LICENSES\.md$|scripts/check_asset_manifest\.mjs$|scripts/bake_thumbnails\.mjs$|scripts/lib/(anim-clips|pull-entry|studio-pull|studio-token|license-policy|thumbkey)\.mjs$|scripts/studio-pull\.mjs$|scripts/precheck\.sh$|scripts/tests/(studio-pull|pull-entry|anim-clips|precheck-pipeline-char|precheck-docs-fastpath|bake-thumbnails-pull)\.test\.mjs$|scripts/tests/fixtures/studio/)'
+MANIFEST_HYGIENE_PATHS='^(game-client/|atelier/asset-forge/|\.gitignore$|\.github/workflows/ci\.yml$|content/asset-taxonomy\.json$|content/generated/asset-keys\.json$|contracts/bundle-sha256\.json$|art-source/LICENSES\.md$|scripts/check_asset_manifest\.mjs$|scripts/bake_thumbnails\.mjs$|scripts/lib/(anim-clips|pull-entry|studio-pull|studio-token|license-policy|thumbkey|contract-lock)\.mjs$|scripts/studio-pull\.mjs$|scripts/precheck\.sh$|scripts/tests/(studio-pull|pull-entry|anim-clips|precheck-pipeline-char|precheck-docs-fastpath|bake-thumbnails-pull)\.test\.mjs$|scripts/tests/fixtures/studio/)'
 GODOT_CHAR_ENV_PATHS='^(game-client/|atelier/asset-forge/|\.github/workflows/ci\.yml$|scripts/godot-verify\.sh$|scripts/precheck\.sh$|content/maps/.*\.(json|height\.bin)$|scripts/verify_hunting_zone_stage1\.py$|content/mapkit/|server-rs/src/content/map\.rs$|server-rs/tests/fixtures/walkable_v1_|scripts/tests/(maro-bell|godot-verify|anim-clips)\.test\.mjs$)'
 # Matched case-insensitively: towns spell v3 as _v3, -v3 or _V3.
 TOWN_V3_PATHS='^(tools/town_pipeline_v3/|scripts/town[-_]v3[-_][a-z0-9_-]+\.(sh|py|mjs)$|game-client/assets/data/towns/.*[-_]v3|game-client/scenes/(towns|verify)/.*[-_]v3|game-client/src/World/.*(town|v3).*\.(cs|gd)$|game-client/src/World/EntityView\.cs$|game-client/(GameClient\.csproj|project\.godot|Directory\.Build\.)|scripts/precheck\.sh$|\.github/workflows/ci\.yml$)'
@@ -710,6 +710,7 @@ town_v3_slice_gate() {
 
 map_builder_tests() { ( cd "$REPO_ROOT" && node --test --test-concurrency="$ATLAS_MAX_WORKERS" atelier/map-builder/tests/*.test.mjs ) }
 env_cam_parity_tests() { ( cd "$REPO_ROOT" && node --test scripts/tests/env-cam-parity.test.mjs ) }
+contract_gate_tests() { ( cd "$REPO_ROOT" && node --test tests/contract-*.test.mjs ) }
 m6_kit_tests() { ( cd "$REPO_ROOT" && node --test scripts/tests/m6-kit-manifest.test.mjs scripts/tests/m6-house-gates.test.mjs scripts/tests/m6-kit-gates.test.mjs scripts/tests/m6-street.test.mjs ) }
 
 # F-156: atlas explorer probes (scripts/probes/). atlas_ux_probe.py is pure Python (no server, no browser);
@@ -852,6 +853,7 @@ GROUP_node=(
   "map-builder: node --test suite|map_builder_tests"
   "env camera parity (F-232)|env_cam_parity_tests"
   "M6 kit gates (F-234)|m6_kit_tests"
+  "contract lock gates (tests/contract-*)|contract_gate_tests"
   "combat-lab: model gates|combat_lab"
   "content: spine gates (--only=spine)|content_spine"
   "world digest (G-WORLD-DIGEST)|world_digest"
@@ -886,6 +888,7 @@ SERIAL_PLAN=(
   "map-builder: node --test suite|map_builder_tests"
   "env camera parity (F-232)|env_cam_parity_tests"
   "M6 kit gates (F-234)|m6_kit_tests"
+  "contract lock gates (tests/contract-*)|contract_gate_tests"
   "atlas web: node --test suite|atlas_web_tests"
   "studio maps: layer-count lint + legacy denylist (F-312)|studio_maps_contract"
   "atlas explorer: UX + touch probes (F-156)|explorer_probes"

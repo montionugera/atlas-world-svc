@@ -82,6 +82,7 @@
 // Flags:
 //   --require-complete         unmapped keys become failures
 //   --keys <path>               override asset-keys.json path (testing)
+//   --contracts-bundle <path>   override contracts/bundle-sha256.json path (testing)
 //   --render-spec <path>        override render-spec.json path (testing)
 //   --manifest <path>           override manifest.json path (testing)
 //   --audio-manifest <path>     override audio-manifest.json path (testing)
@@ -107,6 +108,7 @@ import { checkLicensePolicy } from "./lib/license-policy.mjs";
 import { thumbFilename, sourceHash } from "./lib/thumbkey.mjs";
 import { checkAnimClips } from "./lib/anim-clips.mjs";
 import { checkPullEntry, checkNoTrackedCache } from "./lib/pull-entry.mjs";
+import { contractLockError } from "./lib/contract-lock.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, "..");
@@ -131,6 +133,7 @@ function parseArgs(argv) {
     artRoot: join(REPO_ROOT, "game-client/assets/art"),
     gameClient: join(REPO_ROOT, "game-client"),
     taxonomy: join(REPO_ROOT, "content/asset-taxonomy.json"),
+    contractsBundle: join(REPO_ROOT, "contracts/bundle-sha256.json"),
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -147,6 +150,8 @@ function parseArgs(argv) {
     else if (a === "--art-root") opts.artRoot = resolve(argv[++i]);
     else if (a === "--game-client") opts.gameClient = resolve(argv[++i]);
     else if (a === "--taxonomy") opts.taxonomy = resolve(argv[++i]);
+    else if (a === "--contracts-bundle")
+      opts.contractsBundle = resolve(argv[++i]);
     else {
       console.error(`Unknown argument: ${a}`);
       process.exit(2);
@@ -862,6 +867,13 @@ function main() {
       continue;
     }
     sourcesEntries.push({ label: source.label, entries });
+    if (source.path === opts.manifest) {
+      for (const [where, owner] of [["top level", doc], ...Object.entries(entries)]) {
+        if (!owner || !Object.hasOwn(owner, "contractsBundleSha256")) continue;
+        const err = contractLockError(owner.contractsBundleSha256, opts.contractsBundle);
+        if (err) failures.push(`${source.label} ${where}: ${err}`);
+      }
+    }
     if (source.driftGated) codegenEntries = entries;
     for (const e of Object.values(entries)) {
       if (typeof e?.pull?.sha256 === "string") pullShas.add(e.pull.sha256);
