@@ -267,7 +267,10 @@
       ".claude/team-org.json",
       ".gitignore",
       ".claudeignore",
-      "art-source/LICENSES.md"
+      "art-source/LICENSES.md",
+      ".claude/agents/*.md",
+      ".agents/skills/*/SKILL.md",
+      ".cursor/rules/*.mdc"
     ],
     "build_cmd": "./scripts/precheck.sh --no-install"
   },

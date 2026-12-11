@@ -23,10 +23,10 @@ Every length, radius, speed, and 3D mesh dimension in `server-rs/`, `content/`, 
 
 | Kind / Category | Height Band (m) | Max Tris | Max Bytes | Max Texture | Required Clips |
 |---|---:|---:|---:|---:|---|
-| `chibiPlayer` | `0.90–1.20` (target `1.05`) | `10,000` | — | `1024 px` | `idle`, `walk`, `run`, `attack`, `death` |
-| `pipelineCharacter` | `0.90–1.20` | `15,000` | `2,936,012` (2.80 MiB) | `1024 px` | `idle`, `walk`, `run`, `attack`, `death` |
+| `pipelineCharacter` / `h1Vrm` | `0.90–1.60` (law `1.10–1.60`, ref `1.40`; `0.90` is the transitional validator floor) | `15,000` | `3,145,728` (3.00 MiB) | `1024 px` | `idle`, `walk`, `run`, `attack`, `death` |
+| `wholeBodyOutfit` | `1.10–1.60` | `15,000` | `3,145,728` (3.00 MiB) | `1024 px` | — |
 | `character` (legacy/seed) | `1.60–2.00` | `10,000` | — | `1024 px` | `idle`, `walk`, `run`, `attack`, `death` |
-| `mvpBoss` | `7.35–40.00` | `12,000` | — | `1024 px` | `idle`, `walk`, `run`, `attack`, `death` |
+| `mvpBoss` | `9.80–40.00` | `12,000` | — | `1024 px` | `idle`, `walk`, `run`, `attack`, `death` |
 | Foliage / Terrain (`playerScaleAnchor.foliageCapsM`) | grass `<= 0.35`, bush `<= 0.65`, terrace step `<= 0.25` | — | — | `1024 px` | — |
 
 - **Weapons:** Normalize weapon meshes to `~0.55–0.72 m` blade length at export. Do **not** add new runtime scale hacks to `game-client/src/World/WeaponSocket.cs:39-46` (existing `0.11f–0.68f` overrides exist only to compensate for legacy Quaternius/KayKit meshes).

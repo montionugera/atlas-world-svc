@@ -34,7 +34,7 @@ Every rule below is grounded in live repo evidence (`game-client/assets/creature
 
 ### Unit Contract & Current Repo Inventory
 - **1 game unit = 1 metre** (`coord_scale = 1.0`, `docs/unit-contract.md`); glTF 2.0 `.glb`, **+Y up**, **-Z forward**, transforms frozen at `scale = (1, 1, 1)`, `snake_case` filenames (`docs/asset-delivery-spec.md`).
-- **Gameplay anchors (`docs/unit-contract.md:32`, `atelier/asset-forge/forge.config.json:2-11`):** slim chibi player is **`0.90–1.20 m`** (`1.05 m` target), player body radius `1.2 m`, standard mob body radius **`1.4 m`**, mob high speed `1.65 m/s`.
+- **Gameplay anchors (`docs/unit-contract.md:32`, `atelier/asset-forge/forge.config.json:2-11`):** slim-adventurer player is **`1.10–1.60 m`** (`1.40 m` reference, `character_scale_law`), player body radius `1.2 m`, standard mob body radius **`1.4 m`**, mob high speed `1.65 m/s`.
 - **Current `game-client/assets/creatures/` inventory (15 GLBs + `skeleton_Atlas_Pirate.png`):**
   - All 15 live in `game-client/assets/catalog-manifest.json` (`kind: "creature"`, `driftGated: false`) and are **not validated** by `atelier/asset-forge/validate.mjs`.
   - **Known legacy defects to avoid repeating in new creatures:**
@@ -62,7 +62,7 @@ Every rule below is grounded in live repo evidence (`game-client/assets/creature
 
 ## 3. LOD, Poly, Texture & Godot 4.7 Budgets
 
-> **Validator gap:** `atelier/asset-forge/forge.config.json` currently defines only 4 kinds (`character`, `chibiPlayer`, `mvpBoss`, `pipelineCharacter`) and has **no `creature` / `mob` kind**. Until `forge.config.json` adds creature size tiers, enforce the budgets below via `glb_inspect`, `audit_godot_imports.py`, and Godot import checks.
+> **Validator gap:** `atelier/asset-forge/forge.config.json` defines character kinds (`character`, `mvpBoss`, `pipelineCharacter`, `h1Vrm`, `humanoidMob`, `wholeBodyOutfit`) plus modular parts, but **no non-humanoid `creature` kind**. Until `forge.config.json` adds creature size tiers, enforce the budgets below via `glb_inspect`, `audit_godot_imports.py`, and Godot import checks.
 
 | Tier (`.claude/agents/monster-and-mob-designer.md`) | Height / Scale Band | Max Triangles | Max Bones | Materials & Textures | File Size |
 |---|---|---:|---:|---|---:|

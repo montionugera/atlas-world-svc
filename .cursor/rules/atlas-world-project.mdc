@@ -40,7 +40,7 @@ atlas-world-svc/
 
 ### Client-Side (`game-client/` & `client/react-client/`)
 - **Input intents only** — clients send movement vectors and discrete actions, never authoritative positions or damage.
-- **Godot 4.7 C# (`game-client/`)** — primary 3D runtime; forward axis `-Z`, up `+Y`, `1 unit = 1 metre`, slim-adventurer character band `0.90–1.20 m` (`1.05 m` reference).
+- **Godot 4.7 C# (`game-client/`)** — primary 3D runtime; forward axis `-Z`, up `+Y`, `1 unit = 1 metre`, slim-adventurer character band `1.10–1.60 m` (`1.40 m` reference, `character_scale_law`).
 - **Web client (`client/react-client/`)** — lightweight browser client consuming `@atlas/contracts`.
 
 ## Development & Verification Commands

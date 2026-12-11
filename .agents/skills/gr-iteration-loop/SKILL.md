@@ -43,12 +43,12 @@ For each evaluation pass, score the system across these 4 standard dimensions:
 - **Guardrail**: **Zero client trust**. Prevent infinite boss corpse-running, uninterruptible casting during damage, inventory duplication, or Agones pod resource leakage.
 
 ### D3: Visual & Aesthetic Coherence — "Anti-Look-Off" Guardrail (`s_visual`)
-- **Focus**: UI layout, typography, proportions, chibi character scale, color contrast, responsive overlays.
+- **Focus**: UI layout, typography, proportions, slim-adventurer character scale, color contrast, responsive overlays.
 - **Guardrail**: **Prevent things looking off**:
   - No clipped text or unpadded borders.
   - No overlapping floating modals or misaligned canvas HUDs.
   - Dark-theme visual harmony matching the `@joymify/tokens` canonical palette.
-  - Chibi scale law: 1.05m player scale, foliage/props accurately proportioned.
+  - Scale law: 1.40 m player reference (1.10–1.60 m band, `character_scale_law`), foliage/props accurately proportioned.
 
 ### D4: Test & Pipeline Verification Fidelity (`s_test`)
 - **Focus**: Unit tests, integration tests, E2E simulated scale runs, database migrations, CI scripts.
