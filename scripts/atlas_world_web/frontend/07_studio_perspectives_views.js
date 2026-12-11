@@ -965,13 +965,13 @@ function renderStudioWorldHistoryPerspective(whc, continents) {
         </section>
 
         <section class="panel" style="padding:18px;background:var(--joy-surface-card);border:1px solid var(--joy-border-default);border-radius:10px">
-          <h3 style="margin:0 0 8px;font-size:1rem">90 to 120 Centimeter Slim Adventurer Character Scale Law Visualizer</h3>
+          <h3 style="margin:0 0 8px;font-size:1rem">${(scale.height_range_meters || [1.1, 1.6]).map(m => m.toFixed(2)).join('–')} m Slim Adventurer Character Scale Law Visualizer</h3>
           <p style="font-size:12px;color:var(--joy-text-secondary);margin:0 0 10px">${escapeHtml(scale.head_to_body_ratio || '')}</p>
           <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;height:130px;padding:14px;background:var(--joy-surface-sunken);border-radius:8px;border:1px solid var(--joy-border-subtle)">
             <div style="text-align:center"><div style="height:22px;background:#22c55e;border-radius:4px 4px 0 0"></div><div style="font-size:10px;margin-top:4px">Grass ≤ ${metrics.max_grass_height_meters || 0.35}m</div></div>
             <div style="text-align:center"><div style="height:38px;background:#10b981;border-radius:4px 4px 0 0"></div><div style="font-size:10px;margin-top:4px">Bush ≤ ${metrics.max_bush_height_meters || 0.65}m</div></div>
             <div style="text-align:center"><div style="height:36px;background:#eab308;border-radius:4px 4px 0 0"></div><div style="font-size:10px;margin-top:4px">Counter 0.60m</div></div>
-            <div style="text-align:center"><div style="height:64px;background:#3b82f6;border-radius:4px 4px 0 0"></div><div style="font-size:10px;font-weight:700;margin-top:4px">Kid ${scale.reference_height_meters || 1.4}m</div></div>
+            <div style="text-align:center"><div style="height:64px;background:#3b82f6;border-radius:4px 4px 0 0"></div><div style="font-size:10px;font-weight:700;margin-top:4px">Player ${scale.reference_height_meters || 1.4}m</div></div>
             <div style="text-align:center"><div style="height:95px;background:#6366f1;border-radius:4px 4px 0 0"></div><div style="font-size:10px;margin-top:4px">Door ≥ ${metrics.min_doorway_height_meters || 2.0}m</div></div>
             <div style="text-align:center"><div style="height:18px;background:#f97316;border-radius:4px 4px 0 0"></div><div style="font-size:10px;margin-top:4px">Step ≤ ${metrics.max_stair_riser_meters || 0.15}m</div></div>
           </div>
@@ -1411,7 +1411,7 @@ function renderStudioContinentPerspective(whc, continents, districts, activeCont
                 <div style="font-size:11px;color:var(--joy-text-secondary);margin-top:4px">Skybox: ${escapeHtml((activeContinent.climate_profile || {}).skybox_palette || '')}</div>
               </div>
               <div style="padding:12px;border-radius:8px;background:var(--joy-surface-sunken);border:1px solid var(--joy-border-subtle)">
-                <div class="mono" style="font-size:10px;color:var(--joy-text-secondary)">90 TO 120 CENTIMETER ARCHITECTURE ADAPTATION</div>
+                <div class="mono" style="font-size:10px;color:var(--joy-text-secondary)">SLIM ADVENTURER SCALE ARCHITECTURE ADAPTATION</div>
                 <div style="font-size:12px;font-weight:700;margin-top:4px">${escapeHtml((activeContinent.civilization_style || {}).architecture_motif || '')}</div>
                 <div style="font-size:11.5px;color:var(--joy-text-secondary);margin-top:4px">${escapeHtml((activeContinent.civilization_style || {}).character_scale_adaptation || '')}</div>
               </div>
@@ -1905,7 +1905,7 @@ function renderStudioTownOrHuntingAreaPerspective(activeDistrict, nodes, activeN
               </div>
 
               <div style="padding:12px;border-radius:8px;background:var(--joy-surface-sunken);border:1px solid var(--joy-border-default)">
-                <div class="mono" style="font-size:10.5px;font-weight:700;color:var(--joy-text-secondary);margin-bottom:6px">90 TO 120 CENTIMETER SCALE AND THREE-DIMENSIONAL ASSET KIT</div>
+                <div class="mono" style="font-size:10.5px;font-weight:700;color:var(--joy-text-secondary);margin-bottom:6px">CHARACTER SCALE LAW AND THREE-DIMENSIONAL ASSET KIT</div>
                 <div style="font-size:12px"><strong>Player Scale Band:</strong> ${(kit.player_scale_band_meters || [1.1, 1.6]).join(' to ')} meters</div>
                 <div style="font-size:12px;margin-top:3px"><strong>Grass Height Cap:</strong> ${kit.max_grass_height_meters || 0.28} meters (≤ 0.35 meters)</div>
                 <div style="font-size:12px;margin-top:3px"><strong>Bush Height Cap:</strong> ${kit.max_bush_height_meters || 0.58} meters (≤ 0.65 meters)</div>
@@ -1974,17 +1974,19 @@ function inspectBtnHtml(kind, title, obj) {
 /* ============================================================================
  * 0. AI ASSET & MAP STUDIO — STEP 3 REVIEW GATE INBOX & BIOME BRUSH COMPOSER
  * ========================================================================== */
-function renderPlayerLineupSvg(proposal) {
+function renderPlayerLineupSvg(proposal, scaleAnchor) {
+  const playerH = scaleAnchor.referenceHeightM;
+  const playerLabel = `${playerH.toFixed(2)}m`;
   if (proposal.kind === 'db_entity') {
     const selIdx = proposal.selectedTakeIdx || 0;
     const activeTake = (proposal.takes || [])[selIdx] || {};
     const bossH = activeTake.heightM || (proposal.embeddedInputs && proposal.embeddedInputs.targetHeightM) || 9.8;
-    const ratio = (bossH / 1.4).toFixed(2);
+    const ratio = (bossH / playerH).toFixed(2);
     const groundY = 158;
     const pxPerM = 134 / Math.max(bossH, 2.1);
     const topY = (heightM) => Math.round(groundY - heightM * pxPerM);
     const bossTopY = topY(bossH);
-    const playerTopY = topY(1.4);
+    const playerTopY = topY(playerH);
     const mobTopY = topY(0.55);
     const playerHeadR = (groundY - playerTopY) / 12;
     const bossHeadR = (groundY - bossTopY) / 12;
@@ -1996,9 +1998,9 @@ function renderPlayerLineupSvg(proposal) {
         <!-- 0.55m Small Mob -->
         <line x1="20" y1="${mobTopY}" x2="500" y2="${mobTopY}" stroke="rgba(126,217,135,0.25)" stroke-dasharray="3 3"/>
         ${mobTopY - playerTopY > 12 ? `<text x="26" y="${mobTopY - 3}" fill="#7ed987" font-size="10" font-family="monospace">0.55m Small Mob</text>` : ''}
-        <!-- 1.40m Slim Player Reference Line -->
+        <!-- Slim Player Reference Line -->
         <line x1="20" y1="${playerTopY}" x2="500" y2="${playerTopY}" stroke="#ffd166" stroke-width="1.5" stroke-dasharray="4 3"/>
-        <text x="26" y="${playerTopY - 5}" fill="#ffd166" font-size="10.5" font-weight="bold" font-family="monospace">1.40m Slim Player Anchor [1.10m-1.60m]</text>
+        <text x="26" y="${playerTopY - 5}" fill="#ffd166" font-size="10.5" font-weight="bold" font-family="monospace">${playerLabel} Slim Player Anchor [${scaleAnchor.heightRangeM.map(m => m.toFixed(2) + 'm').join('-')}]</text>
         <!-- Dynamic MVP Boss Line -->
         <line x1="20" y1="${bossTopY}" x2="500" y2="${bossTopY}" stroke="#ff6b6b" stroke-width="1.2" stroke-dasharray="4 3"/>
         <text x="26" y="${Math.max(14, bossTopY - 5)}" fill="#ff6b6b" font-size="10.5" font-weight="bold" font-family="monospace">${bossH.toFixed(2)}m MVP Boss (${ratio}x Player)</text>
@@ -2007,10 +2009,10 @@ function renderPlayerLineupSvg(proposal) {
         <ellipse cx="145" cy="${groundY - mobR}" rx="${mobR * 1.2}" ry="${mobR}" fill="#5ec27e" stroke="#a8f0be" stroke-width="1.5"/>
         <text x="145" y="174" text-anchor="middle" fill="#a8f0be" font-size="10" font-family="monospace">Poring (0.55m)</text>
 
-        <!-- Slim Player Dummy (1.40m, 1:6 head-to-body) -->
+        <!-- Slim Player Dummy (1:6 head-to-body) -->
         <circle cx="265" cy="${playerTopY + playerHeadR}" r="${playerHeadR}" fill="#ffd166" stroke="#fff" stroke-width="1"/>
         <rect x="${265 - playerHeadR}" y="${playerTopY + playerHeadR * 2}" width="${playerHeadR * 2}" height="${groundY - playerTopY - playerHeadR * 2}" rx="1" fill="#3b82f6" stroke="#93c5fd" stroke-width="1"/>
-        <text x="265" y="174" text-anchor="middle" fill="#ffd166" font-size="10.5" font-weight="bold" font-family="monospace">Slim Player (1.40m)</text>
+        <text x="265" y="174" text-anchor="middle" fill="#ffd166" font-size="10.5" font-weight="bold" font-family="monospace">Slim Player (${playerLabel})</text>
 
         <!-- Dynamic Orc Warlord MVP -->
         <circle cx="405" cy="${bossTopY + bossHeadR}" r="${bossHeadR}" fill="#e63946" stroke="#ffb4a2" stroke-width="1.5"/>
@@ -2029,9 +2031,9 @@ function renderPlayerLineupSvg(proposal) {
         <!-- 0.65m Bush Cap -->
         <line x1="20" y1="118" x2="310" y2="118" stroke="#5ec27e" stroke-dasharray="3 2"/>
         <text x="25" y="114" fill="#5ec27e" font-size="10" font-family="monospace">0.65m Chest-High Bush Cap (Head Visible!)</text>
-        <!-- 1.40m Slim Player -->
+        <!-- Slim Player -->
         <line x1="20" y1="95" x2="500" y2="95" stroke="#ffd166" stroke-width="1.4" stroke-dasharray="4 3"/>
-        <text x="25" y="90" fill="#ffd166" font-size="10.5" font-weight="bold" font-family="monospace">1.40m Slim Player Head Always Above Foliage</text>
+        <text x="25" y="90" fill="#ffd166" font-size="10.5" font-weight="bold" font-family="monospace">${playerLabel} Slim Player Head Always Above Foliage</text>
 
         <!-- Grass (0.35m) -->
         <rect x="95" y="136" width="22" height="20" rx="4" fill="#529e47"/>
@@ -2041,10 +2043,10 @@ function renderPlayerLineupSvg(proposal) {
         <ellipse cx="185" cy="137" rx="24" ry="19" fill="#346e36" stroke="#7ed987" stroke-width="1.2"/>
         <text x="185" y="172" text-anchor="middle" fill="#7ed987" font-size="10" font-family="monospace">Bush 0.65m</text>
 
-        <!-- Slim Player (1.40m) -->
+        <!-- Slim Player -->
         <circle cx="275" cy="109" r="13" fill="#ffd166" stroke="#fff" stroke-width="1.5"/>
         <rect x="263" y="122" width="24" height="34" rx="6" fill="#3b82f6" stroke="#93c5fd" stroke-width="1.5"/>
-        <text x="275" y="172" text-anchor="middle" fill="#ffd166" font-size="10.5" font-weight="bold" font-family="monospace">Slim 1.40m</text>
+        <text x="275" y="172" text-anchor="middle" fill="#ffd166" font-size="10.5" font-weight="bold" font-family="monospace">Slim ${playerLabel}</text>
 
         <!-- Pine Canopy Tree: 0.45m Red Trunk Collider vs 1.85m Green Walkable Canopy Overhang -->
         <ellipse cx="410" cy="64" rx="64" ry="44" fill="rgba(82,158,71,0.34)" stroke="#7ed987" stroke-width="1.5" stroke-dasharray="4 2"/>
@@ -2258,7 +2260,7 @@ function renderReviewInbox() {
                 </div>
 
                 <!-- Visual Scale / Cutaway / Blueprint Diagram -->
-                ${renderPlayerLineupSvg(prop)}
+                ${renderPlayerLineupSvg(prop, scaleAnchor)}
 
                 <!-- Multi-Take Picker -->
                 <div>
