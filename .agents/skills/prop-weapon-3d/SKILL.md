@@ -1,6 +1,6 @@
 ---
 name: prop-weapon-3d
-description: Author, normalize, validate, and visually QA 3D weapons, shields, equipment, and props (`.glb`) for `atlas-world-svc` (Godot 4.7). Covers the 1m unit contract, chibi scale-law reconciliation, `WeaponSocket.cs` and 5-empty grip orientation, poly/texture budgets, `art-source/seed/weapons` to `game-client/assets/weapons` intake, and `atlas-3d` MCP QA (`glb_inspect`, `jev_qa`, `vision_qa`).
+description: Author, normalize, validate, and visually QA 3D weapons, shields, equipment, and props (`.glb`) for `atlas-world-svc` (Godot 4.7). Covers the 1m unit contract, 1.40 m scale-law reconciliation, `WeaponSocket.cs` and 5-empty grip orientation, poly/texture budgets, `art-source/seed/weapons` to `game-client/assets/weapons` intake, and `atlas-3d` MCP QA (`glb_inspect`, `jev_qa`, `vision_qa`).
 ---
 
 # Props, Weapons & Equipment 3D (`atlas-world-svc`)
@@ -16,23 +16,23 @@ Every rule below is grounded in live repo code (`game-client/src/World/WeaponSoc
 ### Canonical 1m Unit Contract
 - **1 game unit = 1 metre** (`coord_scale = 1.0`, `docs/unit-contract.md`).
 - **Format:** glTF 2.0 binary (`.glb`), **+Y up**, **-Z forward**, object scale frozen at `(1, 1, 1)`, `snake_case` filenames (`docs/asset-delivery-spec.md`).
-- **Character scale anchor:** slim chibi adventurer **`0.90–1.20 m`** (`1.05 m` reference in `atelier/asset-forge/forge.config.json:2-11` and `.claude/agents/asset-forge-director.md:14-19`).
+- **Character scale anchor:** slim adventurer **`1.10–1.60 m`** (`1.40 m` reference; single source of truth `content/studio/world_history_and_concept.json#character_scale_law`, mirrored by `atelier/asset-forge/forge.config.json#playerScaleAnchor`).
 
 ### Explicit Scale-Law Contradiction & Runtime Tech Debt
-1. **`docs/asset-delivery-spec.md:10` vs `forge.config.json`:** `asset-delivery-spec.md` states `standing humanoid ≈ 1.8u tall`, whereas shipped playable characters are **`0.90–1.20 m`** (`1.05 m` reference; six-race lineup `1.00–1.58 m`). **Resolution:** size all new weapons and held equipment to the **`1.05 m` chibi reference** (~`0.58×` realistic 1.8 m lengths), never 1.8 m human scale.
+1. **`docs/asset-delivery-spec.md:10` vs `forge.config.json`:** `asset-delivery-spec.md` states `standing humanoid ≈ 1.8u tall`, whereas playable characters are **`1.10–1.60 m`** (`1.40 m` reference; race heights `1.15–1.58 m`). **Resolution:** size all new weapons and held equipment to the **`1.40 m` reference** (~`0.78×` realistic 1.8 m lengths), never 1.8 m human scale.
 2. **Existing `WeaponSocket.cs` scale hacks (do not extend):** raw Quaternius (100× FBX root scale) and KayKit (1.8 m) seed meshes in `game-client/assets/weapons/` are un-normalized, so `game-client/src/World/WeaponSocket.cs:39-46` hardcodes `CatalogScaleFactor`:
    - `sword: 0.22f`, `kk_sword_a: 0.34f`, `kk_sword_b: 0.34f`, `claymore: 0.11f`, `axe: 0.68f`.
    - **Rule for all new/normalized weapons:** bake the target metre dimensions directly into the `.glb` geometry at `scale = (1, 1, 1)` so runtime equips at **`1.0f`** with zero `CatalogScaleFactor` hacks.
 
-### Target 1m-Normalized Weapon Class Dimensions (`1.05 m` Character Scale)
-Enforced by `weapon_contract_check.py` (located at `~/.gemini/config/skills/game-character-3d/references/weapon_contract_check.py`):
+### Target 1m-Normalized Weapon Class Dimensions
+Ranges enforced by `weapon_contract_check.py` (located at `~/.gemini/config/skills/game-character-3d/references/weapon_contract_check.py`). The `~` targets predate F-392 and were not re-derived for the `1.40 m` reference: check each new weapon against `character_scale_law` before baking.
 
 | Class | Length Along Long PCA Axis (m) | Grip Shaft Radius | Notes |
 |---|---|---|---|
 | **`sword`** (1H) | **`0.45 – 0.90 m`** (~`0.55–0.72 m` target) | `1.0 – 1.2 cm` | Thin PCA end = blade tip (`thin_is_business = True`) |
 | **`spear`** | **`1.00 – 1.60 m`** (~`1.30 m` ref) | `1.0 – 1.2 cm` | End opposite thin shaft = spearhead (`thin_is_business = False`) |
 | **`bow`** | **`0.55 – 1.20 m`** (~`0.95 m` ref) | `1.0 – 1.2 cm` | Measured across handle wrap (`±8%` length / `4 cm` lateral of `grip_main`) |
-| **`shield`** | **`0.22 – 0.60 m`** (~`0.25–0.27 m` chibi ref) | n/a | Largest extent; owner feedback capped chibi shield at ~`0.25–0.27 m` |
+| **`shield`** | **`0.22 – 0.60 m`** (~`0.25–0.27 m` owner cap) | n/a | Largest extent; owner feedback capped the shield at ~`0.25–0.27 m` |
 
 ---
 
@@ -56,7 +56,7 @@ Every new weapon/shield `.glb` must carry **empty nodes** (no `mesh`, no `skin`)
 1. **`grip_main` `+Y` axis:** points along the shaft toward the business end (`<= 2°` from shaft PCA axis for `sword`/`spear`/`bow`; `90 ± 2°` to the thin face-normal PCA axis for `shield`).
 2. **`grip_main` `+Z` axis:** edge / thumb side.
 3. **`grip_dir`:** `+Y` points toward the business end (`<= 45°`); when `tip` and `butt` exist, `(tip - butt)` must agree with `+Y`.
-4. **`shaft_radius`:** cross-section ring at `grip_main` (averaged over `±0.5 cm`) must be **`1.0 – 1.2 cm`** so closed Mixamo/chibi fists wrap cleanly without clipping or floating.
+4. **`shaft_radius`:** cross-section ring at `grip_main` (averaged over `±0.5 cm`) must be **`1.0 – 1.2 cm`** so closed Mixamo fists wrap cleanly without clipping or floating.
 5. **Non-held props & loot pivots:**
    - Floor-resting props (`game-client/assets/env/{barrel,crate}.glb`): pivot at **floor center** (`min_y = 0 ± 0.01 m`, centered X/Z).
    - Pickups / loot (`game-client/assets/loot/`): pivot at **geometric center** (`docs/asset-delivery-spec.md:12`).
@@ -65,7 +65,7 @@ Every new weapon/shield `.glb` must carry **empty nodes** (no `mesh`, no `skin`)
 
 ## 3. Poly, Texture, Material & Godot 4.7 Budgets
 
-> **Validator gap note:** `atelier/asset-forge/forge.config.json` currently defines only 4 character kinds (`character`, `chibiPlayer`, `mvpBoss`, `pipelineCharacter`) and has **no `weapon`, `prop`, or `loot` schema**. Enforce the budgets below via `glb_inspect`, `weapon_contract_check.py`, and Godot import checks until `forge.config.json` is extended.
+> **Validator gap note:** `atelier/asset-forge/forge.config.json` defines character kinds and modular parts (`character`, `mvpBoss`, `pipelineCharacter`, `h1Vrm`, `humanoidMob`, `outfitPart`, `hairPart`, `wholeBodyOutfit`) and has **no `weapon`, `prop`, or `loot` schema**. Enforce the budgets below via `glb_inspect`, `weapon_contract_check.py`, and Godot import checks until `forge.config.json` is extended.
 
 | Asset Class | Triangle Budget | Texture / Material | Notes |
 |---|---|---|---|
@@ -126,5 +126,5 @@ Use the `atlas-3d` MCP server (`~/asset-studio-private/atlas-3d-plan/tools/atlas
 3. **Close-Up Grip & Guard Inspection (`image_crop_inspect`):**
    - Call `image_crop_inspect(image_path="<render.png>", crop_box_norm=[x1, y1, x2, y2], max_dim=1024, out_path="/tmp/weapon_crop.png")` to inspect hand-grip seating, guard thickness, and blade alignment without loading full-size PNGs into main context.
 4. **Open-Ended Visual Defect Scan (`vision_qa` / `codex_qa`):**
-   - Call `vision_qa(images=["<concept.png>", "<turntable_or_held_render.png>"], rubric="raw", structured=True, prompt="Open-ended 3D weapon/prop QA: check silhouette faithfulness, blade/shaft proportion against a 1.05m chibi character, grip seating in hand, material readability, clipping, and shading defects.", out_path="/tmp/weapon_qa.json")`.
+   - Call `vision_qa(images=["<concept.png>", "<turntable_or_held_render.png>"], rubric="raw", structured=True, prompt="Open-ended 3D weapon/prop QA: check silhouette faithfulness, blade/shaft proportion against a 1.40 m slim-adventurer character, grip seating in hand, material readability, clipping, and shading defects.", out_path="/tmp/weapon_qa.json")`.
    - Separate technical cleanliness from concept faithfulness honestly; never prime the prompt with "approved/exempted" excuses.

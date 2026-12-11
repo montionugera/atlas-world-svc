@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { scaleDocs } from "../lib/scale-law-docs.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const SCRIPT = join(ROOT, "scripts/precheck.sh");
@@ -270,6 +271,37 @@ test("e2e: .gitignore missing game-client/studio-cache/ fails fast path via stud
   assert.match(r.stdout, /GATE 1 DOCS\/CONFIG-ONLY FAST PATH/);
   assert.match(r.stdout, /fastpath: \.gitignore studio-cache guard \(studio-pull\.test\.mjs\) — FAIL/);
   assert.match(r.stdout, /RESULT: GATE 1 FAILURES ABOVE/);
+});
+
+test("e2e: a scale doc drifting back to 1.05 m fails the fast path (F-409)", (t) => {
+  const { dir } = makeFixtureRepo(t);
+  const inputs = [
+    "scripts/tests/scale-law-docs.test.mjs",
+    "scripts/lib/scale-law-docs.mjs",
+    "content/studio/world_history_and_concept.json",
+    "content/review-queue.json",
+    ...scaleDocs(ROOT),
+  ];
+  for (const f of inputs) {
+    mkdirSync(dirname(join(dir, f)), { recursive: true });
+    copyFileSync(join(ROOT, f), join(dir, f));
+  }
+  git(dir, ["add", "."]);
+  git(dir, ["commit", "-q", "-m", "scale docs"]);
+  const baseSha = git(dir, ["rev-parse", "HEAD"]);
+
+  writeFileSync(join(dir, "README.md"), `${readFileSync(join(dir, "README.md"), "utf8")}\nPlayer reference 1.40 m.\n`);
+  git(dir, ["commit", "-qam", "clean readme edit"]);
+  const clean = runPrecheck(dir, baseSha);
+  assert.equal(clean.status, 0, clean.stdout);
+  assert.match(clean.stdout, /fastpath: scale law docs \(F-409\) — PASS/);
+
+  writeFileSync(join(dir, "README.md"), `${readFileSync(join(dir, "README.md"), "utf8")}\nPlayer reference 1.05 m.\n`);
+  git(dir, ["commit", "-qam", "stale readme edit"]);
+  const stale = runPrecheck(dir, baseSha);
+  assert.notEqual(stale.status, 0, stale.stdout);
+  assert.match(stale.stdout, /GATE 1 DOCS\/CONFIG-ONLY FAST PATH/);
+  assert.match(stale.stdout, /fastpath: scale law docs \(F-409\) — FAIL/);
 });
 
 test("e2e: art-source/LICENSES.md edit does NOT take fast path", (t) => {

@@ -55,7 +55,7 @@ follow-up), legacy NPCs, `maro_bell_v3`, `forge.config.json`, Godot/Blender scen
 
 ## Acceptance criteria
 
-- [ ] `grep -nE '1\.05 ?m|0\.90 ?[-–]|\[0\.90, ?1\.20\]|90.{1,4}120 ?(cm|[Cc]enti)|[Cc]hibi|Toddler'` over the 11 docs returns zero hits.
+- [ ] `grep -nE '1\.05 ?m|0\.90 ?[-–] ?1\.20|\[0\.90, ?1\.20\]|90.{1,4}120 ?(cm|[Cc]enti)|[Cc]hibi|Toddler'` over the 11 docs returns zero hits.
 - [ ] `node --test scripts/tests/scale-law-docs.test.mjs` passes: real docs clean, each stale pattern caught on a synthetic fixture, lineup SVG renders `1.25m` player label and `(8.00x Player)` ratio for `referenceHeightM: 1.25`, boss `10.0` m.
 - [ ] Reintroducing `1.05 m` into one of the docs makes the test fail (mutation check run by hand).
 - [ ] `scripts/precheck.sh` runs the test in the full plan and in the docs fast path; Gate 1 passes.

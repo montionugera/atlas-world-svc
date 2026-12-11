@@ -23,7 +23,7 @@ Chief of Staff launches fresh, unprimed instances of `independent-falsifier` in 
 
 ### 1. 3D Town / Environment Visual VETO (`trees` + `scene` parallel instances)
 - **`trees` (`Foliage / Organic Falsifier`)**: Audits trunks/roots, 2x2 leaf sprig atlases, canopy metaball-normal shading, foliage HSV harmony, bushes, grass beds, wildflowers, and cliffs (`F01`, `F04`, `F05`, `F07` + closeups) side-by-side against `Refs/assets/video-frames/`.
-- **`scene` (`Architecture / Scene / Lighting Falsifier`)**: Audits 4-elevation modular buildings, PBR cohesion, gates, bridges, water, sky/SSAO balance, camera fade (`F06`), plaza framing (`F05`, `F08`, `F09`), and `90–120cm` scale-law readability.
+- **`scene` (`Architecture / Scene / Lighting Falsifier`)**: Audits 4-elevation modular buildings, PBR cohesion, gates, bridges, water, sky/SSAO balance, camera fade (`F06`), plaza framing (`F05`, `F08`, `F09`), and `1.40 m` `character_scale_law` readability.
 - **Hard PASS Thresholds**: `--color-check` exits `0`, falsifier `score >= 8.0`, `atlas-3d:vision_qa >= 7.5`, and **`p1_count == 0`**.
 - **SHA256 Stamp Emission**:
   ```bash

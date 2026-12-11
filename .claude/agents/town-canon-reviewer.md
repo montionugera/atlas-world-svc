@@ -26,8 +26,8 @@ and marks each authored value CANON-THING / CANON-ID / INVENTED. For every artif
 **Pass 2 — Realism plausibility.** The world is fantasy but it must *work*. Check the artifact
 against its own physics and economy, using the measured rules the repo already established:
 - Scale & road widths follow `docs/unit-contract.md` (`1 unit = 1 metre`, player body radius `1.2 m`,
-  mob body radius `1.4 m`) and `.claude/agents/asset-forge-director.md` (`0.90–1.20 m` slim-adventurer
-  character height band, `1.05 m` reference): main/cart roads ≥ `12.0 m` (dungeon corridors ≥ `6.0 m`),
+  mob body radius `1.4 m`) and `.claude/agents/asset-forge-director.md` (`1.10–1.60 m` slim-adventurer
+  character height band, `1.40 m` reference, `character_scale_law`): main/cart roads ≥ `12.0 m` (dungeon corridors ≥ `6.0 m`),
   footpaths ≥ `4.0 m`. Legacy exception: `content/towns/town-millcross.json` stays in its own `0.1 m`
   atelier design frame (`content/world/town-criteria.json` floors `cart >= 12`, `foot >= 4` in local
   frame; `server-rs` and `compile_world_maps.py` multiply its footprints by `0.1`). A width below the

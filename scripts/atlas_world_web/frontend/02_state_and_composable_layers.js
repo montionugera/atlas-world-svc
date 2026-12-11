@@ -946,7 +946,7 @@ function renderQualityChecklistCardHtml(node) {
   const labels = [
     ['causal_continuity', '1. Causal Continuity (Parent-to-Child Link)'],
     ['fantasy_and_wonder', '2. Fantasy and Wonder (Distinct High-Fantasy Hook)'],
-    ['character_scale_consistency', '3. Character Scale Consistency (90 to 120 Centimeter Law)'],
+    ['character_scale_consistency', '3. Character Scale Consistency (1.40 m Scale Law)'],
     ['spatial_and_ecological_consistency', '4. Spatial and Ecological Consistency'],
     ['intentional_mystery_discipline', '5. Intentional Mystery Discipline (Zero Filler Slop)'],
   ];
