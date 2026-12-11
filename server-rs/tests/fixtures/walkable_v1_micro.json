@@ -1,0 +1,29 @@
+{
+  "version": 3,
+  "unitContract": "metres-v1",
+  "mapId": "walkable-v1-micro",
+  "name": "Walkable v1 parity micro fixture",
+  "width": 80,
+  "height": 60,
+  "mapKind": "hunting_zone",
+  "heightmap": "server-rs/tests/fixtures/alhg_v1_parity.height.bin",
+  "walkableSurfaces": [
+    { "id": "ws_bridge", "kind": "bridge", "placementId": "pl_bridge", "rect": { "minX": -20, "minZ": -4, "maxX": 0, "maxZ": 0 }, "profile": "flat", "ascend": null, "yLow": 2.0, "yHigh": 2.0, "risers": 0 },
+    { "id": "ws_terrace", "kind": "terrace", "placementId": "pl_terrace", "rect": { "minX": -30, "minZ": 10, "maxX": -22, "maxZ": 18 }, "profile": "flat", "ascend": null, "yLow": 3.0, "yHigh": 3.0, "risers": 0 },
+    { "id": "ws_stair_px", "kind": "stair", "placementId": "pl_stair_px", "rect": { "minX": 5, "minZ": -20, "maxX": 7.5, "maxZ": -16.75 }, "profile": "steps", "ascend": "+X", "yLow": 7.0, "yHigh": 8.6, "risers": 8 },
+    { "id": "ws_stair_nx", "kind": "stair", "placementId": "pl_stair_nx", "rect": { "minX": 15, "minZ": -20, "maxX": 17.5, "maxZ": -16.75 }, "profile": "steps", "ascend": "-X", "yLow": 7.0, "yHigh": 8.6, "risers": 8 },
+    { "id": "ws_stair_pz", "kind": "stair", "placementId": "pl_stair_pz", "rect": { "minX": 10, "minZ": 5, "maxX": 13.25, "maxZ": 7.5 }, "profile": "steps", "ascend": "+Z", "yLow": 2.0, "yHigh": 3.6, "risers": 8 },
+    { "id": "ws_stair_nz", "kind": "stair", "placementId": "pl_stair_nz", "rect": { "minX": 20, "minZ": 5, "maxX": 23.25, "maxZ": 7.5 }, "profile": "steps", "ascend": "-Z", "yLow": 7.0, "yHigh": 8.6, "risers": 8 }
+  ],
+  "scatterExclusions": [
+    { "id": "ex_bridge", "placementId": "pl_bridge", "minX": -20.25, "minZ": -4.5, "maxX": 0.25, "maxZ": 0.5 },
+    { "id": "ex_stair_pz", "placementId": "pl_stair_pz", "minX": 9.5, "minZ": 4.75, "maxX": 13.75, "maxZ": 7.75 }
+  ],
+  "staticObstacles": [
+    { "id": "mk_pl_bridge_0", "min_x": 20, "min_y": 25.75, "max_x": 40, "max_y": 26 },
+    { "id": "mk_pl_bridge_1", "min_x": 20, "min_y": 30, "max_x": 40, "max_y": 30.25 },
+    { "id": "mk_pl_stair_pz_0", "min_x": 49.75, "min_y": 35, "max_x": 50, "max_y": 37.5 },
+    { "id": "mk_pl_stair_pz_1", "min_x": 53.25, "min_y": 35, "max_x": 53.5, "max_y": 37.5 }
+  ],
+  "spawnAreas": []
+}

@@ -1,0 +1,34 @@
+{
+  "schema": "module",
+  "expect": "/propClass enum",
+  "instance": {
+    "moduleVersion": 1,
+    "zoneType": "meadow",
+    "biomeId": "hearthbloom_meadow",
+    "groundId": "meadow_grass",
+    "asset": null,
+    "allowedRotations": [0, 90],
+    "exclusionAabb": {
+      "min": [-2, 0, -2],
+      "max": [2, 1, 2]
+    },
+    "id": "prop_boulder_a",
+    "kind": "prop",
+    "propClass": "castle",
+    "collider": {
+      "solid": true,
+      "parts": [
+        {
+          "shape": "cylinder",
+          "centerM": [0, 0.4, 0],
+          "radiusM": 0.8,
+          "heightM": 0.8
+        }
+      ]
+    },
+    "walkableSurface": null,
+    "visualHeightM": 0.8,
+    "footprintM": [1.6, 1.6],
+    "envSidecar": "game-client/assets/props/boulder_a.env.json"
+  }
+}

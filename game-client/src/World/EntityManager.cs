@@ -187,7 +187,8 @@ namespace AtlasWorld.Client.World
                     wz = clampedXZ.Y;
                 }
 
-                float groundY = TerrainElevation.SampleHeight(wx, wz, MapDocument);
+                float currentY = _views.TryGetValue(id, out var existing) ? existing.Root.Position.Y : float.NaN;
+                float groundY = TerrainElevation.SampleWalkableHeight(wx, wz, MapDocument, IsInsideTree() ? GetWorld3D() : null, currentY);
                 float wy = kind == EntityKind.Projectile ? groundY + 1.0f : groundY;
 
                 float heading;

@@ -5,8 +5,9 @@ using Godot;
 namespace AtlasWorld.Client.World
 {
     /// <summary>
-    /// <c>ATLAS_VERIFY_HEIGHTGRID=1</c> probe: ALHG v1 parity against the server-rs golden CSV, then a
-    /// <see cref="HuntingZoneSceneLoader"/> smoke run on an in-code scene over an in-memory grid. Returns an exit code.
+    /// <c>ATLAS_VERIFY_HEIGHTGRID=1</c> probe: ALHG v1 parity against the server-rs golden CSV, a
+    /// <see cref="HuntingZoneSceneLoader"/> smoke run on an in-code scene over an in-memory grid, then the walkable-surface
+    /// golden replay (<see cref="TerrainWalkableParity"/>). Returns an exit code.
     /// </summary>
     public static class HeightGridVerify
     {
@@ -17,8 +18,83 @@ namespace AtlasWorld.Client.World
         {
             bool parityOk = RunParity();
             bool loaderOk = RunLoaderSmoke(host);
-            GD.Print($"[HeightGridVerify] RESULT: {(parityOk && loaderOk ? "PASS" : "FAIL")}");
-            return parityOk && loaderOk ? 0 : 1;
+            bool walkableOk = RunWalkableParity();
+            bool validationOk = RunMapKitValidation();
+            bool ok = parityOk && loaderOk && walkableOk && validationOk;
+            GD.Print($"[HeightGridVerify] RESULT: {(ok ? "PASS" : "FAIL")}");
+            return ok ? 0 : 1;
+        }
+
+        private static bool RunWalkableParity()
+        {
+            try
+            {
+                string repoRoot = UnifiedMapDocument.ResolveRepoRoot();
+                var (points, maxDiff, flagMismatches) = TerrainWalkableParity.Run(
+                    Path.Combine(repoRoot, TerrainWalkableParity.FixtureRelPath),
+                    Path.Combine(repoRoot, TerrainWalkableParity.GoldenRelPath));
+                GD.Print($"WALKABLE_PARITY points={points} max_abs_diff={maxDiff:R} flag_mismatches={flagMismatches}");
+                return points == ExpectedPoints && maxDiff <= MaxAllowedDiff && flagMismatches == 0;
+            }
+            catch (Exception ex)
+            {
+                GD.PrintErr($"WALKABLE_PARITY error={ex.GetType().Name}: {ex.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>C1: every malformed surface/exclusion must throw <see cref="MapKitValidationException"/>; a valid one must not.</summary>
+        private static bool RunMapKitValidation()
+        {
+            static UnifiedMapWalkableSurface Stair(string ascend = "+X", int risers = 4) => new()
+            {
+                Id = "s", Kind = "stair", Profile = "steps", Ascend = ascend, Risers = risers,
+                Rect = new UnifiedMapSurfaceRect { MinX = 0f, MinZ = 0f, MaxX = 2f, MaxZ = 2f },
+            };
+            static UnifiedMapDocument Doc(UnifiedMapWalkableSurface? s = null, UnifiedMapScatterExclusion? ex = null)
+            {
+                var d = new UnifiedMapDocument { MapId = "mapkit-validate" };
+                if (s != null) d.WalkableSurfaces.Add(s);
+                if (ex != null) d.ScatterExclusions.Add(ex);
+                return d;
+            }
+            static bool Throws(UnifiedMapDocument d)
+            {
+                try { d.ValidateMapKit(); return false; }
+                catch (MapKitValidationException) { return true; }
+            }
+
+            var flatWithAscend = Stair(); flatWithAscend.Profile = "flat";
+            var badProfile = Stair(); badProfile.Profile = "ramp";
+            var badKind = Stair(); badKind.Kind = "ladder";
+            var zeroWidth = Stair(); zeroWidth.Rect.MaxX = zeroWidth.Rect.MinX;
+            var nanDepth = Stair(); nanDepth.Rect.MaxZ = float.NaN;
+            var flatOk = Stair(); flatOk.Profile = "flat"; flatOk.Ascend = null; flatOk.Risers = 0; flatOk.Kind = "bridge";
+            var badEx = new UnifiedMapScatterExclusion { Id = "e", MinX = 1f, MinZ = 0f, MaxX = 1f, MaxZ = 1f };
+            var okEx = new UnifiedMapScatterExclusion { Id = "e", MinX = 0f, MinZ = 0f, MaxX = 1f, MaxZ = 1f };
+
+            UnifiedMapDocument[] bad =
+            {
+                Doc(flatWithAscend), Doc(badProfile), Doc(badKind), Doc(zeroWidth), Doc(nanDepth),
+                Doc(Stair(ascend: "up")), Doc(Stair(ascend: null!)), Doc(Stair(risers: 0)), Doc(ex: badEx),
+            };
+            static bool JsonRejects(string json)
+            {
+                try { System.Text.Json.JsonSerializer.Deserialize<UnifiedMapDocument>(json); return false; }
+                catch (System.Text.Json.JsonException) { return true; }
+            }
+            string[] badJson =
+            {
+                "{\"walkableSurfaces\":[{\"id\":\"a\",\"kind\":\"bridge\",\"placementId\":\"p\",\"profile\":\"flat\",\"yLow\":1,\"yHigh\":1,\"rect\":{\"minX\":-5,\"minZ\":-5}}]}",
+                "{\"walkableSurfaces\":[{\"id\":\"a\",\"kind\":\"stair\",\"placementId\":\"p\",\"profile\":\"steps\",\"ascend\":\"+X\",\"risers\":4,\"rect\":{\"minX\":0,\"minZ\":0,\"maxX\":2,\"maxZ\":2}}]}",
+                "{\"scatterExclusions\":[{\"id\":\"e\",\"placementId\":\"p\",\"minX\":-5,\"minZ\":-5}]}",
+            };
+            int jsonRejected = Array.FindAll(badJson, JsonRejects).Length;
+            int rejected = Array.FindAll(bad, Throws).Length + jsonRejected;
+            bool validPass = !Throws(Doc(Stair(), okEx)) && !Throws(Doc(flatOk)) && !Throws(Doc());
+            bool ok = rejected == bad.Length + badJson.Length && validPass;
+            GD.Print($"MAPKIT_VALIDATION ok={ok} rejected={rejected}/{bad.Length + badJson.Length} valid_pass={validPass}");
+            return ok;
         }
 
         private static bool RunParity()

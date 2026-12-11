@@ -414,6 +414,7 @@ function main() {
   fabricByRoot.clear();
   fabricProblemsReported.clear();
   const opts = parseArgs(process.argv);
+  checkMapkit(opts);
   if (opts.only === "spine") {
     // Gate 1 fast path (--only=spine): structural spine gates only (~1 s),
     // not the whole content sweep. finish() still owns exit-code semantics.
@@ -4260,6 +4261,84 @@ function finish(sheetCount = 0, mapCount = 0, storyCount = 0, placementCount = 0
 // full ajv compile per run, so ALL of this task's measured speed-up is saved
 // Node startup, none of it schema reuse. A real memo here is unclaimed work,
 // not a thing this task did.)
+// F-405 MK-G1: content/mapkit/** and any baked map against the mapkit schemas.
+// Reads only opts.contentRoot and soft-skips a root without mapkit/.
+function checkMapkit(opts) {
+  const root = join(opts.contentRoot, "mapkit");
+  if (!existsSync(root)) return;
+  const repoRoot = resolve(opts.contentRoot, "..");
+  const validators = new Map();
+  const validate = (name, path, label) => {
+    if (!validators.has(name))
+      validators.set(name, compileSchema(join(opts.contentRoot, "schemas", `mapkit-${name}.schema.json`), `mapkit-${name} schema`, fail));
+    const check = validators.get(name);
+    const doc = check && readJson(path, label, fail);
+    if (!doc) return null;
+    if (check(doc)) return doc;
+    for (const err of check.errors) fail(`mapkit ${label}: schema ${err.instancePath || "/"} ${err.message}`);
+    return null;
+  };
+  const list = (dir, suffix) =>
+    existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(suffix) && !f.startsWith("_")).sort() : [];
+  const unique = (seen, id, label) => {
+    if (seen.has(id)) fail(`mapkit ${label}: duplicate id "${id}"`);
+    seen.add(id);
+  };
+
+  validate("walkable-contract", join(root, "walkable-contract.json"), "walkable-contract.json");
+  const sockets = validate("socket-types", join(root, "socket-types.json"), "socket-types.json");
+  for (const [a, partners] of Object.entries(sockets?.compat ?? {}))
+    for (const b of partners)
+      if (!sockets.compat[b]?.includes(a)) fail(`mapkit socket-types.json: compat is not symmetric: ${a} -> ${b}`);
+
+  const boundaryPath = join(root, "boundary-sockets.json");
+  if (existsSync(boundaryPath)) {
+    const ids = new Set();
+    for (const b of validate("boundary-sockets", boundaryPath, "boundary-sockets.json") ?? [])
+      unique(ids, b.id, "boundary-sockets.json");
+  }
+
+  let manifest = null;
+  const manifestHas = (id) => {
+    manifest ??= readJson(join(repoRoot, "game-client/assets/manifest.json"), "asset manifest", fail)?.entries ?? {};
+    return Object.hasOwn(manifest, id);
+  };
+  const moduleIds = new Set();
+  for (const file of list(join(root, "modules"), ".json")) {
+    const label = `modules/${file}`;
+    const m = validate("module", join(root, "modules", file), label);
+    if (!m) continue;
+    unique(moduleIds, m.id, label);
+    const socketIds = new Set();
+    for (const socket of m.sockets ?? []) unique(socketIds, socket.id, label);
+    const { scene, manifestId } = m.asset ?? {};
+    if (scene && !existsSync(join(repoRoot, "game-client", scene.replace(/^res:\/\//, ""))))
+      fail(`mapkit ${label}: asset scene "${scene}" does not exist`);
+    if (manifestId && !manifestHas(manifestId)) fail(`mapkit ${label}: unknown manifestId "${manifestId}"`);
+    if (m.envSidecar && !existsSync(join(repoRoot, m.envSidecar)))
+      fail(`mapkit ${label}: envSidecar "${m.envSidecar}" does not exist`);
+  }
+
+  const mapIds = new Set();
+  for (const file of list(join(root, "plans"), ".plan.json")) {
+    const label = `plans/${file}`;
+    const plan = validate("plan", join(root, "plans", file), label);
+    if (!plan) continue;
+    unique(mapIds, plan.mapId, label);
+    const placementIds = new Set();
+    for (const placement of plan.placements) {
+      unique(placementIds, placement.id, label);
+      if (!moduleIds.has(placement.moduleId)) fail(`mapkit ${label}: unknown moduleId "${placement.moduleId}"`);
+    }
+  }
+
+  const mapsDir = join(opts.contentRoot, "maps");
+  for (const file of list(mapsDir, ".json")) {
+    const doc = readJson(join(mapsDir, file), `maps/${file}`, fail);
+    if (doc && Object.hasOwn(doc, "bake")) validate("baked-map", join(mapsDir, file), `maps/${file}`);
+  }
+}
+
 export function runSpineGateInProcess({ argv }) {
   failures.length = 0;
   warnings.length = 0;
@@ -4288,6 +4367,7 @@ export function runSpineGateInProcess({ argv }) {
       throw new ModeError("runSpineGateInProcess supports --only=spine only");
     const mobTypes = loadMobTypes(opts.mobTypes);
     const nodeCount = checkSpine(opts, mobTypes);
+    checkMapkit(opts);
     captured.push(...summaryLines({ nodeCount }));
     return { code: failures.length ? 1 : 0, out: captured.join("\n") + "\n" };
   } catch (e) {

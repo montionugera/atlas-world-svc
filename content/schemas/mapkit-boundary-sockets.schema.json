@@ -1,0 +1,91 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Mapkit boundary sockets",
+  "description": "content/mapkit/boundary-sockets.json (spec 2.3): array of seam definitions shared by two adjacent maps. pinnedHeights length = cells*4+1 (checked by lint).",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "maps": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "edge": {
+        "type": "object",
+        "minProperties": 2,
+        "maxProperties": 2,
+        "additionalProperties": {
+          "enum": ["N", "E", "S", "W"]
+        }
+      },
+      "cellSpan": {
+        "type": "object",
+        "minProperties": 2,
+        "maxProperties": 2,
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "socketType": {
+        "enum": [
+          "ground",
+          "road",
+          "bridge_end",
+          "stair_low",
+          "stair_high",
+          "water_bank",
+          "forest",
+          "wall",
+          "gate"
+        ]
+      },
+      "level": {
+        "type": "integer"
+      },
+      "absY": {
+        "type": "number"
+      },
+      "pinnedHeights": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 1
+      },
+      "transitionModuleId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "portalId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "id",
+      "maps",
+      "edge",
+      "cellSpan",
+      "socketType",
+      "level",
+      "absY",
+      "pinnedHeights",
+      "transitionModuleId"
+    ],
+    "additionalProperties": false
+  }
+}

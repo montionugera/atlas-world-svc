@@ -1,0 +1,58 @@
+{
+  "schema": "socket-types",
+  "expect": "/zoneTypes/road required {\"missingProperty\":\"scatter\"}",
+  "instance": {
+    "compat": {
+      "ground": ["ground", "road", "bridge_end", "forest"],
+      "road": ["road", "ground", "bridge_end", "gate"],
+      "bridge_end": ["bridge_end", "ground", "road", "water_bank"],
+      "stair_low": ["stair_high"],
+      "stair_high": ["stair_low"],
+      "water_bank": ["water_bank", "bridge_end"],
+      "forest": ["forest", "ground"],
+      "wall": ["wall"],
+      "gate": ["gate", "road"]
+    },
+    "zoneTypes": {
+      "meadow": {
+        "walkable": true,
+        "scatter": true,
+        "spawnable": true
+      },
+      "forest_edge": {
+        "walkable": true,
+        "scatter": true,
+        "spawnable": true
+      },
+      "road": {
+        "walkable": true,
+        "spawnable": false
+      },
+      "water": {
+        "walkable": false,
+        "scatter": false,
+        "spawnable": false
+      },
+      "cliff": {
+        "walkable": false,
+        "scatter": false,
+        "spawnable": false
+      },
+      "structure_pad": {
+        "walkable": true,
+        "scatter": false,
+        "spawnable": false
+      },
+      "outpost": {
+        "walkable": true,
+        "scatter": false,
+        "spawnable": false
+      },
+      "boundary_transition": {
+        "walkable": true,
+        "scatter": false,
+        "spawnable": false
+      }
+    }
+  }
+}

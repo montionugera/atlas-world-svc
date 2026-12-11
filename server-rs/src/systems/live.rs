@@ -16,7 +16,7 @@ fn clamp_to(bounds: &ArenaBounds, x: f32, y: f32) -> (f32, f32) {
     (x.clamp(0.0, bounds.width), y.clamp(0.0, bounds.height))
 }
 
-fn resolve_against_statics(
+pub(crate) fn resolve_against_statics(
     bounds: &ArenaBounds,
     statics: &[crate::content::map::StaticObstacle],
     x: &mut f32,
