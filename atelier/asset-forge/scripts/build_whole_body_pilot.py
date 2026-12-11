@@ -59,7 +59,7 @@ MOUTH_SLIT_VERTS = 32  # HairSample_Female.vrm: the open mouth slit loop on FACE
 MOUTH_ZONE_M = (0.02, 0.012)  # half width, half height around the slit: flattened, and its polygons all join Face
 MOUTH_RING = 1.7  # the cheek/chin ring the flat mouth surface is fitted to, in MOUTH_ZONE_M ellipse units
 MOUTH_UV = ((0.38, 0.62), (0.68, 0.85))  # canonical mouth patch on the Face layout: u, glTF v (rows top-down)
-MOUTH_TOL = 0.10  # a mouth-patch texel this far off the patch's median skin colour is a lip line or gloss
+MOUTH_TOL = 0.05  # a mouth-patch texel this far off the patch's median skin colour is a lip line or gloss
 FACE_FRONT_MIN = 0.3  # a face-skin polygon joins Face when its normal faces the camera at least this much
 WELD_M = 1e-5  # the donor's Face/Body seam and UV-split vertices coincide exactly
 REST_TOL_M = 0.001
@@ -99,29 +99,76 @@ def mouth_defects(rows, tol=MOUTH_TOL):
     return [p for p in px if max(abs(a - b) for a, b in zip(p, med)) > tol]
 
 
-def inpaint_mouth(albedo, np, tol=MOUTH_TOL / 5, grow=3, rounds=400, margin=12):
-    """Overpaint the painted lips in the MOUTH_UV patch of a bottom-up RGBA array, in place: texels off the patch's
-    median skin colour (grown by `grow` px) are refilled by harmonic averaging from the clean skin around them, the
-    window reaching `margin` px past the patch so a masked texel at its edge continues the real skin outside."""
+def inpaint_mouth(albedo, np, tol=MOUTH_TOL / 2, rounds=1500, margin=12):
+    """Repaint the whole MOUTH_UV patch of a bottom-up RGBA array, in place, as a harmonic membrane of the clean skin
+    in a `margin` px ring around it: lips, gloss and any tone step vanish and the patch luminance-matches the cheek
+    and philtrum at every edge. Ring texels more than `tol` off the ring's skin median (the nose dot's tail) are no
+    boundary and keep their paint. Returns the patch texels changed by more than tol."""
     rows = albedo[::-1]
     h, w = rows.shape[:2]
     (u0, u1), (v0, v1) = MOUTH_UV
     r0, r1, c0, c1 = int(v0 * h), math.ceil(v1 * h), int(u0 * w), math.ceil(u1 * w)
     win = rows[r0 - margin:r1 + margin, c0 - margin:c1 + margin, :3]
-    patch = win[margin:-margin, margin:-margin]
-    med = np.median(patch.reshape(-1, 3), axis=0)
-    bad = np.zeros(win.shape[:2], dtype=bool)
-    bad[margin:-margin, margin:-margin] = np.abs(patch - med).max(-1) > tol
-    for _ in range(grow):
-        p = np.pad(bad, 1)
-        bad = bad | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+    patch = np.zeros(win.shape[:2], dtype=bool)
+    patch[margin:-margin, margin:-margin] = True
+    skin = np.median(win[~patch], axis=0)
+    known = ~patch & (np.abs(win - skin).max(-1) <= tol)
     fill = win.copy()
-    fill[bad] = med
+    fill[~known] = skin
     for _ in range(rounds):
         p = np.pad(fill, ((1, 1), (1, 1), (0, 0)), mode="edge")
-        fill[bad] = ((p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]) / 4)[bad]
-    win[...] = fill
-    return int(bad.sum())
+        fill[~known] = ((p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]) / 4)[~known]
+    changed = int((np.abs(fill - win).max(-1)[patch] > tol).sum())
+    win[patch] = fill[patch]
+    return changed
+
+
+# brow centrelines per style, in donor brow units (t: 0 inner end -> 1 tail; heights in stroke thicknesses, + = up):
+# (arch height, peak t, inner end offset, tail offset, angular peak, head width, tail width)
+BROW_STYLES = {
+    "eyebrow_01_soft_arch.png": (1.0, 0.5, 0.0, 0.0, False, 1.2, 0.85),
+    "eyebrow_02_straight.png": (0.0, 0.5, 0.0, -0.3, False, 1.0, 0.45),
+    "eyebrow_03_confident.png": (3.0, 0.6, -1.5, -1.2, True, 1.35, 0.75),
+}
+
+
+def brow_centre_y(t, arch, peak, start, end, angular):
+    """A brow centreline height at t: a smooth half-sine arch (soft) or two straight legs meeting at a sharp peak
+    (angular), on a baseline running from `start` at the inner end to `end` at the tail."""
+    base = start + (end - start) * t
+    if angular:
+        leg = t / peak if t <= peak else (1 - t) / (1 - peak)
+        return base + (arch - start * (1 - peak) - end * peak) * leg
+    return base + arch * math.sin(math.pi * (t / peak * 0.5 if t <= peak else 0.5 + (t - peak) / (1 - peak) * 0.5))
+
+
+def brow_styles(a, np, samples=160):
+    """The three brow overlays drawn as tapered strokes over the donor brow's extents (alpha `a`, bottom-up rows):
+    01 a thick smooth round arch, 02 straight, 03 an angled arch with a sharp peak and heavy head, so 01 and 03
+    read as different shapes at sheet scale. {png name: alpha array}."""
+    ys, xs = np.nonzero(a > 0.3)
+    assert len(xs), "donor brow render is empty"
+    h, w = a.shape
+    mid = w / 2
+    thick = 0.25 * (ys.max() - ys.min())
+    r0, r1 = max(0, int(ys.min() - 6 * thick)), min(h, int(ys.max() + 6 * thick))
+    yy, xx = np.mgrid[r0:r1, 0:w]
+    out = {}
+    for name, (arch, peak, start, end, angular, head_w, tail_w) in BROW_STYLES.items():
+        band = np.zeros((r1 - r0, w), dtype=np.float32)
+        for side in (xs < mid, xs >= mid):
+            sx, sy = xs[side], ys[side]
+            inner, outer = (sx.max(), sx.min()) if sx.mean() < mid else (sx.min(), sx.max())
+            base_y = float(np.median(sy))
+            for t in np.linspace(0, 1, samples):
+                px = inner + (outer - inner) * t
+                py = base_y + thick * brow_centre_y(t, arch, peak, start, end, angular)
+                rad = thick * (head_w + (tail_w - head_w) * t)
+                band = np.maximum(band, np.clip(1.5 - np.hypot(xx - px, yy - py) / max(rad, 1), 0, 1))
+        alpha = np.zeros_like(a)
+        alpha[r0:r1] = band
+        out[name] = alpha
+    return out
 
 
 def pad_outside(albedo, keep, np, rounds=64):
@@ -476,27 +523,37 @@ def blender_main(argv):
             moved += 1
         return {"flattened_verts": moved, "ring_verts": len(ring), "coef": [float(c) for c in coef]}
 
-    def smooth_mouth_normals(body, centre, coef):
-        """The flattened zone kept its lip facets, which shade as a V under the nose: every corner inside MOUTH_RING
-        takes the fitted cheek/chin surface normal (the surrounding face's), fading back to its own at the ring. Runs
-        after the FaceMouth drop, so no later topology change re-derives these corners."""
+    def smooth_mouth_normals(body, centre, rounds=300):
+        """The flattened zone kept its lip facets, and a fitted-surface normal still lit it a cel band brighter than
+        the cheeks (a pale wedge under the nose): every vertex inside MOUTH_RING takes a harmonic fill of the real
+        face normals around the zone (each the normalised mean of its neighbours', the ring held fixed), so the cel
+        bands run on through the zone. Runs after the FaceMouth drop, so no later topology change re-derives these."""
         me, mw = body.data, body.matrix_world
-        ell = [math.hypot((c.x - centre.x) / MOUTH_ZONE_M[0], (c.z - centre.z) / MOUTH_ZONE_M[1])
-               for c in (mw @ v.co for v in me.vertices)]
+        world = [mw @ v.co for v in me.vertices]
+        zone = {i for i, c in enumerate(world) if c.y <= centre.y + 0.012 and math.hypot(
+            (c.x - centre.x) / MOUTH_ZONE_M[0], (c.z - centre.z) / MOUTH_ZONE_M[1]) < MOUTH_RING}
         me.update()
         normals = [n.vector.copy() for n in me.corner_normals]
-        to_local = mw.to_3x3().inverted().transposed()
-        _, c1, c2, c3, c4, c5 = coef
+        vn = [Vector() for _ in me.vertices]
+        for lp in me.loops:
+            vn[lp.vertex_index] += normals[lp.index]
+        vn = [n.normalized() for n in vn]
+        nbrs = {i: [] for i in zone}
+        for e in me.edges:
+            a, b = e.vertices
+            if a in zone:
+                nbrs[a].append(b)
+            if b in zone:
+                nbrs[b].append(a)
+        for _ in range(rounds):
+            step = {i: sum((vn[j] for j in nbrs[i]), Vector()).normalized() for i in zone}
+            for i, n in step.items():
+                vn[i] = n
         done = 0
         for lp in me.loops:
-            i = lp.vertex_index
-            c = mw @ me.vertices[i].co
-            if ell[i] >= MOUTH_RING or c.y > centre.y + 0.012:
-                continue
-            x, z = c.x - centre.x, c.z - centre.z
-            n = (to_local @ Vector((c1 + 2 * c3 * x + c5 * z, -1.0, c2 + 2 * c4 * z + c5 * x))).normalized()
-            normals[lp.index] = normals[lp.index].lerp(n, 1.0 - smoothstep(1.0, MOUTH_RING, ell[i])).normalized()
-            done += 1
+            if lp.vertex_index in zone:
+                normals[lp.index] = vn[lp.vertex_index]
+                done += 1
         me.normals_split_custom_set(normals)
         return done
 
@@ -799,32 +856,8 @@ def blender_main(argv):
 
     # ---- brow overlays --------------------------------------------------------------------------------------------
     def eyebrows(brow, fr):
-        """01: the donor brow (white, alpha shape); 02 straight and 03 confident: strokes over the donor's extents."""
         a = brow[..., 3]
-        out = {"eyebrow_01_soft_arch.png": np.dstack([np.ones_like(a)] * 3 + [a])}
-        ys, xs = np.nonzero(a > 0.3)
-        assert len(xs), "donor brow render is empty"
-        mid = BAKE_PX / 2
-        thick = 0.5 * (ys.max() - ys.min()) / 2
-        r0, r1 = max(0, int(ys.min() - 4 * thick)), min(BAKE_PX, int(ys.max() + 4 * thick))
-        yy, xx = np.mgrid[r0:r1, 0:BAKE_PX]
-        # M2 fix: widen eyebrow_03_confident arch (>= 8 px delta vs eyebrow_02_straight)
-        for name, lift in (("eyebrow_02_straight.png", 0.0), ("eyebrow_03_confident.png", 0.65)):
-            band = np.zeros((r1 - r0, BAKE_PX), dtype=np.float32)
-            for side in (xs < mid, xs >= mid):
-                sx, sy = xs[side], ys[side]
-                inner = sx.max() if sx.mean() < mid else sx.min()
-                outer = sx.min() if sx.mean() < mid else sx.max()
-                base_y = np.median(sy)
-                for t in np.linspace(0, 1, 120):
-                    px = inner + (outer - inner) * t
-                    py = base_y + lift * thick * 2 * math.sin(math.pi * min(1, t * 1.4)) - 0.3 * thick * t
-                    w = thick * (1.0 - 0.55 * t)
-                    band = np.maximum(band, np.clip(1.5 - np.hypot(xx - px, yy - py) / max(w, 1), 0, 1))
-            alpha = np.zeros_like(a)
-            alpha[r0:r1] = band
-            out[name] = np.dstack([np.ones_like(a)] * 3 + [alpha])
-        return out
+        return {name: np.dstack([np.ones_like(a)] * 3 + [alpha]) for name, alpha in brow_styles(a, np).items()}
 
     def box_centroid(mask_rows_bottom_up, ch):
         a = mask_rows_bottom_up[::-1, :, ch]  # top-down rows = glTF v
@@ -855,7 +888,8 @@ def blender_main(argv):
         open_edges = open_skin_edges(body)
         assert open_edges == 0, f"{name}: {open_edges} open skin edges (the whole-body skin must be closed)"
         mouth_centre = Vector(mouth.pop("centre"))
-        mouth["smoothed_loops"] = smooth_mouth_normals(body, mouth_centre, mouth.pop("coef"))
+        mouth.pop("coef")
+        mouth["smoothed_loops"] = smooth_mouth_normals(body, mouth_centre)
         polys = face_polys(body, fr, mouth_centre)
         mouth["albedo_padded_px"] = pad_outside(albedo, face_coverage(body, polys, fr) & solid, np)
         albedo_img = packed_png(albedo, tmp + ".face.png")
@@ -899,7 +933,7 @@ def blender_main(argv):
 
 
 def render_sheet(sheet, cache, import_glb, reset, pixels, save_png, np, outfits=OUTFITS, neck=False):
-    """4 views (front, 3/4, side, back) + face and crown close-ups per row (+ back and side neck close-ups with
+    """4 views (front, 3/4, side, back) + face and crown close-ups per row (+ front, back and side neck close-ups with
     `neck`): each outfit bare (capped scalp), then with the long-wave wig."""
     import bpy
     rows = []
@@ -928,7 +962,7 @@ def render_sheet(sheet, cache, import_glb, reset, pixels, save_png, np, outfits=
             nz = (arm.matrix_world @ arm.data.bones["neck"].head_local).z - 0.01
             for deg, z, scale in [(d, 0.70, 1.5) for d in (0, 35, 90, 180)] + [(0, head.z + 0.06, 0.30),
                                                                             (145, head.z + 0.08, 0.30)] + (
-                    [(180, nz, 0.15), (90, nz, 0.15)] if neck else []):
+                    [(0, nz, 0.15), (180, nz, 0.15), (90, nz, 0.15)] if neck else []):
                 a = math.radians(deg)
                 cam.data.ortho_scale = scale
                 cam.location = (3 * math.sin(a), -3 * math.cos(a), z)
@@ -943,7 +977,7 @@ def render_sheet(sheet, cache, import_glb, reset, pixels, save_png, np, outfits=
     save_png(np.concatenate(rows[::-1], axis=0), sheet)  # Blender rows are bottom-up: first outfit on top
     return {"path": sheet, "rows": [f"{n} {'+ ' + HAIRS[0] if h else 'bare scalp'}" for n in outfits
                                     for h in (None, HAIRS[0])], "cols": ["front", "3/4", "side", "back", "face close-up", "crown 3/4-back close-up"]
-            + (["back neck close-up", "side neck close-up"] if neck else [])}
+            + (["front neck close-up", "back neck close-up", "side neck close-up"] if neck else [])}
 
 
 def self_check(stage, cache, slots_path, outfits):
