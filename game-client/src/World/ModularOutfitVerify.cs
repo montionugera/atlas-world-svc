@@ -855,7 +855,9 @@ namespace AtlasWorld.Client.World
         /// <summary>Orthographic close-up of a bone-anchored point: `size` is the full shot's vertical extent in metres.</summary>
         private void AimAt(string bone, float upM, float size, float yawDeg)
         {
-            Vector3 target = (_master.GlobalTransform * _master.GetBoneGlobalPose(_master.FindBone(bone))).Origin + Vector3.Up * upM;
+            int idx = _master.FindBone(bone);
+            Report($"close-up anchor bone {bone} exists", idx >= 0);
+            Vector3 target = (_master.GlobalTransform * _master.GetBoneGlobalPose(Math.Max(idx, 0))).Origin + Vector3.Up * upM;
             _camera.Size = size;
             _camera.Position = target + _forward.Rotated(Vector3.Up, Mathf.DegToRad(yawDeg)) * 2f;
             _camera.LookAt(target, Vector3.Up);

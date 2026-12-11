@@ -233,8 +233,9 @@ def blender_main(argv):
         bad = dict.fromkeys(f for f in cl if in_band(f.calc_center_median()) and (strip(f) or dens[f] is None
                                                                                 or dens[f] < SMEAR_DENSITY * med))
         found, stump = len(bad), sum(map(strip, bad))
-        good = [f for f in cl if f not in bad and math.hypot(*(f.calc_center_median() - axis).xy) < 2 * NECK_BAND_R
-                and f.calc_center_median().z > z_lo - 0.03]
+        clean = lambda f: not strip(f) and dens[f] and dens[f] >= SMEAR_DENSITY * med  # noqa: E731
+        good = [f for f in cl if f not in bad and clean(f) and math.hypot(*(f.calc_center_median() - axis).xy)
+                < 2 * NECK_BAND_R and f.calc_center_median().z > z_lo - 0.03]
         tris = [(t, f) for f in good for t in ([f.loops[0], f.loops[i], f.loops[i + 1]] for i in range(1, len(f.loops) - 1))]
         tree = BVHTree.FromPolygons([lp.vert.co for t, _ in tris for lp in t], [(3 * i, 3 * i + 1, 3 * i + 2)
                                                                                 for i in range(len(tris))])
@@ -249,8 +250,9 @@ def blender_main(argv):
                 p = geometry.closest_point_on_tri(lp.vert.co, *co)
                 lp[uv].uv = geometry.barycentric_transform(p, *co, *tuv).xy
             reached += 1
+        squeezed = sum(1 for f in bad if (d := density(f)) is not None and d < SMEAR_DENSITY * med)
         return {"smear_faces": found - stump, "stump_faces_reprojected": stump, "smear_unreached": found - reached,
-                "uv_density_median": round(med, 4)}
+                "reprojected_still_squeezed": squeezed, "uv_density_median": round(med, 4)}
 
     def bridge_neck(body, head_mats, cloth, axis, z_b, z_h):
         """A real topological join: the hero body is cut at the clean horizontal ring z_b (under formula B's lighter
@@ -305,7 +307,9 @@ def blender_main(argv):
         n = len(head)
         uv = bm.loops.layers.uv.active
         skin = next(f for v in head for f in v.link_faces).material_index
-        texel = {v: next(lp for lp in v.link_loops if lp.face.material_index == skin)[uv].uv.copy() for v in head}
+        own = {v: next((lp for lp in v.link_loops if lp.face.material_index == skin), None) for v in head}
+        assert all(own.values()), f"{sum(lp is None for lp in own.values())} head ring vertices touch no {skin} skin face"
+        texel = {v: lp[uv].uv.copy() for v, lp in own.items()}
         cx, cy = (sum(v.co[k] for v in head) / n for k in (0, 1))
         steps = [abs(math.hypot(a.co.x - cx, a.co.y - cy) - math.hypot(b.co.x - cx, b.co.y - cy))
                  for a, b in zip(outer, head)]

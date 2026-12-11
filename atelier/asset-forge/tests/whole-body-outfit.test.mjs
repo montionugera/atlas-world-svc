@@ -850,6 +850,7 @@ const readAlpha = (file) => {
   const out = Buffer.alloc(height * stride);
   for (let y = 0; y < height; y++) {
     const ft = raw[y * (stride + 1)];
+    assert.ok(ft <= 4, `${file}: unknown PNG filter ${ft} on row ${y}`);
     for (let x = 0; x < stride; x++) {
       const a = x >= 4 ? out[y * stride + x - 4] : 0,
         b = y ? out[(y - 1) * stride + x] : 0;

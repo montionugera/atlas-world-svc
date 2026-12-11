@@ -546,7 +546,9 @@ def blender_main(argv):
             if b in zone:
                 nbrs[b].append(a)
         for _ in range(rounds):
-            vn = [sum((vn[j] for j in nbrs[i]), Vector()).normalized() if i in zone else n for i, n in enumerate(vn)]
+            step = {i: sum((vn[j] for j in nbrs[i]), Vector()).normalized() for i in zone}
+            for i, n in step.items():
+                vn[i] = n
         done = 0
         for lp in me.loops:
             if lp.vertex_index in zone:
@@ -886,6 +888,7 @@ def blender_main(argv):
         open_edges = open_skin_edges(body)
         assert open_edges == 0, f"{name}: {open_edges} open skin edges (the whole-body skin must be closed)"
         mouth_centre = Vector(mouth.pop("centre"))
+        mouth.pop("coef")
         mouth["smoothed_loops"] = smooth_mouth_normals(body, mouth_centre)
         polys = face_polys(body, fr, mouth_centre)
         mouth["albedo_padded_px"] = pad_outside(albedo, face_coverage(body, polys, fr) & solid, np)
