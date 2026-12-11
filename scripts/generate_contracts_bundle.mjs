@@ -25,11 +25,13 @@ const FILES = [
 
 const sha256 = (data) => createHash("sha256").update(data).digest("hex");
 
+// CRLF checkouts (core.autocrlf) must hash the same as LF ones.
+const readLf = (path) =>
+  readFileSync(join(ROOT, path), "utf8").replaceAll("\r\n", "\n");
+
 function build() {
   const files = Object.fromEntries(
-    [...FILES]
-      .sort()
-      .map((path) => [path, sha256(readFileSync(join(ROOT, path)))]),
+    [...FILES].sort().map((path) => [path, sha256(readLf(path))]),
   );
   const lines = Object.entries(files).map(
     ([path, hash]) => `${path}:${hash}\n`,
