@@ -1,0 +1,18 @@
+{
+  "version": "1.0.0",
+  "files": {
+    "content/generated/asset-keys.json": "021347e8f541f672b34310831026021698586b879a06222d91f17e685358aced",
+    "content/mapkit/socket-types.json": "8de9b703351f0b6bbe2f76acda4b5ea2ff306879302b90097cae733e74e7f5c4",
+    "content/mapkit/walkable-contract.json": "33c1d14514da943458b6f254f36be9e3fa42b17382a6155c65986602a820359a",
+    "content/schemas/mapkit-baked-map.schema.json": "000578bea8255a841cce7d7458c63169bf227b0f501f8026aa161f609fe16e49",
+    "content/schemas/mapkit-boundary-sockets.schema.json": "9f907707d48d657ab72f395186d23d1c539ad4e834f66dbf2361c5ac36e8374f",
+    "content/schemas/mapkit-module.schema.json": "7550d03131f794d8f877e65e4eb88205a2248ab78d032af8509efc41d012bfdc",
+    "content/schemas/mapkit-plan.schema.json": "618f95d5a7057f691773663b99495f08cd05578adb0bd418dec3a014d8355cfd",
+    "content/schemas/mapkit-socket-types.schema.json": "fd1f91b01329ef16f7ec4b3e1224d16f9f38d3c1810c656b4b2dbb7ef292381e",
+    "content/schemas/mapkit-walkable-contract.schema.json": "11688cf3971361bd5d8916dc876ad105fa93bbf58f156884bb8a6c4deaaa5b29",
+    "content/studio/world_history_and_concept.json": "d531051ca195fd44698e32067c1b3e6e2d0eb3c538ab982350f64f7d51cb8bff",
+    "game-client/assets/render-spec.json": "0c1d200b6babfdeec55edaeca7f7ec039a7d4bf4ae512578c8453bad18d53134",
+    "scripts/lib/scale_anchor.py": "70ea2b435ada8e157417094fcb7b27830b7f76b94a742895ced80776f5235c9b"
+  },
+  "bundleSha256": "8dac531619b71e34a9c1d11447b280ab3bfe8e38fca2c788d3ce896088594f33"
+}
