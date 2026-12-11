@@ -852,6 +852,15 @@ namespace AtlasWorld.Client.World
             return shot;
         }
 
+        /// <summary>Orthographic close-up of a bone-anchored point: `size` is the full shot's vertical extent in metres.</summary>
+        private void AimAt(string bone, float upM, float size, float yawDeg)
+        {
+            Vector3 target = (_master.GlobalTransform * _master.GetBoneGlobalPose(_master.FindBone(bone))).Origin + Vector3.Up * upM;
+            _camera.Size = size;
+            _camera.Position = target + _forward.Rotated(Vector3.Up, Mathf.DegToRad(yawDeg)) * 2f;
+            _camera.LookAt(target, Vector3.Up);
+        }
+
         private static void Paste(Image sheet, Image shot, int w, int h, int x, int y)
         {
             if (shot.GetWidth() != w || shot.GetHeight() != h)
@@ -951,15 +960,16 @@ namespace AtlasWorld.Client.World
 
         /// <summary>
         /// F-403 Wave 2: rows Glaze Singer front/3-4/back, Silvercrest Vanguard front/3-4/back (long-wave hair on front/3-4,
-        /// bare head on back so the capelet shows, weapon/shield hidden), then four bare-head Glaze Singer face tiles: mouthless, heterochromia, EB01, EB03.
+        /// bare head on back so the capelet shows, weapon/shield hidden), then four bare-head Glaze Singer face tiles: mouthless, heterochromia, EB01, EB03,
+        /// then per hero a 1x close-up row: EB01 and EB03 foreheads, the mouthless philtrum, and the neck-to-collar join front/side/back.
         /// Leaves the Vanguard equipped with hair, weapon and shield restored.
         /// </summary>
         private async Task RenderWave2HeroSheet(ModularAvatarAssembler assembler, Node3D? weapon, Node3D shield, string path)
         {
-            const int cellW = 512, cellH = 576, faceW = 384, faceH = 432, capH = 64;
-            const int rowH = cellH + capH;
+            const int cellW = 512, cellH = 576, faceW = 384, faceH = 432, capH = 64, closeW = 256, closeH = 288;
+            const int rowH = cellH + capH, closeY = rowH * 2 + faceH + capH;
             (string label, float yaw)[] views = { ("Front", 0f), ("3/4", 45f), ("Back", 180f) };
-            Image sheet = Image.CreateEmpty(cellW * views.Length, rowH * 2 + faceH + capH, false, Image.Format.Rgba8);
+            Image sheet = Image.CreateEmpty(cellW * views.Length, closeY + 2 * (closeH + capH), false, Image.Format.Rgba8);
             sheet.Fill(new Color(0.12f, 0.13f, 0.15f));
             var captions = new List<(Vector2I at, int width, string text)>();
             bool weaponWasVisible = weapon != null && weapon.Visible;
@@ -989,6 +999,7 @@ namespace AtlasWorld.Client.World
                 await FaceTile(2, "bare head: eyebrow EB01 soft arch");
                 CharacterCustomization.SetEyebrowOverlay(_avatar, ResourceLoader.Load<Texture2D>(Eyebrow03));
                 await FaceTile(3, "bare head: eyebrow EB03 confident");
+                await CloseUpRow("elf_f_glaze_singer", closeY);
 
                 async Task FaceTile(int col, string text)
                 {
@@ -999,6 +1010,9 @@ namespace AtlasWorld.Client.World
                 WardrobeModal.AttachEquipmentToAvatar(_avatar, HairId);
                 await SwapArmorFrozen(VanguardId);
                 await CaptureBodyRow("elf_f_silvercrest_vanguard", rowH);
+                assembler.Unequip("hair");
+                await SettleFrozen();
+                await CloseUpRow("elf_f_silvercrest_vanguard", closeY + closeH + capH);
             }
             finally
             {
@@ -1009,6 +1023,33 @@ namespace AtlasWorld.Client.World
                     weapon.Visible = weaponWasVisible;
                 if (IsInstanceValid(shield))
                     shield.Visible = shieldWasVisible;
+            }
+
+            // F-406: bare-head close-ups at 1x (the centre of the shot, never resized): both brows, the mouthless philtrum,
+            // and the neck-to-collar join from the front, side and back.
+            async Task CloseUpRow(string outfit, int y)
+            {
+                CharacterCustomization.SetEyeColor(_avatar, SkyBlue, RubyRed);
+                (string text, string bone, float up, float size, float yaw, string? brow)[] tiles =
+                {
+                    ("forehead: EB01 soft arch", "Head", 0.075f, 0.27f, 0f, Eyebrow01),
+                    ("forehead: EB03 confident", "Head", 0.075f, 0.27f, 0f, Eyebrow03),
+                    ("mouthless philtrum", "Head", 0.01f, 0.22f, 0f, null),
+                    ("neck-collar join: front", "neck", -0.01f, 0.26f, 0f, null),
+                    ("neck-collar join: side", "neck", -0.01f, 0.26f, 90f, null),
+                    ("neck-collar join: back", "neck", -0.01f, 0.26f, 180f, null),
+                };
+                for (int col = 0; col < tiles.Length; col++)
+                {
+                    var t = tiles[col];
+                    if (t.brow != null)
+                        CharacterCustomization.SetEyebrowOverlay(_avatar, ResourceLoader.Load<Texture2D>(t.brow));
+                    AimAt(t.bone, t.up, t.size, t.yaw);
+                    Image shot = await Shot();
+                    Image crop = shot.GetRegion(new Rect2I((shot.GetWidth() - closeW) / 2, (shot.GetHeight() - closeH) / 2, closeW, closeH));
+                    Paste(sheet, crop, closeW, closeH, col * closeW, y);
+                    captions.Add((new Vector2I(col * closeW, y + closeH), closeW, $"{outfit}\n{t.text}"));
+                }
             }
 
             async Task CaptureBodyRow(string outfit, int y)
@@ -1033,7 +1074,7 @@ namespace AtlasWorld.Client.World
 
             Image labeled = await DrawCaptions(sheet, captions, capH);
             Report($"wave2 hero sheet is >= 1536x1024 with {captions.Count} captioned panels ({labeled.GetWidth()}x{labeled.GetHeight()})",
-                labeled.GetWidth() >= 1536 && labeled.GetHeight() >= 1024 && captions.Count == views.Length * 2 + 4);
+                labeled.GetWidth() >= 1536 && labeled.GetHeight() >= 1024 && captions.Count == views.Length * 2 + 4 + 12);
             SaveSheet(labeled, path, "wave2 hero contact sheet");
         }
 
