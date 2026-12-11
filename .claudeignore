@@ -1,0 +1,16 @@
+# Heavy build artifacts, engine caches & generated media (cut Claude/search context bloat)
+server-rs/target/
+server-rs/target-*/
+game-client/.godot/
+node_modules/
+**/node_modules/
+build/
+dist/
+.claude/worktrees/
+game-client/assets/.thumbs/
+*.glb
+*.blend
+*.blend1
+*.png
+*.webp
+*.mp4

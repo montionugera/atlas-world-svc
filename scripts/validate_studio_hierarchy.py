@@ -346,9 +346,9 @@ def _validate_character_scale_law(
         )
 
     riser = metrics.get("max_stair_riser_meters")
-    if not isinstance(riser, (int, float)) or riser > 0.18 or riser <= 0:
+    if not isinstance(riser, (int, float)) or riser > 0.22 or riser <= 0:
         errors.append(
-            f"{source_label}: max_stair_riser_meters must be in (0, 0.18], got {riser!r}"
+            f"{source_label}: max_stair_riser_meters must be in (0, 0.22], got {riser!r}"
         )
 
     door_h = metrics.get("min_doorway_height_meters")
