@@ -5270,8 +5270,9 @@
     "title": "Wave 2b whole-body hero polish: collar UV reprojection, EB01/EB03 brow sync, mouthless philtrum",
     "from_idea": "I-494",
     "created_at": "2026-12-11T00:25:19.564030+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-11T00:25:35.749246+00:00"
   }
 ]
