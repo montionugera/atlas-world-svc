@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = "contracts/bundle-sha256.json";
-// manifest.json is left out on purpose: it records bundleSha256, so hashing it would be a cycle.
+// manifest.json is left out on purpose: it is mutable and may declare bundleSha256, a hash cycle.
 const FILES = [
   "content/generated/asset-keys.json",
   "content/mapkit/socket-types.json",
