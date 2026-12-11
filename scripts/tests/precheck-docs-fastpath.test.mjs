@@ -272,6 +272,32 @@ test("e2e: .gitignore missing game-client/studio-cache/ fails fast path via stud
   assert.match(r.stdout, /RESULT: GATE 1 FAILURES ABOVE/);
 });
 
+test("e2e: a scale doc drifting back to 1.05 m fails the fast path (F-409)", (t) => {
+  const { dir } = makeFixtureRepo(t);
+  const scaleTest = "scripts/tests/scale-law-docs.test.mjs";
+  const scanned = [...readFileSync(join(ROOT, scaleTest), "utf8").matchAll(/"([^"\s]+\.(?:md|mdc|js))"/g)].map((m) => m[1]);
+  for (const f of [scaleTest, ...scanned]) {
+    mkdirSync(dirname(join(dir, f)), { recursive: true });
+    copyFileSync(join(ROOT, f), join(dir, f));
+  }
+  git(dir, ["add", "."]);
+  git(dir, ["commit", "-q", "-m", "scale docs"]);
+  const baseSha = git(dir, ["rev-parse", "HEAD"]);
+
+  writeFileSync(join(dir, "README.md"), `${readFileSync(join(dir, "README.md"), "utf8")}\nPlayer reference 1.40 m.\n`);
+  git(dir, ["commit", "-qam", "clean readme edit"]);
+  const clean = runPrecheck(dir, baseSha);
+  assert.equal(clean.status, 0, clean.stdout);
+  assert.match(clean.stdout, /fastpath: scale law docs \(F-409\) — PASS/);
+
+  writeFileSync(join(dir, "README.md"), `${readFileSync(join(dir, "README.md"), "utf8")}\nPlayer reference 1.05 m.\n`);
+  git(dir, ["commit", "-qam", "stale readme edit"]);
+  const stale = runPrecheck(dir, baseSha);
+  assert.notEqual(stale.status, 0, stale.stdout);
+  assert.match(stale.stdout, /GATE 1 DOCS\/CONFIG-ONLY FAST PATH/);
+  assert.match(stale.stdout, /fastpath: scale law docs \(F-409\) — FAIL/);
+});
+
 test("e2e: art-source/LICENSES.md edit does NOT take fast path", (t) => {
   const { dir, baseSha } = makeFixtureRepo(t);
   writeFileSync(join(dir, "art-source/LICENSES.md"), "# Updated license\n");

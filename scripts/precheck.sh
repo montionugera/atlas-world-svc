@@ -638,6 +638,10 @@ studio_maps_contract() {
   ( cd "$REPO_ROOT" && node --test scripts/tests/hearthbloom-vector-map.test.mjs scripts/tests/studio-maps-index.test.mjs )
 }
 
+# F-409: active agent/skill/rule/README docs follow character_scale_law and the Observatory
+# lineup reads scaleAnchor. Also runs on the docs fast path, where scale drift would land.
+scale_law_docs() { ( cd "$REPO_ROOT" && env -u NODE_TEST_CONTEXT node --test scripts/tests/scale-law-docs.test.mjs ); }
+
 atlas_web_tests() {
   # I-246: read-only guard, hidden controls, image contents, routing, the verify script.
   ( cd "$REPO_ROOT/scripts" && node --test --test-concurrency="$ATLAS_MAX_WORKERS" tests/atlas-web-*.test.mjs tests/catalog-records.test.mjs ) || return 1
@@ -861,6 +865,7 @@ GROUP_node=(
 GROUP_explorer=(
   "atlas-world-panels: node --test suite|storybook_tests"
   "atlas web: node --test suite|atlas_web_tests"
+  "scale law docs + Observatory lineup (F-409)|scale_law_docs"
   "studio maps: layer-count lint + legacy denylist (F-312)|studio_maps_contract"
   "atlas explorer: UX + touch probes (F-156)|explorer_probes"
 )
@@ -890,6 +895,7 @@ SERIAL_PLAN=(
   "M6 kit gates (F-234)|m6_kit_tests"
   "contract lock gates (tests/contract-*)|contract_gate_tests"
   "atlas web: node --test suite|atlas_web_tests"
+  "scale law docs + Observatory lineup (F-409)|scale_law_docs"
   "studio maps: layer-count lint + legacy denylist (F-312)|studio_maps_contract"
   "atlas explorer: UX + touch probes (F-156)|explorer_probes"
   "combat-lab: model gates|combat_lab"
@@ -1042,6 +1048,9 @@ run_docs_fastpath() {
 
   if [ -f "$REPO_ROOT/.claude/team-org.json" ] || printf '%s\n' "$paths" | grep -Fxq -- ".claude/team-org.json"; then
     run_section "fastpath: .claude/team-org.json validation" docs_fastpath_team_org
+  fi
+  if printf '%s\n' "$paths" | grep -Eq -- '^(\.claude/agents/|\.agents/skills/|README\.md$)'; then
+    run_section "fastpath: scale law docs (F-409)" scale_law_docs
   fi
   if printf '%s\n' "$paths" | grep -Fxq -- ".gitignore"; then
     run_section "fastpath: .gitignore studio-cache guard (studio-pull.test.mjs)" docs_fastpath_gitignore
