@@ -1049,7 +1049,7 @@ run_docs_fastpath() {
   if [ -f "$REPO_ROOT/.claude/team-org.json" ] || printf '%s\n' "$paths" | grep -Fxq -- ".claude/team-org.json"; then
     run_section "fastpath: .claude/team-org.json validation" docs_fastpath_team_org
   fi
-  if printf '%s\n' "$paths" | grep -Eq -- '^(\.claude/agents/|\.agents/skills/|README\.md$)'; then
+  if printf '%s\n' "$paths" | grep -Eq -- '^(\.claude/agents/|\.claude/rules/|\.agents/skills/|README\.md$)'; then
     run_section "fastpath: scale law docs (F-409)" scale_law_docs
   fi
   if printf '%s\n' "$paths" | grep -Fxq -- ".gitignore"; then

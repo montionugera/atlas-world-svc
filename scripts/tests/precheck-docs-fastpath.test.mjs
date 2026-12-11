@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { scaleDocs } from "../lib/scale-law-docs.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const SCRIPT = join(ROOT, "scripts/precheck.sh");
@@ -274,9 +275,14 @@ test("e2e: .gitignore missing game-client/studio-cache/ fails fast path via stud
 
 test("e2e: a scale doc drifting back to 1.05 m fails the fast path (F-409)", (t) => {
   const { dir } = makeFixtureRepo(t);
-  const scaleTest = "scripts/tests/scale-law-docs.test.mjs";
-  const scanned = [...readFileSync(join(ROOT, scaleTest), "utf8").matchAll(/"([^"\s]+\.(?:md|mdc|js))"/g)].map((m) => m[1]);
-  for (const f of [scaleTest, ...scanned]) {
+  const inputs = [
+    "scripts/tests/scale-law-docs.test.mjs",
+    "scripts/lib/scale-law-docs.mjs",
+    "content/studio/world_history_and_concept.json",
+    "content/review-queue.json",
+    ...scaleDocs(ROOT),
+  ];
+  for (const f of inputs) {
     mkdirSync(dirname(join(dir, f)), { recursive: true });
     copyFileSync(join(ROOT, f), join(dir, f));
   }

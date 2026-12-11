@@ -705,7 +705,7 @@ function renderAtlasTechArtPipelineBarHtml(tatlas) {
           }).join('')}
         </div>
         <span class="mono" style="font-size:9px;color:#fde047;font-weight:800">
-          6 3-TIER GLB GATES · 5 POLY/BONE/90-120CM SCALE VALIDATORS · 5 GODOT 4 CHUNK/NAVMESH BAKERS
+          6 3-TIER GLB GATES · 5 POLY/BONE/1.40 M SCALE VALIDATORS · 5 GODOT 4 CHUNK/NAVMESH BAKERS
         </span>
       </div>
 

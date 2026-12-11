@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import { scaleDocs, staleHits } from "../lib/scale-law-docs.mjs";
 
 const ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -13,7 +14,7 @@ const ROOT = path.resolve(
 );
 const VIEW = "scripts/atlas_world_web/frontend/07_studio_perspectives_views.js";
 
-const SCALE_DOCS = [
+const ELEVEN = [
   ".claude/agents/asset-forge-director.md",
   ".claude/agents/town-canon-reviewer.md",
   ".claude/agents/technical-artist-pipeline-dcc.md",
@@ -25,29 +26,12 @@ const SCALE_DOCS = [
   ".agents/skills/prop-weapon-3d/SKILL.md",
   ".cursor/rules/atlas-world-project.mdc",
   "README.md",
-  VIEW,
 ];
+const SCALE_DOCS = scaleDocs(ROOT);
 
-const STALE_RULES = [
-  ["retired 1.05 m reference", /(?<![\d.])1\.05(?![\dx%]|\s*r?em\b)/],
-  [
-    "retired 0.90-1.20 m band",
-    /(?<![\d.])0\.90?\s*(?:[-–—]|to)\s*1\.20?(?!\d)/,
-  ],
-  ["retired [0.90, 1.20] band", /\[\s*0\.90?\s*,\s*1\.20?\s*\]/],
-  ["retired 90-120 cm band", /\b90\s*(?:[-–—]|to)\s*120\s*(?:cm\b|centi)/i],
-  ["chibi player scale", /\bchibi/i],
-  ["toddler / cute-kid scale", /\btoddler|\bcute\s+(?:kid|character)\b/i],
-];
-
-const staleHits = (text) =>
-  text
-    .split("\n")
-    .flatMap((line, i) =>
-      STALE_RULES.filter(([, re]) => re.test(line)).map(
-        ([rule]) => `${i + 1}: ${rule}: ${line.trim().slice(0, 140)}`,
-      ),
-    );
+test("the scan covers the #409 docs and the Observatory views", () => {
+  for (const doc of [...ELEVEN, VIEW]) assert.ok(SCALE_DOCS.includes(doc), doc);
+});
 
 test("active scale docs carry no retired scale rule", () => {
   const hits = SCALE_DOCS.flatMap((doc) =>
@@ -73,6 +57,14 @@ test("each stale rule fires on a synthetic drift line", () => {
     "| `chibiPlayer` | target |",
     "Cute Toddler and Kid Character Scale Law",
     "Cute Character Scale Law",
+    "band 0.9m-1.2m",
+    "band 0.90 m – 1.20 m",
+    "between 0.90 and 1.20 m",
+    "90cm-120cm",
+    "90 cm to 120 cm",
+    "a 105 cm player",
+    "5 POLY/BONE/90-120CM SCALE VALIDATORS",
+    "| `chibiPlayer` | (target `1.05`) |",
   ];
   for (const line of drift)
     assert.notDeepEqual(staleHits(line), [], `not caught: ${line}`);
@@ -85,6 +77,11 @@ test("canonical scale text passes the stale scan", () => {
     "race heights `1.15–1.58 m`; collider radius `0.90 m`",
     '<h3 style="font-size:1.05rem">',
     "boss is 1.05x wider",
+    "boss is 1.05× wider",
+    "schema v1.05",
+    "takes 1.05 s",
+    'stroke-width="1.05"',
+    "if (STUDIO_MAP_ZOOM > 1.05) {",
   ];
   for (const line of clean) assert.deepEqual(staleHits(line), [], line);
 });
@@ -130,4 +127,14 @@ test("review inbox hands its resolved scaleAnchor to the lineup", () => {
     (m) => m[1],
   );
   assert.deepEqual(calls, ["proposal, scaleAnchor", "prop, scaleAnchor"]);
+});
+
+test("the Observatory scale anchor in review-queue.json mirrors character_scale_law", () => {
+  const json = (f) => JSON.parse(readFileSync(path.join(ROOT, f), "utf8"));
+  const law = json(
+    "content/studio/world_history_and_concept.json",
+  ).character_scale_law;
+  const anchor = json("content/review-queue.json").playerScaleAnchor;
+  assert.equal(anchor.referenceHeightM, law.reference_height_meters);
+  assert.deepEqual(anchor.heightRangeM, law.height_range_meters);
 });
