@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import yaml from "js-yaml";
 import { STORY_FILES, loadStory, readJson, compileSchema } from "./lib/story.mjs";
 import { checkSpawnPairing } from "./lib/spawn-pairing.mjs";
+import { contractLockError } from "./lib/contract-lock.mjs";
 // Plan A Task 6: the ONE geography join authority. Replaces three direct
 // reads of content/maps/cluster1-geography.json.
 import { loadPlaces } from "./lib/places.mjs";
@@ -4267,6 +4268,7 @@ function checkMapkit(opts) {
   const root = join(opts.contentRoot, "mapkit");
   if (!existsSync(root)) return;
   const repoRoot = resolve(opts.contentRoot, "..");
+  const contractsBundlePath = opts.contractsBundlePath ?? join(repoRoot, "contracts", "bundle-sha256.json");
   const validators = new Map();
   const validate = (name, path, label) => {
     if (!validators.has(name))
@@ -4336,6 +4338,10 @@ function checkMapkit(opts) {
   for (const file of list(mapsDir, ".json")) {
     const doc = readJson(join(mapsDir, file), `maps/${file}`, fail);
     if (doc && Object.hasOwn(doc, "bake")) validate("baked-map", join(mapsDir, file), `maps/${file}`);
+    if (doc && Object.hasOwn(doc, "contractsBundleSha256")) {
+      const err = contractLockError(doc.contractsBundleSha256, contractsBundlePath);
+      if (err) fail(`mapkit maps/${file}: ${err}`);
+    }
   }
 }
 

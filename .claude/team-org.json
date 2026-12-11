@@ -25,7 +25,8 @@
         "k8s/**",
         ".github/**",
         ".claude/team-org.json",
-        ".gitignore"
+        ".gitignore",
+        ".claudeignore"
       ],
       "verify_cmd": "cd server-rs && cargo check --all-targets --jobs 2",
       "model_tier": "standard"
@@ -45,7 +46,8 @@
         "k8s/**",
         ".github/**",
         ".claude/team-org.json",
-        ".gitignore"
+        ".gitignore",
+        ".claudeignore"
       ],
       "verify_cmd": "cd contracts && npx tsc --noEmit",
       "model_tier": "standard"
@@ -97,7 +99,8 @@
         "k8s/**",
         ".github/**",
         ".claude/team-org.json",
-        ".gitignore"
+        ".gitignore",
+        ".claudeignore"
       ],
       "verify_cmd": "dotnet build game-client/GameClient.csproj --no-restore && python3 .agents/skills/godot-asset-integration/scripts/audit_godot_imports.py --strict-3d",
       "model_tier": "pro"
@@ -156,7 +159,8 @@
         "k8s/**",
         ".github/**",
         ".claude/team-org.json",
-        ".gitignore"
+        ".gitignore",
+        ".claudeignore"
       ],
       "verify_cmd": "dotnet build game-client/GameClient.csproj --no-restore && python3 .agents/skills/godot-asset-integration/scripts/audit_godot_imports.py --strict-3d",
       "model_tier": "pro"
@@ -198,7 +202,8 @@
         "k8s/**",
         ".github/**",
         ".claude/team-org.json",
-        ".gitignore"
+        ".gitignore",
+        ".claudeignore"
       ],
       "verify_cmd": "dotnet build game-client/GameClient.csproj --no-restore && python3 .agents/skills/godot-asset-integration/scripts/audit_godot_imports.py --strict-3d",
       "model_tier": "pro"
@@ -219,7 +224,8 @@
         "k8s/**",
         ".github/**",
         ".claude/team-org.json",
-        ".gitignore"
+        ".gitignore",
+        ".claudeignore"
       ],
       "verify_cmd": "node scripts/check_content.mjs --only=spine && node scripts/check_world_digest.mjs --check",
       "model_tier": "standard"
@@ -242,7 +248,8 @@
         "k8s/**",
         ".github/**",
         ".claude/team-org.json",
-        ".gitignore"
+        ".gitignore",
+        ".claudeignore"
       ],
       "verify_cmd": "python3 -m pytest tests -q",
       "model_tier": "standard"
@@ -259,6 +266,7 @@
       ".github/**",
       ".claude/team-org.json",
       ".gitignore",
+      ".claudeignore",
       "art-source/LICENSES.md"
     ],
     "build_cmd": "./scripts/precheck.sh --no-install"
