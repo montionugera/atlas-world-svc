@@ -34,7 +34,7 @@ test("stair riser and grass height agree with the walkable contract", () => {
 
 test("contracts bundle manifest is fresh", () => {
   const run = spawnSync(
-    "node",
+    process.execPath,
     ["scripts/generate_contracts_bundle.mjs", "--check"],
     {
       cwd: ROOT,
