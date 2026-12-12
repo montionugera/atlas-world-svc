@@ -9,7 +9,7 @@ status: idea
 ## Problem
 The 4.8 development copy must not silently select 4.7.2 or change the engine used by Forge. scripts/godot-verify.sh:13-31 and scripts/godot-perf-gate.sh:8-36 need exact series checks. scripts/run_playtest.sh:6-22 can hide import failures.
 ## Why now
-Run only after I-500 lands on release/1.45 and passes on 4.7.2. The limited local comparisons do not prove crash resolution or release readiness.
+Audy addendum L220 allows I-499 independently of the F-410 merge. Start only with a free slot and no other active Atlas World lane. If I-499 lands first, rerun F-410 Gate 1 on the 4.8 release base before F-410 lands. Real Maro Bell passed 75/75 on both engines. The four prior failures were reproduced by omitting the map. The limited local comparisons do not prove crash resolution or release readiness.
 ## Sketch
 After independent preflight and approval, use one claimed worktree with serial commits. Validate each lane against its own parent. No global environment defaults or modification of shared godot-bg. Stop on unrelated changes. Roll back on an isolated pre-migration checkout using 4.7.2 and .NET 8 with separate caches. The local godot-mono Forge route covers only ~/workspace/repos/atlas-character-forge and its children. For external interactive Forge previews set GODOT_BIN to the absolute 4.7.2 launcher path. Capture independently uses godot-bg, which must stay on 4.7.2.
 ## Acceptance criteria
