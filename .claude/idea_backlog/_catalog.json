@@ -3089,6 +3089,6 @@
     "id": "I-500",
     "title": "Playtest ground checks against terrain height for avatar and 40 mobs with separated scale and HP assertions",
     "created_at": "2026-12-12T10:02:04.086781+00:00",
-    "promoted_to": null
+    "promoted_to": "F-410"
   }
 ]
