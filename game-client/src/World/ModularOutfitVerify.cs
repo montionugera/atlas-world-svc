@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
+using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Godot;
 using AtlasWorld.Client.Content;
@@ -55,6 +57,7 @@ namespace AtlasWorld.Client.World
         private float _maxStepLagM;
 
         public static bool Requested() =>
+            CandidateRequested() ||
             OS.GetEnvironment("ATLAS_VERIFY_MODULAR_OUTFIT") == "1" ||
             Array.IndexOf(OS.GetCmdlineArgs(), CmdlineFlag) >= 0 ||
             Array.IndexOf(OS.GetCmdlineUserArgs(), CmdlineFlag) >= 0;
@@ -63,6 +66,7 @@ namespace AtlasWorld.Client.World
         {
             ProcessPriority = 200;
             Engine.MaxFps = 60;
+            _candidate = CandidateRequested();
             GD.Print($"{Tag} BEGIN");
             try
             {
@@ -70,6 +74,7 @@ namespace AtlasWorld.Client.World
             }
             catch (Exception ex)
             {
+                _cause = CauseException;
                 Report($"no exception escaped the probe ({ex.GetType().Name}: {ex.Message})", false);
             }
             Engine.TimeScale = 1.0;
@@ -77,6 +82,12 @@ namespace AtlasWorld.Client.World
             foreach (KeyValuePair<string, string> kv in _metrics)
                 parts.Add($"{kv.Key}={kv.Value}");
             GD.Print($"{Tag} METRICS {string.Join(" ", parts)}");
+            if (_candidate)
+            {
+                GD.Print($"{Tag} RED_CAUSES [{string.Join(",", _redCauses.Keys)}]");
+                foreach (KeyValuePair<string, int> kv in _redCauses)
+                    GD.Print($"{Tag} RED_CAUSE {kv.Key} failures={kv.Value}");
+            }
             bool pass = _failures == 0;
             GD.Print(pass ? $"{Tag} MODULAR_OUTFIT_VERIFY RESULT: PASS" : $"{Tag} MODULAR_OUTFIT_VERIFY RESULT: FAIL ({_failures} case(s))");
             GetTree().Quit(pass ? 0 : 1);
@@ -93,6 +104,11 @@ namespace AtlasWorld.Client.World
 
         private async Task RunAll()
         {
+            if (_candidate)
+            {
+                await RunCandidate();
+                return;
+            }
             CheckResolution();
             if (!BuildStage())
                 return;
@@ -271,7 +287,7 @@ namespace AtlasWorld.Client.World
             }
         }
 
-        private bool BuildStage()
+        private bool BuildStage(bool candidate = false)
         {
             PackedScene? baseScene = WardrobeModal.ResolveBaseScene(out string source);
             Metric("base_source", source);
@@ -316,7 +332,8 @@ namespace AtlasWorld.Client.World
                 return false;
             _master = master!;
             _player = player!;
-            foreach (string clip in new[] { "idle", "walk", "run", "attack" })
+            // Candidate mode never plays the base GLB's baked clips: the driver must supply every played clip from the .res.
+            foreach (string clip in candidate ? Array.Empty<string>() : new[] { "idle", "walk", "run", "attack" })
             {
                 if (!Report($"base has clip '{clip}'", _player.HasAnimation(clip)))
                     return false;
@@ -335,7 +352,8 @@ namespace AtlasWorld.Client.World
             if (_headBone >= 0)
                 _height = (_master.GlobalTransform * _master.GetBoneGlobalRest(_headBone)).Origin.Y + 0.2f;
             Metric("avatar_height_m", _height.ToString("F2"));
-            _player.Play("idle");
+            if (!candidate)
+                _player.Play("idle");
             return Report("Head bone present", _headBone >= 0);
         }
 
@@ -372,7 +390,7 @@ namespace AtlasWorld.Client.World
                 Skeleton3D? partSkel = FindFirst<Skeleton3D>(part);
                 var meshes = new List<MeshInstance3D>();
                 CollectMeshes(part, meshes);
-                float maxMm = 0f, maxDeg = 0f;
+                float maxMm = 0f, maxRad = 0f;
                 int binds = 0;
                 foreach (MeshInstance3D m in meshes)
                 {
@@ -391,14 +409,14 @@ namespace AtlasWorld.Client.World
                         }
                         Transform3D a = partSkel.GetBoneGlobalRest(pb), b = _master.GetBoneGlobalRest(mb);
                         maxMm = Mathf.Max(maxMm, a.Origin.DistanceTo(b.Origin) * 1000f);
-                        maxDeg = Mathf.Max(maxDeg, Mathf.RadToDeg(a.Basis.GetRotationQuaternion().AngleTo(b.Basis.GetRotationQuaternion())));
+                        maxRad = Mathf.Max(maxRad, a.Basis.GetRotationQuaternion().AngleTo(b.Basis.GetRotationQuaternion()));
                         binds++;
                     }
                 }
                 Metric($"{label}_rebind_max_mm", maxMm.ToString("F4"));
-                Metric($"{label}_rebind_max_deg", maxDeg.ToString("F4"));
-                Report($"{label}: rebind parity over {binds} binds pos={maxMm:F4}mm (<=1) rot={maxDeg:F4}deg (<=0.5)",
-                    binds > 0 && maxMm <= 1f && maxDeg <= 0.5f);
+                Metric($"{label}_rebind_max_rad", maxRad.ToString("F5"));
+                Report($"{label}: rebind parity over {binds} binds pos={maxMm:F4}mm (<=1) rot={maxRad:F5}rad (<={ModularAvatarAssembler.RestParityToleranceRad})",
+                    binds > 0 && maxMm <= 1f && maxRad <= ModularAvatarAssembler.RestParityToleranceRad);
             }
             finally
             {
@@ -783,9 +801,13 @@ namespace AtlasWorld.Client.World
 
         private bool Report(string name, bool ok)
         {
-            GD.Print($"{Tag} {(ok ? "PASS" : "FAIL")} {name}");
+            GD.Print(_candidate ? $"{Tag} {(ok ? "PASS" : "FAIL")} [{_cause}] {name}" : $"{Tag} {(ok ? "PASS" : "FAIL")} {name}");
             if (!ok)
+            {
                 _failures++;
+                if (_candidate)
+                    _redCauses[_cause] = _redCauses.GetValueOrDefault(_cause) + 1;
+            }
             return ok;
         }
 
@@ -1108,6 +1130,718 @@ namespace AtlasWorld.Client.World
             finally
             {
                 vp.QueueFree();
+            }
+        }
+
+        // ---- Contract v2.2 candidate mode (ATLAS_VERIFY_HANDOFF_MANIFEST + ATLAS_VERIFY_RES_LOCK), fail-closed and collect-all ----
+        // Either variable switches the probe to candidate mode: the legacy F-381 path never runs, and a missing manifest or lock fails.
+        // Handoff manifest shape read here: "kevin_glb_sha256" plus, per GLB, files["<name>.glb"] (a hex string or {"sha256"}),
+        // or a top-level "<stem>_sha256" / "<stem>_glb_sha256". The Wave 1B driver exposes SourceProfileToMaster on its modifier as a
+        // field or property (IEnumerable<KeyValuePair<string,string>>, IEnumerable<(string,string)> or a Godot Dictionary).
+        public const string HandoffManifestEnv = "ATLAS_VERIFY_HANDOFF_MANIFEST";
+        public const string ResLockEnv = "ATLAS_VERIFY_RES_LOCK";
+        public const string KevinResPath = "res://assets/characters/animations/kevin_f_basic_motions_2_6.res";
+        public const string LockedGodotVersion = "4.7.2.stable.official.ed1daf0bf";
+        public const string RetargetModifierName = "KevinProfileRetargetModifier";
+        public const string SourceSkeletonName = "SourceSkeleton";
+        public const string CauseLock = "missing_or_unpinned_res_lock";
+        public const string CauseModifier = "missing_kevin_profile_retarget_modifier";
+        public const string CauseMapping = "missing_22_bone_source_profile_mapping";
+        public const string CauseFallback = "fallback_or_baked_mixamo_rejected";
+        public const string CauseLiveSha = "live_sha_mismatch_or_stale_cache";
+        public const string CauseParity = "post_modifier_elbow_parity_exceeded";
+        public const string CauseRig = "rig_invariant_violated";
+        public const string CauseSnapshot = "post_modifier_snapshot_unobservable";
+        public const string CauseException = "probe_exception";
+        private const string LegacyCause = "runtime_check";
+        private const float BendToleranceDeg = 0.1f;
+        private const float HipsDriftToleranceM = 0.0001f;
+        private const float NonHipsLocToleranceM = 0.00001f;
+        private const float ScaleTolerance = 1e-4f;
+
+        public static readonly (string Source, string Master)[] SourceProfileToMaster =
+        {
+            ("Hips", "Hips"), ("Spine", "Spine02"), ("Chest", "Spine01"), ("UpperChest", "Spine"), ("Neck", "neck"), ("Head", "Head"),
+            ("LeftShoulder", "LeftShoulder"), ("LeftUpperArm", "LeftArm"), ("LeftLowerArm", "LeftForeArm"), ("LeftHand", "LeftHand"),
+            ("RightShoulder", "RightShoulder"), ("RightUpperArm", "RightArm"), ("RightLowerArm", "RightForeArm"), ("RightHand", "RightHand"),
+            ("LeftUpperLeg", "LeftUpLeg"), ("LeftLowerLeg", "LeftLeg"), ("LeftFoot", "LeftFoot"), ("LeftToes", "LeftToeBase"),
+            ("RightUpperLeg", "RightUpLeg"), ("RightLowerLeg", "RightLeg"), ("RightFoot", "RightFoot"), ("RightToes", "RightToeBase"),
+        };
+        private static readonly string[] PropSlotBones = { "handslot.l", "handslot.r", "prop_weapon_r", "prop_shield_l" };
+        private static readonly (string State, string Clip, float Speed)[] CandidateClips = { ("idle", "Idle", 0f), ("walk", "Walk", 1.0f), ("run", "Run", 3.0f) };
+        private static readonly (string Side, string[] Source, string[] Master)[] ElbowChains =
+        {
+            ("L", new[] { "LeftUpperArm", "LeftLowerArm", "LeftHand" }, new[] { "LeftArm", "LeftForeArm", "LeftHand" }),
+            ("R", new[] { "RightUpperArm", "RightLowerArm", "RightHand" }, new[] { "RightArm", "RightForeArm", "RightHand" }),
+        };
+
+        private bool _candidate;
+        private string _cause = LegacyCause;
+        private readonly SortedDictionary<string, int> _redCauses = new(StringComparer.Ordinal);
+        private Transform3D[]? _masterSnapshot;
+        private Transform3D[]? _masterGlobalSnapshot;
+
+        public static bool CandidateRequested() =>
+            !string.IsNullOrEmpty(OS.GetEnvironment(HandoffManifestEnv)) || !string.IsNullOrEmpty(OS.GetEnvironment(ResLockEnv));
+
+        private bool Check(string cause, string name, bool ok)
+        {
+            string previous = _cause;
+            _cause = cause;
+            try
+            {
+                return Report(name, ok);
+            }
+            finally
+            {
+                _cause = previous;
+            }
+        }
+
+        private async Task RunCandidate()
+        {
+            string manifestPath = OS.GetEnvironment(HandoffManifestEnv), lockPath = OS.GetEnvironment(ResLockEnv);
+            GD.Print($"{Tag} MODE candidate (fail-closed, collect-all, no legacy fallback) manifest='{manifestPath}' lock='{lockPath}'");
+            JsonObject? manifest = CheckLockAndManifest(manifestPath, lockPath);
+
+            bool staged;
+            _cause = CauseFallback;
+            try
+            {
+                staged = BuildStage(candidate: true);
+            }
+            finally
+            {
+                _cause = LegacyCause;
+            }
+            if (!staged)
+            {
+                FailDependents("the modular elf base did not stage");
+                return;
+            }
+            CheckLiveSha(manifest, "base", WardrobeModal.ResolvePart(WardrobeModal.PilotBaseManifestId, WardrobeModal.PilotBaseScenePath, out _),
+                "char_elf_f_base.glb", _model.SceneFilePath);
+            CheckMasterTargetsPresent();
+            await SnapshotSelfTest();
+
+            WardrobeModal.AttachEquipmentToAvatar(_avatar, HairId);
+            WardrobeModal.AttachEquipmentToAvatar(_avatar, ScoutId);
+            ModularAvatarAssembler? assembler = _avatar.GetNodeOrNull<ModularAvatarAssembler>(ModularAvatarAssembler.NodeName);
+            bool mounted = Check(CauseRig, "assembler mounted hair + Hearthbloom Scout", assembler != null &&
+                assembler.GetSlotRoot("hair") != null && assembler.GetSlotRoot("armor") != null);
+            await NextFrames(2);
+            CheckLiveSha(manifest, "scout", WardrobeModal.ResolvePart("outfit:elf_f_hearthbloom_scout", "res://studio-cache/elf_f_hearthbloom_scout.glb", out _),
+                "elf_f_hearthbloom_scout.glb");
+            CheckLiveSha(manifest, "hair_long_wave", WardrobeModal.ResolvePart("hair:elf_long_wave", "res://studio-cache/hair_elf_long_wave.glb", out _),
+                "hair_elf_long_wave.glb");
+            CheckLiveSha(manifest, "hair_glaze_bob", WardrobeModal.ResolvePart("hair:elf_glaze_bob", "res://studio-cache/hair_elf_glaze_bob.glb", out _),
+                "hair_elf_glaze_bob.glb");
+            if (mounted)
+            {
+                _cause = CauseRig;
+                CheckRebindParity("scout", "outfit:elf_f_hearthbloom_scout", "res://studio-cache/elf_f_hearthbloom_scout.glb");
+                CheckMasks(assembler!, "scout", hidden: AllRegions);
+                _hairAttachment = assembler!.GetSlotRoot("hair") as BoneAttachment3D;
+                SecondarySpringPhysics? springs = assembler.GetSlotSprings("hair");
+                Report($"hair springs drive all {ExpectedHairBones} sec_hair_* bones (got {springs?.ActiveLinkCount ?? 0})",
+                    springs?.ActiveLinkCount == ExpectedHairBones && CountSecBones() == ExpectedHairBones);
+                await HairSwapCheck(assembler);
+                EquipWeapon(out _);
+                MountShield(out _);
+                _cause = LegacyCause;
+            }
+            Check(CauseFallback, "ModularAvatarAssembler.For(avatar).MasterSkeleton is the staged master (not hijacked)",
+                ModularAvatarAssembler.For(_avatar)?.MasterSkeleton == _master);
+
+            int boneCount = _master.GetBoneCount();
+            var restsBefore = new (string Name, Transform3D BoneRest)[boneCount];
+            for (int b = 0; b < boneCount; b++)
+                restsBefore[b] = (_master.GetBoneName(b), _master.GetBoneRest(b));
+            await CheckDriver();
+            CheckPropSlotsUnskinned();
+            Check(CauseRig, $"master skeleton bone count unchanged ({boneCount} -> {_master.GetBoneCount()})", _master.GetBoneCount() == boneCount);
+            var mutated = new List<string>();
+            for (int b = 0; b < Math.Min(boneCount, _master.GetBoneCount()); b++)
+            {
+                if (_master.GetBoneName(b) != restsBefore[b].Name || !_master.GetBoneRest(b).IsEqualApprox(restsBefore[b].BoneRest))
+                    mutated.Add(restsBefore[b].Name);
+            }
+            Check(CauseRig, $"driver left every MasterSkeleton bone name and rest untouched (mutated=[{string.Join(",", mutated)}])", mutated.Count == 0);
+        }
+
+        private void FailDependents(string why)
+        {
+            foreach (string cause in new[] { CauseModifier, CauseMapping, CauseFallback, CauseParity })
+                Check(cause, $"checks needing a staged elf avatar cannot run: {why}", false);
+        }
+
+        private JsonObject? CheckLockAndManifest(string manifestPath, string lockPath)
+        {
+            byte[]? manifestBytes = ReadBytes(manifestPath);
+            byte[]? lockBytes = ReadBytes(lockPath);
+            JsonObject? manifest = ParseObject(manifestBytes), resLock = ParseObject(lockBytes);
+            Check(CauseLock, $"{HandoffManifestEnv} names a readable JSON handoff manifest ('{manifestPath}')", manifest != null);
+            Check(CauseLock, $"{ResLockEnv} names a readable JSON godot-res-lock ('{lockPath}')", resLock != null);
+
+            string? manifestSha = manifestBytes == null ? null : Hex(SHA256.HashData(manifestBytes));
+            string? lockedManifestSha = Str(resLock, "handoff_manifest_sha256");
+            Metric("handoff_manifest_sha256", manifestSha ?? "absent");
+            Check(CauseLock, $"sha256(handoff-manifest.json)={manifestSha ?? "absent"} == lock.handoff_manifest_sha256={lockedManifestSha ?? "absent"}",
+                ShaEq(manifestSha, lockedManifestSha));
+            string? kevin = Str(manifest, "kevin_glb_sha256"), lockedKevin = Str(resLock, "source_kevin_glb_sha256");
+            Check(CauseLock, $"lock.source_kevin_glb_sha256={lockedKevin ?? "absent"} == manifest.kevin_glb_sha256={kevin ?? "absent"}", ShaEq(kevin, lockedKevin));
+            string? resPath = Str(resLock, "res_path");
+            Check(CauseLock, $"lock.res_path='{resPath ?? "absent"}' == '{KevinResPath}'", resPath == KevinResPath);
+            bool? fixSilhouette = resLock?["import_settings"] is JsonObject settings && settings["fix_silhouette"] is JsonValue fv && fv.TryGetValue(out bool b) ? b : null;
+            Check(CauseLock, $"lock.import_settings.fix_silhouette={(fixSilhouette?.ToString() ?? "absent")} == false", fixSilhouette == false);
+            string? lockedGodot = Str(resLock, "godot_version");
+            Check(CauseLock, $"lock.godot_version='{lockedGodot ?? "absent"}' == '{LockedGodotVersion}'", lockedGodot == LockedGodotVersion);
+            Godot.Collections.Dictionary info = Engine.GetVersionInfo();
+            string running = $"{info["major"]}.{info["minor"]}.{info["patch"]}", hash = info["hash"].AsString();
+            Metric("godot_running", $"{running}:{hash}");
+            Check(CauseLock, $"running Godot {running} ({hash}) is the locked 4.7.2 build ed1daf0bf", running == "4.7.2" && hash.StartsWith("ed1daf0bf", StringComparison.Ordinal));
+
+            string? liveRes = Sha256File(KevinResPath);
+            string? sidecar = ReadText(KevinResPath + ".sha256")?.Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries) is { Length: > 0 } tok ? tok[0] : null;
+            Metric("res_live_sha256", liveRes ?? "absent");
+            Check(CauseLock, $"{KevinResPath} exists on disk ({ProjectSettings.GlobalizePath(KevinResPath)})", liveRes != null);
+            Check(CauseLock, $"live .res sha256={liveRes ?? "absent"} == lock.res_sha256={Str(resLock, "res_sha256") ?? "absent"}", ShaEq(liveRes, Str(resLock, "res_sha256")));
+            Check(CauseLock, $"live .res sha256 == committed {KevinResPath}.sha256 ({sidecar ?? "absent"})", ShaEq(liveRes, sidecar));
+            return manifest;
+        }
+
+        private void CheckLiveSha(JsonObject? manifest, string label, PackedScene? scene, string file, string? instancedFrom = null)
+        {
+            string cachePath = "res://studio-cache/" + file;
+            string loaded = scene?.ResourcePath ?? "";
+            bool fromCache = loaded == cachePath && (instancedFrom == null || instancedFrom == cachePath);
+            Check(CauseFallback, $"{label}: loaded scene is {cachePath} (resolved '{loaded}'{(instancedFrom != null ? $", instanced '{instancedFrom}'" : "")}; no knight/capsule/pilot fallback)", fromCache);
+            string? live = fromCache ? Sha256File(cachePath) : null;
+            string? want = ManifestSha(manifest, file);
+            Metric($"{label}_live_sha256", live ?? "absent");
+            Check(CauseLiveSha, $"{label}: live on-disk sha256 {live ?? "absent"} == handoff manifest {want ?? "absent"}", ShaEq(live, want));
+        }
+
+        private void CheckMasterTargetsPresent()
+        {
+            var absent = new List<string>();
+            foreach ((_, string m) in SourceProfileToMaster)
+            {
+                if (_master.FindBone(m) < 0)
+                    absent.Add(m);
+            }
+            foreach (string p in PropSlotBones)
+            {
+                if (_master.FindBone(p) < 0)
+                    absent.Add(p);
+            }
+            Check(CauseRig, $"MasterSkeleton carries all 22 mapped targets + 4 prop slots (absent=[{string.Join(",", absent)}])", absent.Count == 0);
+            Check(CauseRig, $"MasterSkeleton node scale {_master.Scale} == (1,1,1)",
+                Mathf.Max(Mathf.Abs(_master.Scale.X - 1f), Mathf.Max(Mathf.Abs(_master.Scale.Y - 1f), Mathf.Abs(_master.Scale.Z - 1f))) <= ScaleTolerance);
+        }
+
+        private async Task CheckDriver()
+        {
+            var overrides = new Dictionary<string, string> { ["idle"] = "idle", ["walk"] = "walk", ["run"] = "run" };
+            var controller = new AnimationController(_model, overrides);
+            await NextFrames(2);
+
+            var modifierNames = new List<string>();
+            SkeletonModifier3D? modifier = null;
+            foreach (Node c in _master.GetChildren())
+            {
+                if (c is not SkeletonModifier3D m)
+                    continue;
+                modifierNames.Add($"{m.Name}:{m.GetType().Name}");
+                if (m.Name == RetargetModifierName)
+                    modifier = m;
+            }
+            Skeleton3D? source = FindNamed<Skeleton3D>(_avatar, SourceSkeletonName);
+            Check(CauseModifier, $"MasterSkeleton has an active SkeletonModifier3D child '{RetargetModifierName}' (children: [{string.Join(",", modifierNames)}])",
+                modifier != null && modifier.Active && modifier.Influence >= 0.999f);
+            Check(CauseModifier, $"a hidden '{SourceSkeletonName}' Skeleton3D exists under the avatar", source != null);
+            Check(CauseModifier, $"'{SourceSkeletonName}' is not an ancestor of MasterSkeleton", source != null && !source.IsAncestorOf(_master));
+            Check(CauseModifier, $"'{SourceSkeletonName}' sits after MasterSkeleton in tree order, hidden, with the 56-bone SkeletonProfileHumanoid ({source?.GetBoneCount() ?? 0} bones)",
+                source != null && source.IsGreaterThan(_master) && !source.IsVisibleInTree() && source.GetBoneCount() == 56);
+            Check(CauseModifier, "FindFirst<Skeleton3D>(model) still finds MasterSkeleton", FindFirst<Skeleton3D>(_model) == _master);
+            Check(CauseModifier, "no RetargetModifier3D reparenting under the avatar", FindFirst<RetargetModifier3D>(_avatar) == null);
+
+            Dictionary<string, string>? map = ReadSourceProfileMap(modifier);
+            var wrong = new List<string>();
+            var unresolved = new List<string>();
+            foreach ((string s, string m) in SourceProfileToMaster)
+            {
+                if (map == null || !map.TryGetValue(s, out string? got) || got != m)
+                    wrong.Add($"{s}->{m}");
+                if (source == null || source.FindBone(s) < 0 || _master.FindBone(m) < 0)
+                    unresolved.Add($"{s}->{m}");
+            }
+            var extra = new List<string>();
+            if (map != null)
+            {
+                foreach (string k in map.Keys)
+                {
+                    if (Array.FindIndex(SourceProfileToMaster, p => p.Source == k) < 0)
+                        extra.Add(k);
+                }
+            }
+            Check(CauseMapping, $"retarget modifier exposes SourceProfileToMaster ({(map == null ? "absent" : $"{map.Count} entries")})", map != null);
+            Check(CauseMapping, $"SourceProfileToMaster is exactly the 22 contract pairs (missing/wrong={wrong.Count} [{string.Join(",", wrong)}], extra=[{string.Join(",", extra)}])",
+                map != null && wrong.Count == 0 && extra.Count == 0);
+            Check(CauseMapping, $"all 22 pairs resolve on SourceSkeleton and MasterSkeleton (unresolved={unresolved.Count})", source != null && unresolved.Count == 0);
+
+            AnimationPlayer? sourcePlayer = null;
+            foreach ((string state, string clip, float speed) in CandidateClips)
+            {
+                controller.Update(true, _forward * speed);
+                await NextFrames(3);
+                var playing = new List<AnimationPlayer>();
+                CollectPlaying(_avatar, playing);
+                AnimationPlayer? driver = source == null ? null : playing.Find(p => DrivesSkeleton(p, source));
+                string played = driver != null ? BareClip(driver.CurrentAnimation) : "";
+                string library = driver != null ? LibraryPath(driver) : "";
+                var baked = new List<string>();
+                foreach (AnimationPlayer p in playing)
+                {
+                    if (DrivesSkeleton(p, _master) && LibraryPath(p) != KevinResPath)
+                        baked.Add($"{p.GetPath()}:{p.CurrentAnimation}<'{LibraryPath(p)}'");
+                }
+                Metric($"{state}_controller_clip", controller.CurrentClip);
+                Check(CauseFallback, $"{state}: an AnimationPlayer actively drives '{SourceSkeletonName}'", driver != null);
+                Check(CauseFallback, $"{state}: actually played clip '{played}' == '{clip}' from AnimationLibrary.ResourcePath '{library}' == '{KevinResPath}'",
+                    driver != null && played == clip && library == KevinResPath);
+                Check(CauseFallback, $"{state}: no baked/fallback clip drives MasterSkeleton (baked=[{string.Join(",", baked)}])", baked.Count == 0);
+                sourcePlayer ??= driver;
+            }
+
+            if (modifier == null || source == null || sourcePlayer == null || map == null)
+            {
+                Check(CauseModifier, "post-modifier all-keyframe parity needs the retarget modifier, SourceSkeleton, its player and the 22-bone map", false);
+                return;
+            }
+            await StepAllKeyframes(source, sourcePlayer);
+        }
+
+        private async Task StepAllKeyframes(Skeleton3D source, AnimationPlayer player)
+        {
+            int hips = _master.FindBone("Hips"), srcHips = source.FindBone("Hips");
+            float hipsScale = source.GetBoneGlobalRest(srcHips).Origin.Y is var sy && Mathf.Abs(sy) > 1e-6f ? _master.GetBoneGlobalRest(hips).Origin.Y / sy : float.NaN;
+            float[] srcRestBend = new float[2], tgtRestBend = new float[2];
+            for (int s = 0; s < 2; s++)
+            {
+                srcRestBend[s] = Bend(source, ElbowChains[s].Source, rest: true);
+                tgtRestBend[s] = Bend(_master, ElbowChains[s].Master, rest: true);
+                Metric($"rest_bend_deg_{ElbowChains[s].Side}", $"src={srcRestBend[s]:F4},tgt={tgtRestBend[s]:F4}");
+            }
+            float hipsDrift = 0f, nonHipsLoc = 0f, scaleErr = 0f, propLoc = 0f;
+            string nonHipsWorst = "", scaleWorst = "";
+            float[] twistMax = new float[2];
+            Vector3 hipsWorstTgt = Vector3.Zero, hipsWorstSrc = Vector3.Zero;
+            _master.SkeletonUpdated += CaptureMasterSnapshot;
+            try
+            {
+                foreach ((_, string clip, _) in CandidateClips)
+                {
+                    string? name = FindClip(player, clip);
+                    Animation? anim = name != null ? player.GetAnimation(name) : null;
+                    List<double> keys = anim != null ? KeyTimes(anim) : new List<double>();
+                    float[] maxTotal = new float[2], maxExcursion = new float[2], src0 = new float[2], tgt0 = new float[2];
+                    int observed = 0;
+                    if (name != null)
+                    {
+                        player.Play(name, 0);
+                        player.Pause();
+                    }
+                    for (int k = 0; k < keys.Count; k++)
+                    {
+                        // A looping clip's last key at t == length wraps to t = 0 on seek; sample it 0.1 ms earlier instead.
+                        double t = anim!.LoopMode != Animation.LoopModeEnum.None && keys[k] >= anim.Length ? anim.Length - 1e-4 : keys[k];
+                        player.Seek(t, true);
+                        if (!await ObserveMaster(source))
+                            continue;
+                        observed++;
+                        Transform3D[] local = _masterSnapshot!, global = _masterGlobalSnapshot!;
+                        var line = new List<string>();
+                        for (int s = 0; s < 2; s++)
+                        {
+                            float src = Bend(source, ElbowChains[s].Source, rest: false);
+                            float tgt = BendFrom(global, ElbowChains[s].Master);
+                            if (k == 0)
+                            {
+                                src0[s] = src;
+                                tgt0[s] = tgt;
+                            }
+                            maxTotal[s] = NanMax(maxTotal[s], Mathf.Abs(tgt - src));
+                            maxExcursion[s] = NanMax(maxExcursion[s], Mathf.Abs((tgt - tgt0[s]) - (src - src0[s])));
+                            int arm = _master.FindBone(ElbowChains[s].Master[0]);
+                            Quaternion q = _master.GetBoneRest(arm).Basis.GetRotationQuaternion().Inverse() * local[arm].Basis.GetRotationQuaternion();
+                            twistMax[s] = NanMax(twistMax[s], Mathf.Abs(Mathf.RadToDeg(Mathf.Wrap(2f * Mathf.Atan2(q.Y, q.W), -Mathf.Pi, Mathf.Pi))));
+                            line.Add($"{ElbowChains[s].Side}: src_total={src:F4} tgt_total={tgt:F4} source_native_delta_deg={src - srcRestBend[s]:F4} target_native_delta_deg={tgt - tgtRestBend[s]:F4}");
+                        }
+                        GD.Print($"{Tag} KEY {clip}[{k}/{keys.Count}] t={keys[k]:F4} {string.Join(" | ", line)}");
+
+                        Vector3 srcDelta = source.GetBoneGlobalPose(srcHips).Origin - source.GetBoneGlobalRest(srcHips).Origin;
+                        Vector3 tgtDelta = global[hips].Origin - _master.GetBoneGlobalRest(hips).Origin;
+                        float drift = tgtDelta.DistanceTo(srcDelta * hipsScale);
+                        if (!(drift <= hipsDrift))
+                        {
+                            hipsWorstTgt = tgtDelta;
+                            hipsWorstSrc = srcDelta * hipsScale;
+                        }
+                        hipsDrift = NanMax(hipsDrift, drift);
+                        for (int b = 0; b < local.Length; b++)
+                        {
+                            Vector3 sc = local[b].Basis.Scale;
+                            float se = Mathf.Max(Mathf.Abs(sc.X - 1f), Mathf.Max(Mathf.Abs(sc.Y - 1f), Mathf.Abs(sc.Z - 1f)));
+                            if (!(se <= scaleErr))
+                            {
+                                scaleErr = float.IsNaN(se) ? float.PositiveInfinity : se;
+                                scaleWorst = _master.GetBoneName(b);
+                            }
+                            if (b == hips)
+                                continue;
+                            float d = local[b].Origin.DistanceTo(_master.GetBoneRest(b).Origin);
+                            if (!(d <= nonHipsLoc))
+                            {
+                                nonHipsLoc = float.IsNaN(d) ? float.PositiveInfinity : d;
+                                nonHipsWorst = _master.GetBoneName(b);
+                            }
+                            if (Array.IndexOf(PropSlotBones, _master.GetBoneName(b)) >= 0)
+                                propLoc = NanMax(propLoc, d);
+                        }
+                    }
+                    Check(CauseParity, $"{clip}: stepped every keyframe 0..N-1 post-modifier (N={keys.Count}, observed={observed})", keys.Count > 0 && observed == keys.Count);
+                    for (int s = 0; s < 2; s++)
+                    {
+                        string side = ElbowChains[s].Side;
+                        Metric($"{clip}_{side}_max_total_bend_diff_deg", maxTotal[s].ToString("F4"));
+                        Metric($"{clip}_{side}_max_excursion_diff_deg", maxExcursion[s].ToString("F4"));
+                        Check(CauseParity, $"{clip} {side}: max |target_total_bend - source_total_bend| = {maxTotal[s]:F4} deg <= {BendToleranceDeg}",
+                            observed > 0 && maxTotal[s] <= BendToleranceDeg);
+                        Check(CauseParity, $"{clip} {side}: max time-matched excursion diff from t=0 = {maxExcursion[s]:F4} deg <= {BendToleranceDeg}",
+                            observed > 0 && maxExcursion[s] <= BendToleranceDeg);
+                    }
+                }
+            }
+            finally
+            {
+                _master.SkeletonUpdated -= CaptureMasterSnapshot;
+            }
+            Metric("hips_drift_mm", (hipsDrift * 1000f).ToString("F4"));
+            Metric("hips_worst_delta_m", $"tgt={hipsWorstTgt},src_scaled={hipsWorstSrc}");
+            Metric("non_hips_loc_max_mm", (nonHipsLoc * 1000f).ToString("F5"));
+            Metric("bone_scale_max_err", scaleErr.ToString("E2"));
+            Metric("arm_ytwist_max_deg", $"L={twistMax[0]:F3},R={twistMax[1]:F3}");
+            GD.Print($"{Tag} INFO Arm Y-twist post-modifier max L={twistMax[0]:F3} deg R={twistMax[1]:F3} deg (twist modifier only if > 20 deg)");
+            Check(CauseRig, $"Hips world drift vs scaled source ({hipsScale:F4}x) = {hipsDrift * 1000f:F4} mm <= 0.1", hipsDrift <= HipsDriftToleranceM);
+            Check(CauseRig, $"every non-hips master bone local translation = rest (max {nonHipsLoc * 1000f:F5} mm at '{nonHipsWorst}' <= 0.01)", nonHipsLoc <= NonHipsLocToleranceM);
+            Check(CauseRig, $"every master bone |scale_axis - 1| = {scaleErr:E2} (worst '{scaleWorst}') <= 1e-4, never zeroed", scaleErr <= ScaleTolerance);
+            Check(CauseRig, $"prop slots [{string.Join(",", PropSlotBones)}] keep invariant local translation (max {propLoc * 1000f:F5} mm)", propLoc <= NonHipsLocToleranceM);
+        }
+
+        private void CheckPropSlotsUnskinned()
+        {
+            var meshes = new List<MeshInstance3D>();
+            CollectMeshes(_avatar, meshes);
+            var counts = new List<string>();
+            int total = 0;
+            foreach (string bone in PropSlotBones)
+            {
+                int n = 0;
+                foreach (MeshInstance3D m in meshes)
+                    n += SkinnedVertices(m, bone);
+                counts.Add($"{bone}={n}");
+                total += n;
+            }
+            Check(CauseRig, $"prop slots carry 0 skinned vertices ({string.Join(",", counts)}; {meshes.Count} meshes)", total == 0 && meshes.Count > 0);
+        }
+
+        private static int SkinnedVertices(MeshInstance3D mesh, string bone)
+        {
+            if (mesh.Skin == null || mesh.Mesh is not ArrayMesh am)
+                return 0;
+            Skeleton3D? skel = mesh.GetNodeOrNull<Skeleton3D>(mesh.Skeleton);
+            var binds = new HashSet<int>();
+            for (int i = 0; i < mesh.Skin.GetBindCount(); i++)
+            {
+                string name = mesh.Skin.GetBindName(i);
+                if (name == bone || (string.IsNullOrEmpty(name) && skel != null && skel.GetBoneName(mesh.Skin.GetBindBone(i)) == bone))
+                    binds.Add(i);
+            }
+            if (binds.Count == 0)
+                return 0;
+            int count = 0;
+            for (int s = 0; s < am.GetSurfaceCount(); s++)
+            {
+                Godot.Collections.Array arrays = am.SurfaceGetArrays(s);
+                int[] bones = arrays[(int)Mesh.ArrayType.Bones].AsInt32Array();
+                float[] weights = arrays[(int)Mesh.ArrayType.Weights].AsFloat32Array();
+                int verts = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array().Length;
+                if (verts == 0 || bones.Length != weights.Length || bones.Length % verts != 0)
+                    continue;
+                int per = bones.Length / verts;
+                for (int v = 0; v < verts; v++)
+                {
+                    for (int j = 0; j < per; j++)
+                    {
+                        if (weights[v * per + j] > 0f && binds.Contains(bones[v * per + j]))
+                        {
+                            count++;
+                            break;
+                        }
+                    }
+                }
+            }
+            return count;
+        }
+
+        private static float Bend(Skeleton3D skel, string[] chain, bool rest)
+        {
+            var pts = new Vector3[3];
+            for (int i = 0; i < 3; i++)
+            {
+                int b = skel.FindBone(chain[i]);
+                if (b < 0)
+                    return float.NaN;
+                pts[i] = (rest ? skel.GetBoneGlobalRest(b) : skel.GetBoneGlobalPose(b)).Origin;
+            }
+            return BendDeg(pts[0], pts[1], pts[2]);
+        }
+
+        private float BendFrom(Transform3D[] global, string[] chain)
+        {
+            int a = _master.FindBone(chain[0]), f = _master.FindBone(chain[1]), h = _master.FindBone(chain[2]);
+            return a < 0 || f < 0 || h < 0 ? float.NaN : BendDeg(global[a].Origin, global[f].Origin, global[h].Origin);
+        }
+
+        /// <summary>The contract's coordinate-free elbow angle: angle(normalize(ForeArm - Arm), normalize(Hand - ForeArm)).</summary>
+        public static float BendDeg(Vector3 arm, Vector3 foreArm, Vector3 hand) =>
+            Mathf.RadToDeg((foreArm - arm).Normalized().AngleTo((hand - foreArm).Normalized()));
+
+        // NaN never wins Mathf.Max silently: it poisons the running max so the gate fails.
+        private static float NanMax(float a, float b) => float.IsNaN(a) || float.IsNaN(b) ? float.PositiveInfinity : Mathf.Max(a, b);
+
+        public static List<double> KeyTimes(Animation anim)
+        {
+            var times = new SortedSet<double>();
+            for (int t = 0; t < anim.GetTrackCount(); t++)
+            {
+                for (int k = 0; k < anim.TrackGetKeyCount(t); k++)
+                    times.Add(Math.Round(anim.TrackGetKeyTime(t, k), 6));
+            }
+            return new List<double>(times);
+        }
+
+        private static string? FindClip(AnimationPlayer player, string clip)
+        {
+            foreach (string name in player.GetAnimationList())
+            {
+                StringName lib = player.FindAnimationLibrary(player.GetAnimation(name));
+                if (BareClip(name) == clip && player.HasAnimationLibrary(lib) && player.GetAnimationLibrary(lib).ResourcePath == KevinResPath)
+                    return name;
+            }
+            return null;
+        }
+
+        private void CaptureMasterSnapshot()
+        {
+            int n = _master.GetBoneCount();
+            var local = new Transform3D[n];
+            var global = new Transform3D[n];
+            for (int b = 0; b < n; b++)
+            {
+                local[b] = _master.GetBonePose(b);
+                global[b] = _master.GetBoneGlobalPose(b);
+            }
+            _masterSnapshot = local;
+            _masterGlobalSnapshot = global;
+        }
+
+        /// <summary>Waits for the master's next skeleton_updated (emitted after every SkeletonModifier3D ran); caller subscribes <see cref="CaptureMasterSnapshot"/>.</summary>
+        private async Task<bool> ObserveMaster(Skeleton3D? source)
+        {
+            // Contract v2.2 names this call; the snapshot itself comes from skeleton_updated, after every modifier ran.
+#pragma warning disable CS0618
+            source?.ForceUpdateAllBoneTransforms();
+            _masterSnapshot = null;
+            _master.ForceUpdateAllBoneTransforms();
+#pragma warning restore CS0618
+            for (int f = 0; f < 4 && _masterSnapshot == null; f++)
+                await NextFrames(1);
+            return _masterSnapshot != null && _masterGlobalSnapshot != null;
+        }
+
+        /// <summary>
+        /// Proves the post-modifier read path on this engine before trusting it: a built-in LookAtModifier3D aims LeftForeArm at a
+        /// target ~90 deg off its rest direction, and the skeleton_updated snapshot must show the aimed pose, not the pre-modifier one.
+        /// </summary>
+        private async Task SnapshotSelfTest()
+        {
+            int fa = _master.FindBone("LeftForeArm");
+            if (!Check(CauseSnapshot, "snapshot self-test bone LeftForeArm exists", fa >= 0))
+                return;
+            Transform3D before = _master.GetBoneGlobalPose(fa);
+            Vector3 boneDir = before.Basis.Y.Normalized();
+            Vector3 side = boneDir.Cross(Vector3.Up).LengthSquared() > 1e-4f ? boneDir.Cross(Vector3.Up).Normalized() : boneDir.Cross(Vector3.Right).Normalized();
+            Vector3 targetLocal = before.Origin + side * 0.5f;
+            var target = new Node3D { Name = "SnapshotProbeTarget" };
+            _master.AddChild(target);
+            target.Position = targetLocal;
+            var probe = new LookAtModifier3D
+            {
+                Name = "SnapshotProbeModifier",
+                BoneName = "LeftForeArm",
+                ForwardAxis = SkeletonModifier3D.BoneAxis.PlusY,
+                PrimaryRotationAxis = Vector3.Axis.Z,
+                UseSecondaryRotation = true,
+                Duration = 0f,
+            };
+            _master.AddChild(probe);
+            probe.TargetNode = probe.GetPathTo(target);
+            _master.SkeletonUpdated += CaptureMasterSnapshot;
+            bool seen;
+            try
+            {
+                seen = await ObserveMaster(null) && await ObserveMaster(null);
+            }
+            finally
+            {
+                _master.SkeletonUpdated -= CaptureMasterSnapshot;
+                _master.RemoveChild(probe);
+                probe.QueueFree();
+                target.QueueFree();
+            }
+            Vector3 want = (targetLocal - before.Origin).Normalized();
+            float preDeg = Mathf.RadToDeg(boneDir.AngleTo(want));
+            float postDeg = seen ? Mathf.RadToDeg(_masterGlobalSnapshot![fa].Basis.Y.Normalized().AngleTo(want)) : float.NaN;
+            _master.ResetBonePoses();
+            Metric("snapshot_selftest_deg", $"pre={preDeg:F2},post={postDeg:F2}");
+            Check(CauseSnapshot, $"skeleton_updated snapshot shows the post-modifier pose (LeftForeArm aim error {postDeg:F2} deg <= 2, pre-modifier {preDeg:F2} deg >= 20)",
+                seen && postDeg <= 2f && preDeg >= 20f);
+        }
+
+        private static string BareClip(string name) => name.Contains('/') ? name[(name.LastIndexOf('/') + 1)..] : name;
+
+        private static string LibraryPath(AnimationPlayer p)
+        {
+            string current = p.CurrentAnimation;
+            if (string.IsNullOrEmpty(current) || !p.HasAnimation(current))
+                return "";
+            StringName lib = p.FindAnimationLibrary(p.GetAnimation(current));
+            return p.HasAnimationLibrary(lib) ? p.GetAnimationLibrary(lib).ResourcePath : "";
+        }
+
+        private static bool DrivesSkeleton(AnimationPlayer p, Skeleton3D skel)
+        {
+            string current = p.CurrentAnimation;
+            Node? root = p.GetNodeOrNull(p.RootNode);
+            if (root == null || string.IsNullOrEmpty(current) || !p.HasAnimation(current))
+                return false;
+            Animation anim = p.GetAnimation(current);
+            for (int t = 0; t < anim.GetTrackCount(); t++)
+            {
+                if (anim.TrackGetType(t) is not (Animation.TrackType.Position3D or Animation.TrackType.Rotation3D or Animation.TrackType.Scale3D))
+                    continue;
+                NodePath path = anim.TrackGetPath(t);
+                if (root.GetNodeOrNull(new NodePath(path.GetConcatenatedNames())) == skel)
+                    return true;
+            }
+            return false;
+        }
+
+        private static void CollectPlaying(Node node, List<AnimationPlayer> into)
+        {
+            if (node is AnimationPlayer p && p.IsPlaying())
+                into.Add(p);
+            foreach (Node c in node.GetChildren())
+                CollectPlaying(c, into);
+        }
+
+        private static T? FindNamed<T>(Node node, string name) where T : Node
+        {
+            if (node is T hit && node.Name == name)
+                return hit;
+            foreach (Node c in node.GetChildren())
+            {
+                if (FindNamed<T>(c, name) is { } found)
+                    return found;
+            }
+            return null;
+        }
+
+        private static Dictionary<string, string>? ReadSourceProfileMap(GodotObject? modifier)
+        {
+            if (modifier == null)
+                return null;
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic |
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
+            Type type = modifier.GetType();
+            object? raw = type.GetProperty(nameof(SourceProfileToMaster), flags)?.GetValue(modifier) ??
+                type.GetField(nameof(SourceProfileToMaster), flags)?.GetValue(modifier);
+            if (raw == null && modifier.Get(nameof(SourceProfileToMaster)) is { VariantType: Variant.Type.Dictionary } v)
+                raw = v.AsGodotDictionary();
+            var map = new Dictionary<string, string>(StringComparer.Ordinal);
+            switch (raw)
+            {
+                case Godot.Collections.Dictionary gd:
+                    foreach (KeyValuePair<Variant, Variant> kv in gd)
+                        map[kv.Key.AsString()] = kv.Value.AsString();
+                    return map;
+                case IEnumerable<KeyValuePair<string, string>> pairs:
+                    foreach (KeyValuePair<string, string> kv in pairs)
+                        map[kv.Key] = kv.Value;
+                    return map;
+                case IEnumerable<(string, string)> tuples:
+                    foreach ((string k, string val) in tuples)
+                        map[k] = val;
+                    return map;
+                default:
+                    return null;
+            }
+        }
+
+        private static string? ManifestSha(JsonObject? manifest, string file)
+        {
+            string stem = System.IO.Path.GetFileNameWithoutExtension(file);
+            JsonNode? entry = manifest?["files"] is JsonObject files ? files[file] : null;
+            return (entry is JsonObject eo ? Str(eo, "sha256") : entry is JsonValue ev && ev.TryGetValue(out string? es) ? es : null) ??
+                Str(manifest, stem + "_sha256") ?? Str(manifest, stem + "_glb_sha256");
+        }
+
+        private static string? Str(JsonObject? obj, string key) =>
+            obj != null && obj.TryGetPropertyValue(key, out JsonNode? n) && n is JsonValue v && v.TryGetValue(out string? s) ? s : null;
+
+        private static bool ShaEq(string? a, string? b) =>
+            a is { Length: 64 } && b is { Length: 64 } && string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
+        private static string Hex(byte[] digest) => Convert.ToHexString(digest).ToLowerInvariant();
+
+        private static string Globalize(string path) =>
+            path.StartsWith("res://", StringComparison.Ordinal) || path.StartsWith("user://", StringComparison.Ordinal) ? ProjectSettings.GlobalizePath(path) : path;
+
+        private static byte[]? ReadBytes(string path)
+        {
+            if (string.IsNullOrEmpty(path))
+                return null;
+            string abs = Globalize(path);
+            return System.IO.File.Exists(abs) ? System.IO.File.ReadAllBytes(abs) : null;
+        }
+
+        private static string? ReadText(string path) => ReadBytes(path) is { } b ? System.Text.Encoding.UTF8.GetString(b) : null;
+
+        private static string? Sha256File(string path) => ReadBytes(path) is { } b ? Hex(SHA256.HashData(b)) : null;
+
+        private static JsonObject? ParseObject(byte[]? bytes)
+        {
+            if (bytes == null)
+                return null;
+            try
+            {
+                return JsonNode.Parse(bytes) as JsonObject;
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                return null;
             }
         }
     }
