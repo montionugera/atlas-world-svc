@@ -810,6 +810,8 @@ namespace AtlasWorld.Client.World
             {
                 _probeChecks++;
                 _probeFails += ok ? 0 : 1;
+                if (!ok)
+                    _probeFailed.Add(name);
                 GD.Print($"{Tag} PROBE {(ok ? "pass" : "fail")} {name}");
                 return ok;
             }
@@ -1167,6 +1169,16 @@ namespace AtlasWorld.Client.World
         public const string CauseException = "probe_exception";
         public const string CauseClip = "res_clip_track_contract_violated";
         public const string CauseMotion = "post_modifier_motion_signature_mismatch";
+        public const string CausePosture = "post_modifier_posture_or_foot_pitch_violated";
+        private const float NonArmRestToleranceDeg = 0.5f;
+        private const float NonArmDeltaToleranceDeg = 0.5f;
+        private const float SourceRestToleranceDeg = 1e-3f;
+        private const float FootPitchToleranceDeg = 3.0f;
+        private const float ToeDyToleranceMm = 5.0f;
+        private const float SagParityToleranceDeg = 2.0f;
+        private const float HandLateralMinM = 0.05f;
+        private const float MinPostureVectorM = 1e-4f;
+        private static readonly Vector3 NaN3 = new(float.NaN, float.NaN, float.NaN);
         private const string Unmeasured = "unmeasured";
         private const double SeekToleranceS = 1e-6;
         private const float MotionToleranceDeg = 0.5f;
@@ -1198,6 +1210,19 @@ namespace AtlasWorld.Client.World
             ("L", new[] { "LeftUpperArm", "LeftLowerArm", "LeftHand" }, new[] { "LeftArm", "LeftForeArm", "LeftHand" }),
             ("R", new[] { "RightUpperArm", "RightLowerArm", "RightHand" }, new[] { "RightArm", "RightForeArm", "RightHand" }),
         };
+        private static readonly string[] ArmSourceBones = { "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand" };
+        public static readonly int[] NonArmPairs = BuildNonArmPairs();
+
+        private static int[] BuildNonArmPairs()
+        {
+            var idx = new List<int>();
+            for (int i = 0; i < SourceProfileToMaster.Length; i++)
+            {
+                if (Array.IndexOf(ArmSourceBones, SourceProfileToMaster[i].Source) < 0)
+                    idx.Add(i);
+            }
+            return idx.ToArray();
+        }
 
         private bool _candidate;
         private string _cause = LegacyCause;
@@ -1205,6 +1230,7 @@ namespace AtlasWorld.Client.World
         private Transform3D[]? _masterSnapshot;
         private Transform3D[]? _masterGlobalSnapshot;
         private int _probeChecks, _probeFails;
+        private readonly List<string> _probeFailed = new();
 
         public static bool CandidateRequested() =>
             !string.IsNullOrEmpty(OS.GetEnvironment(HandoffManifestEnv)) || !string.IsNullOrEmpty(OS.GetEnvironment(ResLockEnv));
@@ -1457,6 +1483,7 @@ namespace AtlasWorld.Client.World
             {
                 Check(CauseModifier, "post-modifier all-keyframe parity needs the retarget modifier, SourceSkeleton, one driver for all 3 states and the 22-bone map", false);
                 ReportRigStats(new RigStats(), CauseModifier);
+                ReportPosture(new RigStats(), CauseModifier);
                 return;
             }
             await StepAllKeyframes(source, played);
@@ -1472,6 +1499,41 @@ namespace AtlasWorld.Client.World
             public string NonHipsWorst = "", ScaleWorst = "", PropWorst = "", MotionWorst = "";
             public Vector3 HipsWorstTgt, HipsWorstSrc;
             public readonly float[] TwistMax = new float[2];
+
+            public int RestObserved, IdleObserved, KeyObserved;
+            public float SourceRestDeg, NonArmRestDeg, NonArmDeltaDeg, IdleFootPitchDeg, IdleToeDyMm, IdleTrunkSagDeg, IdleUpperSpineSagDeg;
+            public float MinLeftHandLateralM = float.PositiveInfinity, MaxRightHandLateralM = float.NegativeInfinity;
+            public string NonArmRestWorst = "", NonArmDeltaWorst = "";
+
+            public void AddRest(float sourceRestDeg, (float Deg, int Worst) rest)
+            {
+                RestObserved++;
+                SourceRestDeg = NanMax(SourceRestDeg, sourceRestDeg);
+                if (!(rest.Deg <= NonArmRestDeg))
+                    NonArmRestWorst = PairName(rest.Worst);
+                NonArmRestDeg = NanMax(NonArmRestDeg, rest.Deg);
+            }
+
+            public void AddKey((float Deg, int Worst) delta, string where, float leftLateralM, float rightLateralM)
+            {
+                KeyObserved++;
+                if (!(delta.Deg <= NonArmDeltaDeg))
+                    NonArmDeltaWorst = $"{where}:{PairName(delta.Worst)}";
+                NonArmDeltaDeg = NanMax(NonArmDeltaDeg, delta.Deg);
+                MinLeftHandLateralM = NanMin(MinLeftHandLateralM, leftLateralM);
+                MaxRightHandLateralM = NanMax(MaxRightHandLateralM, rightLateralM);
+            }
+
+            public void AddIdle(float footPitchDeg, float toeDyMm, float trunkSagDeg, float upperSpineSagDeg)
+            {
+                IdleObserved++;
+                IdleFootPitchDeg = NanMax(IdleFootPitchDeg, footPitchDeg);
+                IdleToeDyMm = NanMax(IdleToeDyMm, toeDyMm);
+                IdleTrunkSagDeg = NanMax(IdleTrunkSagDeg, trunkSagDeg);
+                IdleUpperSpineSagDeg = NanMax(IdleUpperSpineSagDeg, upperSpineSagDeg);
+            }
+
+            private static string PairName(int i) => i >= 0 && i < SourceProfileToMaster.Length ? $"{SourceProfileToMaster[i].Source}->{SourceProfileToMaster[i].Master}" : "?";
         }
 
         private async Task StepAllKeyframes(Skeleton3D source, List<PlayedClip> clips)
@@ -1496,6 +1558,22 @@ namespace AtlasWorld.Client.World
                 srcIdx[i] = source.FindBone(SourceProfileToMaster[i].Source);
                 tgtIdx[i] = _master.FindBone(SourceProfileToMaster[i].Master);
             }
+            var srcRestW = new Quaternion[n];
+            var tgtRestW = new Quaternion[n];
+            var nanQ = new Quaternion(float.NaN, float.NaN, float.NaN, float.NaN);
+            for (int i = 0; i < n; i++)
+            {
+                srcRestW[i] = srcIdx[i] < 0 ? nanQ : (source.GlobalTransform.Basis * source.GetBoneGlobalRest(srcIdx[i]).Basis).GetRotationQuaternion();
+                tgtRestW[i] = tgtIdx[i] < 0 ? nanQ : (_master.GlobalTransform.Basis * _master.GetBoneGlobalRest(tgtIdx[i]).Basis).GetRotationQuaternion();
+            }
+            int mLFoot = _master.FindBone("LeftFoot"), mLToe = _master.FindBone("LeftToeBase"), mRFoot = _master.FindBone("RightFoot"), mRToe = _master.FindBone("RightToeBase");
+            int mNeck = _master.FindBone("neck"), mSpine = _master.FindBone("Spine"), mLHand = _master.FindBone("LeftHand"), mRHand = _master.FindBone("RightHand");
+            int sNeck = source.FindBone("Neck"), sUpperChest = source.FindBone("UpperChest");
+            Vector3 MPos(Transform3D[]? g, int b) => b < 0 ? NaN3 : _master.GlobalTransform * (g == null ? _master.GetBoneGlobalRest(b) : g[b]).Origin;
+            Vector3 SPos(bool rest, int b) => b < 0 ? NaN3 : source.GlobalTransform * (rest ? source.GetBoneGlobalRest(b) : source.GetBoneGlobalPose(b)).Origin;
+            Vector3 leftAxis = LeftAxis(MPos(null, _master.FindBone("LeftArm")), MPos(null, _master.FindBone("RightArm")));
+            var fwd = new Vector3(_forward.X, 0f, _forward.Z);
+            fwd = fwd.Length() > MinPostureVectorM ? fwd.Normalized() : NaN3;
             _master.SkeletonUpdated += CaptureMasterSnapshot;
             try
             {
@@ -1519,6 +1597,8 @@ namespace AtlasWorld.Client.World
                     var tgtHipsW = new List<Vector3>();
                     int observed = 0;
                     double posWorst = 0;
+                    float clipDelta = 0f;
+                    string clipDeltaWorst = "";
                     Animation.LoopModeEnum loop = anim.LoopMode;
                     anim.LoopMode = Animation.LoopModeEnum.None;
                     try
@@ -1565,6 +1645,23 @@ namespace AtlasWorld.Client.World
                             tgtW.Add(tw);
                             srcL.Add(sl);
 
+                            (float Deg, int Worst) delta = NonArmDeltaDeg(srcRestW, sw, tgtRestW, tw);
+                            if (!(delta.Deg <= clipDelta))
+                                clipDeltaWorst = $"{SourceProfileToMaster[Math.Max(delta.Worst, 0)].Source}@k{k}";
+                            clipDelta = NanMax(clipDelta, delta.Deg);
+                            st.AddKey(delta, $"{clip}@k{k}", HandLateralM(MPos(global, mLHand), MPos(global, hips), leftAxis),
+                                HandLateralM(MPos(global, mRHand), MPos(global, hips), leftAxis));
+                            if (clip == "Idle")
+                            {
+                                Vector3 lv = MPos(global, mLToe) - MPos(global, mLFoot), lr = MPos(null, mLToe) - MPos(null, mLFoot);
+                                Vector3 rv = MPos(global, mRToe) - MPos(global, mRFoot), rr = MPos(null, mRToe) - MPos(null, mRFoot);
+                                st.AddIdle(NanMax(FootPitchDiffDeg(lv, lr), FootPitchDiffDeg(rv, rr)), NanMax(ToeDyMm(lv, lr), ToeDyMm(rv, rr)),
+                                    SagParityDeg(MPos(global, mNeck) - MPos(global, hips), MPos(null, mNeck) - MPos(null, hips),
+                                        SPos(false, sNeck) - SPos(false, srcHips), SPos(true, sNeck) - SPos(true, srcHips), fwd),
+                                    SagParityDeg(MPos(global, mNeck) - MPos(global, mSpine), MPos(null, mNeck) - MPos(null, mSpine),
+                                        SPos(false, sNeck) - SPos(false, sUpperChest), SPos(true, sNeck) - SPos(true, sUpperChest), fwd));
+                            }
+
                             Vector3 srcDelta = WorldDelta(source.GlobalTransform, source.GetBoneGlobalRest(srcHips), source.GetBoneGlobalPose(srcHips));
                             Vector3 tgtDelta = WorldDelta(_master.GlobalTransform, _master.GetBoneGlobalRest(hips), global[hips]);
                             srcHipsW.Add(srcDelta);
@@ -1609,6 +1706,9 @@ namespace AtlasWorld.Client.World
                     }
                     st.TotalObserved += observed;
                     bool measured = observed > 0;
+                    Metric($"{clip}_non_arm_world_delta_max_diff_deg", measured ? clipDelta.ToString("F4") : Unmeasured);
+                    Check(CausePosture, $"P2 {clip}: 16 non-arm pairs world delta-from-rest parity max {(measured ? clipDelta.ToString("F4") : Unmeasured)} deg at '{clipDeltaWorst}' <= {NonArmDeltaToleranceDeg}",
+                        measured && clipDelta <= NonArmDeltaToleranceDeg);
                     Check(CauseParity, $"{clip}: stepped every keyframe 0..N-1 post-modifier (N={keys.Count}, observed={observed})", keys.Count > 0 && observed == keys.Count);
                     Metric($"{clip}_seek_pos_max_err", keys.Count > 0 ? posWorst.ToString("E2") : Unmeasured);
                     Check(CauseClip, $"{clip}: Seek(t, true) under LoopMode=None lands on every exact key incl. t == anim.Length (max |CurrentAnimationPosition - t| = {posWorst:E2} <= 1e-6)",
@@ -1673,12 +1773,72 @@ namespace AtlasWorld.Client.World
                         Metric($"{clip}_cyclic_seam", Unmeasured);
                     }
                 }
+
+                // Gate P1: the driver stays paused with its clip assigned (AnimationController never re-plays a paused Kevin player).
+                AnimationPlayer driver = clips[0].Player;
+                driver.Pause();
+                source.ResetBonePoses();
+                if (await ObserveMaster(source))
+                {
+                    float srcRest = 0f;
+                    for (int i = 0; i < n; i++)
+                    {
+                        srcRest = NanMax(srcRest, srcIdx[i] < 0 ? float.NaN :
+                            (float)Mathf.RadToDeg(QuatAngle(source.GetBoneGlobalRest(srcIdx[i]).Basis.GetRotationQuaternion(), source.GetBoneGlobalPose(srcIdx[i]).Basis.GetRotationQuaternion())));
+                    }
+                    if (driver.IsPlaying() || string.IsNullOrEmpty(driver.AssignedAnimation))
+                        srcRest = float.PositiveInfinity;
+                    Transform3D[] restGlobal = _masterGlobalSnapshot!;
+                    var tw = new Quaternion[n];
+                    for (int i = 0; i < n; i++)
+                        tw[i] = tgtIdx[i] < 0 ? nanQ : (_master.GlobalTransform.Basis * restGlobal[tgtIdx[i]].Basis).GetRotationQuaternion();
+                    st.AddRest(srcRest, NonArmRestDeg(tgtRestW, tw));
+                }
             }
             finally
             {
                 _master.SkeletonUpdated -= CaptureMasterSnapshot;
             }
             ReportRigStats(st, CauseRig);
+            ReportPosture(st, CausePosture);
+        }
+
+        /// <summary>Posture gates P1-P4; each fails closed on its own counter (rest / all keys / Idle keys) and on any non-finite value.</summary>
+        private void ReportPosture(RigStats st, string cause, string prefix = "")
+        {
+            bool r = st.RestObserved > 0, k = st.KeyObserved > 0, idle = st.IdleObserved > 0;
+            string R(float v, string f = "F4") => r ? v.ToString(f) : Unmeasured;
+            string K(float v, string f = "F4") => k ? v.ToString(f) : Unmeasured;
+            string I(float v, string f = "F4") => idle ? v.ToString(f) : Unmeasured;
+            Metric(prefix + "rest_observed", st.RestObserved.ToString());
+            Metric(prefix + "posture_observed_keys", st.KeyObserved.ToString());
+            Metric(prefix + "idle_observed_keys", st.IdleObserved.ToString());
+            Metric(prefix + "source_rest_rot_max_deg", R(st.SourceRestDeg, "F6"));
+            Metric(prefix + "non_arm_rest_rot_max_deg", R(st.NonArmRestDeg));
+            Metric(prefix + "non_arm_world_delta_max_diff_deg", K(st.NonArmDeltaDeg));
+            Metric(prefix + "Idle_foot_pitch_abs_max_deg", I(st.IdleFootPitchDeg));
+            Metric(prefix + "Idle_foot_toe_dy_max_mm", I(st.IdleToeDyMm));
+            Metric(prefix + "Idle_trunk_sag_parity_max_deg", I(st.IdleTrunkSagDeg));
+            Metric(prefix + "Idle_upper_spine_sag_parity_max_deg", I(st.IdleUpperSpineSagDeg));
+            Metric(prefix + "min_left_hand_lateral_m", K(st.MinLeftHandLateralM));
+            Metric(prefix + "max_right_hand_lateral_m", K(st.MaxRightHandLateralM));
+            Check(cause, $"P1-src: paused SourceAnimationPlayer + ResetBonePoses() left SourceSkeleton at rest (22 mapped bones max {R(st.SourceRestDeg, "F6")} deg <= {SourceRestToleranceDeg})",
+                r && st.SourceRestDeg <= SourceRestToleranceDeg);
+            Check(cause, $"P1: source at rest -> 16 non-arm master bones keep world rest rotation (max {R(st.NonArmRestDeg)} deg at '{st.NonArmRestWorst}' <= {NonArmRestToleranceDeg})",
+                r && st.NonArmRestDeg <= NonArmRestToleranceDeg);
+            Check(cause, $"P2: 16 non-arm pairs world delta-from-rest parity across all clips max {K(st.NonArmDeltaDeg)} deg at '{st.NonArmDeltaWorst}' <= {NonArmDeltaToleranceDeg}",
+                k && st.NonArmDeltaDeg <= NonArmDeltaToleranceDeg);
+            Check(cause, $"P3a: Idle L/R foot pitch (ToeBase-Foot elevation) vs rest max {I(st.IdleFootPitchDeg)} deg <= {FootPitchToleranceDeg}",
+                idle && st.IdleFootPitchDeg <= FootPitchToleranceDeg);
+            Check(cause, $"P3b: Idle L/R toe-minus-foot height vs rest max {I(st.IdleToeDyMm)} mm <= {ToeDyToleranceMm}", idle && st.IdleToeDyMm <= ToeDyToleranceMm);
+            Check(cause, $"P3c: Idle trunk (neck-Hips) sagittal delta parity vs source (Neck-Hips) max {I(st.IdleTrunkSagDeg)} deg <= {SagParityToleranceDeg}",
+                idle && st.IdleTrunkSagDeg <= SagParityToleranceDeg);
+            Check(cause, $"P3d: Idle upper spine (neck-Spine) sagittal delta parity vs source (Neck-UpperChest) max {I(st.IdleUpperSpineSagDeg)} deg <= {SagParityToleranceDeg}",
+                idle && st.IdleUpperSpineSagDeg <= SagParityToleranceDeg);
+            Check(cause, $"P4L: LeftHand lateral clearance from Hips along leftAxis min {K(st.MinLeftHandLateralM)} m >= +{HandLateralMinM}",
+                k && float.IsFinite(st.MinLeftHandLateralM) && st.MinLeftHandLateralM >= HandLateralMinM);
+            Check(cause, $"P4R: RightHand lateral clearance from Hips along leftAxis max {K(st.MaxRightHandLateralM)} m <= -{HandLateralMinM}",
+                k && float.IsFinite(st.MaxRightHandLateralM) && st.MaxRightHandLateralM <= -HandLateralMinM);
         }
 
         /// <summary>Emits the rig metrics and gates; with 0 observed snapshots every metric is "unmeasured" and every gate fails.</summary>
@@ -1981,6 +2141,7 @@ namespace AtlasWorld.Client.World
 
         // NaN never wins Mathf.Max silently: it poisons the running max so the gate fails.
         private static float NanMax(float a, float b) => float.IsNaN(a) || float.IsNaN(b) ? float.PositiveInfinity : Mathf.Max(a, b);
+        private static float NanMin(float a, float b) => float.IsNaN(a) || float.IsNaN(b) ? float.NegativeInfinity : Mathf.Min(a, b);
 
         /// <summary>Exact (unrounded) key times of every enabled, keyed 3D bone track that targets <paramref name="skel"/>.</summary>
         public static List<double> KeyTimes(Animation anim, Node? root, Skeleton3D skel)
@@ -2225,6 +2386,55 @@ namespace AtlasWorld.Client.World
             return 2.0 * Math.Atan2(v, Math.Abs((double)d.W));
         }
 
+        private static (float Deg, int Worst) MaxOverNonArm(Func<int, double> angleRad)
+        {
+            float max = 0f;
+            int worst = -1;
+            foreach (int i in NonArmPairs)
+            {
+                float d = (float)Mathf.RadToDeg(angleRad(i));
+                if (!(d <= max))
+                {
+                    max = float.IsNaN(d) ? float.PositiveInfinity : d;
+                    worst = i;
+                }
+            }
+            return (max, worst);
+        }
+
+        public static (float Deg, int Worst) NonArmRestDeg(Quaternion[] tgtRestW, Quaternion[] tgtW) =>
+            MaxOverNonArm(i => QuatAngle(tgtRestW[i], tgtW[i]));
+
+        public static (float Deg, int Worst) NonArmDeltaDeg(Quaternion[] srcRestW, Quaternion[] srcW, Quaternion[] tgtRestW, Quaternion[] tgtW) =>
+            MaxOverNonArm(i => QuatAngle(srcW[i].Normalized() * srcRestW[i].Normalized().Inverse(), tgtW[i].Normalized() * tgtRestW[i].Normalized().Inverse()));
+
+        /// <summary>Elevation above the horizontal plane, singularity-free; NaN for vectors of length <= 1e-4 m.</summary>
+        public static float ElevDeg(Vector3 v) =>
+            v.Length() > MinPostureVectorM ? Mathf.RadToDeg(Mathf.Atan2(v.Y, Mathf.Sqrt(v.X * v.X + v.Z * v.Z))) : float.NaN;
+
+        /// <summary>Sagittal lean toward horizontal forward, measured from Up; NaN for short vectors or a degenerate forward.</summary>
+        public static float SagDeg(Vector3 v, Vector3 fwd) =>
+            v.Length() > MinPostureVectorM && fwd.Length() > MinPostureVectorM ? Mathf.RadToDeg(Mathf.Atan2(v.Dot(fwd), v.Dot(Vector3.Up))) : float.NaN;
+
+        public static float WrapDeg(float d) => Mathf.Wrap(d, -180f, 180f);
+
+        public static float FootPitchDiffDeg(Vector3 toeMinusFoot, Vector3 restToeMinusFoot) =>
+            Mathf.Abs(WrapDeg(ElevDeg(toeMinusFoot) - ElevDeg(restToeMinusFoot)));
+
+        public static float ToeDyMm(Vector3 toeMinusFoot, Vector3 restToeMinusFoot) => Mathf.Abs(toeMinusFoot.Y - restToeMinusFoot.Y) * 1000f;
+
+        public static float SagParityDeg(Vector3 tgt, Vector3 tgtRest, Vector3 src, Vector3 srcRest, Vector3 fwd) =>
+            Mathf.Abs(WrapDeg(WrapDeg(SagDeg(tgt, fwd) - SagDeg(tgtRest, fwd)) - WrapDeg(SagDeg(src, fwd) - SagDeg(srcRest, fwd))));
+
+        public static Vector3 LeftAxis(Vector3 leftArmRest, Vector3 rightArmRest)
+        {
+            Vector3 d = leftArmRest - rightArmRest;
+            d.Y = 0f;
+            return d.Length() > MinPostureVectorM ? d.Normalized() : NaN3;
+        }
+
+        public static float HandLateralM(Vector3 hand, Vector3 hips, Vector3 leftAxis) => (hand - hips).Dot(leftAxis);
+
         /// <summary>Rotation vector (axis * angle) in degrees, shortest arc.</summary>
         private static Vector3 RotVecDeg(Quaternion q)
         {
@@ -2375,7 +2585,7 @@ namespace AtlasWorld.Client.World
             return r;
         }
 
-        // ---- ATLAS_VERIFY_CANDIDATE_SELFTEST=1: positive controls + the 8 adversarial cases, run through the same gate functions candidate mode uses.
+        // ---- ATLAS_VERIFY_CANDIDATE_SELFTEST=1: positive controls + the 9 adversarial cases, run through the same gate functions candidate mode uses.
 
         public const string SelfTestEnv = "ATLAS_VERIFY_CANDIDATE_SELFTEST";
         private const string CauseSelfTest = "candidate_selftest";
@@ -2387,7 +2597,7 @@ namespace AtlasWorld.Client.World
 
         private async Task RunSelfTest()
         {
-            GD.Print($"{Tag} MODE candidate-selftest (8 adversarial cases + positive controls)");
+            GD.Print($"{Tag} MODE candidate-selftest (9 adversarial cases + positive controls)");
             string hex = Hex(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes("atlas")));
             string z64 = new('z', 64);
             Expect("case1 positive: identical hex sha256 pair (mixed case) passes ShaEq", ShaEq(hex, hex.ToUpperInvariant()));
@@ -2465,6 +2675,7 @@ namespace AtlasWorld.Client.World
                 SelfTestHipsAndProps();
                 SelfTestSkin(skel);
                 SelfTestUnmeasured();
+                SelfTestPosture();
             }
             finally
             {
@@ -2619,13 +2830,16 @@ namespace AtlasWorld.Client.World
             try
             {
                 ReportRigStats(new RigStats(), CauseSelfTest, "selftest_zero_");
+                ReportPosture(new RigStats(), CauseSelfTest, "selftest_zero_");
             }
             finally
             {
                 _probe = false;
             }
             int zeroFails = _probeFails, zeroChecks = _probeChecks;
-            string[] keys = { "hips_drift_mm", "hips_worst_delta_m", "non_hips_loc_max_mm", "bone_scale_max_err", "prop_loc_max_mm", "prop_rot_max_rad", "arm_ytwist_max_deg", "motion_excursion_max_diff_deg" };
+            string[] keys = { "hips_drift_mm", "hips_worst_delta_m", "non_hips_loc_max_mm", "bone_scale_max_err", "prop_loc_max_mm", "prop_rot_max_rad", "arm_ytwist_max_deg", "motion_excursion_max_diff_deg",
+                "source_rest_rot_max_deg", "non_arm_rest_rot_max_deg", "non_arm_world_delta_max_diff_deg", "Idle_foot_pitch_abs_max_deg", "Idle_foot_toe_dy_max_mm",
+                "Idle_trunk_sag_parity_max_deg", "Idle_upper_spine_sag_parity_max_deg", "min_left_hand_lateral_m", "max_right_hand_lateral_m" };
             var numeric = new List<string>();
             foreach (string k in keys)
             {
@@ -2638,6 +2852,8 @@ namespace AtlasWorld.Client.World
             try
             {
                 ReportRigStats(new RigStats { TotalObserved = 3, HipsScale = 1f, SourceScaleErr = 0f }, CauseSelfTest, "selftest_ok_");
+                ReportPosture(new RigStats { RestObserved = 1, KeyObserved = 3, IdleObserved = 3, MinLeftHandLateralM = 0.15f, MaxRightHandLateralM = -0.15f },
+                    CauseSelfTest, "selftest_ok_");
             }
             finally
             {
@@ -2645,10 +2861,120 @@ namespace AtlasWorld.Client.World
             }
             Expect($"case8: 0 snapshots emit \"unmeasured\" for every rig metric (numeric=[{string.Join(",", numeric)}]) and fail every dependent gate ({zeroFails}/{zeroChecks})",
                 numeric.Count == 0 && zeroChecks > 0 && zeroFails == zeroChecks && _failures == before);
-            Expect($"case8 positive: 3 observed snapshots with zero error pass every rig gate ({_probeChecks - _probeFails}/{_probeChecks})",
-                _probeChecks > 0 && _probeFails == 0 && _metrics.GetValueOrDefault("selftest_ok_hips_drift_mm") == "0.0000");
+            Expect($"case8 positive: 3 observed snapshots with zero error pass every rig and posture gate ({_probeChecks - _probeFails}/{_probeChecks})",
+                _probeChecks > 0 && _probeFails == 0 && _metrics.GetValueOrDefault("selftest_ok_hips_drift_mm") == "0.0000" &&
+                _metrics.GetValueOrDefault("selftest_ok_non_arm_rest_rot_max_deg") == "0.0000");
+
+            var noIdle = new RigStats { RestObserved = 1, KeyObserved = 3, IdleObserved = 0, MinLeftHandLateralM = 0.15f, MaxRightHandLateralM = -0.15f };
+            List<string> noIdleFails = ProbePosture(noIdle, "selftest_noidle_");
+            Expect($"case8: 126 keys but 0 Idle keys keep Idle metrics \"unmeasured\" and fail exactly P3a-d (failed=[{string.Join(",", noIdleFails)}])",
+                SameGates(noIdleFails, "P3a", "P3b", "P3c", "P3d") && _metrics.GetValueOrDefault("selftest_noidle_Idle_foot_pitch_abs_max_deg") == Unmeasured);
+            var noRest = new RigStats { RestObserved = 0, KeyObserved = 3, IdleObserved = 3, MinLeftHandLateralM = 0.15f, MaxRightHandLateralM = -0.15f };
+            List<string> noRestFails = ProbePosture(noRest, "selftest_norest_");
+            Expect($"case8: 0 rest observations fail exactly P1-src and P1 (failed=[{string.Join(",", noRestFails)}])", SameGates(noRestFails, "P1-src", "P1"));
+            List<string> infFails = ProbePosture(new RigStats { RestObserved = 1, KeyObserved = 3, IdleObserved = 3 }, "selftest_inf_");
+            Expect($"case8: hand lateral left at the +inf/-inf initial values fails exactly P4L and P4R (failed=[{string.Join(",", infFails)}])", SameGates(infFails, "P4L", "P4R"));
+            var nan = new RigStats { RestObserved = 0 };
+            nan.AddRest(float.NaN, (float.NaN, 0));
+            nan.AddKey((float.NaN, 0), "selftest", float.NaN, float.NaN);
+            nan.AddIdle(float.NaN, float.NaN, float.NaN, float.NaN);
+            List<string> nanFails = ProbePosture(nan, "selftest_nan_");
+            Expect($"case8: NaN in every posture input fails all 9 posture gates (failed={nanFails.Count} [{string.Join(",", nanFails)}])",
+                SameGates(nanFails, "P1-src", "P1", "P2", "P3a", "P3b", "P3c", "P3d", "P4L", "P4R"));
             Expect("case8: 0 observed motion keys fail the motion signature (unmeasured, not 0.0000)", EvaluateMotion("Walk", new List<Quaternion[]>(), new List<Quaternion[]>(), new List<float>()) is
                 { Static.Count: > 0, Variance.Count: > 0 } mr && float.IsPositiveInfinity(mr.MaxDiffDeg));
+        }
+
+        /// <summary>Runs ReportPosture as a probe and returns the gate ids (text before ':') that failed.</summary>
+        private List<string> ProbePosture(RigStats st, string prefix)
+        {
+            _probe = true;
+            _probeFails = 0;
+            _probeChecks = 0;
+            _probeFailed.Clear();
+            try
+            {
+                ReportPosture(st, CauseSelfTest, prefix);
+            }
+            finally
+            {
+                _probe = false;
+            }
+            return _probeFailed.ConvertAll(name => name[..name.IndexOf(':')]);
+        }
+
+        private bool SameGates(List<string> failed, params string[] want) =>
+            _probeChecks == 9 && failed.Count == want.Length && Array.TrueForAll(want, failed.Contains);
+
+        /// <summary>
+        /// Case 9: synthetic rest/key data through the same pure helpers and RigStats accumulators candidate mode uses. Positive control passes all
+        /// 9 posture gates; +29.8 deg toes-up rest pitch fails exactly P1/P3a/P3b; +16.2 deg upper-spine hunch fails exactly P2/P3c/P3d; a
+        /// LeftHand collapsed to -0.036 m lateral fails exactly P4L.
+        /// </summary>
+        private void SelfTestPosture()
+        {
+            int n = SourceProfileToMaster.Length;
+            var srcRest = new Quaternion[n];
+            var tgtRest = new Quaternion[n];
+            for (int i = 0; i < n; i++)
+            {
+                srcRest[i] = new Quaternion(Vector3.Up, Mathf.DegToRad(7f * i)) * new Quaternion(Vector3.Right, Mathf.DegToRad(3f * i));
+                tgtRest[i] = new Quaternion(Vector3.Back, Mathf.DegToRad(5f * i)) * new Quaternion(Vector3.Up, Mathf.DegToRad(-4f * i));
+            }
+            Vector3 fwd = Vector3.Back, lat = Vector3.Right;
+            Vector3 hips = new(0f, 0.90f, 0f), spine = new(0f, 1.15f, 0f), neck = new(0f, 1.40f, 0f);
+            Vector3 footRest = new(0.09f, 0.08f, 0f), toeRest = new(0.09f, 0.02f, 0.12f);
+            Vector3 leftAxis = LeftAxis(new Vector3(0.18f, 1.35f, 0f), new Vector3(-0.18f, 1.35f, 0f));
+            int footPair = MappedIndex("LeftFoot"), spinePair = MappedIndex("UpperChest");
+
+            RigStats Run(float restFootPitchDeg, float hunchDeg, float leftHandLateralM, float idleToePitchDeg)
+            {
+                var st = new RigStats();
+                var restPose = (Quaternion[])tgtRest.Clone();
+                restPose[footPair] = new Quaternion(lat, Mathf.DegToRad(-restFootPitchDeg)) * tgtRest[footPair];
+                st.AddRest(0f, NonArmRestDeg(tgtRest, restPose));
+                var hunch = new Quaternion(lat, Mathf.DegToRad(hunchDeg));
+                Vector3 tNeck = spine + hunch * (neck - spine);
+                Vector3 toe = footRest + new Quaternion(lat, Mathf.DegToRad(-idleToePitchDeg)) * (toeRest - footRest);
+                for (int k = 0; k < 4; k++)
+                {
+                    var sw = new Quaternion[n];
+                    var tw = new Quaternion[n];
+                    for (int i = 0; i < n; i++)
+                    {
+                        var d = new Quaternion(Vector3.Right, Mathf.DegToRad(10f * Mathf.Sin(k + i))) * new Quaternion(Vector3.Up, Mathf.DegToRad(6f * Mathf.Cos(k * 0.7f + i)));
+                        sw[i] = d * srcRest[i];
+                        tw[i] = (i == spinePair ? hunch * d : d) * tgtRest[i];
+                    }
+                    st.AddKey(NonArmDeltaDeg(srcRest, sw, tgtRest, tw), $"selftest@k{k}", HandLateralM(hips + new Vector3(leftHandLateralM, 0f, 0f), hips, leftAxis),
+                        HandLateralM(hips + new Vector3(-0.15f, 0f, 0f), hips, leftAxis));
+                    st.AddIdle(FootPitchDiffDeg(toe - footRest, toeRest - footRest), ToeDyMm(toe - footRest, toeRest - footRest),
+                        SagParityDeg(tNeck - hips, neck - hips, neck - hips, neck - hips, fwd), SagParityDeg(tNeck - spine, neck - spine, neck - spine, neck - spine, fwd));
+                }
+                return st;
+            }
+
+            RigStats okStats = Run(0f, 0f, 0.15f, 0f);
+            List<string> ok = ProbePosture(okStats, "selftest_posture_ok_");
+            Expect($"case9 positive: matched rest, deltas, flat Idle feet, upright spine and +/-0.15 m hands pass all 9 posture gates (failed=[{string.Join(",", ok)}], lat L={okStats.MinLeftHandLateralM:F3} R={okStats.MaxRightHandLateralM:F3})",
+                SameGates(ok) && Mathf.Abs(okStats.MinLeftHandLateralM - 0.15f) <= 1e-5f);
+            RigStats toes = Run(29.8f, 0f, 0.15f, 29.8f);
+            List<string> toesFails = ProbePosture(toes, "selftest_posture_toes_");
+            Expect($"case9: +29.8 deg toes-up foot pitch fails exactly P1/P3a/P3b (failed=[{string.Join(",", toesFails)}], rest {toes.NonArmRestDeg:F2} deg, pitch {toes.IdleFootPitchDeg:F2} deg, dy {toes.IdleToeDyMm:F1} mm)",
+                SameGates(toesFails, "P1", "P3a", "P3b") && Mathf.Abs(toes.NonArmRestDeg - 29.8f) <= 0.05f && Mathf.Abs(toes.IdleFootPitchDeg - 29.8f) <= 0.05f);
+            RigStats hunched = Run(0f, 16.2f, 0.15f, 0f);
+            List<string> hunchFails = ProbePosture(hunched, "selftest_posture_hunch_");
+            Expect($"case9: +16.2 deg upper-spine hunch fails exactly P2/P3c/P3d (failed=[{string.Join(",", hunchFails)}], delta {hunched.NonArmDeltaDeg:F2}, trunk {hunched.IdleTrunkSagDeg:F2}, upper {hunched.IdleUpperSpineSagDeg:F2} deg)",
+                SameGates(hunchFails, "P2", "P3c", "P3d") && Mathf.Abs(hunched.NonArmDeltaDeg - 16.2f) <= 0.05f && Mathf.Abs(hunched.IdleUpperSpineSagDeg - 16.2f) <= 0.05f);
+            RigStats collapsed = Run(0f, 0f, -0.036f, 0f);
+            List<string> armFails = ProbePosture(collapsed, "selftest_posture_arm_");
+            Expect($"case9: LeftHand collapsed to {collapsed.MinLeftHandLateralM:F3} m lateral fails exactly P4L (failed=[{string.Join(",", armFails)}])",
+                SameGates(armFails, "P4L"));
+            Expect($"case9: degenerate inputs are NaN, not 0 (ElevDeg(short)={ElevDeg(new Vector3(0f, 5e-5f, 0f))}, SagDeg(zero fwd)={SagDeg(Vector3.Up, Vector3.Zero)}, LeftAxis(coincident)={LeftAxis(Vector3.Up, Vector3.Up)})",
+                float.IsNaN(ElevDeg(new Vector3(0f, 5e-5f, 0f))) && float.IsNaN(SagDeg(Vector3.Up, Vector3.Zero)) && float.IsNaN(LeftAxis(Vector3.Up, Vector3.Up).X) &&
+                float.IsNaN(HandLateralM(Vector3.One, Vector3.Zero, LeftAxis(Vector3.Up, Vector3.Up))));
+            Expect($"case9: P3 elevation stays continuous at -90 deg and WrapDeg folds 358 -> -2 (straight-down vs near-down: {FootPitchDiffDeg(new Vector3(0f, -1f, 0f), new Vector3(0f, -1f, 1e-3f)):F3} deg)",
+                FootPitchDiffDeg(new Vector3(0f, -1f, 0f), new Vector3(0f, -1f, 1e-3f)) < 0.1f && Mathf.Abs(WrapDeg(179f - (-179f)) - (-2f)) < 1e-3f);
         }
 
         private static string Hex(byte[] digest) => Convert.ToHexString(digest).ToLowerInvariant();
