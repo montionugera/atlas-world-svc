@@ -57,7 +57,7 @@ namespace AtlasWorld.Client.World
         private float _maxStepLagM;
 
         public static bool Requested() =>
-            CandidateRequested() ||
+            SelfTestRequested() || CandidateRequested() ||
             OS.GetEnvironment("ATLAS_VERIFY_MODULAR_OUTFIT") == "1" ||
             Array.IndexOf(OS.GetCmdlineArgs(), CmdlineFlag) >= 0 ||
             Array.IndexOf(OS.GetCmdlineUserArgs(), CmdlineFlag) >= 0;
@@ -66,7 +66,7 @@ namespace AtlasWorld.Client.World
         {
             ProcessPriority = 200;
             Engine.MaxFps = 60;
-            _candidate = CandidateRequested();
+            _candidate = SelfTestRequested() || CandidateRequested();
             GD.Print($"{Tag} BEGIN");
             try
             {
@@ -104,6 +104,11 @@ namespace AtlasWorld.Client.World
 
         private async Task RunAll()
         {
+            if (SelfTestRequested())
+            {
+                await RunSelfTest();
+                return;
+            }
             if (_candidate)
             {
                 await RunCandidate();
@@ -801,6 +806,13 @@ namespace AtlasWorld.Client.World
 
         private bool Report(string name, bool ok)
         {
+            if (_probe)
+            {
+                _probeChecks++;
+                _probeFails += ok ? 0 : 1;
+                GD.Print($"{Tag} PROBE {(ok ? "pass" : "fail")} {name}");
+                return ok;
+            }
             GD.Print(_candidate ? $"{Tag} {(ok ? "PASS" : "FAIL")} [{_cause}] {name}" : $"{Tag} {(ok ? "PASS" : "FAIL")} {name}");
             if (!ok)
             {
@@ -1153,6 +1165,18 @@ namespace AtlasWorld.Client.World
         public const string CauseRig = "rig_invariant_violated";
         public const string CauseSnapshot = "post_modifier_snapshot_unobservable";
         public const string CauseException = "probe_exception";
+        public const string CauseClip = "res_clip_track_contract_violated";
+        public const string CauseMotion = "post_modifier_motion_signature_mismatch";
+        private const string Unmeasured = "unmeasured";
+        private const double SeekToleranceS = 1e-6;
+        private const float MotionToleranceDeg = 0.5f;
+        private const float MinSourceMotionDeg = 0.5f;
+        private const float IdleMinMotion = 0.05f;
+        private const float StaticExcursionDeg = 0.05f;
+        private const float PropRotToleranceRad = 1e-4f;
+        private const int MinKeyedMappedBones = 20;
+        private const float SeamTelemetryDeg = 0.5f;
+        private const float SeamTelemetryMm = 0.5f;
         private const string LegacyCause = "runtime_check";
         private const float BendToleranceDeg = 0.1f;
         private const float HipsDriftToleranceM = 0.0001f;
@@ -1180,6 +1204,7 @@ namespace AtlasWorld.Client.World
         private readonly SortedDictionary<string, int> _redCauses = new(StringComparer.Ordinal);
         private Transform3D[]? _masterSnapshot;
         private Transform3D[]? _masterGlobalSnapshot;
+        private int _probeChecks, _probeFails;
 
         public static bool CandidateRequested() =>
             !string.IsNullOrEmpty(OS.GetEnvironment(HandoffManifestEnv)) || !string.IsNullOrEmpty(OS.GetEnvironment(ResLockEnv));
@@ -1258,6 +1283,7 @@ namespace AtlasWorld.Client.World
             for (int b = 0; b < boneCount; b++)
                 restsBefore[b] = (_master.GetBoneName(b), _master.GetBoneRest(b));
             await CheckDriver();
+            CheckRequiredSkins(assembler);
             CheckPropSlotsUnskinned();
             Check(CauseRig, $"master skeleton bone count unchanged ({boneCount} -> {_master.GetBoneCount()})", _master.GetBoneCount() == boneCount);
             var mutated = new List<string>();
@@ -1390,15 +1416,19 @@ namespace AtlasWorld.Client.World
                 map != null && wrong.Count == 0 && extra.Count == 0);
             Check(CauseMapping, $"all 22 pairs resolve on SourceSkeleton and MasterSkeleton (unresolved={unresolved.Count})", source != null && unresolved.Count == 0);
 
-            AnimationPlayer? sourcePlayer = null;
+            AnimationPlayer? firstDriver = null;
+            bool sameDriver = true;
+            var played = new List<PlayedClip>();
             foreach ((string state, string clip, float speed) in CandidateClips)
             {
                 controller.Update(true, _forward * speed);
                 await NextFrames(3);
                 var playing = new List<AnimationPlayer>();
                 CollectPlaying(_avatar, playing);
-                AnimationPlayer? driver = source == null ? null : playing.Find(p => DrivesSkeleton(p, source));
-                string played = driver != null ? BareClip(driver.CurrentAnimation) : "";
+                List<AnimationPlayer> drivers = source == null ? new List<AnimationPlayer>() : DriversOf(playing, source);
+                AnimationPlayer? driver = drivers.Count == 1 ? drivers[0] : null;
+                string name = driver?.CurrentAnimation ?? "";
+                Animation? anim = driver != null && driver.HasAnimation(name) ? driver.GetAnimation(name) : null;
                 string library = driver != null ? LibraryPath(driver) : "";
                 var baked = new List<string>();
                 foreach (AnimationPlayer p in playing)
@@ -1407,25 +1437,51 @@ namespace AtlasWorld.Client.World
                         baked.Add($"{p.GetPath()}:{p.CurrentAnimation}<'{LibraryPath(p)}'");
                 }
                 Metric($"{state}_controller_clip", controller.CurrentClip);
-                Check(CauseFallback, $"{state}: an AnimationPlayer actively drives '{SourceSkeletonName}'", driver != null);
-                Check(CauseFallback, $"{state}: actually played clip '{played}' == '{clip}' from AnimationLibrary.ResourcePath '{library}' == '{KevinResPath}'",
-                    driver != null && played == clip && library == KevinResPath);
-                Check(CauseFallback, $"{state}: no baked/fallback clip drives MasterSkeleton (baked=[{string.Join(",", baked)}])", baked.Count == 0);
-                sourcePlayer ??= driver;
+                Check(CauseFallback, $"{state}: exactly one playing AnimationPlayer drives '{SourceSkeletonName}' with enabled keyed bone tracks (found {drivers.Count}: [{string.Join(",", drivers.ConvertAll(p => (string)p.GetPath()))}])",
+                    drivers.Count == 1);
+                bool clipOk = driver != null && anim != null && BareClip(name) == clip && library == KevinResPath;
+                Check(CauseFallback, $"{state}: actually played clip '{name}' == '{clip}' from AnimationLibrary.ResourcePath '{library}' == '{KevinResPath}'", clipOk);
+                Check(CauseFallback, $"{state}: no other playing player drives MasterSkeleton with enabled tracks from a non-.res library (baked=[{string.Join(",", baked)}])", baked.Count == 0);
+                if (driver != null)
+                {
+                    firstDriver ??= driver;
+                    sameDriver &= driver == firstDriver;
+                }
+                if (clipOk)
+                    played.Add(new PlayedClip(state, clip, driver!, name, anim!));
             }
+            Check(CauseFallback, $"one and the same AnimationPlayer drives '{SourceSkeletonName}' in idle/walk/run ({played.Count}/3 states, same={sameDriver})",
+                played.Count == CandidateClips.Length && sameDriver);
 
-            if (modifier == null || source == null || sourcePlayer == null || map == null)
+            if (modifier == null || source == null || map == null || played.Count != CandidateClips.Length || !sameDriver)
             {
-                Check(CauseModifier, "post-modifier all-keyframe parity needs the retarget modifier, SourceSkeleton, its player and the 22-bone map", false);
+                Check(CauseModifier, "post-modifier all-keyframe parity needs the retarget modifier, SourceSkeleton, one driver for all 3 states and the 22-bone map", false);
+                ReportRigStats(new RigStats(), CauseModifier);
                 return;
             }
-            await StepAllKeyframes(source, sourcePlayer);
+            await StepAllKeyframes(source, played);
         }
 
-        private async Task StepAllKeyframes(Skeleton3D source, AnimationPlayer player)
+        private sealed record PlayedClip(string State, string Clip, AnimationPlayer Player, string Name, Animation Anim);
+
+        private sealed class RigStats
+        {
+            public int TotalObserved;
+            public float HipsScale = float.NaN, SourceScaleErr = float.PositiveInfinity;
+            public float HipsDrift, NonHipsLoc, ScaleErr, PropLoc, PropRot, PropScale, MotionDiffDeg;
+            public string NonHipsWorst = "", ScaleWorst = "", PropWorst = "", MotionWorst = "";
+            public Vector3 HipsWorstTgt, HipsWorstSrc;
+            public readonly float[] TwistMax = new float[2];
+        }
+
+        private async Task StepAllKeyframes(Skeleton3D source, List<PlayedClip> clips)
         {
             int hips = _master.FindBone("Hips"), srcHips = source.FindBone("Hips");
-            float hipsScale = source.GetBoneGlobalRest(srcHips).Origin.Y is var sy && Mathf.Abs(sy) > 1e-6f ? _master.GetBoneGlobalRest(hips).Origin.Y / sy : float.NaN;
+            var st = new RigStats
+            {
+                HipsScale = HipsScaleWorld(source.GlobalTransform, source.GetBoneGlobalRest(srcHips), _master.GlobalTransform, _master.GetBoneGlobalRest(hips)),
+                SourceScaleErr = MaxAxisErr(source.Scale),
+            };
             float[] srcRestBend = new float[2], tgtRestBend = new float[2];
             for (int s = 0; s < 2; s++)
             {
@@ -1433,93 +1489,188 @@ namespace AtlasWorld.Client.World
                 tgtRestBend[s] = Bend(_master, ElbowChains[s].Master, rest: true);
                 Metric($"rest_bend_deg_{ElbowChains[s].Side}", $"src={srcRestBend[s]:F4},tgt={tgtRestBend[s]:F4}");
             }
-            float hipsDrift = 0f, nonHipsLoc = 0f, scaleErr = 0f, propLoc = 0f;
-            string nonHipsWorst = "", scaleWorst = "";
-            float[] twistMax = new float[2];
-            Vector3 hipsWorstTgt = Vector3.Zero, hipsWorstSrc = Vector3.Zero;
+            int n = SourceProfileToMaster.Length;
+            int[] srcIdx = new int[n], tgtIdx = new int[n];
+            for (int i = 0; i < n; i++)
+            {
+                srcIdx[i] = source.FindBone(SourceProfileToMaster[i].Source);
+                tgtIdx[i] = _master.FindBone(SourceProfileToMaster[i].Master);
+            }
             _master.SkeletonUpdated += CaptureMasterSnapshot;
             try
             {
-                foreach ((_, string clip, _) in CandidateClips)
+                foreach (PlayedClip pc in clips)
                 {
-                    string? name = FindClip(player, clip);
-                    Animation? anim = name != null ? player.GetAnimation(name) : null;
-                    List<double> keys = anim != null ? KeyTimes(anim) : new List<double>();
-                    float[] maxTotal = new float[2], maxExcursion = new float[2], src0 = new float[2], tgt0 = new float[2];
-                    int observed = 0;
-                    if (name != null)
-                    {
-                        player.Play(name, 0);
-                        player.Pause();
-                    }
-                    for (int k = 0; k < keys.Count; k++)
-                    {
-                        // A looping clip's last key at t == length wraps to t = 0 on seek; sample it 0.1 ms earlier instead.
-                        double t = anim!.LoopMode != Animation.LoopModeEnum.None && keys[k] >= anim.Length ? anim.Length - 1e-4 : keys[k];
-                        player.Seek(t, true);
-                        if (!await ObserveMaster(source))
-                            continue;
-                        observed++;
-                        Transform3D[] local = _masterSnapshot!, global = _masterGlobalSnapshot!;
-                        var line = new List<string>();
-                        for (int s = 0; s < 2; s++)
-                        {
-                            float src = Bend(source, ElbowChains[s].Source, rest: false);
-                            float tgt = BendFrom(global, ElbowChains[s].Master);
-                            if (k == 0)
-                            {
-                                src0[s] = src;
-                                tgt0[s] = tgt;
-                            }
-                            maxTotal[s] = NanMax(maxTotal[s], Mathf.Abs(tgt - src));
-                            maxExcursion[s] = NanMax(maxExcursion[s], Mathf.Abs((tgt - tgt0[s]) - (src - src0[s])));
-                            int arm = _master.FindBone(ElbowChains[s].Master[0]);
-                            Quaternion q = _master.GetBoneRest(arm).Basis.GetRotationQuaternion().Inverse() * local[arm].Basis.GetRotationQuaternion();
-                            twistMax[s] = NanMax(twistMax[s], Mathf.Abs(Mathf.RadToDeg(Mathf.Wrap(2f * Mathf.Atan2(q.Y, q.W), -Mathf.Pi, Mathf.Pi))));
-                            line.Add($"{ElbowChains[s].Side}: src_total={src:F4} tgt_total={tgt:F4} source_native_delta_deg={src - srcRestBend[s]:F4} target_native_delta_deg={tgt - tgtRestBend[s]:F4}");
-                        }
-                        GD.Print($"{Tag} KEY {clip}[{k}/{keys.Count}] t={keys[k]:F4} {string.Join(" | ", line)}");
+                    string clip = pc.Clip;
+                    Animation anim = pc.Anim;
+                    Node? root = pc.Player.GetNodeOrNull(pc.Player.RootNode);
+                    List<double> keys = KeyTimes(anim, root, source);
+                    string? keyDefect = KeyTimesDefect(keys, anim.Length, anim.LoopMode);
+                    Check(CauseClip, $"{clip}: exact unrounded key times on enabled SourceSkeleton bone tracks start at t=0 and end at anim.Length on a cyclic clip " +
+                        $"(N={keys.Count}, first={(keys.Count > 0 ? keys[0].ToString("R") : "none")}, last={(keys.Count > 0 ? keys[^1].ToString("R") : "none")}, length={anim.Length:R}, loop={anim.LoopMode}; {keyDefect ?? "ok"})",
+                        keyDefect == null);
+                    HashSet<int> keyedRot = CheckTrackCoverage(pc, root, source);
 
-                        Vector3 srcDelta = source.GetBoneGlobalPose(srcHips).Origin - source.GetBoneGlobalRest(srcHips).Origin;
-                        Vector3 tgtDelta = global[hips].Origin - _master.GetBoneGlobalRest(hips).Origin;
-                        float drift = tgtDelta.DistanceTo(srcDelta * hipsScale);
-                        if (!(drift <= hipsDrift))
+                    float[] maxTotal = new float[2], maxExcursion = new float[2], src0 = new float[2], tgt0 = new float[2];
+                    var srcW = new List<Quaternion[]>();
+                    var tgtW = new List<Quaternion[]>();
+                    var srcL = new List<Quaternion[]>();
+                    var srcHipsW = new List<Vector3>();
+                    var tgtHipsW = new List<Vector3>();
+                    int observed = 0;
+                    double posWorst = 0;
+                    Animation.LoopModeEnum loop = anim.LoopMode;
+                    anim.LoopMode = Animation.LoopModeEnum.None;
+                    try
+                    {
+                        for (int k = 0; k < keys.Count; k++)
                         {
-                            hipsWorstTgt = tgtDelta;
-                            hipsWorstSrc = srcDelta * hipsScale;
-                        }
-                        hipsDrift = NanMax(hipsDrift, drift);
-                        for (int b = 0; b < local.Length; b++)
-                        {
-                            Vector3 sc = local[b].Basis.Scale;
-                            float se = Mathf.Max(Mathf.Abs(sc.X - 1f), Mathf.Max(Mathf.Abs(sc.Y - 1f), Mathf.Abs(sc.Z - 1f)));
-                            if (!(se <= scaleErr))
-                            {
-                                scaleErr = float.IsNaN(se) ? float.PositiveInfinity : se;
-                                scaleWorst = _master.GetBoneName(b);
-                            }
-                            if (b == hips)
+                            double t = keys[k];
+                            double pos = SeekExact(pc.Player, pc.Name, t);
+                            posWorst = Math.Abs(pos - t) is var pe && !(pe <= posWorst) ? (double.IsNaN(pe) ? double.PositiveInfinity : pe) : posWorst;
+                            if (!await ObserveMaster(source))
                                 continue;
-                            float d = local[b].Origin.DistanceTo(_master.GetBoneRest(b).Origin);
-                            if (!(d <= nonHipsLoc))
+                            Transform3D[] local = _masterSnapshot!, global = _masterGlobalSnapshot!;
+                            var line = new List<string>();
+                            for (int s = 0; s < 2; s++)
                             {
-                                nonHipsLoc = float.IsNaN(d) ? float.PositiveInfinity : d;
-                                nonHipsWorst = _master.GetBoneName(b);
+                                float src = Bend(source, ElbowChains[s].Source, rest: false);
+                                float tgt = BendFrom(global, ElbowChains[s].Master);
+                                if (observed == 0)
+                                {
+                                    src0[s] = src;
+                                    tgt0[s] = tgt;
+                                }
+                                maxTotal[s] = NanMax(maxTotal[s], Mathf.Abs(tgt - src));
+                                maxExcursion[s] = NanMax(maxExcursion[s], Mathf.Abs((tgt - tgt0[s]) - (src - src0[s])));
+                                int arm = _master.FindBone(ElbowChains[s].Master[0]);
+                                Quaternion q = _master.GetBoneRest(arm).Basis.GetRotationQuaternion().Inverse() * local[arm].Basis.GetRotationQuaternion();
+                                st.TwistMax[s] = NanMax(st.TwistMax[s], Mathf.Abs(Mathf.RadToDeg(Mathf.Wrap(2f * Mathf.Atan2(q.Y, q.W), -Mathf.Pi, Mathf.Pi))));
+                                line.Add($"{ElbowChains[s].Side}: src_total={src:F4} tgt_total={tgt:F4} source_native_delta_deg={src - srcRestBend[s]:F4} target_native_delta_deg={tgt - tgtRestBend[s]:F4}");
                             }
-                            if (Array.IndexOf(PropSlotBones, _master.GetBoneName(b)) >= 0)
-                                propLoc = NanMax(propLoc, d);
+                            observed++;
+                            GD.Print($"{Tag} KEY {clip}[{k}/{keys.Count}] t={t:R} pos={pos:R} {string.Join(" | ", line)}");
+
+                            Basis sgb = source.GlobalTransform.Basis, mgb = _master.GlobalTransform.Basis;
+                            var sw = new Quaternion[n];
+                            var tw = new Quaternion[n];
+                            var sl = new Quaternion[n];
+                            for (int i = 0; i < n; i++)
+                            {
+                                sw[i] = srcIdx[i] < 0 ? Quaternion.Identity : (sgb * source.GetBoneGlobalPose(srcIdx[i]).Basis).GetRotationQuaternion();
+                                tw[i] = tgtIdx[i] < 0 ? Quaternion.Identity : (mgb * global[tgtIdx[i]].Basis).GetRotationQuaternion();
+                                sl[i] = srcIdx[i] < 0 ? Quaternion.Identity : source.GetBonePose(srcIdx[i]).Basis.GetRotationQuaternion();
+                            }
+                            srcW.Add(sw);
+                            tgtW.Add(tw);
+                            srcL.Add(sl);
+
+                            Vector3 srcDelta = WorldDelta(source.GlobalTransform, source.GetBoneGlobalRest(srcHips), source.GetBoneGlobalPose(srcHips));
+                            Vector3 tgtDelta = WorldDelta(_master.GlobalTransform, _master.GetBoneGlobalRest(hips), global[hips]);
+                            srcHipsW.Add(srcDelta);
+                            tgtHipsW.Add(tgtDelta);
+                            float drift = tgtDelta.DistanceTo(srcDelta * st.HipsScale);
+                            if (!(drift <= st.HipsDrift))
+                            {
+                                st.HipsWorstTgt = tgtDelta;
+                                st.HipsWorstSrc = srcDelta * st.HipsScale;
+                            }
+                            st.HipsDrift = NanMax(st.HipsDrift, drift);
+                            for (int b = 0; b < local.Length; b++)
+                            {
+                                float se = MaxAxisErr(local[b].Basis.Scale);
+                                if (!(se <= st.ScaleErr))
+                                {
+                                    st.ScaleErr = float.IsNaN(se) ? float.PositiveInfinity : se;
+                                    st.ScaleWorst = _master.GetBoneName(b);
+                                }
+                                if (b == hips)
+                                    continue;
+                                float d = local[b].Origin.DistanceTo(_master.GetBoneRest(b).Origin);
+                                if (!(d <= st.NonHipsLoc))
+                                {
+                                    st.NonHipsLoc = float.IsNaN(d) ? float.PositiveInfinity : d;
+                                    st.NonHipsWorst = _master.GetBoneName(b);
+                                }
+                                if (Array.IndexOf(PropSlotBones, _master.GetBoneName(b)) < 0)
+                                    continue;
+                                (float pl, float pr, float ps) = PropError(_master.GetBoneRest(b), local[b]);
+                                if (!(pr <= st.PropRot))
+                                    st.PropWorst = _master.GetBoneName(b);
+                                st.PropLoc = NanMax(st.PropLoc, pl);
+                                st.PropRot = NanMax(st.PropRot, pr);
+                                st.PropScale = NanMax(st.PropScale, ps);
+                            }
                         }
                     }
+                    finally
+                    {
+                        anim.LoopMode = loop;
+                    }
+                    st.TotalObserved += observed;
+                    bool measured = observed > 0;
                     Check(CauseParity, $"{clip}: stepped every keyframe 0..N-1 post-modifier (N={keys.Count}, observed={observed})", keys.Count > 0 && observed == keys.Count);
+                    Metric($"{clip}_seek_pos_max_err", keys.Count > 0 ? posWorst.ToString("E2") : Unmeasured);
+                    Check(CauseClip, $"{clip}: Seek(t, true) under LoopMode=None lands on every exact key incl. t == anim.Length (max |CurrentAnimationPosition - t| = {posWorst:E2} <= 1e-6)",
+                        keys.Count > 0 && posWorst <= SeekToleranceS);
                     for (int s = 0; s < 2; s++)
                     {
                         string side = ElbowChains[s].Side;
-                        Metric($"{clip}_{side}_max_total_bend_diff_deg", maxTotal[s].ToString("F4"));
-                        Metric($"{clip}_{side}_max_excursion_diff_deg", maxExcursion[s].ToString("F4"));
-                        Check(CauseParity, $"{clip} {side}: max |target_total_bend - source_total_bend| = {maxTotal[s]:F4} deg <= {BendToleranceDeg}",
-                            observed > 0 && maxTotal[s] <= BendToleranceDeg);
-                        Check(CauseParity, $"{clip} {side}: max time-matched excursion diff from t=0 = {maxExcursion[s]:F4} deg <= {BendToleranceDeg}",
-                            observed > 0 && maxExcursion[s] <= BendToleranceDeg);
+                        Metric($"{clip}_{side}_max_total_bend_diff_deg", measured ? maxTotal[s].ToString("F4") : Unmeasured);
+                        Metric($"{clip}_{side}_max_excursion_diff_deg", measured ? maxExcursion[s].ToString("F4") : Unmeasured);
+                        Check(CauseParity, $"{clip} {side}: max |target_total_bend - source_total_bend| = {(measured ? maxTotal[s].ToString("F4") : Unmeasured)} deg <= {BendToleranceDeg}",
+                            measured && maxTotal[s] <= BendToleranceDeg);
+                        Check(CauseParity, $"{clip} {side}: max time-matched excursion diff from t=0 = {(measured ? maxExcursion[s].ToString("F4") : Unmeasured)} deg <= {BendToleranceDeg}",
+                            measured && maxExcursion[s] <= BendToleranceDeg);
+                    }
+
+                    var travel = new List<float>();
+                    foreach (Vector3 v in srcHipsW)
+                        travel.Add(v.DistanceTo(srcHipsW[0]));
+                    MotionReport mr = EvaluateMotion(clip, srcW, tgtW, travel);
+                    Metric($"{clip}_motion_excursion_max_diff_deg", measured ? mr.MaxDiffDeg.ToString("F4") : Unmeasured);
+                    Metric($"{clip}_motion_signature", measured ? string.Join(";", mr.Info) : Unmeasured);
+                    Check(CauseMotion, $"{clip}: SourceSkeleton is not static ({(measured ? string.Join(",", mr.SourceGroups) : Unmeasured)}; static=[{string.Join(",", mr.Static)}])",
+                        measured && mr.Static.Count == 0);
+                    Check(CauseMotion, $"{clip}: all 22 mapped pairs match world rotation excursion from t=0 (max diff {(measured ? mr.MaxDiffDeg.ToString("F4") : Unmeasured)} deg at '{mr.Worst}' <= {MotionToleranceDeg})",
+                        measured && mr.MaxDiffDeg <= MotionToleranceDeg);
+                    Check(CauseMotion, $"{clip}: master keeps multi-axis variance of Shoulders/Spine/Spine02/Hands/Legs/Feet (ratio in [0.90,1.10], diff <= 0.5 deg; lacking=[{string.Join(",", mr.Variance)}])",
+                        measured && mr.Variance.Count == 0);
+                    if (measured && !(mr.MaxDiffDeg <= st.MotionDiffDeg))
+                    {
+                        st.MotionDiffDeg = float.IsNaN(mr.MaxDiffDeg) ? float.PositiveInfinity : mr.MaxDiffDeg;
+                        st.MotionWorst = $"{clip}:{mr.Worst}";
+                    }
+
+                    var unkeyedMoving = new List<string>();
+                    for (int i = 0; i < n && srcL.Count > 0; i++)
+                    {
+                        float exc = 0f;
+                        foreach (Quaternion[] sl in srcL)
+                            exc = NanMax(exc, (float)Mathf.RadToDeg(QuatAngle(srcL[0][i], sl[i])));
+                        if (exc > StaticExcursionDeg && !keyedRot.Contains(i))
+                            unkeyedMoving.Add($"{SourceProfileToMaster[i].Source}={exc:F3}");
+                    }
+                    Check(CauseClip, $"{clip}: every mapped bone that moves on SourceSkeleton has an enabled keyed rotation track (moving without one=[{string.Join(",", unkeyedMoving)}])",
+                        measured && unkeyedMoving.Count == 0);
+
+                    if (srcW.Count >= 2)
+                    {
+                        float srcSeam = 0f, tgtSeam = 0f;
+                        for (int i = 0; i < n; i++)
+                        {
+                            srcSeam = NanMax(srcSeam, (float)Mathf.RadToDeg(QuatAngle(srcW[0][i], srcW[^1][i])));
+                            tgtSeam = NanMax(tgtSeam, (float)Mathf.RadToDeg(QuatAngle(tgtW[0][i], tgtW[^1][i])));
+                        }
+                        float srcSeamMm = srcHipsW[0].DistanceTo(srcHipsW[^1]) * 1000f, tgtSeamMm = tgtHipsW[0].DistanceTo(tgtHipsW[^1]) * 1000f;
+                        bool tight = srcSeam <= SeamTelemetryDeg && tgtSeam <= SeamTelemetryDeg && srcSeamMm <= SeamTelemetryMm && tgtSeamMm <= SeamTelemetryMm;
+                        Metric($"{clip}_cyclic_seam", $"src_deg={srcSeam:F4},tgt_deg={tgtSeam:F4},src_hips_mm={srcSeamMm:F4},tgt_hips_mm={tgtSeamMm:F4},within_0.5={(tight ? "yes" : "no")}");
+                        GD.Print($"{Tag} INFO {clip} cyclic seam k=0 vs k=N-1: src {srcSeam:F4} deg / {srcSeamMm:F4} mm, tgt {tgtSeam:F4} deg / {tgtSeamMm:F4} mm " +
+                            $"(0.5 deg / 0.5 mm telemetry {(tight ? "within" : "EXCEEDED")}; Forge gates loop continuity at 5 deg / 5 mm)");
+                    }
+                    else
+                    {
+                        Metric($"{clip}_cyclic_seam", Unmeasured);
                     }
                 }
             }
@@ -1527,33 +1678,243 @@ namespace AtlasWorld.Client.World
             {
                 _master.SkeletonUpdated -= CaptureMasterSnapshot;
             }
-            Metric("hips_drift_mm", (hipsDrift * 1000f).ToString("F4"));
-            Metric("hips_worst_delta_m", $"tgt={hipsWorstTgt},src_scaled={hipsWorstSrc}");
-            Metric("non_hips_loc_max_mm", (nonHipsLoc * 1000f).ToString("F5"));
-            Metric("bone_scale_max_err", scaleErr.ToString("E2"));
-            Metric("arm_ytwist_max_deg", $"L={twistMax[0]:F3},R={twistMax[1]:F3}");
-            GD.Print($"{Tag} INFO Arm Y-twist post-modifier max L={twistMax[0]:F3} deg R={twistMax[1]:F3} deg (twist modifier only if > 20 deg)");
-            Check(CauseRig, $"Hips world drift vs scaled source ({hipsScale:F4}x) = {hipsDrift * 1000f:F4} mm <= 0.1", hipsDrift <= HipsDriftToleranceM);
-            Check(CauseRig, $"every non-hips master bone local translation = rest (max {nonHipsLoc * 1000f:F5} mm at '{nonHipsWorst}' <= 0.01)", nonHipsLoc <= NonHipsLocToleranceM);
-            Check(CauseRig, $"every master bone |scale_axis - 1| = {scaleErr:E2} (worst '{scaleWorst}') <= 1e-4, never zeroed", scaleErr <= ScaleTolerance);
-            Check(CauseRig, $"prop slots [{string.Join(",", PropSlotBones)}] keep invariant local translation (max {propLoc * 1000f:F5} mm)", propLoc <= NonHipsLocToleranceM);
+            ReportRigStats(st, CauseRig);
         }
+
+        /// <summary>Emits the rig metrics and gates; with 0 observed snapshots every metric is "unmeasured" and every gate fails.</summary>
+        private void ReportRigStats(RigStats st, string cause, string prefix = "")
+        {
+            bool m = st.TotalObserved > 0;
+            string U(string v) => m ? v : Unmeasured;
+            Metric(prefix + "total_observed_keys", st.TotalObserved.ToString());
+            Metric(prefix + "hips_drift_mm", U((st.HipsDrift * 1000f).ToString("F4")));
+            Metric(prefix + "hips_worst_delta_m", U($"tgt={st.HipsWorstTgt},src_scaled={st.HipsWorstSrc}"));
+            Metric(prefix + "non_hips_loc_max_mm", U((st.NonHipsLoc * 1000f).ToString("F5")));
+            Metric(prefix + "bone_scale_max_err", U(st.ScaleErr.ToString("E2")));
+            Metric(prefix + "prop_loc_max_mm", U((st.PropLoc * 1000f).ToString("F5")));
+            Metric(prefix + "prop_rot_max_rad", U(st.PropRot.ToString("E2")));
+            Metric(prefix + "arm_ytwist_max_deg", U($"L={st.TwistMax[0]:F3},R={st.TwistMax[1]:F3}"));
+            Metric(prefix + "motion_excursion_max_diff_deg", U(st.MotionDiffDeg.ToString("F4")));
+            if (m)
+                GD.Print($"{Tag} INFO Arm Y-twist post-modifier max L={st.TwistMax[0]:F3} deg R={st.TwistMax[1]:F3} deg (twist modifier only if > 20 deg)");
+            Check(cause, $"SourceSkeleton node scale error {(float.IsFinite(st.SourceScaleErr) ? st.SourceScaleErr.ToString("E2") : Unmeasured)} <= 1e-4 (scale == (1,1,1))",
+                m && st.SourceScaleErr <= ScaleTolerance);
+            Check(cause, $"Hips world-space drift vs world-scaled source ({st.HipsScale:F4}x) = {U((st.HipsDrift * 1000f).ToString("F4"))} mm <= 0.1",
+                m && st.HipsDrift <= HipsDriftToleranceM);
+            Check(cause, $"every non-hips master bone local translation = rest (max {U((st.NonHipsLoc * 1000f).ToString("F5"))} mm at '{st.NonHipsWorst}' <= 0.01)",
+                m && st.NonHipsLoc <= NonHipsLocToleranceM);
+            Check(cause, $"every master bone |scale_axis - 1| = {U(st.ScaleErr.ToString("E2"))} (worst '{st.ScaleWorst}') <= 1e-4, never zeroed", m && st.ScaleErr <= ScaleTolerance);
+            Check(cause, $"prop slots [{string.Join(",", PropSlotBones)}] keep local translation (max {U((st.PropLoc * 1000f).ToString("F5"))} mm <= 0.01)",
+                m && st.PropLoc <= NonHipsLocToleranceM);
+            Check(cause, $"prop slots keep local rotation vs rest (max {U(st.PropRot.ToString("E2"))} rad at '{st.PropWorst}' <= {PropRotToleranceRad:E0})",
+                m && st.PropRot <= PropRotToleranceRad);
+            Check(cause, $"prop slots keep |scale_axis - 1| (max {U(st.PropScale.ToString("E2"))} <= 1e-4)", m && st.PropScale <= ScaleTolerance);
+            Check(cause, $"22-bone post-modifier world rotation excursion diff across all clips {U(st.MotionDiffDeg.ToString("F4"))} deg (worst '{st.MotionWorst}') <= {MotionToleranceDeg}",
+                m && st.MotionDiffDeg <= MotionToleranceDeg);
+        }
+
+        private HashSet<int> CheckTrackCoverage(PlayedClip pc, Node? root, Skeleton3D source)
+        {
+            Animation a = pc.Anim;
+            var keyedRot = new HashSet<int>();
+            bool hipsPos = false;
+            var dead = new List<string>();
+            var deadMoving = new List<string>();
+            for (int t = 0; t < a.GetTrackCount(); t++)
+            {
+                Animation.TrackType type = a.TrackGetType(t);
+                if (type is not (Animation.TrackType.Position3D or Animation.TrackType.Rotation3D or Animation.TrackType.Scale3D))
+                    continue;
+                int bone = TrackBone(a, t, root, source);
+                int i = bone < 0 ? -1 : MappedIndex(source.GetBoneName(bone));
+                if (i < 0)
+                    continue;
+                string tag = $"{SourceProfileToMaster[i].Source}:{type}";
+                if (!a.TrackIsEnabled(t) || a.TrackGetKeyCount(t) == 0)
+                {
+                    dead.Add($"{tag}{(a.TrackIsEnabled(t) ? "" : ":disabled")}:{a.TrackGetKeyCount(t)}keys");
+                    if (TrackKeysMove(a, t))
+                        deadMoving.Add(tag);
+                    continue;
+                }
+                if (type == Animation.TrackType.Rotation3D)
+                    keyedRot.Add(i);
+                if (type == Animation.TrackType.Position3D && i == 0)
+                    hipsPos = true;
+            }
+            var missing = new List<string>();
+            for (int i = 0; i < SourceProfileToMaster.Length; i++)
+            {
+                if (!keyedRot.Contains(i))
+                    missing.Add(SourceProfileToMaster[i].Source);
+            }
+            Metric($"{pc.Clip}_keyed_mapped_rot_tracks", $"{keyedRot.Count}/{SourceProfileToMaster.Length}");
+            Check(CauseClip, $"{pc.Clip}: played .res clip keys an enabled Hips translation track", hipsPos);
+            Check(CauseClip, $"{pc.Clip}: >= {MinKeyedMappedBones}/22 mapped bones carry an enabled keyed rotation track (floor only; got {keyedRot.Count}, without=[{string.Join(",", missing)}])",
+                keyedRot.Count >= MinKeyedMappedBones);
+            Check(CauseClip, $"{pc.Clip}: no disabled or 0-key track on a mapped bone carries motion (moving=[{string.Join(",", deadMoving)}], dead=[{string.Join(",", dead)}])",
+                deadMoving.Count == 0);
+            return keyedRot;
+        }
+
+        private static bool TrackKeysMove(Animation a, int t)
+        {
+            int count = a.TrackGetKeyCount(t);
+            for (int k = 1; k < count; k++)
+            {
+                Variant v0 = a.TrackGetKeyValue(t, 0), v = a.TrackGetKeyValue(t, k);
+                bool moved = a.TrackGetType(t) switch
+                {
+                    Animation.TrackType.Rotation3D => !(QuatAngle(v0.AsQuaternion(), v.AsQuaternion()) <= 1e-4),
+                    Animation.TrackType.Position3D => !(v0.AsVector3().DistanceTo(v.AsVector3()) <= 1e-5f),
+                    _ => !(MaxAxisErr(v.AsVector3() - v0.AsVector3() + Vector3.One) <= ScaleTolerance),
+                };
+                if (moved)
+                    return true;
+            }
+            return false;
+        }
+
+        private static int MappedIndex(string sourceBone) => Array.FindIndex(SourceProfileToMaster, p => p.Source == sourceBone);
 
         private void CheckPropSlotsUnskinned()
         {
             var meshes = new List<MeshInstance3D>();
             CollectMeshes(_avatar, meshes);
             var counts = new List<string>();
+            var corrupt = new List<string>();
             int total = 0;
+            foreach (MeshInstance3D m in meshes)
+            {
+                if (MeshSkinDefect(m, out bool skinned) is { } d && skinned)
+                    corrupt.Add($"{m.Name}: {d}");
+            }
             foreach (string bone in PropSlotBones)
             {
-                int n = 0;
+                int c = 0;
                 foreach (MeshInstance3D m in meshes)
-                    n += SkinnedVertices(m, bone);
-                counts.Add($"{bone}={n}");
-                total += n;
+                    c += SkinnedVertices(m, bone);
+                counts.Add($"{bone}={c}");
+                total += c;
             }
-            Check(CauseRig, $"prop slots carry 0 skinned vertices ({string.Join(",", counts)}; {meshes.Count} meshes)", total == 0 && meshes.Count > 0);
+            Check(CauseRig, $"prop slots carry 0 skinned vertices ({string.Join(",", counts)}; {meshes.Count} meshes; corrupt skinned=[{string.Join(";", corrupt)}])",
+                total == 0 && meshes.Count > 0 && corrupt.Count == 0);
+        }
+
+        /// <summary>base under MasterSkeleton (slots excluded), Scout under ModularSlot_armor, hair under ModularSlot_hair: each needs its own valid skinned mesh.</summary>
+        private void CheckRequiredSkins(ModularAvatarAssembler? assembler)
+        {
+            Node3D? armor = assembler?.GetSlotRoot("armor"), hair = assembler?.GetSlotRoot("hair");
+            foreach ((string part, Node? root, string wantName) in new (string, Node?, string)[]
+            {
+                ("base", _master, _master.Name),
+                ("scout", armor, ModularAvatarAssembler.SlotNodePrefix + "armor"),
+                ("hair", hair, ModularAvatarAssembler.SlotNodePrefix + "hair"),
+            })
+            {
+                bool ok = PartSkinVerdict(root != null && root.Name == wantName ? root : null, ModularAvatarAssembler.SlotNodePrefix, part != "base", out string detail);
+                Check(CauseRig, $"{part}: required part '{wantName}' has >= 1 valid skinned mesh and no corrupt skinned mesh ({detail})", ok);
+            }
+        }
+
+        public static bool PartSkinVerdict(Node? root, string slotPrefix, bool includeSlots, out string detail)
+        {
+            if (root == null)
+            {
+                detail = "part root absent";
+                return false;
+            }
+            var meshes = new List<MeshInstance3D>();
+            CollectMeshesExcept(root, meshes, includeSlots ? null : slotPrefix);
+            int valid = 0, rigid = 0;
+            var defects = new List<string>();
+            foreach (MeshInstance3D m in meshes)
+            {
+                string? d = MeshSkinDefect(m, out bool skinned);
+                if (!skinned)
+                    rigid++;
+                else if (d == null)
+                    valid++;
+                else
+                    defects.Add($"{m.Name}: {d}");
+            }
+            detail = $"meshes={meshes.Count}, valid_skinned={valid}, rigid={rigid}, defects=[{string.Join("; ", defects)}]";
+            return valid > 0 && defects.Count == 0;
+        }
+
+        private static void CollectMeshesExcept(Node node, List<MeshInstance3D> into, string? skipPrefix)
+        {
+            if (node is MeshInstance3D mi)
+                into.Add(mi);
+            foreach (Node c in node.GetChildren())
+            {
+                if (skipPrefix != null && c.Name.ToString().StartsWith(skipPrefix, StringComparison.Ordinal))
+                    continue;
+                CollectMeshesExcept(c, into, skipPrefix);
+            }
+        }
+
+        /// <summary>Null when the mesh is a valid skinned mesh or rigid (no Skin and no bone arrays); otherwise the first defect.</summary>
+        public static string? MeshSkinDefect(MeshInstance3D mesh, out bool skinned)
+        {
+            ArrayMesh? am = mesh.Mesh as ArrayMesh;
+            bool boneFormat = false;
+            for (int s = 0; am != null && s < am.GetSurfaceCount(); s++)
+                boneFormat |= (am.SurfaceGetFormat(s) & (Mesh.ArrayFormat.FormatBones | Mesh.ArrayFormat.FormatWeights)) != 0;
+            skinned = mesh.Skin != null || boneFormat;
+            if (!skinned)
+                return null;
+            if (mesh.Skin == null)
+                return "bone arrays without a Skin";
+            if (am == null)
+                return $"mesh is {mesh.Mesh?.GetType().Name ?? "null"}, not ArrayMesh";
+            if (am.GetSurfaceCount() == 0)
+                return "0 surfaces";
+            Skeleton3D? skel = mesh.GetNodeOrNull<Skeleton3D>(mesh.Skeleton);
+            if (skel == null)
+                return $"skeleton path '{mesh.Skeleton}' does not resolve to a Skeleton3D";
+            int bindCount = mesh.Skin.GetBindCount();
+            if (bindCount == 0)
+                return "Skin has 0 binds";
+            for (int i = 0; i < bindCount; i++)
+            {
+                string name = mesh.Skin.GetBindName(i);
+                int bb = mesh.Skin.GetBindBone(i);
+                if (!(string.IsNullOrEmpty(name) ? bb >= 0 && bb < skel.GetBoneCount() : skel.FindBone(name) >= 0))
+                    return $"bind {i} '{name}'/{bb} unresolved on '{skel.Name}'";
+            }
+            for (int s = 0; s < am.GetSurfaceCount(); s++)
+            {
+                Godot.Collections.Array arrays = am.SurfaceGetArrays(s);
+                string? d = SkinArraysDefect(arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array().Length,
+                    arrays[(int)Mesh.ArrayType.Bones].AsInt32Array(), arrays[(int)Mesh.ArrayType.Weights].AsFloat32Array(), bindCount);
+                if (d != null)
+                    return $"surface {s}: {d}";
+            }
+            return null;
+        }
+
+        public static string? SkinArraysDefect(int verts, int[] bones, float[] weights, int bindCount)
+        {
+            if (verts == 0)
+                return "verts == 0";
+            if (bones.Length == 0 || weights.Length == 0)
+                return $"empty bones({bones.Length})/weights({weights.Length})";
+            if (bones.Length != weights.Length)
+                return $"bones({bones.Length}) != weights({weights.Length})";
+            if (bones.Length % verts != 0)
+                return $"bones.Length % verts = {bones.Length % verts}";
+            int per = bones.Length / verts;
+            if (per != 4 && per != 8)
+                return $"per = {per} not in {{4, 8}}";
+            for (int j = 0; j < bones.Length; j++)
+            {
+                if (!float.IsFinite(weights[j]))
+                    return $"non-finite weight {weights[j]} at {j}";
+                if (bones[j] < 0 || bones[j] >= bindCount)
+                    return $"bone index {bones[j]} at {j} outside [0, {bindCount})";
+            }
+            return null;
         }
 
         private static int SkinnedVertices(MeshInstance3D mesh, string bone)
@@ -1621,26 +1982,43 @@ namespace AtlasWorld.Client.World
         // NaN never wins Mathf.Max silently: it poisons the running max so the gate fails.
         private static float NanMax(float a, float b) => float.IsNaN(a) || float.IsNaN(b) ? float.PositiveInfinity : Mathf.Max(a, b);
 
-        public static List<double> KeyTimes(Animation anim)
+        /// <summary>Exact (unrounded) key times of every enabled, keyed 3D bone track that targets <paramref name="skel"/>.</summary>
+        public static List<double> KeyTimes(Animation anim, Node? root, Skeleton3D skel)
         {
             var times = new SortedSet<double>();
             for (int t = 0; t < anim.GetTrackCount(); t++)
             {
+                if (!IsLiveBoneTrack(anim, t, root, skel))
+                    continue;
                 for (int k = 0; k < anim.TrackGetKeyCount(t); k++)
-                    times.Add(Math.Round(anim.TrackGetKeyTime(t, k), 6));
+                    times.Add(anim.TrackGetKeyTime(t, k));
             }
             return new List<double>(times);
         }
 
-        private static string? FindClip(AnimationPlayer player, string clip)
+        public static string? KeyTimesDefect(IReadOnlyList<double> keys, double length, Animation.LoopModeEnum loop)
         {
-            foreach (string name in player.GetAnimationList())
+            if (!(length > 0))
+                return $"anim.Length {length:R} <= 0";
+            if (keys.Count < 2)
+                return $"{keys.Count} key time(s) < 2";
+            if (!(Math.Abs(keys[0]) <= 1e-9))
+                return $"first key t={keys[0]:R} != 0";
+            if (!(Math.Abs(keys[^1] - length) <= SeekToleranceS))
+                return $"last key t={keys[^1]:R} != anim.Length {length:R}";
+            return loop == Animation.LoopModeEnum.None ? "LoopMode None (cyclic clip required)" : null;
+        }
+
+        /// <summary>Seeks the paused player to exactly <paramref name="t"/> and returns CurrentAnimationPosition (NaN when the clip is no longer assigned).</summary>
+        private static double SeekExact(AnimationPlayer player, string name, double t)
+        {
+            if (player.AssignedAnimation != name)
             {
-                StringName lib = player.FindAnimationLibrary(player.GetAnimation(name));
-                if (BareClip(name) == clip && player.HasAnimationLibrary(lib) && player.GetAnimationLibrary(lib).ResourcePath == KevinResPath)
-                    return name;
+                player.Play(name, 0);
+                player.Pause();
             }
-            return null;
+            player.Seek(t, true);
+            return player.AssignedAnimation == name ? player.CurrentAnimationPosition : double.NaN;
         }
 
         private void CaptureMasterSnapshot()
@@ -1734,19 +2112,33 @@ namespace AtlasWorld.Client.World
         private static bool DrivesSkeleton(AnimationPlayer p, Skeleton3D skel)
         {
             string current = p.CurrentAnimation;
-            Node? root = p.GetNodeOrNull(p.RootNode);
-            if (root == null || string.IsNullOrEmpty(current) || !p.HasAnimation(current))
+            if (string.IsNullOrEmpty(current) || !p.HasAnimation(current))
                 return false;
             Animation anim = p.GetAnimation(current);
+            Node? root = p.GetNodeOrNull(p.RootNode);
             for (int t = 0; t < anim.GetTrackCount(); t++)
             {
-                if (anim.TrackGetType(t) is not (Animation.TrackType.Position3D or Animation.TrackType.Rotation3D or Animation.TrackType.Scale3D))
-                    continue;
-                NodePath path = anim.TrackGetPath(t);
-                if (root.GetNodeOrNull(new NodePath(path.GetConcatenatedNames())) == skel)
+                if (IsLiveBoneTrack(anim, t, root, skel))
                     return true;
             }
             return false;
+        }
+
+        public static List<AnimationPlayer> DriversOf(List<AnimationPlayer> playing, Skeleton3D skel) => playing.FindAll(p => DrivesSkeleton(p, skel));
+
+        /// <summary>Enabled, keyed, 3D transform track whose node is <paramref name="skel"/> and whose subname is one of its bones.</summary>
+        public static bool IsLiveBoneTrack(Animation anim, int t, Node? root, Skeleton3D skel) =>
+            anim.TrackIsEnabled(t) && anim.TrackGetKeyCount(t) > 0 &&
+            anim.TrackGetType(t) is Animation.TrackType.Position3D or Animation.TrackType.Rotation3D or Animation.TrackType.Scale3D &&
+            TrackBone(anim, t, root, skel) >= 0;
+
+        private static int TrackBone(Animation anim, int t, Node? root, Skeleton3D skel)
+        {
+            NodePath path = anim.TrackGetPath(t);
+            if (root == null || root.GetNodeOrNull(new NodePath(path.GetConcatenatedNames())) != skel)
+                return -1;
+            string bone = path.GetConcatenatedSubNames();
+            return string.IsNullOrEmpty(bone) ? -1 : skel.FindBone(bone);
         }
 
         private static void CollectPlaying(Node node, List<AnimationPlayer> into)
@@ -1811,8 +2203,453 @@ namespace AtlasWorld.Client.World
         private static string? Str(JsonObject? obj, string key) =>
             obj != null && obj.TryGetPropertyValue(key, out JsonNode? n) && n is JsonValue v && v.TryGetValue(out string? s) ? s : null;
 
-        private static bool ShaEq(string? a, string? b) =>
-            a is { Length: 64 } && b is { Length: 64 } && string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+        public static bool IsHexSha256(string? s)
+        {
+            if (s is not { Length: 64 })
+                return false;
+            foreach (char c in s)
+            {
+                if (!(c is >= '0' and <= '9' or >= 'a' and <= 'f' or >= 'A' and <= 'F'))
+                    return false;
+            }
+            return true;
+        }
+
+        public static bool ShaEq(string? a, string? b) => IsHexSha256(a) && IsHexSha256(b) && string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>Rotation angle between two quaternions, precise near zero (Quaternion.AngleTo's acos loses everything under ~3e-4 rad in float).</summary>
+        public static double QuatAngle(Quaternion a, Quaternion b)
+        {
+            Quaternion d = a.Normalized().Inverse() * b.Normalized();
+            double v = Math.Sqrt((double)d.X * d.X + (double)d.Y * d.Y + (double)d.Z * d.Z);
+            return 2.0 * Math.Atan2(v, Math.Abs((double)d.W));
+        }
+
+        /// <summary>Rotation vector (axis * angle) in degrees, shortest arc.</summary>
+        private static Vector3 RotVecDeg(Quaternion q)
+        {
+            q = q.Normalized();
+            if (q.W < 0)
+                q = -q;
+            var xyz = new Vector3(q.X, q.Y, q.Z);
+            float v = xyz.Length();
+            return v < 1e-9f ? xyz * Mathf.RadToDeg(2f) : xyz / v * Mathf.RadToDeg(2f * Mathf.Atan2(v, q.W));
+        }
+
+        private static float MaxAxisErr(Vector3 scale) =>
+            Mathf.Max(Mathf.Abs(scale.X - 1f), Mathf.Max(Mathf.Abs(scale.Y - 1f), Mathf.Abs(scale.Z - 1f))) is var e && float.IsNaN(e) ? float.PositiveInfinity : e;
+
+        public static Vector3 WorldDelta(Transform3D skeletonGlobal, Transform3D boneRest, Transform3D bonePose) =>
+            (skeletonGlobal * bonePose).Origin - (skeletonGlobal * boneRest).Origin;
+
+        public static float HipsScaleWorld(Transform3D srcGlobal, Transform3D srcHipsRest, Transform3D tgtGlobal, Transform3D tgtHipsRest)
+        {
+            float sy = (srcGlobal.Basis * srcHipsRest.Origin).Y;
+            return Mathf.Abs(sy) > 1e-6f ? (tgtGlobal.Basis * tgtHipsRest.Origin).Y / sy : float.NaN;
+        }
+
+        public static (float LocM, float RotRad, float ScaleErr) PropError(Transform3D rest, Transform3D pose) =>
+            (pose.Origin.DistanceTo(rest.Origin), (float)QuatAngle(rest.Basis.GetRotationQuaternion(), pose.Basis.GetRotationQuaternion()), MaxAxisErr(pose.Basis.Scale));
+
+        public sealed class MotionReport
+        {
+            public int Keys;
+            public float MaxDiffDeg;
+            public string Worst = "";
+            public readonly List<string> Static = new(), Variance = new(), Info = new(), SourceGroups = new();
+        }
+
+        private static readonly (string Group, string[] Bones)[] SourceMotionGroups =
+        {
+            ("legs", new[] { "LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg" }),
+            ("feet", new[] { "LeftFoot", "RightFoot" }),
+            ("hips", new[] { "Hips" }),
+            ("arms", new[] { "LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm" }),
+            ("spine", new[] { "Spine", "Chest", "UpperChest" }),
+        };
+
+        private static readonly (string Group, string[] Bones)[] VarianceGroups =
+        {
+            ("Shoulders", new[] { "LeftShoulder", "RightShoulder" }),
+            ("Spine/Spine02", new[] { "UpperChest", "Spine" }),
+            ("Hands", new[] { "LeftHand", "RightHand" }),
+            ("Legs", new[] { "LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg" }),
+            ("Feet", new[] { "LeftFoot", "RightFoot" }),
+        };
+
+        /// <summary>
+        /// Per-key world rotations of the 22 mapped pairs (index = SourceProfileToMaster): excursion qWorld(t)*qWorld(0)^-1 must match between
+        /// source and master, the source must move (Idle: any; Walk/Run: legs, feet, hips, arms, spine), and every source axis range above
+        /// 0.5 deg in the variance groups must be kept on the master (ratio in [0.90, 1.10] and diff <= 0.5 deg).
+        /// </summary>
+        public static MotionReport EvaluateMotion(string clip, IReadOnlyList<Quaternion[]> src, IReadOnlyList<Quaternion[]> tgt, IReadOnlyList<float> srcHipsTravelM)
+        {
+            var r = new MotionReport { Keys = Math.Min(src.Count, tgt.Count) };
+            int n = SourceProfileToMaster.Length;
+            if (r.Keys == 0)
+            {
+                r.MaxDiffDeg = float.PositiveInfinity;
+                r.Static.Add("0 keys observed");
+                r.Variance.Add("0 keys observed");
+                return r;
+            }
+            var exc = new float[n];
+            var sMin = new Vector3[n];
+            var sMax = new Vector3[n];
+            var tMin = new Vector3[n];
+            var tMax = new Vector3[n];
+            for (int i = 0; i < n; i++)
+            {
+                sMin[i] = tMin[i] = Vector3.One * float.PositiveInfinity;
+                sMax[i] = tMax[i] = Vector3.One * float.NegativeInfinity;
+            }
+            for (int k = 0; k < r.Keys; k++)
+            {
+                for (int i = 0; i < n; i++)
+                {
+                    Quaternion ds = src[k][i].Normalized() * src[0][i].Normalized().Inverse();
+                    Quaternion dt = tgt[k][i].Normalized() * tgt[0][i].Normalized().Inverse();
+                    float diff = (float)Mathf.RadToDeg(QuatAngle(ds, dt));
+                    if (!(diff <= r.MaxDiffDeg))
+                    {
+                        r.MaxDiffDeg = float.IsNaN(diff) ? float.PositiveInfinity : diff;
+                        r.Worst = $"{SourceProfileToMaster[i].Source}->{SourceProfileToMaster[i].Master}@k{k}";
+                    }
+                    exc[i] = NanMax(exc[i], (float)Mathf.RadToDeg(QuatAngle(Quaternion.Identity, ds)));
+                    Vector3 vs = RotVecDeg(ds), vt = RotVecDeg(dt);
+                    sMin[i] = sMin[i].Min(vs);
+                    sMax[i] = sMax[i].Max(vs);
+                    tMin[i] = tMin[i].Min(vt);
+                    tMax[i] = tMax[i].Max(vt);
+                }
+            }
+            float travelMm = 0f;
+            foreach (float m in srcHipsTravelM)
+                travelMm = NanMax(travelMm, m * 1000f);
+            float Group(string[] bones)
+            {
+                float g = 0f;
+                foreach (string b in bones)
+                    g = NanMax(g, exc[MappedIndex(b)]);
+                return g;
+            }
+            if (clip == "Idle")
+            {
+                float any = travelMm;
+                for (int i = 0; i < n; i++)
+                    any = NanMax(any, exc[i]);
+                r.SourceGroups.Add($"any={any:F4}");
+                if (!(any > IdleMinMotion))
+                    r.Static.Add($"Idle source max excursion {any:F4} deg|mm <= {IdleMinMotion}");
+            }
+            else
+            {
+                foreach ((string group, string[] bones) in SourceMotionGroups)
+                {
+                    float g = group == "hips" ? NanMax(Group(bones), travelMm) : Group(bones);
+                    r.SourceGroups.Add($"{group}={g:F3}");
+                    if (!(g > MinSourceMotionDeg) || float.IsInfinity(g))
+                        r.Static.Add($"{group}={g:F4}");
+                }
+            }
+            foreach ((string group, string[] bones) in VarianceGroups)
+            {
+                Vector3 gs = Vector3.Zero, gt = Vector3.Zero;
+                foreach (string b in bones)
+                {
+                    int i = MappedIndex(b);
+                    Vector3 sr = sMax[i] - sMin[i], tr = tMax[i] - tMin[i];
+                    gs = gs.Max(sr);
+                    gt = gt.Max(tr);
+                    for (int a = 0; a < 3; a++)
+                    {
+                        if (!(sr[a] > MotionToleranceDeg))
+                            continue;
+                        float ratio = tr[a] / sr[a];
+                        if (!(ratio >= 0.90f && ratio <= 1.10f && Mathf.Abs(tr[a] - sr[a]) <= MotionToleranceDeg))
+                            r.Variance.Add($"{group}:{b}.{"XYZ"[a]} src={sr[a]:F3} tgt={tr[a]:F3}");
+                    }
+                }
+                r.Info.Add($"{group}:src=({gs.X:F2},{gs.Y:F2},{gs.Z:F2}),tgt=({gt.X:F2},{gt.Y:F2},{gt.Z:F2})");
+            }
+            return r;
+        }
+
+        // ---- ATLAS_VERIFY_CANDIDATE_SELFTEST=1: positive controls + the 8 adversarial cases, run through the same gate functions candidate mode uses.
+
+        public const string SelfTestEnv = "ATLAS_VERIFY_CANDIDATE_SELFTEST";
+        private const string CauseSelfTest = "candidate_selftest";
+        private bool _probe;
+
+        public static bool SelfTestRequested() => OS.GetEnvironment(SelfTestEnv) == "1";
+
+        private bool Expect(string name, bool ok) => Check(CauseSelfTest, name, ok);
+
+        private async Task RunSelfTest()
+        {
+            GD.Print($"{Tag} MODE candidate-selftest (8 adversarial cases + positive controls)");
+            string hex = Hex(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes("atlas")));
+            string z64 = new('z', 64);
+            Expect("case1 positive: identical hex sha256 pair (mixed case) passes ShaEq", ShaEq(hex, hex.ToUpperInvariant()));
+            Expect("case1: \"z\"*64 pair fails ShaEq", !ShaEq(z64, z64));
+            Expect("case1: one-sided non-hex (hex vs 'g'-tail) fails ShaEq", !ShaEq(hex, hex[..63] + "g") && !ShaEq(hex[..63] + "g", hex[..63] + "g"));
+            Expect("case1: non-ASCII digits and 63/65-char strings fail IsHexSha256", !IsHexSha256(new string('٣', 64)) && !IsHexSha256(hex[..63]) && !IsHexSha256(hex + "0"));
+
+            var rig = new Node3D { Name = "SelfTestRig" };
+            AddChild(rig);
+            var skel = new Skeleton3D { Name = "SelfTestSkeleton" };
+            rig.AddChild(skel);
+            skel.AddBone("Hips");
+            skel.AddBone("Spine");
+            skel.SetBoneParent(1, 0);
+            skel.SetBoneRest(1, new Transform3D(Basis.Identity, new Vector3(0, 0.1f, 0)));
+            skel.ResetBonePoses();
+            try
+            {
+                const float len = 0.7f;
+                double third = 1.0 / 3.0;
+                Animation good = SelfTestAnim(len, new[] { 0.0, third, len }, enabled: true, Animation.LoopModeEnum.Linear, "Hips");
+                AnimationPlayer pGood = SelfTestPlayer(rig, "PlayerGood", good);
+                AnimationPlayer pGood2 = SelfTestPlayer(rig, "PlayerGood2", SelfTestAnim(len, new[] { 0.0, len }, true, Animation.LoopModeEnum.Linear, "Spine"));
+                AnimationPlayer pDisabled = SelfTestPlayer(rig, "PlayerDisabled", SelfTestAnim(len, new[] { 0.0, len }, false, Animation.LoopModeEnum.Linear, "Hips"));
+                AnimationPlayer pZero = SelfTestPlayer(rig, "PlayerZeroKey", SelfTestAnim(len, Array.Empty<double>(), true, Animation.LoopModeEnum.Linear, "Hips"));
+                AnimationPlayer pBadBone = SelfTestPlayer(rig, "PlayerBadBone", SelfTestAnim(len, new[] { 0.0, len }, true, Animation.LoopModeEnum.Linear, "NoSuchBone"));
+                await NextFrames(2);
+
+                List<double> keys = KeyTimes(good, rig, skel);
+                Expect($"case2 positive: exact keys [0, 1/3, Length] on a cyclic clip pass (keys=[{string.Join(",", keys.ConvertAll(k => k.ToString("R")))}])",
+                    KeyTimesDefect(keys, good.Length, good.LoopMode) == null);
+                Expect("case2: KeyTimes keeps the unrounded 1/3 timestamp (|t-1/3| <= 1e-12, differs from Math.Round(t,6) by > 1e-7)",
+                    keys.Count == 3 && Math.Abs(keys[1] - third) <= 1e-12 && Math.Abs(keys[1] - Math.Round(keys[1], 6)) > 1e-7);
+                Expect($"case2: .25-only clip fails ({KeyTimesDefect(new[] { 0.25 }, 0.25, Animation.LoopModeEnum.Linear)})",
+                    KeyTimesDefect(new[] { 0.25 }, 0.25, Animation.LoopModeEnum.Linear) != null);
+                Expect($"case2: missing t=0 fails ({KeyTimesDefect(new[] { 0.25, 1.0 }, 1.0, Animation.LoopModeEnum.Linear)})",
+                    KeyTimesDefect(new[] { 0.25, 1.0 }, 1.0, Animation.LoopModeEnum.Linear) != null);
+                Expect($"case2: last key short of anim.Length fails ({KeyTimesDefect(new[] { 0.0, 1.0 - 1e-4 }, 1.0, Animation.LoopModeEnum.Linear)})",
+                    KeyTimesDefect(new[] { 0.0, 1.0 - 1e-4 }, 1.0, Animation.LoopModeEnum.Linear) != null);
+                Expect("case2: non-cyclic clip and zero-length clip fail",
+                    KeyTimesDefect(new[] { 0.0, 1.0 }, 1.0, Animation.LoopModeEnum.None) != null && KeyTimesDefect(new[] { 0.0, 0.0 }, 0.0, Animation.LoopModeEnum.Linear) != null);
+
+                Animation.LoopModeEnum loop = good.LoopMode;
+                double posEnd, posLooping;
+                Quaternion endPose;
+                good.LoopMode = Animation.LoopModeEnum.None;
+                try
+                {
+                    posEnd = SeekExact(pGood, "Walk", keys[^1]);
+                    endPose = skel.GetBonePoseRotation(0);
+                }
+                finally
+                {
+                    good.LoopMode = loop;
+                }
+                posLooping = SeekExact(pGood, "Walk", keys[^1]);
+                double endAngle = QuatAngle(Quaternion.Identity, endPose);
+                GD.Print($"{Tag} INFO selftest seek t=Length={keys[^1]:R}: LoopMode=None pos={posEnd:R} pose_angle={endAngle:F6} rad (keyed {len}); LoopMode=Linear pos={posLooping:R}");
+                Expect($"case2: Seek(t == anim.Length, true) under temporary LoopMode=None lands within 1e-6 (pos={posEnd:R}) and evaluates the last key pose ({endAngle:F6} rad vs {len})",
+                    Math.Abs(posEnd - keys[^1]) <= SeekToleranceS && Math.Abs(endAngle - len) <= 1e-3);
+                Expect("case2: the clip's LoopMode is restored after the exact-end seek", good.LoopMode == Animation.LoopModeEnum.Linear);
+
+                pGood.Play("Walk");
+                await NextFrames(1);
+                var all = new List<AnimationPlayer> { pGood, pDisabled, pZero, pBadBone };
+                Expect("case3 positive: an enabled keyed bone track drives the skeleton and is the single driver", DrivesSkeleton(pGood, skel) && DriversOf(all, skel).Count == 1);
+                Expect("case3: disabled track does not count as driving", !DrivesSkeleton(pDisabled, skel));
+                Expect("case3: 0-key track does not count as driving", !DrivesSkeleton(pZero, skel));
+                Expect("case3: track on a bone the skeleton lacks does not count as driving", !DrivesSkeleton(pBadBone, skel));
+                Expect($"case3: two playing players driving the skeleton break the single-driver rule ({DriversOf(new List<AnimationPlayer> { pGood, pGood2 }, skel).Count} != 1)",
+                    DriversOf(new List<AnimationPlayer> { pGood, pGood2 }, skel).Count != 1);
+                Expect("case3: KeyTimes ignores disabled and 0-key tracks", KeyTimes(pDisabled.GetAnimation("Walk"), rig, skel).Count == 0 && KeyTimes(pZero.GetAnimation("Walk"), rig, skel).Count == 0);
+
+                SelfTestMotion();
+                SelfTestHipsAndProps();
+                SelfTestSkin(skel);
+                SelfTestUnmeasured();
+            }
+            finally
+            {
+                RemoveChild(rig);
+                rig.QueueFree();
+            }
+        }
+
+        private static Animation SelfTestAnim(float length, double[] times, bool enabled, Animation.LoopModeEnum loop, string bone)
+        {
+            var a = new Animation { Length = length, LoopMode = loop };
+            int t = a.AddTrack(Animation.TrackType.Rotation3D);
+            a.TrackSetPath(t, $"SelfTestSkeleton:{bone}");
+            foreach (double time in times)
+                a.RotationTrackInsertKey(t, time, new Quaternion(Vector3.Up, (float)time));
+            a.TrackSetEnabled(t, enabled);
+            return a;
+        }
+
+        private static AnimationPlayer SelfTestPlayer(Node3D rig, string name, Animation anim)
+        {
+            var lib = new AnimationLibrary();
+            lib.AddAnimation("Walk", anim);
+            var p = new AnimationPlayer { Name = name };
+            rig.AddChild(p);
+            p.RootNode = "..";
+            p.AddAnimationLibrary("", lib);
+            p.Play("Walk");
+            return p;
+        }
+
+        private void SelfTestMotion()
+        {
+            int n = SourceProfileToMaster.Length;
+            var moving = new List<Quaternion[]>();
+            for (int k = 0; k < 5; k++)
+            {
+                var q = new Quaternion[n];
+                for (int i = 0; i < n; i++)
+                {
+                    float deg = 12f * Mathf.Sin(k * 1.3f + i);
+                    q[i] = new Quaternion(Vector3.Right, Mathf.DegToRad(deg)) * new Quaternion(Vector3.Up, Mathf.DegToRad(0.6f * deg)) * new Quaternion(Vector3.Back, Mathf.DegToRad(0.4f * deg));
+                }
+                moving.Add(q);
+            }
+            var travel = new List<float> { 0f, 0.01f, 0.02f, 0.01f, 0f };
+            MotionReport pos = EvaluateMotion("Walk", moving, moving, travel);
+            Expect($"case4 positive: matched moving rigs pass motion signature (diff {pos.MaxDiffDeg:F4}, static=[{string.Join(",", pos.Static)}], variance=[{string.Join(",", pos.Variance)}])",
+                pos.MaxDiffDeg <= MotionToleranceDeg && pos.Static.Count == 0 && pos.Variance.Count == 0);
+
+            var frozenLegs = new List<Quaternion[]>();
+            foreach (Quaternion[] q in moving)
+            {
+                var c = (Quaternion[])q.Clone();
+                foreach (string b in new[] { "LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg", "LeftFoot", "RightFoot", "LeftToes", "RightToes" })
+                    c[MappedIndex(b)] = moving[0][MappedIndex(b)];
+                frozenLegs.Add(c);
+            }
+            MotionReport elbowsOnly = EvaluateMotion("Run", moving, frozenLegs, travel);
+            Expect($"case4: elbows-only modifier with frozen legs fails 22-bone excursion and variance (diff {elbowsOnly.MaxDiffDeg:F3} at {elbowsOnly.Worst}; lacking {elbowsOnly.Variance.Count})",
+                elbowsOnly.MaxDiffDeg > MotionToleranceDeg && elbowsOnly.Variance.Count > 0);
+
+            var still = new List<Quaternion[]>();
+            for (int k = 0; k < 5; k++)
+                still.Add((Quaternion[])moving[0].Clone());
+            var noTravel = new List<float> { 0f, 0f, 0f, 0f, 0f };
+            Expect("case4: two static rigs fail the non-static source check (Walk and Idle)",
+                EvaluateMotion("Walk", still, still, noTravel).Static.Count > 0 && EvaluateMotion("Idle", still, still, noTravel).Static.Count > 0);
+        }
+
+        private void SelfTestHipsAndProps()
+        {
+            var rest = new Transform3D(Basis.Identity, new Vector3(0, 1f, 0));
+            var pose = new Transform3D(Basis.Identity, new Vector3(0.001f, 1f, 0));
+            var yaw90 = new Transform3D(new Basis(Vector3.Up, Mathf.Pi / 2f), Vector3.Zero);
+            float aligned = WorldDelta(Transform3D.Identity, rest, pose).DistanceTo(WorldDelta(Transform3D.Identity, rest, pose) * HipsScaleWorld(Transform3D.Identity, rest, Transform3D.Identity, rest));
+            float scale = HipsScaleWorld(yaw90, rest, Transform3D.Identity, rest);
+            float rotated = WorldDelta(Transform3D.Identity, rest, pose).DistanceTo(WorldDelta(yaw90, rest, pose) * scale);
+            Expect($"case5 positive: aligned skeletons with the same 1 mm local Hips delta drift {aligned * 1000f:F4} mm <= 0.1", aligned <= HipsDriftToleranceM);
+            Expect($"case5: 90 deg rotated SourceSkeleton with the same 1 mm local Hips delta drifts {rotated * 1000f:F4} mm (~1.414) in world space and fails",
+                rotated > HipsDriftToleranceM && Mathf.Abs(rotated * 1000f - 1.41421f) <= 0.01f);
+
+            (float l0, float r0, float s0) = PropError(rest, rest);
+            (float l1, float r1, float s1) = PropError(rest, new Transform3D(new Basis(Vector3.Right, 1e-3f), rest.Origin));
+            Expect($"case6 positive: untouched prop slot has 0 loc/rot/scale error ({l0:E1}, {r0:E1}, {s0:E1})", l0 <= NonHipsLocToleranceM && r0 <= PropRotToleranceRad && s0 <= ScaleTolerance);
+            Expect($"case6: pure 1e-3 rad prop rotation (0 translation) fails rotation invariance ({r1:E2} rad > {PropRotToleranceRad:E0})",
+                l1 <= NonHipsLocToleranceM && s1 <= ScaleTolerance && r1 > PropRotToleranceRad);
+        }
+
+        private void SelfTestSkin(Skeleton3D skel)
+        {
+            int[] bones4 = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+            float[] w4 = { 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0 };
+            Expect("case7 positive: valid 4-influence arrays pass", SkinArraysDefect(3, bones4, w4, 1) == null);
+            float[] nan = (float[])w4.Clone();
+            nan[4] = float.NaN;
+            Expect($"case7: NaN weight fails ({SkinArraysDefect(3, bones4, nan, 1)})", SkinArraysDefect(3, bones4, nan, 1) != null);
+            int[] badIdx = (int[])bones4.Clone();
+            badIdx[0] = 5;
+            Expect($"case7: bone index outside the Skin binds fails ({SkinArraysDefect(3, badIdx, w4, 1)})", SkinArraysDefect(3, badIdx, w4, 1) != null);
+            Expect("case7: per=3, mismatched lengths, empty arrays and verts=0 fail",
+                SkinArraysDefect(4, bones4, w4, 1) != null && SkinArraysDefect(3, bones4, new float[8], 1) != null &&
+                SkinArraysDefect(3, Array.Empty<int>(), Array.Empty<float>(), 1) != null && SkinArraysDefect(0, bones4, w4, 1) != null);
+
+            var hair = new Node3D { Name = "ModularSlot_hair" };
+            var scout = new Node3D { Name = "ModularSlot_armor" };
+            skel.AddChild(hair);
+            skel.AddChild(scout);
+            hair.AddChild(SelfTestSkinnedMesh("HairMesh", bones4, withSkin: true));
+            bool hairOk = PartSkinVerdict(hair, ModularAvatarAssembler.SlotNodePrefix, true, out string hairDetail);
+            bool scoutEmpty = PartSkinVerdict(scout, ModularAvatarAssembler.SlotNodePrefix, true, out string emptyDetail);
+            Expect($"case7 positive: hair part with a valid skinned mesh passes ({hairDetail})", hairOk);
+            Expect($"case7: missing Scout mesh fails its own part even though hair passes ({emptyDetail})", hairOk && !scoutEmpty);
+            scout.AddChild(new MeshInstance3D { Name = "RigidOnly", Mesh = new BoxMesh() });
+            Expect("case7: Scout part with only a rigid mesh (no Skin, no Skeleton bones) fails closed", !PartSkinVerdict(scout, ModularAvatarAssembler.SlotNodePrefix, true, out _));
+            scout.AddChild(SelfTestSkinnedMesh("NoSkin", bones4, withSkin: false));
+            Expect("case7: Scout mesh with bone arrays but null Skin fails", !PartSkinVerdict(scout, ModularAvatarAssembler.SlotNodePrefix, true, out _));
+            var corruptScout = new Node3D { Name = "ModularSlot_armor_corrupt" };
+            skel.AddChild(corruptScout);
+            corruptScout.AddChild(SelfTestSkinnedMesh("BadIndex", badIdx, withSkin: true));
+            Expect($"case7: Scout mesh whose weights point past the Skin binds fails ({(PartSkinVerdict(corruptScout, ModularAvatarAssembler.SlotNodePrefix, true, out string cd) ? "PASSED" : cd)})",
+                !PartSkinVerdict(corruptScout, ModularAvatarAssembler.SlotNodePrefix, true, out _));
+            Expect("case7: base part excludes ModularSlot_* subtrees (a skeleton holding only slot meshes has no base mesh)",
+                !PartSkinVerdict(skel, ModularAvatarAssembler.SlotNodePrefix, false, out _));
+        }
+
+        private static MeshInstance3D SelfTestSkinnedMesh(string name, int[] bones, bool withSkin)
+        {
+            var arrays = new Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = new[] { Vector3.Zero, Vector3.Right, Vector3.Up };
+            arrays[(int)Mesh.ArrayType.Bones] = bones;
+            arrays[(int)Mesh.ArrayType.Weights] = new float[] { 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0 };
+            var am = new ArrayMesh();
+            am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            var mi = new MeshInstance3D { Name = name, Mesh = am, Skeleton = "../.." };
+            if (withSkin)
+            {
+                var skin = new Skin();
+                skin.AddNamedBind("Hips", Transform3D.Identity);
+                mi.Skin = skin;
+            }
+            return mi;
+        }
+
+        private void SelfTestUnmeasured()
+        {
+            int before = _failures;
+            _probe = true;
+            _probeFails = 0;
+            _probeChecks = 0;
+            try
+            {
+                ReportRigStats(new RigStats(), CauseSelfTest, "selftest_zero_");
+            }
+            finally
+            {
+                _probe = false;
+            }
+            int zeroFails = _probeFails, zeroChecks = _probeChecks;
+            string[] keys = { "hips_drift_mm", "hips_worst_delta_m", "non_hips_loc_max_mm", "bone_scale_max_err", "prop_loc_max_mm", "prop_rot_max_rad", "arm_ytwist_max_deg", "motion_excursion_max_diff_deg" };
+            var numeric = new List<string>();
+            foreach (string k in keys)
+            {
+                if (_metrics.GetValueOrDefault("selftest_zero_" + k) != Unmeasured)
+                    numeric.Add(k);
+            }
+            _probe = true;
+            _probeFails = 0;
+            _probeChecks = 0;
+            try
+            {
+                ReportRigStats(new RigStats { TotalObserved = 3, HipsScale = 1f, SourceScaleErr = 0f }, CauseSelfTest, "selftest_ok_");
+            }
+            finally
+            {
+                _probe = false;
+            }
+            Expect($"case8: 0 snapshots emit \"unmeasured\" for every rig metric (numeric=[{string.Join(",", numeric)}]) and fail every dependent gate ({zeroFails}/{zeroChecks})",
+                numeric.Count == 0 && zeroChecks > 0 && zeroFails == zeroChecks && _failures == before);
+            Expect($"case8 positive: 3 observed snapshots with zero error pass every rig gate ({_probeChecks - _probeFails}/{_probeChecks})",
+                _probeChecks > 0 && _probeFails == 0 && _metrics.GetValueOrDefault("selftest_ok_hips_drift_mm") == "0.0000");
+            Expect("case8: 0 observed motion keys fail the motion signature (unmeasured, not 0.0000)", EvaluateMotion("Walk", new List<Quaternion[]>(), new List<Quaternion[]>(), new List<float>()) is
+                { Static.Count: > 0, Variance.Count: > 0 } mr && float.IsPositiveInfinity(mr.MaxDiffDeg));
+        }
 
         private static string Hex(byte[] digest) => Convert.ToHexString(digest).ToLowerInvariant();
 
