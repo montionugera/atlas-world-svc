@@ -813,9 +813,12 @@ namespace AtlasWorld.Client.World
     /// <summary>
     /// Wave 1B pilot: drives the modular elf MasterSkeleton from a hidden 56-bone SkeletonProfileHumanoid "SourceSkeleton"
     /// that plays the shared Kevin AnimationLibrary. Each mapped bone takes the source's skeleton-space rotation times a
-    /// rest-only bind, Q_bind = W_src_rest^-1 * A * W_tgt_rest, where A swings the target rest bone direction onto the
-    /// source rest bone direction (leaves reuse their parent's A), so bone directions, and therefore elbow bend, follow
-    /// the source exactly. Hips translation is the source's world delta scaled by the hips-height ratio; every other bone
+    /// rest-only bind, Q_bind = W_src_rest^-1 * A * W_tgt_rest. On the 6 A-pose arm bones (upper arm, lower arm, hand
+    /// per side) A swings the target rest bone direction onto the source rest bone direction (the hand leaf reuses its
+    /// forearm's A), so arm directions, and therefore elbow bend, follow the source exactly. On the 16 other mapped
+    /// bones A is identity: they keep their own rest and take only the source's world delta-from-rest, because swinging
+    /// the elf's natural spine, leg and foot rests onto the profile's straight segments pitched the feet toes-up and
+    /// warped the spine. Hips translation is the source's world delta scaled by the hips-height ratio; every other bone
     /// keeps its rest translation and unit scale, and prop slots keep their rest rotation. Bone rests are never written.
     /// </summary>
     public sealed partial class KevinProfileRetargetModifier : SkeletonModifier3D
@@ -954,10 +957,11 @@ namespace AtlasWorld.Client.World
             _hipsScale = Mathf.Abs(srcHipsY) > 1e-6f ? tgtHipsY / srcHipsY : 1f;
 
             var swing = new Quaternion[Pairs.Length];
+            Array.Fill(swing, Quaternion.Identity);
             for (int i = 0; i < Pairs.Length; i++)
             {
                 int c = Pairs[i].Child;
-                if (c < 0)
+                if (c < 0 || Pairs[i].Source is not ("LeftUpperArm" or "LeftLowerArm" or "RightUpperArm" or "RightLowerArm"))
                     continue;
                 Vector3 ds = _srcToMasterRot * (source.GetBoneGlobalRest(_src[c]).Origin - source.GetBoneGlobalRest(_src[i]).Origin);
                 Vector3 dt = master.GetBoneGlobalRest(_tgt[c]).Origin - master.GetBoneGlobalRest(_tgt[i]).Origin;
