@@ -63,7 +63,7 @@ check_e014() {
   check_e014_manifest
   node "$ROOT_DIR/scripts/studio-pull.mjs"
   node "$ROOT_DIR/scripts/check_asset_manifest.mjs"
-  ( cd "$ROOT_DIR/atelier/asset-forge" && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && npm test )
+  ( cd "$ROOT_DIR/atelier/asset-forge" && { [ -d node_modules ] || CI=true pnpm install --frozen-lockfile --ignore-workspace; } && pnpm test )
   node "$ROOT_DIR/atelier/asset-forge/validate.mjs" --manifest "$ROOT_DIR/game-client/assets/manifest.json"
   python3 "$ROOT_DIR/.agents/skills/godot-asset-integration/scripts/audit_godot_imports.py" --strict-3d
   "$ROOT_DIR/scripts/godot-verify.sh" ATLAS_VERIFY_PIPELINE_CHAR '^\[PipelineCharVerify\] VERDICT PASS$'

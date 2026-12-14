@@ -91,15 +91,15 @@ jobs:
       # a failed one (see scripts/classify-test-run.mjs). Timeout set from
       # Task 2's measured result: this step's suite dropped from 486.19 s to
       # 47.21 s wall-clock (commit e1540f3 -> the Task 2 commit, this box);
-      # 8 minutes is ~10x that 47.21 s, with room left over for `npm ci` and
+      # 8 minutes is ~10x that 47.21 s, with room left over for `pnpm install` and
       # `check_content.mjs`'s own run, and for a CI runner slower/less
       # parallel than this one — while still cutting off a genuine wedge in
       # minutes, not GitHub's 360-minute default.
       - name: Content gate (sheets ↔ schema ↔ keys ↔ manifest)
         timeout-minutes: 8
         run: |
-          npm ci --prefix scripts
-          npm test --prefix scripts
+          pnpm --dir scripts install --frozen-lockfile --ignore-workspace
+          pnpm --dir scripts test
           node scripts/check_content.mjs
 
       # I-048: Season 1 budget report. Informational only — report_season1.mjs
@@ -143,7 +143,7 @@ jobs:
       # content/spine/nodes/* by scripts/check_spine_emit.mjs. Fails the build
       # if a committed emitted file is stale relative to the spine, or was
       # hand-edited. scripts/ deps are already installed by the Content gate
-      # step above (npm ci --prefix scripts).
+      # step above (pnpm --dir scripts install --frozen-lockfile --ignore-workspace).
       - name: Spine emit drift-gate (G-EMIT-DRIFT)
         run: node scripts/check_spine_emit.mjs --check
 
@@ -183,7 +183,7 @@ jobs:
       # ~536 s single-threaded measured (task-2-report.md) — hence its own
       # step with its own timeout, run once here rather than inside the fast
       # Content gate step above. scripts/ deps are already installed by the
-      # Content gate step above (npm ci --prefix scripts).
+      # Content gate step above (pnpm --dir scripts install --frozen-lockfile --ignore-workspace).
       - name: Geometry lock (G-GEOMETRY-LOCK)
         timeout-minutes: 20
         run: node scripts/check_geometry_lock.mjs --check
@@ -308,8 +308,8 @@ jobs:
         env:
           ATLAS_SKIP_STUDIO: "1"
         run: |
-          npm ci --prefix atelier/asset-forge
-          npm test --prefix atelier/asset-forge
+          pnpm --dir atelier/asset-forge install --frozen-lockfile --ignore-workspace
+          pnpm --dir atelier/asset-forge test
           node atelier/asset-forge/validate.mjs --manifest game-client/assets/manifest.json
 
       # Godot 4.7 3D import invariants: lock in the 5 zero-baseline 3D import
