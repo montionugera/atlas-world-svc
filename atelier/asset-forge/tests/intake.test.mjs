@@ -13,7 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { NodeIO } from "@gltf-transform/core";
-import { intake, parseArgs } from "../intake.mjs";
+import { intake, intakeEntry, parseArgs } from "../intake.mjs";
 import { skinnedBounds } from "../lib/gltf.mjs";
 
 const fx = (n) => new URL(`../fixtures/${n}`, import.meta.url).pathname;
@@ -653,6 +653,114 @@ test("fix5: --dest-name must be a bare [a-z0-9_]+.glb name", async () => {
     const s = await intake(null, { key: "npc:x", root, destName: "../evil.glb", studio: studio(goodRecord()), driftGate: async () => ({ ok: true }) });
     assert.equal(s.ok, false);
     assert.match(s.failures.join(), /dest-name/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// F-415: additive manifest v2 entry fields.
+const V2 = {
+  sourceCommit: "0123abcd",
+  visibility: "internal_rig",
+  race: "lunar",
+  sockets: ["prop_weapon_r"],
+  customization: { tintable: true, irisMask: false, browOverlay: true },
+  weaponClass: "sword",
+  grip: { bone: "prop_weapon_r", offset: [0, 0, 0.1] },
+};
+
+test("v2: every additive field round-trips through intakeEntry into the manifest entry", async () => {
+  const { root, manifestPath } = makeSandbox();
+  try {
+    const r = await intakeEntry(fx("good.glb"), { key: KEY, license: LICENSE, root, ...V2, driftGate: async () => ({ ok: true }) });
+    assert.equal(r.ok, true, r.failures?.join());
+    const e = JSON.parse(readFileSync(manifestPath, "utf8")).entries[KEY];
+    for (const [f, v] of Object.entries(V2)) assert.deepEqual(e[f], v, f);
+    assert.equal(e.scene, "res://assets/characters/good.glb");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("v2: studio mode takes the fields from --slot, and an explicit option wins over the slot", async () => {
+  const { root, manifestPath } = makeSandbox();
+  try {
+    const r = await intake(null, {
+      key: "npc:x", root, destName: "good.glb", studio: studio(goodRecord()),
+      slot: { sourceCommit: "feedf00d", visibility: "internal_rig", race: "human" },
+      visibility: "public",
+      driftGate: async () => ({ ok: true }),
+    });
+    assert.equal(r.ok, true, r.failures?.join());
+    const e = JSON.parse(readFileSync(manifestPath, "utf8")).entries["npc:x"];
+    assert.equal(e.sourceCommit, "feedf00d");
+    assert.equal(e.race, "human");
+    assert.equal(e.visibility, "public");
+    assert.equal(e.license, "studio-private");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("v2: an invalid visibility or malformed field fails with zero side effects", async () => {
+  const { root, manifestPath } = makeSandbox();
+  const before = readFileSync(manifestPath, "utf8");
+  try {
+    for (const bad of [{ visibility: "hidden" }, { sockets: "prop_weapon_r" }, { customization: { tintable: "yes" } }, { sourceCommit: "" }]) {
+      const r = await intake(fx("good.glb"), { key: KEY, license: LICENSE, root, ...bad, driftGate: async () => ({ ok: true }) });
+      assert.equal(r.ok, false, JSON.stringify(bad));
+      assert.match(r.failures.join(), new RegExp(`'${Object.keys(bad)[0]}'`));
+    }
+    assert.equal(readFileSync(manifestPath, "utf8"), before);
+    assert.equal(existsSync(path.join(root, "game-client/assets/characters/good.glb")), false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("v2: a drift-gate failure after writing v2 fields rolls the manifest back", async () => {
+  const { root, manifestPath } = makeSandbox();
+  const before = readFileSync(manifestPath, "utf8");
+  try {
+    const r = await intake(fx("good.glb"), { key: KEY, license: LICENSE, root, ...V2, driftGate: async () => ({ ok: false }) });
+    assert.equal(r.ok, false);
+    assert.equal(readFileSync(manifestPath, "utf8"), before);
+    assert.equal(existsSync(path.join(root, "game-client/assets/characters/good.glb")), false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("v2: a legacy intake with no v2 fields writes none of them", async () => {
+  const { root, manifestPath } = makeSandbox();
+  try {
+    const r = await intake(fx("good.glb"), { key: KEY, license: LICENSE, root, driftGate: async () => ({ ok: true }) });
+    assert.equal(r.ok, true, r.failures?.join());
+    const e = JSON.parse(readFileSync(manifestPath, "utf8")).entries[KEY];
+    for (const f of Object.keys(V2)) assert.equal(Object.hasOwn(e, f), false, f);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("v2 CLI: --visibility bogus exits 1 before any write", () => {
+  const r = spawnSync("node", [fileURLToPath(new URL("../intake.mjs", import.meta.url)), fx("good.glb"),
+    "--key", "npc:x", "--license", "CC0", "--visibility", "bogus", "--dry-run"], { encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /FAIL entry: 'visibility' must be one of public, internal_rig, deprecated/);
+});
+
+test("v2: re-intake without --visibility keeps the existing entry's visibility; an explicit value replaces it", async () => {
+  const { root, manifestPath } = makeSandbox();
+  const entry = () => JSON.parse(readFileSync(manifestPath, "utf8")).entries[KEY];
+  const run = (over) => intake(fx("good.glb"), { key: KEY, license: LICENSE, root, ...over, driftGate: async () => ({ ok: true }) });
+  try {
+    assert.equal((await run({ visibility: "internal_rig" })).ok, true);
+    assert.equal((await run({ sourceCommit: "beefcafe" })).ok, true);
+    assert.equal(entry().visibility, "internal_rig");
+    assert.equal(entry().sourceCommit, "beefcafe");
+    assert.equal((await run({ visibility: "public" })).ok, true);
+    assert.equal(entry().visibility, "public");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

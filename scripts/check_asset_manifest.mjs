@@ -46,6 +46,9 @@
 //       <= cols*rows (partial final row allowed). Guards runtime frame-slicing.
 //   (N) art-manifest OPTIONAL rich-metadata fields (F-024) — description,
 //       tags, source, gen — validated when present, never required.
+//   (X) F-415 additive v2 fields (sourceCommit, visibility, race, sockets,
+//       customization, weaponClass, grip) — validated when present, never
+//       required. See scripts/lib/entry-v2-fields.mjs.
 //
 // Cross-file guards:
 //   (G) keyspaces across all manifest sources must be disjoint — the same id
@@ -113,6 +116,7 @@ import { checkAnimClips } from "./lib/anim-clips.mjs";
 import { checkPullEntry, checkNoTrackedCache } from "./lib/pull-entry.mjs";
 import { contractLockError } from "./lib/contract-lock.mjs";
 import { checkKaykitSsotGuards } from "./lib/kaykit-ssot-guards.mjs";
+import { checkEntryV2Fields } from "./lib/entry-v2-fields.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, "..");
@@ -510,6 +514,9 @@ function validateEntry(id, entry, source, gameClient, spec, failures) {
 
   // (I) tiered license policy — allowed set + CC-BY attribution completeness.
   checkLicensePolicy(id, entry, failures);
+
+  // (X) F-415 additive v2 fields — validated only when present.
+  for (const f of checkEntryV2Fields(entry)) failures.push(`entry "${id}": ${f}`);
 
   // (D) optional path fields — if present, must resolve.
   for (const pf of r.optionalPaths || []) {

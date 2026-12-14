@@ -11,8 +11,8 @@
     "content/schemas/mapkit-socket-types.schema.json": "fd1f91b01329ef16f7ec4b3e1224d16f9f38d3c1810c656b4b2dbb7ef292381e",
     "content/schemas/mapkit-walkable-contract.schema.json": "11688cf3971361bd5d8916dc876ad105fa93bbf58f156884bb8a6c4deaaa5b29",
     "content/studio/world_history_and_concept.json": "d531051ca195fd44698e32067c1b3e6e2d0eb3c538ab982350f64f7d51cb8bff",
-    "game-client/assets/render-spec.json": "0c1d200b6babfdeec55edaeca7f7ec039a7d4bf4ae512578c8453bad18d53134",
+    "game-client/assets/render-spec.json": "a154f2a30938e775d85754564b691b713a1116f1f8371689dd4c686cbadcb196",
     "scripts/lib/scale_anchor.py": "70ea2b435ada8e157417094fcb7b27830b7f76b94a742895ced80776f5235c9b"
   },
-  "bundleSha256": "8dac531619b71e34a9c1d11447b280ab3bfe8e38fca2c788d3ce896088594f33"
+  "bundleSha256": "855e5f9811a6eaf9d2088f5173d34a71c1f348074b60b5fe54f9923da1efb8eb"
 }

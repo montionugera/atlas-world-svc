@@ -182,6 +182,13 @@ namespace AtlasWorld.Client
                 GetTree().Quit(code);
                 return;
             }
+            if (OS.GetEnvironment("ATLAS_VERIFY_MANIFEST") == "1")
+            {
+                SetPhysicsProcess(false);
+                int code = AtlasWorld.Client.Content.ManifestVerify.Run();
+                GetTree().Quit(code);
+                return;
+            }
             if (OS.GetEnvironment("ATLAS_VERIFY_HEIGHTGRID") == "1")
             {
                 SetPhysicsProcess(false);

@@ -47,6 +47,30 @@ namespace AtlasWorld.Client.Content
         /// </summary>
         public IReadOnlyDictionary<string, IReadOnlyList<string>> AnimVariants { get; init; } =
             new Dictionary<string, IReadOnlyList<string>>();
+
+        /// <summary>F-415: <c>public | internal_rig | deprecated</c>; <c>public</c> when the entry has none.</summary>
+        public string Visibility { get; init; } = "public";
+
+        /// <summary>F-415: true when <see cref="Visibility"/> is <c>public</c> (legacy entries without the field are public).</summary>
+        public bool IsPublic => string.Equals(Visibility, "public", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>F-415: forge commit SHA the asset was built from ("" when absent).</summary>
+        public string SourceCommit { get; init; } = "";
+
+        /// <summary>F-415: canon race key, e.g. <c>lunar</c> ("" when absent).</summary>
+        public string Race { get; init; } = "";
+
+        /// <summary>F-415: socket bone names the entry carries, e.g. <c>prop_weapon_r</c>. Empty, never null.</summary>
+        public IReadOnlyList<string> Sockets { get; init; } = Array.Empty<string>();
+
+        /// <summary>F-415: boolean customization capability flags, e.g. <c>tintable</c>. Empty, never null.</summary>
+        public IReadOnlyDictionary<string, bool> Customization { get; init; } = new Dictionary<string, bool>();
+
+        /// <summary>F-415: weapon class key ("" when absent).</summary>
+        public string WeaponClass { get; init; } = "";
+
+        /// <summary>F-415: grip name, or the raw JSON text when the manifest gives a grip object ("" when absent).</summary>
+        public string Grip { get; init; } = "";
     }
 
     /// <summary>
@@ -194,6 +218,13 @@ namespace AtlasWorld.Client.Content
                             string kind = "";
                             var anims = new Dictionary<string, string>();
                             var animVariants = new Dictionary<string, IReadOnlyList<string>>();
+                            string visibility = "public";
+                            string sourceCommit = "";
+                            string race = "";
+                            var sockets = new List<string>();
+                            var customization = new Dictionary<string, bool>();
+                            string weaponClass = "";
+                            string grip = "";
 
                             if (entryProp.Value.ValueKind == JsonValueKind.Object)
                             {
@@ -223,6 +254,52 @@ namespace AtlasWorld.Client.Content
                                              field.Value.ValueKind == JsonValueKind.String)
                                     {
                                         kind = field.Value.GetString() ?? "";
+                                    }
+                                    else if (field.Value.ValueKind == JsonValueKind.String &&
+                                             string.Equals(field.Name, "visibility", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        visibility = field.Value.GetString() ?? "public";
+                                    }
+                                    else if (field.Value.ValueKind == JsonValueKind.String &&
+                                             string.Equals(field.Name, "sourceCommit", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        sourceCommit = field.Value.GetString() ?? "";
+                                    }
+                                    else if (field.Value.ValueKind == JsonValueKind.String &&
+                                             string.Equals(field.Name, "race", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        race = field.Value.GetString() ?? "";
+                                    }
+                                    else if (field.Value.ValueKind == JsonValueKind.String &&
+                                             string.Equals(field.Name, "weaponClass", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        weaponClass = field.Value.GetString() ?? "";
+                                    }
+                                    else if (string.Equals(field.Name, "grip", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        if (field.Value.ValueKind == JsonValueKind.String)
+                                            grip = field.Value.GetString() ?? "";
+                                        else if (field.Value.ValueKind == JsonValueKind.Object)
+                                            grip = field.Value.GetRawText();
+                                    }
+                                    else if (field.Value.ValueKind == JsonValueKind.Array &&
+                                             string.Equals(field.Name, "sockets", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        foreach (JsonElement item in field.Value.EnumerateArray())
+                                        {
+                                            string? s = item.ValueKind == JsonValueKind.String ? item.GetString() : null;
+                                            if (!string.IsNullOrEmpty(s))
+                                                sockets.Add(s);
+                                        }
+                                    }
+                                    else if (field.Value.ValueKind == JsonValueKind.Object &&
+                                             string.Equals(field.Name, "customization", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        foreach (JsonProperty flag in field.Value.EnumerateObject())
+                                        {
+                                            if (flag.Value.ValueKind is JsonValueKind.True or JsonValueKind.False)
+                                                customization[flag.Name] = flag.Value.GetBoolean();
+                                        }
                                     }
                                     else if (string.Equals(field.Name, "anims", StringComparison.OrdinalIgnoreCase) &&
                                              field.Value.ValueKind == JsonValueKind.Object)
@@ -265,6 +342,13 @@ namespace AtlasWorld.Client.Content
                                 Kind = kind,
                                 Anims = anims,
                                 AnimVariants = animVariants,
+                                Visibility = visibility,
+                                SourceCommit = sourceCommit,
+                                Race = race,
+                                Sockets = sockets,
+                                Customization = customization,
+                                WeaponClass = weaponClass,
+                                Grip = grip,
                             };
                         }
                     }

@@ -59,11 +59,13 @@ import {
 } from "./lib/manifest.mjs";
 import { pullAsset, fetchAssetRecord } from "../../scripts/lib/studio-pull.mjs";
 import { studioToken } from "../../scripts/lib/studio-token.mjs";
+import { V2_FIELDS, checkEntryV2Fields } from "../../scripts/lib/entry-v2-fields.mjs";
 
 const REMINDER = "Commit the Godot .import sidecar together with the glb";
 const CACHE_REL = "game-client/studio-cache";
 const HEX64 = /^[0-9a-f]{64}$/;
-const SLOT_FIELDS = ["slot", "hideBodyRegions", "attachBone", "baseSkeleton", "cappedScalp", "faceMaterial", "rights"];
+// F-415: --slot may also carry the additive v2 entry fields (any kind); checkEntryV2Fields validates them.
+const SLOT_FIELDS = ["slot", "hideBodyRegions", "attachBone", "baseSkeleton", "cappedScalp", "faceMaterial", "rights", ...V2_FIELDS];
 // The base meshes a modular outfit can hide: FaceMesh ("head", whole-body outfits) and BodyTorsoMesh .. BodyFeetMesh.
 const BODY_REGIONS = ["head", "torso", "arms", "legs", "hands", "feet"];
 
@@ -202,6 +204,8 @@ function checkAnims(anims, kindConfig) {
  * @param {string|null} glbPath  ignored in studio mode
  * @param {{key: string, license?: string, root: string, kind?: string, dryRun?: boolean,
  *   anims?: object|null, driftGate?: Function, destName?: string|null, slot?: object|null,
+ *   sourceCommit?: string, visibility?: "public"|"internal_rig"|"deprecated", race?: string,
+ *   sockets?: string[], customization?: Record<string, boolean>, weaponClass?: string, grip?: string|object,
  *   studio?: {assetId: string, tag: string, token?: string, fetchImpl?: Function, baseUrl?: string,
  *             cost?: {batch: string, creditsSpent: number|null, creditsEst: number|null, genSeconds: number|null}|null}|null}} opts
  * @returns {Promise<{ok: boolean, actions: string[], failures?: string[], seconds: number,
@@ -265,6 +269,15 @@ export async function intake(glbPath, opts = {}) {
   }
   const basename = destName ?? path.basename(glbPath);
   const name = basename.replace(/\.glb$/i, "");
+
+  // 0. v2 entry fields (F-415) from --slot and/or opts (opts win) -- a bad value aborts with zero side effects.
+  const v2 = {};
+  for (const f of V2_FIELDS) {
+    const v = opts[f] !== undefined ? opts[f] : slot?.[f];
+    if (v !== undefined) v2[f] = v;
+  }
+  const v2Failures = checkEntryV2Fields(v2);
+  if (v2Failures.length) return done({ ok: false, failures: v2Failures.map((f) => `entry: ${f}`) });
 
   // 0. anims -- an unknown state key or a bad value aborts with zero side effects.
   const animsFailure = checkAnims(anims, kinds[kind]);
@@ -377,6 +390,8 @@ export async function intake(glbPath, opts = {}) {
     return done({ ok: false, failures: [`manifest read: ${err.message}`] });
   }
   manifest.entries ??= {};
+  // Re-intake replaces the entry; a hidden rig must not turn public just because --visibility was omitted.
+  const keptVisibility = manifest.entries[key]?.visibility;
   manifest.entries[key] = {
     scene,
     source: pull ? `Asset Studio library asset ${pull.assetStudioAsset} (client atlas-world); bytes not in this repo` : "internal",
@@ -387,6 +402,8 @@ export async function intake(glbPath, opts = {}) {
     ...(gen && Object.keys(gen).length ? { gen } : {}),
     ...(anims ? { anims } : {}),
     ...(modular ? slot : {}),
+    ...(keptVisibility !== undefined ? { visibility: keptVisibility } : {}),
+    ...v2,
   };
 
   // Copy mode: snapshot any glb already at destPath so rollback restores it byte-for-byte.
@@ -462,6 +479,13 @@ export async function intake(glbPath, opts = {}) {
   return done({ ok: true });
 }
 
+export const intakeEntry = intake;
+
+/** CLI value for a JSON-shaped v2 field: JSON when it looks like JSON, else the raw string. */
+function v2FlagValue(raw) {
+  return /^\s*[[{]/.test(raw) ? JSON.parse(raw) : raw;
+}
+
 /**
  * Minimal argv parser. Supports `--flag value`, `--flag=value` (so a value
  * may itself begin with `--`, e.g. license text), and the boolean
@@ -504,7 +528,9 @@ function printUsageAndExit() {
       "[--dry-run] [--anims '<json>'] [--kind <kind>] [--dest-name <file.glb>]\n" +
       "     | node intake.mjs (--from-report <report.json> --slug <slug> | --studio-asset <id> --tag <tag>) " +
       "--key <k> --kind pipelineCharacter|outfitPart|hairPart|wholeBodyOutfit --dest-name <file.glb> [--dry-run] [--anims '<json>'] " +
-      "[--slot '<json {slot, hideBodyRegions, attachBone, baseSkeleton, cappedScalp, faceMaterial, rights}>']",
+      "[--slot '<json {slot, hideBodyRegions, attachBone, baseSkeleton, cappedScalp, faceMaterial, rights}>']\n" +
+      "     v2 entry fields (any mode): [--source-commit <sha>] [--visibility public|internal_rig|deprecated] [--race <key>] " +
+      "[--sockets '<json array>'] [--customization '<json object of booleans>'] [--weapon-class <class>] [--grip <name>|'<json>']",
   );
   process.exit(1);
 }
@@ -540,6 +566,13 @@ async function main() {
     destName: flags["dest-name"] || null,
     slot: flags.slot ? JSON.parse(flags.slot) : null,
     studio,
+    sourceCommit: flags["source-commit"],
+    visibility: flags.visibility,
+    race: flags.race,
+    sockets: flags.sockets === undefined ? undefined : v2FlagValue(flags.sockets),
+    customization: flags.customization === undefined ? undefined : v2FlagValue(flags.customization),
+    weaponClass: flags["weapon-class"],
+    grip: flags.grip === undefined ? undefined : v2FlagValue(flags.grip),
   });
 
   for (const action of result.actions) console.log(action);
