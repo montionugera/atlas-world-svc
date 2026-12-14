@@ -1619,7 +1619,7 @@
       "scene": "res://studio-cache/b3ad79dbf0d7214a99aec4e301822291851aa59665e45f73a986af3f55f069f0.glb",
       "source": "Asset Studio library asset 01a27228-2d21-72ad-b646-0520edecf12e (client atlas-world); bytes not in this repo",
       "license": "studio-private",
-      "tier": "bespoke",
+      "tier": "seed",
       "kind": "pipelineCharacter",
       "pull": {
         "from": "asset-studio",
