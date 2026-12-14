@@ -44,7 +44,7 @@ set -uo pipefail
 # PIPELINE CHARACTERS (F-174, split by F-320): three "pipeline char" sub-gates, each run only
 # when one of its own paths changed (PRECHECK_FULL=1 forces all three):
 #   manifest_hygiene_gate  manifest clip gate, pull-only asset checks, asset-forge suite
-#   godot_char_env_probes  the four Godot probes on the pinned mono build
+#   godot_char_env_probes  the Godot probes on the pinned mono build
 #   town_v3_slice_gate     town v3 bake --verify + town-v3-slice-check.sh
 # --print-sub-gates (stdin paths) shows the routing. Asset Studio runs on this machine, so it never skips the
 # studio: cold cache + unreachable studio, a refused token, or ATLAS_SKIP_STUDIO=1 all FAIL.
@@ -227,7 +227,7 @@ if [ "${1:-}" = "--print-rust-selector" ]; then
 fi
 
 # F-174 / F-320: the pipeline-character work runs as three sub-gates, each only when one of its paths changed.
-MANIFEST_HYGIENE_PATHS='^(game-client/|atelier/asset-forge/|\.gitignore$|\.github/workflows/ci\.yml$|content/asset-taxonomy\.json$|content/generated/asset-keys\.json$|contracts/bundle-sha256\.json$|art-source/LICENSES\.md$|scripts/check_asset_manifest\.mjs$|scripts/bake_thumbnails\.mjs$|scripts/lib/(anim-clips|pull-entry|studio-pull|studio-token|license-policy|thumbkey|contract-lock)\.mjs$|scripts/studio-pull\.mjs$|scripts/precheck\.sh$|scripts/tests/(studio-pull|pull-entry|anim-clips|precheck-pipeline-char|precheck-docs-fastpath|bake-thumbnails-pull)\.test\.mjs$|scripts/tests/fixtures/studio/)'
+MANIFEST_HYGIENE_PATHS='^(game-client/|atelier/asset-forge/|\.gitignore$|\.github/workflows/ci\.yml$|content/asset-taxonomy\.json$|content/generated/asset-keys\.json$|contracts/bundle-sha256\.json$|art-source/LICENSES\.md$|scripts/check_asset_manifest\.mjs$|scripts/bake_thumbnails\.mjs$|scripts/lib/(anim-clips|pull-entry|studio-pull|studio-token|license-policy|thumbkey|contract-lock|entry-v2-fields)\.mjs$|scripts/studio-pull\.mjs$|scripts/precheck\.sh$|scripts/tests/(studio-pull|pull-entry|anim-clips|precheck-pipeline-char|precheck-docs-fastpath|bake-thumbnails-pull|manifest-v2-fields)\.test\.mjs$|scripts/tests/fixtures/studio/)'
 GODOT_CHAR_ENV_PATHS='^(game-client/|atelier/asset-forge/|\.github/workflows/ci\.yml$|scripts/godot-verify\.sh$|scripts/precheck\.sh$|content/maps/.*\.(json|height\.bin)$|scripts/verify_hunting_zone_stage1\.py$|content/mapkit/|server-rs/src/content/map\.rs$|server-rs/tests/fixtures/walkable_v1_|scripts/tests/(maro-bell|godot-verify|anim-clips)\.test\.mjs$)'
 # Matched case-insensitively: towns spell v3 as _v3, -v3 or _V3.
 TOWN_V3_PATHS='^(tools/town_pipeline_v3/|scripts/town[-_]v3[-_][a-z0-9_-]+\.(sh|py|mjs)$|game-client/assets/data/towns/.*[-_]v3|game-client/scenes/(towns|verify)/.*[-_]v3|game-client/src/World/.*(town|v3).*\.(cs|gd)$|game-client/src/World/EntityView\.cs$|game-client/(GameClient\.csproj|project\.godot|Directory\.Build\.)|scripts/precheck\.sh$|\.github/workflows/ci\.yml$)'
@@ -684,7 +684,7 @@ manifest_hygiene_gate() {
   ( cd "$REPO_ROOT" && node --test scripts/tests/anim-clips.test.mjs \
       scripts/tests/precheck-pipeline-char.test.mjs scripts/tests/precheck-docs-fastpath.test.mjs \
       scripts/tests/studio-pull.test.mjs scripts/tests/pull-entry.test.mjs \
-      scripts/tests/bake-thumbnails-pull.test.mjs ) || return 1
+      scripts/tests/bake-thumbnails-pull.test.mjs scripts/tests/manifest-v2-fields.test.mjs ) || return 1
   ( cd "$REPO_ROOT/atelier/asset-forge" && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && npm test ) || return 1
   node "$REPO_ROOT/atelier/asset-forge/validate.mjs" --manifest "$REPO_ROOT/game-client/assets/manifest.json"
 }
@@ -698,6 +698,7 @@ godot_char_env_probes() {
   ( cd "$REPO_ROOT" && node --test scripts/tests/anim-clips.test.mjs scripts/tests/godot-verify.test.mjs \
       scripts/tests/maro-bell.test.mjs ) || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_ANIM '^\[AnimationVerify\] RESULT: PASS' || return 1
+  "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_MANIFEST '^\[ManifestVerify\] RESULT: PASS' || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_MARO_BELL '^\[MaroBellVerify\] VERDICT PASS$' || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_PIPELINE_CHAR '^\[PipelineCharVerify\] VERDICT PASS$' || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_HEIGHTGRID '^\[HeightGridVerify\] RESULT: PASS$' || return 1

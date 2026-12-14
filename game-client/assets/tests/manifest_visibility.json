@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "entries": {
+    "player": { "scene": "res://assets/tests/fixture_scene.tscn", "source": "test", "license": "CC0", "tier": "seed", "kind": "pipelineCharacter" },
+    "char:public_elf": { "scene": "res://assets/tests/fixture_scene.tscn", "source": "test", "license": "CC0", "tier": "bespoke", "kind": "pipelineCharacter", "visibility": "public", "race": "lunar", "sourceCommit": "0123abcd" },
+    "char:elf_base_rig": { "scene": "res://assets/tests/fixture_scene.tscn", "source": "test", "license": "CC0", "tier": "bespoke", "kind": "pipelineCharacter", "visibility": "internal_rig", "race": "lunar", "sockets": ["prop_weapon_r"], "customization": { "tintable": true, "irisMask": false } },
+    "char:old_knight": { "scene": "res://assets/tests/fixture_scene.tscn", "source": "test", "license": "CC0", "tier": "bespoke", "kind": "pipelineCharacter", "visibility": "deprecated" },
+    "weapon:sword": { "scene": "res://assets/tests/fixture_scene.tscn", "source": "test", "license": "CC0", "tier": "bespoke", "kind": "weapon", "weaponClass": "sword", "grip": { "bone": "prop_weapon_r" }, "visibility": null }
+  }
+}

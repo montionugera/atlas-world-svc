@@ -16,6 +16,7 @@ namespace AtlasWorld.Client.Content
         private const string PartialFixture = "res://assets/tests/manifest_partial.json";
         private const string MalformedFixture = "res://assets/tests/manifest_malformed.json";
         private const string MissingFixture = "res://assets/tests/does_not_exist.json";
+        private const string VisibilityFixture = "res://assets/tests/manifest_visibility.json";
 
         public static int Run()
         {
@@ -103,6 +104,33 @@ namespace AtlasWorld.Client.Content
                     && m.TryGet("player", out AssetEntry playerEntry)
                     && (playerEntry.Tier == "seed" || playerEntry.Tier == "bespoke");
                 failures += Report("real manifest.json loads (character keys mapped, Stage 0.5+)", ok);
+            }
+
+            // Case 8 (F-415): additive v2 fields parse; absent or null visibility means public.
+            {
+                AssetManifest m = AssetManifest.Load(VisibilityFixture);
+                bool ok = m.TryGet("char:elf_base_rig", out AssetEntry rig)
+                    && rig.Visibility == "internal_rig" && !rig.IsPublic && rig.Race == "lunar"
+                    && rig.Sockets.Count == 1 && rig.Sockets[0] == "prop_weapon_r"
+                    && rig.Customization.TryGetValue("tintable", out bool tint) && tint
+                    && rig.Customization.TryGetValue("irisMask", out bool iris) && !iris
+                    && m.TryGet("char:public_elf", out AssetEntry pub) && pub.IsPublic && pub.SourceCommit == "0123abcd"
+                    && m.TryGet("player", out AssetEntry legacy) && legacy.Visibility == "public" && legacy.IsPublic
+                    && legacy.Sockets.Count == 0 && legacy.Customization.Count == 0 && legacy.Race == ""
+                    && m.TryGet("weapon:sword", out AssetEntry sword) && sword.IsPublic
+                    && sword.WeaponClass == "sword" && sword.Grip.Contains("prop_weapon_r");
+                failures += Report("v2 fields parse; missing/null visibility defaults to public", ok);
+            }
+
+            // Case 9 (F-415): GetPlayableAvatarKeys drops internal_rig / deprecated, keeps public and legacy.
+            {
+                var registry = new AssetRegistry();
+                registry.LoadManifest(VisibilityFixture);
+                var keys = new System.Collections.Generic.List<string>(registry.GetPlayableAvatarKeys());
+                registry.Free();
+                bool ok = keys.Contains("player") && keys.Contains("char:public_elf")
+                    && !keys.Contains("char:elf_base_rig") && !keys.Contains("char:old_knight") && keys.Count == 2;
+                failures += Report($"playable avatars exclude non-public entries [{string.Join(",", keys)}]", ok);
             }
 
             if (failures == 0)
