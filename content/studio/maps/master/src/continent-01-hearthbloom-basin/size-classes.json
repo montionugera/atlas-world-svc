@@ -35,7 +35,7 @@
     },
     "hunting_zone": {
       "max_across_m": 420,
-      "min_across_m": 220
+      "min_across_m": 180
     },
     "hunting_zone_starter": {
       "max_across_m": 220,
