@@ -1424,3 +1424,116 @@ def test_l1_mm_s01_topology_edge_contracts_and_without_topology(tmp_path: Path) 
     assert rc_bt == 2
     assert rep_bt["status"] == "INCOMPLETE"
 
+
+
+# ---------------------------------------------------------------------------
+# MM-G02: shared-border vs corridor / fan-in gate pairing contract
+# ---------------------------------------------------------------------------
+
+SOUTH, NORTH, EAST, WEST = 0, 1, 2, 3
+
+
+def _g02(doc: dict[str, Any]) -> dict[str, Any]:
+    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    report = vmm.validate_master_map(doc, vmm.canonical_json_bytes(doc), schema)
+    return _check_map(report)["MM-G02"]
+
+
+def _add_fanin_gate(doc: dict[str, Any], *, road_width: float = 8.05) -> dict[str, Any]:
+    gate = copy.deepcopy(doc["gates"][WEST])
+    gate.update(id="dungeon-kiln-cellar:gate-north", road_id="road-east-c")
+    road = copy.deepcopy(doc["roads"][1])
+    road.update(id="road-east-c", to=gate["id"], width_m=road_width)
+    doc["gates"].append(gate)
+    doc["roads"].append(road)
+    return gate
+
+
+def test_mm_g02_valid_fixture_counts_shared_border_and_corridor() -> None:
+    doc, _ = make_valid_master_map()
+    g02 = _g02(doc)
+    assert g02["status"] == "PASS", g02
+    assert g02["details"]["shared_border_gates"] == 2
+    assert g02["details"]["corridor_fanin_gates"] == 2
+    for key in ("instance_gates", "border_portal_gates", "lake_gates", "null_pair_gates"):
+        assert g02["details"][key] == 0
+
+
+@pytest.mark.parametrize(
+    ("mutate", "needle"),
+    [
+        (lambda d: d["gates"][NORTH].update(pair=d["gates"][EAST]["id"]), "is not reciprocal"),
+        (lambda d: d["gates"][NORTH].update(heading_deg=10.5), "off opposite"),
+        (lambda d: d["gates"][NORTH].update(width_m=8.0002), "widths"),
+        (lambda d: d["gates"][NORTH].update(y=34.06), "heights"),
+        (lambda d: d["gates"][NORTH].update(heading_deg="north"), "non-numeric shared-border"),
+        (lambda d: d["gates"][NORTH].update(y=None), "non-numeric shared-border"),
+    ],
+)
+def test_mm_g02_shared_border_pair_fails_closed(mutate: Any, needle: str) -> None:
+    doc, _ = make_valid_master_map()
+    mutate(doc)
+    g02 = _g02(doc)
+    assert g02["status"] == "FAIL"
+    assert any(needle in e for e in g02["details"]["errors"]), g02
+
+
+def test_mm_g02_corridor_fanin_non_reciprocal_passes() -> None:
+    doc, _ = make_valid_master_map()
+    _add_fanin_gate(doc)
+    g02 = _g02(doc)
+    assert g02["status"] == "PASS", g02
+    assert g02["details"]["corridor_fanin_gates"] == 3
+
+
+@pytest.mark.parametrize(
+    ("mutate", "needle"),
+    [
+        (lambda d, g: g.update(road_id=None), "road_id None not found"),
+        (lambda d, g: g.update(road_id="road-missing"), "not found"),
+        (lambda d, g: g.update(road_id="road-east-a"), "does not end at this gate"),
+        (lambda d, g: d["roads"][-1].update(width_m=8.11), "±0.10m"),
+        (lambda d, g: d["roads"][-1].update(width_m="wide"), "not a finite number"),
+        (lambda d, g: g.update(width_m="8m"), "not a finite number"),
+    ],
+)
+def test_mm_g02_corridor_fanin_fails_closed(mutate: Any, needle: str) -> None:
+    doc, _ = make_valid_master_map()
+    gate = _add_fanin_gate(doc)
+    mutate(doc, gate)
+    g02 = _g02(doc)
+    assert g02["status"] == "FAIL"
+    assert any(needle in e for e in g02["details"]["errors"]), g02
+
+
+def test_mm_g02_reciprocal_corridor_width_parity_is_strict() -> None:
+    doc, _ = make_valid_master_map()
+    doc["gates"][WEST]["width_m"] = 8.05
+    doc["roads"][1]["width_m"] = 8.05
+    g02 = _g02(doc)
+    assert g02["status"] == "FAIL"
+    assert any("reciprocal corridor widths" in e for e in g02["details"]["errors"]), g02
+
+
+@pytest.mark.parametrize(
+    ("mutate", "needle"),
+    [
+        (lambda d: d["gates"][EAST].update(pair=d["gates"][EAST]["id"]), "paired with itself"),
+        (lambda d: d["gates"][EAST].update(pair_kind="teleport"), "unknown pair_kind 'teleport'"),
+        (lambda d: d["gates"][EAST].update(pair_kind=None), "unknown pair_kind None"),
+        (lambda d: d["gates"][EAST].update(zone_id=7), "non-string zone_id"),
+        (lambda d: d["gates"][EAST].update(pair=None), "paired gate None not found"),
+    ],
+)
+def test_mm_g02_self_pair_unknown_kind_and_malformed_fail_closed(mutate: Any, needle: str) -> None:
+    doc, _ = make_valid_master_map()
+    mutate(doc)
+    g02 = _g02(doc)
+    assert g02["status"] == "FAIL"
+    assert any(needle in e for e in g02["details"]["errors"]), g02
+
+
+def test_mm_g02_null_pair_counted() -> None:
+    doc, _ = make_valid_master_map()
+    doc["gates"][EAST]["pair"] = None
+    assert _g02(doc)["details"]["null_pair_gates"] == 1
