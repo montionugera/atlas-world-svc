@@ -1522,6 +1522,33 @@
         "death": "death"
       }
     },
+    "npc:silme_seeress": {
+      "scene": "res://studio-cache/b3ad79dbf0d7214a99aec4e301822291851aa59665e45f73a986af3f55f069f0.glb",
+      "source": "Asset Studio library asset 01a27228-2d21-72ad-b646-0520edecf12e (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "kind": "pipelineCharacter",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a27228-2d21-72ad-b646-0520edecf12e",
+        "tag": "silme-11clip-487",
+        "sha256": "b3ad79dbf0d7214a99aec4e301822291851aa59665e45f73a986af3f55f069f0"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack",
+          "attack_2",
+          "attack_3"
+        ],
+        "death": "death",
+        "combat_idle": "combat_idle",
+        "block": "block",
+        "hit": "hit"
+      }
+    },
     "mob:hobgoblin_h3": {
       "scene": "res://studio-cache/7bdfc7ff55dc2eb961d168a9bac789e99f4a6cc09fbb7babf6fcc5ead39b8f5f.glb",
       "render": "model3d",
