@@ -5355,8 +5355,9 @@
     "title": "Continent 01 Wave 2A: freeze world-master-map schema and src scaffold (#496)",
     "from_idea": "I-502",
     "created_at": "2026-12-14T03:53:24.806575+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-14T03:54:11.954131+00:00"
   }
 ]
