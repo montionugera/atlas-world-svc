@@ -62,20 +62,35 @@ test("K2: kaykit in scene, source or tags fails case-insensitively", () => {
   assert.equal(f.length, 3, f.join("\n"));
 });
 
-test("K2: non-face files on disk fail; face/** and hidden files pass; missing dir tolerated", () => {
+test("K2: non-face files on disk fail; face/**, allowed animations/*.res*, and hidden files pass; missing dir tolerated", () => {
   const f = run({
     files: {
       "assets/characters/a.glb": "x",
       "assets/characters/a.glb.import": "x",
       "assets/characters/Textures/colormap.png": "x",
       "assets/characters/sub/face/b.png": "x",
+      "assets/characters/animations/bad.glb": "x",
+      "assets/characters/animations/kevin_f_basic_motions_2_6.res": "x",
+      "assets/characters/animations/kevin_f_basic_motions_2_6.res.provenance.json": "x",
+      "assets/characters/animations/kevin_f_basic_motions_2_6.res.sha256": "x",
       "assets/characters/face/eyes.png": "x",
       "assets/characters/.DS_Store": "x",
     },
   });
   assert.equal(f.length, 1, f.join("\n"));
-  assert.match(f[0], /\(K2\) 4 file\(s\)/);
-  assert.deepEqual(run({ files: { "assets/characters/face/a/eyes.png": "x", "assets/characters/.DS_Store": "x" } }), []);
+  assert.match(f[0], /\(K2\) 5 file\(s\)/);
+  assert.deepEqual(
+    run({
+      files: {
+        "assets/characters/face/a/eyes.png": "x",
+        "assets/characters/animations/kevin_f_basic_motions_2_6.res": "x",
+        "assets/characters/animations/kevin_f_basic_motions_2_6.res.provenance.json": "x",
+        "assets/characters/animations/kevin_f_basic_motions_2_6.res.sha256": "x",
+        "assets/characters/.DS_Store": "x",
+      },
+    }),
+    [],
+  );
   assert.deepEqual(run(), []);
 });
 

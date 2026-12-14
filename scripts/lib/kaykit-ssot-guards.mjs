@@ -5,6 +5,7 @@ import { basename, join, posix, relative } from "node:path";
 const GUARDED_MANIFESTS = new Set(["manifest", "catalog-manifest"]);
 const CHARACTERS_PREFIX = "assets/characters/";
 const FACE_PREFIX = `${CHARACTERS_PREFIX}face/`;
+const ALLOWED_ANIMATION_RESOURCE = /^assets\/characters\/animations\/[a-z0-9_]+\.res(?:\.provenance\.json|\.sha256)?$/;
 // `<>` excluded so doc-comment prose like `res://studio-cache/</c>` is not a reference.
 const CACHE_GLB = /res:\/\/studio-cache\/([^"'\\\r\n<>]+?\.glb)(?![A-Za-z0-9_])/gi;
 
@@ -71,11 +72,11 @@ function checkCharacterDir(gameClient, failures) {
   const banned = [...walkFiles(join(gameClient, CHARACTERS_PREFIX))]
     .filter((path) => !basename(path).startsWith("."))
     .map((path) => relative(gameClient, path))
-    .filter((path) => !path.startsWith(FACE_PREFIX))
+    .filter((path) => !path.startsWith(FACE_PREFIX) && !ALLOWED_ANIMATION_RESOURCE.test(path))
     .sort();
   if (banned.length) {
     failures.push(
-      `(K2) ${banned.length} file(s) on disk under ${CHARACTERS_PREFIX} outside face/: ${banned.slice(0, 5).join(", ")}`,
+      `(K2) ${banned.length} file(s) on disk under ${CHARACTERS_PREFIX} outside face/ and animations/*.res*: ${banned.slice(0, 5).join(", ")}`,
     );
   }
 }
