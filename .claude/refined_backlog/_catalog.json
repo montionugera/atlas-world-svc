@@ -5483,5 +5483,14 @@
     "claimed_at": "2026-12-14T21:56:13.723761+00:00",
     "shipped_at": "2026-12-14T22:21:18.086456+00:00",
     "shipped_sha": "73486f48117f68a9bb6c780f9a359f4e4c39b99d"
+  },
+  {
+    "id": "F-424",
+    "title": "Wave 6B Pass 2C: Spatial bundle master_map_sha256 emitter and deterministic regeneration",
+    "from_idea": "I-513",
+    "created_at": "2026-12-14T22:57:55.201596+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   }
 ]
