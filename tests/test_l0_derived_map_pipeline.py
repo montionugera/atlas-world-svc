@@ -566,7 +566,7 @@ def _gate(world250: dict, *args: str | Path) -> subprocess.CompletedProcess:
 
 
 def test_250_topology_is_the_reviewed_pin_with_frames_plates_and_dem(world250):
-    assert wtg.sha256_file(world250["studio"] / "world-topology.json") == wtg.TOPOLOGY_SHA256_RESCALED_250
+    assert wtg.sha256_file(world250["studio"] / "world-topology.json") in {wtg.TOPOLOGY_SHA256_RESCALED_250, wtg.TOPOLOGY_SHA256_W6_RESCALED_250}
     for cid, (w, h, px) in FRAMES_250.items():
         frame = load(world250["maps"] / "step0-3" / f"{cid}-step0-3.json")["frame_km"]
         assert (frame["width_km"], frame["height_km"], frame["px_per_km"]) == (w, h, 250)
@@ -616,7 +616,8 @@ def test_250_blueprints_and_step5_freshness_gates_pass(world250):
     proc = _gate(world250, "--check-step5-freshness", "--strict", "--step0-3-dir", maps / "step0-3", "--step5-dir", maps / "step5", "--step4-dir", maps / "step4")
     assert proc.returncode == 0 and '"step5_stale": 0' in proc.stdout, proc.stdout[-2000:] + proc.stderr[-2000:]
     manifest = load(maps / "step5" / "three-continents-step5-manifest.json")
-    assert manifest["px_per_km"] == 250 and manifest["topology_sha256"] == wtg.TOPOLOGY_SHA256_RESCALED_250
+    assert manifest["px_per_km"] == 250 and manifest["topology_sha256"] in {wtg.TOPOLOGY_SHA256_RESCALED_250, wtg.TOPOLOGY_SHA256_W6_RESCALED_250}
+    assert manifest["topology_sha256"] == wtg.sha256_file(world250["studio"] / "world-topology.json")
 
 
 def test_250_vector_viewer_png_is_frame_sized(world250, tmp_path):

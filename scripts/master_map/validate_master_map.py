@@ -3648,6 +3648,22 @@ def validate_master_map(
                                 k03_errors.append(
                                     f"world-spatial-bundle.json continents[{cid}].master_map_sha256 ({sha_c}) != {mm_sha}"
                                 )
+                    if isinstance(cid, str) and isinstance(bundle_doc.get("regions"), list):
+                        matches = [
+                            r for r in bundle_doc["regions"] if isinstance(r, dict) and r.get("id") == cid
+                        ]
+                        if matches:
+                            checked_any = True
+                        if len(matches) > 1:
+                            k03_errors.append(
+                                f"world-spatial-bundle.json regions has {len(matches)} entries with id {cid}"
+                            )
+                        for r in matches:
+                            sha_r = r.get("master_map_sha256")
+                            if not isinstance(sha_r, str) or sha_r != mm_sha:
+                                k03_errors.append(
+                                    f"world-spatial-bundle.json regions[{cid}].master_map_sha256 ({sha_r}) != {mm_sha}"
+                                )
                     if not checked_any:
                         found_sha = bundle_doc.get("master_map_sha256")
                         if found_sha != mm_sha:
