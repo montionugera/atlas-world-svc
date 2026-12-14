@@ -1087,6 +1087,18 @@ def _is_num(v: Any) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
+def _zones_share_edge(zone_by_id: dict[str, dict[str, Any]], zid_a: Any, zid_b: Any) -> bool:
+    if not (isinstance(zid_a, str) and isinstance(zid_b, str)) or zid_a == zid_b:
+        return False
+    if zid_a not in zone_by_id or zid_b not in zone_by_id:
+        return False
+    return any(
+        isinstance(e, dict) and e.get("kind") == "shared" and e.get("shared_with") == target
+        for src, target in ((zid_a, zid_b), (zid_b, zid_a))
+        for e in _as_list(zone_by_id[src], "edges")
+    )
+
+
 def _is_point2(v: Any) -> bool:
     return isinstance(v, list) and len(v) == 2 and _is_num(v[0]) and _is_num(v[1])
 
@@ -2067,57 +2079,120 @@ def validate_master_map(
     )
 
     # ------------------------------------------------------------------
-    # MM-G02: Gates are paired: headings opposite (±10°), widths equal (0.00m), heights equal (±0.05m)
+    # MM-G02: shared-border gate pairs are strict 1-to-1 (opposite heading ±10°,
+    # equal width 1e-4m, height ±0.05m); corridor / fan-in gate pairs need an
+    # attached road whose width matches the gate (±0.10m, as MM-RD05), plus
+    # equal widths (1e-4m) when the pair is reciprocal.
     # ------------------------------------------------------------------
     g02_errors: list[str] = []
+    g02_counts = {
+        "shared_border_gates": 0,
+        "corridor_fanin_gates": 0,
+        "instance_gates": 0,
+        "border_portal_gates": 0,
+        "lake_gates": 0,
+        "null_pair_gates": 0,
+    }
     for gid, g in gate_by_id.items():
         pk = g.get("pair_kind")
         pair_id = g.get("pair")
-        if pk == "gate":
+        if pk != "instance" and pair_id is None:
+            g02_counts["null_pair_gates"] += 1
+        if pair_id is not None and pair_id == gid:
+            g02_errors.append(f"{gid}: gate is paired with itself")
+            continue
+        if pk == "instance":
+            g02_counts["instance_gates"] += 1
+        elif pk == "lake":
+            g02_counts["lake_gates"] += 1
+            if not isinstance(pair_id, str) or pair_id not in lake_by_id:
+                g02_errors.append(f"{gid}: lake pair {pair_id!r} not found")
+        elif pk == "border_portal":
+            g02_counts["border_portal_gates"] += 1
+            if not isinstance(pair_id, str) or pair_id not in portal_by_id:
+                g02_errors.append(f"{gid}: border_portal pair {pair_id!r} not found")
+        elif pk == "gate":
             if not isinstance(pair_id, str) or pair_id not in gate_by_id:
                 g02_errors.append(f"{gid}: paired gate {pair_id!r} not found")
                 continue
             partner = gate_by_id[pair_id]
-            if partner.get("pair") != gid:
-                g02_errors.append(f"{gid}: pair {pair_id} is not reciprocal (points to {partner.get('pair')!r})")
-            if _is_num(g.get("heading_deg")) and _is_num(partner.get("heading_deg")):
-                h_diff = angular_diff_deg(
-                    (float(g["heading_deg"]) + 180.0) % 360.0, float(partner["heading_deg"])
+            if not isinstance(g.get("zone_id"), str) or not isinstance(partner.get("zone_id"), str):
+                g02_errors.append(
+                    f"{gid} <-> {pair_id}: non-string zone_id {g.get('zone_id')!r} / {partner.get('zone_id')!r}"
                 )
+                continue
+            if not _is_num(g.get("width_m")):
+                g02_errors.append(f"{gid}: width_m {g.get('width_m')!r} is not a finite number")
+                continue
+            reciprocal = partner.get("pair") == gid
+            gw = float(g["width_m"])
+            if _zones_share_edge(zone_by_id, g["zone_id"], partner["zone_id"]):
+                g02_counts["shared_border_gates"] += 1
+                if not reciprocal:
+                    g02_errors.append(
+                        f"{gid}: shared-border pair {pair_id} is not reciprocal (points to {partner.get('pair')!r})"
+                    )
+                bad = [
+                    f"{who}.{key}={src.get(key)!r}"
+                    for who, src in ((gid, g), (pair_id, partner))
+                    for key in ("heading_deg", "width_m", "y")
+                    if not _is_num(src.get(key))
+                ]
+                if bad:
+                    g02_errors.append(f"{gid} <-> {pair_id}: non-numeric shared-border field(s) {', '.join(bad)}")
+                    continue
+                h_diff = angular_diff_deg((float(g["heading_deg"]) + 180.0) % 360.0, float(partner["heading_deg"]))
                 if h_diff > 10.0 + 1e-6:
                     g02_errors.append(
                         f"{gid} <-> {pair_id}: headings {g['heading_deg']}° and {partner['heading_deg']}° "
                         f"off opposite by {h_diff:.2f}° (> 10°)"
                     )
-            if _is_num(g.get("width_m")) and _is_num(partner.get("width_m")):
-                w_diff = abs(float(g["width_m"]) - float(partner["width_m"]))
+                w_diff = abs(gw - float(partner["width_m"]))
                 if w_diff > 1e-4:
                     g02_errors.append(
                         f"{gid} <-> {pair_id}: widths {g['width_m']}m vs {partner['width_m']}m differ by {w_diff:.4f}m"
                     )
-            if _is_num(g.get("y")) and _is_num(partner.get("y")):
                 y_diff = abs(float(g["y"]) - float(partner["y"]))
                 if y_diff > 0.05 + 1e-6:
                     g02_errors.append(
                         f"{gid} <-> {pair_id}: heights {g['y']}m vs {partner['y']}m differ by {y_diff:.3f}m (> 0.05m)"
                     )
-        elif pk == "lake":
-            if not isinstance(pair_id, str) or pair_id not in lake_by_id:
-                g02_errors.append(f"{gid}: lake pair {pair_id!r} not found")
-        elif pk == "border_portal":
-            if not isinstance(pair_id, str) or pair_id not in portal_by_id:
-                g02_errors.append(f"{gid}: border_portal pair {pair_id!r} not found")
+            else:
+                g02_counts["corridor_fanin_gates"] += 1
+                rid = g.get("road_id")
+                r = road_by_id.get(rid) if isinstance(rid, str) else None
+                if r is None:
+                    g02_errors.append(f"{gid}: corridor gate road_id {rid!r} not found")
+                elif gid not in (r.get("from"), r.get("to")):
+                    g02_errors.append(f"{gid}: corridor road {rid} does not end at this gate")
+                elif not _is_num(r.get("width_m")):
+                    g02_errors.append(f"{gid}: corridor road {rid} width_m {r.get('width_m')!r} is not a finite number")
+                elif abs(float(r["width_m"]) - gw) > 0.10 + 1e-6:
+                    g02_errors.append(
+                        f"{gid}: corridor road {rid} width {r['width_m']}m != gate width {gw}m (±0.10m)"
+                    )
+                if reciprocal:
+                    if not _is_num(partner.get("width_m")):
+                        g02_errors.append(
+                            f"{gid} <-> {pair_id}: partner width_m {partner.get('width_m')!r} is not a finite number"
+                        )
+                    elif abs(gw - float(partner["width_m"])) > 1e-4:
+                        g02_errors.append(
+                            f"{gid} <-> {pair_id}: reciprocal corridor widths {gw}m vs {partner['width_m']}m differ"
+                        )
+        else:
+            g02_errors.append(f"{gid}: unknown pair_kind {pk!r}")
 
     checks.append(
         CheckResult(
             id="MM-G02",
             status="PASS" if not g02_errors else "FAIL",
             message=(
-                "All gate pairs have opposite headings, equal widths, and matching heights"
+                "All gate pairs satisfy the shared-border / corridor fan-in contract"
                 if not g02_errors
                 else f"{len(g02_errors)} gate pairing error(s)"
             ),
-            details={"errors": g02_errors[:50]},
+            details={**g02_counts, "errors": g02_errors[:50]},
         )
     )
 
