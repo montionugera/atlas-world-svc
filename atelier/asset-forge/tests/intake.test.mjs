@@ -749,3 +749,19 @@ test("v2 CLI: --visibility bogus exits 1 before any write", () => {
   assert.equal(r.status, 1);
   assert.match(r.stdout, /FAIL entry: 'visibility' must be one of public, internal_rig, deprecated/);
 });
+
+test("v2: re-intake without --visibility keeps the existing entry's visibility; an explicit value replaces it", async () => {
+  const { root, manifestPath } = makeSandbox();
+  const entry = () => JSON.parse(readFileSync(manifestPath, "utf8")).entries[KEY];
+  const run = (over) => intake(fx("good.glb"), { key: KEY, license: LICENSE, root, ...over, driftGate: async () => ({ ok: true }) });
+  try {
+    assert.equal((await run({ visibility: "internal_rig" })).ok, true);
+    assert.equal((await run({ sourceCommit: "beefcafe" })).ok, true);
+    assert.equal(entry().visibility, "internal_rig");
+    assert.equal(entry().sourceCommit, "beefcafe");
+    assert.equal((await run({ visibility: "public" })).ok, true);
+    assert.equal(entry().visibility, "public");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

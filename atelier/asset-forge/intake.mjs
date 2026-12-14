@@ -390,6 +390,8 @@ export async function intake(glbPath, opts = {}) {
     return done({ ok: false, failures: [`manifest read: ${err.message}`] });
   }
   manifest.entries ??= {};
+  // Re-intake replaces the entry; a hidden rig must not turn public just because --visibility was omitted.
+  const keptVisibility = manifest.entries[key]?.visibility;
   manifest.entries[key] = {
     scene,
     source: pull ? `Asset Studio library asset ${pull.assetStudioAsset} (client atlas-world); bytes not in this repo` : "internal",
@@ -400,6 +402,7 @@ export async function intake(glbPath, opts = {}) {
     ...(gen && Object.keys(gen).length ? { gen } : {}),
     ...(anims ? { anims } : {}),
     ...(modular ? slot : {}),
+    ...(keptVisibility !== undefined ? { visibility: keptVisibility } : {}),
     ...v2,
   };
 
