@@ -545,6 +545,8 @@ studio_hierarchy() {
   python3 -m pytest "$REPO_ROOT/tests/test_early_map_parity.py" -q -p no:cacheprovider || return 1
   # F-345: town-plan pre-build QA gate, EV-1B inbound waterway parity + --selftest (~7s).
   python3 -m pytest "$REPO_ROOT/tests/test_audit_town_plan.py" -q -p no:cacheprovider || return 1
+  # F-418: Master Map Validator (MM-*, pure stdlib Draft 2020-12 + non-convex geometry + Alle L1/L2/L3).
+  python3 -m pytest "$REPO_ROOT/tests/test_validate_master_map.py" -q -p no:cacheprovider || return 1
 }
 
 # Godot 4.7 3D import invariants (--strict-3d): locks in the 5 zero-baseline
