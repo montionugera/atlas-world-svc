@@ -857,7 +857,7 @@ def test_resolve_px_per_km_reads_frame_then_topology_then_100(tmp_path: Path) ->
 
 
 def test_allowed_topology_pins_are_the_live_and_reviewed_rescaled_l0() -> None:
-    assert wtg.ALLOWED_TOPOLOGY_SHA256S == {wtg.TOPOLOGY_SHA256, wtg.TOPOLOGY_SHA256_RESCALED_250}
+    assert wtg.ALLOWED_TOPOLOGY_SHA256S == {wtg.TOPOLOGY_SHA256, wtg.TOPOLOGY_SHA256_RESCALED_250, wtg.TOPOLOGY_SHA256_W6_RESCALED_250}
 
 
 def _topology_pin_failures(tmp_path: Path, tamper) -> list[str]:
@@ -884,6 +884,19 @@ def test_tampered_rescaled_topology_breaks_the_pin(tmp_path: Path) -> None:
         topo["border_portals"][0]["world_xy_km"][0] += 0.0001
 
     assert len(_topology_pin_failures(tmp_path, nudge)) == 1
+
+
+def _move_viaduct_to_w6(topo: dict, dx: float = 0.0) -> None:
+    (portal,) = [p for p in topo["border_portals"] if p["id"] == "kettle-whistle-viaduct"]
+    portal["world_xy_km"] = [11.52 + dx, 5.498]
+
+
+def test_wave6_viaduct_topology_passes_the_pin(tmp_path: Path) -> None:
+    assert _topology_pin_failures(tmp_path, _move_viaduct_to_w6) == []
+
+
+def test_nudged_wave6_viaduct_topology_breaks_the_pin(tmp_path: Path) -> None:
+    assert len(_topology_pin_failures(tmp_path, lambda topo: _move_viaduct_to_w6(topo, 0.0001))) == 1
 
 
 def test_blueprint_preflight_uses_the_step03_frame(tmp_path: Path) -> None:

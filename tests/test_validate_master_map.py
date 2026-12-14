@@ -976,6 +976,31 @@ def test_repo_root_checks_mm_k03_and_mm_k04(tmp_path: Path) -> None:
     assert _check_map(report2)["MM-K04"]["status"] == "FAIL"
 
 
+@pytest.mark.parametrize(
+    "regions_for, expected",
+    [
+        (lambda cid, sha: [{"id": cid, "master_map_sha256": sha}], "PASS"),
+        (lambda cid, sha: [{"id": cid, "master_map_sha256": "0" * 64}], "FAIL"),
+        (lambda cid, sha: [{"id": cid}], "FAIL"),
+        (lambda cid, sha: [{"id": cid, "master_map_sha256": sha}, {"id": cid, "master_map_sha256": sha}], "FAIL"),
+        (lambda cid, sha: ["not-a-dict", 7, None, {"id": "continent-99-other", "master_map_sha256": sha}], "FAIL"),
+    ],
+    ids=["match", "mismatch", "missing", "duplicate", "non-dict-and-missing-cid"],
+)
+def test_mm_k03_spatial_bundle_regions(tmp_path: Path, regions_for, expected: str) -> None:
+    doc, _ = make_valid_master_map()
+    mm_sha = vmm.compute_master_map_sha256(doc)
+    fake_repo = tmp_path / "repo"
+    (fake_repo / "scripts").mkdir(parents=True)
+    bundle_dir = fake_repo / "content" / "generated"
+    bundle_dir.mkdir(parents=True)
+    (bundle_dir / "world-spatial-bundle.json").write_text(
+        json.dumps({"regions": regions_for(doc["continent_id"], mm_sha)}), encoding="utf-8"
+    )
+    _, report, out = _run_cli(tmp_path, doc, repo_root=fake_repo)
+    assert _check_map(report)["MM-K03"]["status"] == expected, out
+
+
 # ---------------------------------------------------------------------------
 # 7. Wave 6 Validator Parity Tests (M1-M3, L1 / Alle G1-G4)
 # ---------------------------------------------------------------------------
