@@ -423,26 +423,27 @@ rust_relevant_change() {
 #
 # client/react-client needs a SEPARATE npm install. pnpm-workspace.yaml lists
 # 'client', but there is no client/package.json — the real app sits one level
-# down at client/react-client/ with its own package-lock.json, and appears
-# nowhere in pnpm-lock.yaml. So the root pnpm install does not touch it and
-# `react-scripts` is simply absent. Same situation as scripts/, which
-# integration.sh installs the same way.
+# down at client/react-client/ with its own pnpm-lock.yaml, and appears
+# nowhere in the root pnpm-lock.yaml. So the root pnpm install does not touch it
+# and `react-scripts` is simply absent. Same situation as scripts/, which
+# integration.sh installs the same way (--ignore-workspace reuses the global
+# pnpm store without walking up to the root pnpm-workspace.yaml).
 deps_install() {
   command -v pnpm >/dev/null 2>&1 || { echo "pnpm not found — run: corepack enable"; return 1; }
   if [ ! -d "$REPO_ROOT/node_modules/.pnpm" ]; then
     (cd "$REPO_ROOT" && CI=true pnpm install --frozen-lockfile --network-concurrency "$ATLAS_MAX_WORKERS" --child-concurrency "$ATLAS_MAX_WORKERS") || return 1
   fi
   if [ -f "$REPO_ROOT/client/react-client/package.json" ] && [ ! -x "$REPO_ROOT/client/react-client/node_modules/.bin/react-scripts" ]; then
-    (cd "$REPO_ROOT/client/react-client" && npm ci) || return 1
+    (cd "$REPO_ROOT/client/react-client" && CI=true pnpm install --frozen-lockfile --ignore-workspace --network-concurrency "$ATLAS_MAX_WORKERS" --child-concurrency "$ATLAS_MAX_WORKERS") || return 1
   fi
   if [ -f "$REPO_ROOT/scripts/package.json" ] && [ ! -d "$REPO_ROOT/scripts/node_modules/js-yaml" ]; then
-    (cd "$REPO_ROOT/scripts" && npm ci) || return 1
+    (cd "$REPO_ROOT/scripts" && CI=true pnpm install --frozen-lockfile --ignore-workspace --network-concurrency "$ATLAS_MAX_WORKERS" --child-concurrency "$ATLAS_MAX_WORKERS") || return 1
   fi
 }
 
 # Must run before any typecheck; see the header note.
-contracts_build() { (cd "$REPO_ROOT/contracts" && npm run build); }
-contracts_tests() { (cd "$REPO_ROOT/contracts" && npx jest --maxWorkers="$ATLAS_MAX_WORKERS"); }
+contracts_build() { (cd "$REPO_ROOT/contracts" && pnpm run build); }
+contracts_tests() { (cd "$REPO_ROOT/contracts" && pnpm exec jest --maxWorkers="$ATLAS_MAX_WORKERS"); }
 
 
 # Rust server-rs quality gate (fmt, clippy, unit tests)
@@ -494,10 +495,10 @@ client_tests() {
   # up as a bare `command not found`, which reads like a broken suite.
   if [ ! -x "$REPO_ROOT/client/react-client/node_modules/.bin/react-scripts" ]; then
     echo "react-scripts not installed under client/react-client/node_modules"
-    echo "  run:  (cd client/react-client && npm ci)   — or drop --no-install"
+    echo "  run:  (cd client/react-client && pnpm install --frozen-lockfile --ignore-workspace)   — or drop --no-install"
     return 1
   fi
-  (cd "$REPO_ROOT/client/react-client" && CI=true npm test -- --maxWorkers="$ATLAS_MAX_WORKERS")
+  (cd "$REPO_ROOT/client/react-client" && CI=true pnpm test -- --maxWorkers="$ATLAS_MAX_WORKERS")
 }
 
 # The combat balance model gates itself (G1-G12) and fails on spec staleness.
@@ -687,7 +688,7 @@ manifest_hygiene_gate() {
       scripts/tests/precheck-pipeline-char.test.mjs scripts/tests/precheck-docs-fastpath.test.mjs \
       scripts/tests/studio-pull.test.mjs scripts/tests/pull-entry.test.mjs \
       scripts/tests/bake-thumbnails-pull.test.mjs scripts/tests/manifest-v2-fields.test.mjs ) || return 1
-  ( cd "$REPO_ROOT/atelier/asset-forge" && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && npm test ) || return 1
+  ( cd "$REPO_ROOT/atelier/asset-forge" && { [ -d node_modules ] || CI=true pnpm install --frozen-lockfile --ignore-workspace --network-concurrency "$ATLAS_MAX_WORKERS" --child-concurrency "$ATLAS_MAX_WORKERS"; } && pnpm test ) || return 1
   node "$REPO_ROOT/atelier/asset-forge/validate.mjs" --manifest "$REPO_ROOT/game-client/assets/manifest.json"
 }
 
