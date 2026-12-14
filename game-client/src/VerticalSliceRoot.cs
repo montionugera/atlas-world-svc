@@ -305,11 +305,12 @@ namespace AtlasWorld.Client
             _activeMapId = activeMapId;
             bool useMaroGirlAvatar = activeMapId == "maro-bell" ||
                 OS.GetEnvironment("ATLAS_PLAYER_KEY") == PipelineCharVerify.MaroGirlKey;
+            string avatarKey = useMaroGirlAvatar ? PipelineCharVerify.MaroGirlKey : "player";
             Node3D? activeAvatarModel = PlayerAvatar;
-            if (PlayerAvatar != null && useMaroGirlAvatar && AssetRegistry.Instance != null)
+            if (PlayerAvatar != null && AssetRegistry.Instance != null)
             {
-                PackedScene maroGirlScene = AssetRegistry.Instance.Resolve(PipelineCharVerify.MaroGirlKey, out ResolveTier maroTier);
-                if (maroTier == ResolveTier.Bespoke && maroGirlScene.Instantiate() is Node3D maroGirlNode)
+                PackedScene avatarScene = AssetRegistry.Instance.Resolve(avatarKey, out ResolveTier avatarTier);
+                if (avatarTier == ResolveTier.Bespoke && avatarScene.Instantiate() is Node3D avatarNode)
                 {
                     foreach (Node child in PlayerAvatar.GetChildren())
                     {
@@ -318,10 +319,10 @@ namespace AtlasWorld.Client
                         PlayerAvatar.RemoveChild(child);
                         child.QueueFree();
                     }
-                    maroGirlNode.Name = "AvatarModel";
-                    maroGirlNode.Transform = Transform3D.Identity;
-                    PlayerAvatar.AddChild(maroGirlNode);
-                    activeAvatarModel = maroGirlNode;
+                    avatarNode.Name = "AvatarModel";
+                    avatarNode.Transform = Transform3D.Identity;
+                    PlayerAvatar.AddChild(avatarNode);
+                    activeAvatarModel = avatarNode;
                     new WeaponSocket(PlayerAvatar).EquipByKey("sword");
                     EnsurePlayerDropShadow(PlayerAvatar);
                 }
@@ -332,28 +333,29 @@ namespace AtlasWorld.Client
                 EntityView.ApplyAnimeToonShading(PlayerAvatar, EntityKind.Player);
                 PlayerAvatar.Rotation = new Vector3(0f, Mathf.Pi, 0f);
 
-                string avatarKey = useMaroGirlAvatar ? PipelineCharVerify.MaroGirlKey : "player";
                 var animOverrides = AssetRegistry.Instance?.ResolveAnimOverrides(avatarKey) ?? new Dictionary<string, string>
                 {
-                    ["idle"] = "Idle",
-                    ["walk"] = "Walking_A",
-                    ["run"] = "Running_A",
-                    ["attack"] = "1H_Melee_Attack_Slice_Diagonal",
-                    ["death"] = "Death_A"
+                    ["idle"] = "idle",
+                    ["walk"] = "walk",
+                    ["run"] = "run",
+                    ["attack"] = "attack",
+                    ["death"] = "death"
                 };
                 var animVariants = AssetRegistry.Instance?.ResolveAnimVariants(avatarKey);
 
                 _playerAnimController = new AnimationController(PlayerAvatar, animOverrides, animVariants)
                 {
-                    UseFeminineRelaxedPosture = useMaroGirlAvatar
+                    UseFeminineRelaxedPosture = true
                 };
                 _animPlayer = PlayerAvatar.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
 
                 if (_animPlayer != null)
                 {
-                    SetClipLoop(_animPlayer, "Idle", Animation.LoopModeEnum.Linear);
-                    SetClipLoop(_animPlayer, "Walking_A", Animation.LoopModeEnum.Linear);
-                    SetClipLoop(_animPlayer, "Running_A", Animation.LoopModeEnum.Linear);
+                    foreach (string state in new[] { "idle", "walk", "run" })
+                    {
+                        if (animOverrides.TryGetValue(state, out string? clip))
+                            SetClipLoop(_animPlayer, clip, Animation.LoopModeEnum.Linear);
+                    }
                 }
 
                 _playerAnimController.Update(isAlive: true, velocity: Vector3.Zero, isAttacking: false);
@@ -365,10 +367,11 @@ namespace AtlasWorld.Client
                 {
                     EntityView.ApplyAnimeToonShading(EquipmentWardrobeModal.PreviewAvatar, EntityKind.Player);
                     var previewAnim = EquipmentWardrobeModal.PreviewAvatar.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
-                    if (previewAnim != null && previewAnim.HasAnimation("Idle"))
+                    string previewIdle = previewAnim?.HasAnimation("Idle") == true ? "Idle" : "idle";
+                    if (previewAnim != null && previewAnim.HasAnimation(previewIdle))
                     {
-                        SetClipLoop(previewAnim, "Idle", Animation.LoopModeEnum.Linear);
-                        previewAnim.Play("Idle");
+                        SetClipLoop(previewAnim, previewIdle, Animation.LoopModeEnum.Linear);
+                        previewAnim.Play(previewIdle);
                     }
                 }
             }
@@ -1287,7 +1290,7 @@ namespace AtlasWorld.Client
             SpawnSingleMonster(
                 _worldMobsContainer,
                 assetKey: "mob:aggressive",
-                fallbackPath: "res://assets/characters/orc_brute.glb",
+                fallbackPath: "",
                 name: "Lv.63 Orc Warlord",
                 badge: "MVP Boss",
                 element: "Earth / Large",
@@ -1304,7 +1307,7 @@ namespace AtlasWorld.Client
             SpawnSingleMonster(
                 _worldMobsContainer,
                 assetKey: "mob:spear_thrower",
-                fallbackPath: "res://assets/characters/mob_spear_thrower.glb",
+                fallbackPath: "",
                 name: "Lv.33 Skeleton Soldier",
                 badge: "Elite Mob",
                 element: "Undead / Medium",

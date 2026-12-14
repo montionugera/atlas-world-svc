@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3 uid="uid://vverticallicepoc123"]
+[gd_scene load_steps=25 format=3 uid="uid://vverticallicepoc123"]
 
 [ext_resource type="Script" path="res://src/VerticalSliceRoot.cs" id="1_root"]
 [ext_resource type="Script" path="res://src/Net/ServerRsConnection.cs" id="2_net"]
@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" uid="uid://cplayerframe001" path="res://src/UI/Widgets/PlayerFrame.tscn" id="5_pframe"]
 [ext_resource type="PackedScene" uid="uid://ctopbar001" path="res://src/UI/Widgets/TopBar.tscn" id="6_topbar"]
 [ext_resource type="PackedScene" uid="uid://cwardrobemodal001" path="res://src/UI/Widgets/WardrobeModal.tscn" id="7_wardrobe"]
-[ext_resource type="PackedScene" uid="uid://do4hbjbmcsjmp" path="res://assets/characters/player_knight.glb" id="8_knight"]
 [ext_resource type="PackedScene" uid="uid://lcps5h83obs4" path="res://assets/nature/tree_1_a_color1.glb" id="9_tree1"]
 [ext_resource type="PackedScene" uid="uid://bgky0q6cw7c1q" path="res://assets/nature/tree_2_a_color1.glb" id="10_tree2"]
 [ext_resource type="PackedScene" uid="uid://desj2sb426tbe" path="res://assets/nature/rock_1_a_color1.glb" id="11_rock1"]
@@ -228,8 +227,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0, -2.5)
 
 [node name="PlayerAvatar" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-
-[node name="player_knight" parent="PlayerAvatar" instance=ExtResource("8_knight")]
 
 [node name="DropShadow" type="MeshInstance3D" parent="PlayerAvatar"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)

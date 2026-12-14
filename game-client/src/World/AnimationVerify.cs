@@ -68,9 +68,20 @@ namespace AtlasWorld.Client.World
             anim.Update(isAlive: true, velocity: new Vector3((float)runMps, 0f, 0f), isAttacking: false);
             failures += ReportClip(modelRoot, "player run speed 3 m/s → sprint (run), not idle/walk", Clip("run", "sprint"));
 
-            // attacking beats speed
-            anim.Update(isAlive: true, velocity: new Vector3(12f, 0f, 0f), isAttacking: true);
-            failures += ReportClip(modelRoot, "attacking (while moving) → attack", Clip("attack", "attack-melee-right"));
+            // attacking beats speed (combat-mapped avatars use Attack() + upper-body overlay while moving)
+            if (anim.IsCombatMapped)
+            {
+                anim.Attack();
+                anim.Update(isAlive: true, velocity: Vector3.Zero, isAttacking: true);
+                failures += ReportClip(modelRoot, "attacking (standing, combat-mapped) → attack", Clip("attack", "attack-melee-right"));
+                anim.Update(isAlive: true, velocity: new Vector3(12f, 0f, 0f), isAttacking: true);
+                failures += Report($"attacking (while moving, combat-mapped) → upper-body attack (IsUpperBodyAttackActive={anim.IsUpperBodyAttackActive})", anim.IsUpperBodyAttackActive);
+            }
+            else
+            {
+                anim.Update(isAlive: true, velocity: new Vector3(12f, 0f, 0f), isAttacking: true);
+                failures += ReportClip(modelRoot, "attacking (while moving) → attack", Clip("attack", "attack-melee-right"));
+            }
 
             // dead beats attacking and speed
             anim.Update(isAlive: false, velocity: new Vector3(12f, 0f, 0f), isAttacking: true);

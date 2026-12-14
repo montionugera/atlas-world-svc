@@ -22,8 +22,6 @@ const writeJson = (path, doc) => {
 function checkManifest({ top, entry, bundle }) {
   const dir = tmp();
   const manifest = JSON.parse(readFileSync(join(ROOT, "game-client/assets/manifest.json"), "utf8"));
-  // Pull-only entries need the Asset Studio cache, which a fresh worktree does not have.
-  manifest.entries = Object.fromEntries(Object.entries(manifest.entries).filter(([, e]) => !e.pull));
   if (top) manifest.contractsBundleSha256 = top;
   if (entry) Object.values(manifest.entries)[0].contractsBundleSha256 = entry;
   writeJson(join(dir, "manifest.json"), manifest);
@@ -31,7 +29,7 @@ function checkManifest({ top, entry, bundle }) {
   const r = spawnSync(
     process.execPath,
     [join(ROOT, "scripts/check_asset_manifest.mjs"), "--manifest", join(dir, "manifest.json"), "--contracts-bundle", join(dir, "bundle.json")],
-    { encoding: "utf8" },
+    { encoding: "utf8", env: { ...process.env, ATLAS_SKIP_STUDIO: "1" } },
   );
   return { code: r.status, out: r.stdout + r.stderr };
 }
