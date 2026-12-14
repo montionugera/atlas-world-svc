@@ -5471,5 +5471,14 @@
     "claimed_at": "2026-12-14T21:28:51.591746+00:00",
     "shipped_at": "2026-12-14T21:45:41.595021+00:00",
     "shipped_sha": "a9b1df42e3df9bb382252764c950015940936c4e"
+  },
+  {
+    "id": "F-423",
+    "title": "Wave 6B Pass 2B: C01 Master Map Staging, D8 Size-Classes and Spatial Bundle Schema",
+    "from_idea": "I-512",
+    "created_at": "2026-12-14T21:56:02.729737+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   }
 ]
