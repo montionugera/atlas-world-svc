@@ -158,18 +158,17 @@ test('GET /api/assets/provenance maps on-disk .glb files to manifest, source, an
   assert.ok(all.body.budgets.character.maxTriangles === 10000);
   assert.ok(Array.isArray(all.body.missingOrExternal));
 
-  const knight = await get(srv, '/api/assets/provenance?q=player_knight');
-  assert.equal(knight.status, 200);
-  const hit = knight.body.assets.find((a) => a.id === 'characters/player_knight.glb');
-  assert.ok(hit, 'characters/player_knight.glb should be present');
+  const arrow = await get(srv, '/api/assets/provenance?q=projectile-arrow');
+  assert.equal(arrow.status, 200);
+  const hit = arrow.body.assets.find((a) => a.id === 'vfx/projectile-arrow.glb');
+  assert.ok(hit, 'vfx/projectile-arrow.glb should be present');
   assert.equal(hit.provenanceStatus, 'tracked');
-  assert.equal(hit.kind, 'character');
-  assert.equal(hit.source, 'internal');
-  assert.equal(hit.tier, 'bespoke');
-  assert.equal(hit.budget.maxTriangles, 10000);
-  assert.equal(hit.budget.maxTextureSize, 1024);
+  assert.equal(hit.kind, 'vfx');
+  assert.equal(hit.source, 'market');
+  assert.equal(hit.tier, 'seed');
+  assert.equal(hit.budget, null);
   assert.ok(hit.bytes > 0);
-  assert.ok(hit.manifestEntries.some((e) => e.manifest === 'runtime' && e.key === 'player'));
+  assert.ok(hit.manifestEntries.some((e) => e.manifest === 'runtime' && e.key === 'projectile:arrow'));
 
   const untracked = await get(srv, '/api/assets/provenance?status=untracked');
   assert.equal(untracked.status, 200);
@@ -193,15 +192,15 @@ test('Unified /api/search and /api/record expose feature and asset_3d provenance
   assert.equal(fRec.body.feature.id, 'F-239');
   assert.equal(fRec.body.feature.fromIdea, 'I-324');
 
-  const aSearch = await get(srv, '/api/search?q=player_knight');
+  const aSearch = await get(srv, '/api/search?q=projectile-arrow');
   assert.equal(aSearch.status, 200);
-  assert.ok(aSearch.body.results.some((r) => r.kind === 'asset_3d' && r.id === 'characters/player_knight.glb'));
+  assert.ok(aSearch.body.results.some((r) => r.kind === 'asset_3d' && r.id === 'vfx/projectile-arrow.glb'));
 
-  const aRec = await get(srv, '/api/record?kind=asset_3d&id=characters/player_knight.glb');
+  const aRec = await get(srv, '/api/record?kind=asset_3d&id=vfx/projectile-arrow.glb');
   assert.equal(aRec.status, 200);
   assert.equal(aRec.body.record.kind, 'asset_3d');
   assert.equal(aRec.body.assetProvenance.provenanceStatus, 'tracked');
-  assert.equal(aRec.body.assetProvenance.budget.maxTriangles, 10000);
+  assert.equal(aRec.body.assetProvenance.budget, null);
 });
 
 test('Over-byte-budget detection and graceful fallback when optional files are absent', async (t) => {

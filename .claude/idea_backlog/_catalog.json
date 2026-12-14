@@ -3078,5 +3078,17 @@
     "title": "Align scale docs and Observatory lineup to 1.40 m scale law",
     "created_at": "2026-12-11T22:23:36.137664+00:00",
     "promoted_to": "F-409"
+  },
+  {
+    "id": "I-499",
+    "title": "Atlas World Godot 4.8 Mono development migration and isolated 4.7.2 fallback",
+    "created_at": "2026-12-12T09:58:54.340235+00:00",
+    "promoted_to": "F-411"
+  },
+  {
+    "id": "I-500",
+    "title": "Playtest ground checks against terrain height for avatar and 40 mobs with separated scale and HP assertions",
+    "created_at": "2026-12-12T10:02:04.086781+00:00",
+    "promoted_to": "F-410"
   }
 ]

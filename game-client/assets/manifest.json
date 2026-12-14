@@ -2,145 +2,238 @@
   "version": 2,
   "entries": {
     "player": {
-      "scene": "res://assets/characters/player_knight.glb",
-      "source": "internal",
-      "license": "CC0",
+      "scene": "res://studio-cache/ea2829d7c7e95a31010276acea48363a6bb8c997a8bfc1f307f29db0e03b85f9.glb",
+      "source": "Asset Studio library asset 01a245f2-49d1-771d-ae39-f445e841651d (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
       "tier": "bespoke",
-      "kind": "character",
+      "kind": "pipelineCharacter",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a245f2-49d1-771d-ae39-f445e841651d",
+        "tag": "reviewed:v2",
+        "sha256": "ea2829d7c7e95a31010276acea48363a6bb8c997a8bfc1f307f29db0e03b85f9"
+      },
       "anims": {
-        "idle": "Idle",
-        "walk": "Walking_A",
-        "run": "Running_A",
-        "attack": "1H_Melee_Attack_Slice_Diagonal",
-        "death": "Death_A"
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack",
+          "attack_2",
+          "attack_3"
+        ],
+        "death": "death",
+        "combat_idle": "block_idle",
+        "block": "block",
+        "hit": "hit"
       }
     },
     "npc": {
-      "scene": "res://assets/characters/cleric.glb",
-      "source": "market",
-      "license": "CC0",
-      "tier": "seed",
-      "kind": "character",
+      "scene": "res://studio-cache/bec60a2994f76864c029a127334bfba61f47711f2038d563218d8d51a4a7eb96.glb",
+      "source": "Asset Studio library asset 01a1b4af-c079-7332-a54e-1455ee52e2aa (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "kind": "pipelineCharacter",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a1b4af-c079-7332-a54e-1455ee52e2aa",
+        "tag": "p6s-11071330",
+        "sha256": "bec60a2994f76864c029a127334bfba61f47711f2038d563218d8d51a4a7eb96"
+      },
+      "gen": {
+        "model": "tripo",
+        "provider": "tripo",
+        "rig": "mixamo",
+        "clips": "mixamo"
+      },
       "anims": {
-        "idle": "Idle_A",
-        "walk": "Walking_A",
-        "run": "Running_A",
-        "attack": "Melee_1H_Attack_Slice_Diagonal",
-        "death": "Death_A"
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack",
+          "attack_2",
+          "attack_3"
+        ],
+        "death": "death",
+        "combat_idle": "combat_idle",
+        "block": "block",
+        "hit": "hit"
       }
     },
     "mob:aggressive": {
-      "scene": "res://assets/characters/orc_brute.glb",
-      "source": "market",
-      "license": "CC0",
-      "tier": "seed",
-      "kind": "character",
+      "scene": "res://studio-cache/7bdfc7ff55dc2eb961d168a9bac789e99f4a6cc09fbb7babf6fcc5ead39b8f5f.glb",
+      "render": "model3d",
+      "kind": "humanoidMob",
+      "source": "Asset Studio library asset 01a24574-66d6-7fb9-a577-f2e964432357 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a24574-66d6-7fb9-a577-f2e964432357",
+        "tag": "e014-slice3-v2",
+        "sha256": "7bdfc7ff55dc2eb961d168a9bac789e99f4a6cc09fbb7babf6fcc5ead39b8f5f"
+      },
       "anims": {
-        "idle": "Idle_A",
-        "walk": "Walking_A",
-        "run": "Running_A",
-        "attack": "Melee_1H_Attack_Slice_Diagonal",
-        "death": "Death_A"
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
       }
     },
     "mob:lantern_vermin": {
-      "scene": "res://assets/characters/werewolf_wolf.glb",
-      "source": "market",
-      "license": "CC0",
-      "tier": "seed",
-      "kind": "character",
+      "scene": "res://studio-cache/4df5d050e013defb9ff3489c7995aa5ee92c7d0f5b900bb62dc05d2604ec4d06.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a25313-6628-7604-8f28-618a3e99901b (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a25313-6628-7604-8f28-618a3e99901b",
+        "tag": "owner-signoff-v1",
+        "sha256": "4df5d050e013defb9ff3489c7995aa5ee92c7d0f5b900bb62dc05d2604ec4d06"
+      },
       "anims": {
-        "idle": "Idle_A",
-        "walk": "Walking_A",
-        "run": "Running_A",
-        "attack": "Melee_1H_Attack_Slice_Diagonal",
-        "hit": "Hit_A",
-        "death": "Death_A"
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack"
+        ],
+        "death": "death"
       }
     },
     "mob:soot_muncher": {
-      "scene": "res://assets/characters/werewolf_wolf.glb",
-      "source": "market",
-      "license": "CC0",
-      "tier": "seed",
-      "kind": "character",
+      "scene": "res://studio-cache/a131a35d69d230365cb6ebba6111b54b73e3ad08afbce75a620a7daf10870be3.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a25313-637c-738e-b6a5-3e8aff7c278b (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a25313-637c-738e-b6a5-3e8aff7c278b",
+        "tag": "owner-signoff-v1",
+        "sha256": "a131a35d69d230365cb6ebba6111b54b73e3ad08afbce75a620a7daf10870be3"
+      },
       "anims": {
-        "idle": "Idle_A",
-        "walk": "Walking_A",
-        "run": "Running_A",
-        "attack": "Melee_1H_Attack_Slice_Diagonal",
-        "hit": "Hit_A",
-        "death": "Death_A"
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack"
+        ],
+        "death": "death"
       }
     },
     "mob:balanced": {
-      "scene": "res://assets/characters/skeleton_minion.glb",
-      "source": "market",
-      "license": "CC0",
-      "tier": "seed",
-      "kind": "character",
+      "scene": "res://studio-cache/5f2ed76c015008568df636d6d6a990df80e977d19eef57038baa6ae47d7289d2.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e0d-1329-725a-80b6-e181822c06b9 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e0d-1329-725a-80b6-e181822c06b9",
+        "tag": "batch1-v3-1124",
+        "sha256": "5f2ed76c015008568df636d6d6a990df80e977d19eef57038baa6ae47d7289d2"
+      },
       "anims": {
-        "idle": "Idle_A",
-        "walk": "Walking_A",
-        "run": "Running_A",
-        "attack": "Melee_1H_Attack_Slice_Diagonal",
-        "death": "Death_A"
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
       }
     },
     "mob:defensive": {
-      "scene": "res://assets/characters/skeleton_golem.glb",
-      "source": "market",
-      "license": "CC0",
-      "tier": "seed",
-      "kind": "character",
+      "scene": "res://studio-cache/5e35d0a7d20d8609dbe0710be0e9b48f47a28216fe2f3203a8d6c04bcd9dce29.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e33-851a-72cc-b9e8-e413f59cadec (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e33-851a-72cc-b9e8-e413f59cadec",
+        "tag": "batch1-v4-1124",
+        "sha256": "5e35d0a7d20d8609dbe0710be0e9b48f47a28216fe2f3203a8d6c04bcd9dce29"
+      },
       "anims": {
-        "idle": "Idle_A",
-        "walk": "Walking_A",
-        "run": "Running_A",
-        "attack": "Melee_1H_Attack_Slice_Diagonal",
-        "death": "Death_A"
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
       }
     },
     "mob:double_attacker": {
-      "scene": "res://assets/characters/skeleton_rogue.glb",
-      "source": "market",
-      "license": "CC0",
-      "tier": "seed",
-      "kind": "character",
+      "scene": "res://studio-cache/65e5b4b32ca1c7a87e394a2d0ec1526a0266ef7e611d98adccc9c74adda2f16a.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a24574-6759-786b-811e-3498b8717e3c (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a24574-6759-786b-811e-3498b8717e3c",
+        "tag": "e014-slice3-v2",
+        "sha256": "65e5b4b32ca1c7a87e394a2d0ec1526a0266ef7e611d98adccc9c74adda2f16a"
+      },
       "anims": {
-        "idle": "Idle_A",
-        "walk": "Walking_A",
-        "run": "Running_A",
-        "attack": "Melee_1H_Attack_Slice_Diagonal",
-        "death": "Death_A"
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
       }
     },
     "mob:hybrid": {
-      "scene": "res://assets/characters/skeleton_mage.glb",
-      "source": "market",
-      "license": "CC0",
-      "tier": "seed",
-      "kind": "character",
+      "scene": "res://studio-cache/2ed5e7f0de212a32da97b8e16aac619c3fd506d1ab5e95663596b16ada6f9bfa.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e0d-454a-7b35-bd97-716b6b3b4643 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e0d-454a-7b35-bd97-716b6b3b4643",
+        "tag": "batch1-v3-1124",
+        "sha256": "2ed5e7f0de212a32da97b8e16aac619c3fd506d1ab5e95663596b16ada6f9bfa"
+      },
       "anims": {
-        "idle": "Idle_A",
-        "walk": "Walking_A",
-        "run": "Running_A",
-        "attack": "Melee_1H_Attack_Slice_Diagonal",
-        "death": "Death_A"
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
       }
     },
     "mob:spear_thrower": {
-      "scene": "res://assets/characters/mob_spear_thrower.glb",
-      "source": "internal",
-      "license": "CC0",
+      "scene": "res://studio-cache/39a949a6d708ae3145de80ab05e7ec68e912616d753ebae4569db56d8f5004af.glb",
+      "render": "model3d",
+      "kind": "creature",
+      "source": "Asset Studio library asset 01a20e0d-0feb-736f-b549-2fc357ea49ee (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
       "tier": "bespoke",
-      "kind": "character",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a20e0d-0feb-736f-b549-2fc357ea49ee",
+        "tag": "batch1-v3-1124",
+        "sha256": "39a949a6d708ae3145de80ab05e7ec68e912616d753ebae4569db56d8f5004af"
+      },
       "anims": {
-        "idle": "Idle",
-        "walk": "Walking_A",
-        "run": "Running_A",
-        "attack": "Throw",
-        "death": "Death_A"
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack",
+          "attack_sweep"
+        ],
+        "death": "death"
       }
     },
     "projectile:arrow": {
@@ -1520,6 +1613,33 @@
         "run": "run",
         "attack": "attack",
         "death": "death"
+      }
+    },
+    "npc:silme_seeress": {
+      "scene": "res://studio-cache/b3ad79dbf0d7214a99aec4e301822291851aa59665e45f73a986af3f55f069f0.glb",
+      "source": "Asset Studio library asset 01a27228-2d21-72ad-b646-0520edecf12e (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "kind": "pipelineCharacter",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a27228-2d21-72ad-b646-0520edecf12e",
+        "tag": "silme-11clip-487",
+        "sha256": "b3ad79dbf0d7214a99aec4e301822291851aa59665e45f73a986af3f55f069f0"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": [
+          "attack",
+          "attack_2",
+          "attack_3"
+        ],
+        "death": "death",
+        "combat_idle": "combat_idle",
+        "block": "block",
+        "hit": "hit"
       }
     },
     "mob:hobgoblin_h3": {
