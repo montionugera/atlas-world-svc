@@ -64,7 +64,7 @@ namespace AtlasWorld.Client.World
         public const double WalkNominalStrideLengthSec = 1.05;
         public const double RunNominalStrideLengthSec = 0.867;
 
-        private readonly AnimationPlayer? _player;
+        private AnimationPlayer? _player;
         private readonly Skeleton3D? _skeleton;
         private readonly SecondarySpringPhysics? _springPhysics;
         private readonly Dictionary<string, string> _clipMap;
@@ -89,7 +89,18 @@ namespace AtlasWorld.Client.World
             _modelRoot = modelRoot as Node3D;
             _player = FindAnimationPlayer(modelRoot);
             _skeleton = FindSkeleton(modelRoot);
+            if (_modelRoot != null && _skeleton != null && KevinProfileRetargetModifier.ShouldDrive(_modelRoot, _skeleton))
+            {
+                _player?.Stop();
+                _player = KevinProfileRetargetModifier.Attach(_modelRoot, _skeleton);
+                IsKevinDriven = true;
+            }
             _clipMap = PreferPipelineNames(MergeClipMap(clipOverrides), clipOverrides);
+            if (IsKevinDriven)
+            {
+                foreach ((string state, string clip) in KevinProfileRetargetModifier.StateClips)
+                    _clipMap[state] = clip;
+            }
             IsCombatMapped = clipOverrides != null &&
                 clipOverrides.TryGetValue(StateCombatIdle, out string? ci) && !string.IsNullOrEmpty(ci);
             _attackClips = clipVariants != null && clipVariants.TryGetValue(StateAttack, out IReadOnlyList<string>? v) && v.Count > 0
@@ -128,6 +139,8 @@ namespace AtlasWorld.Client.World
         public void Hit() => _pendingHit = true;
 
         public bool HasPlayer => _player != null;
+        /// <summary>True when the modular elf is driven by the shared Kevin .res through <see cref="KevinProfileRetargetModifier"/>.</summary>
+        public bool IsKevinDriven { get; }
         public bool EnableStateAudio { get; set; } = false;
         /// <summary>
         /// When true, replaces the wide-stance boxing idle with an upright feminine relaxed standing posture
@@ -508,6 +521,9 @@ namespace AtlasWorld.Client.World
                 return; // Model has an empty AnimationPlayer node with no embedded clips
             if (!_clipMap.TryGetValue(state, out string? clip) || string.IsNullOrEmpty(clip))
                 return;
+            // A paused Kevin player belongs to whoever paused it (frame stepping); never re-play or re-seek it.
+            if (IsKevinDriven && !_player.IsPlaying() && !string.IsNullOrEmpty(_player.AssignedAnimation))
+                return;
             if (state == StateAttack && (IsCombatMapped || _attackClips.Count > 1))
                 clip = _attackClips[_attackIndex++ % _attackClips.Count];
 
@@ -791,6 +807,263 @@ namespace AtlasWorld.Client.World
         public void ApplyRelaxedLocomotionPosture(double delta)
         {
             _ = delta;
+        }
+    }
+
+    /// <summary>
+    /// Wave 1B pilot: drives the modular elf MasterSkeleton from a hidden 56-bone SkeletonProfileHumanoid "SourceSkeleton"
+    /// that plays the shared Kevin AnimationLibrary. Each mapped bone takes the source's skeleton-space rotation times a
+    /// rest-only bind, Q_bind = W_src_rest^-1 * A * W_tgt_rest. On the 6 A-pose arm bones (upper arm, lower arm, hand
+    /// per side) A swings the target rest bone direction onto the source rest bone direction (the hand leaf reuses its
+    /// forearm's A), so arm directions, and therefore elbow bend, follow the source exactly. On the 16 other mapped
+    /// bones A is identity: they keep their own rest and take only the source's world delta-from-rest, because swinging
+    /// the elf's natural spine, leg and foot rests onto the profile's straight segments pitched the feet toes-up and
+    /// warped the spine. Hips translation is the source's world delta scaled by the hips-height ratio; every other bone
+    /// keeps its rest translation and unit scale, and prop slots keep their rest rotation. Bone rests are never written.
+    /// </summary>
+    public sealed partial class KevinProfileRetargetModifier : SkeletonModifier3D
+    {
+        public const string KevinResPath = "res://assets/characters/animations/kevin_f_basic_motions_2_6.res";
+        public const string ModifierName = "KevinProfileRetargetModifier";
+        public const string SourceSkeletonName = "SourceSkeleton";
+        public const string SourcePlayerName = "SourceAnimationPlayer";
+
+        public static readonly (string State, string Clip)[] StateClips =
+        {
+            (AnimationController.StateIdle, "Idle"), (AnimationController.StateWalk, "Walk"), (AnimationController.StateRun, "Run"),
+        };
+
+        // (source profile bone, master bone, index of the mapped child that sets the bone direction; -1 = leaf, reuse the parent's swing).
+        private static readonly (string Source, string Master, int Child)[] Pairs =
+        {
+            ("Hips", "Hips", 1), ("Spine", "Spine02", 2), ("Chest", "Spine01", 3), ("UpperChest", "Spine", 4), ("Neck", "neck", 5), ("Head", "Head", -1),
+            ("LeftShoulder", "LeftShoulder", 7), ("LeftUpperArm", "LeftArm", 8), ("LeftLowerArm", "LeftForeArm", 9), ("LeftHand", "LeftHand", -1),
+            ("RightShoulder", "RightShoulder", 11), ("RightUpperArm", "RightArm", 12), ("RightLowerArm", "RightForeArm", 13), ("RightHand", "RightHand", -1),
+            ("LeftUpperLeg", "LeftUpLeg", 15), ("LeftLowerLeg", "LeftLeg", 16), ("LeftFoot", "LeftFoot", 17), ("LeftToes", "LeftToeBase", -1),
+            ("RightUpperLeg", "RightUpLeg", 19), ("RightLowerLeg", "RightLeg", 20), ("RightFoot", "RightFoot", 21), ("RightToes", "RightToeBase", -1),
+        };
+        private static readonly int[] LeafParent = BuildLeafParents();
+        private static readonly string[] PropSlotBones = { "handslot.l", "handslot.r", "prop_weapon_r", "prop_shield_l" };
+
+        private readonly Skeleton3D? _source;
+        private readonly int[] _src = new int[Pairs.Length], _tgt = new int[Pairs.Length];
+        private readonly Quaternion[] _bind = new Quaternion[Pairs.Length];
+        private int[] _order = Array.Empty<int>();
+        private int[] _pairOf = Array.Empty<int>();
+        private bool[] _isProp = Array.Empty<bool>();
+        private Transform3D[] _global = Array.Empty<Transform3D>();
+        private Basis _srcToMaster = Basis.Identity;
+        private Quaternion _srcToMasterRot = Quaternion.Identity;
+        private float _hipsScale = 1f;
+        private bool _bound;
+
+        public KevinProfileRetargetModifier() { }
+
+        private KevinProfileRetargetModifier(Skeleton3D source)
+        {
+            _source = source;
+            Name = ModifierName;
+            Influence = 1.0f;
+        }
+
+        /// <summary>The 22 contract pairs (source profile bone -> master bone), read by the frozen candidate verifier.</summary>
+        public IReadOnlyDictionary<string, string> SourceProfileToMaster { get; } = BuildMap();
+
+        /// <summary>Only the modular elf base with every mapped bone and prop slot, and only when the shared .res ships.</summary>
+        public static bool ShouldDrive(Node3D modelRoot, Skeleton3D skeleton)
+        {
+            if (!ResourceLoader.Exists(KevinResPath))
+                return false;
+            foreach ((_, string master, _) in Pairs)
+            {
+                if (skeleton.FindBone(master) < 0)
+                    return false;
+            }
+            foreach (string slot in PropSlotBones)
+            {
+                if (skeleton.FindBone(slot) < 0)
+                    return false;
+            }
+            if (modelRoot.SceneFilePath == AtlasWorld.Client.UI.Widgets.WardrobeModal.PilotBaseScenePath)
+                return true;
+            foreach (string region in ModularAvatarAssembler.BodyRegionMeshNames)
+            {
+                if (skeleton.FindChild(region, true, false) == null)
+                    return false;
+            }
+            return true;
+        }
+
+        /// <summary>Adds SourceSkeleton, SourceAnimationPlayer (after the master, under the model root) and the modifier; returns the player.</summary>
+        public static AnimationPlayer Attach(Node3D modelRoot, Skeleton3D master)
+        {
+            if (modelRoot.GetNodeOrNull<AnimationPlayer>(SourcePlayerName) is { } existing && master.GetNodeOrNull(ModifierName) != null)
+                return existing;
+
+            var source = new Skeleton3D { Name = SourceSkeletonName, Visible = false };
+            var profile = new SkeletonProfileHumanoid();
+            for (int i = 0; i < profile.BoneSize; i++)
+                source.AddBone(profile.GetBoneName(i));
+            for (int i = 0; i < profile.BoneSize; i++)
+            {
+                StringName parent = profile.GetBoneParent(i);
+                if (!string.IsNullOrEmpty(parent))
+                    source.SetBoneParent(i, source.FindBone(parent));
+                source.SetBoneRest(i, profile.GetReferencePose(i));
+            }
+            source.ResetBonePoses();
+            Transform3D masterInRoot = RelativeTo(modelRoot, master);
+            source.Transform = new Transform3D(masterInRoot.Basis.Orthonormalized(), masterInRoot.Origin);
+            source.Scale = Vector3.One;
+            int srcHips = source.FindBone("Hips");
+            source.MotionScale = source.GetBoneGlobalRest(srcHips).Origin.Y;
+            modelRoot.AddChild(source);
+
+            var player = new AnimationPlayer { Name = SourcePlayerName };
+            modelRoot.AddChild(player);
+            player.RootNode = "..";
+            player.AddAnimationLibrary("", GD.Load<AnimationLibrary>(KevinResPath));
+
+            var modifier = new KevinProfileRetargetModifier(source);
+            master.AddChild(modifier);
+            modifier.Bind(master, masterInRoot);
+            return player;
+        }
+
+        private void Bind(Skeleton3D master, Transform3D masterInRoot)
+        {
+            Skeleton3D source = _source!;
+            int n = master.GetBoneCount();
+            _pairOf = new int[n];
+            _isProp = new bool[n];
+            _global = new Transform3D[n];
+            Array.Fill(_pairOf, -1);
+            for (int i = 0; i < Pairs.Length; i++)
+            {
+                _src[i] = source.FindBone(Pairs[i].Source);
+                _tgt[i] = master.FindBone(Pairs[i].Master);
+                _pairOf[_tgt[i]] = i;
+            }
+            foreach (string slot in PropSlotBones)
+                _isProp[master.FindBone(slot)] = true;
+            _order = ParentFirstOrder(master);
+
+            Transform3D sourceInMaster = masterInRoot.AffineInverse() * source.Transform;
+            _srcToMaster = sourceInMaster.Basis;
+            _srcToMasterRot = _srcToMaster.Orthonormalized().GetRotationQuaternion();
+            int srcHips = _src[0], tgtHips = _tgt[0];
+            float srcHipsY = (masterInRoot.Basis * (_srcToMaster * source.GetBoneGlobalRest(srcHips).Origin)).Y;
+            float tgtHipsY = (masterInRoot.Basis * master.GetBoneGlobalRest(tgtHips).Origin).Y;
+            _hipsScale = Mathf.Abs(srcHipsY) > 1e-6f ? tgtHipsY / srcHipsY : 1f;
+
+            var swing = new Quaternion[Pairs.Length];
+            Array.Fill(swing, Quaternion.Identity);
+            for (int i = 0; i < Pairs.Length; i++)
+            {
+                int c = Pairs[i].Child;
+                if (c < 0 || Pairs[i].Source is not ("LeftUpperArm" or "LeftLowerArm" or "RightUpperArm" or "RightLowerArm"))
+                    continue;
+                Vector3 ds = _srcToMasterRot * (source.GetBoneGlobalRest(_src[c]).Origin - source.GetBoneGlobalRest(_src[i]).Origin);
+                Vector3 dt = master.GetBoneGlobalRest(_tgt[c]).Origin - master.GetBoneGlobalRest(_tgt[i]).Origin;
+                swing[i] = Arc(dt.Normalized(), ds.Normalized());
+            }
+            for (int i = 0; i < Pairs.Length; i++)
+            {
+                if (Pairs[i].Child < 0)
+                    swing[i] = swing[LeafParent[i]];
+                Quaternion srcRest = _srcToMasterRot * source.GetBoneGlobalRest(_src[i]).Basis.GetRotationQuaternion();
+                Quaternion tgtRest = master.GetBoneGlobalRest(_tgt[i]).Basis.GetRotationQuaternion();
+                _bind[i] = (srcRest.Inverse() * swing[i] * tgtRest).Normalized();
+            }
+            _bound = true;
+        }
+
+        public override void _ProcessModificationWithDelta(double delta)
+        {
+            Skeleton3D? master = GetSkeleton();
+            if (!_bound || master == null || _source == null || !IsInstanceValid(_source))
+                return;
+            Skeleton3D source = _source;
+            int srcHips = _src[0];
+            Vector3 hipsDelta = _srcToMaster * (source.GetBoneGlobalPose(srcHips).Origin - source.GetBoneGlobalRest(srcHips).Origin) * _hipsScale;
+            foreach (int b in _order)
+            {
+                int parent = master.GetBoneParent(b);
+                Transform3D parentGlobal = parent < 0 ? Transform3D.Identity : _global[parent];
+                Transform3D rest = master.GetBoneRest(b);
+                int i = _pairOf[b];
+                Quaternion rot;
+                Vector3 pos = rest.Origin;
+                if (i >= 0)
+                {
+                    Quaternion want = _srcToMasterRot * source.GetBoneGlobalPose(_src[i]).Basis.GetRotationQuaternion() * _bind[i];
+                    rot = (parentGlobal.Basis.GetRotationQuaternion().Inverse() * want).Normalized();
+                    if (i == 0)
+                        pos = parentGlobal.AffineInverse() * (master.GetBoneGlobalRest(b).Origin + hipsDelta);
+                }
+                else
+                {
+                    rot = _isProp[b] ? rest.Basis.GetRotationQuaternion() : master.GetBonePoseRotation(b);
+                }
+                master.SetBonePosePosition(b, pos);
+                master.SetBonePoseRotation(b, rot);
+                master.SetBonePoseScale(b, Vector3.One);
+                _global[b] = parentGlobal * new Transform3D(new Basis(rot), pos);
+            }
+        }
+
+        private static Quaternion Arc(Vector3 from, Vector3 to)
+        {
+            float d = from.Dot(to);
+            if (d > 1f - 1e-7f)
+                return Quaternion.Identity;
+            if (d < -1f + 1e-7f)
+            {
+                Vector3 axis = from.Cross(Vector3.Right).LengthSquared() > 1e-6f ? from.Cross(Vector3.Right) : from.Cross(Vector3.Up);
+                return new Quaternion(axis.Normalized(), Mathf.Pi);
+            }
+            return new Quaternion(from, to);
+        }
+
+        private static Transform3D RelativeTo(Node3D ancestor, Node3D node)
+        {
+            Transform3D t = Transform3D.Identity;
+            for (Node? n = node; n != null && n != ancestor; n = n.GetParent())
+            {
+                if (n is Node3D n3)
+                    t = n3.Transform * t;
+            }
+            return t;
+        }
+
+        private static int[] ParentFirstOrder(Skeleton3D skel)
+        {
+            var order = new List<int>(skel.GetBoneCount());
+            var stack = new Stack<int>(skel.GetParentlessBones());
+            while (stack.Count > 0)
+            {
+                int b = stack.Pop();
+                order.Add(b);
+                foreach (int c in skel.GetBoneChildren(b))
+                    stack.Push(c);
+            }
+            return order.ToArray();
+        }
+
+        private static int[] BuildLeafParents()
+        {
+            var parents = new int[Pairs.Length];
+            for (int i = 0; i < Pairs.Length; i++)
+                parents[i] = Array.FindIndex(Pairs, p => p.Child == i);
+            return parents;
+        }
+
+        private static Dictionary<string, string> BuildMap()
+        {
+            var map = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach ((string s, string m, _) in Pairs)
+                map[s] = m;
+            return map;
         }
     }
 }
