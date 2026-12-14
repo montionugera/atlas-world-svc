@@ -1,0 +1,53 @@
+{
+  "res_path": "res://assets/characters/animations/kevin_f_basic_motions_2_6.res",
+  "res_sha256": "3e8f557ebb0dc286c5a551f4c3c01d6ce19741cf93f2d9dc606f218bedeb78bc",
+  "godot_version": "4.7.2.stable.official.ed1daf0bf",
+  "bone_map_profile": "SkeletonProfileHumanoid",
+  "import": {
+    "importer": "scene (glTF)",
+    "retarget_method": "Overwrite Axis (1)",
+    "fix_silhouette": false,
+    "normalize_position_tracks": true,
+    "remove_tracks": {
+      "unimportant_positions": true,
+      "unmapped_bones": true,
+      "except_bone_transform": false
+    },
+    "idle_motion_scale": 0.55579560995102,
+    "optimizer": "importer default (enabled)"
+  },
+  "build": {
+    "script": "build_res.gd",
+    "script_sha256": "06da4dd86f83e270c6d01bbf40366eab5e8b2cc34d8ff8427bed4eb706afc5a8",
+    "args": "-- mixamo_f_idle_classic"
+  },
+  "clips": [
+    {
+      "name": "Idle",
+      "source": "mixamo_f_idle_classic.glb",
+      "source_path": "pilot-1b-r4-out/mixamo_f_idle_classic.glb",
+      "glb_sha256": "37d9ab50c250c1083a17a5a410b9850c9b53e899a0f73f95202ce86aa1bb8ee0",
+      "length_s": 10.0,
+      "loop_mode": "Linear",
+      "tracks": 53
+    },
+    {
+      "name": "Walk",
+      "source": "kevin_f_basic_motions_2_6.glb",
+      "source_path": "pilot-1b-out/kevin_f_basic_motions_2_6.glb",
+      "glb_sha256": "307fda6a680c264f3a117e892174e467d7855ec58f541c817ea44d2d320e680d",
+      "length_s": 0.800000011920929,
+      "loop_mode": "Linear",
+      "tracks": 56
+    },
+    {
+      "name": "Run",
+      "source": "kevin_f_basic_motions_2_6.glb",
+      "source_path": "pilot-1b-out/kevin_f_basic_motions_2_6.glb",
+      "glb_sha256": "307fda6a680c264f3a117e892174e467d7855ec58f541c817ea44d2d320e680d",
+      "length_s": 0.6000000238418579,
+      "loop_mode": "Linear",
+      "tracks": 56
+    }
+  ]
+}
