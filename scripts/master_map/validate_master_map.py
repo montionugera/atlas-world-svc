@@ -1192,9 +1192,10 @@ def validate_master_map(
                     )
 
     topo_region: dict[str, Any] | None = None
-    if topology is not None and isinstance(master_map, dict):
+    topo_contracts: dict[str, set[str]] = defaultdict(set)
+    if isinstance(topology, dict) and isinstance(master_map, dict):
         cid = master_map.get("continent_id")
-        regions = topology.get("regions", [])
+        regions = _as_list(topology, "regions")
         topo_region = next((r for r in regions if isinstance(r, dict) and r.get("id") == cid), None)
         if topo_region is None:
             s01_errors.append(f"continent_id {cid!r} not found in topology.regions")
@@ -1205,6 +1206,20 @@ def validate_master_map(
                     s01_errors.append(
                         f"frame.world_bbox_km {bbox_km} != topology {t_bbox}"
                     )
+        if isinstance(cid, str):
+            for ec in _as_list(topology, "edge_contracts"):
+                if not isinstance(ec, dict):
+                    continue
+                if ec.get("a") == cid:
+                    sec = ec.get("dir_8_a_to_b")
+                    nbr = ec.get("b")
+                    if isinstance(sec, str) and isinstance(nbr, str):
+                        topo_contracts[sec.upper()].add(nbr)
+                elif ec.get("b") == cid:
+                    sec = ec.get("dir_8_b_to_a")
+                    nbr = ec.get("a")
+                    if isinstance(sec, str) and isinstance(nbr, str):
+                        topo_contracts[sec.upper()].add(nbr)
 
     size_classes, road_tiers, road_grade_hard_max_pct = _extract_size_classes_and_roads(
         master_map if isinstance(master_map, dict) else {}, size_classes_doc
@@ -1337,11 +1352,37 @@ def validate_master_map(
                     f"Alle L2: river {r.get('id')} mouth.kind={mth.get('kind')!r} requires non-null ref"
                 )
     for b in borders:
-        if isinstance(b, dict):
-            if b.get("kind") in ("land_border", "cliff_rift", "chasm") and b.get("neighbour_continent") is None:
+        if not isinstance(b, dict):
+            continue
+        bid = b.get("id")
+        nbr = b.get("neighbour_continent")
+        if topology is not None:
+            sec = bid.removeprefix("border-").upper() if isinstance(bid, str) and bid.startswith("border-") else ""
+            if sec not in COMPASS_CENTERS_DEG:
                 s01_errors.append(
-                    f"Alle L2: border {b.get('id')} kind={b.get('kind')!r} requires non-null neighbour_continent"
+                    f"Alle L2: border {bid!r} does not map to a known 8-way compass sector"
                 )
+                continue
+            expected_nbrs = topo_contracts.get(sec)
+            if not expected_nbrs:
+                if nbr is not None:
+                    s01_errors.append(
+                        f"Alle L2: border {bid} (sector {sec}) has unexpected neighbour_continent {nbr!r} "
+                        f"(no topology edge_contract)"
+                    )
+            elif not isinstance(nbr, str) or nbr not in expected_nbrs:
+                if len(expected_nbrs) == 1:
+                    expected_str = repr(next(iter(expected_nbrs)))
+                else:
+                    expected_str = repr(sorted(expected_nbrs))
+                s01_errors.append(
+                    f"Alle L2: border {bid} (sector {sec}) neighbour_continent {nbr!r} "
+                    f"does not match topology edge_contract {expected_str}"
+                )
+        elif b.get("kind") == "sea_coast" and nbr is not None:
+            s01_errors.append(
+                f"Alle L2: border {bid} kind='sea_coast' requires null neighbour_continent"
+            )
 
     # Precompute clean polygons & triangulations for spatial checks
     zone_rings: dict[str, list[Point2]] = {}
@@ -1446,13 +1487,20 @@ def validate_master_map(
                 return False
         return True
 
-    def point_in_any_water(pt: Point2) -> str | None:
+    def point_in_any_water(
+        pt: Point2,
+        *,
+        exempt_river_segs: dict[str, set[int]] | None = None,
+    ) -> str | None:
         for lid in lake_rings:
             if point_in_lake_wet(pt, lid):
                 return lid
         for rid, rv in river_by_id.items():
             cl = [p for p in _as_list(rv, "centreline") if _is_river_point(p)]
+            exempt = exempt_river_segs.get(rid) if exempt_river_segs else None
             for i in range(len(cl) - 1):
+                if exempt and i in exempt:
+                    continue
                 p0 = (float(cl[i][0]), float(cl[i][1]))
                 p1 = (float(cl[i + 1][0]), float(cl[i + 1][1]))
                 hw = 0.25 * (float(cl[i][3]) + float(cl[i + 1][3]))
@@ -2085,17 +2133,19 @@ def validate_master_map(
         pos = g.get("pos")
         if not (_is_point2(anchor) and _is_point2(pos)):
             continue
-        dx = float(pos[0]) - float(anchor[0])
-        dy = float(pos[1]) - float(anchor[1])
-        if math.hypot(dx, dy) <= EPS:
-            g03_errors.append(f"{gid}: gate coincides with zone anchor")
-            continue
-        bearing = compass_bearing_deg(dx, dy)
         compass = g.get("compass")
         sector_center = COMPASS_CENTERS_DEG.get(compass) if isinstance(compass, str) else None
         if sector_center is None:
             g03_errors.append(f"{gid}: unknown compass tag {compass!r}")
             continue
+        dx = float(pos[0]) - float(anchor[0])
+        dy = float(pos[1]) - float(anchor[1])
+        if math.hypot(dx, dy) <= EPS:
+            if g.get("kind") == "instance":
+                continue
+            g03_errors.append(f"{gid}: gate coincides with zone anchor")
+            continue
+        bearing = compass_bearing_deg(dx, dy)
         diff = angular_diff_deg(bearing, sector_center)
         if diff > 22.5 + 1e-6:
             g03_errors.append(
@@ -2266,14 +2316,18 @@ def validate_master_map(
                     zone_adj[zid].add(e["shared_with"])
                     zone_adj[e["shared_with"]].add(zid)
         for g in gate_by_id.values():
-            if g.get("pair_kind") == "gate" and g.get("pair") in gate_by_id:
-                za = g["zone_id"]
-                zb = gate_by_id[g["pair"]]["zone_id"]
-                zone_adj[za].add(zb)
-                zone_adj[zb].add(za)
+            pair_id = g.get("pair")
+            if g.get("pair_kind") == "gate" and isinstance(pair_id, str) and pair_id in gate_by_id:
+                za = g.get("zone_id")
+                zb = gate_by_id[pair_id].get("zone_id")
+                if isinstance(za, str) and isinstance(zb, str):
+                    zone_adj[za].add(zb)
+                    zone_adj[zb].add(za)
         # Road connectivity through junctions
         for start_gid, g in gate_by_id.items():
-            za = g["zone_id"]
+            za = g.get("zone_id")
+            if not isinstance(za, str):
+                continue
             seen_nodes: set[str] = {start_gid}
             dq: deque[str] = deque([start_gid])
             while dq:
@@ -2283,9 +2337,10 @@ def validate_master_map(
                         continue
                     seen_nodes.add(nxt)
                     if nxt in gate_by_id:
-                        zb = gate_by_id[nxt]["zone_id"]
-                        zone_adj[za].add(zb)
-                        zone_adj[zb].add(za)
+                        zb = gate_by_id[nxt].get("zone_id")
+                        if isinstance(zb, str):
+                            zone_adj[za].add(zb)
+                            zone_adj[zb].add(za)
                     else:
                         dq.append(nxt)
         visited_z: set[str] = {playable_zids[0]}
@@ -2523,9 +2578,9 @@ def validate_master_map(
         src = rv.get("source", {})
         if src.get("kind") == "lake_outlet":
             sref = src.get("ref")
-            if sref not in lake_by_id:
+            if not isinstance(sref, str) or sref not in lake_by_id:
                 r03_errors.append(f"{rid}: lake_outlet ref {sref!r} not found")
-            else:
+            elif _is_num(lake_by_id[sref].get("surface_y")) and _is_river_point(cl[0]):
                 lake_y = float(lake_by_id[sref]["surface_y"])
                 head_y = float(cl[0][2])
                 if abs(head_y - lake_y) > 0.05 + 1e-6:
@@ -2785,7 +2840,7 @@ def validate_master_map(
     )
 
     # ------------------------------------------------------------------
-    # MM-RD02: Both ends snap to a gate or junction id (<= 0.25m)
+    # MM-RD02: Both ends snap to a gate, junction, or portal id (<= 0.25m)
     # ------------------------------------------------------------------
     rd02_errors: list[str] = []
     endpoint_pos: dict[str, Point2] = {}
@@ -2795,6 +2850,9 @@ def validate_master_map(
     for jid, j in junction_by_id.items():
         if _is_point2(j.get("pos")):
             endpoint_pos[jid] = (float(j["pos"][0]), float(j["pos"][1]))
+    for pid, p in portal_by_id.items():
+        if _is_point2(p.get("pos")):
+            endpoint_pos[pid] = (float(p["pos"][0]), float(p["pos"][1]))
 
     for rid_road, r in road_by_id.items():
         cl = [p for p in _as_list(r, "centreline") if _is_point3(p)]
@@ -2802,14 +2860,14 @@ def validate_master_map(
             continue
         u = r.get("from")
         v = r.get("to")
-        if u not in endpoint_pos:
-            rd02_errors.append(f"{rid_road}: 'from' {u!r} is not a known gate or junction")
+        if not isinstance(u, str) or u not in endpoint_pos:
+            rd02_errors.append(f"{rid_road}: 'from' {u!r} is not a known gate, junction, or portal")
         else:
             d0 = math.hypot(float(cl[0][0]) - endpoint_pos[u][0], float(cl[0][1]) - endpoint_pos[u][1])
             if d0 > 0.25 + 1e-6:
                 rd02_errors.append(f"{rid_road}: start vertex is {d0:.3f}m from {u} (> 0.25m)")
-        if v not in endpoint_pos:
-            rd02_errors.append(f"{rid_road}: 'to' {v!r} is not a known gate or junction")
+        if not isinstance(v, str) or v not in endpoint_pos:
+            rd02_errors.append(f"{rid_road}: 'to' {v!r} is not a known gate, junction, or portal")
         else:
             d1 = math.hypot(float(cl[-1][0]) - endpoint_pos[v][0], float(cl[-1][1]) - endpoint_pos[v][1])
             if d1 > 0.25 + 1e-6:
@@ -2820,7 +2878,7 @@ def validate_master_map(
             id="MM-RD02",
             status="PASS" if not rd02_errors else "FAIL",
             message=(
-                "All road endpoints snap to declared gates or junctions (<= 0.25m)"
+                "All road endpoints snap to declared gates, junctions, or portals (<= 0.25m)"
                 if not rd02_errors
                 else f"{len(rd02_errors)} road endpoint snap error(s)"
             ),
@@ -2888,8 +2946,10 @@ def validate_master_map(
         hw = float(r["width_m"]) * 0.5
         connected_zones: set[str] = set()
         for end_id in (r.get("from"), r.get("to")):
-            if end_id in gate_by_id:
-                connected_zones.add(gate_by_id[end_id]["zone_id"])
+            if isinstance(end_id, str) and end_id in gate_by_id:
+                gzid = gate_by_id[end_id].get("zone_id")
+                if isinstance(gzid, str):
+                    connected_zones.add(gzid)
 
         for zid in zids:
             z_ring = zone_rings.get(zid)
@@ -2910,12 +2970,15 @@ def validate_master_map(
                     trim = max(hw, 1.0)
                     t0 = 0.0
                     t1 = 1.0
-                    if i == 0 and r.get("from") in gate_by_id and gate_by_id[r["from"]].get("zone_id") == zid:
+                    r_from = r.get("from")
+                    r_to = r.get("to")
+                    if i == 0 and isinstance(r_from, str) and r_from in gate_by_id and gate_by_id[r_from].get("zone_id") == zid:
                         t0 = min(1.0, trim / seg_l)
                     if (
                         i == len(pts2) - 2
-                        and r.get("to") in gate_by_id
-                        and gate_by_id[r["to"]].get("zone_id") == zid
+                        and isinstance(r_to, str)
+                        and r_to in gate_by_id
+                        and gate_by_id[r_to].get("zone_id") == zid
                     ):
                         t1 = max(0.0, 1.0 - trim / seg_l)
                     if t1 <= t0 + 1e-6:
@@ -2934,12 +2997,12 @@ def validate_master_map(
         ra_id = road_ids_list[i]
         ra = road_by_id[ra_id]
         pts_a = [(float(p[0]), float(p[1])) for p in _as_list(ra, "centreline") if _is_point3(p)]
-        ends_a = {ra.get("from"), ra.get("to")}
+        ends_a = {e for e in (ra.get("from"), ra.get("to")) if isinstance(e, str)}
         for j in range(i + 1, len(road_ids_list)):
             rb_id = road_ids_list[j]
             rb = road_by_id[rb_id]
             pts_b = [(float(p[0]), float(p[1])) for p in _as_list(rb, "centreline") if _is_point3(p)]
-            shared_ends = ends_a & {rb.get("from"), rb.get("to")}
+            shared_ends = ends_a & {e for e in (rb.get("from"), rb.get("to")) if isinstance(e, str)}
             shared_pts = [endpoint_pos[e] for e in shared_ends if e in endpoint_pos]
             crossed = False
             for sa in range(len(pts_a) - 1):
@@ -3119,6 +3182,25 @@ def validate_master_map(
         ring = zone_rings.get(zid, [])
         if len(ring) < 3 or signed_area(ring) <= 0.0:
             continue
+        zone_exempt_river_segs: dict[str, set[int]] = {}
+        for rid, rv in river_by_id.items():
+            cl_len = len([p for p in _as_list(rv, "centreline") if _is_river_point(p)])
+            segs: set[int] = set()
+            for rt in _as_list(rv, "river_through"):
+                if not isinstance(rt, dict) or rt.get("zone_id") != zid:
+                    continue
+                fi = rt.get("from_index")
+                ti = rt.get("to_index")
+                if (
+                    isinstance(fi, int)
+                    and not isinstance(fi, bool)
+                    and isinstance(ti, int)
+                    and not isinstance(ti, bool)
+                    and 0 <= fi < ti < cl_len
+                ):
+                    segs.update(range(fi, ti))
+            if segs:
+                zone_exempt_river_segs[rid] = segs
         for e in _as_list(z, "edges"):
             if not isinstance(e, dict):
                 continue
@@ -3132,6 +3214,11 @@ def validate_master_map(
                 continue
             if ekind not in ("shore", "wall", "open"):
                 continue
+            edge_exempt = (
+                zone_exempt_river_segs
+                if ekind in ("wall", "open") and zone_exempt_river_segs
+                else None
+            )
             wet_hits = 0
             total_samples = 0
             for i in range(len(run) - 1):
@@ -3148,7 +3235,7 @@ def validate_master_map(
                     px = a[0] + t * dx + ox * 1.5
                     py = a[1] + t * dy + oy * 1.5
                     total_samples += 1
-                    if point_in_any_water((px, py)) is not None:
+                    if point_in_any_water((px, py), exempt_river_segs=edge_exempt) is not None:
                         wet_hits += 1
             if total_samples > 0:
                 if ekind == "shore" and (wet_hits / total_samples) < 0.5:
@@ -3685,6 +3772,8 @@ def main(argv: list[str] | None = None) -> int:
             topology, _ = load_strict_json(topo_path)
         except Exception as exc:
             return fail_incomplete(f"unreadable topology JSON: {exc}")
+        if not isinstance(topology, dict):
+            return fail_incomplete("topology root must be a JSON object")
 
     signoff_records: list[dict[str, Any]] | None = None
     if args.signoff_ledger:

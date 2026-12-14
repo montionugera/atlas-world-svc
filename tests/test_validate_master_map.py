@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -478,6 +479,7 @@ def _run_cli(
             _canonical_write(mm_path, doc)
 
     json_out = tmp_path / "report.json"
+    json_out.unlink(missing_ok=True)
     cmd = [
         sys.executable,
         str(VALIDATOR),
@@ -972,4 +974,453 @@ def test_repo_root_checks_mm_k03_and_mm_k04(tmp_path: Path) -> None:
     rc2, report2, _ = _run_cli(tmp_path, doc, repo_root=fake_repo)
     assert rc2 == 1
     assert _check_map(report2)["MM-K04"]["status"] == "FAIL"
+
+
+# ---------------------------------------------------------------------------
+# 7. Wave 6 Validator Parity Tests (M1-M3, L1 / Alle G1-G4)
+# ---------------------------------------------------------------------------
+
+def test_m1_road_portal_endpoints_and_shared_portal_mm_rd02_rd04(tmp_path: Path) -> None:
+    doc, _ = make_valid_master_map()
+    # Add two junctions near border portal canopy-causeway-crossing ([0.0, 4140.0])
+    # and a vertical_anchor portal, then connect roads to both portals.
+    doc["portals"].append(
+        {
+            "id": "buried-maw-descent",
+            "kind": "vertical_anchor",
+            "pos": [4500.0, 4000.0],
+            "to_continent": "continent-11-buried-maw-underearth",
+            "travel_mode": "chasm_descent",
+            "y": 30.0,
+        }
+    )
+    doc["junctions"].extend(
+        [
+            {"id": "junc-sw-a", "pos": [260.0, 4040.0], "y": 34.0},
+            {"id": "junc-sw-b", "pos": [260.0, 4240.0], "y": 34.0},
+            {"id": "junc-maw-approach", "pos": [4250.0, 3950.0], "y": 31.0},
+        ]
+    )
+    doc["roads"].extend(
+        [
+            {
+                "centreline": [
+                    [260.0, 4040.0, 34.0],
+                    [170.0, 4065.0, 33.9],
+                    [85.0, 4098.0, 33.85],
+                    [0.0, 4140.0, 33.8],
+                ],
+                "crossings": [],
+                "from": "junc-sw-a",
+                "id": "road-to-canopy-north",
+                "tier": "main",
+                "to": "canopy-causeway-crossing",
+                "width_m": 8.0,
+            },
+            {
+                "centreline": [
+                    [260.0, 4240.0, 34.0],
+                    [170.0, 4215.0, 33.9],
+                    [85.0, 4182.0, 33.85],
+                    [0.0, 4140.0, 33.8],
+                ],
+                "crossings": [],
+                "from": "junc-sw-b",
+                "id": "road-to-canopy-south",
+                "tier": "main",
+                "to": "canopy-causeway-crossing",
+                "width_m": 8.0,
+            },
+            {
+                "centreline": [
+                    [4500.0, 4000.0, 30.0],
+                    [4420.0, 3978.0, 30.3],
+                    [4335.0, 3960.0, 30.6],
+                    [4250.0, 3950.0, 31.0],
+                ],
+                "crossings": [],
+                "from": "buried-maw-descent",
+                "id": "road-from-maw-descent",
+                "tier": "main",
+                "to": "junc-maw-approach",
+                "width_m": 8.0,
+            },
+        ]
+    )
+    rc, report, out = _run_cli(tmp_path, doc)
+    assert rc == 0, out
+    cmap = _check_map(report)
+    assert cmap["MM-RD02"]["status"] == "PASS"
+    assert cmap["MM-RD04"]["status"] == "PASS"
+
+    # Negative 1: Portal snap offset > 0.25m fails closed in MM-RD02
+    doc_offset = copy.deepcopy(doc)
+    doc_offset["roads"][-1]["centreline"][0] = [4500.5, 4000.0, 30.0]
+    rc_off, rep_off, _ = _run_cli(tmp_path, doc_offset)
+    assert rc_off == 1
+    assert _check_map(rep_off)["MM-RD02"]["status"] == "FAIL"
+
+    # Negative 2: Unknown endpoint id fails closed with updated error wording
+    doc_unk = copy.deepcopy(doc)
+    doc_unk["roads"][-1]["from"] = "nonexistent-portal"
+    rc_unk, rep_unk, _ = _run_cli(tmp_path, doc_unk)
+    assert rc_unk == 1
+    rd02_errs = "\n".join(_check_map(rep_unk)["MM-RD02"]["details"]["errors"])
+    assert "gate, junction, or portal" in rd02_errs
+
+    # Negative 3: Two roads sharing a portal still fail MM-RD04 if they cross away from the portal
+    doc_cross = copy.deepcopy(doc)
+    doc_cross["roads"][-3]["centreline"] = [
+        [260.0, 4040.0, 34.0],
+        [160.0, 4220.0, 33.9],
+        [80.0, 4195.0, 33.85],
+        [0.0, 4140.0, 33.8],
+    ]
+    rc_cr, rep_cr, _ = _run_cli(tmp_path, doc_cross)
+    assert rc_cr == 1
+    assert _check_map(rep_cr)["MM-RD04"]["status"] == "FAIL"
+
+
+def test_m2_mm_l02_river_through_exemption_and_strict_shore_and_g05(tmp_path: Path) -> None:
+    doc, _ = make_valid_master_map()
+    # Add a creek passing vertically through dungeon-kiln-cellar ([3800..3860, 2300..2360]) at x=3830
+    # South of road-east-b? Wait: dungeon west gate is (3800, 2330); creek runs at x=3830 (east of gate).
+    # Creek centreline: y=2200 -> 2299 -> 2330 -> 2361 -> 2460 (segments 1 & 2 span inside/crossing the walls).
+    # Note segments 0 (2200->2299) and 3 (2361->2460) stay outside wall samples by > 0m? Wait:
+    # Outward sample on north wall (y=2300) is at y=2298.5; on south wall (y=2360) is at y=2361.5.
+    # Place vertex 1 at y=2290 and vertex 2 at y=2370 so segment 1 (2290->2370) is declared river_through!
+    # Keep segment 0 (2150->2290) > 8.5m away from north wall sample (hw=3m) and segment 2 (2370->2500) > 8.5m from south.
+    doc["zones"][2]["edges"] = [
+        {"from_index": 0, "kind": "wall", "shared_with": None, "to_index": 2},
+        {"from_index": 2, "kind": "open", "shared_with": None, "to_index": 0},
+    ]
+    creek = {
+        "centreline": [
+            [3830.0, 2150.0, 26.0, 6.0],
+            [3830.0, 2290.0, 25.8, 6.0],
+            [3830.0, 2370.0, 25.6, 6.0],
+            [3830.0, 2500.0, 25.4, 6.0],
+        ],
+        "id": "creek-kiln-millrace",
+        "kind": "creek",
+        "mouth": {"kind": "frame_outflow", "ref": None},
+        "river_through": [
+            {"from_index": 1, "to_index": 2, "zone_id": "dungeon-kiln-cellar"},
+        ],
+        "source": {"kind": "spring", "ref": None},
+        "waterfalls": [],
+    }
+    doc["rivers"].append(creek)
+
+    rc, report, out = _run_cli(tmp_path, doc)
+    assert rc == 0, out
+    cmap = _check_map(report)
+    assert cmap["MM-L02"]["status"] == "PASS"
+    assert cmap["MM-S04"]["status"] == "PASS"
+    assert cmap["MM-R05"]["status"] == "PASS"
+
+    # Negative 1: Without river_through for this zone, wall/open edges fail closed in MM-L02
+    doc_no_rt = copy.deepcopy(doc)
+    doc_no_rt["rivers"][-1]["river_through"] = []
+    rc_nort, rep_nort, _ = _run_cli(tmp_path, doc_no_rt)
+    assert rc_nort == 1
+    assert _check_map(rep_nort)["MM-L02"]["status"] == "FAIL"
+
+    # Negative 2: river_through declared for a DIFFERENT zone does not exempt dungeon-kiln-cellar
+    doc_other_zone = copy.deepcopy(doc)
+    doc_other_zone["rivers"][-1]["river_through"] = [
+        {"from_index": 1, "to_index": 2, "zone_id": "town-lantern-hollow"},
+    ]
+    rc_oz, rep_oz, _ = _run_cli(tmp_path, doc_other_zone)
+    assert rc_oz == 1
+    assert _check_map(rep_oz)["MM-L02"]["status"] == "FAIL"
+
+    # Negative 3: shore edge stays unexempted (river_through water counts as wet on a shore edge,
+    # and a mostly-dry shore edge still fails MM-L02 while a wet shore edge passes)
+    doc_shore = copy.deepcopy(doc)
+    doc_shore["zones"][2]["edges"] = [
+        {"from_index": 0, "kind": "shore", "shared_with": None, "to_index": 1},
+    ]
+    # North edge is 60m wide while creek is 6m wide (~10% wet < 50%) -> shore check still runs and fails
+    rc_sh, rep_sh, _ = _run_cli(tmp_path, doc_shore)
+    assert rc_sh == 1
+    sh_errs = "\n".join(_check_map(rep_sh)["MM-L02"]["details"]["errors"])
+    assert "edge tagged 'shore'" in sh_errs
+    assert re.search(r"has only [1-9]\d*/", sh_errs) is not None
+
+    # Positive shore edge on river_through: split north edge around the 6m creek [3828..3832]
+    doc_shore_ok = copy.deepcopy(doc)
+    doc_shore_ok["zones"][2]["footprint"] = [
+        [3800.0, 2300.0],
+        [3828.0, 2300.0],
+        [3832.0, 2300.0],
+        [3860.0, 2300.0],
+        [3860.0, 2360.0],
+        [3800.0, 2360.0],
+    ]
+    doc_shore_ok["zones"][2]["edges"] = [
+        {"from_index": 0, "kind": "wall", "shared_with": None, "to_index": 1},
+        {"from_index": 1, "kind": "shore", "shared_with": None, "to_index": 2},
+        {"from_index": 2, "kind": "wall", "shared_with": None, "to_index": 0},
+    ]
+    rc_sh_ok, rep_sh_ok, out_sh_ok = _run_cli(tmp_path, doc_shore_ok)
+    assert rc_sh_ok == 0, out_sh_ok
+    assert _check_map(rep_sh_ok)["MM-L02"]["status"] == "PASS"
+
+    # Negative 3b: Invalid river_through range does not exempt wall/open edges
+    doc_bad_rt = copy.deepcopy(doc)
+    doc_bad_rt["rivers"][-1]["river_through"] = [
+        {"from_index": 1, "to_index": 99, "zone_id": "dungeon-kiln-cellar"},
+    ]
+    rc_brt, rep_brt, _ = _run_cli(tmp_path, doc_bad_rt)
+    assert rc_brt == 1
+    assert _check_map(rep_brt)["MM-L02"]["status"] == "FAIL"
+
+    # Negative 4: MM-G05 stays strict (30m outward probe from land gate hitting river_through water fails)
+    doc_g05 = copy.deepcopy(doc)
+    # Move creek to x=3785 (15m west of dungeon-kiln-cellar:gate-west at [3800, 2330] heading W=270°)
+    # and declare river_through spanning it
+    doc_g05["rivers"][-1]["centreline"] = [
+        [3785.0, 2200.0, 26.0, 6.0],
+        [3785.0, 2310.0, 25.8, 6.0],
+        [3785.0, 2360.0, 25.6, 6.0],
+        [3785.0, 2500.0, 25.4, 6.0],
+    ]
+    rc_g05, rep_g05, _ = _run_cli(tmp_path, doc_g05)
+    assert rc_g05 == 1
+    assert _check_map(rep_g05)["MM-G05"]["status"] == "FAIL"
+
+    # Negative 5: Lake water next to a wall edge is NEVER exempted even when zone has river_through
+    doc_lake = copy.deepcopy(doc)
+    # Place backdrop-east-meadow right next to lake north edge [1000..2400, 2100..2900] with wall facing lake
+    doc_lake["zones"][4]["district_id"] = "district-teacup-meadows"
+    doc_lake["zones"][4]["footprint"] = _rect_nw(1100.0, 1920.0, 1280.0, 2100.0)
+    doc_lake["zones"][4]["anchor"] = [1190.0, 2010.0]
+    doc_lake["zones"][4]["edges"] = [
+        {"from_index": 2, "kind": "wall", "shared_with": None, "to_index": 3},
+    ]
+    doc_lake["rivers"][-1]["river_through"].append(
+        {"from_index": 1, "to_index": 2, "zone_id": "backdrop-east-meadow"}
+    )
+    rc_lk, rep_lk, _ = _run_cli(tmp_path, doc_lake)
+    assert rc_lk == 1
+    assert _check_map(rep_lk)["MM-L02"]["status"] == "FAIL"
+
+
+def test_m3_mm_g03_instance_gate_at_anchor_and_fail_closed_cases(tmp_path: Path) -> None:
+    doc, _ = make_valid_master_map()
+    # Positive: instance gate placed exactly at dungeon-kiln-cellar anchor [3830.0, 2330.0]
+    doc["gates"].append(
+        {
+            "compass": "N",
+            "heading_deg": 0.0,
+            "id": "dungeon-kiln-cellar:instance",
+            "kind": "instance",
+            "pair": None,
+            "pair_kind": "instance",
+            "pos": [3830.0, 2330.0],
+            "road_id": None,
+            "width_m": 4.0,
+            "y": 34.0,
+            "zone_id": "dungeon-kiln-cellar",
+        }
+    )
+    rc, report, out = _run_cli(tmp_path, doc)
+    assert rc == 0, out
+    assert _check_map(report)["MM-G03"]["status"] == "PASS"
+
+    # Negative 1: instance gate at anchor with invalid compass tag still fails MM-G03
+    doc_bad_c = copy.deepcopy(doc)
+    doc_bad_c["gates"][-1]["compass"] = "UP"
+    rc_bc, rep_bc, _ = _run_cli(tmp_path, doc_bad_c)
+    assert rc_bc == 1
+    assert _check_map(rep_bc)["MM-G03"]["status"] == "FAIL"
+    assert "unknown compass tag" in "\n".join(_check_map(rep_bc)["MM-G03"]["details"]["errors"])
+
+    # Negative 2: non-instance gate placed at zone anchor fails closed in MM-G03
+    doc_land = copy.deepcopy(doc)
+    doc_land["gates"][-1]["kind"] = "land"
+    rc_ln, rep_ln, _ = _run_cli(tmp_path, doc_land)
+    assert rc_ln == 1
+    assert _check_map(rep_ln)["MM-G03"]["status"] == "FAIL"
+    assert "coincides with zone anchor" in "\n".join(_check_map(rep_ln)["MM-G03"]["details"]["errors"])
+
+    # Negative 3: displaced instance gate with wrong compass tag fails closed in MM-G03
+    doc_disp = copy.deepcopy(doc)
+    doc_disp["gates"][-1]["pos"] = [3830.0, 2320.0]  # 10m north of anchor
+    doc_disp["gates"][-1]["compass"] = "S"
+    rc_dp, rep_dp, _ = _run_cli(tmp_path, doc_disp)
+    assert rc_dp == 1
+    assert _check_map(rep_dp)["MM-G03"]["status"] == "FAIL"
+    assert "disagrees with anchor->gate bearing" in "\n".join(
+        _check_map(rep_dp)["MM-G03"]["details"]["errors"]
+    )
+
+
+def test_l1_mm_s01_topology_edge_contracts_and_without_topology(tmp_path: Path) -> None:
+    def _c01_borders() -> list[dict[str, Any]]:
+        return [
+            {
+                "id": "border-n",
+                "kind": "land_border",
+                "neighbour_continent": "continent-05-frostbound",
+                "polyline": [[0.0, 0.0], [6144.0, 0.0]],
+            },
+            {
+                "id": "border-ne",
+                "kind": "cliff_rift",
+                "neighbour_continent": "continent-03-shattered-halo",
+                "polyline": [[6144.0, 0.0], [6144.0, 1000.0]],
+            },
+            {
+                "id": "border-e",
+                "kind": "cliff_rift",
+                "neighbour_continent": "continent-02-clockwork-steppe",
+                "polyline": [[6144.0, 1000.0], [6144.0, 4000.0]],
+            },
+            {
+                "id": "border-se",
+                "kind": "chasm",
+                "neighbour_continent": None,
+                "polyline": [[6144.0, 4000.0], [6144.0, 4914.0]],
+            },
+            {
+                "id": "border-s",
+                "kind": "chasm",
+                "neighbour_continent": "continent-11-buried-maw-underearth",
+                "polyline": [[0.0, 4914.0], [6144.0, 4914.0]],
+            },
+            {
+                "id": "border-sw",
+                "kind": "land_border",
+                "neighbour_continent": "continent-04-verdant",
+                "polyline": [[0.0, 3500.0], [0.0, 4914.0]],
+            },
+            {
+                "id": "border-w",
+                "kind": "land_border",
+                "neighbour_continent": None,
+                "polyline": [[0.0, 1500.0], [0.0, 3500.0]],
+            },
+            {
+                "id": "border-nw",
+                "kind": "land_border",
+                "neighbour_continent": "continent-08-umbral",
+                "polyline": [[0.0, 0.0], [0.0, 1500.0]],
+            },
+        ]
+
+    # 1. With --topology: C01 borders including null on border-se and border-w PASS MM-S01
+    doc, _ = make_valid_master_map()
+    doc["borders"] = _c01_borders()
+    rc, report, out = _run_cli(tmp_path, doc, topology=TOPOLOGY_PATH)
+    cmap = _check_map(report)
+    assert cmap["MM-S01"]["status"] == "PASS", cmap["MM-S01"]
+
+    # 2. Missing expected neighbour on contracted border-e -> FAIL MM-S01
+    doc_miss = copy.deepcopy(doc)
+    doc_miss["borders"][2]["neighbour_continent"] = None
+    rc_m, rep_m, _ = _run_cli(tmp_path, doc_miss, topology=TOPOLOGY_PATH)
+    assert rc_m == 1
+    assert _check_map(rep_m)["MM-S01"]["status"] == "FAIL"
+
+    # 3. Unexpected neighbour on unbounded border-se -> FAIL MM-S01
+    doc_unexp = copy.deepcopy(doc)
+    doc_unexp["borders"][3]["neighbour_continent"] = "continent-02-clockwork-steppe"
+    rc_u, rep_u, _ = _run_cli(tmp_path, doc_unexp, topology=TOPOLOGY_PATH)
+    assert rc_u == 1
+    assert _check_map(rep_u)["MM-S01"]["status"] == "FAIL"
+
+    # 4. Wrong/unknown continent on contracted border-e -> FAIL MM-S01
+    doc_wrong = copy.deepcopy(doc)
+    doc_wrong["borders"][2]["neighbour_continent"] = "continent-99-unknown"
+    rc_w, rep_w, _ = _run_cli(tmp_path, doc_wrong, topology=TOPOLOGY_PATH)
+    assert rc_w == 1
+    assert _check_map(rep_w)["MM-S01"]["status"] == "FAIL"
+
+    # 5. Unknown border sector id when --topology is provided -> FAIL closed in MM-S01
+    doc_sec = copy.deepcopy(doc)
+    doc_sec["borders"][0]["id"] = "edge-north-land"
+    rc_s, rep_s, _ = _run_cli(tmp_path, doc_sec, topology=TOPOLOGY_PATH)
+    assert rc_s == 1
+    s01_sec_errs = "\n".join(_check_map(rep_s)["MM-S01"]["details"]["errors"])
+    assert "8-way compass sector" in s01_sec_errs
+
+    # 6. Bidirectional edge_contracts (b == cid -> dir_8_b_to_a: a)
+    mini_topo = {
+        "regions": [
+            {
+                "id": "continent-01-hearthbloom-basin",
+                "world_bbox_km": [5.376, 2.268, 11.52, 7.182],
+                "sea_edges": [],
+                "edge_types": {"W": "land"},
+            }
+        ],
+        "edge_contracts": [
+            {
+                "a": "continent-08-umbral",
+                "b": "continent-01-hearthbloom-basin",
+                "dir_8_a_to_b": "E",
+                "dir_8_b_to_a": "W",
+                "border_type": "land",
+            }
+        ],
+        "border_portals": [],
+    }
+    mini_topo_path = tmp_path / "mini-topo.json"
+    mini_topo_path.write_text(json.dumps(mini_topo), encoding="utf-8")
+    doc_bi, _ = make_valid_master_map()
+    doc_bi["borders"] = [
+        {
+            "id": "border-w",
+            "kind": "land_border",
+            "neighbour_continent": "continent-08-umbral",
+            "polyline": [[0.0, 0.0], [0.0, 4914.0]],
+        },
+        {
+            "id": "border-e",
+            "kind": "land_border",
+            "neighbour_continent": None,
+            "polyline": [[6144.0, 0.0], [6144.0, 4914.0]],
+        },
+    ]
+    rc_bi, rep_bi, out_bi = _run_cli(tmp_path, doc_bi, topology=mini_topo_path)
+    assert rc_bi == 0, out_bi
+    assert _check_map(rep_bi)["MM-S01"]["status"] == "PASS"
+
+    doc_bi_bad = copy.deepcopy(doc_bi)
+    doc_bi_bad["borders"][0]["neighbour_continent"] = None
+    rc_bib, rep_bib, _ = _run_cli(tmp_path, doc_bi_bad, topology=mini_topo_path)
+    assert rc_bib == 1
+    assert _check_map(rep_bib)["MM-S01"]["status"] == "FAIL"
+
+    # 7. Without --topology: null on land_border/chasm/cliff_rift PASSES; non-null on sea_coast FAILS
+    doc_notopo, _ = make_valid_master_map()
+    doc_notopo["borders"][0]["neighbour_continent"] = None  # cliff_rift
+    doc_notopo["borders"][1]["neighbour_continent"] = None  # chasm
+    doc_notopo["borders"][2]["neighbour_continent"] = None  # land_border
+    rc_nt, rep_nt, out_nt = _run_cli(tmp_path, doc_notopo, topology=None)
+    assert rc_nt == 0, out_nt
+    assert _check_map(rep_nt)["MM-S01"]["status"] == "PASS"
+
+    doc_sea, _ = make_valid_master_map()
+    doc_sea["borders"].append(
+        {
+            "id": "edge-sea-test",
+            "kind": "sea_coast",
+            "neighbour_continent": "continent-07-stormtide",
+            "polyline": [[0.0, 0.0], [100.0, 0.0]],
+        }
+    )
+    rc_sea, rep_sea, _ = _run_cli(tmp_path, doc_sea, topology=None)
+    assert rc_sea == 1
+    assert _check_map(rep_sea)["MM-S01"]["status"] == "FAIL"
+    assert "sea_coast" in "\n".join(_check_map(rep_sea)["MM-S01"]["details"]["errors"])
+
+    # 8. Non-dict --topology JSON exits 2 cleanly (INCOMPLETE) instead of crashing
+    bad_topo_path = tmp_path / "bad-topo.json"
+    bad_topo_path.write_text("[]", encoding="utf-8")
+    rc_bt, rep_bt, _ = _run_cli(tmp_path, doc, topology=bad_topo_path)
+    assert rc_bt == 2
+    assert rep_bt["status"] == "INCOMPLETE"
 
