@@ -86,9 +86,12 @@ export function loadConfig(configDir) {
   );
   // rigReference accepts a single path (legacy) or a list of paths -- the
   // model matches if its joint set exactly equals ANY reference in the list.
-  const rigReferenceList = Array.isArray(raw.rigReference)
-    ? raw.rigReference
-    : [raw.rigReference];
+  const rigReferenceList =
+    raw.rigReference == null
+      ? []
+      : Array.isArray(raw.rigReference)
+        ? raw.rigReference
+        : [raw.rigReference];
   return {
     ...raw,
     configDir: dir,
@@ -143,7 +146,7 @@ function checkSkeleton(rigReferencePaths, joints, warnings) {
 // Bone-name grammar for characters on a core skeleton plus extras.
 const SEC_BONE_RE =
   /^sec_(hair|hem|cloth|cape|sleeve|bag|beard|tail|ear|acc)_(l|r|c)(f|b)?([0-9])_([1-4])$/;
-const PROP_BONE_RE = /^prop_(weapon|shield|hat|back|fx)_(l|r|c)$/;
+export const PROP_BONE_RE = /^prop_(weapon|shield|hat|back|hip|fx)_(l|r|c)$/;
 const EXTRA_BONE_CAP = 30;
 // F-375 modular kinds (outfitPart/hairPart) follow the slot-contract SSoT:
 // sec_* chains are 1..3 deep and skirt_* bones are banned. Legacy kinds keep
@@ -722,6 +725,16 @@ export function hairPartScenes(entries, repoRoot) {
     .map((e) => resolveScenePath(e.scene, repoRoot));
 }
 
+/** Base socket contract: the required socket joints a base lacks. A declared name off prop_<kind>_<side> is a config error. */
+function missingSockets(sockets, kind, joints) {
+  const declared = [...(sockets.required ?? []), ...(sockets.optional ?? [])];
+  const offGrammar = declared.filter((n) => !PROP_BONE_RE.test(n));
+  if (offGrammar.length) {
+    throw new Error(`validateGlb: kind "${kind}" declares socket(s) ${offGrammar.join(", ")} off prop_<kind>_<side>`);
+  }
+  return (sockets.required ?? []).filter((n) => !joints.includes(n));
+}
+
 function licenseLedgerHasEntry(ledgerPath, assetKey) {
   const text = readFileSync(ledgerPath, "utf8").toLowerCase();
   return text.includes(assetKey.toLowerCase());
@@ -833,16 +846,18 @@ export async function validateGlb(glbPath, opts = {}) {
   // in front) are unskinned and would drag the bbox center off-axis for
   // legitimate characters. Falls back to whole-scene bounds when nothing is
   // skinned (plain props). The height rule above stays whole-scene.
-  // groundPivot: false (hairPart) skips only the feet-on-ground |minY| test.
+  // groundPivot: false (hairPart) skips only the feet-on-ground |minY| test;
+  // pivot: false (weapon) skips it all, since grip_main, not the bbox, is the mount.
   const checkGround = kindConfig.groundPivot !== false;
   const pivotBounds = skinnedBounds(doc);
   const baseY = pivotBounds.min[1];
   const centerX = (pivotBounds.min[0] + pivotBounds.max[0]) / 2;
   const centerZ = (pivotBounds.min[2] + pivotBounds.max[2]) / 2;
   if (
-    (checkGround && Math.abs(baseY) > PIVOT_Y_TOLERANCE) ||
-    Math.abs(centerX) > PIVOT_XZ_TOLERANCE ||
-    Math.abs(centerZ) > PIVOT_XZ_TOLERANCE
+    kindConfig.pivot !== false &&
+    ((checkGround && Math.abs(baseY) > PIVOT_Y_TOLERANCE) ||
+      Math.abs(centerX) > PIVOT_XZ_TOLERANCE ||
+      Math.abs(centerZ) > PIVOT_XZ_TOLERANCE)
   ) {
     report(
       "pivot",
@@ -1026,6 +1041,49 @@ export async function validateGlb(glbPath, opts = {}) {
     }
   }
 
+  // 5a3. Declared contracts: base socket bones, alpha-card sidedness, the
+  // weapon's single material and its mount empties. Fail-closed at every tier:
+  // a seed asset missing a mount still cannot mount.
+  const contract = (rule, detail) => failures.push(`${rule}: ${detail}`);
+  if (kindConfig.sockets) {
+    const missing = missingSockets(kindConfig.sockets, kind, joints);
+    if (missing.length) contract("sockets", `missing required socket bone(s) ${missing.join(", ")}`);
+  }
+  const materials = doc.getRoot().listMaterials();
+  if (kindConfig.doubleSidedAlphaCards) {
+    const singleSided = materials
+      .filter((m) => m.getAlphaMode() !== "OPAQUE" && !m.getDoubleSided())
+      .map((m) => `'${m.getName()}' (${m.getAlphaMode()})`);
+    if (singleSided.length) {
+      contract(
+        "material-contract",
+        `alpha-card material(s) ${singleSided.join(", ")} must be doubleSided: true (single-sided cards draw outline hulls)`,
+      );
+    }
+  }
+  if (kindConfig.requiredMaterialName) {
+    const names = materials.map((m) => `'${m.getName()}'`);
+    if (names.length !== 1 || materials[0].getName() !== kindConfig.requiredMaterialName) {
+      contract(
+        "material-contract",
+        `expected exactly one material '${kindConfig.requiredMaterialName}', found [${names.join(", ") || "none"}]`,
+      );
+    }
+    const bare = doc.getRoot().listMeshes().filter((m) => m.listPrimitives().some((p) => !p.getMaterial()));
+    if (bare.length) {
+      contract("material-contract", `mesh(es) ${bare.map((m) => `'${m.getName()}'`).join(", ")} have a primitive with no material`);
+    }
+  }
+  if (kindConfig.requiredEmpties) {
+    const nodes = doc.getRoot().listNodes();
+    const missing = kindConfig.requiredEmpties.filter((name) => !nodes.some((n) => n.getName() === name));
+    if (missing.length) contract("empties", `missing required empt${missing.length > 1 ? "ies" : "y"} ${missing.join(", ")}`);
+    const meshed = [...kindConfig.requiredEmpties, ...(kindConfig.optionalEmpties ?? [])].filter((name) =>
+      nodes.some((n) => n.getName() === name && n.getMesh()),
+    );
+    if (meshed.length) contract("empties", `${meshed.join(", ")} must be empties (carry a mesh)`);
+  }
+
   // 5b. Rigid-skeleton crush: an oversized rig whose clips carry a mismatched
   // skeleton's bone translations collapses on playback. Intake normalizes this
   // automatically, so it is a warning (auditable), not a hard fail.
@@ -1059,6 +1117,11 @@ export async function validateGlb(glbPath, opts = {}) {
       "textures",
       `${texStatus.size}px > ${kindConfig.maxTextureSize}px budget`,
     );
+  }
+
+  const textureCount = doc.getRoot().listTextures().length;
+  if (kindConfig.maxTextures != null && textureCount > kindConfig.maxTextures) {
+    report("textures", `${textureCount} textures > ${kindConfig.maxTextures} budget`);
   }
 
   // 8. Filename convention.
