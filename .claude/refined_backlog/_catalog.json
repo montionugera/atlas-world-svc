@@ -5453,8 +5453,9 @@
     "title": "Wave 6B Pass 1 MM-G02 Shared-Border vs Corridor Fan-In Contract",
     "from_idea": "I-510",
     "created_at": "2026-12-14T20:55:36.858290+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-14T20:55:49.259606+00:00"
   }
 ]
