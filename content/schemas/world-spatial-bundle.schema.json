@@ -183,7 +183,8 @@
         "border_portals": { "type": "array", "items": { "$ref": "#/definitions/border_portal" } },
         "vertical_anchors": { "type": "array", "items": { "$ref": "#/definitions/vertical_anchor" } },
         "towns": { "type": "array", "items": { "$ref": "#/definitions/town" } },
-        "routes": { "type": "array", "items": { "$ref": "#/definitions/route" } }
+        "routes": { "type": "array", "items": { "$ref": "#/definitions/route" } },
+        "master_map_sha256": { "$ref": "#/definitions/sha256" }
       }
     }
   }
