@@ -17,10 +17,12 @@ json.dumps(obj, sort_keys=True, indent=2, ensure_ascii=False) + "\n"
 
 UTF-8 without BOM, LF line endings, one trailing newline. Recompiling from the same inputs must reproduce the compiled map byte for byte, so a file that is not in this form is a defect even if it parses.
 
+The owner sign-off embedded in a locked map (`lock.owner_signoff.master_map_sha256`) hashes the canonical bytes of the map with `lock` set to `{"owner_signoff": null, "state": "review", "tag": null}`, so a sign-off can name the map it approved without hashing itself.
+
 ## Edit-op patches
 
 - `ops` is append-only and applied in array order. Never reorder or rewrite an applied op; undo it with a new op.
 - Every op targets features by their stable `id`. Coordinates are metres in the master-map frame (origin NW, `+x` east, `+y` south).
 - Patches come from the Inspector's patch export or an authoring agent and land by reviewed PR.
-- The compiler records the sha256 of this file's canonical bytes in the compiled map's `lineage.edit_ops_sha256`.
+- The compiler records the sha256 of each edit-op file's canonical bytes, in the order applied, in the compiled map's `lineage.edit_ops_sha256` (today one entry: this file).
 - The op vocabulary is not frozen yet. It is defined with the compiler in Wave 2B, and `schema_version` (`1.0.0-world-master-map-ops`) is bumped when it is.

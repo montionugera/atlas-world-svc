@@ -1,5 +1,5 @@
 {
-  "$comment": "Canonical serialization (MM-K01 byte determinism): json.dumps(obj, sort_keys=True, indent=2, ensure_ascii=False) + '\\n', UTF-8 without BOM, LF line endings. Every object, root and features alike, is additionalProperties:false so drift fails closed. Semantic checks (pairing, shared edges, partitions, hash lineage) belong to scripts/master_map/validate_master_map.py (MM-*), not this schema.",
+  "$comment": "Canonical serialization (MM-K01 byte determinism): json.dumps(obj, sort_keys=True, indent=2, ensure_ascii=False) + '\\n', UTF-8 without BOM, LF line endings. Every object, root and features alike, is additionalProperties:false so drift fails closed. lock.owner_signoff.master_map_sha256 is the sha256 of the canonical bytes of this file with lock replaced by {\"owner_signoff\": null, \"state\": \"review\", \"tag\": null}, so the embedded sign-off can name the map it approved. Semantic checks (pairing, shared edges, partitions, hash lineage) belong to scripts/master_map/validate_master_map.py (MM-*), not this schema.",
   "$defs": {
     "border": {
       "additionalProperties": false,
@@ -555,7 +555,7 @@
           "type": "number"
         },
         {
-          "minimum": 0,
+          "exclusiveMinimum": 0,
           "type": "number"
         }
       ],
@@ -831,7 +831,8 @@
               "additionalProperties": false,
               "properties": {
                 "path": {
-                  "minLength": 1,
+                  "$comment": "repo-relative POSIX path, no leading slash, no .. segment",
+                  "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$",
                   "type": "string"
                 },
                 "sha256": {
@@ -1016,6 +1017,16 @@
     },
     "lock": {
       "additionalProperties": false,
+      "if": {
+        "properties": {
+          "state": {
+            "const": "locked"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
       "properties": {
         "owner_signoff": {
           "oneOf": [
@@ -1052,6 +1063,16 @@
         "state",
         "tag"
       ],
+      "then": {
+        "properties": {
+          "owner_signoff": {
+            "$ref": "#/$defs/owner_signoff"
+          },
+          "tag": {
+            "type": "string"
+          }
+        }
+      },
       "type": "object"
     },
     "portals": {
