@@ -22,6 +22,7 @@ import compile_world_maps as cwm
 import early_map_parity as emp
 import step5_qa_gate as qa
 import world_topology_gates as wtg
+from master_map.validate_master_map import compute_master_map_sha256, load_strict_json
 
 STUDIO = ROOT / "content" / "studio"
 # Live L0 km scale (1.0 at 100 px/km, 0.4 at 250): live-content km / m expectations below were measured at 100 px/km.
@@ -629,3 +630,107 @@ def test_250_vector_viewer_png_is_frame_sized(world250, tmp_path):
 
     with Image.open(out_png) as im:
         assert im.width == 1536 and im.height > 1229
+
+
+# ---------------------------------------------------------------------------
+# F-424: master_map_sha256 emission in spatial bundle
+# ---------------------------------------------------------------------------
+
+
+def _studio_with_real_master(base: Path) -> Path:
+    """G3: tmp_studio but maps/master is a real directory (not a symlink to live content),
+    and step0-3/step4 link the live outputs so build_spatial_bundle succeeds."""
+    studio = tmp_studio(base)
+    maps = studio / "maps"
+    master_link = maps / "master"
+    if master_link.is_symlink():
+        target = master_link.resolve()
+        master_link.unlink()
+        shutil.copytree(target, master_link)
+    for sub in ("step0-3", "step4"):
+        d = maps / sub
+        if d.is_dir() and not d.is_symlink():
+            shutil.rmtree(d)
+        elif d.is_symlink():
+            d.unlink()
+        d.symlink_to(STUDIO / "maps" / sub)
+    return studio
+
+
+def test_master_map_sha256_emitted_and_deterministic(tmp_path):
+    studio = _studio_with_real_master(tmp_path)
+    mm_path = studio / "maps" / "master" / f"{HB}.master-map.json"
+    assert mm_path.is_file()
+    bundle = cwm.build_spatial_bundle(studio)
+    hb = next(r for r in bundle["regions"] if r["id"] == HB)
+    assert "master_map_sha256" in hb
+    mm_obj, _ = load_strict_json(mm_path)
+    assert hb["master_map_sha256"] == compute_master_map_sha256(mm_obj)
+    for lock_state in ("draft", "review", "locked"):
+        mm_obj["lock"] = {"state": lock_state, "owner_signoff": None, "tag": None}
+        mm_path.write_text(json.dumps(mm_obj, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        b2 = cwm.build_spatial_bundle(studio)
+        hb2 = next(r for r in b2["regions"] if r["id"] == HB)
+        assert hb2["master_map_sha256"] == hb["master_map_sha256"], f"sha changed with lock={lock_state}"
+
+
+def test_master_map_sha256_absent_when_no_file(tmp_path):
+    studio = _studio_with_real_master(tmp_path)
+    mm_path = studio / "maps" / "master" / f"{HB}.master-map.json"
+    mm_path.unlink()
+    bundle = cwm.build_spatial_bundle(studio)
+    hb = next(r for r in bundle["regions"] if r["id"] == HB)
+    assert "master_map_sha256" not in hb
+
+
+def test_master_map_malformed_json_fails_closed(tmp_path):
+    studio = _studio_with_real_master(tmp_path)
+    mm_path = studio / "maps" / "master" / f"{HB}.master-map.json"
+    mm_path.write_text("{bad json", encoding="utf-8")
+    with pytest.raises(json.JSONDecodeError):
+        cwm.build_spatial_bundle(studio)
+
+
+def test_master_map_non_dict_root_fails_closed(tmp_path):
+    studio = _studio_with_real_master(tmp_path)
+    mm_path = studio / "maps" / "master" / f"{HB}.master-map.json"
+    for payload in ("[]", '"text"'):
+        mm_path.write_text(payload, encoding="utf-8")
+        with pytest.raises(ValueError, match="root must be a JSON object"):
+            cwm.build_spatial_bundle(studio)
+
+
+def test_master_map_nan_fails_closed(tmp_path):
+    studio = _studio_with_real_master(tmp_path)
+    mm_path = studio / "maps" / "master" / f"{HB}.master-map.json"
+    mm_obj, _ = load_strict_json(mm_path)
+    mm_obj["_nan_test"] = float("nan")
+    mm_path.write_bytes(json.dumps(mm_obj, allow_nan=True).encode())
+    with pytest.raises(ValueError):
+        cwm.build_spatial_bundle(studio)
+
+
+def test_master_map_sha256_passes_ajv(tmp_path):
+    studio = _studio_with_real_master(tmp_path)
+    text = cwm.spatial_bundle_text(studio)
+    out = tmp_path / "bundle.json"
+    out.write_text(text, encoding="utf-8")
+    node = shutil.which("node")
+    assert node
+    script = (
+        "const [schema, doc] = process.argv.slice(1);"
+        "import('./scripts/lib/story.mjs').then(({ compileSchema }) => {"
+        "const errs = []; const v = compileSchema(schema, 'bundle', (m) => errs.push(m));"
+        "if (!v) { console.error(errs.join('\\n')); process.exit(2); }"
+        "const ok = v(JSON.parse(require('fs').readFileSync(doc, 'utf8')));"
+        "if (!ok) console.error(JSON.stringify(v.errors.slice(0, 5)));"
+        "process.exit(ok ? 0 : 1); });"
+    )
+    proc = subprocess.run(
+        [node, "-e", script, str(ROOT / "content/schemas/world-spatial-bundle.schema.json"), str(out)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
