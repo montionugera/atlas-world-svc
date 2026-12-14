@@ -5495,5 +5495,14 @@
     "claimed_at": "2026-12-14T22:58:05.392978+00:00",
     "shipped_at": "2026-12-14T23:28:33.683386+00:00",
     "shipped_sha": "469c22ddfa3cb2cb4fd898acfd67ca0525e84a94"
+  },
+  {
+    "id": "F-425",
+    "title": "Wave 6B Pass 2D: C01 topology portal sync (MM-G07) and deterministic Step 0-5 + spatial bundle regen",
+    "from_idea": "I-514",
+    "created_at": "2026-12-14T23:59:05.671653+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   }
 ]
