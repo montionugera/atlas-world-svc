@@ -5459,5 +5459,14 @@
     "claimed_at": "2026-12-14T20:55:49.259606+00:00",
     "shipped_at": "2026-12-14T21:08:02.627080+00:00",
     "shipped_sha": "5a7c12b01fc4ac639d55e31baccc7a8f032fb8d6"
+  },
+  {
+    "id": "F-422",
+    "title": "Wave 6B Pass 2A: Topology Pin Allowlist and MM-K03 Gate Support",
+    "from_idea": "I-511",
+    "created_at": "2026-12-14T21:28:38.843900+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   }
 ]
