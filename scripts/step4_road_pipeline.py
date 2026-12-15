@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import heapq
+import itertools
 import json
 import math
 import subprocess
@@ -634,6 +635,60 @@ def build_feeder_and_border_routes(
     return specs
 
 
+def parse_via_km(r: dict[str, Any], continent_id: str, rid: str, w_km: float = W_KM, h_km: float = H_KM) -> list[list[float]] | None:
+    """Authored intermediate stops; None when absent. An empty list means no stops (single-leg path)."""
+    raw = r.get("via_km")
+    if raw is None:
+        return None
+    where = f"{continent_id}/{rid}: via_km"
+    if not isinstance(raw, list):
+        raise ValueError(f"{where} must be a list of [x_km, y_km] pairs, got {type(raw).__name__}")
+    stops: list[list[float]] = []
+    for i, pt in enumerate(raw):
+        if not isinstance(pt, (list, tuple)) or len(pt) != 2:
+            raise ValueError(f"{where}[{i}] must be an [x_km, y_km] pair, got {pt!r}")
+        if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in pt):
+            raise ValueError(f"{where}[{i}] must hold finite numbers, got {pt!r}")
+        x, y = float(pt[0]), float(pt[1])
+        if not (0.0 <= x <= w_km and 0.0 <= y <= h_km):
+            raise ValueError(f"{where}[{i}] {pt!r} is outside the [0, {w_km}] x [0, {h_km}] km frame")
+        stops.append([x, y])
+    return stops
+
+
+def _dist_to_segment(p: list[float], a: list[float], b: list[float]) -> float:
+    vx, vy = b[0] - a[0], b[1] - a[1]
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / max(1e-12, vx * vx + vy * vy)))
+    return math.hypot(p[0] - a[0] - t * vx, p[1] - a[1] - t * vy)
+
+
+def route_multi_leg(
+    dem: list[list[float]],
+    sea_mask: list[list[bool]],
+    lake_mask: list[list[bool]],
+    water_mask: list[list[bool]],
+    stops: list[list[float]],
+    bridges: list[dict[str, Any]],
+) -> list[list[float]]:
+    """Chain A* through stops; each bridge hints the leg it lies nearest (nearest bridge wins per leg)."""
+    legs = list(itertools.pairwise(stops))
+    for a, g in legs:
+        # astar_dem_leg collapses a same-cell leg to [goal], which would drop the previous stop.
+        if round(a[0] / STEP_KM) == round(g[0] / STEP_KM) and round(a[1] / STEP_KM) == round(g[1] / STEP_KM):
+            raise ValueError(f"via_km stops {a} and {g} share one {STEP_KM} km A* cell")
+    hints: list[tuple[float, list[float]] | None] = [None] * len(legs)
+    for b in bridges:
+        br_km = [float(b["x_km"]), float(b["y_km"])]
+        d, k = min((_dist_to_segment(br_km, a, g), k) for k, (a, g) in enumerate(legs))
+        if hints[k] is None or d < hints[k][0]:
+            hints[k] = (d, br_km)
+    wps: list[list[float]] = []
+    for (a, g), hint in zip(legs, hints):
+        leg = astar_dem_leg(dem, sea_mask, lake_mask, water_mask, a, g, hint[1] if hint else None)
+        wps = leg if not wps else wps[:-1] + leg
+    return wps
+
+
 def build_continent_step4(
     continent_id: str,
     route_ids: list[str] | None = None,
@@ -727,7 +782,15 @@ def build_continent_step4(
             print(f"[step4] {continent_id}/{rid}: seed bridges {dropped} cross no live river; re-detected from hydrology", file=sys.stderr)
         start_km = node_xy.get(r.get("from_poi_id")) or r.get("from_xy") or town_by_dist.get(r["from_district"]) or dist_center[r["from_district"]]
         goal_km = node_xy.get(r.get("to_poi_id")) or r.get("to_xy") or town_by_dist.get(r["to_district"]) or dist_center[r["to_district"]]
-        if is_pilot:
+        via_km = parse_via_km(r, continent_id, rid)
+        if via_km and is_pilot:
+            raise ValueError(f"{continent_id}/{rid}: via_km is not supported on the bridge-pinned pilot route")
+        if via_km:
+            try:
+                wps = route_multi_leg(dem, sea_mask, lake_mask, water_mask, [list(start_km), *via_km, list(goal_km)], bridges)
+            except (ValueError, RuntimeError) as exc:
+                raise type(exc)(f"{continent_id}/{rid}: {exc}") from exc
+        elif is_pilot:
             if bridges:
                 br_km = [float(bridges[0]["x_km"]), float(bridges[0]["y_km"])]
                 leg1 = astar_dem_leg(dem, sea_mask, lake_mask, water_mask, start_km, br_km, br_km)
@@ -741,7 +804,8 @@ def build_continent_step4(
         bridges = auto_place_river_bridges(rid, wps, river_entries, bridges)
         excs = derive_dem_exceptions(rid, wps, rclass, dem, bridges)
         rep = rsg.evaluate_route(rid, wps, road_class=rclass, policies=POLICIES, exceptions=excs)
-        if not rep.passed and not is_pilot and any(f.code == "overlong_straight" for f in rep.findings):
+        # Authored via_km stops are the route's shape; the straight-segment re-route would discard them.
+        if not rep.passed and not is_pilot and not via_km and any(f.code == "overlong_straight" for f in rep.findings):
             # Re-route steep hillside straight segments along the gentler downhill DEM contour (up to 2 contour anchors)
             anchors = [start_km, goal_km]
             for _attempt in range(3):
