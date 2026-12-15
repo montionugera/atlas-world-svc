@@ -1575,6 +1575,9 @@ _SCHEMA_DOC = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
 C01_MASTER = REPO_ROOT / "content" / "studio" / "maps" / "master" / "continent-01-hearthbloom-basin.master-map.json"
 MAP_FORGE_FROZEN = "690b64e"
 D01_PLAN = "tests/fixtures/towns/maro_bell_v3_town_s0b.json"
+# Locked M5 input: the frozen C01 master map the spec measured (sha256 589f4141…), pinned in svc history.
+FROZEN_MASTER_COMMIT = "cff09aa1"
+FROZEN_MASTER_SHA256 = "589f4141c6c5f2e4694aec75c4411ef0597652309d5d161cc9b2bb32255fc8f1"
 D01_CONTRACT = "world-map/atlas-inspector/contracts/maro-bell-d01.boundary-zoning.json"
 WATER_STEP = 24.8
 
@@ -1688,13 +1691,66 @@ def test_mm_r08_zone_water_rows_legacy_and_declared_receivers(row: dict[str, Any
         assert any(e.startswith(f"{zid}/chan: ") and needle in e for e in r08["details"]["errors"]), r08
 
 
-def test_mm_r08_legacy_row_meeting_frame_is_frame_outflow() -> None:
+def _edge_zone_r08(row: dict[str, Any]) -> tuple[str, dict[str, dict[str, Any]]]:
     doc, _ = make_valid_master_map()
     zid = _lake_corner_zone(doc, _rect_nw(0.0, 1000.0, 200.0, 1200.0))
-    plan = {"water": [{"id": "edge", "y": WATER_STEP, "polygon": _rect_nw(0.0, 1050.0, 50.0, 1100.0)}]}
-    r08 = _validate(doc, zone_plan_overrides={zid: (plan, None)})["MM-R08"]
-    assert r08["status"] == "PASS", r08
-    assert r08["details"]["contacts"][f"{zid}/edge"] == "frame_outflow"
+    return zid, _validate(doc, zone_plan_overrides={zid: ({"water": [{"id": "edge", "y": WATER_STEP, **row}]}, None)})
+
+
+def test_mm_r08_undeclared_row_meeting_frame_is_not_frame_outflow() -> None:
+    zid, cmap = _edge_zone_r08({"polygon": _rect_nw(0.0, 1050.0, 50.0, 1100.0)})
+    assert cmap["MM-R08"]["status"] == "FAIL"
+    assert any(e.startswith(f"{zid}/edge: no receiver field and no wet contact") for e in cmap["MM-R08"]["details"]["errors"])
+
+
+def test_mm_r08_alle_undeclared_0_4_m2_frame_strip_fails() -> None:
+    """Alle repro: a 0.4 m² strip on the frame edge slips under MM-L07 and must still fail MM-R08."""
+    zid, cmap = _edge_zone_r08({"polygon": _rect_nw(0.0, 1050.0, 0.4, 1051.0)})
+    assert cmap["MM-L07"]["status"] == "PASS"
+    assert cmap["MM-L07"]["details"]["zones"][zid]["zone_minus_master_m2"] == pytest.approx(0.4, abs=1e-3)
+    assert cmap["MM-R08"]["status"] == "FAIL"
+    assert any(e.startswith(f"{zid}/edge: no receiver field and no wet contact") for e in cmap["MM-R08"]["details"]["errors"])
+
+
+def test_mm_r08_declared_frame_outflow_meeting_frame_passes() -> None:
+    zid, cmap = _edge_zone_r08({"polygon": _rect_nw(0.0, 1050.0, 50.0, 1100.0), "receiver": {"kind": "frame_outflow", "ref": None}})
+    assert cmap["MM-R08"]["status"] == "PASS", cmap["MM-R08"]
+    assert cmap["MM-R08"]["details"]["contacts"][f"{zid}/edge"] == "frame_outflow"
+
+
+@pytest.mark.parametrize(
+    "receiver, needle",
+    [
+        (None, "malformed receiver None"),
+        ("frame_outflow", "malformed receiver 'frame_outflow'"),
+        ({"kind": "ocean", "ref": None}, "malformed receiver"),
+        ({"kind": "frame_outflow"}, ""),  # ref omitted reads as null: still needs the frame
+        ({"kind": "frame_outflow", "ref": "x"}, "frame_outflow receiver must have ref null"),
+        ({"kind": "lake", "ref": 5}, "lake receiver needs a string ref"),
+        ({"kind": "lake", "ref": "hearthbloom-great-lake", "via": "x"}, "malformed receiver"),
+    ],
+)
+def test_mm_r08_malformed_receivers_fail(receiver: Any, needle: str) -> None:
+    zid, cmap = _edge_zone_r08({"polygon": _rect_nw(100.0, 1050.0, 150.0, 1100.0), "receiver": receiver})
+    r08 = cmap["MM-R08"]
+    assert r08["status"] == "FAIL", r08
+    assert any(e.startswith(f"{zid}/edge: ") and needle in e for e in r08["details"]["errors"]), r08
+
+
+@pytest.mark.parametrize(
+    "tail, expected",
+    [
+        (((1600.0, 2400.0), (1600.0, 2500.0)), "FAIL"),  # dry-side: island edge into the island
+        (((1500.0, 2450.0), (1600.0, 2450.0)), "FAIL"),  # dry-side: along/into island only
+        (((1600.0, 2500.0), (1450.0, 2500.0)), "PASS"),  # leaves the island into open water
+        (((1450.0, 2500.0), (1500.0, 2500.0)), "PASS"),  # from water onto the island shore
+    ],
+)
+def test_mm_r08_island_tangent_is_not_contact(tail: tuple[tuple[float, float], ...], expected: str) -> None:
+    doc, _ = make_valid_master_map()
+    _set_inflow_tail(doc, *tail)
+    r08 = _validate(doc)["MM-R08"]
+    assert r08["status"] == expected, r08
 
 
 def _fake_repo_with_waived_hits(root: Path) -> Path:
@@ -1730,6 +1786,20 @@ def test_mm_k04_waived_pass_unwaived_fail_and_missing_ref_fail(tmp_path: Path) -
     k04 = _validate(doc, repo_root=repo, k04_waivers=no_ref)["MM-K04"]
     assert k04["status"] == "FAIL"
     assert any("no non-empty tracked_ref" in h for h in k04["details"]["hits"]), k04
+
+    wrong_ref = tuple((f, p, "task:OTHER" if i == 0 else ref, why) for i, (f, p, ref, why) in enumerate(vmm.MM_K04_TRACKED_WAIVERS))
+    k04 = _validate(doc, repo_root=repo, k04_waivers=wrong_ref)["MM-K04"]
+    assert k04["status"] == "FAIL"
+    assert any("tracked_ref must be task:TASK-ATLASWORLD-3-REPO-SPLIT" in h for h in k04["details"]["hits"]), k04
+
+
+def test_mm_k04_reports_stale_waivers(tmp_path: Path) -> None:
+    doc, _ = make_valid_master_map()
+    repo = _fake_repo_with_waived_hits(tmp_path / "repo")
+    (repo / "tools" / "town_pipeline_v3" / "baseline_v2.py").write_text("print('cleaned')\n", encoding="utf-8")
+    k04 = _validate(doc, repo_root=repo)["MM-K04"]
+    assert k04["status"] == "PASS"
+    assert k04["details"]["stale_waivers"] == ["tools/town_pipeline_v3/baseline_v2.py -> maro_bell_v2.json has 0 hits"]
 
 
 def test_c01_master_map_draft_with_repo_root_and_topology_exits_0(tmp_path: Path) -> None:
@@ -1769,6 +1839,21 @@ def frozen_map_forge(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return dest
 
 
+@pytest.fixture(scope="module")
+def frozen_master(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    rel = C01_MASTER.relative_to(REPO_ROOT).as_posix()
+    got = subprocess.run(["git", "-C", str(REPO_ROOT), "show", f"{FROZEN_MASTER_COMMIT}:{rel}"], capture_output=True)
+    if got.returncode != 0:
+        reason = f"frozen master {FROZEN_MASTER_COMMIT}:{rel} not in this clone"
+        if os.environ.get("CI"):
+            pytest.skip(reason)
+        pytest.fail(reason)
+    assert hashlib.sha256(got.stdout).hexdigest() == FROZEN_MASTER_SHA256
+    out = tmp_path_factory.mktemp("frozen-master") / "continent-01-hearthbloom-basin.master-map.json"
+    out.write_bytes(got.stdout)
+    return out
+
+
 def _corpus(forge: Path, tmp: Path) -> dict[str, Path]:
     plan = json.loads((forge / D01_PLAN).read_text(encoding="utf-8"))
     dry = tmp / "maro_bell_dry.json"
@@ -1776,10 +1861,12 @@ def _corpus(forge: Path, tmp: Path) -> dict[str, Path]:
     return {"maro_bell_prefix": forge / D01_PLAN, "maro_bell_dry": dry}
 
 
-def _svc_rules(forge: Path, plan: Path, out: Path, *, full: bool) -> tuple[dict[str, dict[str, Any]], float, int]:
+def _svc_rules(
+    forge: Path, master: Path, plan: Path, out: Path, *, full: bool
+) -> tuple[dict[str, dict[str, Any]], float, int]:
     import time
 
-    cmd = [sys.executable, str(VALIDATOR), "--master-map", str(C01_MASTER), "--stage", "draft", "--json-out", str(out),
+    cmd = [sys.executable, str(VALIDATOR), "--master-map", str(master), "--stage", "draft", "--json-out", str(out),
            "--zone-plan-override", f"town-lantern-hollow={plan}:{forge / D01_CONTRACT}"]
     if full:
         cmd += ["--repo-root", str(REPO_ROOT), "--topology", str(TOPOLOGY_PATH)]
@@ -1788,10 +1875,10 @@ def _svc_rules(forge: Path, plan: Path, out: Path, *, full: bool) -> tuple[dict[
     return _check_map(json.loads(out.read_text(encoding="utf-8"))), time.monotonic() - t0, proc.returncode
 
 
-def _crosscheck_water_row(forge: Path, plan: Path, out: Path) -> dict[str, Any]:
+def _crosscheck_water_row(forge: Path, master: Path, plan: Path, out: Path) -> dict[str, Any]:
     proc = subprocess.run(
         [sys.executable, str(forge / "scripts" / "world-inspector" / "verify_world_zone_crosscheck.py"),
-         "--master-map", str(C01_MASTER), "--plan", str(plan), "--contract", str(forge / D01_CONTRACT),
+         "--master-map", str(master), "--plan", str(plan), "--contract", str(forge / D01_CONTRACT),
          "--allow-no-world", "--out", str(out)],
         capture_output=True, text=True, check=False, cwd=forge,
     )
@@ -1800,8 +1887,12 @@ def _crosscheck_water_row(forge: Path, plan: Path, out: Path) -> dict[str, Any]:
     return next(f for f in report["findings"] if f["id"] == "d1_mm_s04_water")
 
 
-def test_frozen_maro_bell_replay_fails_l07_and_r08_under_10s(frozen_map_forge: Path, tmp_path: Path) -> None:
-    rules, seconds, rc = _svc_rules(frozen_map_forge, frozen_map_forge / D01_PLAN, tmp_path / "r.json", full=True)
+def test_frozen_maro_bell_replay_fails_l07_and_r08_under_10s(
+    frozen_map_forge: Path, frozen_master: Path, tmp_path: Path
+) -> None:
+    rules, seconds, rc = _svc_rules(
+        frozen_map_forge, frozen_master, frozen_map_forge / D01_PLAN, tmp_path / "r.json", full=True
+    )
     assert rc == 1
     assert seconds < 10.0, f"replay took {seconds:.1f}s"
     l07 = rules["MM-L07"]
@@ -1827,11 +1918,11 @@ CROSSCHECK_PENDING = {
 }
 
 
-def test_m5_per_rule_corpus_parity_with_crosscheck(frozen_map_forge: Path, tmp_path: Path) -> None:
+def test_m5_per_rule_corpus_parity_with_crosscheck(frozen_map_forge: Path, frozen_master: Path, tmp_path: Path) -> None:
     parity: dict[str, dict[str, str]] = {}
     for case, plan in _corpus(frozen_map_forge, tmp_path).items():
-        rules, _, _ = _svc_rules(frozen_map_forge, plan, tmp_path / f"{case}.svc.json", full=False)
-        row = _crosscheck_water_row(frozen_map_forge, plan, tmp_path / f"{case}.xc.json")
+        rules, _, _ = _svc_rules(frozen_map_forge, frozen_master, plan, tmp_path / f"{case}.svc.json", full=False)
+        row = _crosscheck_water_row(frozen_map_forge, frozen_master, plan, tmp_path / f"{case}.xc.json")
         m = row["metrics"]
         l07 = rules["MM-L07"]["details"]["zones"]["town-lantern-hollow"]
         assert l07["zone_minus_master_m2"] == pytest.approx(m["d01_minus_master_m2"], abs=0.01), case

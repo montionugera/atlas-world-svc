@@ -757,6 +757,52 @@ def polyline_intersects_polygon(pts: list[Point2], ring: list[Point2]) -> bool:
 # map-forge verify_world_zone_crosscheck.py, so MM-L07 areas match its waterDiff).
 Region = list[list[Point2]]
 WET_CONTACT_M = 1e-6
+NO_RECEIVER = object()  # a legacy zone water row with no receiver key at all
+RECEIVER_KINDS = ("lake", "river", "frame_outflow")
+
+
+def _segment_edge_params(p: Point2, q: Point2, a: Point2, b: Point2) -> list[float]:
+    """Parameters t in [0, 1] along p->q where it meets edge a->b (both ends of a collinear overlap)."""
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    ex, ey = b[0] - a[0], b[1] - a[1]
+    apx, apy = a[0] - p[0], a[1] - p[1]
+    den = dx * ey - dy * ex
+    if abs(den) > 1e-12:
+        t = (apx * ey - apy * ex) / den
+        u = (apx * dy - apy * dx) / den
+        return [min(max(t, 0.0), 1.0)] if -1e-9 <= t <= 1 + 1e-9 and -1e-9 <= u <= 1 + 1e-9 else []
+    if abs(apx * dy - apy * dx) > 1e-9:
+        return []
+    dd = dx * dx + dy * dy
+    if dd <= EPS:
+        return []
+    ts = [((c[0] - p[0]) * dx + (c[1] - p[1]) * dy) / dd for c in (a, b)]
+    return [min(max(t, 0.0), 1.0) for t in ts if -1e-9 <= t <= 1 + 1e-9] or (
+        [0.0, 1.0] if min(ts) < 0.0 < 1.0 < max(ts) else []
+    )
+
+
+def segment_has_wet_span(
+    p: Point2, q: Point2, outer: list[Point2], islands: list[list[Point2]]
+) -> bool:
+    """True when some stretch of p->q lies in the lake (outer ring minus island interiors).
+
+    Splits the segment at every shoreline it meets and tests each piece's midpoint, so a
+    dry-side tangent to an island or the outer shore is not contact."""
+    ts = {0.0, 1.0}
+    for ring in [outer] + islands:
+        n = len(ring)
+        for i in range(n):
+            ts.update(_segment_edge_params(p, q, ring[i], ring[(i + 1) % n]))
+    cuts = sorted(ts)
+
+    def wet(t: float) -> bool:
+        pt = (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+        return point_in_polygon(pt, outer) and not any(
+            point_in_polygon(pt, ir, include_boundary=False) for ir in islands
+        )
+
+    return wet(1.0) or any(wet((a + b) / 2) for a, b in zip(cuts, cuts[1:]) if b - a > 1e-12)
 
 
 def _clip_keep(poly: list[Point2], a: Point2, b: Point2) -> list[Point2]:
@@ -3875,8 +3921,11 @@ def validate_master_map(
             for w in k04_waivers:
                 if len(w) != 4 or not all(isinstance(x, str) and x.strip() for x in w):
                     k04_hits.append(f"waiver {tuple(w)!r} has no non-empty tracked_ref/reason")
+                elif w[2] != _K04_REPO_SPLIT:
+                    k04_hits.append(f"waiver {tuple(w)!r} tracked_ref must be {_K04_REPO_SPLIT}")
                 else:
                     k04_waiver_keys.add((w[0], w[1]))
+            k04_waiver_used: set[tuple[str, str]] = set()
             for scan_dir in scan_dirs:
                 for root_dir, dirnames, filenames in os.walk(scan_dir):
                     dirnames[:] = [
@@ -3895,6 +3944,7 @@ def validate_master_map(
                                 hit = f"{rel} references legacy plan {legacy}"
                                 if (rel, legacy) in k04_waiver_keys:
                                     k04_waived.append(hit)
+                                    k04_waiver_used.add((rel, legacy))
                                 else:
                                     k04_hits.append(hit)
             checks.append(
@@ -3906,7 +3956,13 @@ def validate_master_map(
                         if not k04_hits
                         else f"{len(k04_hits)} unwaived legacy plan reference(s) found"
                     ),
-                    details={"hits": k04_hits[:50], "waived": k04_waived},
+                    details={
+                        "hits": k04_hits[:50],
+                        "waived": k04_waived,
+                        "stale_waivers": [
+                            f"{f} -> {p} has 0 hits" for f, p in sorted(k04_waiver_keys - k04_waiver_used)
+                        ],
+                    },
                 )
             )
 
@@ -3981,7 +4037,7 @@ def validate_master_map(
             if len(ring) < 3 or not is_simple_polygon(ring):
                 plan_errors.append(f"{zid}: {source} water row {w.get('id')!r} has no simple polygon")
                 continue
-            rows.append((str(w.get("id")), [(ax + x, az + y) for x, y in ring], w.get("receiver")))
+            rows.append((str(w.get("id")), [(ax + x, az + y) for x, y in ring], w.get("receiver", NO_RECEIVER)))
         zone_plans.append((zid, source, rows))
 
     # ------------------------------------------------------------------
@@ -4063,13 +4119,7 @@ def validate_master_map(
             gap = 0.0 if ok else min(tip[0], tip[1], width_m - tip[0], height_m - tip[1])
         elif kind == "lake" and ref in lake_rings:
             shores = [lake_rings[ref]] + lake_island_rings.get(ref, [])
-            inside = point_in_polygon(tip, lake_rings[ref]) and not any(
-                point_in_polygon(tip, ir, include_boundary=False) for ir in shores[1:]
-            )
-            crosses = any(
-                segments_intersect(prev, tip, r[i], r[(i + 1) % len(r)]) for r in shores for i in range(len(r))
-            )
-            ok = inside or crosses
+            ok = segment_has_wet_span(prev, tip, shores[0], shores[1:])
             gap = 0.0 if ok else min(point_to_polygon_boundary_dist(tip, r) for r in shores)
         elif kind == "river" and ref in river_wet:
             ok = any(polyline_intersects_polygon([prev, tip], piece) for piece in river_wet[ref])
@@ -4089,35 +4139,42 @@ def validate_master_map(
             if not region_meet(region_of(poly), foot_parts):
                 continue
             label = f"{zid}/{row_id}"
-            if isinstance(receiver, dict):
-                kind, ref = receiver.get("kind"), receiver.get("ref")
-                if kind == "frame_outflow":
-                    if meets_frame(poly):
-                        r08_contacts[label] = "frame_outflow"
-                    else:
-                        r08_errors.append(f"{label}: declared frame_outflow does not meet the continent frame")
-                    continue
-                target = lake_wet.get(ref) if kind == "lake" else river_wet.get(ref) if kind == "river" else None
-                if target is None:
-                    r08_errors.append(f"{label}: declared receiver {kind}:{ref} not found in master map")
-                    continue
-                gap = region_gap(poly, target)
-                if gap <= WET_CONTACT_M:
-                    r08_contacts[label] = f"{kind}:{ref}"
+            if receiver is NO_RECEIVER:
+                # Legacy row: only real wet contact with a master lake or river; never an implicit frame_outflow.
+                gaps = {f"lake:{lid}": region_gap(poly, w) for lid, w in lake_wet.items()}
+                gaps.update({f"river:{rid}": region_gap(poly, w) for rid, w in river_wet.items()})
+                nearest = min(gaps, key=gaps.__getitem__) if gaps else None
+                if nearest is not None and gaps[nearest] <= WET_CONTACT_M:
+                    r08_contacts[label] = nearest
                 else:
-                    r08_errors.append(f"{label}: {gap:.2f} m short of declared receiver {kind}:{ref}")
+                    near_txt = f"nearest {nearest} {gaps[nearest]:.2f} m" if nearest else "no master water"
+                    r08_errors.append(f"{label}: no receiver field and no wet contact ({near_txt})")
                 continue
-            # Legacy row without receiver fields: any master waterbody contact, or the frame as outflow.
-            gaps = {f"lake:{lid}": region_gap(poly, w) for lid, w in lake_wet.items()}
-            gaps.update({f"river:{rid}": region_gap(poly, w) for rid, w in river_wet.items()})
-            nearest = min(gaps, key=gaps.__getitem__) if gaps else None
-            if nearest is not None and gaps[nearest] <= WET_CONTACT_M:
-                r08_contacts[label] = nearest
-            elif meets_frame(poly):
-                r08_contacts[label] = "frame_outflow"
+            kind = receiver.get("kind") if isinstance(receiver, dict) else None
+            ref = receiver.get("ref") if isinstance(receiver, dict) else None
+            if not isinstance(receiver, dict) or kind not in RECEIVER_KINDS or set(receiver) - {"kind", "ref"}:
+                r08_errors.append(f"{label}: malformed receiver {receiver!r} (want {{kind: lake|river|frame_outflow, ref}})")
+                continue
+            if kind == "frame_outflow":
+                if ref is not None:
+                    r08_errors.append(f"{label}: frame_outflow receiver must have ref null, got {ref!r}")
+                elif meets_frame(poly):
+                    r08_contacts[label] = "frame_outflow"
+                else:
+                    r08_errors.append(f"{label}: declared frame_outflow does not meet the continent frame")
+                continue
+            if not isinstance(ref, str):
+                r08_errors.append(f"{label}: {kind} receiver needs a string ref, got {ref!r}")
+                continue
+            target = lake_wet.get(ref) if kind == "lake" else river_wet.get(ref)
+            if target is None:
+                r08_errors.append(f"{label}: declared receiver {kind}:{ref} not found in master map")
+                continue
+            gap = region_gap(poly, target)
+            if gap <= WET_CONTACT_M:
+                r08_contacts[label] = f"{kind}:{ref}"
             else:
-                near_txt = f"nearest {nearest} {gaps[nearest]:.2f} m" if nearest else "no master water"
-                r08_errors.append(f"{label}: no receiver field and no wet contact ({near_txt})")
+                r08_errors.append(f"{label}: {gap:.2f} m short of declared receiver {kind}:{ref}")
     checks.append(
         CheckResult(
             id="MM-R08",

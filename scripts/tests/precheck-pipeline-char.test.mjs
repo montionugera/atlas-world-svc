@@ -122,6 +122,42 @@ test("PRECHECK_FULL=0 section guard: SKIP on a docs-only diff with [gate-skip], 
   }
 });
 
+test("F-429 H1: a studio-cache .md never takes the docs fast path and always runs manifest hygiene (W)", () => {
+  for (const p of ["game-client/studio-cache/notes.md", "Game-Client/Studio-Cache/notes.md"]) {
+    assert.equal(precheck("--print-docs-fastpath-selector", [p]), "FULL", p);
+  }
+  routes(["game-client/studio-cache/notes.md"], Y, N, N);
+  routes(["docs/x.md", "game-client/studio-cache/notes.md"], Y, N, N);
+});
+
+function skipPlan(entry, stubs) {
+  const plan = testPlan(entry);
+  writeFileSync(plan, `${readFileSync(plan, "utf8")}${stubs}\n`);
+  return plan;
+}
+
+test("F-429: a missing Chrome prints [gate-skip] exactly once", () => {
+  const r = gate(
+    skipPlan("atlas explorer: UX + touch probes (F-156)|explorer_probes",
+      "explorer_probes_skip_reason() { return 1; }\npython3() { return 0; }"),
+    { CHROME_BIN: "/nonexistent/chrome", CI: "", PATH: "/usr/bin:/bin" },
+  );
+  assert.equal(r.status, 3, r.stdout);
+  const lines = r.stdout.split("\n").filter((l) => l.startsWith("[gate-skip]"));
+  assert.deepEqual(lines, ["[gate-skip] atlas explorer: UX + touch probes (F-156) explorer Chrome probes: no Chrome found locally (set CHROME_BIN)"]);
+});
+
+test("F-429: a path-skipped Storybook Forge smoke is its own SKIP section with one [gate-skip] line", () => {
+  const r = gate(
+    skipPlan("atlas-world-panels: Forge smoke (F-053)|storybook_smoke",
+      'storybook_smoke_skip_reason() { echo "storybook Forge smoke: no change under its inputs"; }'),
+  );
+  assert.equal(r.status, 3, r.stdout);
+  assert.match(r.stdout, /atlas-world-panels: Forge smoke \(F-053\) — SKIP/);
+  const lines = r.stdout.split("\n").filter((l) => l.startsWith("[gate-skip]"));
+  assert.deepEqual(lines, ["[gate-skip] atlas-world-panels: Forge smoke (F-053) storybook Forge smoke: no change under its inputs"]);
+});
+
 test("cold cache + unreachable studio: the studio step FAILS loudly (exit 1)", () => {
   const r = gate(testPlan("studio|studio_pull_required"));
   assert.equal(r.status, 1, r.stdout);

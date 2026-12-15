@@ -267,7 +267,7 @@ esac
 # F-310: fail-closed docs/config-only fast path selector.
 # Eligible only when at least one path is present, EVERY path is .claude/team-org.json
 # or a pure repo *.md (excluding .md files read by Gate 1: art-source/LICENSES.md,
-# content/**, combat-lab spec, and any server-rs Rust include). F-429: .gitignore takes
+# content/**, game-client/studio-cache/** (check W), combat-lab spec, and any server-rs Rust include). F-429: .gitignore takes
 # full Gate 1, where manifest hygiene runs the studio-cache guard (studio-pull.test.mjs).
 docs_fastpath_paths_eligible() {
   local paths="$1" path lower count=0
@@ -281,6 +281,7 @@ docs_fastpath_paths_eligible() {
     esac
     lower=$(printf '%s' "$path" | tr '[:upper:]' '[:lower:]')
     case "$lower" in
+      game-client/studio-cache/*|\
       art-source/licenses.md|\
       docs/superpowers/decisions/2026-10-18-e004-world-model-decision.md|\
       docs/superpowers/specs/2026-07-30-combat-stat-model-design.md)
@@ -619,15 +620,20 @@ storybook_smoke_skip_reason() {
   local changed
   changed=$(changed_paths) || return 1
   grep -qE "$STORYBOOK_SMOKE_PATHS" <<<"$changed" && return 1
-  echo "[gate-skip] storybook smoke no change under its inputs since gate base (CI still runs it; ATLAS_FORCE_STORYBOOK_SMOKE=1 forces)"
+  echo "storybook Forge smoke: no change under its inputs since gate base (CI still runs it; ATLAS_FORCE_STORYBOOK_SMOKE=1 forces)"
 }
 
 storybook_tests() {
   # F-038: taxonomy resolution, thumb-index join, verdict store. Pure modules,
   # so they run here with no browser and no Blender.
-  # F-053: plus the headless Forge smoke (skips loudly, exit 0, with no Chrome).
-  ( cd "$REPO_ROOT" && node --test --test-concurrency="$ATLAS_MAX_WORKERS" atelier/atlas-world-panels/tests/*.test.mjs ) || return 1
-  ( cd "$REPO_ROOT" && storybook_smoke_skip_reason ) && return 0
+  ( cd "$REPO_ROOT" && node --test --test-concurrency="$ATLAS_MAX_WORKERS" atelier/atlas-world-panels/tests/*.test.mjs )
+}
+
+# F-053: the headless Forge smoke (skips loudly, exit 0, with no Chrome). F-429: its own section,
+# so a path-skip reads SKIP with one [gate-skip] line instead of hiding inside the module-test PASS.
+storybook_smoke() {
+  local skip
+  if skip=$(cd "$REPO_ROOT" && storybook_smoke_skip_reason); then SKIP_REASON="$skip"; return "$SKIP_RC"; fi
   ( cd "$REPO_ROOT" && node atelier/atlas-world-panels/tests/smoke/run.mjs )
 }
 
@@ -755,8 +761,7 @@ explorer_probes() {
   if [ -z "$chrome" ]; then
     # fail closed in CI: a skipped probe there would hide B1-B7 regressions
     if [ -n "${CI:-}" ]; then echo "explorer Chrome probes FAILED: no Chrome found in CI (set CHROME_BIN)"; return 1; fi
-    echo "[gate-skip] explorer Chrome probes no Chrome found locally (set CHROME_BIN)"
-    SKIP_REASON="no Chrome found locally (set CHROME_BIN)"
+    SKIP_REASON="explorer Chrome probes: no Chrome found locally (set CHROME_BIN)"
     return "$SKIP_RC"
   fi
   export CHROME_BIN="$chrome"
@@ -870,6 +875,7 @@ GROUP_node=(
 )
 GROUP_explorer=(
   "atlas-world-panels: node --test suite|storybook_tests"
+  "atlas-world-panels: Forge smoke (F-053)|storybook_smoke"
   "atlas web: node --test suite|atlas_web_tests"
   "scale law docs + Observatory lineup (F-409)|scale_law_docs"
   "studio maps: layer-count lint + legacy denylist (F-312)|studio_maps_contract"
@@ -896,6 +902,7 @@ SERIAL_PLAN=(
   "disk hygiene: raw-blob guard + cargo target tests (F-316)|disk_hygiene_tests"
   "art-forge: node --test suite|art_forge_tests"
   "atlas-world-panels: node --test suite|storybook_tests"
+  "atlas-world-panels: Forge smoke (F-053)|storybook_smoke"
   "map-builder: node --test suite|map_builder_tests"
   "env camera parity (F-232)|env_cam_parity_tests"
   "M6 kit gates (F-234)|m6_kit_tests"

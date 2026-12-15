@@ -142,6 +142,7 @@ test("selector: returns FULL for art-source/LICENSES.md and Gate-1-read markdown
   for (const p of [
     "art-source/LICENSES.md",
     "art-source/licenses.md",
+    "game-client/studio-cache/notes.md",
     "./art-source/LICENSES.md",
     "docs/superpowers/decisions/2026-10-18-e004-world-model-decision.md",
     "docs/superpowers/specs/2026-07-30-combat-stat-model-design.md",
@@ -156,6 +157,17 @@ test("selector (F-429): .gitignore is never fast-path eligible, alone or mixed",
   assert.equal(select(".gitignore\n"), "FULL");
   assert.equal(select("CLAUDE.md\n.gitignore\n"), "FULL");
   assert.equal(select(".claude/team-org.json\n.gitignore\nCLAUDE.md\n"), "FULL");
+});
+
+test("selector (F-429 H1): game-client/studio-cache/*.md is FULL and still runs manifest hygiene (W)", () => {
+  assert.equal(select("game-client/studio-cache/notes.md\n"), "FULL");
+  assert.equal(select("CLAUDE.md\nGame-Client/Studio-Cache/notes.md\n"), "FULL");
+  const r = spawnSync("bash", [SCRIPT, "--print-sub-gates"], {
+    cwd: ROOT, input: "game-client/studio-cache/notes.md\n", encoding: "utf8", timeout: 10000,
+    env: { ...process.env, PRECHECK_FULL: "0" },
+  });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^manifest_hygiene_gate=YES$/m);
 });
 
 test("selector: returns FULL for mixed diffs and non-matching config/doc paths", () => {

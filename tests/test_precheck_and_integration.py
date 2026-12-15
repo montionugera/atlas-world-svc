@@ -185,7 +185,8 @@ def test_precheck_gitignore_is_not_docs_fastpath() -> None:
 def test_precheck_emits_gate_skip_and_wires_master_map() -> None:
     text = PRECHECK.read_text(encoding="utf-8")
     assert 'echo "[gate-skip] $name ${SKIP_REASON:-no reason given}"' in text
-    assert '[gate-skip] explorer Chrome probes no Chrome found locally' in text
+    assert 'SKIP_REASON="explorer Chrome probes: no Chrome found locally (set CHROME_BIN)"' in text
+    assert text.count('echo "[gate-skip]') == 1, "only run_section prints [gate-skip]"
     body = re.search(r"^studio_hierarchy\(\) \{.*?^\}", text, re.S | re.M)
     assert body, "studio_hierarchy not found"
     assert "scripts/master_map/validate_master_map.py" in body.group(0)
@@ -210,3 +211,11 @@ def test_gate2_null_bundle_sha_fails(tmp_path: Path) -> None:
     r = _gate2(release)
     assert r.returncode == 1, r.stdout + r.stderr
     assert "❌ atlas-character-forge: origin/main contracts.lock.json has no 64-hex bundleSha256" in r.stdout
+
+
+def test_precheck_studio_cache_md_is_not_docs_fastpath() -> None:
+    r = subprocess.run(
+        ["bash", str(PRECHECK), "--print-docs-fastpath-selector"], input="game-client/studio-cache/notes.md\n",
+        capture_output=True, text=True, timeout=20, check=True,
+    )
+    assert r.stdout.strip() == "FULL"
