@@ -2,6 +2,7 @@
 // T1-02 (F-426): promote a GLB into Asset Studio and the manifest, or verify a promoted key is served.
 import { createHash } from "node:crypto";
 import { readFileSync, realpathSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -11,6 +12,9 @@ import { loadConfig } from "../atelier/asset-forge/validate.mjs";
 import { checkEntryV2Fields, V2_FIELDS, VISIBILITY } from "./lib/entry-v2-fields.mjs";
 import { isSha, STUDIO_CLIENT, studioUrl } from "./lib/studio-pull.mjs";
 import { studioToken } from "./lib/studio-token.mjs";
+
+const assetForgeRequire = createRequire(new URL("../atelier/asset-forge/package.json", import.meta.url));
+const { NodeIO } = assetForgeRequire("@gltf-transform/core");
 
 const DEST_NAME = /^[a-z0-9_]+\.glb$/;
 const RIGHTS = ["owned", "licensed", "restricted", "reference"]; // least to most strict
@@ -32,23 +36,43 @@ const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const isText = (v) => typeof v === "string" && v.trim() !== "";
 const isValidAssetId = (v) => isText(v) && v !== "." && v !== ".." && !/[/?#\\]/.test(v);
 
-export function assertValidGlb(bytes) {
+export async function assertValidGlb(bytes) {
   if (!Buffer.isBuffer(bytes) || bytes.length < 20) throw new Error("glb: file is too small to be a valid GLB");
   if (bytes.readUInt32LE(0) !== GLB_MAGIC) throw new Error("glb: invalid magic header (expected binary glTF)");
   if (bytes.readUInt32LE(4) !== 2) throw new Error(`glb: unsupported glTF version ${bytes.readUInt32LE(4)} (expected 2)`);
   if (bytes.readUInt32LE(8) !== bytes.length) throw new Error("glb: header length does not match file size");
-  const jsonLen = bytes.readUInt32LE(12);
-  if (bytes.readUInt32LE(16) !== GLB_JSON_CHUNK || jsonLen === 0 || 20 + jsonLen > bytes.length) {
-    throw new Error("glb: invalid or truncated JSON chunk");
+  let offset = 12;
+  let chunkIndex = 0;
+  while (offset < bytes.length) {
+    if (offset + 8 > bytes.length) throw new Error("glb: truncated chunk header");
+    const chunkLen = bytes.readUInt32LE(offset);
+    const chunkType = bytes.readUInt32LE(offset + 4);
+    if (chunkLen % 4 !== 0 || offset + 8 + chunkLen > bytes.length) {
+      throw new Error(`glb: chunk ${chunkIndex} has invalid or out-of-bounds length ${chunkLen}`);
+    }
+    if (chunkIndex === 0) {
+      if (chunkType !== GLB_JSON_CHUNK || chunkLen === 0) throw new Error("glb: first chunk must be non-empty JSON");
+      let doc;
+      try {
+        doc = JSON.parse(bytes.subarray(offset + 8, offset + 8 + chunkLen).toString("utf8"));
+      } catch (err) {
+        throw new Error(`glb: JSON chunk is not valid JSON (${err.message})`);
+      }
+      if (!doc || typeof doc !== "object" || Array.isArray(doc) || !doc.asset || typeof doc.asset !== "object") {
+        throw new Error("glb: JSON chunk is missing glTF asset header");
+      }
+      if (typeof doc.asset.version !== "string" || !doc.asset.version.startsWith("2.")) {
+        throw new Error(`glb: unsupported glTF asset.version '${doc.asset.version}' (expected 2.x)`);
+      }
+    }
+    offset += 8 + chunkLen;
+    chunkIndex += 1;
   }
-  let doc;
+  if (offset !== bytes.length) throw new Error("glb: trailing bytes after final chunk");
   try {
-    doc = JSON.parse(bytes.subarray(20, 20 + jsonLen).toString("utf8"));
+    await new NodeIO().readBinary(Uint8Array.from(bytes));
   } catch (err) {
-    throw new Error(`glb: JSON chunk is not valid JSON (${err.message})`);
-  }
-  if (!doc || typeof doc !== "object" || Array.isArray(doc) || !doc.asset || typeof doc.asset !== "object") {
-    throw new Error("glb: JSON chunk is missing glTF asset header");
+    throw new Error(`glb: failed to decode binary glTF (${err.message})`);
   }
 }
 
@@ -140,7 +164,7 @@ async function findBySha(fetchImpl, token, baseUrl, want) {
 }
 
 /** Everything that can be refused from the arguments and the local file, before any network or disk write. */
-function prepare(opts) {
+async function prepare(opts) {
   const { glb, key, kind, tag, sourceCommit, verdict, rights, licence, author, visibility } = opts;
   if (!glb) throw new Error("a GLB path is required");
   const resolved = [path.resolve(glb)];
@@ -165,7 +189,7 @@ function prepare(opts) {
   if (config.kinds[kind].modular) failures.push(...checkSlotMeta(kind, slot, config));
   if (failures.length) throw new Error(failures.join("; "));
   const bytes = readFileSync(glb);
-  assertValidGlb(bytes);
+  await assertValidGlb(bytes);
   return { bytes, expectedSha: sha256(bytes), destName, slot };
 }
 
@@ -175,7 +199,7 @@ export async function promoteGlb(opts, deps = {}) {
     baseUrl = studioUrl(), log = console.log,
   } = deps;
   const { glb, key, kind, tag, sourceCommit, verdict, rights, licence, author, visibility, dryRun = false } = opts;
-  const { bytes, expectedSha, destName, slot } = prepare(opts);
+  const { bytes, expectedSha, destName, slot } = await prepare(opts);
   const root = deps.root ?? repoRoot();
   const token = tokenFn();
   if (!token) throw new Error("no Asset Studio token (STUDIO_TOKEN unset and the kubectl route failed)");

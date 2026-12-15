@@ -335,20 +335,54 @@ test("H1: redirects and unverified verdict responses are rejected on studio and 
   assert.equal(await checkLive(() => redirectedOk), 1);
 });
 
-test("H2: non-GLB (e.g. PNG) and corrupt GLB bytes are rejected before any network call", async () => {
+test("H2: non-GLB (e.g. PNG) and corrupt GLB bytes are rejected before any token or network call", async () => {
   const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1]);
   const badMagic = Buffer.alloc(24, 0);
   const badLen = Buffer.from(GLB);
   badLen.writeUInt32LE(GLB.length + 4, 8);
-  for (const payload of [png, badMagic, badLen]) {
+
+  // Case A: remove BIN chunk and fix total header length while leaving JSON buffer.byteLength intact.
+  const jsonLen = GLB.readUInt32LE(12);
+  const binOffset = 20 + jsonLen;
+  const missingBin = Buffer.from(GLB.subarray(0, binOffset));
+  missingBin.writeUInt32LE(missingBin.length, 8);
+
+  // Case B: declare BIN chunk length larger than available bytes.
+  const badBinLen = Buffer.from(GLB);
+  badBinLen.writeUInt32LE(badBinLen.readUInt32LE(binOffset) + 4, binOffset);
+
+  // Case C: set asset.version to "1.0" inside JSON chunk while keeping valid chunk/total lengths.
+  const doc = JSON.parse(GLB.subarray(20, binOffset).toString("utf8"));
+  doc.asset.version = "1.0";
+  let rawJson = Buffer.from(JSON.stringify(doc), "utf8");
+  const pad = (4 - (rawJson.length % 4)) % 4;
+  if (pad) rawJson = Buffer.concat([rawJson, Buffer.alloc(pad, 0x20)]);
+  const jsonChunkHdr = Buffer.alloc(8);
+  jsonChunkHdr.writeUInt32LE(rawJson.length, 0);
+  jsonChunkHdr.writeUInt32LE(0x4e4f534a, 4);
+  const binChunk = GLB.subarray(binOffset);
+  const v1Glb = Buffer.concat([Buffer.from(GLB.subarray(0, 12)), jsonChunkHdr, rawJson, binChunk]);
+  v1Glb.writeUInt32LE(v1Glb.length, 8);
+
+  const cases = [
+    ["png", png],
+    ["badMagic", badMagic],
+    ["badLen", badLen],
+    ["missingBin", missingBin],
+    ["badBinLen", badBinLen],
+    ["v1Asset", v1Glb],
+  ];
+  for (const [label, payload] of cases) {
     for (const flags of [[], ["--dry-run"]]) {
       const box = sandbox();
       writeFileSync(box.glb, payload);
       const fake = studio();
-      const r = await run(box, fake, { flags });
-      assert.equal(r.code, 1);
-      assert.match(r.errors, /glb: /);
-      assert.equal(fake.calls.length, 0);
+      let tokenCalls = 0;
+      const r = await run(box, fake, { flags, deps: { tokenFn: () => { tokenCalls++; return "tok"; } } });
+      assert.equal(r.code, 1, `${label} ${flags}`);
+      assert.match(r.errors, /glb: /, `${label} ${flags}`);
+      assert.equal(tokenCalls, 0, `${label} ${flags}`);
+      assert.equal(fake.calls.length, 0, `${label} ${flags}`);
       untouched(box);
       noCache(box);
     }
