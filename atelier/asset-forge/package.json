@@ -1,6 +1,7 @@
 {
   "name": "@atlas/asset-forge",
   "private": true,
+  "packageManager": "pnpm@10.13.1",
   "type": "module",
   "scripts": {
     "pretest": "node tests/make-fixtures.mjs",
