@@ -3186,5 +3186,11 @@
     "title": "Sync 6 mob/npc character sheet tiers to bespoke (F-412 Gate 2 fix)",
     "created_at": "2026-12-15T02:48:17.434825+00:00",
     "promoted_to": "F-427"
+  },
+  {
+    "id": "I-517",
+    "title": "Promote 6 Track 2 owned weapons to Asset Studio and manifest",
+    "created_at": "2026-12-15T03:57:11.571567+00:00",
+    "promoted_to": null
   }
 ]
