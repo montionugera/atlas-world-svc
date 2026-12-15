@@ -20,6 +20,18 @@ const gltfValidator = assetForgeRequire("gltf-validator");
 
 const DEST_NAME = /^[a-z0-9_]+\.glb$/;
 const RIGHTS = ["owned", "licensed", "restricted", "reference"]; // least to most strict
+export const STUDIO_KIND_BY_FORGE_KIND = Object.freeze({
+  weapon: "prop",
+  character: "creature",
+  mvpBoss: "creature",
+  pipelineCharacter: "creature",
+  h1Vrm: "creature",
+  humanoidMob: "creature",
+  modularBase: "creature",
+  outfitPart: "creature",
+  hairPart: "creature",
+  wholeBodyOutfit: "creature",
+});
 const RESERVED_SLOT_KEYS = ["scene", "source", "license", "tier", "kind", "pull", "gen", "anims"];
 // Mirrors SLOT_FIELDS in atelier/asset-forge/intake.mjs, which does not export it; the test pins the two.
 export const SLOT_FIELDS = ["slot", "hideBodyRegions", "attachBone", "baseSkeleton", "cappedScalp", "faceMaterial", "rights", ...V2_FIELDS];
@@ -236,7 +248,8 @@ export async function promoteGlb(opts, deps = {}) {
     if (!asset) {
       const form = new FormData();
       form.append("file", new Blob([bytes]), path.basename(glb));
-      const fields = { name: key, kind, tags: JSON.stringify([tag]), rights, licence, author, originNote: sourceCommit };
+      const studioKind = STUDIO_KIND_BY_FORGE_KIND[kind] ?? kind;
+      const fields = { name: key, kind: studioKind, tags: JSON.stringify([tag]), rights, licence, author, originNote: sourceCommit };
       for (const [k, v] of Object.entries(fields)) if (v !== undefined) form.append(k, v);
       const body = await callJson(fetchImpl, token, `${baseUrl}/v1/library/assets/upload?clientId=${STUDIO_CLIENT}`,
         { method: "POST", body: form, timeout: UPLOAD_MS });

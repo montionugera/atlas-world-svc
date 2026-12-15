@@ -111,6 +111,7 @@ test("new asset: multipart upload carries the rights fields, then verdict", asyn
   assert.equal(r.code, 0, r.errors);
   assert.deepEqual(fake.writes().map((c) => c.method), ["POST", "PUT"]);
   const form = fake.writes()[0].init.body;
+  assert.equal(form.get("kind"), "prop");
   assert.equal(form.get("tags"), '["t1"]');
   assert.equal(form.get("rights"), "owned");
   assert.equal(form.get("licence"), "own work");
