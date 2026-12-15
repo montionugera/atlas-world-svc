@@ -5589,8 +5589,9 @@
     "title": "Add S4 seed-denylist.sha256 check to scripts/promote-glb.mjs (#590)",
     "from_idea": "I-520",
     "created_at": "2026-12-15T12:50:54.741358+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-15T12:51:05.956507+00:00"
   }
 ]
