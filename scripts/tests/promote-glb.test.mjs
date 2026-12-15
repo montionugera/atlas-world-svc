@@ -36,6 +36,9 @@ async function weaponGlb() {
 }
 const GLB = await weaponGlb();
 const SHA = hash(GLB);
+const EMPTY_DENYLIST = path.join(tmp(), "seed-denylist.sha256");
+writeFileSync(EMPTY_DENYLIST, "");
+process.env.ATLAS_SEED_DENYLIST = EMPTY_DENYLIST;
 
 function sandbox() {
   const root = tmp();

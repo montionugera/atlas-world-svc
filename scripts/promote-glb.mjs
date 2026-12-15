@@ -47,8 +47,29 @@ const FETCH_MS = 30000;
 const UPLOAD_MS = 180000;
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const DEFAULT_SEED_DENYLIST = "/Users/pasitnusso/OpenBot/Agents/agent-8e260a41-83f4-40ff-bedd-b6565fb448da/seed-denylist.sha256";
 const isText = (v) => typeof v === "string" && v.trim() !== "";
 const isValidAssetId = (v) => isText(v) && v !== "." && v !== ".." && !/[/?#\\]/.test(v);
+
+/** S4: refuses a seed-hash artifact; fails closed on a missing, unreadable or malformed denylist. */
+export function assertNotSeedDenied(sha, env = process.env) {
+  const file = isText(env.ATLAS_SEED_DENYLIST) ? env.ATLAS_SEED_DENYLIST : DEFAULT_SEED_DENYLIST;
+  let text;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch (err) {
+    throw new Error(`seed-denylist: cannot read ${file} (${err.code ?? err.message}); refusing to promote`);
+  }
+  const denied = new Set();
+  text.split(/\r?\n/).forEach((raw, i) => {
+    const line = raw.trim();
+    if (line === "" || line.startsWith("#")) return;
+    const token = /^[0-9a-fA-F]{64}(?=\s|$)/.exec(line);
+    if (!token) throw new Error(`seed-denylist: ${file}:${i + 1} is not a 64-hex sha256 entry`);
+    denied.add(token[0].toLowerCase());
+  });
+  if (denied.has(sha.toLowerCase())) throw new Error(`seed-denylist: sha256 ${sha} is a denied seed artifact`);
+}
 
 export async function assertValidGlb(bytes) {
   if (!Buffer.isBuffer(bytes) || bytes.length < 20) throw new Error("glb: file is too small to be a valid GLB");
@@ -189,7 +210,7 @@ async function findBySha(fetchImpl, token, baseUrl, want) {
 }
 
 /** Everything that can be refused from the arguments and the local file, before any network or disk write. */
-async function prepare(opts) {
+async function prepare(opts, env) {
   const { glb, key, kind, tag, sourceCommit, verdict, rights, licence, author, visibility } = opts;
   if (!glb) throw new Error("a GLB path is required");
   const resolved = [path.resolve(glb)];
@@ -215,7 +236,9 @@ async function prepare(opts) {
   if (failures.length) throw new Error(failures.join("; "));
   const bytes = readFileSync(glb);
   await assertValidGlb(bytes);
-  return { bytes, expectedSha: sha256(bytes), destName, slot };
+  const expectedSha = sha256(bytes);
+  assertNotSeedDenied(expectedSha, env);
+  return { bytes, expectedSha, destName, slot };
 }
 
 export async function promoteGlb(opts, deps = {}) {
@@ -224,7 +247,7 @@ export async function promoteGlb(opts, deps = {}) {
     baseUrl = studioUrl(), log = console.log,
   } = deps;
   const { glb, key, kind, tag, sourceCommit, verdict, rights, licence, author, visibility, dryRun = false } = opts;
-  const { bytes, expectedSha, destName, slot } = await prepare(opts);
+  const { bytes, expectedSha, destName, slot } = await prepare(opts, deps.env ?? process.env);
   const root = deps.root ?? repoRoot();
   const token = tokenFn();
   if (!token) throw new Error("no Asset Studio token (STUDIO_TOKEN unset and the kubectl route failed)");
