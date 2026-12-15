@@ -8,8 +8,8 @@
       "id": "kettle-whistle-viaduct",
       "travel_mode": "root_train",
       "world_xy_km": [
-        10.752,
-        4.968
+        11.52,
+        5.498
       ],
       "world_z_m": 34.0,
       "xy_source": "world-godscar-atlas.json world-overview route waypoint [56,46]",
