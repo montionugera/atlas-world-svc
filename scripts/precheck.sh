@@ -498,7 +498,7 @@ client_tests() {
     echo "  run:  (cd client/react-client && pnpm install --frozen-lockfile --ignore-workspace)   — or drop --no-install"
     return 1
   fi
-  (cd "$REPO_ROOT/client/react-client" && CI=true pnpm test -- --maxWorkers="$ATLAS_MAX_WORKERS")
+  (cd "$REPO_ROOT/client/react-client" && CI=true pnpm exec react-scripts test --maxWorkers="$ATLAS_MAX_WORKERS")
 }
 
 # The combat balance model gates itself (G1-G12) and fails on spec staleness.
