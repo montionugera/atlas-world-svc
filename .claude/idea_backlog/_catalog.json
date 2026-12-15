@@ -3180,5 +3180,11 @@
     "title": "T1-02 promote-glb CLI: Asset Studio promote and verify-live",
     "created_at": "2026-12-15T01:26:14.250675+00:00",
     "promoted_to": "F-426"
+  },
+  {
+    "id": "I-516",
+    "title": "Sync 6 mob/npc character sheet tiers to bespoke (F-412 Gate 2 fix)",
+    "created_at": "2026-12-15T02:48:17.434825+00:00",
+    "promoted_to": null
   }
 ]
