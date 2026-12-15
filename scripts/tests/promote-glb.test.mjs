@@ -55,7 +55,10 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 const ASSET = { id: "a1", sha256: SHA, tags: ["t1"], rights: "owned", mediaUrl: "/media/a1.glb" };
 
 // list: assets already in the studio; record: what a by-id refetch returns; uploaded: POST response.
-function studio({ list = [], record = ASSET, uploaded = ASSET, media = GLB, verdictStatus = 200 } = {}) {
+function studio({
+  list = [], record = ASSET, uploaded = ASSET, media = GLB,
+  verdictStatus = 200, verdictBody = { verdict: { sha256: SHA, value: "keep", note: "alle-1" } },
+} = {}) {
   const calls = [];
   const fetchImpl = async (url, init = {}) => {
     const { pathname } = new URL(url);
@@ -63,7 +66,7 @@ function studio({ list = [], record = ASSET, uploaded = ASSET, media = GLB, verd
     calls.push({ method, pathname, init });
     if (pathname === "/v1/library/assets") return json({ items: list, nextCursor: null });
     if (pathname === "/v1/library/assets/upload") return json(uploaded, 201);
-    if (pathname.startsWith("/v1/library/verdicts/")) return json({}, verdictStatus);
+    if (pathname.startsWith("/v1/library/verdicts/")) return json(verdictBody, verdictStatus);
     if (pathname === "/v1/library/assets/a1") return json(record);
     if (pathname === "/media/a1.glb") return new Response(media);
     return json({}, 404);
@@ -296,4 +299,103 @@ test("the CLI itself runs and exits 1 on a refused invocation", () => {
   const r = spawnSync(process.execPath, [cli, "nope.glb"], { encoding: "utf8" });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /promote-glb: --verdict is required/);
+});
+
+test("H1: redirects and unverified verdict responses are rejected on studio and verify-live", async () => {
+  for (const verdictStatus of [301, 302, 303, 307]) {
+    const box = sandbox();
+    const fake = studio({ list: [ASSET], verdictStatus });
+    const r = await run(box, fake);
+    assert.equal(r.code, 1, `status ${verdictStatus}`);
+    assert.match(r.errors, /redirect/);
+    assert.equal(fake.calls.every((c) => c.init.redirect === "manual"), true);
+    untouched(box);
+    noCache(box);
+  }
+  for (const verdictBody of [{}, { verdict: { sha256: "0".repeat(64), value: "keep" } }, { verdict: { sha256: SHA, value: "reject" } }]) {
+    const box = sandbox();
+    const fake = studio({ list: [ASSET], verdictBody });
+    const r = await run(box, fake);
+    assert.equal(r.code, 1, JSON.stringify(verdictBody));
+    assert.match(r.errors, /verdict: unexpected response/);
+    untouched(box);
+    noCache(box);
+  }
+  const box = sandbox();
+  writeFileSync(box.manifest, JSON.stringify({ entries: { [KEY]: { pull: { sha256: SHA } } } }));
+  const seenInit = [];
+  const checkLive = (resFactory) => main(["--verify-live", KEY, "--manifest", box.manifest], {
+    log: () => {}, error: () => {},
+    fetchImpl: async (_url, init) => { seenInit.push(init); return resFactory(); },
+  });
+  assert.equal(await checkLive(() => new Response(GLB, { status: 302 })), 1);
+  assert.equal(seenInit[0]?.redirect, "manual");
+  const redirectedOk = new Response(GLB, { status: 200 });
+  Object.defineProperty(redirectedOk, "redirected", { value: true });
+  assert.equal(await checkLive(() => redirectedOk), 1);
+});
+
+test("H2: non-GLB (e.g. PNG) and corrupt GLB bytes are rejected before any network call", async () => {
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1]);
+  const badMagic = Buffer.alloc(24, 0);
+  const badLen = Buffer.from(GLB);
+  badLen.writeUInt32LE(GLB.length + 4, 8);
+  for (const payload of [png, badMagic, badLen]) {
+    for (const flags of [[], ["--dry-run"]]) {
+      const box = sandbox();
+      writeFileSync(box.glb, payload);
+      const fake = studio();
+      const r = await run(box, fake, { flags });
+      assert.equal(r.code, 1);
+      assert.match(r.errors, /glb: /);
+      assert.equal(fake.calls.length, 0);
+      untouched(box);
+      noCache(box);
+    }
+  }
+});
+
+test("H3: cross-mode CLI flags are rejected before any mutation or fetch", async () => {
+  const box = sandbox();
+  for (const args of [{ manifest: box.manifest }, { "inspector-url": "http://127.0.0.1:4177" }]) {
+    const fake = studio({ list: [ASSET] });
+    const r = await run(box, fake, { args });
+    assert.equal(r.code, 1, JSON.stringify(args));
+    assert.match(r.errors, /only supported with --verify-live/);
+    assert.equal(fake.calls.length, 0);
+    untouched(box);
+  }
+  for (const extra of [["--key", KEY], ["--dry-run"], ["--rights", "owned"]]) {
+    let fetched = 0;
+    const errors = [];
+    const code = await main(["--verify-live", KEY, "--manifest", box.manifest, ...extra], {
+      log: () => {}, error: (m) => errors.push(m),
+      fetchImpl: async () => { fetched++; return new Response(GLB); },
+    });
+    assert.equal(code, 1, extra.join(" "));
+    assert.match(errors.join("\n"), /cannot be used with --verify-live/);
+    assert.equal(fetched, 0);
+  }
+});
+
+test("non-array tags, invalid asset id, and refetched id mismatch fail closed before writes", async () => {
+  for (const patch of [{ tags: "t1" }, { id: "" }, { id: "../evil" }]) {
+    const box = sandbox();
+    const fake = studio({ list: [{ ...ASSET, ...patch }] });
+    assert.equal((await run(box, fake)).code, 1, `reuse ${JSON.stringify(patch)}`);
+    assert.equal(fake.writes().length, 0);
+  }
+  for (const patch of [{ tags: "t1" }, { id: "" }, { id: "a/b" }]) {
+    const box = sandbox();
+    const fake = studio({ uploaded: { ...ASSET, ...patch } });
+    assert.equal((await run(box, fake)).code, 1, `upload ${JSON.stringify(patch)}`);
+    assert.deepEqual(fake.writes().map((c) => c.method), ["POST"]);
+    untouched(box);
+  }
+  const box = sandbox();
+  const r = await run(box, studio({ list: [ASSET], record: { ...ASSET, id: "other-id" } }));
+  assert.equal(r.code, 1);
+  assert.match(r.errors, /pin: record id/);
+  untouched(box);
+  noCache(box);
 });

@@ -17,12 +17,40 @@ const RIGHTS = ["owned", "licensed", "restricted", "reference"]; // least to mos
 const RESERVED_SLOT_KEYS = ["scene", "source", "license", "tier", "kind", "pull", "gen", "anims"];
 // Mirrors SLOT_FIELDS in atelier/asset-forge/intake.mjs, which does not export it; the test pins the two.
 export const SLOT_FIELDS = ["slot", "hideBodyRegions", "attachBone", "baseSkeleton", "cappedScalp", "faceMaterial", "rights", ...V2_FIELDS];
+const VERIFY_ONLY_FLAGS = ["manifest", "inspector-url"];
+const PROMOTE_ONLY_FLAGS = [
+  "key", "kind", "tag", "source-commit", "verdict", "rights",
+  "licence", "author", "slot", "visibility", "dest-name", "dry-run",
+];
+const GLB_MAGIC = 0x46546c67;
+const GLB_JSON_CHUNK = 0x4e4f534a;
 const INSPECTOR_URL = "http://127.0.0.1:4177";
 const FETCH_MS = 30000;
 const UPLOAD_MS = 180000;
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const isText = (v) => typeof v === "string" && v.trim() !== "";
+const isValidAssetId = (v) => isText(v) && v !== "." && v !== ".." && !/[/?#\\]/.test(v);
+
+export function assertValidGlb(bytes) {
+  if (!Buffer.isBuffer(bytes) || bytes.length < 20) throw new Error("glb: file is too small to be a valid GLB");
+  if (bytes.readUInt32LE(0) !== GLB_MAGIC) throw new Error("glb: invalid magic header (expected binary glTF)");
+  if (bytes.readUInt32LE(4) !== 2) throw new Error(`glb: unsupported glTF version ${bytes.readUInt32LE(4)} (expected 2)`);
+  if (bytes.readUInt32LE(8) !== bytes.length) throw new Error("glb: header length does not match file size");
+  const jsonLen = bytes.readUInt32LE(12);
+  if (bytes.readUInt32LE(16) !== GLB_JSON_CHUNK || jsonLen === 0 || 20 + jsonLen > bytes.length) {
+    throw new Error("glb: invalid or truncated JSON chunk");
+  }
+  let doc;
+  try {
+    doc = JSON.parse(bytes.subarray(20, 20 + jsonLen).toString("utf8"));
+  } catch (err) {
+    throw new Error(`glb: JSON chunk is not valid JSON (${err.message})`);
+  }
+  if (!doc || typeof doc !== "object" || Array.isArray(doc) || !doc.asset || typeof doc.asset !== "object") {
+    throw new Error("glb: JSON chunk is missing glTF asset header");
+  }
+}
 
 export function deriveDestName(key, destName) {
   const name = destName ?? `${String(key).split(":").pop().toLowerCase().replace(/[^a-z0-9_]/g, "_")}.glb`;
@@ -63,11 +91,15 @@ function checkRights(actual, requested, where) {
 /** Fails closed when intake() refetches the asset record and it no longer matches what was approved. */
 export function createPinnedFetch(fetchImpl, { assetId, expectedSha, expectedTag, expectedRights }) {
   const recordPath = `/v1/library/assets/${encodeURIComponent(assetId)}`;
-  return async (url, init) => {
-    const res = await fetchImpl(url, init);
+  return async (url, init = {}) => {
+    const res = await fetchImpl(url, { ...init, redirect: "manual" });
+    if (res.redirected || (res.status >= 300 && res.status < 400)) {
+      throw new Error(`pin: unexpected redirect http ${res.status} for ${new URL(url).pathname}`);
+    }
     if (!new URL(url).pathname.endsWith(recordPath) || !res.ok) return res;
     const body = await res.clone().json();
     const rec = body.asset ?? body;
+    if (rec.id !== assetId) throw new Error(`pin: record id '${rec.id}' != '${assetId}'`);
     if (rec.sha256 !== expectedSha) throw new Error(`pin: record sha256 ${rec.sha256} != ${expectedSha}`);
     if (!Array.isArray(rec.tags) || !rec.tags.includes(expectedTag)) throw new Error(`pin: record lost tag ${expectedTag}`);
     if (rec.rights !== expectedRights) throw new Error(`pin: record rights '${rec.rights}' != '${expectedRights}'`);
@@ -79,9 +111,13 @@ async function callJson(fetchImpl, token, url, { method = "GET", body, headers =
   const res = await fetchImpl(url, {
     method,
     body,
+    redirect: "manual",
     headers: { authorization: `Bearer ${token}`, ...headers },
     signal: AbortSignal.timeout(timeout),
   });
+  if (res.redirected || (res.status >= 300 && res.status < 400)) {
+    throw new Error(`studio: ${method} ${new URL(url).pathname} -> unexpected redirect http ${res.status}`);
+  }
   if (!res.ok) throw new Error(`studio: ${method} ${new URL(url).pathname} -> http ${res.status}`);
   return res.json();
 }
@@ -129,6 +165,7 @@ function prepare(opts) {
   if (config.kinds[kind].modular) failures.push(...checkSlotMeta(kind, slot, config));
   if (failures.length) throw new Error(failures.join("; "));
   const bytes = readFileSync(glb);
+  assertValidGlb(bytes);
   return { bytes, expectedSha: sha256(bytes), destName, slot };
 }
 
@@ -145,7 +182,8 @@ export async function promoteGlb(opts, deps = {}) {
 
   let asset = await findBySha(fetchImpl, token, baseUrl, expectedSha);
   if (asset) {
-    if (!asset.tags?.includes(tag)) throw new Error(`asset ${asset.id} has this sha256 but not tag ${tag}`);
+    if (!isValidAssetId(asset.id)) throw new Error(`reuse: asset has invalid id '${asset.id}'`);
+    if (!Array.isArray(asset.tags) || !asset.tags.includes(tag)) throw new Error(`asset ${asset.id} has this sha256 but not tag ${tag}`);
     checkRights(asset.rights, rights, `asset ${asset.id}`);
     log(`reuse: asset ${asset.id} sha256 ${expectedSha}`);
   }
@@ -166,17 +204,21 @@ export async function promoteGlb(opts, deps = {}) {
       const body = await callJson(fetchImpl, token, `${baseUrl}/v1/library/assets/upload?clientId=${STUDIO_CLIENT}`,
         { method: "POST", body: form, timeout: UPLOAD_MS });
       asset = body.asset ?? body;
-      if (!asset.id) throw new Error("upload: response has no asset id");
+      if (!isValidAssetId(asset.id)) throw new Error(`upload: response has invalid asset id '${asset.id}'`);
       if (asset.sha256 !== expectedSha) throw new Error(`upload: server sha256 ${asset.sha256} != ${expectedSha}`);
-      if (!asset.tags?.includes(tag)) throw new Error(`upload: server dropped tag ${tag}`);
+      if (!Array.isArray(asset.tags) || !asset.tags.includes(tag)) throw new Error(`upload: server dropped tag ${tag}`);
       checkRights(asset.rights, rights, `uploaded asset ${asset.id}`);
       log(`upload: asset ${asset.id} sha256 ${expectedSha}`);
     }
-    await callJson(fetchImpl, token, `${baseUrl}/v1/library/verdicts/${expectedSha}?clientId=${STUDIO_CLIENT}`, {
+    const verdictBody = await callJson(fetchImpl, token, `${baseUrl}/v1/library/verdicts/${expectedSha}?clientId=${STUDIO_CLIENT}`, {
       method: "PUT",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ value: "keep", note: verdict }),
     });
+    const savedVerdict = verdictBody?.verdict ?? verdictBody;
+    if (savedVerdict?.sha256 !== expectedSha || savedVerdict?.value !== "keep") {
+      throw new Error(`verdict: unexpected response for ${expectedSha} (value='${savedVerdict?.value}', sha256='${savedVerdict?.sha256}')`);
+    }
     log(`verdict: keep ${expectedSha}`);
   }
 
@@ -203,8 +245,8 @@ export async function verifyLive(key, deps = {}) {
   const want = JSON.parse(readFileSync(manifestPath, "utf8")).entries?.[key]?.pull?.sha256;
   if (!isSha(want)) throw new Error(`verify-live: entries["${key}"].pull.sha256 is missing or not 64 lowercase hex`);
   const url = `${inspectorUrl.replace(/\/$/, "")}/assets/world/game-client/studio-cache/${want}.glb`;
-  const res = await fetchImpl(url, { signal: AbortSignal.timeout(FETCH_MS) });
-  if (res.status !== 200) throw new Error(`verify-live: ${url} -> http ${res.status}`);
+  const res = await fetchImpl(url, { redirect: "manual", signal: AbortSignal.timeout(FETCH_MS) });
+  if (res.redirected || res.status !== 200) throw new Error(`verify-live: ${url} -> http ${res.status}`);
   const got = sha256(Buffer.from(await res.arrayBuffer()));
   if (got !== want) throw new Error(`verify-live: served sha256 ${got} != manifest ${want}`);
   log(`verify-live: ${key} OK ${want}`);
@@ -225,12 +267,18 @@ export async function main(argv, deps = {}) {
     const { values: v, positionals } = parseArgs({ args: argv, options: OPTIONS, allowPositionals: true });
     if (v["verify-live"] !== undefined) {
       if (positionals.length) throw new Error("--verify-live takes no GLB path");
+      for (const flag of PROMOTE_ONLY_FLAGS) {
+        if (v[flag] !== undefined) throw new Error(`--${flag} cannot be used with --verify-live`);
+      }
       await verifyLive(v["verify-live"], {
         ...deps,
         manifest: v.manifest,
         inspectorUrl: v["inspector-url"] ?? env.ATLAS_INSPECTOR_URL ?? INSPECTOR_URL,
       });
     } else {
+      for (const flag of VERIFY_ONLY_FLAGS) {
+        if (v[flag] !== undefined) throw new Error(`--${flag} is only supported with --verify-live`);
+      }
       if (positionals.length !== 1) {
         throw new Error("usage: promote-glb <glb> --key --kind --tag --source-commit --verdict --rights [...] | --verify-live <key>");
       }
