@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { Document, NodeIO } from "../../atelier/asset-forge/node_modules/@gltf-transform/core/dist/index.js";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,8 +24,6 @@ after(() => TMP.forEach((d) => rmSync(d, { recursive: true, force: true })));
 
 // The smallest GLB that passes the real `weapon` rules.
 async function weaponGlb() {
-  const require = createRequire(new URL("../../atelier/asset-forge/package.json", import.meta.url));
-  const { Document, NodeIO } = require("@gltf-transform/core");
   const doc = new Document();
   const buffer = doc.createBuffer();
   const position = doc.createAccessor().setType("VEC3").setBuffer(buffer)
