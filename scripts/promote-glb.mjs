@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { checkAnims, checkSlotMeta, intake } from "../atelier/asset-forge/intake.mjs";
+import { checkAnims, checkSlotMeta, defaultAnimsFor, intake } from "../atelier/asset-forge/intake.mjs";
 import { repoRoot } from "../atelier/asset-forge/lib/manifest.mjs";
 import { loadConfig } from "../atelier/asset-forge/validate.mjs";
 import { checkEntryV2Fields, V2_FIELDS, VISIBILITY } from "./lib/entry-v2-fields.mjs";
@@ -209,6 +209,21 @@ async function findBySha(fetchImpl, token, baseUrl, want) {
   return null;
 }
 
+/** Mirrors validate.mjs step 4: every required state, plus each optional state the map names, resolves to clips in the GLB. */
+function assertClipsPresent(gltf, clipMap, kindConfig) {
+  const clips = (gltf.animations ?? []).map((a) => a?.name).filter((n) => typeof n === "string" && n !== "");
+  const optionalMapped = (kindConfig.optionalStates ?? []).filter((s) => clipMap[s] != null);
+  for (const state of [...(kindConfig.requiredStates ?? []), ...optionalMapped]) {
+    const mapped = clipMap[state];
+    if (mapped == null || mapped === "" || (Array.isArray(mapped) && mapped.length === 0)) {
+      throw new Error(`anims: required state '${state}' has no clip`);
+    }
+    for (const clip of [mapped].flat()) {
+      if (!clips.includes(clip)) throw new Error(`anims: '${state}' references missing GLB clip '${clip}'`);
+    }
+  }
+}
+
 /** Everything that can be refused from the arguments and the local file, before any network or disk write. */
 async function prepare(opts, denylistPath) {
   const { glb, key, kind, tag, sourceCommit, verdict, rights, licence, author, visibility } = opts;
@@ -230,21 +245,24 @@ async function prepare(opts, denylistPath) {
   const destName = deriveDestName(key, opts.destName);
   const slot = validateSlotJson(opts.slot, { sourceCommit, visibility });
   let anims;
-  if (opts.anims !== undefined) {
+  if (opts.anims != null) {
     let parsed;
     try { parsed = typeof opts.anims === "string" ? JSON.parse(opts.anims) : opts.anims; } catch (err) {
       throw new Error(`--anims must be valid JSON (${err.message})`);
     }
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    if (parsed !== null && (typeof parsed !== "object" || Array.isArray(parsed))) {
       throw new Error("--anims must be a JSON object");
     }
-    anims = parsed;
+    anims = parsed ?? undefined;
   }
   const config = loadConfig();
   if (!Object.hasOwn(config.kinds, kind)) throw new Error(`--kind: unknown kind '${kind}'`);
-  if (anims != null) {
-    if (config.kinds[kind].modular) throw new Error(`anims: ${kind} carries no clips; anims must be null`);
-    const animsFailure = checkAnims(anims, config.kinds[kind]);
+  const kindConfig = config.kinds[kind];
+  // Same default intake() applies, so prepare refuses exactly what intake would.
+  const effectiveAnims = anims ?? defaultAnimsFor(kind, config);
+  if (effectiveAnims != null) {
+    if (kindConfig.modular) throw new Error(`anims: ${kind} carries no clips; anims must be null`);
+    const animsFailure = checkAnims(effectiveAnims, kindConfig);
     if (animsFailure) throw new Error(animsFailure);
   }
   const failures = checkEntryV2Fields({ ...slot, sourceCommit });
@@ -252,14 +270,7 @@ async function prepare(opts, denylistPath) {
   if (failures.length) throw new Error(failures.join("; "));
   const bytes = readFileSync(glb);
   const gltf = await assertValidGlb(bytes);
-  if (anims != null) {
-    const clips = new Set((gltf.animations ?? []).map((a) => a?.name));
-    for (const [state, v] of Object.entries(anims)) {
-      for (const clip of [v].flat()) {
-        if (!clips.has(clip)) throw new Error(`anims: '${state}' references missing GLB clip '${clip}'`);
-      }
-    }
-  }
+  if (!kindConfig.modular) assertClipsPresent(gltf, effectiveAnims ?? kindConfig.defaultClipMap ?? config.defaultClipMap ?? {}, kindConfig);
   const expectedSha = sha256(bytes);
   assertNotSeedDenied(expectedSha, denylistPath);
   return { bytes, expectedSha, destName, slot, anims };

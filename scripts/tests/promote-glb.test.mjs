@@ -8,7 +8,7 @@ import { Document, NodeIO } from "../../atelier/asset-forge/node_modules/@gltf-t
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkSlotMeta } from "../../atelier/asset-forge/intake.mjs";
+import { checkSlotMeta, intake } from "../../atelier/asset-forge/intake.mjs";
 import { createPinnedFetch, deriveDestName, main, SLOT_FIELDS, validateSlotJson } from "../promote-glb.mjs";
 
 const BASE = "http://studio.test";
@@ -53,7 +53,8 @@ async function animatedGlb(names) {
   }
   return Buffer.from(await new NodeIO().writeBinary(doc));
 }
-const ANIM_GLB = await animatedGlb(["Idle", "Walk"]);
+const ANIM_GLB = await animatedGlb(["Idle", "Walk", "Run", "Attack", "Attack2", "Death", "Block"]);
+const FULL = { idle: "Idle", walk: "Walk", run: "Run", attack: "Attack", death: "Death" };
 const ANIM_SHA = hash(ANIM_GLB);
 const ANIM_ASSET = { id: "a1", sha256: ANIM_SHA, tags: ["t1"], rights: "owned", mediaUrl: "/media/a1.glb" };
 const EMPTY_DENYLIST = path.join(tmp(), "seed-denylist.sha256");
@@ -469,7 +470,7 @@ test("non-array tags, invalid asset id, and refetched id mismatch fail closed be
 });
 
 test("--anims forwards parsed clip map to intake and rejects malformed JSON or non-object before writes", async () => {
-  for (const bad of ["{bad", "[]", '"idle"', "null"]) {
+  for (const bad of ["{bad", "[]", '"idle"', "7"]) {
     const box = sandbox();
     const fake = studio({ list: [ASSET] });
     const r = await run(box, fake, { args: { anims: bad } });
@@ -478,12 +479,18 @@ test("--anims forwards parsed clip map to intake and rejects malformed JSON or n
     assert.equal(fake.calls.length, 0);
     untouched(box);
   }
-  for (const anims of [{ idle: "Idle", walk: "Walk" }, { idle: ["Idle", "Walk"] }]) {
+  const positives = [
+    ["character", FULL],
+    ["character", { ...FULL, attack: ["Attack", "Attack2"] }],
+    ["modularBase", FULL],
+    ["modularBase", { ...FULL, attack: ["Attack", "Attack2"], block: "Block" }],
+  ];
+  for (const [kind, anims] of positives) {
     const box = animBox();
     const fake = studio({ list: [ANIM_ASSET], verdictBody: { verdict: { sha256: ANIM_SHA, value: "keep" } } });
     let captured = null;
     const r = await run(box, fake, {
-      args: { kind: "character", anims: JSON.stringify(anims) },
+      args: { kind, anims: JSON.stringify(anims) },
       deps: {
         intakeFn: async (_p, opts) => {
           captured = opts.anims;
@@ -510,6 +517,13 @@ test("#619: invalid --anims is refused in prepare with zero token, fetch or inta
     { kind: "character", anims: '{"idle":"absent"}', err: /anims: 'idle' references missing GLB clip 'absent'/ },
     { kind: "character", anims: '{"idle":["Idle","absent"]}', err: /anims: 'idle' references missing GLB clip 'absent'/ },
     { kind: "character", anims: '{"bogus_state":"Idle"}', err: /anims: unknown state\(s\) bogus_state/ },
+    { kind: "character", anims: "{}", err: /anims: required state 'idle' has no clip/ },
+    { kind: "character", anims: '{"idle":"Idle"}', err: /anims: required state 'walk' has no clip/ },
+    { kind: "modularBase", anims: '{"idle":"Idle"}', err: /anims: required state 'walk' has no clip/ },
+    { kind: "character", anims: undefined, err: /anims: 'idle' references missing GLB clip 'idle'/ },
+    { kind: "character", anims: "null", err: /anims: 'idle' references missing GLB clip 'idle'/ },
+    { kind: "modularBase", anims: undefined, err: /anims: 'idle' references missing GLB clip 'idle'/ },
+    { kind: "modularBase", anims: "null", err: /anims: 'idle' references missing GLB clip 'idle'/ },
     { kind: "weapon", anims: '{"idle":"Idle"}', err: /anims: unknown state\(s\) idle/ },
     { kind: "outfitPart", anims: '{"idle":"Idle"}', err: /anims: outfitPart carries no clips; anims must be null/ },
     { kind: "hairPart", anims: '{"idle":"Idle"}', err: /anims: hairPart carries no clips; anims must be null/ },
@@ -526,7 +540,7 @@ test("#619: invalid --anims is refused in prepare with zero token, fetch or inta
       let tokens = 0;
       let intakes = 0;
       const r = await run(box, fake, {
-        args: { kind: c.kind, anims: c.anims },
+        args: { kind: c.kind, ...(c.anims === undefined ? {} : { anims: c.anims }) },
         flags: p.flags,
         deps: { tokenFn: () => { tokens += 1; return "tok"; }, intakeFn: async () => { intakes += 1; return { ok: true }; } },
       });
@@ -540,4 +554,55 @@ test("#619: invalid --anims is refused in prepare with zero token, fetch or inta
       noCache(box);
     }
   }
+});
+
+test("#619: explicit --anims null is treated like omission", async () => {
+  const box = sandbox();
+  const r = await run(box, studio({ list: [ASSET] }), { args: { anims: "null" } });
+  assert.equal(r.code, 0, r.errors);
+  const entry = JSON.parse(readFileSync(box.manifest, "utf8")).entries[KEY];
+  assert.equal(entry.pull.sha256, SHA);
+  assert.equal(entry.anims, undefined);
+  for (const kind of ["outfitPart", "hairPart"]) {
+    const mbox = sandbox();
+    const fake = studio({ list: [ASSET] });
+    const m = await run(mbox, fake, { args: { kind, anims: "null" } });
+    assert.equal(m.code, 1, kind);
+    assert.doesNotMatch(m.errors, /anims/, kind);
+    assert.match(m.errors, /slot/, kind);
+    assert.equal(fake.calls.length, 0, kind);
+  }
+});
+
+test("#619: prepare() and real intake() agree on --anims", async () => {
+  const intakeOnly = async (kind, anims) => {
+    const box = animBox();
+    const fake = studio({ list: [ANIM_ASSET], record: ANIM_ASSET, media: ANIM_GLB });
+    return intake(null, {
+      key: "char:test", kind, root: box.root, destName: "test.glb", anims, sourceCommit: "abc123", dryRun: false,
+      driftGate: async () => ({ ok: true }),
+      studio: { assetId: "a1", tag: "t1", token: "tok", baseUrl: BASE, fetchImpl: fake.fetchImpl },
+    });
+  };
+  const rejected = [
+    ["character", { idle: "Idle" }, /required state 'walk' has no clip/, /clips: state 'walk' -> expected clip 'undefined'/],
+    ["character", { ...FULL, idle: "absent" }, /'idle' references missing GLB clip 'absent'/, /clips: state 'idle' -> expected clip 'absent'/],
+    ["character", { bogus_state: "Idle" }, /unknown state\(s\) bogus_state/, /unknown state\(s\) bogus_state/],
+    ["character", null, /'idle' references missing GLB clip 'idle'/, /clips: state 'idle' -> expected clip 'idle'/],
+    ["outfitPart", { idle: "Idle" }, /carries no clips/, /unknown state\(s\) idle/],
+  ];
+  for (const [kind, anims, prepareErr, intakeErr] of rejected) {
+    const label = `${kind} ${JSON.stringify(anims)}`;
+    const real = await intakeOnly(kind, anims);
+    assert.equal(real.ok, false, label);
+    assert.match(real.failures.join("; "), intakeErr, `intake ${label}`);
+    const box = animBox();
+    const fake = studio({ list: [ANIM_ASSET] });
+    const r = await run(box, fake, { args: { kind, anims: JSON.stringify(anims) }, flags: ["--dry-run"] });
+    assert.equal(r.code, 1, label);
+    assert.match(r.errors, prepareErr, `prepare ${label}`);
+    assert.equal(fake.calls.length, 0);
+  }
+  const real = await intakeOnly("character", FULL);
+  assert.doesNotMatch(real.failures?.join("; ") ?? "", /anims|clip/, "real intake accepts the clip map prepare accepts");
 });
