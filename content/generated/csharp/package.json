@@ -1,5 +1,6 @@
 {
   "name": "com.atlasworld.contracts",
+  "packageManager": "pnpm@10.13.1",
   "version": "0.1.0",
   "displayName": "Atlas World Contracts",
   "description": "Generated C# schema models for the Atlas World Colyseus server. Auto-generated — do not edit by hand.",

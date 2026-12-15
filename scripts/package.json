@@ -1,6 +1,7 @@
 {
   "name": "@atlas/content-gate",
   "private": true,
+  "packageManager": "pnpm@10.13.1",
   "type": "module",
   "scripts": {
     "test": "node --test --test-reporter=tap tests/*.test.mjs"

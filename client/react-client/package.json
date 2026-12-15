@@ -2,6 +2,7 @@
   "name": "react-client",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@10.13.1",
   "dependencies": {
     "@colyseus/schema": "^3.0.60",
     "@colyseus/sdk": "^0.17.43",
