@@ -38,7 +38,7 @@ export const SLOT_FIELDS = ["slot", "hideBodyRegions", "attachBone", "baseSkelet
 const VERIFY_ONLY_FLAGS = ["manifest", "inspector-url"];
 const PROMOTE_ONLY_FLAGS = [
   "key", "kind", "tag", "source-commit", "verdict", "rights",
-  "licence", "author", "slot", "visibility", "dest-name", "dry-run",
+  "licence", "author", "slot", "anims", "visibility", "dest-name", "dry-run",
 ];
 const GLB_MAGIC = 0x46546c67;
 const GLB_JSON_CHUNK = 0x4e4f534a;
@@ -228,6 +228,17 @@ async function prepare(opts, denylistPath) {
   }
   const destName = deriveDestName(key, opts.destName);
   const slot = validateSlotJson(opts.slot, { sourceCommit, visibility });
+  let anims;
+  if (opts.anims !== undefined) {
+    let parsed;
+    try { parsed = typeof opts.anims === "string" ? JSON.parse(opts.anims) : opts.anims; } catch (err) {
+      throw new Error(`--anims must be valid JSON (${err.message})`);
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("--anims must be a JSON object");
+    }
+    anims = parsed;
+  }
   const config = loadConfig();
   if (!Object.hasOwn(config.kinds, kind)) throw new Error(`--kind: unknown kind '${kind}'`);
   const failures = checkEntryV2Fields({ ...slot, sourceCommit });
@@ -237,7 +248,7 @@ async function prepare(opts, denylistPath) {
   await assertValidGlb(bytes);
   const expectedSha = sha256(bytes);
   assertNotSeedDenied(expectedSha, denylistPath);
-  return { bytes, expectedSha, destName, slot };
+  return { bytes, expectedSha, destName, slot, anims };
 }
 
 export async function promoteGlb(opts, deps = {}) {
@@ -246,7 +257,7 @@ export async function promoteGlb(opts, deps = {}) {
     baseUrl = studioUrl(), log = console.log,
   } = deps;
   const { glb, key, kind, tag, sourceCommit, verdict, rights, licence, author, visibility, dryRun = false } = opts;
-  const { bytes, expectedSha, destName, slot } = await prepare(opts, deps.seedDenylistPath);
+  const { bytes, expectedSha, destName, slot, anims } = await prepare(opts, deps.seedDenylistPath);
   const root = deps.root ?? repoRoot();
   const token = tokenFn();
   if (!token) throw new Error("no Asset Studio token (STUDIO_TOKEN unset and the kubectl route failed)");
@@ -298,7 +309,7 @@ export async function promoteGlb(opts, deps = {}) {
     assetId: asset.id, expectedSha, expectedTag: tag, expectedRights: asset.rights,
   });
   const result = await intakeFn(null, {
-    key, kind, root, destName, slot, sourceCommit, visibility, dryRun, driftGate,
+    key, kind, root, destName, slot, ...(anims !== undefined ? { anims } : {}), sourceCommit, visibility, dryRun, driftGate,
     studio: { assetId: asset.id, tag, token, baseUrl, fetchImpl: pinned },
   });
   for (const line of result.actions ?? []) log(line);
@@ -328,6 +339,7 @@ const OPTIONS = {
   key: { type: "string" }, kind: { type: "string" }, tag: { type: "string" },
   "source-commit": { type: "string" }, verdict: { type: "string" }, rights: { type: "string" },
   licence: { type: "string" }, author: { type: "string" }, slot: { type: "string" },
+  anims: { type: "string" },
   visibility: { type: "string" }, "dest-name": { type: "string" }, "dry-run": { type: "boolean" },
   "verify-live": { type: "string" }, manifest: { type: "string" }, "inspector-url": { type: "string" },
 };

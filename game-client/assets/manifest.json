@@ -2601,6 +2601,74 @@
       },
       "sourceCommit": "5cb056daf471211c2b9178eb15cd116bef4807e6",
       "visibility": "public"
+    },
+    "char_elf_f_base": {
+      "scene": "res://studio-cache/8eb23849c9bf48096dd3825c00dd2caafabb856281cade4a627aa46b5abc66d2.glb",
+      "source": "Asset Studio library asset 01a27a75-6f9a-7e6f-b30e-24f59535c6c0 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "kind": "modularBase",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a27a75-6f9a-7e6f-b30e-24f59535c6c0",
+        "tag": "elf-f-glaze-singer-f029-1215",
+        "sha256": "8eb23849c9bf48096dd3825c00dd2caafabb856281cade4a627aa46b5abc66d2"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      },
+      "sourceCommit": "atlas-character-forge@396b6f22df4663444a5f3fa4f5a17c780c2cac4d",
+      "visibility": "internal_rig"
+    },
+    "hair:elf_glaze_bob": {
+      "scene": "res://studio-cache/7aa2ddcf4a0039f6a64821fcbf567008a9ccdeff25d06d124abf296e30c09cc5.glb",
+      "source": "Asset Studio library asset 01a27a77-3f26-73dc-90c2-7346efe91a7e (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "kind": "hairPart",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a27a77-3f26-73dc-90c2-7346efe91a7e",
+        "tag": "elf-f-glaze-singer-f029-1215",
+        "sha256": "7aa2ddcf4a0039f6a64821fcbf567008a9ccdeff25d06d124abf296e30c09cc5"
+      },
+      "slot": "hair",
+      "attachBone": "Head",
+      "rights": "owned",
+      "sourceCommit": "atlas-character-forge@396b6f22df4663444a5f3fa4f5a17c780c2cac4d",
+      "visibility": "public"
+    },
+    "outfit:elf_f_glaze_singer": {
+      "scene": "res://studio-cache/fe9d7ab8cbc1d4cb5b2b8f91fc0bb0bcc1a248dbd7f60015a947165d383d7084.glb",
+      "source": "Asset Studio library asset 01a27a77-431e-7d4e-a505-2f8f29ca349d (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "kind": "wholeBodyOutfit",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a27a77-431e-7d4e-a505-2f8f29ca349d",
+        "tag": "elf-f-glaze-singer-f029-1215",
+        "sha256": "fe9d7ab8cbc1d4cb5b2b8f91fc0bb0bcc1a248dbd7f60015a947165d383d7084"
+      },
+      "slot": "outfit",
+      "hideBodyRegions": [
+        "head",
+        "torso",
+        "arms",
+        "legs",
+        "hands",
+        "feet"
+      ],
+      "baseSkeleton": "char_elf_f_base",
+      "cappedScalp": true,
+      "faceMaterial": "Face",
+      "rights": "owned",
+      "sourceCommit": "atlas-character-forge@396b6f22df4663444a5f3fa4f5a17c780c2cac4d",
+      "visibility": "public"
     }
   }
 }

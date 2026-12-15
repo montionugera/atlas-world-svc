@@ -447,3 +447,31 @@ test("non-array tags, invalid asset id, and refetched id mismatch fail closed be
   untouched(box);
   noCache(box);
 });
+
+test("--anims forwards parsed clip map to intake and rejects malformed JSON or non-object before writes", async () => {
+  for (const bad of ["{bad", "[]", '"idle"', "null"]) {
+    const box = sandbox();
+    const fake = studio({ list: [ASSET] });
+    const r = await run(box, fake, { args: { anims: bad } });
+    assert.equal(r.code, 1, bad);
+    assert.match(r.errors, /--anims must be/);
+    assert.equal(fake.calls.length, 0);
+    untouched(box);
+  }
+  const box = sandbox();
+  const fake = studio({ list: [ASSET] });
+  let captured = null;
+  const r = await run(box, fake, {
+    args: { anims: '{"idle":"idle","walk":"walk"}' },
+    deps: {
+      intakeFn: async (_p, opts) => {
+        captured = opts.anims;
+        mkdirSync(path.join(box.root, "game-client/studio-cache"), { recursive: true });
+        writeFileSync(path.join(box.root, "game-client/studio-cache", `${SHA}.glb`), GLB);
+        return { ok: true, actions: [] };
+      },
+    },
+  });
+  assert.equal(r.code, 0, r.errors);
+  assert.deepEqual(captured, { idle: "idle", walk: "walk" });
+});
