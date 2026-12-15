@@ -38,7 +38,6 @@ const GLB = await weaponGlb();
 const SHA = hash(GLB);
 const EMPTY_DENYLIST = path.join(tmp(), "seed-denylist.sha256");
 writeFileSync(EMPTY_DENYLIST, "");
-process.env.ATLAS_SEED_DENYLIST = EMPTY_DENYLIST;
 
 function sandbox() {
   const root = tmp();
@@ -85,7 +84,8 @@ async function run(box, fake, { args = {}, drop = [], flags = [], deps = {} } = 
   const argv = [box.glb, ...Object.entries(all).map(([k, v]) => `--${k}=${v}`), ...flags];
   const code = await main(argv, {
     fetchImpl: fake.fetchImpl, tokenFn: () => "tok", root: box.root, baseUrl: BASE,
-    driftGate: async () => ({ ok: true }), log: () => {}, error: (m) => errors.push(m), ...deps,
+    driftGate: async () => ({ ok: true }), log: () => {}, error: (m) => errors.push(m),
+    seedDenylistPath: EMPTY_DENYLIST, ...deps,
   });
   return { code, errors: errors.join("\n") };
 }
