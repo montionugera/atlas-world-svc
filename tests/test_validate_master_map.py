@@ -2165,3 +2165,76 @@ def test_mm_r08_master_river_is_never_skipped(mutate: Any, needle: str) -> None:
     assert r08["status"] == "FAIL", r08
     assert any(e.startswith("river glaze-river: ") and needle in e for e in r08["details"]["errors"]), r08
     assert "river glaze-river" not in r08["details"]["contacts"]
+
+
+# ---------------------------------------------------------------------------
+# F-432 (#617): region ops must be translation-invariant (MM-L07 at world coords)
+# ---------------------------------------------------------------------------
+
+WEST_REACH_SHIFT = (3120.0, 2480.0)
+# Live F-030 West Reach river centreline (x, y, surface_y, width), world metres.
+WEST_REACH_CL = [
+    [3043.0, 2432.0, 24.84, 18.0], [3042.3, 2436.95, 24.8384, 17.78], [3041.73, 2441.91, 24.8367, 17.86],
+    [3041.29, 2446.89, 24.8351, 18.04], [3040.96, 2451.88, 24.8335, 18.14], [3040.79, 2456.88, 24.8318, 18.1],
+    [3040.76, 2461.87, 24.8302, 17.92], [3040.83, 2466.86, 24.8286, 17.75], [3040.96, 2471.86, 24.8269, 17.64],
+    [3041.09, 2476.85, 24.8253, 17.65], [3041.16, 2481.85, 24.8237, 17.85], [3041.18, 2486.85, 24.822, 18.32],
+    [3041.24, 2491.85, 24.8204, 18.97], [3041.46, 2496.84, 24.8188, 19.65], [3041.98, 2501.81, 24.8171, 20.18],
+    [3042.8, 2506.74, 24.8155, 20.5], [3043.84, 2511.63, 24.8139, 20.67], [3045.16, 2516.44, 24.8122, 20.81],
+    [3046.81, 2521.16, 24.8106, 20.97], [3048.88, 2525.7, 24.809, 21.16], [3051.38, 2530.02, 24.8073, 21.43],
+    [3055.17, 2532.81, 24.8058, 18.63], [3059.42, 2535.02, 24.8042, 16.44], [3064.25, 2536.29, 24.8026, 16.5],
+    [3071.99, 2538.32, 24.8, 16.5],
+]
+# Union area of the corridor's segment quads + joint fills, from shapely unary_union (independent of vmm).
+WEST_REACH_AREA_M2 = 2290.3112
+
+
+def _shift_cl(cl: list[list[float]], dx: float, dy: float) -> list[list[float]]:
+    return [[p[0] + dx, p[1] + dy, *p[2:]] for p in cl]
+
+
+def _is_convex_ccw(piece: list[tuple[float, float]]) -> bool:
+    n = len(piece)
+    return all(vmm._cross(piece[i], piece[(i + 1) % n], piece[(i + 2) % n]) >= -1e-6 for i in range(n))
+
+
+def test_clip_halfplane_keeps_intersections_on_the_segment() -> None:
+    """Two same-side vertices split by the -1e-11 band must not emit a vertex off their edge."""
+    poly = [(0.0, -3e-11), (100.0, -0.5e-11), (100.0, 10.0), (0.0, 10.0)]
+    out = vmm._clip_convex_by_halfplane(poly, (0.0, 0.0), (1.0, 0.0))
+    assert all(0.0 <= x <= 100.0 for x, _ in out), out
+    assert vmm.signed_area(out) == pytest.approx(1000.0, abs=1e-6)
+
+
+def test_river_wet_region_area_is_translation_invariant() -> None:
+    local = _shift_cl(WEST_REACH_CL, -WEST_REACH_SHIFT[0], -WEST_REACH_SHIFT[1])
+    local_wet, world_wet = vmm.river_wet_region(local), vmm.river_wet_region(WEST_REACH_CL)
+    assert vmm.region_area(world_wet) == pytest.approx(vmm.region_area(local_wet), abs=1e-4)
+    assert vmm.region_area(world_wet) == pytest.approx(WEST_REACH_AREA_M2, abs=1e-3)
+    assert all(_is_convex_ccw(p) for p in world_wet + local_wet)
+
+
+def _l07_metrics(cl: list[list[float]], foot: list[vmm.Point2], zone_rows: list[list[vmm.Point2]]) -> tuple[float, float]:
+    """MM-L07's region pipeline: master river wet ∩ footprint vs zone water rows ∩ footprint."""
+    foot_parts = vmm.region_of(foot)
+    master_wet = vmm.region_union([vmm.region_meet(vmm.river_wet_region(cl), foot_parts)])
+    zone_wet = vmm.region_meet(vmm.region_union([vmm.region_of(r) for r in zone_rows]), foot_parts)
+    return (
+        vmm.region_area(vmm.region_minus(zone_wet, master_wet)),
+        vmm.region_area(vmm.region_minus(master_wet, zone_wet)),
+    )
+
+
+def test_mm_l07_region_metrics_are_translation_invariant() -> None:
+    dx, dy = WEST_REACH_SHIFT
+    local = _shift_cl(WEST_REACH_CL, -dx, -dy)
+    foot = [(-90.0, -40.0), (-40.0, -40.0), (-40.0, 60.0), (-90.0, 60.0)]
+    rows = [[(-88.0, -40.0), (-70.0, -40.0), (-70.0, 60.0), (-88.0, 60.0)]]
+
+    def move(ring: list[vmm.Point2]) -> list[vmm.Point2]:
+        return [(x + dx, y + dy) for x, y in ring]
+
+    at_origin = _l07_metrics(local, foot, rows)
+    at_world = _l07_metrics(_shift_cl(local, dx, dy), move(foot), [move(r) for r in rows])
+    for o, w in zip(at_origin, at_world):
+        assert w == pytest.approx(o, abs=1e-4)
+        assert (w > 1.0) == (o > 1.0)

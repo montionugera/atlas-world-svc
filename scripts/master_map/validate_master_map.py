@@ -636,7 +636,9 @@ def _clip_convex_by_halfplane(
             x4, y4 = edge_b
             denom = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4)
             if abs(denom) > 1e-15:
-                t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / denom
+                # Clamp: the -1e-11 in/out band can split two same-side vertices, and an unclamped t
+                # then lands off the segment and folds a spike into the piece (#617).
+                t = min(1.0, max(0.0, ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / denom))
                 out.append((x1 + t * (x2 - x1), y1 + t * (y2 - y1)))
         if c_in:
             out.append(curr)
