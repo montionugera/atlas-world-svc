@@ -34,6 +34,19 @@ def astar_spy(monkeypatch):
     return calls
 
 
+@pytest.fixture
+def frame_of():
+    saved = (s4.s03.W_KM, s4.s03.H_KM)
+
+    def use(cid):
+        s4.s03.set_frame(*s4.s03.region_frame_km(cid))
+        s4._sync_frame()
+
+    yield use
+    s4.s03.set_frame(*saved)
+    s4._sync_frame()
+
+
 def _route(**kw):
     return {"id": "r", **kw}
 
@@ -45,6 +58,30 @@ def test_missing_via_km_is_none():
 
 def test_parse_via_km_accepts_ints_and_floats():
     assert s4.parse_via_km(_route(via_km=[[1, 2.5], (0.0, 0.0)]), CID, "r", 10.0, 10.0) == [[1.0, 2.5], [0.0, 0.0]]
+
+
+def test_frame_bounds_follow_synced_continent(frame_of):
+    frame_of(CID)
+    assert s4.parse_via_km(_route(via_km=[[3.343, 4.0042]]), CID, "r") == [[3.343, 4.0042]]
+    frame_of("continent-02-clockwork-steppe")
+    with pytest.raises(ValueError, match="outside"):
+        s4.parse_via_km(_route(via_km=[[3.5, 2.0]]), "continent-02-clockwork-steppe", "r")
+
+
+def test_huge_int_fails_closed_not_overflow():
+    with pytest.raises(ValueError, match="finite"):
+        s4.parse_via_km(_route(via_km=[[10**400, 1.0]]), CID, "r", 10.0, 10.0)
+
+
+def test_flat_grid_multi_leg_has_no_consecutive_duplicates(frame_of):
+    frame_of(CID)
+    dem = [[0.0] * s4.NX for _ in range(s4.NY)]
+    mask = [[False] * s4.NX for _ in range(s4.NY)]
+    lake = [[0] * s4.NX for _ in range(s4.NY)]
+    stops = [[0.1, 0.0], [0.5, 0.0], [0.9, 0.0]]
+    wps = s4.route_multi_leg(dem, mask, lake, mask, stops, [])
+    assert all(wps[i] != wps[i + 1] for i in range(len(wps) - 1))
+    assert wps[0] == stops[0] and wps[-1] == stops[-1] and stops[1] in wps
 
 
 @pytest.mark.parametrize(

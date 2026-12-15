@@ -635,8 +635,12 @@ def build_feeder_and_border_routes(
     return specs
 
 
-def parse_via_km(r: dict[str, Any], continent_id: str, rid: str, w_km: float = W_KM, h_km: float = H_KM) -> list[list[float]] | None:
+def parse_via_km(
+    r: dict[str, Any], continent_id: str, rid: str, w_km: float | None = None, h_km: float | None = None
+) -> list[list[float]] | None:
     """Authored intermediate stops; None when absent. An empty list means no stops (single-leg path)."""
+    w_km = W_KM if w_km is None else w_km
+    h_km = H_KM if h_km is None else h_km
     raw = r.get("via_km")
     if raw is None:
         return None
@@ -647,9 +651,14 @@ def parse_via_km(r: dict[str, Any], continent_id: str, rid: str, w_km: float = W
     for i, pt in enumerate(raw):
         if not isinstance(pt, (list, tuple)) or len(pt) != 2:
             raise ValueError(f"{where}[{i}] must be an [x_km, y_km] pair, got {pt!r}")
-        if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in pt):
+        if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in pt):
             raise ValueError(f"{where}[{i}] must hold finite numbers, got {pt!r}")
-        x, y = float(pt[0]), float(pt[1])
+        try:
+            x, y = float(pt[0]), float(pt[1])
+        except OverflowError:
+            raise ValueError(f"{where}[{i}] must hold finite numbers, got {pt!r}") from None
+        if not (math.isfinite(x) and math.isfinite(y)):
+            raise ValueError(f"{where}[{i}] must hold finite numbers, got {pt!r}")
         if not (0.0 <= x <= w_km and 0.0 <= y <= h_km):
             raise ValueError(f"{where}[{i}] {pt!r} is outside the [0, {w_km}] x [0, {h_km}] km frame")
         stops.append([x, y])
@@ -686,7 +695,7 @@ def route_multi_leg(
     for (a, g), hint in zip(legs, hints):
         leg = astar_dem_leg(dem, sea_mask, lake_mask, water_mask, a, g, hint[1] if hint else None)
         wps = leg if not wps else wps[:-1] + leg
-    return wps
+    return [p for i, p in enumerate(wps) if i == 0 or p != wps[i - 1]]
 
 
 def build_continent_step4(
@@ -782,7 +791,7 @@ def build_continent_step4(
             print(f"[step4] {continent_id}/{rid}: seed bridges {dropped} cross no live river; re-detected from hydrology", file=sys.stderr)
         start_km = node_xy.get(r.get("from_poi_id")) or r.get("from_xy") or town_by_dist.get(r["from_district"]) or dist_center[r["from_district"]]
         goal_km = node_xy.get(r.get("to_poi_id")) or r.get("to_xy") or town_by_dist.get(r["to_district"]) or dist_center[r["to_district"]]
-        via_km = parse_via_km(r, continent_id, rid)
+        via_km = parse_via_km(r, continent_id, rid, w_km=W_KM, h_km=H_KM)
         if via_km and is_pilot:
             raise ValueError(f"{continent_id}/{rid}: via_km is not supported on the bridge-pinned pilot route")
         if via_km:
