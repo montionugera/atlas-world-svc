@@ -99,6 +99,7 @@ jobs:
         timeout-minutes: 8
         run: |
           pnpm --dir scripts install --frozen-lockfile --ignore-workspace
+          pnpm --dir atelier/asset-forge install --frozen-lockfile --ignore-workspace
           pnpm --dir scripts test
           node scripts/check_content.mjs
 
