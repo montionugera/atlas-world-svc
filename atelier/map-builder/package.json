@@ -1,2 +1,9 @@
-{ "name": "@atlas/map-builder", "private": true, "type": "module",
-  "scripts": { "test": "node --test tests/*.test.mjs" } }
+{
+  "name": "@atlas/map-builder",
+  "private": true,
+  "packageManager": "pnpm@10.13.1",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}
