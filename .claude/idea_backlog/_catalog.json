@@ -3239,6 +3239,6 @@
     "id": "I-525",
     "title": "Validate promote-glb --anims kind/state map and GLB clips during prepare (#619)",
     "created_at": "2026-12-15T17:52:26.413893+00:00",
-    "promoted_to": null
+    "promoted_to": "F-436"
   }
 ]
