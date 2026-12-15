@@ -50,20 +50,20 @@
     2261
   ],
   "plates": {
-    "continent-04-verdant": "continent-04-verdant-step5.png",
-    "continent-01-hearthbloom-basin": "continent-01-hearthbloom-basin-step5.png",
-    "continent-02-clockwork-steppe": "continent-02-clockwork-steppe-step5.png"
+    "continent-04-verdant": "content/studio/maps/step5/continent-04-verdant-step5.png",
+    "continent-01-hearthbloom-basin": "content/studio/maps/step5/continent-01-hearthbloom-basin-step5.png",
+    "continent-02-clockwork-steppe": "content/studio/maps/step5/continent-02-clockwork-steppe-step5.png"
   },
   "plate_sha256": {
     "continent-04-verdant": "c23ef4da9fef245fc987759a3ed41e1c69a1d72fd1dda8d1bc26ada746b2d181",
     "continent-01-hearthbloom-basin": "7f9b7826e75c9c8d14cfc28d4715c9e9eeed40b44c5900962d6fa62bb3701fdc",
     "continent-02-clockwork-steppe": "67f4bd24f8ec1d0409d49c72ed4acc01f45cee50c9a9a64a280350827242c123"
   },
-  "stitched_canvas": "three-continents-step5-canvas.png",
+  "stitched_canvas": "content/studio/maps/step5/three-continents-step5-canvas.png",
   "canvas_sha256": "2a4c6217ec8bc19b3263769ad955f65c7705799d70d1c8beaddc4559b15e4cab",
-  "stitched_sheet": "three-continents-step5.png",
+  "stitched_sheet": "content/studio/maps/step5/three-continents-step5.png",
   "stitched_sha256": "62a425d8b725581dd7ff665cea8ac4285aafcacd24c95c8a2fb848079d3ba6b1",
-  "preview_png": "three-continents-step5-preview.png",
+  "preview_png": "content/studio/maps/step5/three-continents-step5-preview.png",
   "preview_sha256": "66b528bb052ac2f26d1c59f4b71c2a3a5e7a504d8d855bdb0c326910b90f1bef",
   "step0_3_sha256": {
     "continent-04-verdant": "162a4b395306a9e4b64316982e1e7167bca1c3077db5ea781e9dda3a64e19b84",
