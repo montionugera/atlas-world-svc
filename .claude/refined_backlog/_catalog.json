@@ -5609,9 +5609,11 @@
     "from_idea": "I-522",
     "created_at": "2026-12-15T16:05:43.272234+00:00",
     "claimed_by": "claude-a6c35399",
-    "status": "claimed",
-    "release_version": null,
-    "claimed_at": "2026-12-15T16:07:06.007857+00:00"
+    "status": "shipped",
+    "release_version": "1.46",
+    "claimed_at": "2026-12-15T16:07:06.007857+00:00",
+    "shipped_at": "2026-12-15T16:42:22.098335+00:00",
+    "shipped_sha": "a6acc83705bf12011f278ef4d5d7143b1eca156a"
   },
   {
     "id": "F-434",
