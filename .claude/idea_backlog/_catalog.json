@@ -3228,5 +3228,11 @@
     "title": "Gate 1 correctness patch: precheck full-mode, no SKIP, promote-glb counts (task 613)",
     "created_at": "2026-12-15T16:24:28.074711+00:00",
     "promoted_to": "F-434"
+  },
+  {
+    "id": "I-524",
+    "title": "Wave 6C Step 4 Celadon feeder fix MM-R07 RD02 RD04 (#618)",
+    "created_at": "2026-12-15T17:22:39.554973+00:00",
+    "promoted_to": null
   }
 ]
