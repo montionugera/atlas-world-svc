@@ -13,8 +13,9 @@ import { checkEntryV2Fields, V2_FIELDS, VISIBILITY } from "./lib/entry-v2-fields
 import { isSha, STUDIO_CLIENT, studioUrl } from "./lib/studio-pull.mjs";
 import { studioToken } from "./lib/studio-token.mjs";
 
+import { NodeIO } from "../atelier/asset-forge/node_modules/@gltf-transform/core/dist/index.js";
+
 const assetForgeRequire = createRequire(new URL("../atelier/asset-forge/package.json", import.meta.url));
-const { NodeIO } = assetForgeRequire("@gltf-transform/core");
 const gltfValidator = assetForgeRequire("gltf-validator");
 
 const DEST_NAME = /^[a-z0-9_]+\.glb$/;
