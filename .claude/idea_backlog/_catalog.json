@@ -3192,5 +3192,11 @@
     "title": "Promote 6 Track 2 owned weapons to Asset Studio and manifest",
     "created_at": "2026-12-15T03:57:11.571567+00:00",
     "promoted_to": "F-428"
+  },
+  {
+    "id": "I-518",
+    "title": "Wave 6C Master Map Hardening (MM-L07/MM-R08/MM-K04, Precheck Fail-Closed, Gate 2 Consumer Check)",
+    "created_at": "2026-12-15T04:28:05.550762+00:00",
+    "promoted_to": null
   }
 ]
