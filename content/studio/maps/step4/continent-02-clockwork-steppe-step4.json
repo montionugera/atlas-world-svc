@@ -1234,9 +1234,9 @@
     ]
   ],
   "lineage": {
-    "step0_3_sha256": "a1cad2357b3ffae9ca253062962bc593c6ef637942c34e8392c5d3dea9f344a4",
+    "step0_3_sha256": "2264d9063c821fb71be4aa4a26696d4d24450e7a07ac297930e0481337c9889c",
     "surface_mask_sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d",
-    "topology_sha256": "7ba1a5f850da0d6a0c6d4094b3655b4803a18921c5fcfbd6fb3970bc8c4f162d",
+    "topology_sha256": "7fe3ba57a0f1ffb6029195c70a8da655a3615cbcf6fa072c0a91424dd28a6db2",
     "world_overview_sha256": "2dfeeeffcc0df6b1e76f6aa4495f1cab3c039f4b07bb532893e15a57dcfdd826"
   },
   "nodes": [
@@ -1645,7 +1645,7 @@
     },
     {
       "district_id": "district-flywheel-dynamo-canyon",
-      "elev_m": 40.3,
+      "elev_m": 40.9,
       "id": "town-flywheel-governor-hub",
       "in_water": false,
       "kind": "town",
@@ -2100,11 +2100,11 @@
         36.3,
         36.8,
         37.2,
-        37.3,
-        37.6,
-        38.2,
-        39.0,
-        40.3
+        37.4,
+        37.7,
+        38.4,
+        39.4,
+        40.9
       ],
       "from_district": "district-rustcog-downs",
       "gateway": "Pinion Terminus \u2014 Flywheel-Governor Hub Road",
@@ -2129,7 +2129,7 @@
           "end_m": 732.0,
           "kind": "deliberate_flat_straight",
           "start_m": 367.0,
-          "terrain_evidence": "DEM-verified flat corridor (33.6m->40.2m over 363m, mean 1.8%, max DEM slope 5.3%)"
+          "terrain_evidence": "DEM-verified flat corridor (33.6m->40.8m over 363m, mean 2.0%, max DEM slope 5.4%)"
         }
       ],
       "to_district": "district-flywheel-dynamo-canyon",
@@ -2238,9 +2238,9 @@
       "bridge_crossings": [],
       "computed_walk_minutes": 4.2,
       "elevation_profile_m": [
-        40.3,
-        41.1,
-        41.8,
+        40.9,
+        41.4,
+        41.9,
         42.2,
         42.2,
         41.8,
@@ -4039,20 +4039,33 @@
     {
       "anchor_id": null,
       "bridge_crossings": [],
-      "computed_walk_minutes": 2.9,
+      "computed_walk_minutes": 5.2,
       "elevation_profile_m": [
+        40.9,
         40.3,
-        40.1,
         39.6,
-        39.0,
-        37.9,
+        38.9,
+        38.1,
+        36.9,
         36.6,
-        35.5,
+        36.7,
+        37.3,
+        38.3,
+        38.7,
+        38.3,
+        37.5,
+        36.6,
+        35.8,
+        35.2,
         34.8,
-        34.4,
+        34.5,
+        34.3,
         34.2,
         34.1,
-        34.1,
+        34.0,
+        34.0,
+        34.0,
+        34.0,
         34.0,
         34.0,
         34.0,
@@ -4064,21 +4077,34 @@
       "gateway": "Kettle Whistle Viaduct (root train)",
       "guardrail_findings": [],
       "guardrail_metrics": {
-        "longest_straight_m": 208.0,
-        "max_windowed_turn_deg": 13.7,
-        "turn_lobes_detected": 0
+        "longest_straight_m": 336.0,
+        "max_windowed_turn_deg": 18.0,
+        "turn_lobes_detected": 2
       },
       "guardrail_passed": true,
       "id": "portal-kettle-whistle-viaduct--clockwork-steppe",
       "is_inter_continent": true,
       "is_loop_trail": false,
       "is_pilot": false,
-      "length_km": 0.52,
-      "max_grade_pct": 3.6,
+      "length_km": 0.93,
+      "max_grade_pct": 2.5,
       "portal_id": "kettle-whistle-viaduct",
       "priority": "P0",
       "route_type": "main_road",
-      "shape_exceptions": [],
+      "shape_exceptions": [
+        {
+          "end_m": 457.0,
+          "kind": "deliberate_flat_straight",
+          "start_m": 183.0,
+          "terrain_evidence": "DEM-verified flat corridor (36.9m->38.3m over 272m, mean 0.5%, max DEM slope 4.2%)"
+        },
+        {
+          "end_m": 793.0,
+          "kind": "deliberate_flat_straight",
+          "start_m": 455.0,
+          "terrain_evidence": "DEM-verified flat corridor (38.3m->34.2m over 336m, mean 1.2%, max DEM slope 3.0%)"
+        }
+      ],
       "to_district": "continent-01-hearthbloom-basin",
       "travel_mode": "root_train",
       "waypoints_km": [
@@ -4087,72 +4113,124 @@
           1.704
         ],
         [
-          0.4,
-          1.7079
+          0.4053,
+          1.7235
         ],
         [
-          0.3687,
-          1.7131
+          0.3789,
+          1.743
         ],
         [
-          0.3379,
-          1.7195
+          0.3525,
+          1.7626
         ],
         [
-          0.3082,
-          1.7332
+          0.3256,
+          1.7853
         ],
         [
-          0.28,
-          1.7557
+          0.2993,
+          1.8279
         ],
         [
-          0.2532,
-          1.7834
+          0.2745,
+          1.8849
         ],
         [
-          0.2279,
-          1.8132
+          0.2498,
+          1.9518
         ],
         [
-          0.2036,
-          1.8422
+          0.2272,
+          2.0204
         ],
         [
-          0.1803,
-          1.8689
+          0.2072,
+          2.0853
         ],
         [
-          0.1572,
-          1.8919
+          0.189,
+          2.1452
         ],
         [
-          0.1343,
-          1.9106
+          0.174,
+          2.1957
         ],
         [
-          0.1111,
-          1.9247
+          0.1614,
+          2.2382
         ],
         [
-          0.0873,
-          1.9345
+          0.1505,
+          2.2743
         ],
         [
-          0.0629,
-          1.9404
+          0.1412,
+          2.3046
         ],
         [
-          0.0379,
-          1.9432
+          0.1327,
+          2.3309
         ],
         [
-          0.0123,
-          1.944
+          0.1251,
+          2.3535
+        ],
+        [
+          0.1179,
+          2.3734
+        ],
+        [
+          0.1109,
+          2.391
+        ],
+        [
+          0.1038,
+          2.4068
+        ],
+        [
+          0.0967,
+          2.4206
+        ],
+        [
+          0.0891,
+          2.433
+        ],
+        [
+          0.0809,
+          2.4437
+        ],
+        [
+          0.072,
+          2.4529
+        ],
+        [
+          0.0625,
+          2.4604
+        ],
+        [
+          0.0523,
+          2.4661
+        ],
+        [
+          0.0413,
+          2.4701
+        ],
+        [
+          0.0298,
+          2.4725
+        ],
+        [
+          0.0179,
+          2.4737
+        ],
+        [
+          0.008,
+          2.474
         ],
         [
           0.0,
-          1.944
+          2.474
         ]
       ]
     },
@@ -7442,27 +7520,27 @@
       "bridge_crossings": [],
       "computed_walk_minutes": 2.1,
       "elevation_profile_m": [
-        40.3,
-        39.7,
-        39.0,
-        38.3,
-        37.5,
-        36.5,
-        35.1,
-        33.5,
-        31.6,
-        29.7,
-        27.7,
-        25.8,
-        24.0,
+        40.9,
+        40.2,
+        39.5,
+        38.7,
+        37.8,
+        36.6,
+        35.0,
+        33.3,
+        31.4,
+        29.4,
+        27.4,
+        25.4,
+        23.6,
         22.7
       ],
       "from_district": "district-flywheel-dynamo-canyon",
       "gateway": "Flywheel-Governor Hub -> Centrifugal Gantry Span Trail",
       "guardrail_findings": [],
       "guardrail_metrics": {
-        "longest_straight_m": 174.0,
-        "max_windowed_turn_deg": 9.2,
+        "longest_straight_m": 167.6,
+        "max_windowed_turn_deg": 5.1,
         "turn_lobes_detected": 0
       },
       "guardrail_passed": true,
@@ -7484,52 +7562,52 @@
           1.704
         ],
         [
-          0.4609,
-          1.712
+          0.4617,
+          1.7085
         ],
         [
-          0.4898,
-          1.7201
+          0.4914,
+          1.7123
         ],
         [
-          0.5191,
-          1.7266
+          0.5212,
+          1.7158
         ],
         [
-          0.5487,
-          1.7312
+          0.5511,
+          1.7182
         ],
         [
-          0.5785,
-          1.734
+          0.5811,
+          1.7185
         ],
         [
-          0.6084,
-          1.7321
+          0.611,
+          1.717
         ],
         [
-          0.6381,
-          1.7277
+          0.6409,
+          1.7145
         ],
         [
-          0.6667,
-          1.7186
+          0.6705,
+          1.7096
         ],
         [
-          0.6951,
-          1.709
+          0.6995,
+          1.7021
         ],
         [
-          0.7232,
-          1.6986
+          0.7283,
+          1.6935
         ],
         [
-          0.7512,
-          1.6878
+          0.7568,
+          1.6842
         ],
         [
-          0.7793,
-          1.6773
+          0.7854,
+          1.6751
         ],
         [
           0.802,
@@ -7542,15 +7620,15 @@
       "bridge_crossings": [],
       "computed_walk_minutes": 1.7,
       "elevation_profile_m": [
-        40.3,
-        41.7,
-        43.4,
-        45.3,
-        47.6,
-        50.0,
-        52.4,
-        54.4,
-        55.9,
+        40.9,
+        42.7,
+        44.8,
+        47.0,
+        49.3,
+        51.5,
+        53.3,
+        54.9,
+        56.0,
         56.4,
         56.3
       ],
@@ -7558,8 +7636,8 @@
       "gateway": "Flywheel-Governor Hub -> Kinetic Ballast Vault Trail",
       "guardrail_findings": [],
       "guardrail_metrics": {
-        "longest_straight_m": 173.6,
-        "max_windowed_turn_deg": 10.3,
+        "longest_straight_m": 207.5,
+        "max_windowed_turn_deg": 7.7,
         "turn_lobes_detected": 0
       },
       "guardrail_passed": true,
@@ -7567,108 +7645,17 @@
       "is_inter_continent": false,
       "is_loop_trail": false,
       "is_pilot": false,
-      "length_km": 0.31,
-      "max_grade_pct": 7.9,
-      "portal_id": null,
-      "priority": "P2",
-      "route_type": "wilderness_trail",
-      "shape_exceptions": [],
-      "to_district": "district-flywheel-dynamo-canyon",
-      "travel_mode": "overland_road",
-      "waypoints_km": [
-        [
-          0.432,
-          1.704
-        ],
-        [
-          0.4076,
-          1.6805
-        ],
-        [
-          0.3861,
-          1.6561
-        ],
-        [
-          0.3695,
-          1.6301
-        ],
-        [
-          0.3585,
-          1.6022
-        ],
-        [
-          0.3526,
-          1.5725
-        ],
-        [
-          0.3497,
-          1.5419
-        ],
-        [
-          0.3479,
-          1.511
-        ],
-        [
-          0.3456,
-          1.4802
-        ],
-        [
-          0.3427,
-          1.4498
-        ],
-        [
-          0.34,
-          1.425
-        ]
-      ]
-    },
-    {
-      "anchor_id": null,
-      "bridge_crossings": [],
-      "computed_walk_minutes": 2.6,
-      "elevation_profile_m": [
-        40.3,
-        41.2,
-        42.0,
-        42.6,
-        42.7,
-        42.5,
-        42.3,
-        42.2,
-        42.0,
-        41.8,
-        41.6,
-        41.3,
-        40.8,
-        40.3,
-        39.5,
-        38.6,
-        38.3
-      ],
-      "from_district": "district-flywheel-dynamo-canyon",
-      "gateway": "Flywheel-Governor Hub -> Gyroscope-Rim Overlook Trail",
-      "guardrail_findings": [],
-      "guardrail_metrics": {
-        "longest_straight_m": 204.0,
-        "max_windowed_turn_deg": 7.0,
-        "turn_lobes_detected": 0
-      },
-      "guardrail_passed": true,
-      "id": "feeder-02-town-flywheel-governor-hub--hunting-area-gyroscope-rim-overlook",
-      "is_inter_continent": false,
-      "is_loop_trail": false,
-      "is_pilot": false,
-      "length_km": 0.46,
-      "max_grade_pct": 3.0,
+      "length_km": 0.3,
+      "max_grade_pct": 7.7,
       "portal_id": null,
       "priority": "P2",
       "route_type": "wilderness_trail",
       "shape_exceptions": [
         {
-          "end_m": 451.0,
+          "end_m": 299.0,
           "kind": "deliberate_flat_straight",
-          "start_m": 245.0,
-          "terrain_evidence": "DEM-verified flat corridor (42.0m->38.6m over 204m, mean 1.6%, max DEM slope 8.3%)"
+          "start_m": 89.0,
+          "terrain_evidence": "DEM-verified flat corridor (47.0m->56.3m over 208m, mean 4.5%, max DEM slope 7.6%)"
         }
       ],
       "to_district": "district-flywheel-dynamo-canyon",
@@ -7679,64 +7666,157 @@
           1.704
         ],
         [
-          0.4558,
-          1.6858
+          0.4329,
+          1.674
         ],
         [
-          0.4799,
-          1.6679
+          0.4301,
+          1.6442
         ],
         [
-          0.5035,
-          1.6495
+          0.4233,
+          1.615
         ],
         [
-          0.526,
-          1.6296
+          0.4128,
+          1.587
         ],
         [
-          0.5474,
-          1.6086
+          0.4011,
+          1.5593
         ],
         [
-          0.5661,
-          1.5851
+          0.3891,
+          1.5319
         ],
         [
-          0.5818,
-          1.5596
+          0.3764,
+          1.5047
         ],
         [
-          0.5968,
-          1.5337
+          0.3638,
+          1.4774
         ],
         [
-          0.6121,
-          1.5079
+          0.3514,
+          1.4501
         ],
         [
-          0.6259,
-          1.4812
+          0.34,
+          1.425
+        ]
+      ]
+    },
+    {
+      "anchor_id": null,
+      "bridge_crossings": [],
+      "computed_walk_minutes": 2.5,
+      "elevation_profile_m": [
+        40.9,
+        41.6,
+        42.3,
+        43.0,
+        43.1,
+        43.2,
+        43.1,
+        42.9,
+        42.7,
+        42.5,
+        42.1,
+        41.6,
+        41.0,
+        40.3,
+        39.5,
+        38.3
+      ],
+      "from_district": "district-flywheel-dynamo-canyon",
+      "gateway": "Flywheel-Governor Hub -> Gyroscope-Rim Overlook Trail",
+      "guardrail_findings": [],
+      "guardrail_metrics": {
+        "longest_straight_m": 186.0,
+        "max_windowed_turn_deg": 7.7,
+        "turn_lobes_detected": 0
+      },
+      "guardrail_passed": true,
+      "id": "feeder-02-town-flywheel-governor-hub--hunting-area-gyroscope-rim-overlook",
+      "is_inter_continent": false,
+      "is_loop_trail": false,
+      "is_pilot": false,
+      "length_km": 0.46,
+      "max_grade_pct": 3.2,
+      "portal_id": null,
+      "priority": "P2",
+      "route_type": "wilderness_trail",
+      "shape_exceptions": [
+        {
+          "end_m": 343.0,
+          "kind": "deliberate_flat_straight",
+          "start_m": 155.0,
+          "terrain_evidence": "DEM-verified flat corridor (43.2m->41.4m over 186m, mean 1.0%, max DEM slope 8.6%)"
+        }
+      ],
+      "to_district": "district-flywheel-dynamo-canyon",
+      "travel_mode": "overland_road",
+      "waypoints_km": [
+        [
+          0.432,
+          1.704
         ],
         [
-          0.6384,
-          1.454
+          0.4553,
+          1.6851
         ],
         [
-          0.6508,
-          1.4266
+          0.4783,
+          1.6659
         ],
         [
-          0.6623,
-          1.399
+          0.5008,
+          1.646
         ],
         [
-          0.6735,
-          1.3711
+          0.5229,
+          1.6258
         ],
         [
-          0.685,
-          1.3434
+          0.5421,
+          1.6028
+        ],
+        [
+          0.5596,
+          1.5784
+        ],
+        [
+          0.5762,
+          1.5535
+        ],
+        [
+          0.591,
+          1.5273
+        ],
+        [
+          0.6056,
+          1.5012
+        ],
+        [
+          0.6202,
+          1.475
+        ],
+        [
+          0.6343,
+          1.4485
+        ],
+        [
+          0.6476,
+          1.4216
+        ],
+        [
+          0.6601,
+          1.3943
+        ],
+        [
+          0.673,
+          1.3672
         ],
         [
           0.689,
@@ -11607,10 +11687,10 @@
     }
   ],
   "schema_version": "4.1.0-step4-routes-l0",
-  "step0_3_sha256": "a1cad2357b3ffae9ca253062962bc593c6ef637942c34e8392c5d3dea9f344a4",
+  "step0_3_sha256": "2264d9063c821fb71be4aa4a26696d4d24450e7a07ac297930e0481337c9889c",
   "surface_mask_sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d",
   "title": "The Clockwork Steppe \u2014 Step 4 DEM A* Spline Routes (83 Routes)",
-  "topology_sha256": "7ba1a5f850da0d6a0c6d4094b3655b4803a18921c5fcfbd6fb3970bc8c4f162d",
+  "topology_sha256": "7fe3ba57a0f1ffb6029195c70a8da655a3615cbcf6fa072c0a91424dd28a6db2",
   "vector_continent_id": "continent-02-clockwork-steppe",
   "verification": {
     "broken_junctions": [],
@@ -11892,7 +11972,7 @@
         "xy_gap_m": 0.0
       },
       {
-        "approach_angle_deg": 129.2,
+        "approach_angle_deg": 100.0,
         "connected": true,
         "elev_gap_m": 0.0,
         "route_a": "route-02-town-pinion-terminus--town-flywheel-governor-hub",
@@ -11924,7 +12004,7 @@
         "xy_gap_m": 0.0
       },
       {
-        "approach_angle_deg": 28.4,
+        "approach_angle_deg": 35.2,
         "connected": true,
         "elev_gap_m": 0.0,
         "route_a": "route-02-town-pinion-terminus--town-flywheel-governor-hub",
@@ -11932,7 +12012,7 @@
         "xy_gap_m": 0.0
       },
       {
-        "approach_angle_deg": 179.9,
+        "approach_angle_deg": 132.1,
         "connected": true,
         "elev_gap_m": 0.0,
         "route_a": "route-02-town-pinion-terminus--town-flywheel-governor-hub",
@@ -11940,7 +12020,7 @@
         "xy_gap_m": 0.0
       },
       {
-        "approach_angle_deg": 81.3,
+        "approach_angle_deg": 82.9,
         "connected": true,
         "elev_gap_m": 0.0,
         "route_a": "route-02-town-pinion-terminus--town-flywheel-governor-hub",
@@ -11948,7 +12028,7 @@
         "xy_gap_m": 0.0
       },
       {
-        "approach_angle_deg": 153.4,
+        "approach_angle_deg": 177.4,
         "connected": true,
         "elev_gap_m": 0.0,
         "route_a": "route-02-town-flywheel-governor-hub--town-bellows-hearth",
@@ -11980,7 +12060,7 @@
         "xy_gap_m": 0.0
       },
       {
-        "approach_angle_deg": 49.1,
+        "approach_angle_deg": 42.2,
         "connected": true,
         "elev_gap_m": 0.0,
         "route_a": "route-02-town-flywheel-governor-hub--town-bellows-hearth",
@@ -11988,7 +12068,7 @@
         "xy_gap_m": 0.0
       },
       {
-        "approach_angle_deg": 102.5,
+        "approach_angle_deg": 54.7,
         "connected": true,
         "elev_gap_m": 0.0,
         "route_a": "route-02-town-flywheel-governor-hub--town-bellows-hearth",
@@ -11996,7 +12076,7 @@
         "xy_gap_m": 0.0
       },
       {
-        "approach_angle_deg": 3.8,
+        "approach_angle_deg": 5.5,
         "connected": true,
         "elev_gap_m": 0.0,
         "route_a": "route-02-town-flywheel-governor-hub--town-bellows-hearth",
@@ -12668,7 +12748,7 @@
         "xy_gap_m": 0.0
       },
       {
-        "approach_angle_deg": 157.6,
+        "approach_angle_deg": 135.2,
         "connected": true,
         "elev_gap_m": 0.0,
         "route_a": "portal-kettle-whistle-viaduct--clockwork-steppe",
@@ -12676,7 +12756,7 @@
         "xy_gap_m": 0.0
       },
       {
-        "approach_angle_deg": 50.9,
+        "approach_angle_deg": 127.9,
         "connected": true,
         "elev_gap_m": 0.0,
         "route_a": "portal-kettle-whistle-viaduct--clockwork-steppe",
@@ -12684,7 +12764,7 @@
         "xy_gap_m": 0.0
       },
       {
-        "approach_angle_deg": 149.5,
+        "approach_angle_deg": 177.1,
         "connected": true,
         "elev_gap_m": 0.0,
         "route_a": "portal-kettle-whistle-viaduct--clockwork-steppe",
@@ -13308,7 +13388,7 @@
         "xy_gap_m": 0.0
       },
       {
-        "approach_angle_deg": 151.5,
+        "approach_angle_deg": 96.9,
         "connected": true,
         "elev_gap_m": 0.0,
         "route_a": "feeder-02-town-flywheel-governor-hub--hunting-area-centrifugal-gantry-span",
@@ -13316,7 +13396,7 @@
         "xy_gap_m": 0.0
       },
       {
-        "approach_angle_deg": 52.9,
+        "approach_angle_deg": 47.7,
         "connected": true,
         "elev_gap_m": 0.0,
         "route_a": "feeder-02-town-flywheel-governor-hub--hunting-area-centrifugal-gantry-span",
@@ -13324,7 +13404,7 @@
         "xy_gap_m": 0.0
       },
       {
-        "approach_angle_deg": 125.8,
+        "approach_angle_deg": 125.7,
         "connected": true,
         "elev_gap_m": 0.0,
         "route_a": "feeder-02-town-flywheel-governor-hub--hunting-area-centrifugal-gantry-span",
@@ -13332,7 +13412,7 @@
         "xy_gap_m": 0.0
       },
       {
-        "approach_angle_deg": 133.3,
+        "approach_angle_deg": 133.4,
         "connected": true,
         "elev_gap_m": 0.0,
         "route_a": "feeder-02-town-flywheel-governor-hub--hunting-area-centrifugal-gantry-span",
@@ -13340,7 +13420,7 @@
         "xy_gap_m": 0.0
       },
       {
-        "approach_angle_deg": 98.7,
+        "approach_angle_deg": 49.2,
         "connected": true,
         "elev_gap_m": 0.0,
         "route_a": "feeder-02-town-flywheel-governor-hub--dungeon-kinetic-ballast-vault",
@@ -13348,7 +13428,7 @@
         "xy_gap_m": 0.0
       },
       {
-        "approach_angle_deg": 125.1,
+        "approach_angle_deg": 106.9,
         "connected": true,
         "elev_gap_m": 0.0,
         "route_a": "feeder-02-town-flywheel-governor-hub--dungeon-kinetic-ballast-vault",
@@ -13356,7 +13436,7 @@
         "xy_gap_m": 0.0
       },
       {
-        "approach_angle_deg": 105.4,
+        "approach_angle_deg": 87.2,
         "connected": true,
         "elev_gap_m": 0.0,
         "route_a": "feeder-02-town-flywheel-governor-hub--dungeon-kinetic-ballast-vault",
@@ -13364,7 +13444,7 @@
         "xy_gap_m": 0.0
       },
       {
-        "approach_angle_deg": 48.8,
+        "approach_angle_deg": 44.7,
         "connected": true,
         "elev_gap_m": 0.0,
         "route_a": "feeder-02-town-flywheel-governor-hub--hunting-area-gyroscope-rim-overlook",
@@ -13372,7 +13452,7 @@
         "xy_gap_m": 0.0
       },
       {
-        "approach_angle_deg": 88.0,
+        "approach_angle_deg": 92.0,
         "connected": true,
         "elev_gap_m": 0.0,
         "route_a": "feeder-02-town-flywheel-governor-hub--hunting-area-gyroscope-rim-overlook",

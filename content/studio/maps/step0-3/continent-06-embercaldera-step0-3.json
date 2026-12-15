@@ -3078,7 +3078,7 @@
   ],
   "lineage": {
     "surface_mask_sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d",
-    "topology_sha256": "7ba1a5f850da0d6a0c6d4094b3655b4803a18921c5fcfbd6fb3970bc8c4f162d",
+    "topology_sha256": "7fe3ba57a0f1ffb6029195c70a8da655a3615cbcf6fa072c0a91424dd28a6db2",
     "world_overview_sha256": "2dfeeeffcc0df6b1e76f6aa4495f1cab3c039f4b07bb532893e15a57dcfdd826"
   },
   "macro_zones": [],
@@ -3297,7 +3297,7 @@
   "schema_version": "3.1.0-step0-3-l0",
   "surface_mask_sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d",
   "title": "Embercaldera \u2014 Step 0\u20133 Deterministic Vector Map",
-  "topology_sha256": "7ba1a5f850da0d6a0c6d4094b3655b4803a18921c5fcfbd6fb3970bc8c4f162d",
+  "topology_sha256": "7fe3ba57a0f1ffb6029195c70a8da655a3615cbcf6fa072c0a91424dd28a6db2",
   "vector_continent_id": "continent-06-embercaldera",
   "verification": {
     "all_rivers_downhill": true,
