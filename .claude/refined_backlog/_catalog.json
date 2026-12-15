@@ -5571,5 +5571,14 @@
     "claimed_at": "2026-12-15T04:28:40.394258+00:00",
     "shipped_at": "2026-12-15T08:07:04.894682+00:00",
     "shipped_sha": "6fd39bc5250ebc24ee65ded5d3965cefdb97d71f"
+  },
+  {
+    "id": "F-430",
+    "title": "Wave 6C Step 4: Add Maro Bell -> Celadon feeder route",
+    "from_idea": "I-519",
+    "created_at": "2026-12-15T08:17:18.944172+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   }
 ]
