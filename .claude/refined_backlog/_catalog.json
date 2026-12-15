@@ -5553,8 +5553,9 @@
     "title": "Promote 6 Track 2 owned weapons to Asset Studio and manifest",
     "from_idea": "I-517",
     "created_at": "2026-12-15T03:57:22.468691+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-15T03:57:34.448348+00:00"
   }
 ]
