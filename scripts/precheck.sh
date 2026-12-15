@@ -41,8 +41,8 @@ set -uo pipefail
 # tree and untracked files. An unavailable base, diff, or include scan runs
 # the section to fail closed.
 #
-# PIPELINE CHARACTERS (F-174, split by F-320): three "pipeline char" sub-gates, each run only
-# when one of its own paths changed (PRECHECK_FULL=1 forces all three):
+# PIPELINE CHARACTERS (F-174, split by F-320): three "pipeline char" sub-gates. Any
+# path off the safe-list runs all three (PRECHECK_FULL=1 forces them; a SKIP in a full run FAILS the gate):
 #   manifest_hygiene_gate  manifest clip gate, pull-only asset checks, asset-forge suite
 #   godot_char_env_probes  the Godot probes on the pinned mono build
 #   town_v3_slice_gate     town v3 bake --verify + town-v3-slice-check.sh
@@ -445,8 +445,8 @@ contracts_tests() { (cd "$REPO_ROOT/contracts" && pnpm exec jest --maxWorkers="$
 # Rust server-rs quality gate (fmt, clippy, unit tests)
 rust_gates() {
   if [ ! -d "$REPO_ROOT/server-rs" ]; then
-    echo "no server-rs on this branch — skipping"
-    return 0
+    SKIP_REASON="no server-rs on this branch"
+    return "$SKIP_RC"
   fi
   export PATH="$HOME/.cargo/bin:$PATH"
   # One target for the primary checkout and every worktree (F-316); see
@@ -484,8 +484,8 @@ rust_section() {
 # Skipped cleanly on branches without the client, same as combat_lab.
 client_tests() {
   if [ ! -f "$REPO_ROOT/client/react-client/package.json" ]; then
-    echo "no client/react-client on this branch — skipping"
-    return 0
+    SKIP_REASON="no client/react-client on this branch"
+    return "$SKIP_RC"
   fi
   # Distinguish "deps missing" from "tests failed" — react-scripts absent shows
   # up as a bare `command not found`, which reads like a broken suite.
@@ -501,8 +501,8 @@ client_tests() {
 # Skipped cleanly on branches predating the combat lab rather than failing them.
 combat_lab() {
   if [ ! -f "$REPO_ROOT/atelier/combat-lab/verify.mjs" ]; then
-    echo "no atelier/combat-lab on this branch — skipping"
-    return 0
+    SKIP_REASON="no atelier/combat-lab on this branch"
+    return "$SKIP_RC"
   fi
   node "$REPO_ROOT/atelier/combat-lab/verify.mjs"
 }
@@ -616,6 +616,7 @@ art_forge_tests() {
 # ATLAS_FORCE_STORYBOOK_SMOKE=1 always runs it.
 STORYBOOK_SMOKE_PATHS='^(atelier/atlas-world-panels/|atelier/art-forge/|atelier/mapforge/|atelier/map-builder/|content/|game-client/assets/|scripts/lib/|scripts/catalog_explorer_web\.py$|scripts/atlas_world_web/|tools/mac-observatory/vendor/|scripts/precheck\.sh$)'
 storybook_smoke_skip_reason() {
+  [ "${PRECHECK_FULL:-0}" = "1" ] && return 1
   [ "${ATLAS_FORCE_STORYBOOK_SMOKE:-0}" = "1" ] && return 1
   local changed
   changed=$(changed_paths) || return 1
@@ -634,7 +635,12 @@ storybook_tests() {
 storybook_smoke() {
   local skip
   if skip=$(cd "$REPO_ROOT" && storybook_smoke_skip_reason); then SKIP_REASON="$skip"; return "$SKIP_RC"; fi
-  ( cd "$REPO_ROOT" && node atelier/atlas-world-panels/tests/smoke/run.mjs )
+  # run.mjs exits 0 without Chrome unless told the smoke is required, and skips 4/9 scenarios when SMOKE_BASE is set.
+  if [ "${PRECHECK_FULL:-0}" = "1" ]; then
+    ( unset SMOKE_BASE; export STORYBOOK_SMOKE_REQUIRED=1; cd "$REPO_ROOT" && node atelier/atlas-world-panels/tests/smoke/run.mjs )
+  else
+    ( cd "$REPO_ROOT" && node atelier/atlas-world-panels/tests/smoke/run.mjs )
+  fi
 }
 
 # F-312: the Game DB map reads content/studio/maps/index.json only. Fail on hand-typed layer
@@ -687,16 +693,46 @@ pipeline_sub_gate_guard() {
   return 0
 }
 
+asset_forge_deps() {
+  ( cd "$REPO_ROOT/atelier/asset-forge" && { [ -d node_modules ] || CI=true pnpm install --frozen-lockfile --ignore-workspace --network-concurrency "$ATLAS_MAX_WORKERS" --child-concurrency "$ATLAS_MAX_WORKERS"; } )
+}
+
+# #613: both promote-glb suites, on every run (they import atelier/asset-forge). Plain `node`, not `node --test`:
+# --test counts an empty or early-exiting file as one passing test, plain node then prints no totals and fails here.
+promote_glb_tests() {
+  local suite tap out rc total pass fail skipped cancelled todo
+  asset_forge_deps || return 1
+  for suite in promote-glb promote-glb-denylist; do
+    tap=$(mktemp "${TMPDIR:-/tmp}/promote-glb-tap.XXXXXX") || return 1
+    out=$(cd "$REPO_ROOT" && env -u NODE_TEST_CONTEXT node --test-reporter=tap "--test-reporter-destination=$tap" "scripts/tests/$suite.test.mjs" 2>&1); rc=$?
+    total=""; pass=""; fail=""; skipped=""; cancelled=""; todo=""
+    if [ -s "$tap" ]; then
+      total=$(sed -n 's/^# tests \([0-9][0-9]*\)$/\1/p' "$tap" | tail -n 1)
+      pass=$(sed -n 's/^# pass \([0-9][0-9]*\)$/\1/p' "$tap" | tail -n 1)
+      fail=$(sed -n 's/^# fail \([0-9][0-9]*\)$/\1/p' "$tap" | tail -n 1)
+      skipped=$(sed -n 's/^# skipped \([0-9][0-9]*\)$/\1/p' "$tap" | tail -n 1)
+      cancelled=$(sed -n 's/^# cancelled \([0-9][0-9]*\)$/\1/p' "$tap" | tail -n 1)
+      todo=$(sed -n 's/^# todo \([0-9][0-9]*\)$/\1/p' "$tap" | tail -n 1)
+    fi
+    rm -f "$tap"
+    if [ "$rc" -ne 0 ] || [ -z "$total" ] || [ -z "$pass" ] || [ "$pass" = 0 ] || [ "$pass" != "$total" ] \
+      || [ "${fail:-1}" != 0 ] || [ "${skipped:-1}" != 0 ] || [ "${cancelled:-1}" != 0 ] || [ "${todo:-1}" != 0 ]; then
+      printf '%s\n' "$out"; echo "❌ $suite: exit $rc, ${pass:-no} of ${total:-no} tests passed (fail=${fail:-?} skip=${skipped:-?} cancel=${cancelled:-?} todo=${todo:-?})"; return 1
+    fi
+    echo "$suite: $pass tests passed"
+  done
+}
+
 # F-174 / F-320: manifest clip gate (V), the pull-only rules, and the asset-forge suite. No Godot.
 manifest_hygiene_gate() {
   pipeline_sub_gate_guard manifest_hygiene_gate || return
   studio_pull_required || return 1
   node "$REPO_ROOT/scripts/check_asset_manifest.mjs" || return 1
   ( cd "$REPO_ROOT" && node --test scripts/tests/anim-clips.test.mjs \
-      scripts/tests/precheck-pipeline-char.test.mjs scripts/tests/precheck-docs-fastpath.test.mjs \
+      scripts/tests/precheck-pipeline-char.test.mjs scripts/tests/precheck-docs-fastpath.test.mjs scripts/tests/precheck-full-mode.test.mjs \
       scripts/tests/studio-pull.test.mjs scripts/tests/pull-entry.test.mjs \
       scripts/tests/bake-thumbnails-pull.test.mjs scripts/tests/manifest-v2-fields.test.mjs ) || return 1
-  ( cd "$REPO_ROOT/atelier/asset-forge" && { [ -d node_modules ] || CI=true pnpm install --frozen-lockfile --ignore-workspace --network-concurrency "$ATLAS_MAX_WORKERS" --child-concurrency "$ATLAS_MAX_WORKERS"; } && pnpm test ) || return 1
+  asset_forge_deps && ( cd "$REPO_ROOT/atelier/asset-forge" && pnpm test ) || return 1
   node "$REPO_ROOT/atelier/asset-forge/validate.mjs" --manifest "$REPO_ROOT/game-client/assets/manifest.json"
 }
 
@@ -737,6 +773,7 @@ m6_kit_tests() { ( cd "$REPO_ROOT" && node --test scripts/tests/m6-kit-manifest.
 # install Chrome to enable) - the Python probe and tests/test_studio_web_perspectives.py still run.
 EXPLORER_PROBE_PATHS='^(scripts/build_catalog_db\.py|scripts/catalog_explorer_web\.py|scripts/atlas_world_web/|atelier/atlas-world-panels/|scripts/studio_|scripts/probes/atlas_|tests/test_studio_web_perspectives\.py|content/studio/maps/|scripts/precheck\.sh$)'
 explorer_probes_skip_reason() {
+  [ "${PRECHECK_FULL:-0}" = "1" ] && return 1
   [ "${ATLAS_FORCE_EXPLORER_PROBES:-0}" = "1" ] && return 1
   local changed
   changed=$(changed_paths) || return 1
@@ -890,6 +927,7 @@ GROUP_py=(
 )
 GROUP_godot=(
   "pipeline char: manifest hygiene + asset-forge (F-174/F-320)|manifest_hygiene_gate"
+  "promote-glb: upload + denylist suites (F-431)|promote_glb_tests"
   "pipeline char: Godot char/env probes (F-174/F-320)|godot_char_env_probes"
   "pipeline char: town v3 bake + slice check (F-320)|town_v3_slice_gate"
 )
@@ -920,6 +958,7 @@ SERIAL_PLAN=(
   "hunting zone Stage-1 oracle (F-373)|hunting_zone_stage1"
   "mapkit baker, linter + schema smoke (F-405)|mapkit_gate"
   "pipeline char: manifest hygiene + asset-forge (F-174/F-320)|manifest_hygiene_gate"
+  "promote-glb: upload + denylist suites (F-431)|promote_glb_tests"
   "pipeline char: Godot char/env probes (F-174/F-320)|godot_char_env_probes"
   "pipeline char: town v3 bake + slice check (F-320)|town_v3_slice_gate"
 )
@@ -1122,6 +1161,9 @@ EXIT=0
 for i in "${!SECTION_NAMES[@]}"; do
   printf ' %-4s  %s\n' "${SECTION_RESULTS[$i]}" "${SECTION_NAMES[$i]}"
   [ "${SECTION_RESULTS[$i]}" = "FAIL" ] && EXIT=1
+  if [ "${SECTION_RESULTS[$i]}" = "SKIP" ] && [ "${PRECHECK_FULL:-0}" = "1" ]; then
+    echo "❌ PRECHECK_FULL=1 but '${SECTION_NAMES[$i]}' was skipped"; EXIT=1
+  fi
 done
 echo "======================================================================"
 echo "[gate-timing] total ${SECONDS}s"

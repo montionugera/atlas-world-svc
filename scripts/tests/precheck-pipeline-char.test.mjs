@@ -140,7 +140,7 @@ test("F-429: a missing Chrome prints [gate-skip] exactly once", () => {
   const r = gate(
     skipPlan("atlas explorer: UX + touch probes (F-156)|explorer_probes",
       "explorer_probes_skip_reason() { return 1; }\npython3() { return 0; }"),
-    { CHROME_BIN: "/nonexistent/chrome", CI: "", PATH: "/usr/bin:/bin" },
+    { PRECHECK_FULL: "0", CHROME_BIN: "/nonexistent/chrome", CI: "", PATH: "/usr/bin:/bin" },
   );
   assert.equal(r.status, 3, r.stdout);
   const lines = r.stdout.split("\n").filter((l) => l.startsWith("[gate-skip]"));
@@ -151,6 +151,7 @@ test("F-429: a path-skipped Storybook Forge smoke is its own SKIP section with o
   const r = gate(
     skipPlan("atlas-world-panels: Forge smoke (F-053)|storybook_smoke",
       'storybook_smoke_skip_reason() { echo "storybook Forge smoke: no change under its inputs"; }'),
+    { PRECHECK_FULL: "0" },
   );
   assert.equal(r.status, 3, r.stdout);
   assert.match(r.stdout, /atlas-world-panels: Forge smoke \(F-053\) — SKIP/);
