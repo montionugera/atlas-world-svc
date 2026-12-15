@@ -20,6 +20,7 @@ set -uo pipefail
 # Usage:
 #   ./scripts/integration.sh              # full gate
 #   ./scripts/integration.sh --no-install # assume deps are already installed
+#   ./scripts/integration.sh --consumer-only # only the sibling-forge contract check
 #
 # Exit code: 0 only if every section passes; 1 if any section fails.
 # =============================================================================
@@ -27,15 +28,17 @@ set -uo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
-MAIN_ROOT="$(git worktree list --porcelain 2>/dev/null | awk 'NR==1{print $2}')"
+MAIN_ROOT="$(git worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')"
 echo "📂 Gate 2 working tree: $REPO_ROOT"
 [ -n "$MAIN_ROOT" ] && [ "$REPO_ROOT" != "$MAIN_ROOT" ] && \
   echo "   ↳ linked worktree (primary checkout: $MAIN_ROOT)"
 
 RUN_INSTALL=1
+CONSUMER_ONLY=0
 for arg in "$@"; do
   case "$arg" in
     --no-install) RUN_INSTALL=0 ;;
+    --consumer-only) CONSUMER_ONLY=1 ;;
     -h|--help)
       awk '/^# ===/{n++} n>=1{sub(/^# ?/,""); print} n>=2{exit}' "$0"
       exit 0 ;;
@@ -166,7 +169,53 @@ mapforge_tests() { node --test "$REPO_ROOT"/atelier/mapforge/tests/*.test.mjs; }
 # on both sides. Needs scripts/node_modules (deps_install above) and rsvg-convert.
 map_builder_e2e() { REPO_ROOT="$REPO_ROOT" bash "$REPO_ROOT/atelier/map-builder/tests/e2e/publish-undo.sh"; }
 
+# F-429: every sibling forge must accept this candidate's contract bundle. Forges are
+# siblings of the PRIMARY checkout (never the parent of REPO_ROOT, which is .claude/worktrees from
+# _release). A lock on the forge's freshly fetched origin/main that already carries our
+# bundleSha256 passes; otherwise origin/main is synced to this HEAD in a throwaway
+# worktree and the forge's own precheck must pass.
+BUNDLE_SHA_PY='import json,re,sys; v=json.load(sys.stdin).get("bundleSha256"); sys.exit(1) if not isinstance(v,str) or not re.fullmatch("[0-9a-f]{64}",v) else print(v)'
+forge_consumer_check() {
+  local forge="$1" name svc_sha lock_sha tmp rc
+  name="$(basename "$forge")"
+  [ -d "$forge/.git" ] || [ -f "$forge/.git" ] || { echo "❌ $name: no checkout at $forge"; return 1; }
+  svc_sha="$(python3 -c "$BUNDLE_SHA_PY" < "$REPO_ROOT/contracts/bundle-sha256.json")" \
+    || { echo "❌ svc contracts/bundle-sha256.json has no 64-hex bundleSha256"; return 1; }
+  git -C "$forge" fetch -q origin main || { echo "❌ $name: git fetch origin main failed"; return 1; }
+  lock_sha="$(git -C "$forge" show origin/main:contracts.lock.json | python3 -c "$BUNDLE_SHA_PY")" \
+    || { echo "❌ $name: origin/main contracts.lock.json has no 64-hex bundleSha256"; return 1; }
+  if [ "$svc_sha" = "$lock_sha" ]; then
+    echo "$name: origin/main contracts.lock.json bundleSha256 ${lock_sha:0:8} == svc ${svc_sha:0:8}"
+    return 0
+  fi
+  echo "$name: lock ${lock_sha:0:8} != svc ${svc_sha:0:8}; checking origin/main against this HEAD"
+  tmp="$(mktemp -d "${TMPDIR:-/tmp}/gate2-$name.XXXXXX")"
+  (
+    trap 'git -C "$forge" worktree remove --force "$tmp" >/dev/null 2>&1; rm -rf "$tmp"' EXIT
+    git -C "$forge" worktree add --detach "$tmp" origin/main >/dev/null || exit 1
+    [ -d "$forge/node_modules" ] && ln -s "$forge/node_modules" "$tmp/node_modules"
+    cd "$tmp" || exit 1
+    ATLAS_WORLD_SVC_ROOT="$REPO_ROOT" node scripts/sync-contracts.mjs --source "$REPO_ROOT" --ref HEAD || exit 1
+    ATLAS_WORLD_SVC_ROOT="$REPO_ROOT" ./scripts/precheck.sh --no-install
+  ); rc=$?
+  [ "$rc" -eq 0 ] || echo "❌ $name rejects this contract bundle (exit $rc)"
+  return "$rc"
+}
+
+consumer_compat() {
+  local siblings rc=0
+  [ -n "$MAIN_ROOT" ] || { echo "❌ primary checkout unknown (git worktree list failed)"; return 1; }
+  siblings="$(dirname "$MAIN_ROOT")"
+  forge_consumer_check "$siblings/atlas-map-forge" || rc=1
+  forge_consumer_check "$siblings/atlas-character-forge" || rc=1
+  return "$rc"
+}
+
 # --- Execute -----------------------------------------------------------------
+if [ "$CONSUMER_ONLY" -eq 1 ]; then
+  run_section "contracts: consumer compatibility (map-forge + char-forge)" consumer_compat
+  [ "${SECTION_RESULTS[0]}" = "PASS" ] && exit 0 || exit 1
+fi
 [ "$RUN_INSTALL" -eq 1 ] && run_section "deps: pnpm workspace + content-gate + contracts build" deps_install
 run_section "server-rs: cargo build --release" server_rs_build
 run_section "server-rs: cargo test --locked"  server_rs_tests
@@ -184,6 +233,7 @@ run_section "content: gate test suite"     content_tests
 run_section "content: story-explorer smoke" explorer_smoke
 run_section "art-forge: intake tests" art_forge_tests
 run_section "map-builder: draft → publish → undo end-to-end" map_builder_e2e
+run_section "contracts: consumer compatibility (map-forge + char-forge)" consumer_compat
 
 # --- Summary -----------------------------------------------------------------
 echo ""

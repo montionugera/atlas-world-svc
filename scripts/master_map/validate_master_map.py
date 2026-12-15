@@ -8,7 +8,7 @@ Enforces:
   - NW Y-down winding (positive shoelace area) & compass bearing parity
   - Non-convex 2D geometry (ear-clipping triangulation + triangle-triangle overlap,
     lake island hole subtraction)
-  - Full MM-S01..S08, MM-G01..G08, MM-R01..R07, MM-RD01..RD06, MM-L01..L06, MM-K01..K04
+  - Full MM-S01..S08, MM-G01..G08, MM-R01..R08, MM-RD01..RD06, MM-L01..L07, MM-K01..K04
   - Alle Wave 2A L1/L2/L3 handoffs
 """
 from __future__ import annotations
@@ -55,6 +55,22 @@ LEGACY_PLAN_FILENAMES = (
     "maro_bell_v2.json",
     "maro_bell_v3_town.json",
     "maro_bell_v3_slice.json",
+)
+
+_K04_REPO_SPLIT = "task:TASK-ATLASWORLD-3-REPO-SPLIT"
+_K04_REASON = "legacy v2/v3 town pipeline held under #350 until the 3-repo split retires it"
+# (file, legacy_plan, tracked_ref, reason): every waiver must name a tracking ref.
+MM_K04_TRACKED_WAIVERS: tuple[tuple[str, str, str, str], ...] = (
+    ("tools/town_pipeline_v2/generate_maro_bell_v2_masterplan.py", "maro_bell_v2.json", _K04_REPO_SPLIT, _K04_REASON),
+    ("tools/town_pipeline_v2/bake_maro_bell_v2_tscn.py", "maro_bell_v2.json", _K04_REPO_SPLIT, _K04_REASON),
+    ("tools/town_pipeline_v2/sync_to_content_map.py", "maro_bell_v2.json", _K04_REPO_SPLIT, _K04_REASON),
+    ("tools/town_pipeline_v2/build_maro_bell_v2.py", "maro_bell_v2.json", _K04_REPO_SPLIT, _K04_REASON),
+    ("tools/town_pipeline_v3/build_town_finish_kit.py", "maro_bell_v3_town.json", _K04_REPO_SPLIT, _K04_REASON),
+    ("tools/town_pipeline_v3/author_maro_town.py", "maro_bell_v2.json", _K04_REPO_SPLIT, _K04_REASON),
+    ("tools/town_pipeline_v3/author_maro_town.py", "maro_bell_v3_town.json", _K04_REPO_SPLIT, _K04_REASON),
+    ("tools/town_pipeline_v3/author_maro_town.py", "maro_bell_v3_slice.json", _K04_REPO_SPLIT, _K04_REASON),
+    ("tools/town_pipeline_v3/test_town_v3.py", "maro_bell_v3_town.json", _K04_REPO_SPLIT, _K04_REASON),
+    ("tools/town_pipeline_v3/baseline_v2.py", "maro_bell_v2.json", _K04_REPO_SPLIT, _K04_REASON),
 )
 
 EPS = 1e-9
@@ -472,11 +488,25 @@ def point_to_polyline_dist(p: Point2, pts: list[Point2]) -> float:
     return best
 
 
+def _on_ring(p: Point2, ring: list[Point2], tol: float) -> bool:
+    px, py = p
+    n = len(ring)
+    for i in range(n):
+        a, b = ring[i], ring[(i + 1) % n]
+        if px < min(a[0], b[0]) - tol or px > max(a[0], b[0]) + tol:
+            continue
+        if py < min(a[1], b[1]) - tol or py > max(a[1], b[1]) + tol:
+            continue
+        if point_to_segment_dist(p, a, b) <= tol:
+            return True
+    return False
+
+
 def point_in_polygon(p: Point2, ring: list[Point2], include_boundary: bool = True) -> bool:
     n = len(ring)
     if n < 3:
         return False
-    if point_to_polygon_boundary_dist(p, ring) <= 1e-7:
+    if _on_ring(p, ring, 1e-7):
         return include_boundary
     inside = False
     px, py = p
@@ -721,6 +751,131 @@ def polyline_intersects_polygon(pts: list[Point2], ring: list[Point2]) -> bool:
             if segments_intersect(a1, a2, b1, b2):
                 return True
     return False
+
+
+# A region is a list of disjoint, positive-winding convex pieces (the same algebra as
+# map-forge verify_world_zone_crosscheck.py, so MM-L07 areas match its waterDiff).
+Region = list[list[Point2]]
+WET_CONTACT_M = 1e-6
+
+
+def _clip_keep(poly: list[Point2], a: Point2, b: Point2) -> list[Point2]:
+    out = _clip_convex_by_halfplane(poly, a, b)
+    return out if len(out) >= 3 and abs(signed_area(out)) > 1e-9 else []
+
+
+def _positive(poly: list[Point2]) -> list[Point2]:
+    return poly if signed_area(poly) >= 0 else poly[::-1]
+
+
+def region_of(ring: list[Point2]) -> Region:
+    return [_positive(list(t)) for t in triangulate_polygon(ring)] if len(ring) >= 3 else []
+
+
+def _convex_minus(a: list[Point2], b: list[Point2]) -> Region:
+    if not _bbox_overlap(_bbox(a), _bbox(b)):
+        return [a]
+    pieces: Region = []
+    rest = a
+    for i in range(len(b)):
+        p, q = b[i], b[(i + 1) % len(b)]
+        if math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-9:
+            continue
+        outside = _clip_keep(rest, q, p)
+        if outside:
+            pieces.append(outside)
+        rest = _clip_keep(rest, p, q)
+        if not rest:
+            break
+    return pieces
+
+
+def region_minus(region: Region, cutter: Region) -> Region:
+    for c in cutter:
+        region = [piece for r in region for piece in _convex_minus(r, c)]
+    return region
+
+
+def region_meet(region: Region, other: Region) -> Region:
+    out: Region = []
+    for r in region:
+        rb = _bbox(r)
+        for o in other:
+            if not _bbox_overlap(rb, _bbox(o)):
+                continue
+            clipped = r
+            for i in range(len(o)):
+                clipped = _clip_keep(clipped, o[i], o[(i + 1) % len(o)])
+                if not clipped:
+                    break
+            if clipped:
+                out.append(clipped)
+    return out
+
+
+def region_union(regions: list[Region]) -> Region:
+    acc: Region = []
+    for r in regions:
+        acc += region_minus(r, acc)
+    return acc
+
+
+def region_area(region: Region) -> float:
+    return sum(abs(signed_area(p)) for p in region)
+
+
+def river_wet_region(centreline: list[list[float]]) -> Region:
+    """Segment quads plus a joint fill at each bend, so a corridor has no wedge gaps."""
+    quads: list[list[Point2]] = []
+    normals: list[tuple[list[float], float, float, float]] = []
+    for a, b in zip(centreline, centreline[1:]):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        n = math.hypot(dx, dy)
+        if n < 1e-9:
+            continue
+        nx, ny = -dy / n, dx / n
+        ha, hb = a[3] / 2, b[3] / 2
+        quads.append(_positive([
+            (a[0] + nx * ha, a[1] + ny * ha), (a[0] - nx * ha, a[1] - ny * ha),
+            (b[0] - nx * hb, b[1] - ny * hb), (b[0] + nx * hb, b[1] + ny * hb),
+        ]))
+        normals.append((b, nx, ny, hb))
+    for (p, n1x, n1y, h), (_, n2x, n2y, _) in zip(normals, normals[1:]):
+        pts = [(p[0] + sx * nx * h, p[1] + sx * ny * h) for nx, ny in ((n1x, n1y), (n2x, n2y)) for sx in (1, -1)]
+        pts.sort(key=lambda q: math.atan2(q[1] - p[1], q[0] - p[0]))
+        if abs(signed_area(pts)) > 1e-9:
+            quads.append(_positive(pts))
+    return region_union([region_of(q) for q in quads])
+
+
+def polygon_gap(a: list[Point2], b: list[Point2]) -> float:
+    """0 when two polygons overlap or touch, else the shortest distance between them."""
+    if any(point_in_polygon(p, b) for p in a) or any(point_in_polygon(p, a) for p in b):
+        return 0.0
+    na, nb = len(a), len(b)
+    for i in range(na):
+        for j in range(nb):
+            if segments_intersect(a[i], a[(i + 1) % na], b[j], b[(j + 1) % nb]):
+                return 0.0
+    return min(
+        min(point_to_polygon_boundary_dist(p, b) for p in a),
+        min(point_to_polygon_boundary_dist(p, a) for p in b),
+    )
+
+
+def region_gap(poly: list[Point2], region: Region) -> float:
+    best = math.inf
+    pb = _bbox(poly)
+    for piece in region:
+        qb = _bbox(piece)
+        dx = max(qb[0] - pb[2], pb[0] - qb[2], 0.0)
+        dy = max(qb[1] - pb[3], pb[1] - qb[3], 0.0)
+        if math.hypot(dx, dy) >= best:
+            continue
+        best = min(best, polygon_gap(poly, piece))
+        if best <= 0.0:
+            break
+    return best
 
 
 def polyline_length(pts: list[Point2]) -> float:
@@ -1166,6 +1321,8 @@ def validate_master_map(
     topology: dict[str, Any] | None = None,
     signoff_records: list[dict[str, Any]] | None = None,
     repo_root: Path | None = None,
+    zone_plan_overrides: dict[str, tuple[dict[str, Any], dict[str, Any] | None]] | None = None,
+    k04_waivers: tuple[tuple[str, ...], ...] = MM_K04_TRACKED_WAIVERS,
 ) -> dict[str, Any]:
     checks: list[CheckResult] = []
     mm_sha = compute_master_map_sha256(master_map) if isinstance(master_map, dict) else ""
@@ -3713,6 +3870,13 @@ def validate_master_map(
                 )
             )
         else:
+            k04_waived: list[str] = []
+            k04_waiver_keys: set[tuple[str, str]] = set()
+            for w in k04_waivers:
+                if len(w) != 4 or not all(isinstance(x, str) and x.strip() for x in w):
+                    k04_hits.append(f"waiver {tuple(w)!r} has no non-empty tracked_ref/reason")
+                else:
+                    k04_waiver_keys.add((w[0], w[1]))
             for scan_dir in scan_dirs:
                 for root_dir, dirnames, filenames in os.walk(scan_dir):
                     dirnames[:] = [
@@ -3728,19 +3892,244 @@ def validate_master_map(
                         for legacy in LEGACY_PLAN_FILENAMES:
                             if legacy in content:
                                 rel = fpath.relative_to(repo_root).as_posix()
-                                k04_hits.append(f"{rel} references legacy plan {legacy}")
+                                hit = f"{rel} references legacy plan {legacy}"
+                                if (rel, legacy) in k04_waiver_keys:
+                                    k04_waived.append(hit)
+                                else:
+                                    k04_hits.append(hit)
             checks.append(
                 CheckResult(
                     id="MM-K04",
                     status="PASS" if not k04_hits else "FAIL",
                     message=(
-                        "No builder scripts reference legacy plans"
+                        f"No unwaived legacy plan references ({len(k04_waived)} tracked waiver(s))"
                         if not k04_hits
-                        else f"{len(k04_hits)} legacy plan reference(s) found"
+                        else f"{len(k04_hits)} unwaived legacy plan reference(s) found"
                     ),
-                    details={"hits": k04_hits[:50]},
+                    details={"hits": k04_hits[:50], "waived": k04_waived},
                 )
             )
+
+    # ------------------------------------------------------------------
+    # Shared wet regions (islands subtracted) for MM-L07 / MM-R08
+    # ------------------------------------------------------------------
+    lake_wet: dict[str, Region] = {
+        lid: region_minus(
+            region_of(ring), [p for ir in lake_island_rings.get(lid, []) for p in region_of(ir)]
+        )
+        for lid, ring in lake_rings.items()
+        if lid in lake_tris
+    }
+    river_wet: dict[str, Region] = {}
+    for rid, rv in river_by_id.items():
+        cl_w = [p for p in _as_list(rv, "centreline") if _is_river_point(p)]
+        if len(cl_w) >= 2:
+            river_wet[rid] = river_wet_region(cl_w)
+    frame_ring: list[Point2] = (
+        [(0.0, 0.0), (width_m, 0.0), (width_m, height_m), (0.0, height_m)]
+        if width_m > 0 and height_m > 0
+        else []
+    )
+
+    def meets_frame(pts: list[Point2]) -> bool:
+        return bool(frame_ring) and any(
+            x <= WET_CONTACT_M or y <= WET_CONTACT_M or x >= width_m - WET_CONTACT_M or y >= height_m - WET_CONTACT_M
+            for x, y in pts
+        )
+
+    # Zone plans: explicit replay overrides first, then zone.plan files (master-frame coordinates).
+    plan_errors: list[str] = []
+    zone_plans: list[tuple[str, str, list[tuple[str, list[Point2], Any]]]] = []
+    overrides = zone_plan_overrides or {}
+    plan_sources: list[tuple[str, str, Any, Any]] = [
+        (zid, "override", pd, ct) for zid, (pd, ct) in overrides.items()
+    ]
+    plan_zones_unverified = 0
+    for z in zones:
+        if not (isinstance(z, dict) and isinstance(z.get("plan"), dict)) or z.get("id") in overrides:
+            continue
+        if repo_root is None:
+            plan_zones_unverified += 1
+            continue
+        p_str = z["plan"].get("path", "")
+        try:
+            plan_doc = json.loads(
+                (repo_root / p_str).read_bytes().decode("utf-8"), parse_constant=_reject_json_constant
+            )
+        except Exception as exc:
+            plan_errors.append(f"{z.get('id')}: unreadable plan {p_str!r}: {exc}")
+            continue
+        plan_sources.append((z["id"], "zone.plan", plan_doc, None))
+    for zid, source, plan_doc, contract in plan_sources:
+        ax = az = 0.0
+        if isinstance(contract, dict):
+            anc = contract.get("world_anchor_km")
+            if not (isinstance(anc, list) and len(anc) == 2 and all(_is_num(v) for v in anc)):
+                plan_errors.append(f"{zid}: contract world_anchor_km missing or malformed")
+                continue
+            ax, az = float(anc[0]) * 1000.0, float(anc[1]) * 1000.0
+        rows: list[tuple[str, list[Point2], Any]] = []
+        water = plan_doc.get("water") if isinstance(plan_doc, dict) else None
+        if not isinstance(water, list):
+            plan_errors.append(f"{zid}: {source} plan has no water list (an absent list is not a dry zone)")
+            continue
+        for w in water:
+            if not isinstance(w, dict):
+                plan_errors.append(f"{zid}: {source} water row {w!r} is not an object")
+                continue
+            ring = _safe_clean_ring(w.get("polygon", w.get("poly")))
+            if len(ring) < 3 or not is_simple_polygon(ring):
+                plan_errors.append(f"{zid}: {source} water row {w.get('id')!r} has no simple polygon")
+                continue
+            rows.append((str(w.get("id")), [(ax + x, az + y) for x, y in ring], w.get("receiver")))
+        zone_plans.append((zid, source, rows))
+
+    # ------------------------------------------------------------------
+    # MM-L07: Bidirectional cross-scale water parity inside each zone footprint (<= 1.0 m² each way)
+    # ------------------------------------------------------------------
+    l07_errors: list[str] = list(plan_errors)
+    l07_metrics: dict[str, dict[str, Any]] = {}
+    for zid, source, rows in zone_plans:
+        if zid not in zone_tris:
+            l07_errors.append(f"{zid}: zone missing from master map or footprint not a simple polygon")
+            continue
+        foot_parts = region_of(zone_rings[zid])
+        bodies = [region_meet(w, foot_parts) for w in lake_wet.values()]
+        bodies += [region_meet(w, foot_parts) for w in river_wet.values()]
+        if frame_ring:
+            bodies.append(region_minus(foot_parts, region_of(frame_ring)))
+        master_wet = region_union(bodies)
+        zone_wet = region_meet(region_union([region_of(poly) for _, poly, _ in rows]), foot_parts)
+        zone_minus_master = region_area(region_minus(zone_wet, master_wet))
+        master_minus_zone = region_area(region_minus(master_wet, zone_wet))
+        l07_metrics[zid] = {
+            "source": source,
+            "zone_minus_master_m2": round(zone_minus_master, 3),
+            "master_minus_zone_m2": round(master_minus_zone, 3),
+        }
+        if zone_minus_master > 1.0:
+            l07_errors.append(f"{zid}: zone water not in master {zone_minus_master:.2f} m² (> 1.0 m²)")
+        if master_minus_zone > 1.0:
+            l07_errors.append(f"{zid}: master water not in zone {master_minus_zone:.2f} m² (> 1.0 m²)")
+    if not zone_plans and not plan_errors:
+        checks.append(
+            CheckResult(
+                id="MM-L07",
+                status="SKIP",
+                message=(
+                    "Skipped: --repo-root not provided to read zone plans"
+                    if plan_zones_unverified
+                    else "Skipped: no zone plan or --zone-plan-override to compare"
+                ),
+                details={"reason": "missing_repo_root" if plan_zones_unverified else "no_zone_plans"},
+            )
+        )
+    else:
+        checks.append(
+            CheckResult(
+                id="MM-L07",
+                status="PASS" if not l07_errors else "FAIL",
+                message=(
+                    "Zone and master water agree within 1.0 m² both ways"
+                    if not l07_errors
+                    else f"{len(l07_errors)} cross-scale water parity error(s)"
+                ),
+                details={"errors": l07_errors[:50], "zones": l07_metrics},
+            )
+        )
+
+    # ------------------------------------------------------------------
+    # MM-R08: Every river/channel terminal is in wet contact with its receiver (no distance tolerance)
+    # ------------------------------------------------------------------
+    r08_errors: list[str] = []
+    r08_contacts: dict[str, str] = {}
+    for rid, rv in river_by_id.items():
+        cl_raw = [p for p in _as_list(rv, "centreline") if _is_river_point(p)]
+        cl = [
+            (float(p[0]), float(p[1]))
+            for i, p in enumerate(cl_raw)
+            if i == 0 or math.hypot(p[0] - cl_raw[i - 1][0], p[1] - cl_raw[i - 1][1]) > EPS
+        ]
+        mouth = rv.get("mouth") if isinstance(rv.get("mouth"), dict) else {}
+        kind, ref = mouth.get("kind"), mouth.get("ref")
+        if len(cl) < 2 or kind is None:
+            continue
+        tip, prev = cl[-1], cl[-2]
+        if ref == rid:
+            r08_errors.append(f"river {rid}: mouth receiver is the river itself")
+            continue
+        if kind == "frame_outflow":
+            ok = meets_frame([tip])
+            gap = 0.0 if ok else min(tip[0], tip[1], width_m - tip[0], height_m - tip[1])
+        elif kind == "lake" and ref in lake_rings:
+            shores = [lake_rings[ref]] + lake_island_rings.get(ref, [])
+            inside = point_in_polygon(tip, lake_rings[ref]) and not any(
+                point_in_polygon(tip, ir, include_boundary=False) for ir in shores[1:]
+            )
+            crosses = any(
+                segments_intersect(prev, tip, r[i], r[(i + 1) % len(r)]) for r in shores for i in range(len(r))
+            )
+            ok = inside or crosses
+            gap = 0.0 if ok else min(point_to_polygon_boundary_dist(tip, r) for r in shores)
+        elif kind == "river" and ref in river_wet:
+            ok = any(polyline_intersects_polygon([prev, tip], piece) for piece in river_wet[ref])
+            gap = 0.0 if ok else min(point_to_polygon_boundary_dist(tip, piece) for piece in river_wet[ref])
+        else:
+            r08_errors.append(f"river {rid}: mouth receiver {kind}:{ref} not found in master map")
+            continue
+        if ok:
+            r08_contacts[f"river {rid}"] = f"{kind}:{ref}" if ref else kind
+        else:
+            r08_errors.append(f"river {rid}: mouth terminal is {gap:.2f} m short of receiver {kind}:{ref}")
+    for zid, source, rows in zone_plans:
+        if zid not in zone_tris:
+            continue
+        foot_parts = region_of(zone_rings[zid])
+        for row_id, poly, receiver in rows:
+            if not region_meet(region_of(poly), foot_parts):
+                continue
+            label = f"{zid}/{row_id}"
+            if isinstance(receiver, dict):
+                kind, ref = receiver.get("kind"), receiver.get("ref")
+                if kind == "frame_outflow":
+                    if meets_frame(poly):
+                        r08_contacts[label] = "frame_outflow"
+                    else:
+                        r08_errors.append(f"{label}: declared frame_outflow does not meet the continent frame")
+                    continue
+                target = lake_wet.get(ref) if kind == "lake" else river_wet.get(ref) if kind == "river" else None
+                if target is None:
+                    r08_errors.append(f"{label}: declared receiver {kind}:{ref} not found in master map")
+                    continue
+                gap = region_gap(poly, target)
+                if gap <= WET_CONTACT_M:
+                    r08_contacts[label] = f"{kind}:{ref}"
+                else:
+                    r08_errors.append(f"{label}: {gap:.2f} m short of declared receiver {kind}:{ref}")
+                continue
+            # Legacy row without receiver fields: any master waterbody contact, or the frame as outflow.
+            gaps = {f"lake:{lid}": region_gap(poly, w) for lid, w in lake_wet.items()}
+            gaps.update({f"river:{rid}": region_gap(poly, w) for rid, w in river_wet.items()})
+            nearest = min(gaps, key=gaps.__getitem__) if gaps else None
+            if nearest is not None and gaps[nearest] <= WET_CONTACT_M:
+                r08_contacts[label] = nearest
+            elif meets_frame(poly):
+                r08_contacts[label] = "frame_outflow"
+            else:
+                near_txt = f"nearest {nearest} {gaps[nearest]:.2f} m" if nearest else "no master water"
+                r08_errors.append(f"{label}: no receiver field and no wet contact ({near_txt})")
+    checks.append(
+        CheckResult(
+            id="MM-R08",
+            status="PASS" if not r08_errors else "FAIL",
+            message=(
+                "Every river/channel terminal is in wet contact with its receiver"
+                if not r08_errors
+                else f"{len(r08_errors)} river/channel terminal(s) without wet receiver contact"
+            ),
+            details={"errors": r08_errors[:50], "contacts": r08_contacts},
+        )
+    )
 
     summary = {
         "pass": sum(1 for c in checks if c.status == "PASS"),
@@ -3797,6 +4186,13 @@ def main(argv: list[str] | None = None) -> int:
         "--repo-root",
         default=None,
         help="Optional repo root path for MM-K03, MM-K04, and Alle L1 plan.path existence checks.",
+    )
+    parser.add_argument(
+        "--zone-plan-override",
+        action="append",
+        default=[],
+        metavar="ZONE_ID=PLAN.json[:CONTRACT.json]",
+        help="Replay a zone plan (+ boundary contract for world_anchor_km) for MM-L07/MM-R08, even when zone.plan is null.",
     )
     parser.add_argument("--json-out", default=None, help="Optional path to write JSON report.")
     args = parser.parse_args(argv)
@@ -3882,6 +4278,33 @@ def main(argv: list[str] | None = None) -> int:
         if not repo_root.is_dir():
             return fail_incomplete(f"repo-root directory not found: {repo_root}")
 
+    zone_ids = {z.get("id") for z in _as_list(master_map, "zones") if isinstance(z, dict)}
+    zone_plan_overrides: dict[str, tuple[dict[str, Any], dict[str, Any] | None]] = {}
+    for spec in args.zone_plan_override:
+        zid, sep, files = spec.partition("=")
+        plan_str, _, contract_str = files.partition(":")
+        if not sep or not zid or not plan_str:
+            return fail_incomplete(f"--zone-plan-override must be ZONE_ID=PLAN.json[:CONTRACT.json], got {spec!r}")
+        if zid not in zone_ids:
+            return fail_incomplete(f"--zone-plan-override zone {zid!r} not in master map")
+        docs: list[Any] = []
+        for f in (plan_str, contract_str):
+            if not f:
+                docs.append(None)
+                continue
+            try:
+                doc, _ = load_strict_json(Path(f))
+            except Exception as exc:
+                return fail_incomplete(f"--zone-plan-override unreadable {f}: {exc}")
+            if not isinstance(doc, dict):
+                return fail_incomplete(f"--zone-plan-override {f} root must be a JSON object")
+            docs.append(doc)
+        if zid in zone_plan_overrides:
+            return fail_incomplete(f"--zone-plan-override given twice for zone {zid!r}")
+        if docs[1] is not None and docs[1].get("zone_id") not in (None, zid):
+            return fail_incomplete(f"--zone-plan-override contract zone_id {docs[1].get('zone_id')!r} != {zid!r}")
+        zone_plan_overrides[zid] = (docs[0], docs[1])
+
     report = validate_master_map(
         master_map,
         raw_bytes,
@@ -3891,6 +4314,7 @@ def main(argv: list[str] | None = None) -> int:
         topology=topology,
         signoff_records=signoff_records,
         repo_root=repo_root,
+        zone_plan_overrides=zone_plan_overrides,
     )
     _write_json_out(json_out, report)
 
@@ -3900,7 +4324,7 @@ def main(argv: list[str] | None = None) -> int:
         f"pass={s['pass']} warn={s['warn']} fail={s['fail']} skip={s['skip']}"
     )
     for chk in report["checks"]:
-        if chk["status"] in ("FAIL", "WARN"):
+        if chk["status"] in ("FAIL", "WARN", "SKIP"):
             print(f"  {chk['status']} {chk['id']}: {chk['message']}")
 
     return 1 if s["fail"] > 0 else 0

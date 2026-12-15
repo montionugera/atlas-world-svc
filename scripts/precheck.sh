@@ -226,30 +226,23 @@ if [ "${1:-}" = "--print-rust-selector" ]; then
   exit 0
 fi
 
-# F-174 / F-320: the pipeline-character work runs as three sub-gates, each only when one of its paths changed.
-MANIFEST_HYGIENE_PATHS='^(game-client/|atelier/asset-forge/|\.gitignore$|\.github/workflows/ci\.yml$|content/asset-taxonomy\.json$|content/generated/asset-keys\.json$|contracts/bundle-sha256\.json$|art-source/LICENSES\.md$|scripts/check_asset_manifest\.mjs$|scripts/bake_thumbnails\.mjs$|scripts/lib/(anim-clips|pull-entry|studio-pull|studio-token|license-policy|thumbkey|contract-lock|entry-v2-fields)\.mjs$|scripts/studio-pull\.mjs$|scripts/precheck\.sh$|scripts/tests/(studio-pull|pull-entry|anim-clips|precheck-pipeline-char|precheck-docs-fastpath|bake-thumbnails-pull|manifest-v2-fields)\.test\.mjs$|scripts/tests/fixtures/studio/)'
-GODOT_CHAR_ENV_PATHS='^(game-client/|atelier/asset-forge/|\.github/workflows/ci\.yml$|scripts/godot-verify\.sh$|scripts/precheck\.sh$|content/maps/.*\.(json|height\.bin)$|scripts/verify_hunting_zone_stage1\.py$|content/mapkit/|server-rs/src/content/map\.rs$|server-rs/tests/fixtures/walkable_v1_|scripts/tests/(maro-bell|godot-verify|anim-clips)\.test\.mjs$)'
-# Matched case-insensitively: towns spell v3 as _v3, -v3 or _V3.
-TOWN_V3_PATHS='^(tools/town_pipeline_v3/|scripts/town[-_]v3[-_][a-z0-9_-]+\.(sh|py|mjs)$|game-client/assets/data/towns/.*[-_]v3|game-client/scenes/(towns|verify)/.*[-_]v3|game-client/src/World/.*(town|v3).*\.(cs|gd)$|game-client/src/World/EntityView\.cs$|game-client/(GameClient\.csproj|project\.godot|Directory\.Build\.)|scripts/precheck\.sh$|\.github/workflows/ci\.yml$)'
-TOWN_V3_DATA='^game-client/assets/data/towns/.*[-_]v3'
+# F-174 / F-320: the pipeline-character work runs as three sub-gates.
+# F-429: fail-closed routing. A sub-gate skips only when EVERY changed path is on the safe-list
+# (*.md, docs/*, .claude/*); any other path, known or not, runs all three.
+SUB_GATE_SAFE_PATHS='^(.*\.md|docs/.*|\.claude/.*)$'
 PIPELINE_SUB_GATES="manifest_hygiene_gate godot_char_env_probes town_v3_slice_gate"
 
 # sub_gate_selected <sub-gate> <paths>: path routing only (PRECHECK_FULL is the caller's job).
 # No `grep -v | grep -q` pipes: under pipefail an early grep -q exit can SIGPIPE the filter and read as SKIP.
 sub_gate_selected() {
-  local kept
   case "$1" in
     manifest_hygiene_gate)
-      # All of game-client/: check (W) scans the whole tree for studio-cache leaks.
-      # Only v3 town plan JSON leaves it; any tracked studio-cache/ file is a leak whatever its extension.
-      grep -qE '^game-client/studio-cache/' <<<"$2" && return 0
-      kept=$(grep -viE "${TOWN_V3_DATA}.*\.json$|^game-client/.*\.md$" <<<"$2"); grep -qE "$MANIFEST_HYGIENE_PATHS" <<<"$kept" ;;
-    godot_char_env_probes)
-      kept=$(grep -viE "${TOWN_V3_DATA}.*\.(json|md)$|\.md$" <<<"$2"); grep -qE "$GODOT_CHAR_ENV_PATHS" <<<"$kept" ;;
-    town_v3_slice_gate)
-      kept=$(grep -viE '\.md$' <<<"$2"); grep -qiE "$TOWN_V3_PATHS" <<<"$kept" ;;
+      # Never skipped: check (W) studio-cache leak scan and the LICENSES policy, whatever the extension.
+      grep -qiE '^game-client/studio-cache/|^art-source/licenses\.md$' <<<"$2" && return 0 ;;
+    godot_char_env_probes|town_v3_slice_gate) ;;
     *) echo "❌ unknown sub-gate: $1" >&2; return 2 ;;
   esac
+  grep -qvE "^$|$SUB_GATE_SAFE_PATHS" <<<"$2"
 }
 case "${1:-}" in
   --print-manifest-hygiene-selector|--print-godot-char-env-selector|--print-town-v3-selector|--print-pipeline-char-selector)
@@ -272,12 +265,13 @@ case "${1:-}" in
 esac
 
 # F-310: fail-closed docs/config-only fast path selector.
-# Eligible only when at least one path is present, EVERY path is .gitignore,
-# .claude/team-org.json, or a pure repo *.md (excluding .md files read by Gate 1:
-# art-source/LICENSES.md, content/**, combat-lab spec, and any server-rs Rust include).
+# Eligible only when at least one path is present, EVERY path is .claude/team-org.json
+# or a pure repo *.md (excluding .md files read by Gate 1: art-source/LICENSES.md,
+# content/**, combat-lab spec, and any server-rs Rust include). F-429: .gitignore takes
+# full Gate 1, where manifest hygiene runs the studio-cache guard (studio-pull.test.mjs).
 docs_fastpath_paths_eligible() {
   local paths="$1" path lower count=0
-  local allow_re='^(\.gitignore|\.claude/team-org\.json|.*\.md)$'
+  local allow_re='^(\.claude/team-org\.json|.*\.md)$'
   [ -n "$paths" ] || return 1
   while IFS= read -r path || [ -n "$path" ]; do
     [ -n "$path" ] || continue
@@ -397,6 +391,7 @@ run_section() {
     result=PASS; echo "✅ $name — PASS"
   elif [ "$rc" -eq "$SKIP_RC" ]; then
     result=SKIP; echo "⏭  $name — SKIP ($SKIP_REASON)"
+    echo "[gate-skip] $name ${SKIP_REASON:-no reason given}"
   else
     result=FAIL; echo "❌ $name — FAIL"
   fi
@@ -548,6 +543,13 @@ studio_hierarchy() {
   python3 -m pytest "$REPO_ROOT/tests/test_audit_town_plan.py" -q -p no:cacheprovider || return 1
   # F-418: Master Map Validator (MM-*, pure stdlib Draft 2020-12 + non-convex geometry + Alle L1/L2/L3).
   python3 -m pytest "$REPO_ROOT/tests/test_validate_master_map.py" -q -p no:cacheprovider || return 1
+  # F-429: gate fail-closed routing + Gate 2 consumer check (hermetic fake forges, ~3s).
+  python3 -m pytest "$REPO_ROOT/tests/test_precheck_and_integration.py" -q -p no:cacheprovider || return 1
+  # F-429: the live C01 master map passes every hard MM-* rule (MM-K04 legacy hits only via tracked
+  # waivers). MM-L07 SKIPs here (every C01 zone has plan: null); the D01 override replay covers it.
+  python3 "$REPO_ROOT/scripts/master_map/validate_master_map.py" \
+    --master-map "$REPO_ROOT/content/studio/maps/master/continent-01-hearthbloom-basin.master-map.json" \
+    --stage draft --repo-root "$REPO_ROOT" --topology "$REPO_ROOT/content/studio/world-topology.json" || return 1
 }
 
 # Godot 4.7 3D import invariants (--strict-3d): locks in the 5 zero-baseline
@@ -617,7 +619,7 @@ storybook_smoke_skip_reason() {
   local changed
   changed=$(changed_paths) || return 1
   grep -qE "$STORYBOOK_SMOKE_PATHS" <<<"$changed" && return 1
-  echo "storybook smoke SKIPPED: no change under its inputs since gate base (CI still runs it; ATLAS_FORCE_STORYBOOK_SMOKE=1 forces)"
+  echo "[gate-skip] storybook smoke no change under its inputs since gate base (CI still runs it; ATLAS_FORCE_STORYBOOK_SMOKE=1 forces)"
 }
 
 storybook_tests() {
@@ -753,7 +755,7 @@ explorer_probes() {
   if [ -z "$chrome" ]; then
     # fail closed in CI: a skipped probe there would hide B1-B7 regressions
     if [ -n "${CI:-}" ]; then echo "explorer Chrome probes FAILED: no Chrome found in CI (set CHROME_BIN)"; return 1; fi
-    echo "explorer Chrome probes SKIPPED: no Chrome found locally (set CHROME_BIN)"
+    echo "[gate-skip] explorer Chrome probes no Chrome found locally (set CHROME_BIN)"
     SKIP_REASON="no Chrome found locally (set CHROME_BIN)"
     return "$SKIP_RC"
   fi
@@ -1033,10 +1035,6 @@ docs_fastpath_team_org() {
   fi
 }
 
-docs_fastpath_gitignore() {
-  ( cd "$REPO_ROOT" && env -u NODE_TEST_CONTEXT node --test "$REPO_ROOT/scripts/tests/studio-pull.test.mjs" )
-}
-
 run_docs_fastpath() {
   local paths="$1" p fp_exit=0 i
   echo ""
@@ -1055,9 +1053,6 @@ run_docs_fastpath() {
   fi
   if printf '%s\n' "$paths" | grep -Eq -- '^(\.claude/agents/|\.claude/rules/|\.agents/skills/|README\.md$)'; then
     run_section "fastpath: scale law docs (F-409)" scale_law_docs
-  fi
-  if printf '%s\n' "$paths" | grep -Fxq -- ".gitignore"; then
-    run_section "fastpath: .gitignore studio-cache guard (studio-pull.test.mjs)" docs_fastpath_gitignore
   fi
 
   echo ""

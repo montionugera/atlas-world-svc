@@ -129,7 +129,6 @@ test("selector: returns FASTPATH for eligible docs/config paths", () => {
     select(
       [
         ".claude/team-org.json",
-        ".gitignore",
         "CLAUDE.md",
         ".claude/refined_backlog/F-308/spec.md",
       ].join("\n") + "\n",
@@ -153,8 +152,15 @@ test("selector: returns FULL for art-source/LICENSES.md and Gate-1-read markdown
   }
 });
 
+test("selector (F-429): .gitignore is never fast-path eligible, alone or mixed", () => {
+  assert.equal(select(".gitignore\n"), "FULL");
+  assert.equal(select("CLAUDE.md\n.gitignore\n"), "FULL");
+  assert.equal(select(".claude/team-org.json\n.gitignore\nCLAUDE.md\n"), "FULL");
+});
+
 test("selector: returns FULL for mixed diffs and non-matching config/doc paths", () => {
   for (const list of [
+    ["CLAUDE.md", "foo/bar.xyz"],
     ["CLAUDE.md", "scripts/precheck.sh"],
     ["CLAUDE.md", "game-client/foo.gd"],
     ["CLAUDE.md", "server-rs/src/main.rs"],
@@ -194,13 +200,12 @@ test("decision: uses real changed_paths() and ignores PRECHECK_FULL=1", (t) => {
   assert.equal(dec.stdout.trim(), "FASTPATH");
 });
 
-test("e2e: simulated F-308 diff (.claude/team-org.json + .gitignore + CLAUDE.md) passes fast path in <5s", (t) => {
+test("e2e: simulated F-308 diff (.claude/team-org.json + CLAUDE.md) passes fast path in <5s; adding .gitignore forces FULL", (t) => {
   const { dir, baseSha } = makeFixtureRepo(t);
   const org = JSON.parse(readFileSync(join(dir, ".claude/team-org.json"), "utf8"));
   writeFileSync(join(dir, ".claude/team-org.json"), JSON.stringify(org, null, 2) + "\n");
-  writeFileSync(join(dir, ".gitignore"), readFileSync(join(dir, ".gitignore"), "utf8") + "\n# F-308 comment\n");
   writeFileSync(join(dir, "CLAUDE.md"), "# Updated for F-308\n");
-  git(dir, ["add", ".claude/team-org.json", ".gitignore", "CLAUDE.md"]);
+  git(dir, ["add", ".claude/team-org.json", "CLAUDE.md"]);
   git(dir, ["commit", "-q", "-m", "simulate F-308"]);
 
   const r = runPrecheck(dir, baseSha);
@@ -208,8 +213,14 @@ test("e2e: simulated F-308 diff (.claude/team-org.json + .gitignore + CLAUDE.md)
   assert.ok(r.elapsedMs < 5000, `expected <5000ms, got ${r.elapsedMs}ms`);
   assert.match(r.stdout, /GATE 1 DOCS\/CONFIG-ONLY FAST PATH/);
   assert.match(r.stdout, /fastpath: \.claude\/team-org\.json validation — PASS/);
-  assert.match(r.stdout, /fastpath: \.gitignore studio-cache guard \(studio-pull\.test\.mjs\) — PASS/);
+  assert.doesNotMatch(r.stdout, /\.gitignore studio-cache guard/);
   assert.match(r.stdout, /RESULT: GATE 1 PASS — docs\/config-only fast path/);
+
+  writeFileSync(join(dir, ".gitignore"), readFileSync(join(dir, ".gitignore"), "utf8") + "\n# F-308 comment\n");
+  git(dir, ["commit", "-qam", "gitignore comment"]);
+  const dec = runPrecheck(dir, baseSha, ["--print-docs-fastpath-decision"]);
+  assert.equal(dec.status, 0, dec.stderr || dec.stdout);
+  assert.equal(dec.stdout.trim(), "FULL");
 });
 
 test("e2e: ATLAS_SKIP_STUDIO=1 STILL fails loudly even on docs-only diff (F-174 invariant)", (t) => {
@@ -256,7 +267,7 @@ test("e2e: broken JSON in .claude/team-org.json fails fast path", (t) => {
   assert.match(r.stdout, /RESULT: GATE 1 FAILURES ABOVE/);
 });
 
-test("e2e: .gitignore missing game-client/studio-cache/ fails fast path via studio-pull.test.mjs", (t) => {
+test("e2e (F-429): a .gitignore edit dropping studio-cache takes full Gate 1, where manifest hygiene runs studio-pull.test.mjs", (t) => {
   const { dir, baseSha } = makeFixtureRepo(t);
   const stripped = readFileSync(join(dir, ".gitignore"), "utf8")
     .split("\n")
@@ -266,11 +277,18 @@ test("e2e: .gitignore missing game-client/studio-cache/ fails fast path via stud
   git(dir, ["add", ".gitignore"]);
   git(dir, ["commit", "-q", "-m", "drop studio-cache ignore"]);
 
-  const r = runPrecheck(dir, baseSha);
-  assert.notEqual(r.status, 0, r.stdout);
-  assert.match(r.stdout, /GATE 1 DOCS\/CONFIG-ONLY FAST PATH/);
-  assert.match(r.stdout, /fastpath: \.gitignore studio-cache guard \(studio-pull\.test\.mjs\) — FAIL/);
-  assert.match(r.stdout, /RESULT: GATE 1 FAILURES ABOVE/);
+  const dec = runPrecheck(dir, baseSha, ["--print-docs-fastpath-decision"]);
+  assert.equal(dec.status, 0, dec.stderr || dec.stdout);
+  assert.equal(dec.stdout.trim(), "FULL");
+
+  const routes = spawnSync("bash", [SCRIPT, "--print-sub-gates"], {
+    cwd: ROOT, input: ".gitignore\n", encoding: "utf8", timeout: 10000, env: { ...process.env, PRECHECK_FULL: "0" },
+  });
+  assert.equal(routes.status, 0, routes.stderr);
+  assert.match(routes.stdout, /^manifest_hygiene_gate=YES$/m);
+  const body = readFileSync(SCRIPT, "utf8").match(/^manifest_hygiene_gate\(\) \{[\s\S]*?^\}/m);
+  assert.ok(body, "manifest_hygiene_gate not found");
+  assert.match(body[0], /scripts\/tests\/studio-pull\.test\.mjs/);
 });
 
 test("e2e: a scale doc drifting back to 1.05 m fails the fast path (F-409)", (t) => {
