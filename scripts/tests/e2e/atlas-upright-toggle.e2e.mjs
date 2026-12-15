@@ -14,7 +14,7 @@ let pw;
 for (const name of ['@playwright/test', 'playwright']) {
   try { pw = req(name); break; } catch { /* try next */ }
 }
-if (!pw) { console.error('Playwright not found. Run npm ci in client/react-client.'); process.exit(2); }
+if (!pw) { console.error('Playwright not found. Run pnpm install --frozen-lockfile --ignore-workspace in client/react-client.'); process.exit(2); }
 const { chromium } = pw;
 
 let failures = 0;

@@ -69,8 +69,8 @@ run_section() {
 deps_install() {
   command -v pnpm >/dev/null 2>&1 || { echo "pnpm not found — install it (corepack enable)"; return 1; }
   (cd "$REPO_ROOT" && pnpm install --frozen-lockfile) || return 1
-  (cd "$REPO_ROOT/scripts" && npm ci) || return 1
-  (cd "$REPO_ROOT/contracts" && npm run build)
+  (cd "$REPO_ROOT/scripts" && CI=true pnpm install --frozen-lockfile --ignore-workspace) || return 1
+  (cd "$REPO_ROOT/contracts" && pnpm run build)
 }
 
 server_rs_build() {

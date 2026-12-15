@@ -304,12 +304,12 @@ test("classify-test-run.mjs never calls process.exit() from main()", () => {
 // (like scripts/tests/node-pin.test.mjs's ci.yml checks) rather than a
 // behavioural one — the failure mode is a MISSING line, which only a text
 // search can catch.
-test("the Content gate CI step (npm test --prefix scripts) has a timeout-minutes, and it's minutes not GitHub's 360-minute default", () => {
+test("the Content gate CI step (pnpm --dir scripts test) has a timeout-minutes, and it's minutes not GitHub's 360-minute default", () => {
   const ci = readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8");
   const at = ci.indexOf("name: Content gate");
   assert.ok(at >= 0, "the Content gate step is gone or renamed — this pin can no longer see it");
   const step = ci.slice(at, ci.indexOf("\n\n", at));
-  assert.match(step, /npm test --prefix scripts/, "this is not the step that runs the scripts suite");
+  assert.match(step, /pnpm --dir scripts test/, "this is not the step that runs the scripts suite");
   const m = step.match(/timeout-minutes:\s*(\d+)/);
   assert.ok(m, `no timeout-minutes on the Content gate step:\n${step}`);
   const minutes = Number(m[1]);

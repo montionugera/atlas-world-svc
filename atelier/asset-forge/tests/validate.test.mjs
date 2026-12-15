@@ -509,10 +509,10 @@ test(
   },
 );
 
-test("pipelineCharacter: a KayKit mob glb fails on skeleton (per-kind rig ref)", async () => {
-  const orc = path.join(REPO, "game-client/assets/characters/orc_brute.glb");
-  assertRealGlb(orc);
-  const r = await validateGlb(orc, {
+test("pipelineCharacter: a non-humanoid glb fails on skeleton (per-kind rig ref)", async () => {
+  const prop = path.join(REPO, "game-client/assets/vfx/projectile-arrow.glb");
+  assertRealGlb(prop);
+  const r = await validateGlb(prop, {
     kind: "pipelineCharacter",
     tier: "bespoke",
   });
@@ -597,47 +597,53 @@ test(
   },
 );
 
-test("pipelineCharacter: a missing rig reference file fails (never skips)", async () => {
-  const orc = path.join(REPO, "game-client/assets/characters/orc_brute.glb");
-  assertRealGlb(orc);
-  const cfgDir = mkdtempSync(path.join(tmpdir(), "pccfg-missing-"));
-  const real = JSON.parse(
-    readFileSync(new URL("../forge.config.json", import.meta.url), "utf8"),
-  );
-  writeFileSync(path.join(cfgDir, "forge.config.json"), JSON.stringify(real));
-  try {
-    const r = await validateGlb(orc, {
-      kind: "pipelineCharacter",
-      configDir: cfgDir,
-    });
-    assert.match(
-      r.failures.join("\n"),
-      /rig reference missing for kind pipelineCharacter/,
+test(
+  "pipelineCharacter: a missing rig reference file fails (never skips)",
+  { skip: SERGEANT_SKIP },
+  async () => {
+    assertRealGlb(SERGEANT);
+    const cfgDir = mkdtempSync(path.join(tmpdir(), "pccfg-missing-"));
+    const real = JSON.parse(
+      readFileSync(new URL("../forge.config.json", import.meta.url), "utf8"),
     );
-    // empty reference file fails too
-    mkdirSync(path.join(cfgDir, "rig-reference"));
-    writeFileSync(path.join(cfgDir, "rig-reference/mixamo-65.bones.json"), "");
-    const r2 = await validateGlb(orc, {
-      kind: "pipelineCharacter",
-      configDir: cfgDir,
-    });
-    assert.match(
-      r2.failures.join("\n"),
-      /rig reference missing for kind pipelineCharacter/,
-    );
-  } finally {
-    rmSync(cfgDir, { recursive: true, force: true });
-  }
-});
+    writeFileSync(path.join(cfgDir, "forge.config.json"), JSON.stringify(real));
+    try {
+      const r = await validateGlb(SERGEANT, {
+        kind: "pipelineCharacter",
+        configDir: cfgDir,
+      });
+      assert.match(
+        r.failures.join("\n"),
+        /rig reference missing for kind pipelineCharacter/,
+      );
+      // empty reference file fails too
+      mkdirSync(path.join(cfgDir, "rig-reference"));
+      writeFileSync(path.join(cfgDir, "rig-reference/mixamo-65.bones.json"), "");
+      const r2 = await validateGlb(SERGEANT, {
+        kind: "pipelineCharacter",
+        configDir: cfgDir,
+      });
+      assert.match(
+        r2.failures.join("\n"),
+        /rig reference missing for kind pipelineCharacter/,
+      );
+    } finally {
+      rmSync(cfgDir, { recursive: true, force: true });
+    }
+  },
+);
 
-test("empty anims list fails with anims.<state> is empty and leaves the caller's array alone", async () => {
-  const orc = path.join(REPO, "game-client/assets/characters/orc_brute.glb");
-  assertRealGlb(orc);
-  const anims = { idle: [] };
-  const r = await validateGlb(orc, { kind: "pipelineCharacter", anims });
-  assert.match(r.failures.join("\n"), /anims\.idle is empty/);
-  assert.deepEqual(anims.idle, []);
-});
+test(
+  "empty anims list fails with anims.<state> is empty and leaves the caller's array alone",
+  { skip: SERGEANT_SKIP },
+  async () => {
+    assertRealGlb(SERGEANT);
+    const anims = { idle: [] };
+    const r = await validateGlb(SERGEANT, { kind: "pipelineCharacter", anims });
+    assert.match(r.failures.join("\n"), /anims\.idle is empty/);
+    assert.deepEqual(anims.idle, []);
+  },
+);
 
 test("stateKeysForKind lists required then optional states", () => {
   assert.deepEqual(

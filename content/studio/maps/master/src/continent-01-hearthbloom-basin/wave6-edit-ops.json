@@ -1,0 +1,954 @@
+{
+  "continent_id": "continent-01-hearthbloom-basin",
+  "ops": [
+    {
+      "fields": {
+        "pair": "town-kilnwatch-bastion:gate:link-cardamom-kiln-caldera--kilnfire-terraces"
+      },
+      "gate_id": "town-carillon-hearth-belfry:gate:link-cardamom-kiln-caldera--terracotta-wind-chimes",
+      "op": "set_gate"
+    },
+    {
+      "fields": {
+        "pair": "town-kilnwatch-bastion:gate:link-cardamom-kiln-caldera--kilnfire-terraces"
+      },
+      "gate_id": "town-cinnamon-mill-haven:gate:link-cinnamon-bellows-bluff--cardamom-kiln-caldera",
+      "op": "set_gate"
+    },
+    {
+      "fields": {
+        "pair": "town-carillon-hearth-belfry:gate:link-cardamom-kiln-caldera--terracotta-wind-chimes"
+      },
+      "gate_id": "town-kilnwatch-bastion:gate:link-cardamom-kiln-caldera--kilnfire-terraces",
+      "op": "set_gate"
+    },
+    {
+      "fields": {
+        "centreline": [
+          [
+            916.8,
+            2529.4,
+            24.8,
+            44.0
+          ],
+          [
+            878.0,
+            2583.0,
+            24.78,
+            44.5
+          ],
+          [
+            860.0,
+            2627.0,
+            24.75,
+            44.9
+          ],
+          [
+            848.0,
+            2671.0,
+            24.73,
+            45.4
+          ],
+          [
+            850.0,
+            2716.0,
+            24.7,
+            45.8
+          ],
+          [
+            871.0,
+            2763.0,
+            24.68,
+            46.3
+          ],
+          [
+            910.0,
+            2809.0,
+            24.65,
+            46.9
+          ],
+          [
+            961.0,
+            2853.0,
+            24.61,
+            47.5
+          ],
+          [
+            1011.0,
+            2898.0,
+            24.58,
+            48.1
+          ],
+          [
+            1045.0,
+            2942.0,
+            24.55,
+            48.7
+          ],
+          [
+            1050.0,
+            2987.0,
+            24.53,
+            49.1
+          ],
+          [
+            1024.0,
+            3032.0,
+            24.5,
+            49.6
+          ],
+          [
+            970.0,
+            3077.0,
+            24.47,
+            50.3
+          ],
+          [
+            899.0,
+            3122.0,
+            24.42,
+            51.1
+          ],
+          [
+            829.0,
+            3167.0,
+            24.38,
+            51.9
+          ],
+          [
+            773.0,
+            3211.0,
+            24.34,
+            52.6
+          ],
+          [
+            741.0,
+            3256.0,
+            24.32,
+            53.1
+          ],
+          [
+            733.0,
+            3301.0,
+            24.29,
+            53.5
+          ],
+          [
+            742.0,
+            3346.0,
+            24.27,
+            54.0
+          ],
+          [
+            759.0,
+            3391.0,
+            24.24,
+            54.4
+          ],
+          [
+            773.0,
+            3435.0,
+            24.22,
+            54.9
+          ],
+          [
+            782.0,
+            3480.0,
+            24.2,
+            55.3
+          ],
+          [
+            788.0,
+            3520.0,
+            24.18,
+            55.7
+          ],
+          [
+            796.0,
+            3558.0,
+            24.16,
+            56.1
+          ],
+          [
+            815.0,
+            3602.0,
+            24.13,
+            56.5
+          ],
+          [
+            851.0,
+            3655.0,
+            24.1,
+            57.1
+          ],
+          [
+            899.0,
+            3723.0,
+            24.06,
+            57.9
+          ],
+          [
+            948.0,
+            3803.0,
+            24.01,
+            58.8
+          ],
+          [
+            980.0,
+            3888.0,
+            23.96,
+            59.7
+          ],
+          [
+            978.0,
+            3965.0,
+            23.92,
+            60.4
+          ],
+          [
+            938.0,
+            4018.0,
+            23.89,
+            61.1
+          ],
+          [
+            867.0,
+            4029.0,
+            23.85,
+            61.8
+          ],
+          [
+            776.0,
+            4006.0,
+            23.8,
+            62.7
+          ],
+          [
+            673.0,
+            3967.0,
+            23.75,
+            63.7
+          ],
+          [
+            572.0,
+            3929.0,
+            23.69,
+            64.9
+          ],
+          [
+            487.0,
+            3907.0,
+            23.65,
+            65.9
+          ],
+          [
+            427.0,
+            3910.0,
+            23.62,
+            66.6
+          ],
+          [
+            393.0,
+            3940.0,
+            23.59,
+            67.1
+          ],
+          [
+            380.0,
+            3990.0,
+            23.57,
+            67.7
+          ],
+          [
+            378.0,
+            4052.0,
+            23.54,
+            68.4
+          ],
+          [
+            378.0,
+            4115.0,
+            23.5,
+            69.1
+          ],
+          [
+            372.0,
+            4173.0,
+            23.47,
+            69.8
+          ],
+          [
+            358.0,
+            4222.0,
+            23.45,
+            70.4
+          ],
+          [
+            337.0,
+            4264.0,
+            23.42,
+            70.9
+          ],
+          [
+            312.0,
+            4303.0,
+            23.4,
+            71.5
+          ],
+          [
+            288.0,
+            4342.0,
+            23.38,
+            72.0
+          ],
+          [
+            265.0,
+            4383.0,
+            23.35,
+            72.5
+          ],
+          [
+            241.0,
+            4425.0,
+            23.33,
+            73.1
+          ],
+          [
+            209.0,
+            4463.0,
+            23.3,
+            73.7
+          ],
+          [
+            167.0,
+            4491.0,
+            23.28,
+            74.2
+          ],
+          [
+            117.0,
+            4504.0,
+            23.25,
+            74.8
+          ],
+          [
+            66.0,
+            4503.0,
+            23.23,
+            75.4
+          ],
+          [
+            0.0,
+            4500.0,
+            23.2,
+            76.0
+          ]
+        ]
+      },
+      "op": "set_river",
+      "river_id": "glaze-river"
+    },
+    {
+      "fields": {
+        "y": 30.5
+      },
+      "junction_id": "junction-w5-006",
+      "op": "set_junction"
+    },
+    {
+      "fields": {
+        "centreline": [
+          [
+            1414.68,
+            2007.05,
+            30.5
+          ],
+          [
+            1435.1,
+            1985.5,
+            30.44
+          ],
+          [
+            1450.4,
+            1974.0,
+            30.41
+          ],
+          [
+            1463.39,
+            1970.02,
+            30.38
+          ]
+        ]
+      },
+      "op": "set_road",
+      "road_id": "feeder-01-town-cinnamon-mill-haven--dungeon-boss-remembrance-kiln--seg-4"
+    },
+    {
+      "fields": {
+        "centreline": [
+          [
+            1272.61,
+            2156.99,
+            28.87
+          ],
+          [
+            1414.68,
+            2007.05,
+            30.5
+          ]
+        ]
+      },
+      "op": "set_road",
+      "road_id": "feeder-01-town-cinnamon-mill-haven--dungeon-boss-remembrance-kiln--seg-5"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-cinnamon-bellows-bluff--porcelain-cradle"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-cinnamon-bellows-bluff--porcelain-cradle--seg-10"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-cinnamon-bellows-bluff--porcelain-cradle--seg-11"
+    },
+    {
+      "fields": {
+        "centreline": [
+          [
+            1275.73,
+            2156.83,
+            28.89
+          ],
+          [
+            1361.5,
+            2069.0,
+            29.45
+          ],
+          [
+            1455.81,
+            1977.83,
+            30.05
+          ]
+        ],
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-cinnamon-bellows-bluff--porcelain-cradle--seg-12"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-cinnamon-bellows-bluff--porcelain-cradle--seg-2"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-cinnamon-bellows-bluff--porcelain-cradle--seg-3"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-cinnamon-bellows-bluff--porcelain-cradle--seg-4"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-cinnamon-bellows-bluff--porcelain-cradle--seg-5"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-cinnamon-bellows-bluff--porcelain-cradle--seg-6"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-cinnamon-bellows-bluff--porcelain-cradle--seg-7"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-cinnamon-bellows-bluff--porcelain-cradle--seg-8"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-cinnamon-bellows-bluff--porcelain-cradle--seg-9"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-ginger-steam-terraces--glaze-river-delta"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-porcelain-cradle--ginger-steam-terraces"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-porcelain-cradle--ginger-steam-terraces--seg-10"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-porcelain-cradle--ginger-steam-terraces--seg-11"
+    },
+    {
+      "fields": {
+        "centreline": [
+          [
+            1130.17,
+            2143.81,
+            29.43
+          ],
+          [
+            1109.7,
+            2149.2,
+            29.41
+          ],
+          [
+            1087.15,
+            2155.21,
+            29.38
+          ],
+          [
+            1076.3,
+            2158.1,
+            29.37
+          ],
+          [
+            1051.5,
+            2168.9,
+            29.34
+          ],
+          [
+            1031.4,
+            2186.9,
+            29.32
+          ],
+          [
+            1010.4,
+            2212.4,
+            29.28
+          ],
+          [
+            989.4,
+            2237.9,
+            29.25
+          ],
+          [
+            968.5,
+            2263.3,
+            29.21
+          ],
+          [
+            947.5,
+            2288.8,
+            29.18
+          ],
+          [
+            926.5,
+            2314.3,
+            29.15
+          ],
+          [
+            905.5,
+            2339.8,
+            29.11
+          ],
+          [
+            884.6,
+            2365.2,
+            29.08
+          ],
+          [
+            868.1,
+            2387.1,
+            29.04
+          ],
+          [
+            854.4,
+            2406.9,
+            29.01
+          ],
+          [
+            845.4,
+            2423.7,
+            28.99
+          ],
+          [
+            842.0,
+            2438.2,
+            28.99
+          ],
+          [
+            844.1,
+            2452.6,
+            28.98
+          ],
+          [
+            850.9,
+            2468.6,
+            28.96
+          ],
+          [
+            860.4,
+            2486.3,
+            28.93
+          ],
+          [
+            879.3,
+            2512.1,
+            28.9
+          ],
+          [
+            898.3,
+            2538.0,
+            28.86
+          ],
+          [
+            899.9,
+            2540.19,
+            28.86
+          ],
+          [
+            917.3,
+            2563.9,
+            28.83
+          ],
+          [
+            936.2,
+            2589.7,
+            28.8
+          ],
+          [
+            955.2,
+            2615.6,
+            28.76
+          ],
+          [
+            982.3,
+            2633.7,
+            28.73
+          ],
+          [
+            1006.2,
+            2656.4,
+            28.69
+          ],
+          [
+            1030.7,
+            2678.1,
+            28.66
+          ],
+          [
+            1054.0,
+            2701.6,
+            28.63
+          ],
+          [
+            1076.6,
+            2726.0,
+            28.59
+          ],
+          [
+            1099.8,
+            2749.7,
+            28.56
+          ],
+          [
+            1123.8,
+            2772.2,
+            28.52
+          ],
+          [
+            1145.4,
+            2798.7,
+            28.49
+          ],
+          [
+            1167.9,
+            2823.8,
+            28.45
+          ],
+          [
+            1191.8,
+            2847.0,
+            28.42
+          ],
+          [
+            1216.9,
+            2868.3,
+            28.39
+          ],
+          [
+            1241.9,
+            2889.9,
+            28.35
+          ],
+          [
+            1268.5,
+            2909.7,
+            28.32
+          ],
+          [
+            1296.5,
+            2927.1,
+            28.28
+          ],
+          [
+            1325.7,
+            2942.6,
+            28.25
+          ],
+          [
+            1354.7,
+            2958.4,
+            28.21
+          ],
+          [
+            1383.3,
+            2974.6,
+            28.18
+          ],
+          [
+            1412.9,
+            2989.2,
+            28.15
+          ],
+          [
+            1443.4,
+            3002.6,
+            28.11
+          ],
+          [
+            1474.5,
+            3015.2,
+            28.08
+          ],
+          [
+            1505.2,
+            3028.0,
+            28.04
+          ],
+          [
+            1539.2,
+            3037.42,
+            28.01
+          ],
+          [
+            1544.6,
+            3041.03,
+            28.0
+          ]
+        ],
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-porcelain-cradle--ginger-steam-terraces--seg-12"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-porcelain-cradle--ginger-steam-terraces--seg-13"
+    },
+    {
+      "fields": {
+        "centreline": [
+          [
+            1414.68,
+            2007.05,
+            30.5
+          ],
+          [
+            1396.86,
+            2019.68,
+            32.63
+          ]
+        ],
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-porcelain-cradle--ginger-steam-terraces--seg-2"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-porcelain-cradle--ginger-steam-terraces--seg-3"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-porcelain-cradle--ginger-steam-terraces--seg-4"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-porcelain-cradle--ginger-steam-terraces--seg-5"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-porcelain-cradle--ginger-steam-terraces--seg-6"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-porcelain-cradle--ginger-steam-terraces--seg-7"
+    },
+    {
+      "fields": {
+        "centreline": [
+          [
+            1455.81,
+            1977.83,
+            30.05
+          ],
+          [
+            1443.3,
+            1986.7,
+            30.19
+          ],
+          [
+            1415.6,
+            2006.4,
+            30.49
+          ],
+          [
+            1414.68,
+            2007.05,
+            30.5
+          ]
+        ],
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-porcelain-cradle--ginger-steam-terraces--seg-8"
+    },
+    {
+      "fields": {
+        "tier": "main",
+        "width_m": 8.0
+      },
+      "op": "set_road",
+      "road_id": "link-porcelain-cradle--ginger-steam-terraces--seg-9"
+    },
+    {
+      "fields": {
+        "width_m": 8.0
+      },
+      "gate_id": "town-cinnamon-mill-haven:gate:link-cinnamon-bellows-bluff--porcelain-cradle",
+      "op": "set_gate"
+    },
+    {
+      "fields": {
+        "width_m": 8.0
+      },
+      "gate_id": "town-ginger-bathhouse-haven:gate:link-ginger-steam-terraces--glaze-river-delta",
+      "op": "set_gate"
+    },
+    {
+      "fields": {
+        "width_m": 8.0
+      },
+      "gate_id": "town-ginger-bathhouse-haven:gate:link-porcelain-cradle--ginger-steam-terraces",
+      "op": "set_gate"
+    },
+    {
+      "fields": {
+        "width_m": 8.0
+      },
+      "gate_id": "town-glaze-barge-quay:gate:link-ginger-steam-terraces--glaze-river-delta",
+      "op": "set_gate"
+    },
+    {
+      "fields": {
+        "width_m": 8.0
+      },
+      "gate_id": "town-porcelain-loom-sanctuary:gate:link-cinnamon-bellows-bluff--porcelain-cradle",
+      "op": "set_gate"
+    },
+    {
+      "fields": {
+        "width_m": 8.0
+      },
+      "gate_id": "town-porcelain-loom-sanctuary:gate:link-porcelain-cradle--ginger-steam-terraces",
+      "op": "set_gate"
+    }
+  ],
+  "schema_version": "1.0.0-world-master-map-ops"
+}

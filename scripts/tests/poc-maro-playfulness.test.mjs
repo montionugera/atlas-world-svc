@@ -1,13 +1,13 @@
 // F-208: POC-03 Playfulness — The Missing Delivery (04:15–06:15).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
-test("game-client/assets/manifest.json registers mob:lantern_vermin and mob:soot_muncher with shared rig clips", () => {
+test("game-client/assets/manifest.json registers mob:lantern_vermin and mob:soot_muncher as bespoke pull-only creatures with 5 clips", () => {
   const manifest = JSON.parse(readFileSync(resolve(ROOT, "game-client/assets/manifest.json"), "utf8"));
   const entries = manifest.entries;
   assert.ok(entries, "manifest entries object exists");
@@ -16,12 +16,11 @@ test("game-client/assets/manifest.json registers mob:lantern_vermin and mob:soot
   for (const rigKey of requiredRigs) {
     const entry = entries[rigKey];
     assert.ok(entry, `manifest contains ${rigKey}`);
-    assert.equal(entry.kind, "character", `${rigKey} kind is character`);
-    assert.ok(entry.scene.startsWith("res://assets/characters/"), `${rigKey} scene points to character assets`);
-
-    const relPath = entry.scene.replace("res://", "game-client/");
-    const absPath = resolve(ROOT, relPath);
-    assert.ok(existsSync(absPath), `${rigKey} scene file exists at ${relPath}`);
+    assert.equal(entry.tier, "bespoke", `${rigKey} tier is bespoke`);
+    assert.equal(entry.license, "studio-private", `${rigKey} license is studio-private`);
+    assert.equal(entry.kind, "creature", `${rigKey} kind is creature`);
+    assert.match(entry.pull?.sha256 ?? "", /^[0-9a-f]{64}$/, `${rigKey} pull.sha256`);
+    assert.equal(entry.scene, `res://studio-cache/${entry.pull.sha256}.glb`, `${rigKey} scene matches pull.sha256`);
 
     const anims = entry.anims;
     assert.ok(anims, `${rigKey} anims object exists`);
@@ -29,7 +28,6 @@ test("game-client/assets/manifest.json registers mob:lantern_vermin and mob:soot
     assert.ok(anims.walk, `${rigKey} has walk clip`);
     assert.ok(anims.run, `${rigKey} has run clip`);
     assert.ok(anims.attack, `${rigKey} has attack clip`);
-    assert.ok(anims.hit, `${rigKey} has hit clip`);
     assert.ok(anims.death, `${rigKey} has death clip`);
   }
 });

@@ -2002,9 +2002,9 @@
     ]
   ],
   "lineage": {
-    "step0_3_sha256": "bdd2461ad6b0d7b737fe1f28aa60ec196f6f450ae7ed710fb6d268bd05d69b32",
+    "step0_3_sha256": "162a4b395306a9e4b64316982e1e7167bca1c3077db5ea781e9dda3a64e19b84",
     "surface_mask_sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d",
-    "topology_sha256": "7ba1a5f850da0d6a0c6d4094b3655b4803a18921c5fcfbd6fb3970bc8c4f162d",
+    "topology_sha256": "7fe3ba57a0f1ffb6029195c70a8da655a3615cbcf6fa072c0a91424dd28a6db2",
     "world_overview_sha256": "2dfeeeffcc0df6b1e76f6aa4495f1cab3c039f4b07bb532893e15a57dcfdd826"
   },
   "nodes": [
@@ -10554,10 +10554,10 @@
     }
   ],
   "schema_version": "4.1.0-step4-routes-l0",
-  "step0_3_sha256": "bdd2461ad6b0d7b737fe1f28aa60ec196f6f450ae7ed710fb6d268bd05d69b32",
+  "step0_3_sha256": "162a4b395306a9e4b64316982e1e7167bca1c3077db5ea781e9dda3a64e19b84",
   "surface_mask_sha256": "8a834c504db93f22844131e6405c7d057cca7fa6a6b3d46b2c834532a623923d",
   "title": "Verdant \u2014 Step 4 DEM A* Spline Routes (59 Routes)",
-  "topology_sha256": "7ba1a5f850da0d6a0c6d4094b3655b4803a18921c5fcfbd6fb3970bc8c4f162d",
+  "topology_sha256": "7fe3ba57a0f1ffb6029195c70a8da655a3615cbcf6fa072c0a91424dd28a6db2",
   "vector_continent_id": "continent-04-verdant",
   "verification": {
     "broken_junctions": [],

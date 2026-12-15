@@ -117,11 +117,11 @@ export const SCENARIOS = [
   },
   {
     name: "assets-model-viewer-loads",
-    path: "/?tab=assets&key=mob:aggressive",
+    path: "/?tab=assets&key=projectile:arrow",
     async steps({ waitFor, evaluate, requests }) {
       await waitFor(
         `(() => { const o = document.getElementById('detail-overlay'); return !!o && !o.hidden && !!o.querySelector('model-viewer'); })()`,
-        "the detail overlay open on mob:aggressive with a <model-viewer>",
+        "the detail overlay open on projectile:arrow with a <model-viewer>",
       );
       await waitFor(`!!customElements.get('model-viewer')`, "<model-viewer> defined from the vendored script");
       const src = await evaluate(`document.querySelector('#detail-overlay model-viewer').getAttribute('src') || ''`);

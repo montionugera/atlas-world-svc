@@ -46,6 +46,9 @@
 //       <= cols*rows (partial final row allowed). Guards runtime frame-slicing.
 //   (N) art-manifest OPTIONAL rich-metadata fields (F-024) — description,
 //       tags, source, gen — validated when present, never required.
+//   (X) F-415 additive v2 fields (sourceCommit, visibility, race, sockets,
+//       customization, weaponClass, grip) — validated when present, never
+//       required. See scripts/lib/entry-v2-fields.mjs.
 //
 // Cross-file guards:
 //   (G) keyspaces across all manifest sources must be disjoint — the same id
@@ -66,6 +69,9 @@
 //       from it, and no tracked .import/.tscn/.tres names res://studio-cache/ (the repo is public).
 //       (B) for a pull-only entry checks the cache file's sha256; an empty cache fails unless
 //       ATLAS_SKIP_STUDIO=1 (set by CI only; local Gate 1 refuses it), which prints SKIP.
+//   (K1-K3) #493 no CC0-as-bespoke, no KayKit / assets/characters/ (except face/), and
+//       every res://studio-cache/*.glb in .cs/.tscn is a manifest scene or allowlisted
+//       (scripts/lib/kaykit-ssot-guards.mjs).
 //   (T) every manifest `kind` must have a section in
 //       content/asset-taxonomy.json, so atelier/atlas-world-panels can never fall
 //       back to a munged label like "Model3d:dungeons" (F-038). Letters L/M
@@ -109,6 +115,8 @@ import { thumbFilename, sourceHash } from "./lib/thumbkey.mjs";
 import { checkAnimClips } from "./lib/anim-clips.mjs";
 import { checkPullEntry, checkNoTrackedCache } from "./lib/pull-entry.mjs";
 import { contractLockError } from "./lib/contract-lock.mjs";
+import { checkKaykitSsotGuards } from "./lib/kaykit-ssot-guards.mjs";
+import { checkEntryV2Fields } from "./lib/entry-v2-fields.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, "..");
@@ -506,6 +514,9 @@ function validateEntry(id, entry, source, gameClient, spec, failures) {
 
   // (I) tiered license policy — allowed set + CC-BY attribution completeness.
   checkLicensePolicy(id, entry, failures);
+
+  // (X) F-415 additive v2 fields — validated only when present.
+  for (const f of checkEntryV2Fields(entry)) failures.push(`entry "${id}": ${f}`);
 
   // (D) optional path fields — if present, must resolve.
   for (const pf of r.optionalPaths || []) {
@@ -920,6 +931,7 @@ function main() {
   assertTaxonomyCoverage(sourcesEntries, taxonomyDoc, failures);
   assertThumbFreshness(sourcesEntries, opts.gameClient, failures);
   checkNoTrackedCache(REPO_ROOT, failures, { pullShas }); // (W) F-174
+  checkKaykitSsotGuards({ sourcesEntries, gameClient: opts.gameClient, failures }); // (K1-K3) #493
   assertKindRenderable(keys, spec, codegenEntries, failures);
 
   return report(failures, warnings, opts);

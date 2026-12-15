@@ -1,0 +1,1161 @@
+{
+  "$comment": "Canonical serialization (MM-K01 byte determinism): json.dumps(obj, sort_keys=True, indent=2, ensure_ascii=False) + '\\n', UTF-8 without BOM, LF line endings. Every object, root and features alike, is additionalProperties:false so drift fails closed. lock.owner_signoff.master_map_sha256 is the sha256 of the canonical bytes of this file with lock replaced by {\"owner_signoff\": null, \"state\": \"review\", \"tag\": null}, so the embedded sign-off can name the map it approved. Semantic checks (pairing, shared edges, partitions, hash lineage) belong to scripts/master_map/validate_master_map.py (MM-*), not this schema.",
+  "$defs": {
+    "border": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "cliff_rift",
+            "chasm",
+            "land_border",
+            "sea_coast"
+          ],
+          "type": "string"
+        },
+        "neighbour_continent": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/continent_id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "polyline": {
+          "$ref": "#/$defs/polyline"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "neighbour_continent",
+        "polyline"
+      ],
+      "type": "object"
+    },
+    "continent_id": {
+      "pattern": "^continent-[0-9]{2}-[a-z0-9-]+$",
+      "type": "string"
+    },
+    "district": {
+      "additionalProperties": false,
+      "properties": {
+        "biome_id": {
+          "$ref": "#/$defs/id"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "level_range": {
+          "$ref": "#/$defs/level_range"
+        },
+        "polygon": {
+          "$ref": "#/$defs/polygon"
+        }
+      },
+      "required": [
+        "biome_id",
+        "id",
+        "level_range",
+        "polygon"
+      ],
+      "type": "object"
+    },
+    "gate": {
+      "additionalProperties": false,
+      "properties": {
+        "compass": {
+          "enum": [
+            "N",
+            "NE",
+            "E",
+            "SE",
+            "S",
+            "SW",
+            "W",
+            "NW"
+          ],
+          "type": "string"
+        },
+        "heading_deg": {
+          "exclusiveMaximum": 360,
+          "minimum": 0,
+          "type": "number"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "land",
+            "bridge",
+            "pier",
+            "stair",
+            "instance"
+          ],
+          "type": "string"
+        },
+        "pair": {
+          "$ref": "#/$defs/nullable_id"
+        },
+        "pair_kind": {
+          "enum": [
+            "gate",
+            "lake",
+            "border_portal",
+            "instance"
+          ],
+          "type": "string"
+        },
+        "pos": {
+          "$ref": "#/$defs/point2"
+        },
+        "road_id": {
+          "$ref": "#/$defs/nullable_id"
+        },
+        "width_m": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "zone_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "compass",
+        "heading_deg",
+        "id",
+        "kind",
+        "pair",
+        "pair_kind",
+        "pos",
+        "road_id",
+        "width_m",
+        "y",
+        "zone_id"
+      ],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^[a-z0-9][a-z0-9_.:-]*$",
+      "type": "string"
+    },
+    "junction": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "pos": {
+          "$ref": "#/$defs/point2"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "pos",
+        "y"
+      ],
+      "type": "object"
+    },
+    "lake": {
+      "additionalProperties": false,
+      "properties": {
+        "bays": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "polygon": {
+                "$ref": "#/$defs/polygon"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "polygon"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "islands": {
+          "items": {
+            "$ref": "#/$defs/polygon"
+          },
+          "type": "array"
+        },
+        "polygon": {
+          "$ref": "#/$defs/polygon"
+        },
+        "surface_y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "bays",
+        "id",
+        "islands",
+        "polygon",
+        "surface_y"
+      ],
+      "type": "object"
+    },
+    "landmark": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "landmark",
+            "park"
+          ],
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "template",
+            "authored"
+          ],
+          "type": "string"
+        },
+        "polygon": {
+          "$ref": "#/$defs/polygon"
+        },
+        "top_y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "origin",
+        "polygon",
+        "top_y"
+      ],
+      "type": "object"
+    },
+    "level_range": {
+      "items": false,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "minimum": 1,
+          "type": "integer"
+        }
+      ],
+      "type": "array"
+    },
+    "nullable_id": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "owner_signoff": {
+      "additionalProperties": false,
+      "properties": {
+        "inspector_build_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "master_map_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "owner_ref": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "owner_words": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "screenshot_sha256s": {
+          "items": {
+            "$ref": "#/$defs/sha256"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "signoff_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "timestamp": {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "inspector_build_sha256",
+        "master_map_sha256",
+        "owner_ref",
+        "owner_words",
+        "screenshot_sha256s",
+        "signoff_id",
+        "timestamp"
+      ],
+      "type": "object"
+    },
+    "point2": {
+      "items": false,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "type": "array"
+    },
+    "point3": {
+      "$comment": "[x, y, y_elev] metres",
+      "items": false,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "type": "array"
+    },
+    "polygon": {
+      "items": {
+        "$ref": "#/$defs/point2"
+      },
+      "minItems": 3,
+      "type": "array"
+    },
+    "polyline": {
+      "items": {
+        "$ref": "#/$defs/point2"
+      },
+      "minItems": 2,
+      "type": "array"
+    },
+    "portal": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "border",
+            "vertical_anchor"
+          ],
+          "type": "string"
+        },
+        "pos": {
+          "$ref": "#/$defs/point2"
+        },
+        "to_continent": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "travel_mode": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "pos",
+        "to_continent",
+        "travel_mode",
+        "y"
+      ],
+      "type": "object"
+    },
+    "river": {
+      "additionalProperties": false,
+      "properties": {
+        "centreline": {
+          "items": {
+            "$ref": "#/$defs/river_point"
+          },
+          "minItems": 2,
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "river",
+            "creek",
+            "canal"
+          ],
+          "type": "string"
+        },
+        "mouth": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "lake",
+                "river",
+                "frame_outflow"
+              ],
+              "type": "string"
+            },
+            "ref": {
+              "$ref": "#/$defs/nullable_id"
+            }
+          },
+          "required": [
+            "kind",
+            "ref"
+          ],
+          "type": "object"
+        },
+        "river_through": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "from_index": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "to_index": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "zone_id": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "required": [
+              "from_index",
+              "to_index",
+              "zone_id"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "source": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "spring",
+                "lake_outlet",
+                "frame_inflow",
+                "tributary_of"
+              ],
+              "type": "string"
+            },
+            "ref": {
+              "$ref": "#/$defs/nullable_id"
+            }
+          },
+          "required": [
+            "kind",
+            "ref"
+          ],
+          "type": "object"
+        },
+        "waterfalls": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "at_index": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "base_y": {
+                "type": "number"
+              },
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "lip_y": {
+                "type": "number"
+              },
+              "width_m": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "at_index",
+              "base_y",
+              "id",
+              "lip_y",
+              "width_m"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "centreline",
+        "id",
+        "kind",
+        "mouth",
+        "source",
+        "waterfalls"
+      ],
+      "type": "object"
+    },
+    "river_point": {
+      "$comment": "[x, y, water_y, width_m] metres",
+      "items": false,
+      "minItems": 4,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        }
+      ],
+      "type": "array"
+    },
+    "road": {
+      "additionalProperties": false,
+      "properties": {
+        "centreline": {
+          "items": {
+            "$ref": "#/$defs/point3"
+          },
+          "minItems": 2,
+          "type": "array"
+        },
+        "crossings": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "deck_y": {
+                "type": "number"
+              },
+              "kind": {
+                "enum": [
+                  "bridge",
+                  "ford"
+                ],
+                "type": "string"
+              },
+              "over": {
+                "$ref": "#/$defs/id"
+              },
+              "span_m": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "deck_y",
+              "kind",
+              "over",
+              "span_m"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "from": {
+          "$ref": "#/$defs/id"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "tier": {
+          "enum": [
+            "highway",
+            "main",
+            "secondary",
+            "trail",
+            "path"
+          ],
+          "type": "string"
+        },
+        "to": {
+          "$ref": "#/$defs/id"
+        },
+        "width_m": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "centreline",
+        "crossings",
+        "from",
+        "id",
+        "tier",
+        "to",
+        "width_m"
+      ],
+      "type": "object"
+    },
+    "sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "size_class": {
+      "enum": [
+        "capital",
+        "town",
+        "hunting_zone_starter",
+        "hunting_zone",
+        "dungeon_entrance"
+      ],
+      "type": "string"
+    },
+    "size_class_range": {
+      "additionalProperties": false,
+      "properties": {
+        "max_across_m": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "min_across_m": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "max_across_m",
+        "min_across_m"
+      ],
+      "type": "object"
+    },
+    "terrain": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "plateau",
+            "terrace",
+            "chasm",
+            "crater",
+            "ridge"
+          ],
+          "type": "string"
+        },
+        "polygon": {
+          "$ref": "#/$defs/polygon"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "polygon",
+        "y"
+      ],
+      "type": "object"
+    },
+    "zone": {
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "town",
+              "hunting_zone",
+              "dungeon_entrance"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "properties": {
+        "anchor": {
+          "$ref": "#/$defs/point2"
+        },
+        "datum": {
+          "additionalProperties": false,
+          "properties": {
+            "anchor_y": {
+              "type": "number"
+            },
+            "water_y": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "anchor_y",
+            "water_y"
+          ],
+          "type": "object"
+        },
+        "district_id": {
+          "$ref": "#/$defs/id"
+        },
+        "edges": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "from_index": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "kind": {
+                "enum": [
+                  "wall",
+                  "cliff",
+                  "shore",
+                  "open",
+                  "shared"
+                ],
+                "type": "string"
+              },
+              "shared_with": {
+                "$ref": "#/$defs/nullable_id"
+              },
+              "to_index": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "from_index",
+              "kind",
+              "shared_with",
+              "to_index"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "footprint": {
+          "$ref": "#/$defs/polygon"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "town",
+            "hunting_zone",
+            "dungeon_entrance",
+            "landmark",
+            "backdrop"
+          ],
+          "type": "string"
+        },
+        "level_range": {
+          "$ref": "#/$defs/level_range"
+        },
+        "names": {
+          "additionalProperties": false,
+          "properties": {
+            "aliases": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "display": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "aliases",
+            "display"
+          ],
+          "type": "object"
+        },
+        "origin": {
+          "enum": [
+            "template",
+            "authored",
+            "plan"
+          ],
+          "type": "string"
+        },
+        "plan": {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "$comment": "repo-relative POSIX path, no leading slash, no .. segment",
+                  "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$",
+                  "type": "string"
+                },
+                "sha256": {
+                  "$ref": "#/$defs/sha256"
+                }
+              },
+              "required": [
+                "path",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "size_class": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/size_class"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "anchor",
+        "datum",
+        "district_id",
+        "edges",
+        "footprint",
+        "id",
+        "kind",
+        "level_range",
+        "names",
+        "origin",
+        "plan",
+        "size_class"
+      ],
+      "then": {
+        "properties": {
+          "size_class": {
+            "$ref": "#/$defs/size_class"
+          }
+        }
+      },
+      "type": "object"
+    }
+  },
+  "$id": "https://atlas-world/content/schemas/world-master-map.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The spatial source of truth for one surface continent (continent-01 .. continent-09). Metres, origin at the frame's north-west corner, +x east, +y south, heights in metres above the continent datum. Written only by the master-map compiler from content/studio/maps/master/src/<continent_id>/; never hand-edited.",
+  "properties": {
+    "borders": {
+      "items": {
+        "$ref": "#/$defs/border"
+      },
+      "type": "array"
+    },
+    "continent_id": {
+      "$ref": "#/$defs/continent_id"
+    },
+    "districts": {
+      "items": {
+        "$ref": "#/$defs/district"
+      },
+      "type": "array"
+    },
+    "frame": {
+      "additionalProperties": false,
+      "properties": {
+        "height_m": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "origin": {
+          "const": "NW"
+        },
+        "width_m": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "world_bbox_km": {
+          "$comment": "[min_x, min_y, max_x, max_y] km in the surface realm",
+          "items": false,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        }
+      },
+      "required": [
+        "height_m",
+        "origin",
+        "width_m",
+        "world_bbox_km"
+      ],
+      "type": "object"
+    },
+    "gates": {
+      "items": {
+        "$ref": "#/$defs/gate"
+      },
+      "type": "array"
+    },
+    "junctions": {
+      "items": {
+        "$ref": "#/$defs/junction"
+      },
+      "type": "array"
+    },
+    "lakes": {
+      "items": {
+        "$ref": "#/$defs/lake"
+      },
+      "type": "array"
+    },
+    "landmarks": {
+      "items": {
+        "$ref": "#/$defs/landmark"
+      },
+      "type": "array"
+    },
+    "lineage": {
+      "additionalProperties": false,
+      "properties": {
+        "edit_ops_sha256": {
+          "items": {
+            "$ref": "#/$defs/sha256"
+          },
+          "type": "array"
+        },
+        "seed": {
+          "additionalProperties": false,
+          "properties": {
+            "step0_3_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "step4_sha256": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/sha256"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "topology_sha256": {
+              "$ref": "#/$defs/sha256"
+            }
+          },
+          "required": [
+            "step0_3_sha256",
+            "step4_sha256",
+            "topology_sha256"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "edit_ops_sha256",
+        "seed"
+      ],
+      "type": "object"
+    },
+    "lock": {
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "state": {
+            "const": "locked"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "properties": {
+        "owner_signoff": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/owner_signoff"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "draft",
+            "review",
+            "locked"
+          ],
+          "type": "string"
+        },
+        "tag": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "owner_signoff",
+        "state",
+        "tag"
+      ],
+      "then": {
+        "properties": {
+          "owner_signoff": {
+            "$ref": "#/$defs/owner_signoff"
+          },
+          "tag": {
+            "type": "string"
+          }
+        }
+      },
+      "type": "object"
+    },
+    "portals": {
+      "items": {
+        "$ref": "#/$defs/portal"
+      },
+      "type": "array"
+    },
+    "rivers": {
+      "items": {
+        "$ref": "#/$defs/river"
+      },
+      "type": "array"
+    },
+    "roads": {
+      "items": {
+        "$ref": "#/$defs/road"
+      },
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0.0-world-master-map"
+    },
+    "size_classes": {
+      "additionalProperties": false,
+      "properties": {
+        "capital": {
+          "$ref": "#/$defs/size_class_range"
+        },
+        "dungeon_entrance": {
+          "$ref": "#/$defs/size_class_range"
+        },
+        "hunting_zone": {
+          "$ref": "#/$defs/size_class_range"
+        },
+        "hunting_zone_starter": {
+          "$ref": "#/$defs/size_class_range"
+        },
+        "town": {
+          "$ref": "#/$defs/size_class_range"
+        }
+      },
+      "required": [
+        "capital",
+        "dungeon_entrance",
+        "hunting_zone",
+        "hunting_zone_starter",
+        "town"
+      ],
+      "type": "object"
+    },
+    "terrain": {
+      "items": {
+        "$ref": "#/$defs/terrain"
+      },
+      "type": "array"
+    },
+    "zones": {
+      "items": {
+        "$ref": "#/$defs/zone"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "borders",
+    "continent_id",
+    "districts",
+    "frame",
+    "gates",
+    "junctions",
+    "lakes",
+    "landmarks",
+    "lineage",
+    "lock",
+    "portals",
+    "rivers",
+    "roads",
+    "schema_version",
+    "size_classes",
+    "terrain",
+    "zones"
+  ],
+  "title": "Atlas 2D World Master Map (one file per surface continent)",
+  "type": "object"
+}

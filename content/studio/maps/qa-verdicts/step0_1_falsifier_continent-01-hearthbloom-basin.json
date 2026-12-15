@@ -1,6 +1,6 @@
 {
-  "verifier": "audy",
-  "verifier_message_id": "659343dc-4be1-4446-a671-0591d9f94eb8",
+  "verifier": "independent-falsifier",
+  "verifier_message_id": "2cb0d11e-add1-4232-88fc-50f899c04163",
   "verdict": "PASS",
   "edge_parity_verified": true,
   "drainage_target_verified": true,
@@ -17,11 +17,11 @@
     },
     {
       "path": "content/studio/world-topology.json",
-      "sha256": "7ba1a5f850da0d6a0c6d4094b3655b4803a18921c5fcfbd6fb3970bc8c4f162d"
+      "sha256": "7fe3ba57a0f1ffb6029195c70a8da655a3615cbcf6fa072c0a91424dd28a6db2"
     },
     {
       "path": "content/studio/maps/step0-3/continent-01-hearthbloom-basin-step0-3.json",
-      "sha256": "bab859d2f46b5e36c7161c65c1d157b4c0a428293e0a596ff5c06f8a1b538fa4"
+      "sha256": "18c23fa45462e5520815b5dd548c07155c8e105ce6e8ed13e4be93bbad94ccf1"
     },
     {
       "path": "step0_1_compare_continent-01-hearthbloom-basin.png",

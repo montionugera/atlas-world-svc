@@ -47,6 +47,30 @@ namespace AtlasWorld.Client.Content
         /// </summary>
         public IReadOnlyDictionary<string, IReadOnlyList<string>> AnimVariants { get; init; } =
             new Dictionary<string, IReadOnlyList<string>>();
+
+        /// <summary>F-415: <c>public | internal_rig | deprecated</c>; <c>public</c> when the entry has none.</summary>
+        public string Visibility { get; init; } = "public";
+
+        /// <summary>F-415: true when <see cref="Visibility"/> is <c>public</c> (legacy entries without the field are public).</summary>
+        public bool IsPublic => string.Equals(Visibility, "public", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>F-415: forge commit SHA the asset was built from ("" when absent).</summary>
+        public string SourceCommit { get; init; } = "";
+
+        /// <summary>F-415: canon race key, e.g. <c>lunar</c> ("" when absent).</summary>
+        public string Race { get; init; } = "";
+
+        /// <summary>F-415: socket bone names the entry carries, e.g. <c>prop_weapon_r</c>. Empty, never null.</summary>
+        public IReadOnlyList<string> Sockets { get; init; } = Array.Empty<string>();
+
+        /// <summary>F-415: boolean customization capability flags, e.g. <c>tintable</c>. Empty, never null.</summary>
+        public IReadOnlyDictionary<string, bool> Customization { get; init; } = new Dictionary<string, bool>();
+
+        /// <summary>F-415: weapon class key ("" when absent).</summary>
+        public string WeaponClass { get; init; } = "";
+
+        /// <summary>F-415: grip name, or the raw JSON text when the manifest gives a grip object ("" when absent).</summary>
+        public string Grip { get; init; } = "";
     }
 
     /// <summary>
@@ -194,6 +218,13 @@ namespace AtlasWorld.Client.Content
                             string kind = "";
                             var anims = new Dictionary<string, string>();
                             var animVariants = new Dictionary<string, IReadOnlyList<string>>();
+                            string visibility = "public";
+                            string sourceCommit = "";
+                            string race = "";
+                            var sockets = new List<string>();
+                            var customization = new Dictionary<string, bool>();
+                            string weaponClass = "";
+                            string grip = "";
 
                             if (entryProp.Value.ValueKind == JsonValueKind.Object)
                             {
@@ -223,6 +254,52 @@ namespace AtlasWorld.Client.Content
                                              field.Value.ValueKind == JsonValueKind.String)
                                     {
                                         kind = field.Value.GetString() ?? "";
+                                    }
+                                    else if (field.Value.ValueKind == JsonValueKind.String &&
+                                             string.Equals(field.Name, "visibility", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        visibility = field.Value.GetString() ?? "public";
+                                    }
+                                    else if (field.Value.ValueKind == JsonValueKind.String &&
+                                             string.Equals(field.Name, "sourceCommit", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        sourceCommit = field.Value.GetString() ?? "";
+                                    }
+                                    else if (field.Value.ValueKind == JsonValueKind.String &&
+                                             string.Equals(field.Name, "race", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        race = field.Value.GetString() ?? "";
+                                    }
+                                    else if (field.Value.ValueKind == JsonValueKind.String &&
+                                             string.Equals(field.Name, "weaponClass", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        weaponClass = field.Value.GetString() ?? "";
+                                    }
+                                    else if (string.Equals(field.Name, "grip", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        if (field.Value.ValueKind == JsonValueKind.String)
+                                            grip = field.Value.GetString() ?? "";
+                                        else if (field.Value.ValueKind == JsonValueKind.Object)
+                                            grip = field.Value.GetRawText();
+                                    }
+                                    else if (field.Value.ValueKind == JsonValueKind.Array &&
+                                             string.Equals(field.Name, "sockets", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        foreach (JsonElement item in field.Value.EnumerateArray())
+                                        {
+                                            string? s = item.ValueKind == JsonValueKind.String ? item.GetString() : null;
+                                            if (!string.IsNullOrEmpty(s))
+                                                sockets.Add(s);
+                                        }
+                                    }
+                                    else if (field.Value.ValueKind == JsonValueKind.Object &&
+                                             string.Equals(field.Name, "customization", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        foreach (JsonProperty flag in field.Value.EnumerateObject())
+                                        {
+                                            if (flag.Value.ValueKind is JsonValueKind.True or JsonValueKind.False)
+                                                customization[flag.Name] = flag.Value.GetBoolean();
+                                        }
                                     }
                                     else if (string.Equals(field.Name, "anims", StringComparison.OrdinalIgnoreCase) &&
                                              field.Value.ValueKind == JsonValueKind.Object)
@@ -265,6 +342,13 @@ namespace AtlasWorld.Client.Content
                                 Kind = kind,
                                 Anims = anims,
                                 AnimVariants = animVariants,
+                                Visibility = visibility,
+                                SourceCommit = sourceCommit,
+                                Race = race,
+                                Sockets = sockets,
+                                Customization = customization,
+                                WeaponClass = weaponClass,
+                                Grip = grip,
                             };
                         }
                     }
@@ -285,115 +369,121 @@ namespace AtlasWorld.Client.Content
           "version": 2,
           "entries": {
             "player": {
-              "scene": "res://assets/characters/player_knight.glb",
-              "source": "internal",
-              "license": "CC0",
+              "scene": "res://studio-cache/ea2829d7c7e95a31010276acea48363a6bb8c997a8bfc1f307f29db0e03b85f9.glb",
+              "source": "Asset Studio library asset 01a245f2-49d1-771d-ae39-f445e841651d (client atlas-world); bytes not in this repo",
+              "license": "studio-private",
               "tier": "bespoke",
-              "kind": "character",
+              "kind": "pipelineCharacter",
               "anims": {
-                "idle": "Idle",
-                "walk": "Walking_A",
-                "run": "Running_A",
-                "attack": "1H_Melee_Attack_Slice_Diagonal",
-                "death": "Death_A"
+                "idle": "idle",
+                "walk": "walk",
+                "run": "run",
+                "attack": ["attack", "attack_2", "attack_3"],
+                "death": "death",
+                "combat_idle": "block_idle",
+                "block": "block",
+                "hit": "hit"
               }
             },
             "npc": {
-              "scene": "res://assets/characters/cleric.glb",
-              "source": "market",
-              "license": "CC0",
-              "tier": "seed",
-              "kind": "character",
+              "scene": "res://studio-cache/bec60a2994f76864c029a127334bfba61f47711f2038d563218d8d51a4a7eb96.glb",
+              "source": "Asset Studio library asset 01a1b4af-c079-7332-a54e-1455ee52e2aa (client atlas-world); bytes not in this repo",
+              "license": "studio-private",
+              "tier": "bespoke",
+              "kind": "pipelineCharacter",
               "anims": {
-                "idle": "Idle_A",
-                "walk": "Walking_A",
-                "run": "Running_A",
-                "attack": "Melee_1H_Attack_Slice_Diagonal",
-                "death": "Death_A"
+                "idle": "idle",
+                "walk": "walk",
+                "run": "run",
+                "attack": ["attack", "attack_2", "attack_3"],
+                "death": "death",
+                "combat_idle": "combat_idle",
+                "block": "block",
+                "hit": "hit"
               }
             },
             "mob:aggressive": {
-              "scene": "res://assets/characters/orc_brute.glb",
-              "source": "market",
-              "license": "CC0",
-              "tier": "seed",
-              "kind": "character",
+              "scene": "res://studio-cache/7bdfc7ff55dc2eb961d168a9bac789e99f4a6cc09fbb7babf6fcc5ead39b8f5f.glb",
+              "source": "Asset Studio library asset 01a24574-66d6-7fb9-a577-f2e964432357 (client atlas-world); bytes not in this repo",
+              "license": "studio-private",
+              "tier": "bespoke",
+              "kind": "humanoidMob",
               "anims": {
-                "idle": "Idle_A",
-                "walk": "Walking_A",
-                "run": "Running_A",
-                "attack": "Melee_1H_Attack_Slice_Diagonal",
-                "death": "Death_A"
+                "idle": "idle",
+                "walk": "walk",
+                "run": "run",
+                "attack": "attack",
+                "death": "death"
               }
             },
             "mob:balanced": {
-              "scene": "res://assets/characters/skeleton_minion.glb",
-              "source": "market",
-              "license": "CC0",
-              "tier": "seed",
-              "kind": "character",
+              "scene": "res://studio-cache/5f2ed76c015008568df636d6d6a990df80e977d19eef57038baa6ae47d7289d2.glb",
+              "source": "Asset Studio library asset 01a20e0d-1329-725a-80b6-e181822c06b9 (client atlas-world); bytes not in this repo",
+              "license": "studio-private",
+              "tier": "bespoke",
+              "kind": "creature",
               "anims": {
-                "idle": "Idle_A",
-                "walk": "Walking_A",
-                "run": "Running_A",
-                "attack": "Melee_1H_Attack_Slice_Diagonal",
-                "death": "Death_A"
+                "idle": "idle",
+                "walk": "walk",
+                "run": "run",
+                "attack": "attack",
+                "death": "death"
               }
             },
             "mob:defensive": {
-              "scene": "res://assets/characters/skeleton_golem.glb",
-              "source": "market",
-              "license": "CC0",
-              "tier": "seed",
-              "kind": "character",
+              "scene": "res://studio-cache/5e35d0a7d20d8609dbe0710be0e9b48f47a28216fe2f3203a8d6c04bcd9dce29.glb",
+              "source": "Asset Studio library asset 01a20e33-851a-72cc-b9e8-e413f59cadec (client atlas-world); bytes not in this repo",
+              "license": "studio-private",
+              "tier": "bespoke",
+              "kind": "creature",
               "anims": {
-                "idle": "Idle_A",
-                "walk": "Walking_A",
-                "run": "Running_A",
-                "attack": "Melee_1H_Attack_Slice_Diagonal",
-                "death": "Death_A"
+                "idle": "idle",
+                "walk": "walk",
+                "run": "run",
+                "attack": "attack",
+                "death": "death"
               }
             },
             "mob:double_attacker": {
-              "scene": "res://assets/characters/skeleton_rogue.glb",
-              "source": "market",
-              "license": "CC0",
-              "tier": "seed",
-              "kind": "character",
+              "scene": "res://studio-cache/65e5b4b32ca1c7a87e394a2d0ec1526a0266ef7e611d98adccc9c74adda2f16a.glb",
+              "source": "Asset Studio library asset 01a24574-6759-786b-811e-3498b8717e3c (client atlas-world); bytes not in this repo",
+              "license": "studio-private",
+              "tier": "bespoke",
+              "kind": "creature",
               "anims": {
-                "idle": "Idle_A",
-                "walk": "Walking_A",
-                "run": "Running_A",
-                "attack": "Melee_1H_Attack_Slice_Diagonal",
-                "death": "Death_A"
+                "idle": "idle",
+                "walk": "walk",
+                "run": "run",
+                "attack": "attack",
+                "death": "death"
               }
             },
             "mob:hybrid": {
-              "scene": "res://assets/characters/skeleton_mage.glb",
-              "source": "market",
-              "license": "CC0",
-              "tier": "seed",
-              "kind": "character",
+              "scene": "res://studio-cache/2ed5e7f0de212a32da97b8e16aac619c3fd506d1ab5e95663596b16ada6f9bfa.glb",
+              "source": "Asset Studio library asset 01a20e0d-454a-7b35-bd97-716b6b3b4643 (client atlas-world); bytes not in this repo",
+              "license": "studio-private",
+              "tier": "bespoke",
+              "kind": "creature",
               "anims": {
-                "idle": "Idle_A",
-                "walk": "Walking_A",
-                "run": "Running_A",
-                "attack": "Melee_1H_Attack_Slice_Diagonal",
-                "death": "Death_A"
+                "idle": "idle",
+                "walk": "walk",
+                "run": "run",
+                "attack": "attack",
+                "death": "death"
               }
             },
             "mob:spear_thrower": {
-              "scene": "res://assets/characters/mob_spear_thrower.glb",
-              "source": "internal",
-              "license": "CC0",
+              "scene": "res://studio-cache/39a949a6d708ae3145de80ab05e7ec68e912616d753ebae4569db56d8f5004af.glb",
+              "source": "Asset Studio library asset 01a20e0d-0feb-736f-b549-2fc357ea49ee (client atlas-world); bytes not in this repo",
+              "license": "studio-private",
               "tier": "bespoke",
-              "kind": "character",
+              "kind": "creature",
               "anims": {
-                "idle": "Idle",
-                "walk": "Walking_A",
-                "run": "Running_A",
-                "attack": "Throw",
-                "death": "Death_A"
+                "idle": "idle",
+                "walk": "walk",
+                "run": "run",
+                "attack": ["attack", "attack_sweep"],
+                "death": "death"
               }
             },
             "projectile:arrow": {

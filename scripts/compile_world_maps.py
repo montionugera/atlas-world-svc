@@ -36,8 +36,12 @@ import sys
 from pathlib import Path
 from typing import Any
 
+_scripts_dir = str(Path(__file__).resolve().parent)
+if _scripts_dir not in sys.path:
+    sys.path.insert(0, _scripts_dir)
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import scale_anchor  # noqa: E402
+from master_map.validate_master_map import compute_master_map_sha256, load_strict_json  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = ROOT / "content"
@@ -2174,45 +2178,50 @@ def build_spatial_bundle(studio_dir: Path = CONTENT_DIR / "studio") -> dict[str,
         ]
         if len({rt["id"] for rt in routes}) != len(routes):
             raise ValueError(f"{rid}: route ids collide after slugging")
-        regions.append(
-            {
-                "id": rid,
-                "realm_id": r["realm_id"],
-                "world_bbox_km": r["world_bbox_km"],
-                "frame_km": {"width_km": frame["width_km"], "height_km": frame["height_km"]},
-                "landform_class": r["landform_class"],
-                "sea_edges": sorted((d for d, t in r["edge_types"].items() if t == "ocean"), key=["N", "NE", "E", "SE", "S", "SW", "W", "NW"].index),
-                "lakes": [
-                    {
-                        "id": h["id"],
-                        "name": h["name"],
-                        "polygon_km": world(h["polygon_km"]),
-                        "surface_z_m": h.get("surface_z_m"),
-                        "z_source": f"{s03_rel} hydrology[id={h['id']}].surface_z_m (lowest Step 0-3 DEM cell in the lake)",
-                    }
-                    for h in hydro
-                    if h.get("kind") == "lake"
-                ],
-                "rivers": [
-                    {"id": h["id"], "name": h["name"], "polyline_km": world(h["centerline_smooth_km"]), "flows_to": h["flows_to"]}
-                    for h in hydro
-                    if h.get("kind") in ("river", "creek")
-                ],
-                "chasm_masks": [{**c, "polygon_km": world(c["polygon_km"])} for c in s03.get("chasm_masks") or []],
-                "border_portals": [
-                    {k: p[k] for k in ("id", "continents", "world_xy_km", "world_z_m", "z_source", "travel_mode")}
-                    for p in topo["border_portals"]
-                    if rid in p["continents"]
-                ],
-                "vertical_anchors": [
-                    {k: a[k] for k in ("id", "surface_region", "target_region", "direction", "world_xy_km", "world_z_m", "z_source", "travel_modes")}
-                    for a in topo["vertical_anchors"]
-                    if a["surface_region"] == rid
-                ],
-                "towns": towns,
-                "routes": routes,
-            }
-        )
+        region_entry: dict[str, Any] = {
+            "id": rid,
+            "realm_id": r["realm_id"],
+            "world_bbox_km": r["world_bbox_km"],
+            "frame_km": {"width_km": frame["width_km"], "height_km": frame["height_km"]},
+            "landform_class": r["landform_class"],
+            "sea_edges": sorted((d for d, t in r["edge_types"].items() if t == "ocean"), key=["N", "NE", "E", "SE", "S", "SW", "W", "NW"].index),
+            "lakes": [
+                {
+                    "id": h["id"],
+                    "name": h["name"],
+                    "polygon_km": world(h["polygon_km"]),
+                    "surface_z_m": h.get("surface_z_m"),
+                    "z_source": f"{s03_rel} hydrology[id={h['id']}].surface_z_m (lowest Step 0-3 DEM cell in the lake)",
+                }
+                for h in hydro
+                if h.get("kind") == "lake"
+            ],
+            "rivers": [
+                {"id": h["id"], "name": h["name"], "polyline_km": world(h["centerline_smooth_km"]), "flows_to": h["flows_to"]}
+                for h in hydro
+                if h.get("kind") in ("river", "creek")
+            ],
+            "chasm_masks": [{**c, "polygon_km": world(c["polygon_km"])} for c in s03.get("chasm_masks") or []],
+            "border_portals": [
+                {k: p[k] for k in ("id", "continents", "world_xy_km", "world_z_m", "z_source", "travel_mode")}
+                for p in topo["border_portals"]
+                if rid in p["continents"]
+            ],
+            "vertical_anchors": [
+                {k: a[k] for k in ("id", "surface_region", "target_region", "direction", "world_xy_km", "world_z_m", "z_source", "travel_modes")}
+                for a in topo["vertical_anchors"]
+                if a["surface_region"] == rid
+            ],
+            "towns": towns,
+            "routes": routes,
+        }
+        master_map_path = maps_dir / "master" / f"{rid}.master-map.json"
+        if master_map_path.is_file():
+            mm_obj, _ = load_strict_json(master_map_path)
+            if not isinstance(mm_obj, dict):
+                raise ValueError(f"{rid}: {master_map_path.name} root must be a JSON object")
+            region_entry["master_map_sha256"] = compute_master_map_sha256(mm_obj)
+        regions.append(region_entry)
     return {
         "schema_version": SPATIAL_BUNDLE_SCHEMA_VERSION,
         "world_id": topo["world_id"],

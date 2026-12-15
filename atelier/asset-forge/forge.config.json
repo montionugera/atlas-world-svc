@@ -72,6 +72,33 @@
         "rig-reference/meshy-humanoid.bones.json"
       ]
     },
+    "modularBase": {
+      "heightRange": [0.90, 1.60],
+      "maxTriangles": 15000,
+      "maxBytes": 3145728,
+      "maxTextureSize": 1024,
+      "requiredStates": ["idle", "walk", "run", "attack", "death"],
+      "optionalStates": ["combat_idle", "block", "hit", "ready_in", "ready_out"],
+      "sockets": {
+        "required": ["prop_weapon_r", "prop_shield_l"],
+        "optional": ["prop_back_c", "prop_hip_l"]
+      },
+      "rigReference": [
+        "rig-reference/meshy-humanoid.bones.json"
+      ]
+    },
+    "weapon": {
+      "pivot": false,
+      "maxTriangles": 3000,
+      "maxBytes": 524288,
+      "maxTextureSize": 512,
+      "maxTextures": 1,
+      "requiredMaterialName": "Weapon",
+      "requiredEmpties": ["grip_main", "tip", "butt", "rest_stow"],
+      "optionalEmpties": ["grip_off"],
+      "requiredStates": [],
+      "rigReference": []
+    },
     "outfitPart": {
       "modular": true,
       "masterRig": "rig-reference/meshy-humanoid.bones.json",
@@ -90,6 +117,7 @@
       "modular": true,
       "masterRig": "rig-reference/meshy-humanoid.bones.json",
       "groundPivot": false,
+      "doubleSidedAlphaCards": true,
       "maxTriangles": 3500,
       "maxBytes": 629145,
       "maxExtraBones": 12,

@@ -44,7 +44,7 @@ set -uo pipefail
 # PIPELINE CHARACTERS (F-174, split by F-320): three "pipeline char" sub-gates, each run only
 # when one of its own paths changed (PRECHECK_FULL=1 forces all three):
 #   manifest_hygiene_gate  manifest clip gate, pull-only asset checks, asset-forge suite
-#   godot_char_env_probes  the four Godot probes on the pinned mono build
+#   godot_char_env_probes  the Godot probes on the pinned mono build
 #   town_v3_slice_gate     town v3 bake --verify + town-v3-slice-check.sh
 # --print-sub-gates (stdin paths) shows the routing. Asset Studio runs on this machine, so it never skips the
 # studio: cold cache + unreachable studio, a refused token, or ATLAS_SKIP_STUDIO=1 all FAIL.
@@ -227,7 +227,7 @@ if [ "${1:-}" = "--print-rust-selector" ]; then
 fi
 
 # F-174 / F-320: the pipeline-character work runs as three sub-gates, each only when one of its paths changed.
-MANIFEST_HYGIENE_PATHS='^(game-client/|atelier/asset-forge/|\.gitignore$|\.github/workflows/ci\.yml$|content/asset-taxonomy\.json$|content/generated/asset-keys\.json$|contracts/bundle-sha256\.json$|art-source/LICENSES\.md$|scripts/check_asset_manifest\.mjs$|scripts/bake_thumbnails\.mjs$|scripts/lib/(anim-clips|pull-entry|studio-pull|studio-token|license-policy|thumbkey|contract-lock)\.mjs$|scripts/studio-pull\.mjs$|scripts/precheck\.sh$|scripts/tests/(studio-pull|pull-entry|anim-clips|precheck-pipeline-char|precheck-docs-fastpath|bake-thumbnails-pull)\.test\.mjs$|scripts/tests/fixtures/studio/)'
+MANIFEST_HYGIENE_PATHS='^(game-client/|atelier/asset-forge/|\.gitignore$|\.github/workflows/ci\.yml$|content/asset-taxonomy\.json$|content/generated/asset-keys\.json$|contracts/bundle-sha256\.json$|art-source/LICENSES\.md$|scripts/check_asset_manifest\.mjs$|scripts/bake_thumbnails\.mjs$|scripts/lib/(anim-clips|pull-entry|studio-pull|studio-token|license-policy|thumbkey|contract-lock|entry-v2-fields)\.mjs$|scripts/studio-pull\.mjs$|scripts/precheck\.sh$|scripts/tests/(studio-pull|pull-entry|anim-clips|precheck-pipeline-char|precheck-docs-fastpath|bake-thumbnails-pull|manifest-v2-fields)\.test\.mjs$|scripts/tests/fixtures/studio/)'
 GODOT_CHAR_ENV_PATHS='^(game-client/|atelier/asset-forge/|\.github/workflows/ci\.yml$|scripts/godot-verify\.sh$|scripts/precheck\.sh$|content/maps/.*\.(json|height\.bin)$|scripts/verify_hunting_zone_stage1\.py$|content/mapkit/|server-rs/src/content/map\.rs$|server-rs/tests/fixtures/walkable_v1_|scripts/tests/(maro-bell|godot-verify|anim-clips)\.test\.mjs$)'
 # Matched case-insensitively: towns spell v3 as _v3, -v3 or _V3.
 TOWN_V3_PATHS='^(tools/town_pipeline_v3/|scripts/town[-_]v3[-_][a-z0-9_-]+\.(sh|py|mjs)$|game-client/assets/data/towns/.*[-_]v3|game-client/scenes/(towns|verify)/.*[-_]v3|game-client/src/World/.*(town|v3).*\.(cs|gd)$|game-client/src/World/EntityView\.cs$|game-client/(GameClient\.csproj|project\.godot|Directory\.Build\.)|scripts/precheck\.sh$|\.github/workflows/ci\.yml$)'
@@ -423,26 +423,27 @@ rust_relevant_change() {
 #
 # client/react-client needs a SEPARATE npm install. pnpm-workspace.yaml lists
 # 'client', but there is no client/package.json — the real app sits one level
-# down at client/react-client/ with its own package-lock.json, and appears
-# nowhere in pnpm-lock.yaml. So the root pnpm install does not touch it and
-# `react-scripts` is simply absent. Same situation as scripts/, which
-# integration.sh installs the same way.
+# down at client/react-client/ with its own pnpm-lock.yaml, and appears
+# nowhere in the root pnpm-lock.yaml. So the root pnpm install does not touch it
+# and `react-scripts` is simply absent. Same situation as scripts/, which
+# integration.sh installs the same way (--ignore-workspace reuses the global
+# pnpm store without walking up to the root pnpm-workspace.yaml).
 deps_install() {
   command -v pnpm >/dev/null 2>&1 || { echo "pnpm not found — run: corepack enable"; return 1; }
   if [ ! -d "$REPO_ROOT/node_modules/.pnpm" ]; then
     (cd "$REPO_ROOT" && CI=true pnpm install --frozen-lockfile --network-concurrency "$ATLAS_MAX_WORKERS" --child-concurrency "$ATLAS_MAX_WORKERS") || return 1
   fi
   if [ -f "$REPO_ROOT/client/react-client/package.json" ] && [ ! -x "$REPO_ROOT/client/react-client/node_modules/.bin/react-scripts" ]; then
-    (cd "$REPO_ROOT/client/react-client" && npm ci) || return 1
+    (cd "$REPO_ROOT/client/react-client" && CI=true pnpm install --frozen-lockfile --ignore-workspace --network-concurrency "$ATLAS_MAX_WORKERS" --child-concurrency "$ATLAS_MAX_WORKERS") || return 1
   fi
   if [ -f "$REPO_ROOT/scripts/package.json" ] && [ ! -d "$REPO_ROOT/scripts/node_modules/js-yaml" ]; then
-    (cd "$REPO_ROOT/scripts" && npm ci) || return 1
+    (cd "$REPO_ROOT/scripts" && CI=true pnpm install --frozen-lockfile --ignore-workspace --network-concurrency "$ATLAS_MAX_WORKERS" --child-concurrency "$ATLAS_MAX_WORKERS") || return 1
   fi
 }
 
 # Must run before any typecheck; see the header note.
-contracts_build() { (cd "$REPO_ROOT/contracts" && npm run build); }
-contracts_tests() { (cd "$REPO_ROOT/contracts" && npx jest --maxWorkers="$ATLAS_MAX_WORKERS"); }
+contracts_build() { (cd "$REPO_ROOT/contracts" && pnpm run build); }
+contracts_tests() { (cd "$REPO_ROOT/contracts" && pnpm exec jest --maxWorkers="$ATLAS_MAX_WORKERS"); }
 
 
 # Rust server-rs quality gate (fmt, clippy, unit tests)
@@ -494,10 +495,10 @@ client_tests() {
   # up as a bare `command not found`, which reads like a broken suite.
   if [ ! -x "$REPO_ROOT/client/react-client/node_modules/.bin/react-scripts" ]; then
     echo "react-scripts not installed under client/react-client/node_modules"
-    echo "  run:  (cd client/react-client && npm ci)   — or drop --no-install"
+    echo "  run:  (cd client/react-client && pnpm install --frozen-lockfile --ignore-workspace)   — or drop --no-install"
     return 1
   fi
-  (cd "$REPO_ROOT/client/react-client" && CI=true npm test -- --maxWorkers="$ATLAS_MAX_WORKERS")
+  (cd "$REPO_ROOT/client/react-client" && CI=true pnpm test -- --maxWorkers="$ATLAS_MAX_WORKERS")
 }
 
 # The combat balance model gates itself (G1-G12) and fails on spec staleness.
@@ -545,6 +546,8 @@ studio_hierarchy() {
   python3 -m pytest "$REPO_ROOT/tests/test_early_map_parity.py" -q -p no:cacheprovider || return 1
   # F-345: town-plan pre-build QA gate, EV-1B inbound waterway parity + --selftest (~7s).
   python3 -m pytest "$REPO_ROOT/tests/test_audit_town_plan.py" -q -p no:cacheprovider || return 1
+  # F-418: Master Map Validator (MM-*, pure stdlib Draft 2020-12 + non-convex geometry + Alle L1/L2/L3).
+  python3 -m pytest "$REPO_ROOT/tests/test_validate_master_map.py" -q -p no:cacheprovider || return 1
 }
 
 # Godot 4.7 3D import invariants (--strict-3d): locks in the 5 zero-baseline
@@ -684,8 +687,8 @@ manifest_hygiene_gate() {
   ( cd "$REPO_ROOT" && node --test scripts/tests/anim-clips.test.mjs \
       scripts/tests/precheck-pipeline-char.test.mjs scripts/tests/precheck-docs-fastpath.test.mjs \
       scripts/tests/studio-pull.test.mjs scripts/tests/pull-entry.test.mjs \
-      scripts/tests/bake-thumbnails-pull.test.mjs ) || return 1
-  ( cd "$REPO_ROOT/atelier/asset-forge" && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && npm test ) || return 1
+      scripts/tests/bake-thumbnails-pull.test.mjs scripts/tests/manifest-v2-fields.test.mjs ) || return 1
+  ( cd "$REPO_ROOT/atelier/asset-forge" && { [ -d node_modules ] || CI=true pnpm install --frozen-lockfile --ignore-workspace --network-concurrency "$ATLAS_MAX_WORKERS" --child-concurrency "$ATLAS_MAX_WORKERS"; } && pnpm test ) || return 1
   node "$REPO_ROOT/atelier/asset-forge/validate.mjs" --manifest "$REPO_ROOT/game-client/assets/manifest.json"
 }
 
@@ -698,6 +701,7 @@ godot_char_env_probes() {
   ( cd "$REPO_ROOT" && node --test scripts/tests/anim-clips.test.mjs scripts/tests/godot-verify.test.mjs \
       scripts/tests/maro-bell.test.mjs ) || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_ANIM '^\[AnimationVerify\] RESULT: PASS' || return 1
+  "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_MANIFEST '^\[ManifestVerify\] RESULT: PASS' || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_MARO_BELL '^\[MaroBellVerify\] VERDICT PASS$' || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_PIPELINE_CHAR '^\[PipelineCharVerify\] VERDICT PASS$' || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_HEIGHTGRID '^\[HeightGridVerify\] RESULT: PASS$' || return 1

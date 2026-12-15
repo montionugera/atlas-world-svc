@@ -74,7 +74,7 @@ need_deps() {
   local dir="$1" label="$2" bin="$3"
   if [ ! -x "$dir/node_modules/.bin/$bin" ]; then
     echo "❌ $label: '$bin' not installed under $dir/node_modules"
-    echo "   run:  (cd $dir && npm ci)"
+    echo "   run:  (cd $dir && pnpm install --frozen-lockfile --ignore-workspace)"
     return 1
   fi
 }

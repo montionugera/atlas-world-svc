@@ -4,7 +4,7 @@ assetKey: "mob:hybrid"
 name: "Wilds Caster-at-Arms"
 role: enemy
 status: shipped
-tier: seed
+tier: bespoke
 stats:
   archetype: skirmisher
   durability: mid

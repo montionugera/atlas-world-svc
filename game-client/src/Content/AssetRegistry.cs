@@ -115,7 +115,10 @@ namespace AtlasWorld.Client.Content
         public string ResolveKind(string typeId) =>
             _manifest != null && _manifest.TryGet(typeId, out AssetEntry entry) ? entry.Kind : "";
 
-        /// <summary>Returns all character / pipelineCharacter type ids registered in the manifest (F-188).</summary>
+        /// <summary>
+        /// Returns all character / pipelineCharacter type ids registered in the manifest (F-188),
+        /// excluding entries whose <c>visibility</c> is not <c>public</c> (F-415: internal rigs, deprecated).
+        /// </summary>
         public IReadOnlyList<string> GetPlayableAvatarKeys()
         {
             var keys = new List<string>();
@@ -123,7 +126,7 @@ namespace AtlasWorld.Client.Content
                 return keys;
             foreach (AssetEntry entry in _manifest.All)
             {
-                if (entry.Kind == "pipelineCharacter" || entry.TypeId == "player" || entry.TypeId == "npc")
+                if (entry.IsPublic && (entry.Kind == "pipelineCharacter" || entry.TypeId == "player" || entry.TypeId == "npc"))
                     keys.Add(entry.TypeId);
             }
             return keys;

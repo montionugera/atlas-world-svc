@@ -70,7 +70,7 @@ namespace AtlasWorld.Client.UI.Widgets
         /// <summary>Pull-only female-elf pilot base (W2A); tracked scenes never reference studio-cache (Guard W).</summary>
         public const string PilotBaseScenePath = "res://studio-cache/char_elf_f_base.glb";
         public const string PilotBaseManifestId = "char:elf_f_base";
-        public const string FallbackBaseScenePath = "res://assets/characters/player_knight.glb";
+        public const string FallbackBaseScenePath = "res://studio-cache/ea2829d7c7e95a31010276acea48363a6bb8c997a8bfc1f307f29db0e03b85f9.glb";
         public const string PreviewModelName = "PreviewModel";
 
         /// <summary>Wardrobe weapon item id → <see cref="WeaponSocket"/> catalog key (hand socket + calibrated scale).</summary>
@@ -234,7 +234,7 @@ namespace AtlasWorld.Client.UI.Widgets
             return pilotPath != null && ResourceLoader.Exists(pilotPath) ? ResourceLoader.Load<PackedScene>(pilotPath) : null;
         }
 
-        /// <summary>The modular elf base (manifest, then pilot cache); the tracked knight only when neither loads, with a warning.</summary>
+        /// <summary>The modular elf base (manifest, then pilot cache); the pulled maro folk girl only when neither loads, with a warning.</summary>
         public static PackedScene? ResolveBaseScene(out string source)
         {
             PackedScene? scene = ResolvePart(PilotBaseManifestId, PilotBaseScenePath, out source);
@@ -245,7 +245,7 @@ namespace AtlasWorld.Client.UI.Widgets
             return ResourceLoader.Load<PackedScene>(FallbackBaseScenePath);
         }
 
-        /// <summary>Instances the preview character at runtime: the modular elf base when pulled, else the tracked knight.</summary>
+        /// <summary>Instances the preview character at runtime: the modular elf base when pulled, else the maro folk girl.</summary>
         private void EnsurePreviewModel()
         {
             if (PreviewAvatar == null || PreviewAvatar.GetNodeOrNull(PreviewModelName) != null)

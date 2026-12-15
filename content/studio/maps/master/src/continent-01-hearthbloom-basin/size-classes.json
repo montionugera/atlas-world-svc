@@ -1,0 +1,50 @@
+{
+  "continent_id": "continent-01-hearthbloom-basin",
+  "road_grade_hard_max_pct": 20,
+  "road_tiers": {
+    "highway": {
+      "max_grade_pct": 12,
+      "width_m": 12
+    },
+    "main": {
+      "max_grade_pct": 12,
+      "width_m": 8
+    },
+    "path": {
+      "max_grade_pct": 20,
+      "width_m": 1.8
+    },
+    "secondary": {
+      "max_grade_pct": 15,
+      "width_m": 5
+    },
+    "trail": {
+      "max_grade_pct": 20,
+      "width_m": 3
+    }
+  },
+  "schema_version": "1.0.0-world-master-map-size-classes",
+  "size_classes": {
+    "capital": {
+      "max_across_m": 360,
+      "min_across_m": 260
+    },
+    "dungeon_entrance": {
+      "max_across_m": 80,
+      "min_across_m": 30
+    },
+    "hunting_zone": {
+      "max_across_m": 420,
+      "min_across_m": 180
+    },
+    "hunting_zone_starter": {
+      "max_across_m": 220,
+      "min_across_m": 140
+    },
+    "town": {
+      "max_across_m": 240,
+      "min_across_m": 140
+    }
+  },
+  "source": "continent01-2d-greybox-master-plan.md §4.3 (proposed defaults, Owner decision 8)"
+}
