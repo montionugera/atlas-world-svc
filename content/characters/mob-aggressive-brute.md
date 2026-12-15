@@ -4,7 +4,7 @@ assetKey: "mob:aggressive"
 name: "Ashfang Brute"
 role: enemy
 status: shipped
-tier: seed
+tier: bespoke
 stats:
   archetype: bruiser
   durability: high

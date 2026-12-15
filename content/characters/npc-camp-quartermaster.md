@@ -4,7 +4,7 @@ assetKey: "npc"
 name: "Camp Quartermaster"
 role: npc
 status: shipped
-tier: seed
+tier: bespoke
 stats:
   archetype: support
   durability: mid

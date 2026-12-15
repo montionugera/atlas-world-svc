@@ -4,7 +4,7 @@ assetKey: "mob:defensive"
 name: "Stoneguard Sentinel"
 role: enemy
 status: shipped
-tier: seed
+tier: bespoke
 stats:
   archetype: tank
   durability: high

@@ -4,7 +4,7 @@ assetKey: "mob:double_attacker"
 name: "The Twin-Strike"
 role: boss
 status: shipped
-tier: seed
+tier: bespoke
 stats:
   archetype: bruiser
   durability: high

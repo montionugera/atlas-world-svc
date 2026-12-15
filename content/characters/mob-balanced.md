@@ -4,7 +4,7 @@ assetKey: "mob:balanced"
 name: "Meadow Strayling"
 role: enemy
 status: shipped
-tier: seed
+tier: bespoke
 stats:
   archetype: bruiser
   durability: mid
