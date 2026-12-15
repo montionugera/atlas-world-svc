@@ -139,7 +139,8 @@ function skipPlan(entry, stubs) {
 test("F-429: a missing Chrome prints [gate-skip] exactly once", () => {
   const r = gate(
     skipPlan("atlas explorer: UX + touch probes (F-156)|explorer_probes",
-      "explorer_probes_skip_reason() { return 1; }\npython3() { return 0; }"),
+      "explorer_probes_skip_reason() { return 1; }\npython3() { return 0; }\n" +
+      'command() { case "$2" in google-chrome*|chromium*) return 1 ;; esac; builtin command "$@"; }'),
     { PRECHECK_FULL: "0", CHROME_BIN: "/nonexistent/chrome", CI: "", PATH: "/usr/bin:/bin" },
   );
   assert.equal(r.status, 3, r.stdout);
