@@ -364,6 +364,16 @@ test("H2: non-GLB (e.g. PNG) and corrupt GLB bytes are rejected before any token
   const v1Glb = Buffer.concat([Buffer.from(GLB.subarray(0, 12)), jsonChunkHdr, rawJson, binChunk]);
   v1Glb.writeUInt32LE(v1Glb.length, 8);
 
+  // Case D & E: truncated BIN chunk with rewritten container/chunk lengths (32/36 and 24/36) while JSON buffer stays 36.
+  const truncateBin = (dropBytes) => {
+    const out = Buffer.from(GLB.subarray(0, GLB.length - dropBytes));
+    out.writeUInt32LE(out.length, 8);
+    out.writeUInt32LE(GLB.readUInt32LE(binOffset) - dropBytes, binOffset);
+    return out;
+  };
+  const truncBin32 = truncateBin(4);
+  const truncBin24 = truncateBin(12);
+
   const cases = [
     ["png", png],
     ["badMagic", badMagic],
@@ -371,6 +381,8 @@ test("H2: non-GLB (e.g. PNG) and corrupt GLB bytes are rejected before any token
     ["missingBin", missingBin],
     ["badBinLen", badBinLen],
     ["v1Asset", v1Glb],
+    ["truncBin32", truncBin32],
+    ["truncBin24", truncBin24],
   ];
   for (const [label, payload] of cases) {
     for (const flags of [[], ["--dry-run"]]) {

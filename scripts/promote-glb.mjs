@@ -15,6 +15,7 @@ import { studioToken } from "./lib/studio-token.mjs";
 
 const assetForgeRequire = createRequire(new URL("../atelier/asset-forge/package.json", import.meta.url));
 const { NodeIO } = assetForgeRequire("@gltf-transform/core");
+const gltfValidator = assetForgeRequire("gltf-validator");
 
 const DEST_NAME = /^[a-z0-9_]+\.glb$/;
 const RIGHTS = ["owned", "licensed", "restricted", "reference"]; // least to most strict
@@ -69,8 +70,19 @@ export async function assertValidGlb(bytes) {
     chunkIndex += 1;
   }
   if (offset !== bytes.length) throw new Error("glb: trailing bytes after final chunk");
+  const u8 = Uint8Array.from(bytes);
+  let structuralReport;
   try {
-    await new NodeIO().readBinary(Uint8Array.from(bytes));
+    structuralReport = await gltfValidator.validateBytes(u8);
+  } catch (err) {
+    throw new Error(`glb: structural validation failed (${err.message})`);
+  }
+  const structuralErrors = (structuralReport?.issues?.messages ?? []).filter((m) => m.severity === 0);
+  if (structuralErrors.length) {
+    throw new Error(`glb: structural ${structuralErrors.map((m) => `${m.code} - ${m.message}`).join("; ")}`);
+  }
+  try {
+    await new NodeIO().readBinary(u8);
   } catch (err) {
     throw new Error(`glb: failed to decode binary glTF (${err.message})`);
   }
