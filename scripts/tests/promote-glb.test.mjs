@@ -8,8 +8,8 @@ import { Document, NodeIO } from "../../atelier/asset-forge/node_modules/@gltf-t
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkSlotMeta } from "../../atelier/asset-forge/intake.mjs";
-import { createPinnedFetch, deriveDestName, main, SLOT_FIELDS, validateSlotJson } from "../promote-glb.mjs";
+import { checkSlotMeta, intake } from "../../atelier/asset-forge/intake.mjs";
+import { createPinnedFetch, deriveDestName, main, promoteGlb, SLOT_FIELDS, validateSlotJson } from "../promote-glb.mjs";
 
 const BASE = "http://studio.test";
 const KEY = "weapon:test-blade";
@@ -36,6 +36,27 @@ async function weaponGlb() {
 }
 const GLB = await weaponGlb();
 const SHA = hash(GLB);
+
+async function animatedGlb(names) {
+  const doc = new Document();
+  const buffer = doc.createBuffer();
+  const position = doc.createAccessor().setType("VEC3").setBuffer(buffer)
+    .setArray(new Float32Array([0, 0, 0, 0.1, 0, 0, 0, 0.5, 0]));
+  const node = doc.createNode("body").setMesh(doc.createMesh("body").addPrimitive(doc.createPrimitive().setAttribute("POSITION", position)));
+  doc.createScene().addChild(node);
+  for (const name of names) {
+    const input = doc.createAccessor().setType("SCALAR").setBuffer(buffer).setArray(new Float32Array([0, 1]));
+    const output = doc.createAccessor().setType("VEC3").setBuffer(buffer).setArray(new Float32Array([0, 0, 0, 0, 1, 0]));
+    const sampler = doc.createAnimationSampler().setInput(input).setOutput(output).setInterpolation("LINEAR");
+    const channel = doc.createAnimationChannel().setTargetNode(node).setTargetPath("translation").setSampler(sampler);
+    doc.createAnimation(name).addSampler(sampler).addChannel(channel);
+  }
+  return Buffer.from(await new NodeIO().writeBinary(doc));
+}
+const ANIM_GLB = await animatedGlb(["Idle", "Walk", "Run", "Attack", "Attack2", "Death", "Block"]);
+const FULL = { idle: "Idle", walk: "Walk", run: "Run", attack: "Attack", death: "Death" };
+const ANIM_SHA = hash(ANIM_GLB);
+const ANIM_ASSET = { id: "a1", sha256: ANIM_SHA, tags: ["t1"], rights: "owned", mediaUrl: "/media/a1.glb" };
 const EMPTY_DENYLIST = path.join(tmp(), "seed-denylist.sha256");
 writeFileSync(EMPTY_DENYLIST, "");
 
@@ -449,7 +470,7 @@ test("non-array tags, invalid asset id, and refetched id mismatch fail closed be
 });
 
 test("--anims forwards parsed clip map to intake and rejects malformed JSON or non-object before writes", async () => {
-  for (const bad of ["{bad", "[]", '"idle"', "null"]) {
+  for (const bad of ["{bad", "[]", '"idle"', "7"]) {
     const box = sandbox();
     const fake = studio({ list: [ASSET] });
     const r = await run(box, fake, { args: { anims: bad } });
@@ -458,20 +479,155 @@ test("--anims forwards parsed clip map to intake and rejects malformed JSON or n
     assert.equal(fake.calls.length, 0);
     untouched(box);
   }
-  const box = sandbox();
-  const fake = studio({ list: [ASSET] });
-  let captured = null;
-  const r = await run(box, fake, {
-    args: { anims: '{"idle":"idle","walk":"walk"}' },
-    deps: {
-      intakeFn: async (_p, opts) => {
-        captured = opts.anims;
-        mkdirSync(path.join(box.root, "game-client/studio-cache"), { recursive: true });
-        writeFileSync(path.join(box.root, "game-client/studio-cache", `${SHA}.glb`), GLB);
-        return { ok: true, actions: [] };
+  const positives = [
+    ["character", FULL],
+    ["character", { ...FULL, attack: ["Attack", "Attack2"] }],
+    ["modularBase", FULL],
+    ["modularBase", { ...FULL, attack: ["Attack", "Attack2"], block: "Block" }],
+  ];
+  for (const [kind, anims] of positives) {
+    const box = animBox();
+    const fake = studio({ list: [ANIM_ASSET], verdictBody: { verdict: { sha256: ANIM_SHA, value: "keep" } } });
+    let captured = null;
+    const r = await run(box, fake, {
+      args: { kind, anims: JSON.stringify(anims) },
+      deps: {
+        intakeFn: async (_p, opts) => {
+          captured = opts.anims;
+          mkdirSync(path.join(box.root, "game-client/studio-cache"), { recursive: true });
+          writeFileSync(path.join(box.root, "game-client/studio-cache", `${ANIM_SHA}.glb`), ANIM_GLB);
+          return { ok: true, actions: [] };
+        },
       },
-    },
-  });
+    });
+    assert.equal(r.code, 0, r.errors);
+    assert.deepEqual(captured, anims);
+  }
+});
+
+function animBox() {
+  const box = sandbox();
+  writeFileSync(box.glb, ANIM_GLB);
+  return box;
+}
+
+test("#619: invalid --anims is refused in prepare with zero token, fetch or intake calls", async () => {
+  const cases = [
+    { kind: "character", anims: '{"idle":123}', err: /anims: 'idle' must be a clip name/ },
+    { kind: "character", anims: '{"idle":"absent"}', err: /anims: 'idle' references missing GLB clip 'absent'/ },
+    { kind: "character", anims: '{"idle":["Idle","absent"]}', err: /anims: 'idle' references missing GLB clip 'absent'/ },
+    { kind: "character", anims: '{"bogus_state":"Idle"}', err: /anims: unknown state\(s\) bogus_state/ },
+    { kind: "character", anims: "{}", err: /anims: required state 'idle' has no clip/ },
+    { kind: "character", anims: '{"idle":"Idle"}', err: /anims: required state 'walk' has no clip/ },
+    { kind: "modularBase", anims: '{"idle":"Idle"}', err: /anims: required state 'walk' has no clip/ },
+    { kind: "character", anims: undefined, err: /anims: 'idle' references missing GLB clip 'idle'/ },
+    { kind: "character", anims: "null", err: /anims: 'idle' references missing GLB clip 'idle'/ },
+    { kind: "modularBase", anims: undefined, err: /anims: 'idle' references missing GLB clip 'idle'/ },
+    { kind: "modularBase", anims: "null", err: /anims: 'idle' references missing GLB clip 'idle'/ },
+    { kind: "weapon", anims: '{"idle":"Idle"}', err: /anims: unknown state\(s\) idle/ },
+    { kind: "outfitPart", anims: '{"idle":"Idle"}', err: /anims: outfitPart carries no clips; anims must be null/ },
+    { kind: "hairPart", anims: '{"idle":"Idle"}', err: /anims: hairPart carries no clips; anims must be null/ },
+  ];
+  const paths = [
+    { name: "dry-run fresh", list: [], flags: ["--dry-run"] },
+    { name: "fresh upload", list: [], flags: [] },
+    { name: "reuse", list: [ANIM_ASSET], flags: [] },
+  ];
+  for (const c of cases) {
+    for (const p of paths) {
+      const box = animBox();
+      const fake = studio({ list: p.list });
+      let tokens = 0;
+      let intakes = 0;
+      const r = await run(box, fake, {
+        args: { kind: c.kind, ...(c.anims === undefined ? {} : { anims: c.anims }) },
+        flags: p.flags,
+        deps: { tokenFn: () => { tokens += 1; return "tok"; }, intakeFn: async () => { intakes += 1; return { ok: true }; } },
+      });
+      const label = `${c.kind} ${c.anims} ${p.name}`;
+      assert.equal(r.code, 1, label);
+      assert.match(r.errors, c.err, label);
+      assert.equal(tokens, 0, label);
+      assert.equal(fake.calls.length, 0, label);
+      assert.equal(intakes, 0, label);
+      untouched(box);
+      noCache(box);
+    }
+  }
+});
+
+test("#619: explicit --anims null is treated like omission", async () => {
+  const box = sandbox();
+  const r = await run(box, studio({ list: [ASSET] }), { args: { anims: "null" } });
   assert.equal(r.code, 0, r.errors);
-  assert.deepEqual(captured, { idle: "idle", walk: "walk" });
+  const entry = JSON.parse(readFileSync(box.manifest, "utf8")).entries[KEY];
+  assert.equal(entry.pull.sha256, SHA);
+  assert.equal(entry.anims, undefined);
+  for (const kind of ["outfitPart", "hairPart"]) {
+    const mbox = sandbox();
+    const fake = studio({ list: [ASSET] });
+    const m = await run(mbox, fake, { args: { kind, anims: "null" } });
+    assert.equal(m.code, 1, kind);
+    assert.doesNotMatch(m.errors, /anims/, kind);
+    assert.match(m.errors, /slot/, kind);
+    assert.equal(fake.calls.length, 0, kind);
+  }
+});
+
+test("#619: prepare() and real intake() agree on --anims", async () => {
+  const intakeOnly = async (kind, anims) => {
+    const box = animBox();
+    const fake = studio({ list: [ANIM_ASSET], record: ANIM_ASSET, media: ANIM_GLB });
+    return intake(null, {
+      key: "char:test", kind, root: box.root, destName: "test.glb", anims, sourceCommit: "abc123", dryRun: false,
+      driftGate: async () => ({ ok: true }),
+      studio: { assetId: "a1", tag: "t1", token: "tok", baseUrl: BASE, fetchImpl: fake.fetchImpl },
+    });
+  };
+  const rejected = [
+    ["character", { idle: "Idle" }, /required state 'walk' has no clip/, /clips: state 'walk' -> expected clip 'undefined'/],
+    ["character", { ...FULL, idle: "absent" }, /'idle' references missing GLB clip 'absent'/, /clips: state 'idle' -> expected clip 'absent'/],
+    ["character", { bogus_state: "Idle" }, /unknown state\(s\) bogus_state/, /unknown state\(s\) bogus_state/],
+    ["character", null, /'idle' references missing GLB clip 'idle'/, /clips: state 'idle' -> expected clip 'idle'/],
+    ["outfitPart", { idle: "Idle" }, /carries no clips/, /unknown state\(s\) idle/],
+  ];
+  for (const [kind, anims, prepareErr, intakeErr] of rejected) {
+    const label = `${kind} ${JSON.stringify(anims)}`;
+    const real = await intakeOnly(kind, anims);
+    assert.equal(real.ok, false, label);
+    assert.match(real.failures.join("; "), intakeErr, `intake ${label}`);
+    const box = animBox();
+    const fake = studio({ list: [ANIM_ASSET] });
+    const r = await run(box, fake, { args: { kind, anims: JSON.stringify(anims) }, flags: ["--dry-run"] });
+    assert.equal(r.code, 1, label);
+    assert.match(r.errors, prepareErr, `prepare ${label}`);
+    assert.equal(fake.calls.length, 0);
+  }
+  const real = await intakeOnly("character", FULL);
+  assert.doesNotMatch(real.failures?.join("; ") ?? "", /anims|clip/, "real intake accepts the clip map prepare accepts");
+});
+
+test("#619: a sparse clip array is refused in prepare with zero token, fetch or intake calls", async () => {
+  const sparse = [{ ...FULL, idle: Array(1) }, { ...FULL, attack: ["Attack", , "Attack2"] }]; // eslint-disable-line no-sparse-arrays
+  for (const anims of sparse) {
+    for (const [name, list, dryRun] of [["dry-run fresh", [], true], ["fresh upload", [], false], ["reuse", [ANIM_ASSET], false]]) {
+      const box = animBox();
+      const fake = studio({ list });
+      let tokens = 0;
+      let intakes = 0;
+      await assert.rejects(promoteGlb({
+        glb: box.glb, key: KEY, kind: "character", tag: "t1", sourceCommit: "abc123", verdict: "alle-1",
+        rights: "owned", licence: "own work", anims, dryRun,
+      }, {
+        fetchImpl: fake.fetchImpl, tokenFn: () => { tokens += 1; return "tok"; },
+        intakeFn: async () => { intakes += 1; return { ok: true }; },
+        root: box.root, baseUrl: BASE, log: () => {}, seedDenylistPath: EMPTY_DENYLIST,
+      }), /anims: '(idle|attack)' must be a clip name or a non-empty list of clip names/, name);
+      assert.equal(tokens, 0, name);
+      assert.equal(fake.calls.length, 0, name);
+      assert.equal(intakes, 0, name);
+      untouched(box);
+      noCache(box);
+    }
+  }
 });

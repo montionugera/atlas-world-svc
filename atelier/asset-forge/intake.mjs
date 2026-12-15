@@ -181,7 +181,7 @@ export function checkSlotMeta(kind, meta, config = loadConfig()) {
   return failures;
 }
 
-function checkAnims(anims, kindConfig) {
+export function checkAnims(anims, kindConfig) {
   if (anims == null) return null;
   if (typeof anims !== "object" || Array.isArray(anims)) {
     return "anims: must be a JSON object mapping state to clip name";
@@ -193,7 +193,7 @@ function checkAnims(anims, kindConfig) {
   }
   for (const [state, v] of Object.entries(anims)) {
     const okValue = (typeof v === "string" && v !== "") ||
-      (Array.isArray(v) && v.length > 0 && v.every((c) => typeof c === "string" && c !== ""));
+      (Array.isArray(v) && v.length > 0 && [...v].every((c) => typeof c === "string" && c !== ""));
     if (!okValue) return `anims: '${state}' must be a clip name or a non-empty list of clip names`;
   }
   return null;
