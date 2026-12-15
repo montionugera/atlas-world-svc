@@ -5566,8 +5566,10 @@
     "from_idea": "I-518",
     "created_at": "2026-12-15T04:28:28.196248+00:00",
     "claimed_by": "claude-a6c35399",
-    "status": "claimed",
-    "release_version": null,
-    "claimed_at": "2026-12-15T04:28:40.394258+00:00"
+    "status": "shipped",
+    "release_version": "1.46",
+    "claimed_at": "2026-12-15T04:28:40.394258+00:00",
+    "shipped_at": "2026-12-15T08:07:04.894682+00:00",
+    "shipped_sha": "6fd39bc5250ebc24ee65ded5d3965cefdb97d71f"
   }
 ]
