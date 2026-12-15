@@ -1724,7 +1724,7 @@ def test_mm_r08_declared_frame_outflow_meeting_frame_passes() -> None:
         (None, "malformed receiver None"),
         ("frame_outflow", "malformed receiver 'frame_outflow'"),
         ({"kind": "ocean", "ref": None}, "malformed receiver"),
-        ({"kind": "frame_outflow"}, ""),  # ref omitted reads as null: still needs the frame
+        ({"kind": "frame_outflow"}, "malformed receiver"),  # an omitted ref is not ref null
         ({"kind": "frame_outflow", "ref": "x"}, "frame_outflow receiver must have ref null"),
         ({"kind": "lake", "ref": 5}, "lake receiver needs a string ref"),
         ({"kind": "lake", "ref": "hearthbloom-great-lake", "via": "x"}, "malformed receiver"),
@@ -1957,3 +1957,211 @@ def test_mm_l07_malformed_plan_fails_not_dry(plan: dict[str, Any], needle: str) 
     l07 = _validate(doc, zone_plan_overrides={zid: (plan, None)})["MM-L07"]
     assert l07["status"] == "FAIL"
     assert any(needle in e for e in l07["details"]["errors"]), l07
+
+
+# ---------------------------------------------------------------------------
+# Alle #583 R2 (audit 583-f9b4b490): no declared zone water row may leave MM-R08 unaccounted
+# ---------------------------------------------------------------------------
+
+LAKE_RECEIVER = {"kind": "lake", "ref": "hearthbloom-great-lake"}
+R2_FOOTPRINT = _rect_nw(900.0, 2000.0, 1100.0, 2200.0)  # holds the lake's NW corner [1000..1100]x[2100..2200]
+R2_U_FOOTPRINT = [
+    [900.0, 2000.0], [1100.0, 2000.0], [1100.0, 2200.0], [1040.0, 2200.0],
+    [1040.0, 2050.0], [960.0, 2050.0], [960.0, 2200.0], [900.0, 2200.0],
+]  # fmt: skip
+
+
+def _r2_row(rid: str, polygon: list[list[float]], **extra: Any) -> dict[str, Any]:
+    return {"id": rid, "y": WATER_STEP, "polygon": polygon, **extra}
+
+
+def _r2_zone(
+    rows: list[Any], *, footprint: list[list[float]] | None = None, contract: dict[str, Any] | None = None
+) -> tuple[str, dict[str, dict[str, Any]]]:
+    doc, _ = make_valid_master_map()
+    zid = _lake_corner_zone(doc, footprint or R2_FOOTPRINT)
+    return zid, _validate(doc, zone_plan_overrides={zid: ({"water": rows}, contract)})
+
+
+@pytest.mark.parametrize(
+    "rows, kw, expected, needle, ledger",
+    [
+        ([], {}, "PASS", "", (0, 0)),  # dry control: an empty list is intentional
+        ([_r2_row("part", _rect_nw(1000.0, 2100.0, 1300.0, 2200.0))], {}, "PASS", "", (1, 1)),  # legit partial overlap
+        ([_r2_row("sliver", _rect_nw(1099.9999, 2100.0, 1150.0, 2200.0))], {}, "PASS", "", (1, 1)),  # 0.01 m² inside, wet
+        ([_r2_row("multi", _rect_nw(900.0, 2150.0, 1100.0, 2160.0))], {"footprint": R2_U_FOOTPRINT}, "PASS", "", (1, 1)),  # clip = 2 pieces
+        ([_r2_row("on", _rect_nw(0.0, 2100.0, 100.0, 2200.0))], {"contract": {"world_anchor_km": [1.0, 0.0]}}, "PASS", "", (1, 1)),
+        # Wholly outside the footprint, yet sitting in the lake: must not vanish (Alle HIGH), with or without receiver.
+        ([_r2_row("far", _rect_nw(1300.0, 2300.0, 1310.0, 2310.0))], {}, "FAIL", "/far: water row has no area inside the zone footprint", (1, 0)),
+        ([_r2_row("far", _rect_nw(1300.0, 2300.0, 1310.0, 2310.0), receiver=LAKE_RECEIVER)], {}, "FAIL", "/far: water row has no area inside the zone footprint", (1, 0)),
+        ([_r2_row("off", _rect_nw(500.0, 2100.0, 600.0, 2200.0))], {"contract": {"world_anchor_km": [1.0, 0.0]}}, "FAIL", "/off: water row has no area inside the zone footprint", (1, 0)),
+        # Boundary-only touches and sub-threshold area are not placement.
+        ([_r2_row("edge", _rect_nw(1100.0, 2100.0, 1150.0, 2200.0))], {}, "FAIL", "/edge: water row has no area inside the zone footprint", (1, 0)),
+        ([_r2_row("corner", _rect_nw(1100.0, 2200.0, 1150.0, 2250.0))], {}, "FAIL", "/corner: water row has no area inside the zone footprint", (1, 0)),
+        ([_r2_row("notch", _rect_nw(970.0, 2100.0, 1030.0, 2190.0))], {"footprint": R2_U_FOOTPRINT}, "FAIL", "/notch: water row has no area inside the zone footprint", (1, 0)),
+        ([_r2_row("micro", [[950.0, 2050.0], [950.00003, 2050.0], [950.0, 2050.00003]])], {}, "FAIL", "/micro: water row has no area inside the zone footprint", (1, 0)),
+        # One good row must not launder a lost one (MM-L07 passes here, so MM-R08 is the only guard).
+        ([_r2_row("ok", _rect_nw(1000.0, 2100.0, 1100.0, 2200.0)), _r2_row("far", _rect_nw(1300.0, 2300.0, 1310.0, 2310.0))], {}, "FAIL", "/far: water row has no area inside the zone footprint", (2, 1)),
+        # Duplicate ids stay two ledger entries.
+        ([_r2_row("dup", _rect_nw(1000.0, 2100.0, 1100.0, 2150.0)), _r2_row("dup", _rect_nw(1000.0, 2150.0, 1100.0, 2200.0))], {}, "PASS", "", (2, 2)),
+        ([_r2_row("dup", _rect_nw(1000.0, 2100.0, 1100.0, 2200.0)), _r2_row("dup", _rect_nw(910.0, 2010.0, 920.0, 2020.0))], {}, "FAIL", "/dup#1: no receiver field and no wet contact", (2, 1)),
+    ],
+)  # fmt: skip
+def test_mm_r08_every_declared_zone_water_row_is_accounted(
+    rows: list[Any], kw: dict[str, Any], expected: str, needle: str, ledger: tuple[int, int]
+) -> None:
+    zid, cmap = _r2_zone(rows, **kw)
+    r08 = cmap["MM-R08"]
+    assert r08["status"] == expected, r08
+    assert r08["details"]["zone_rows"][zid] == {"source": "override", "declared": ledger[0], "in_contact": ledger[1]}
+    zone_contacts = [k for k in r08["details"]["contacts"] if k.startswith(f"{zid}/")]
+    assert len(zone_contacts) == ledger[1], r08
+    if needle:
+        assert any(e.startswith(zid) and needle in e for e in r08["details"]["errors"]), r08
+    # The invariant itself: PASS only when every declared row has a recorded contact.
+    assert (expected == "PASS") == (ledger[0] == ledger[1])
+
+
+def test_mm_r08_good_row_plus_lost_row_is_caught_by_r08_alone() -> None:
+    zid, cmap = _r2_zone(
+        [_r2_row("ok", _rect_nw(1000.0, 2100.0, 1100.0, 2200.0)), _r2_row("far", _rect_nw(1300.0, 2300.0, 1310.0, 2310.0))]
+    )
+    assert cmap["MM-L07"]["status"] == "PASS", cmap["MM-L07"]  # area parity cannot see the lost row
+    assert cmap["MM-R08"]["status"] == "FAIL"
+    assert cmap["MM-R08"]["details"]["contacts"][f"{zid}/ok"] == "lake:hearthbloom-great-lake"
+
+
+@pytest.mark.parametrize(
+    "plan, contract",
+    [
+        ({"roads": []}, None),  # no water list
+        ({"water": ["not-a-row"]}, None),
+        ({"water": [_r2_row("bow", [[950.0, 2050.0], [990.0, 2090.0], [990.0, 2050.0], [950.0, 2090.0]])]}, None),
+        ({"water": [_r2_row("w", _rect_nw(0.0, 0.0, 5.0, 5.0))]}, {"world_anchor_km": "x"}),
+    ],
+)
+def test_mm_r08_fails_on_its_own_when_a_plan_or_row_is_rejected_at_load(plan: dict[str, Any], contract: Any) -> None:
+    doc, _ = make_valid_master_map()
+    zid = _lake_corner_zone(doc, R2_FOOTPRINT)
+    r08 = _validate(doc, zone_plan_overrides={zid: (plan, contract)})["MM-R08"]
+    assert r08["status"] == "FAIL", r08
+    assert any("kept declared water rows out of the contact check" in e for e in r08["details"]["errors"]), r08
+
+
+@pytest.mark.parametrize(
+    "tail, expected",
+    [
+        (((1600.0, 2450.0), (1600.0, 2400.0)), "FAIL"),  # Alle Note 1: island interior -> island shore
+        (((1600.0, 2500.0), (1500.0, 2400.0)), "FAIL"),  # island interior -> island corner
+        (((1500.0, 2450.0), (1500.0, 2550.0)), "FAIL"),  # glide along the island shore
+        (((1500.0, 2100.0), (2500.0, 2100.0)), "FAIL"),  # glide along the outer shore, tip on dry land
+        (((2300.0, 2000.0), (2500.0, 2200.0)), "FAIL"),  # dry-side tangent at the lake's NE corner
+        (((1700.0, 2099.7),), "FAIL"),  # 0.3 m short (spec M3)
+        (((1700.0, 2100.0),), "PASS"),  # snapped onto the outer shoreline (spec M3)
+        (((1500.0, 2100.0), (1600.0, 2100.0)), "PASS"),  # along the outer shore, tip on the shore
+        (((1450.0, 2500.0), (1500.0, 2500.0)), "PASS"),  # through water onto the island shore
+        (((1600.0, 2500.0), (1450.0, 2500.0)), "PASS"),  # leaves the island into open water
+        (((1450.0, 2500.0), (1750.0, 2500.0)), "PASS"),  # crosses the island, tip in water
+        (((1450.0, 2500.0), (1600.0, 2500.0)), "PASS"),  # wet span before the tip enters the island
+    ],
+)
+def test_mm_r08_lake_mouth_needs_open_water_or_outer_shore_tip(
+    tail: tuple[tuple[float, float], ...], expected: str
+) -> None:
+    doc, _ = make_valid_master_map()
+    _set_inflow_tail(doc, *tail)
+    r08 = _validate(doc)["MM-R08"]
+    mine = [e for e in r08["details"]["errors"] if e.startswith("river hearthbloom-basin-inflow:")]
+    got = "PASS" if not mine and "river hearthbloom-basin-inflow" in r08["details"]["contacts"] else "FAIL"
+    assert got == expected, r08
+
+
+@pytest.mark.parametrize(
+    "receiver, expected",
+    [
+        ({"kind": "frame_outflow"}, "FAIL"),  # Alle Note 2: an omitted ref is not ref null
+        ({"kind": "lake"}, "FAIL"),
+        ({"ref": None}, "FAIL"),
+        ({}, "FAIL"),
+        ({"kind": "frame_outflow", "ref": None}, "PASS"),
+    ],
+)
+def test_mm_r08_receiver_needs_both_keys_explicit_even_when_the_row_meets_the_frame(
+    receiver: dict[str, Any], expected: str
+) -> None:
+    zid, cmap = _edge_zone_r08({"polygon": _rect_nw(0.0, 1050.0, 50.0, 1100.0), "receiver": receiver})
+    r08 = cmap["MM-R08"]
+    assert r08["status"] == expected, r08
+    if expected == "FAIL":
+        assert any(e.startswith(f"{zid}/edge: malformed receiver") for e in r08["details"]["errors"]), r08
+        assert f"{zid}/edge" not in r08["details"]["contacts"]
+    else:
+        assert r08["details"]["contacts"][f"{zid}/edge"] == "frame_outflow"
+
+
+def _r2_corpus_case(case: str, forge: Path, tmp: Path) -> tuple[Path, Path | None, int, int]:
+    """Rebuild Alle's three validate_master_map corpus cases from the frozen forge fixtures."""
+    plan = json.loads((forge / D01_PLAN).read_text(encoding="utf-8"))
+    contract: Path | None = forge / D01_CONTRACT
+    expected_rc, declared = 1, 3
+    if case == "maro-bell-anchor-omitted":
+        contract = None  # plan-local coordinates read as master-frame
+    elif case == "maro-bell-offset-water":
+        for w in plan["water"]:
+            key = "polygon" if "polygon" in w else "poly"
+            w[key] = [[p[0] + 500.0, *p[1:]] for p in w[key]]
+    else:  # maro-bell-dry-control
+        plan["water"] = []
+        expected_rc, declared = 0, 0
+    out = tmp / f"{case}.plan.json"
+    out.write_text(json.dumps(plan), encoding="utf-8")
+    return out, contract, expected_rc, declared
+
+
+@pytest.mark.parametrize("case", ["maro-bell-anchor-omitted", "maro-bell-offset-water", "maro-bell-dry-control"])
+def test_alle_583_corpus_cases_exit_code_and_row_ledger(
+    case: str, frozen_map_forge: Path, frozen_master: Path, tmp_path: Path
+) -> None:
+    plan, contract, expected_rc, declared = _r2_corpus_case(case, frozen_map_forge, tmp_path)
+    override = f"town-lantern-hollow={plan}" + (f":{contract}" if contract else "")
+    out = tmp_path / "r.json"
+    proc = subprocess.run(
+        [sys.executable, str(VALIDATOR), "--master-map", str(frozen_master), "--stage", "draft",
+         "--json-out", str(out), "--zone-plan-override", override],
+        capture_output=True, text=True, check=False,
+    )  # fmt: skip
+    rules = _check_map(json.loads(out.read_text(encoding="utf-8")))
+    r08 = rules["MM-R08"]
+    assert proc.returncode == expected_rc, proc.stdout[-400:]
+    assert r08["details"]["zone_rows"]["town-lantern-hollow"] == {"source": "override", "declared": declared, "in_contact": 0}
+    failing = {k for k, v in rules.items() if v["status"] == "FAIL"}
+    if expected_rc == 0:
+        assert failing == set() and r08["status"] == "PASS"
+        return
+    assert failing == {"MM-R08"}  # expected_rule in Alle's case.json
+    lost = sorted(e.split(":")[0] for e in r08["details"]["errors"] if "no area inside the zone footprint" in e)
+    assert lost == [
+        "town-lantern-hollow/river_east_reach",
+        "town-lantern-hollow/river_south_bend",
+        "town-lantern-hollow/river_west_reach",
+    ]
+
+
+@pytest.mark.parametrize(
+    "mutate, needle",
+    [
+        (lambda rv: rv.__setitem__("mouth", {"kind": "frame_outflow", "ref": "x"}), "frame_outflow mouth must have ref null"),
+        (lambda rv: rv.__setitem__("mouth", {"kind": "frame_outflow"}), "explicit mouth {kind, ref}"),
+        (lambda rv: rv.__setitem__("mouth", {"kind": "frame_outflow", "ref": None, "via": "x"}), "explicit mouth {kind, ref}"),
+        (lambda rv: rv.pop("mouth"), "explicit mouth {kind, ref}"),
+        (lambda rv: rv.__setitem__("centreline", rv["centreline"][:1]), "2+ point centreline"),
+        (lambda rv: rv.__setitem__("mouth", {"kind": "lake", "ref": ["hearthbloom-great-lake"]}), "not found in master map"),
+    ],
+)  # fmt: skip
+def test_mm_r08_master_river_is_never_skipped(mutate: Any, needle: str) -> None:
+    doc, _ = make_valid_master_map()
+    mutate(doc["rivers"][1])  # glaze-river, frame_outflow in the valid map
+    r08 = _validate(doc)["MM-R08"]
+    assert r08["status"] == "FAIL", r08
+    assert any(e.startswith("river glaze-river: ") and needle in e for e in r08["details"]["errors"]), r08
+    assert "river glaze-river" not in r08["details"]["contacts"]

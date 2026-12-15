@@ -785,10 +785,12 @@ def _segment_edge_params(p: Point2, q: Point2, a: Point2, b: Point2) -> list[flo
 def segment_has_wet_span(
     p: Point2, q: Point2, outer: list[Point2], islands: list[list[Point2]]
 ) -> bool:
-    """True when some stretch of p->q lies in the lake (outer ring minus island interiors).
+    """True when the terminal segment p->q is in wet contact with the lake (outer ring minus islands).
 
-    Splits the segment at every shoreline it meets and tests each piece's midpoint, so a
-    dry-side tangent to an island or the outer shore is not contact."""
+    Contact is either (a) a positive-length stretch of p->q strictly inside the water (inside the
+    outer ring, outside every island, shorelines excluded), or (b) the tip q snapped onto the outer
+    shoreline and clear of every island. A tip that only reaches an island shore from inside that
+    island, and a dry-side tangent or glide along any shore, are not contact."""
     ts = {0.0, 1.0}
     for ring in [outer] + islands:
         n = len(ring)
@@ -796,13 +798,16 @@ def segment_has_wet_span(
             ts.update(_segment_edge_params(p, q, ring[i], ring[(i + 1) % n]))
     cuts = sorted(ts)
 
-    def wet(t: float) -> bool:
+    def open_water(t: float) -> bool:
         pt = (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
-        return point_in_polygon(pt, outer) and not any(
-            point_in_polygon(pt, ir, include_boundary=False) for ir in islands
+        return point_in_polygon(pt, outer, include_boundary=False) and not any(
+            point_in_polygon(pt, ir) for ir in islands
         )
 
-    return wet(1.0) or any(wet((a + b) / 2) for a, b in zip(cuts, cuts[1:]) if b - a > 1e-12)
+    if any(open_water((a + b) / 2) for a, b in zip(cuts, cuts[1:]) if b - a > 1e-12):
+        return True
+    on_outer_shore = point_in_polygon(q, outer) and not point_in_polygon(q, outer, include_boundary=False)
+    return on_outer_shore and not any(point_in_polygon(q, ir) for ir in islands)
 
 
 def _clip_keep(poly: list[Point2], a: Point2, b: Point2) -> list[Point2]:
@@ -4000,6 +4005,7 @@ def validate_master_map(
     plan_sources: list[tuple[str, str, Any, Any]] = [
         (zid, "override", pd, ct) for zid, (pd, ct) in overrides.items()
     ]
+    plan_declared: list[int] = []  # water rows each zone_plans entry declares (MM-R08 row ledger)
     plan_zones_unverified = 0
     for z in zones:
         if not (isinstance(z, dict) and isinstance(z.get("plan"), dict)) or z.get("id") in overrides:
@@ -4039,6 +4045,7 @@ def validate_master_map(
                 continue
             rows.append((str(w.get("id")), [(ax + x, az + y) for x, y in ring], w.get("receiver", NO_RECEIVER)))
         zone_plans.append((zid, source, rows))
+        plan_declared.append(len(water))
 
     # ------------------------------------------------------------------
     # MM-L07: Bidirectional cross-scale water parity inside each zone footprint (<= 1.0 m² each way)
@@ -4106,22 +4113,29 @@ def validate_master_map(
             for i, p in enumerate(cl_raw)
             if i == 0 or math.hypot(p[0] - cl_raw[i - 1][0], p[1] - cl_raw[i - 1][1]) > EPS
         ]
-        mouth = rv.get("mouth") if isinstance(rv.get("mouth"), dict) else {}
-        kind, ref = mouth.get("kind"), mouth.get("ref")
-        if len(cl) < 2 or kind is None:
+        mouth = rv.get("mouth")
+        if len(cl) < 2 or not isinstance(mouth, dict) or set(mouth) != {"kind", "ref"}:
+            # Never skip a river: no terminal segment or no explicit {kind, ref} is a failed contact check.
+            r08_errors.append(
+                f"river {rid}: needs a 2+ point centreline and an explicit mouth {{kind, ref}} to be contact-checked"
+            )
             continue
+        kind, ref = mouth["kind"], mouth["ref"]
         tip, prev = cl[-1], cl[-2]
         if ref == rid:
             r08_errors.append(f"river {rid}: mouth receiver is the river itself")
             continue
+        if kind == "frame_outflow" and ref is not None:
+            r08_errors.append(f"river {rid}: frame_outflow mouth must have ref null, got {ref!r}")
+            continue
         if kind == "frame_outflow":
             ok = meets_frame([tip])
             gap = 0.0 if ok else min(tip[0], tip[1], width_m - tip[0], height_m - tip[1])
-        elif kind == "lake" and ref in lake_rings:
+        elif kind == "lake" and isinstance(ref, str) and ref in lake_rings:
             shores = [lake_rings[ref]] + lake_island_rings.get(ref, [])
             ok = segment_has_wet_span(prev, tip, shores[0], shores[1:])
             gap = 0.0 if ok else min(point_to_polygon_boundary_dist(tip, r) for r in shores)
-        elif kind == "river" and ref in river_wet:
+        elif kind == "river" and isinstance(ref, str) and ref in river_wet:
             ok = any(polyline_intersects_polygon([prev, tip], piece) for piece in river_wet[ref])
             gap = 0.0 if ok else min(point_to_polygon_boundary_dist(tip, piece) for piece in river_wet[ref])
         else:
@@ -4129,16 +4143,31 @@ def validate_master_map(
             continue
         if ok:
             r08_contacts[f"river {rid}"] = f"{kind}:{ref}" if ref else kind
+        elif gap <= WET_CONTACT_M:
+            r08_errors.append(f"river {rid}: mouth terminal touches receiver {kind}:{ref} from the dry side only (no wet span)")
         else:
             r08_errors.append(f"river {rid}: mouth terminal is {gap:.2f} m short of receiver {kind}:{ref}")
-    for zid, source, rows in zone_plans:
-        if zid not in zone_tris:
-            continue
-        foot_parts = region_of(zone_rings[zid])
-        for row_id, poly, receiver in rows:
-            if not region_meet(region_of(poly), foot_parts):
-                continue
+    r08_zone_rows: dict[str, dict[str, Any]] = {}
+    if plan_errors:
+        # A plan or row rejected at load never reaches the loop below: MM-R08 fails on its own, not only via MM-L07.
+        r08_errors.append(
+            f"{len(plan_errors)} zone plan problem(s) kept declared water rows out of the contact check (see MM-L07)"
+        )
+    for (zid, source, rows), declared in zip(zone_plans, plan_declared):
+        errors_before = len(r08_errors)
+        foot_parts = region_of(zone_rings[zid]) if zid in zone_tris else []
+        labels: list[str] = []
+        for idx, (row_id, poly, receiver) in enumerate(rows):
             label = f"{zid}/{row_id}"
+            if label in labels:
+                label = f"{label}#{idx}"  # duplicate ids stay separate ledger entries
+            labels.append(label)
+            if not region_meet(region_of(poly), foot_parts):
+                r08_errors.append(
+                    f"{label}: water row has no area inside the zone footprint, so it cannot be placed or"
+                    " contact-checked (check the plan frame / contract world_anchor_km)"
+                )
+                continue
             if receiver is NO_RECEIVER:
                 # Legacy row: only real wet contact with a master lake or river; never an implicit frame_outflow.
                 gaps = {f"lake:{lid}": region_gap(poly, w) for lid, w in lake_wet.items()}
@@ -4150,11 +4179,14 @@ def validate_master_map(
                     near_txt = f"nearest {nearest} {gaps[nearest]:.2f} m" if nearest else "no master water"
                     r08_errors.append(f"{label}: no receiver field and no wet contact ({near_txt})")
                 continue
-            kind = receiver.get("kind") if isinstance(receiver, dict) else None
-            ref = receiver.get("ref") if isinstance(receiver, dict) else None
-            if not isinstance(receiver, dict) or kind not in RECEIVER_KINDS or set(receiver) - {"kind", "ref"}:
+            if (
+                not isinstance(receiver, dict)
+                or set(receiver) != {"kind", "ref"}  # both keys explicit: an omitted ref is not ref null
+                or receiver["kind"] not in RECEIVER_KINDS
+            ):
                 r08_errors.append(f"{label}: malformed receiver {receiver!r} (want {{kind: lake|river|frame_outflow, ref}})")
                 continue
+            kind, ref = receiver["kind"], receiver["ref"]
             if kind == "frame_outflow":
                 if ref is not None:
                     r08_errors.append(f"{label}: frame_outflow receiver must have ref null, got {ref!r}")
@@ -4175,6 +4207,11 @@ def validate_master_map(
                 r08_contacts[label] = f"{kind}:{ref}"
             else:
                 r08_errors.append(f"{label}: {gap:.2f} m short of declared receiver {kind}:{ref}")
+        in_contact = sum(1 for lb in labels if lb in r08_contacts)
+        r08_zone_rows[zid] = {"source": source, "declared": declared, "in_contact": in_contact}
+        if in_contact != declared and len(r08_errors) == errors_before and not plan_errors:
+            # Backstop: a row left the loop with neither a contact nor an error.
+            r08_errors.append(f"{zid}: only {in_contact} of {declared} declared water row(s) have a recorded wet contact")
     checks.append(
         CheckResult(
             id="MM-R08",
@@ -4184,7 +4221,7 @@ def validate_master_map(
                 if not r08_errors
                 else f"{len(r08_errors)} river/channel terminal(s) without wet receiver contact"
             ),
-            details={"errors": r08_errors[:50], "contacts": r08_contacts},
+            details={"errors": r08_errors[:50], "contacts": r08_contacts, "zone_rows": r08_zone_rows},
         )
     )
 
