@@ -45,117 +45,46 @@ function routes(paths, manifest, godot, town) {
   flags.forEach((f, i) => assert.equal(precheck(f, paths), want[SUB_GATES[i]] === "YES" ? "RUN" : "SKIP", `${f} ${paths}`));
 }
 
-test("runs for game-client, asset-forge, the gate's own files, its tests, fixtures and ledgers", () => {
-  for (const p of [
-    "game-client/assets/manifest.json", "game-client/src/World/AnimationController.cs", "game-client/export_presets.cfg",
-    "atelier/asset-forge/validate.mjs", "atelier/asset-forge/tests/studio-report.fixture.json",
-    "scripts/check_asset_manifest.mjs", "scripts/bake_thumbnails.mjs",
-    "scripts/lib/anim-clips.mjs", "scripts/godot-verify.sh", "scripts/precheck.sh",
-    "scripts/studio-pull.mjs", "scripts/lib/studio-pull.mjs", "scripts/lib/studio-token.mjs",
-    "scripts/lib/pull-entry.mjs", "scripts/lib/license-policy.mjs", "scripts/lib/thumbkey.mjs",
-    "content/generated/asset-keys.json",
-    "scripts/tests/studio-pull.test.mjs", "scripts/tests/pull-entry.test.mjs", "scripts/tests/godot-verify.test.mjs",
-    "scripts/tests/anim-clips.test.mjs", "scripts/tests/precheck-pipeline-char.test.mjs",
-    "scripts/tests/bake-thumbnails-pull.test.mjs",
-    "scripts/tests/fixtures/studio/sergeant-asset-record.json", "scripts/tests/fixtures/studio/pull-manifest.json",
-    ".gitignore", ".github/workflows/ci.yml", "content/asset-taxonomy.json", "art-source/LICENSES.md",
-    "tools/town_pipeline_v3/town_v3.py", "scripts/town-v3-slice-check.sh", "scripts/town-v3-town-check.sh",
-  ]) assert.equal(select([p]), "RUN", p);
-});
-
-test("skips unrelated paths", () => {
-  assert.equal(select(["docs/x.md", "server-rs/src/main.rs", "atelier/art-forge/a.mjs", "nakama/src/x.ts"]), "SKIP");
-});
-
 const Y = "YES";
 const N = "NO";
 
-test("PRECHECK_FULL=0: manifests and asset-catalog files run manifest hygiene, never town v3", () => {
+test("F-429 fail-closed: any path off the safe-list runs all three sub-gates, known or unknown", () => {
   for (const p of [
-    "game-client/assets/manifest.json", "game-client/assets/catalog-manifest.json",
-    "game-client/assets/audio-manifest.json", "game-client/assets/music-manifest.json",
-    "game-client/assets/art/art-manifest.json", "game-client/assets/render-spec.json",
-    "game-client/assets/art/art-groups.json", "game-client/assets/.thumbs/index.json",
-  ]) routes([p], Y, Y, N);
-  for (const p of [
-    "scripts/studio-pull.mjs", "scripts/lib/studio-pull.mjs", "scripts/tests/studio-pull.test.mjs",
-    "scripts/tests/precheck-docs-fastpath.test.mjs", "scripts/tests/precheck-pipeline-char.test.mjs",
-    "art-source/LICENSES.md", "content/asset-taxonomy.json", "content/generated/asset-keys.json",
-    "scripts/tests/fixtures/studio/pull-manifest.json",
-  ]) routes([p], Y, N, N);
+    "foo/bar.xyz", ".gitignore", "server-rs/src/main.rs", "nakama/src/x.ts", "atelier/art-forge/a.mjs",
+    "game-client/assets/manifest.json", "game-client/assets/data/towns/maro_bell_v3_town.json",
+    "game-client/assets/characters/hero/hero.glb", "content/maps/clover-south-gate.json", "content/maps/notes.txt",
+    "scripts/check_asset_manifest.mjs", "scripts/godot-verify.sh", "scripts/precheck.sh",
+    "tools/town_pipeline_v3/town_v3.py", "scripts/master_map/validate_master_map.py",
+    ".github/workflows/ci.yml", "game-client/studio-cache/hero.glb", "sub/.gitignore", "docs.md.bak",
+  ]) {
+    routes([p], Y, Y, Y);
+    assert.equal(select([p]), "RUN", p);
+  }
 });
 
-test("PRECHECK_FULL=0 (#78): town plan diffs run town v3 only, for _v3, -v3 and any case", () => {
-  for (const p of [
-    "game-client/assets/data/towns/maro_bell_v3_town.json", "game-client/assets/data/towns/linde_glaze_v3_town.json",
-    "game-client/assets/data/towns/linde-glaze-v3-town.json", "game-client/assets/data/towns/Linde_Glaze_V3_Town.json",
-    "game-client/assets/data/towns/linde_glaze_v3_slice.baked.json",
-  ]) routes([p], N, N, Y);
+test("F-429: only an all-safe-list diff (*.md, docs/*, .claude/*) skips the sub-gates", () => {
+  for (const paths of [
+    ["docs/x.md"], ["docs/diagrams/flow.json"], [".claude/team-org.json"], [".claude/refined_backlog/F-429/spec.md"],
+    ["README.md"], ["game-client/README.md"], ["tools/town_pipeline_v3/README.md"],
+    ["game-client/assets/data/towns/maro_bell_v3_notes.md"], ["content/maps/atlas-frontier.md"],
+    ["docs/x.md", ".claude/agents/a.md", "CLAUDE.md"],
+  ]) {
+    routes(paths, N, N, N);
+    assert.equal(select(paths), "SKIP", paths.join(", "));
+  }
 });
 
-test("PRECHECK_FULL=0 (#78): a new GLB under game-client/assets runs manifest + Godot, not town v3", () => {
-  for (const p of [
-    "game-client/assets/characters/hero/hero.glb", "game-client/assets/weapons/new_sword.glb",
-    "game-client/assets/env/linde_glaze/kiln_arch.glb",
-  ]) routes([p], Y, Y, N);
+test("F-429: one non-safe path in a docs diff runs all three", () => {
+  routes(["docs/x.md", "foo/bar.xyz"], Y, Y, Y);
+  routes(["CLAUDE.md", ".gitignore"], Y, Y, Y);
+  routes(["server-rs/src/main.rs", "docs/design.md"], Y, Y, Y);
 });
 
-test("PRECHECK_FULL=0 (#78): inventory JSONs route by owner (v3 town vs asset)", () => {
-  routes(["game-client/assets/data/towns/linde_glaze_v3_inventory.json"], N, N, Y);
-  routes(["game-client/assets/data/towns/maro-bell-v3-inventory.json"], N, N, Y);
-  routes(["game-client/assets/props/prop_inventory.json"], Y, Y, N);
-  routes(["game-client/assets/data/towns/maro_bell_v2.json"], Y, Y, N);
-});
-
-test("PRECHECK_FULL=0 (#78): new gate scripts route to their own sub-gate", () => {
-  routes(["scripts/town-v3-finish-check.sh"], N, N, Y);
-  routes(["scripts/town_v3_inventory_gate.py"], N, N, Y);
-  routes(["tools/town_pipeline_v3/town_falsifier_gate.py"], N, N, Y);
-  routes(["scripts/check_asset_manifest.mjs"], Y, N, N);
-  routes(["scripts/godot-verify.sh"], N, Y, N);
-  routes(["scripts/precheck.sh"], Y, Y, Y);
-  routes([".github/workflows/ci.yml"], Y, Y, Y);
-});
-
-test("PRECHECK_FULL=0 (F-373): map JSON, ALHG heightgrids and the Stage-1 oracle run the Godot probes only", () => {
-  for (const p of [
-    "content/maps/clover-south-gate.json", "content/maps/maro-bell.json",
-    "content/maps/clover-south-gate.height.bin", "scripts/verify_hunting_zone_stage1.py",
-  ]) routes([p], N, Y, N);
-  routes(["content/maps/atlas-frontier.md"], N, N, N);
-  routes(["content/maps/notes.txt"], N, N, N);
-});
-
-test("PRECHECK_FULL=0: town v3 runtime scenes, scripts and build files", () => {
-  routes(["game-client/scenes/towns/linde_glaze_v3_slice_greybox.tscn"], Y, Y, Y);
-  routes(["game-client/src/World/LindeGlazeV3Verify.cs"], Y, Y, Y);
-  routes(["game-client/src/World/TownV3Finish.gd"], Y, Y, Y);
-  routes(["game-client/src/World/EntityView.cs"], Y, Y, Y);
-  routes(["game-client/GameClient.csproj"], Y, Y, Y);
-  routes(["game-client/project.godot"], Y, Y, Y);
-  routes(["game-client/src/World/LindeGlazeVerify.cs"], Y, Y, N);
-  routes(["game-client/src/World/AnimationController.cs"], Y, Y, N);
-});
-
-test("PRECHECK_FULL=0: studio-cache leaks and scenes outside assets/ still reach the manifest leak guard (W)", () => {
-  for (const p of [
-    "game-client/studio-cache/hero.glb", "game-client/scenes/props/new.tscn",
-    "game-client/materials/stone.tres", "game-client/.gitignore",
-  ]) routes([p], Y, Y, N);
+test("F-429: studio-cache leak and LICENSES guards are never skipped, even as .md", () => {
   routes(["game-client/studio-cache/notes.md"], Y, N, N);
-  routes(["game-client/assets/data/towns/maro_bell_v3_town/leak.glb"], Y, Y, Y);
-  routes(["game-client/assets/data/towns/maro_bell_v3_town/leak.tscn"], Y, Y, Y);
-});
-
-test("PRECHECK_FULL=0: docs never run a sub-gate; town v3 docs stay out of town v3 and Godot", () => {
-  routes(["tools/town_pipeline_v3/README.md", "server-rs/src/main.rs"], N, N, N);
-  routes(["game-client/assets/data/towns/maro_bell_v3_notes.md"], N, N, N);
-  routes(["game-client/README.md"], N, N, N);
-});
-
-test("PRECHECK_FULL=0: mixed .gitignore + Rust runs manifest hygiene only", () => {
-  routes([".gitignore", "server-rs/src/main.rs"], Y, N, N);
-  routes(["server-rs/src/main.rs", "docs/design.md"], N, N, N);
+  routes(["art-source/LICENSES.md"], Y, N, N);
+  routes(["docs/x.md", "art-source/licenses.md"], Y, N, N);
+  routes(["game-client/studio-cache/hero.glb"], Y, Y, Y);
 });
 
 test("PRECHECK_FULL=1 forces all three sub-gates on, whatever changed", () => {
@@ -174,27 +103,59 @@ function guardPlan(gateName, changed) {
   return plan;
 }
 
-test("PRECHECK_FULL=0 section guard: SKIP off-route, RUN on-route, RUN when changed paths are unknown (fail closed)", () => {
-  const onRoute = {
-    manifest_hygiene_gate: "scripts/check_asset_manifest.mjs",
-    godot_char_env_probes: "scripts/godot-verify.sh",
-    town_v3_slice_gate: "tools/town_pipeline_v3/town_v3.py",
-  };
+test("PRECHECK_FULL=0 section guard: SKIP on a docs-only diff with [gate-skip], RUN on an unknown path or unknown changes (fail closed)", () => {
   for (const g of SUB_GATES) {
-    const skip = gate(guardPlan(g, ["server-rs/src/main.rs"]), { PRECHECK_FULL: "0" });
+    const skip = gate(guardPlan(g, ["docs/design.md"]), { PRECHECK_FULL: "0" });
     assert.equal(skip.status, 3, `${g} skip\n${skip.stdout}`);
     assert.match(skip.stdout, /pipeline char — SKIP/);
+    assert.match(skip.stdout, new RegExp(`\\[gate-skip\\] pipeline char no ${g} path changed; PRECHECK_FULL=1 to force`));
     assert.doesNotMatch(skip.stdout, /RAN/);
-    for (const changed of [[onRoute[g]], null]) {
+    for (const changed of [["foo/bar.xyz"], null]) {
       const run = gate(guardPlan(g, changed), { PRECHECK_FULL: "0" });
       assert.equal(run.status, 1, `${g} ${changed}\n${run.stdout}`);
       assert.match(run.stdout, /RAN/);
       assert.match(run.stdout, /pipeline char — FAIL/);
     }
-    const full = gate(guardPlan(g, ["server-rs/src/main.rs"]), { PRECHECK_FULL: "1" });
+    const full = gate(guardPlan(g, ["docs/design.md"]), { PRECHECK_FULL: "1" });
     assert.equal(full.status, 1, `${g} PRECHECK_FULL=1\n${full.stdout}`);
     assert.match(full.stdout, /RAN/, `${g} PRECHECK_FULL=1\n${full.stdout}`);
   }
+});
+
+test("F-429 H1: a studio-cache .md never takes the docs fast path and always runs manifest hygiene (W)", () => {
+  for (const p of ["game-client/studio-cache/notes.md", "Game-Client/Studio-Cache/notes.md"]) {
+    assert.equal(precheck("--print-docs-fastpath-selector", [p]), "FULL", p);
+  }
+  routes(["game-client/studio-cache/notes.md"], Y, N, N);
+  routes(["docs/x.md", "game-client/studio-cache/notes.md"], Y, N, N);
+});
+
+function skipPlan(entry, stubs) {
+  const plan = testPlan(entry);
+  writeFileSync(plan, `${readFileSync(plan, "utf8")}${stubs}\n`);
+  return plan;
+}
+
+test("F-429: a missing Chrome prints [gate-skip] exactly once", () => {
+  const r = gate(
+    skipPlan("atlas explorer: UX + touch probes (F-156)|explorer_probes",
+      "explorer_probes_skip_reason() { return 1; }\npython3() { return 0; }"),
+    { CHROME_BIN: "/nonexistent/chrome", CI: "", PATH: "/usr/bin:/bin" },
+  );
+  assert.equal(r.status, 3, r.stdout);
+  const lines = r.stdout.split("\n").filter((l) => l.startsWith("[gate-skip]"));
+  assert.deepEqual(lines, ["[gate-skip] atlas explorer: UX + touch probes (F-156) explorer Chrome probes: no Chrome found locally (set CHROME_BIN)"]);
+});
+
+test("F-429: a path-skipped Storybook Forge smoke is its own SKIP section with one [gate-skip] line", () => {
+  const r = gate(
+    skipPlan("atlas-world-panels: Forge smoke (F-053)|storybook_smoke",
+      'storybook_smoke_skip_reason() { echo "storybook Forge smoke: no change under its inputs"; }'),
+  );
+  assert.equal(r.status, 3, r.stdout);
+  assert.match(r.stdout, /atlas-world-panels: Forge smoke \(F-053\) — SKIP/);
+  const lines = r.stdout.split("\n").filter((l) => l.startsWith("[gate-skip]"));
+  assert.deepEqual(lines, ["[gate-skip] atlas-world-panels: Forge smoke (F-053) storybook Forge smoke: no change under its inputs"]);
 });
 
 test("cold cache + unreachable studio: the studio step FAILS loudly (exit 1)", () => {
