@@ -1,0 +1,299 @@
+// T1-02 (F-426). Every studio call is an injected fetch double; intake() is the real one.
+import { after, test } from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { checkSlotMeta } from "../../atelier/asset-forge/intake.mjs";
+import { createPinnedFetch, deriveDestName, main, SLOT_FIELDS, validateSlotJson } from "../promote-glb.mjs";
+
+const BASE = "http://studio.test";
+const KEY = "weapon:test-blade";
+const hash = (b) => createHash("sha256").update(b).digest("hex");
+const TMP = [];
+const tmp = () => {
+  const d = mkdtempSync(path.join(tmpdir(), "promote-glb-"));
+  TMP.push(d);
+  return d;
+};
+after(() => TMP.forEach((d) => rmSync(d, { recursive: true, force: true })));
+
+// The smallest GLB that passes the real `weapon` rules.
+async function weaponGlb() {
+  const require = createRequire(new URL("../../atelier/asset-forge/package.json", import.meta.url));
+  const { Document, NodeIO } = require("@gltf-transform/core");
+  const doc = new Document();
+  const buffer = doc.createBuffer();
+  const position = doc.createAccessor().setType("VEC3").setBuffer(buffer)
+    .setArray(new Float32Array([0, 0, 0, 0.1, 0, 0, 0, 0.5, 0]));
+  const prim = doc.createPrimitive().setAttribute("POSITION", position).setMaterial(doc.createMaterial("Weapon"));
+  const scene = doc.createScene().addChild(doc.createNode("blade").setMesh(doc.createMesh("blade").addPrimitive(prim)));
+  for (const name of ["grip_main", "tip", "butt", "rest_stow"]) scene.addChild(doc.createNode(name));
+  doc.getRoot().getAsset().extras = { source: "test", license: "test", baked: "2026-01-01" };
+  return Buffer.from(await new NodeIO().writeBinary(doc));
+}
+const GLB = await weaponGlb();
+const SHA = hash(GLB);
+
+function sandbox() {
+  const root = tmp();
+  mkdirSync(path.join(root, "game-client/assets"), { recursive: true });
+  mkdirSync(path.join(root, "art-source"), { recursive: true });
+  const manifest = path.join(root, "game-client/assets/manifest.json");
+  writeFileSync(manifest, `${JSON.stringify({ version: 2, entries: {} }, null, 2)}\n`);
+  writeFileSync(path.join(root, "art-source/LICENSES.md"), "- test_blade: test\n");
+  const glb = path.join(root, "blade.glb");
+  writeFileSync(glb, GLB);
+  return { root, manifest, glb, before: readFileSync(manifest, "utf8") };
+}
+
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
+const ASSET = { id: "a1", sha256: SHA, tags: ["t1"], rights: "owned", mediaUrl: "/media/a1.glb" };
+
+// list: assets already in the studio; record: what a by-id refetch returns; uploaded: POST response.
+function studio({ list = [], record = ASSET, uploaded = ASSET, media = GLB, verdictStatus = 200 } = {}) {
+  const calls = [];
+  const fetchImpl = async (url, init = {}) => {
+    const { pathname } = new URL(url);
+    const method = init.method ?? "GET";
+    calls.push({ method, pathname, init });
+    if (pathname === "/v1/library/assets") return json({ items: list, nextCursor: null });
+    if (pathname === "/v1/library/assets/upload") return json(uploaded, 201);
+    if (pathname.startsWith("/v1/library/verdicts/")) return json({}, verdictStatus);
+    if (pathname === "/v1/library/assets/a1") return json(record);
+    if (pathname === "/media/a1.glb") return new Response(media);
+    return json({}, 404);
+  };
+  return { calls, fetchImpl, writes: () => calls.filter((c) => c.method !== "GET") };
+}
+
+async function run(box, fake, { args = {}, drop = [], flags = [], deps = {} } = {}) {
+  const all = {
+    key: KEY, kind: "weapon", tag: "t1", "source-commit": "abc123", verdict: "alle-1",
+    rights: "owned", licence: "own work", ...args,
+  };
+  for (const d of drop) delete all[d];
+  const errors = [];
+  const argv = [box.glb, ...Object.entries(all).map(([k, v]) => `--${k}=${v}`), ...flags];
+  const code = await main(argv, {
+    fetchImpl: fake.fetchImpl, tokenFn: () => "tok", root: box.root, baseUrl: BASE,
+    driftGate: async () => ({ ok: true }), log: () => {}, error: (m) => errors.push(m), ...deps,
+  });
+  return { code, errors: errors.join("\n") };
+}
+
+const untouched = (box) => {
+  assert.equal(readFileSync(box.manifest, "utf8"), box.before);
+};
+const noCache = (box) => assert.equal(existsSync(path.join(box.root, "game-client/studio-cache")), false);
+
+test("SHA reuse: no upload, keep verdict, pinned intake writes the entry", async () => {
+  const box = sandbox();
+  const fake = studio({ list: [ASSET] });
+  const r = await run(box, fake);
+  assert.equal(r.code, 0, r.errors);
+  assert.deepEqual(fake.writes().map((c) => `${c.method} ${c.pathname}`), [`PUT /v1/library/verdicts/${SHA}`]);
+  assert.deepEqual(JSON.parse(fake.writes()[0].init.body), { value: "keep", note: "alle-1" });
+  const entry = JSON.parse(readFileSync(box.manifest, "utf8")).entries[KEY];
+  assert.equal(entry.pull.sha256, SHA);
+  assert.equal(entry.sourceCommit, "abc123");
+});
+
+test("new asset: multipart upload carries the rights fields, then verdict", async () => {
+  const box = sandbox();
+  const fake = studio();
+  const r = await run(box, fake);
+  assert.equal(r.code, 0, r.errors);
+  assert.deepEqual(fake.writes().map((c) => c.method), ["POST", "PUT"]);
+  const form = fake.writes()[0].init.body;
+  assert.equal(form.get("tags"), '["t1"]');
+  assert.equal(form.get("rights"), "owned");
+  assert.equal(form.get("licence"), "own work");
+  assert.equal(form.get("originNote"), "abc123");
+  assert.equal(form.get("file").name, "blade.glb");
+});
+
+test("verdict 403 is a hard fail with no intake", async () => {
+  const box = sandbox();
+  let intakes = 0;
+  const r = await run(box, studio({ list: [ASSET], verdictStatus: 403 }), { deps: { intakeFn: async () => { intakes++; } } });
+  assert.equal(r.code, 1);
+  assert.match(r.errors, /http 403/);
+  assert.equal(intakes, 0);
+  untouched(box);
+  noCache(box);
+});
+
+test("rights and licence guard rejects before any network call", async () => {
+  const cases = [
+    { args: { rights: "studio-private" } },
+    { args: { rights: "owned" }, drop: ["licence"] },
+    { args: { rights: "restricted" }, drop: ["licence"] },
+    { args: { rights: "licensed" }, drop: ["licence"] },
+    { args: { rights: "licensed" } },
+  ];
+  for (const c of cases) {
+    const box = sandbox();
+    const fake = studio();
+    assert.equal((await run(box, fake, c)).code, 1, JSON.stringify(c));
+    assert.equal(fake.calls.length, 0, JSON.stringify(c));
+  }
+});
+
+test("server rights downgrade, lost tag or wrong sha exits 1", async () => {
+  const bad = [{ rights: "reference" }, { rights: undefined }, { tags: [] }, { sha256: "0".repeat(64) }];
+  for (const patch of bad) {
+    const box = sandbox();
+    const fake = studio({ uploaded: { ...ASSET, ...patch } });
+    assert.equal((await run(box, fake)).code, 1, JSON.stringify(patch));
+    assert.deepEqual(fake.writes().map((c) => c.method), ["POST"]);
+    untouched(box);
+  }
+  for (const patch of [{ rights: "reference" }, { tags: ["other"] }]) {
+    const box = sandbox();
+    const fake = studio({ list: [{ ...ASSET, ...patch }] });
+    assert.equal((await run(box, fake)).code, 1, JSON.stringify(patch));
+    assert.equal(fake.writes().length, 0);
+  }
+});
+
+test("dest-name is derived when omitted and rejected when invalid", async () => {
+  assert.equal(deriveDestName(KEY), "test_blade.glb");
+  assert.equal(deriveDestName("a:b:Big.Sword"), "big_sword.glb");
+  assert.throws(() => deriveDestName("weapon:--"), /dest-name/);
+  for (const bad of ["../x.glb", "Blade.glb", "a-b.glb", "blade", ""]) {
+    const box = sandbox();
+    const fake = studio();
+    assert.equal((await run(box, fake, { args: { "dest-name": bad } })).code, 1, bad);
+    assert.equal(fake.calls.length, 0, bad);
+  }
+});
+
+test("reserved, unknown and conflicting slot keys are rejected before mutations", async () => {
+  const slots = [
+    ...["scene", "source", "license", "tier", "kind", "pull", "gen", "anims"].map((k) => ({ [k]: "x" })),
+    { nope: 1 }, { sourceCommit: "other" }, { visibility: "public" }, [], "text",
+  ];
+  for (const slot of slots) {
+    const box = sandbox();
+    const fake = studio();
+    const r = await run(box, fake, { args: { slot: JSON.stringify(slot), visibility: "internal_rig" } });
+    assert.equal(r.code, 1, JSON.stringify(slot));
+    assert.equal(fake.calls.length, 0, JSON.stringify(slot));
+  }
+  assert.throws(() => validateSlotJson("{"), /not valid JSON/);
+});
+
+test("SLOT_FIELDS matches the list intake() enforces", () => {
+  const [message] = checkSlotMeta("weapon", { nope: 1 });
+  assert.equal(message, `slot: unknown field(s) nope (allowed: ${SLOT_FIELDS.join(", ")})`);
+});
+
+test("record drift on the intake refetch aborts, live and dry-run", async () => {
+  const drifts = [{ sha256: "0".repeat(64) }, { tags: [] }, { rights: undefined }, { rights: "reference" }, { rights: "weird" }];
+  for (const patch of drifts) {
+    for (const flags of [[], ["--dry-run"]]) {
+      const box = sandbox();
+      const r = await run(box, studio({ list: [ASSET], record: { ...ASSET, ...patch } }), { flags });
+      assert.equal(r.code, 1, `${JSON.stringify(patch)} ${flags}`);
+      assert.match(r.errors, /pin: /);
+      untouched(box);
+      noCache(box);
+    }
+  }
+});
+
+test("pinned fetch passes other routes and failed responses through", async () => {
+  const pinned = createPinnedFetch(async (url) => json({}, url.endsWith("a1") ? 404 : 200),
+    { assetId: "a1", expectedSha: SHA, expectedTag: "t1", expectedRights: "owned" });
+  assert.equal((await pinned(`${BASE}/v1/library/assets/a1`)).status, 404);
+  assert.equal((await pinned(`${BASE}/media/a1.glb`)).status, 200);
+});
+
+test("real intake: failing drift gate runs once and rolls the manifest back byte for byte", async () => {
+  const box = sandbox();
+  let gates = 0;
+  const r = await run(box, studio({ list: [ASSET] }), { deps: { driftGate: async () => { gates++; return { ok: false }; } } });
+  assert.equal(r.code, 1);
+  assert.match(r.errors, /drift-gate: failed/);
+  assert.equal(gates, 1);
+  untouched(box);
+});
+
+test("pulled bytes that do not match the pinned sha exit 1", async () => {
+  const box = sandbox();
+  const r = await run(box, studio({ list: [ASSET], media: Buffer.from("other") }));
+  assert.equal(r.code, 1);
+  assert.match(r.errors, /sha256/);
+  untouched(box);
+  noCache(box);
+});
+
+test("--dry-run sends no POST/PUT and writes nothing", async () => {
+  for (const list of [[], [ASSET]]) {
+    const box = sandbox();
+    const fake = studio({ list });
+    const r = await run(box, fake, { flags: ["--dry-run"] });
+    assert.equal(r.code, 0, r.errors);
+    assert.equal(fake.writes().length, 0);
+    assert.equal(fake.calls.some((c) => c.pathname.startsWith("/media/")), false);
+    untouched(box);
+    noCache(box);
+  }
+});
+
+test("asset lookup follows the cursor and fails closed on a shapeless page", async () => {
+  const box = sandbox();
+  const fake = studio();
+  const pages = [{ items: [], nextCursor: "n 2" }, { items: [ASSET] }];
+  const paged = async (url, init) =>
+    new URL(url).pathname === "/v1/library/assets" ? json(pages.shift()) : fake.fetchImpl(url, init);
+  assert.equal((await run(box, { fetchImpl: paged })).code, 0);
+  assert.equal(fake.writes().some((c) => c.method === "POST"), false);
+  assert.equal((await run(sandbox(), { fetchImpl: async () => json({}) })).code, 1);
+});
+
+test("--verify-live requests the studio-cache path and exits 0 only on a byte match", async () => {
+  const box = sandbox();
+  writeFileSync(box.manifest, JSON.stringify({ entries: { [KEY]: { pull: { sha256: SHA } }, bad: { pull: { sha256: "x" } } } }));
+  const seen = [];
+  const check = (key, res, env = {}) => main(["--verify-live", key, "--manifest", box.manifest], {
+    env, log: () => {}, error: () => {},
+    fetchImpl: async (url) => { seen.push(url); return res(); },
+  });
+  assert.equal(await check(KEY, () => new Response(GLB)), 0);
+  assert.equal(seen[0], `http://127.0.0.1:4177/assets/world/game-client/studio-cache/${SHA}.glb`);
+  assert.equal(await check(KEY, () => new Response(GLB), { ATLAS_INSPECTOR_URL: "http://other/" }), 0);
+  assert.equal(seen[1], `http://other/assets/world/game-client/studio-cache/${SHA}.glb`);
+  for (const status of [403, 404]) assert.equal(await check(KEY, () => new Response(GLB, { status })), 1);
+  assert.equal(await check(KEY, () => new Response("other")), 1);
+  assert.equal(await check(KEY, () => { throw new Error("network"); }), 1);
+  assert.equal(await check("missing", () => new Response(GLB)), 1);
+  assert.equal(await check("bad", () => new Response(GLB)), 1);
+});
+
+test("a GLB under Shared/reviews needs a non-empty --verdict", async () => {
+  const box = sandbox();
+  const dir = path.join(box.root, "Shared/reviews/x");
+  mkdirSync(dir, { recursive: true });
+  box.glb = path.join(dir, "blade.glb");
+  writeFileSync(box.glb, GLB);
+  for (const c of [{ drop: ["verdict"] }, { args: { verdict: "" } }]) {
+    const fake = studio();
+    const r = await run(box, fake, c);
+    assert.equal(r.code, 1);
+    assert.match(r.errors, /Shared\/reviews/);
+    assert.equal(fake.calls.length, 0);
+  }
+});
+
+test("the CLI itself runs and exits 1 on a refused invocation", () => {
+  const cli = fileURLToPath(new URL("../promote-glb.mjs", import.meta.url));
+  const r = spawnSync(process.execPath, [cli, "nope.glb"], { encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /promote-glb: --verdict is required/);
+});
