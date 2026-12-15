@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkSlotMeta, intake } from "../../atelier/asset-forge/intake.mjs";
-import { createPinnedFetch, deriveDestName, main, SLOT_FIELDS, validateSlotJson } from "../promote-glb.mjs";
+import { createPinnedFetch, deriveDestName, main, promoteGlb, SLOT_FIELDS, validateSlotJson } from "../promote-glb.mjs";
 
 const BASE = "http://studio.test";
 const KEY = "weapon:test-blade";
@@ -605,4 +605,29 @@ test("#619: prepare() and real intake() agree on --anims", async () => {
   }
   const real = await intakeOnly("character", FULL);
   assert.doesNotMatch(real.failures?.join("; ") ?? "", /anims|clip/, "real intake accepts the clip map prepare accepts");
+});
+
+test("#619: a sparse clip array is refused in prepare with zero token, fetch or intake calls", async () => {
+  const sparse = [{ ...FULL, idle: Array(1) }, { ...FULL, attack: ["Attack", , "Attack2"] }]; // eslint-disable-line no-sparse-arrays
+  for (const anims of sparse) {
+    for (const [name, list, dryRun] of [["dry-run fresh", [], true], ["fresh upload", [], false], ["reuse", [ANIM_ASSET], false]]) {
+      const box = animBox();
+      const fake = studio({ list });
+      let tokens = 0;
+      let intakes = 0;
+      await assert.rejects(promoteGlb({
+        glb: box.glb, key: KEY, kind: "character", tag: "t1", sourceCommit: "abc123", verdict: "alle-1",
+        rights: "owned", licence: "own work", anims, dryRun,
+      }, {
+        fetchImpl: fake.fetchImpl, tokenFn: () => { tokens += 1; return "tok"; },
+        intakeFn: async () => { intakes += 1; return { ok: true }; },
+        root: box.root, baseUrl: BASE, log: () => {}, seedDenylistPath: EMPTY_DENYLIST,
+      }), /anims: '(idle|attack)' must be a clip name or a non-empty list of clip names/, name);
+      assert.equal(tokens, 0, name);
+      assert.equal(fake.calls.length, 0, name);
+      assert.equal(intakes, 0, name);
+      untouched(box);
+      noCache(box);
+    }
+  }
 });

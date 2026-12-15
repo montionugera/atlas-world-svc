@@ -218,7 +218,7 @@ function assertClipsPresent(gltf, clipMap, kindConfig) {
     if (mapped == null || mapped === "" || (Array.isArray(mapped) && mapped.length === 0)) {
       throw new Error(`anims: required state '${state}' has no clip`);
     }
-    for (const clip of [mapped].flat()) {
+    for (const clip of Array.isArray(mapped) ? [...mapped] : [mapped]) {
       if (!clips.includes(clip)) throw new Error(`anims: '${state}' references missing GLB clip '${clip}'`);
     }
   }
