@@ -181,7 +181,7 @@ export function checkSlotMeta(kind, meta, config = loadConfig()) {
   return failures;
 }
 
-function checkAnims(anims, kindConfig) {
+export function checkAnims(anims, kindConfig) {
   if (anims == null) return null;
   if (typeof anims !== "object" || Array.isArray(anims)) {
     return "anims: must be a JSON object mapping state to clip name";

@@ -36,6 +36,26 @@ async function weaponGlb() {
 }
 const GLB = await weaponGlb();
 const SHA = hash(GLB);
+
+async function animatedGlb(names) {
+  const doc = new Document();
+  const buffer = doc.createBuffer();
+  const position = doc.createAccessor().setType("VEC3").setBuffer(buffer)
+    .setArray(new Float32Array([0, 0, 0, 0.1, 0, 0, 0, 0.5, 0]));
+  const node = doc.createNode("body").setMesh(doc.createMesh("body").addPrimitive(doc.createPrimitive().setAttribute("POSITION", position)));
+  doc.createScene().addChild(node);
+  for (const name of names) {
+    const input = doc.createAccessor().setType("SCALAR").setBuffer(buffer).setArray(new Float32Array([0, 1]));
+    const output = doc.createAccessor().setType("VEC3").setBuffer(buffer).setArray(new Float32Array([0, 0, 0, 0, 1, 0]));
+    const sampler = doc.createAnimationSampler().setInput(input).setOutput(output).setInterpolation("LINEAR");
+    const channel = doc.createAnimationChannel().setTargetNode(node).setTargetPath("translation").setSampler(sampler);
+    doc.createAnimation(name).addSampler(sampler).addChannel(channel);
+  }
+  return Buffer.from(await new NodeIO().writeBinary(doc));
+}
+const ANIM_GLB = await animatedGlb(["Idle", "Walk"]);
+const ANIM_SHA = hash(ANIM_GLB);
+const ANIM_ASSET = { id: "a1", sha256: ANIM_SHA, tags: ["t1"], rights: "owned", mediaUrl: "/media/a1.glb" };
 const EMPTY_DENYLIST = path.join(tmp(), "seed-denylist.sha256");
 writeFileSync(EMPTY_DENYLIST, "");
 
@@ -458,20 +478,66 @@ test("--anims forwards parsed clip map to intake and rejects malformed JSON or n
     assert.equal(fake.calls.length, 0);
     untouched(box);
   }
-  const box = sandbox();
-  const fake = studio({ list: [ASSET] });
-  let captured = null;
-  const r = await run(box, fake, {
-    args: { anims: '{"idle":"idle","walk":"walk"}' },
-    deps: {
-      intakeFn: async (_p, opts) => {
-        captured = opts.anims;
-        mkdirSync(path.join(box.root, "game-client/studio-cache"), { recursive: true });
-        writeFileSync(path.join(box.root, "game-client/studio-cache", `${SHA}.glb`), GLB);
-        return { ok: true, actions: [] };
+  for (const anims of [{ idle: "Idle", walk: "Walk" }, { idle: ["Idle", "Walk"] }]) {
+    const box = animBox();
+    const fake = studio({ list: [ANIM_ASSET], verdictBody: { verdict: { sha256: ANIM_SHA, value: "keep" } } });
+    let captured = null;
+    const r = await run(box, fake, {
+      args: { kind: "character", anims: JSON.stringify(anims) },
+      deps: {
+        intakeFn: async (_p, opts) => {
+          captured = opts.anims;
+          mkdirSync(path.join(box.root, "game-client/studio-cache"), { recursive: true });
+          writeFileSync(path.join(box.root, "game-client/studio-cache", `${ANIM_SHA}.glb`), ANIM_GLB);
+          return { ok: true, actions: [] };
+        },
       },
-    },
-  });
-  assert.equal(r.code, 0, r.errors);
-  assert.deepEqual(captured, { idle: "idle", walk: "walk" });
+    });
+    assert.equal(r.code, 0, r.errors);
+    assert.deepEqual(captured, anims);
+  }
+});
+
+function animBox() {
+  const box = sandbox();
+  writeFileSync(box.glb, ANIM_GLB);
+  return box;
+}
+
+test("#619: invalid --anims is refused in prepare with zero token, fetch or intake calls", async () => {
+  const cases = [
+    { kind: "character", anims: '{"idle":123}', err: /anims: 'idle' must be a clip name/ },
+    { kind: "character", anims: '{"idle":"absent"}', err: /anims: 'idle' references missing GLB clip 'absent'/ },
+    { kind: "character", anims: '{"idle":["Idle","absent"]}', err: /anims: 'idle' references missing GLB clip 'absent'/ },
+    { kind: "character", anims: '{"bogus_state":"Idle"}', err: /anims: unknown state\(s\) bogus_state/ },
+    { kind: "weapon", anims: '{"idle":"Idle"}', err: /anims: unknown state\(s\) idle/ },
+    { kind: "outfitPart", anims: '{"idle":"Idle"}', err: /anims: outfitPart carries no clips; anims must be null/ },
+    { kind: "hairPart", anims: '{"idle":"Idle"}', err: /anims: hairPart carries no clips; anims must be null/ },
+  ];
+  const paths = [
+    { name: "dry-run fresh", list: [], flags: ["--dry-run"] },
+    { name: "fresh upload", list: [], flags: [] },
+    { name: "reuse", list: [ANIM_ASSET], flags: [] },
+  ];
+  for (const c of cases) {
+    for (const p of paths) {
+      const box = animBox();
+      const fake = studio({ list: p.list });
+      let tokens = 0;
+      let intakes = 0;
+      const r = await run(box, fake, {
+        args: { kind: c.kind, anims: c.anims },
+        flags: p.flags,
+        deps: { tokenFn: () => { tokens += 1; return "tok"; }, intakeFn: async () => { intakes += 1; return { ok: true }; } },
+      });
+      const label = `${c.kind} ${c.anims} ${p.name}`;
+      assert.equal(r.code, 1, label);
+      assert.match(r.errors, c.err, label);
+      assert.equal(tokens, 0, label);
+      assert.equal(fake.calls.length, 0, label);
+      assert.equal(intakes, 0, label);
+      untouched(box);
+      noCache(box);
+    }
+  }
 });

@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { checkSlotMeta, intake } from "../atelier/asset-forge/intake.mjs";
+import { checkAnims, checkSlotMeta, intake } from "../atelier/asset-forge/intake.mjs";
 import { repoRoot } from "../atelier/asset-forge/lib/manifest.mjs";
 import { loadConfig } from "../atelier/asset-forge/validate.mjs";
 import { checkEntryV2Fields, V2_FIELDS, VISIBILITY } from "./lib/entry-v2-fields.mjs";
@@ -77,6 +77,7 @@ export async function assertValidGlb(bytes) {
   if (bytes.readUInt32LE(8) !== bytes.length) throw new Error("glb: header length does not match file size");
   let offset = 12;
   let chunkIndex = 0;
+  let doc;
   while (offset < bytes.length) {
     if (offset + 8 > bytes.length) throw new Error("glb: truncated chunk header");
     const chunkLen = bytes.readUInt32LE(offset);
@@ -86,7 +87,6 @@ export async function assertValidGlb(bytes) {
     }
     if (chunkIndex === 0) {
       if (chunkType !== GLB_JSON_CHUNK || chunkLen === 0) throw new Error("glb: first chunk must be non-empty JSON");
-      let doc;
       try {
         doc = JSON.parse(bytes.subarray(offset + 8, offset + 8 + chunkLen).toString("utf8"));
       } catch (err) {
@@ -119,6 +119,7 @@ export async function assertValidGlb(bytes) {
   } catch (err) {
     throw new Error(`glb: failed to decode binary glTF (${err.message})`);
   }
+  return doc;
 }
 
 export function deriveDestName(key, destName) {
@@ -241,11 +242,24 @@ async function prepare(opts, denylistPath) {
   }
   const config = loadConfig();
   if (!Object.hasOwn(config.kinds, kind)) throw new Error(`--kind: unknown kind '${kind}'`);
+  if (anims != null) {
+    if (config.kinds[kind].modular) throw new Error(`anims: ${kind} carries no clips; anims must be null`);
+    const animsFailure = checkAnims(anims, config.kinds[kind]);
+    if (animsFailure) throw new Error(animsFailure);
+  }
   const failures = checkEntryV2Fields({ ...slot, sourceCommit });
   if (config.kinds[kind].modular) failures.push(...checkSlotMeta(kind, slot, config));
   if (failures.length) throw new Error(failures.join("; "));
   const bytes = readFileSync(glb);
-  await assertValidGlb(bytes);
+  const gltf = await assertValidGlb(bytes);
+  if (anims != null) {
+    const clips = new Set((gltf.animations ?? []).map((a) => a?.name));
+    for (const [state, v] of Object.entries(anims)) {
+      for (const clip of [v].flat()) {
+        if (!clips.has(clip)) throw new Error(`anims: '${state}' references missing GLB clip '${clip}'`);
+      }
+    }
+  }
   const expectedSha = sha256(bytes);
   assertNotSeedDenied(expectedSha, denylistPath);
   return { bytes, expectedSha, destName, slot, anims };
