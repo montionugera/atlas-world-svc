@@ -3186,5 +3186,65 @@
     "title": "Sync 6 mob/npc character sheet tiers to bespoke (F-412 Gate 2 fix)",
     "created_at": "2026-12-15T02:48:17.434825+00:00",
     "promoted_to": "F-427"
+  },
+  {
+    "id": "I-517",
+    "title": "Promote 6 Track 2 owned weapons to Asset Studio and manifest",
+    "created_at": "2026-12-15T03:57:11.571567+00:00",
+    "promoted_to": "F-428"
+  },
+  {
+    "id": "I-518",
+    "title": "Wave 6C Master Map Hardening (MM-L07/MM-R08/MM-K04, Precheck Fail-Closed, Gate 2 Consumer Check)",
+    "created_at": "2026-12-15T04:28:05.550762+00:00",
+    "promoted_to": "F-429"
+  },
+  {
+    "id": "I-519",
+    "title": "Wave 6C Step 4: Add Maro Bell -> Celadon feeder route",
+    "created_at": "2026-12-15T08:17:10.049839+00:00",
+    "promoted_to": "F-430"
+  },
+  {
+    "id": "I-520",
+    "title": "Add S4 seed-denylist.sha256 check to scripts/promote-glb.mjs (#590)",
+    "created_at": "2026-12-15T12:50:29.960335+00:00",
+    "promoted_to": "F-431"
+  },
+  {
+    "id": "I-521",
+    "title": "Wave 6C MM-L07 river_wet_region translation invariance fix (#617)",
+    "created_at": "2026-12-15T15:53:38.088252+00:00",
+    "promoted_to": "F-432"
+  },
+  {
+    "id": "I-522",
+    "title": "Promote Elf Glaze Singer v1 vertical slice (char_elf_f_base internal_rig, hair_elf_glaze_bob, elf_f_glaze_singer) to Asset Studio and manifest (#603/#579)",
+    "created_at": "2026-12-15T16:05:27.876535+00:00",
+    "promoted_to": "F-433"
+  },
+  {
+    "id": "I-523",
+    "title": "Gate 1 correctness patch: precheck full-mode, no SKIP, promote-glb counts (task 613)",
+    "created_at": "2026-12-15T16:24:28.074711+00:00",
+    "promoted_to": "F-434"
+  },
+  {
+    "id": "I-524",
+    "title": "Wave 6C Step 4 Celadon feeder fix MM-R07 RD02 RD04 (#618)",
+    "created_at": "2026-12-15T17:22:39.554973+00:00",
+    "promoted_to": "F-435"
+  },
+  {
+    "id": "I-525",
+    "title": "Validate promote-glb --anims kind/state map and GLB clips during prepare (#619)",
+    "created_at": "2026-12-15T17:52:26.413893+00:00",
+    "promoted_to": "F-436"
+  },
+  {
+    "id": "I-526",
+    "title": "Add optional via_km multi-leg A* routing support to step4_road_pipeline.py (#625)",
+    "created_at": "2026-12-15T18:22:30.329078+00:00",
+    "promoted_to": "F-437"
   }
 ]

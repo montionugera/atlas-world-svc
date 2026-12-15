@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { checkSlotMeta, intake } from "../atelier/asset-forge/intake.mjs";
+import { checkAnims, checkSlotMeta, defaultAnimsFor, intake } from "../atelier/asset-forge/intake.mjs";
 import { repoRoot } from "../atelier/asset-forge/lib/manifest.mjs";
 import { loadConfig } from "../atelier/asset-forge/validate.mjs";
 import { checkEntryV2Fields, V2_FIELDS, VISIBILITY } from "./lib/entry-v2-fields.mjs";
@@ -20,13 +20,25 @@ const gltfValidator = assetForgeRequire("gltf-validator");
 
 const DEST_NAME = /^[a-z0-9_]+\.glb$/;
 const RIGHTS = ["owned", "licensed", "restricted", "reference"]; // least to most strict
+export const STUDIO_KIND_BY_FORGE_KIND = Object.freeze({
+  weapon: "prop",
+  character: "creature",
+  mvpBoss: "creature",
+  pipelineCharacter: "creature",
+  h1Vrm: "creature",
+  humanoidMob: "creature",
+  modularBase: "creature",
+  outfitPart: "creature",
+  hairPart: "creature",
+  wholeBodyOutfit: "creature",
+});
 const RESERVED_SLOT_KEYS = ["scene", "source", "license", "tier", "kind", "pull", "gen", "anims"];
 // Mirrors SLOT_FIELDS in atelier/asset-forge/intake.mjs, which does not export it; the test pins the two.
 export const SLOT_FIELDS = ["slot", "hideBodyRegions", "attachBone", "baseSkeleton", "cappedScalp", "faceMaterial", "rights", ...V2_FIELDS];
 const VERIFY_ONLY_FLAGS = ["manifest", "inspector-url"];
 const PROMOTE_ONLY_FLAGS = [
   "key", "kind", "tag", "source-commit", "verdict", "rights",
-  "licence", "author", "slot", "visibility", "dest-name", "dry-run",
+  "licence", "author", "slot", "anims", "visibility", "dest-name", "dry-run",
 ];
 const GLB_MAGIC = 0x46546c67;
 const GLB_JSON_CHUNK = 0x4e4f534a;
@@ -35,8 +47,28 @@ const FETCH_MS = 30000;
 const UPLOAD_MS = 180000;
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const DEFAULT_SEED_DENYLIST = "/Users/pasitnusso/OpenBot/Agents/agent-8e260a41-83f4-40ff-bedd-b6565fb448da/seed-denylist.sha256";
 const isText = (v) => typeof v === "string" && v.trim() !== "";
 const isValidAssetId = (v) => isText(v) && v !== "." && v !== ".." && !/[/?#\\]/.test(v);
+
+/** S4: refuses a seed-hash artifact; fails closed on a missing, unreadable or malformed denylist (hashes only). */
+export function assertNotSeedDenied(sha, denylistPath = DEFAULT_SEED_DENYLIST) {
+  let text;
+  try {
+    text = readFileSync(denylistPath, "utf8");
+  } catch (err) {
+    throw new Error(`seed-denylist: cannot read ${denylistPath} (${err.code ?? err.message}); refusing to promote`);
+  }
+  if (/\r(?!\n)/.test(text)) throw new Error(`seed-denylist: ${denylistPath} contains a bare CR`);
+  const denied = new Set();
+  text.split(/\r?\n/).forEach((raw, i) => {
+    const line = raw.trim();
+    if (line === "" || line.startsWith("#")) return;
+    if (!/^[0-9a-fA-F]{64}$/.test(line)) throw new Error(`seed-denylist: ${denylistPath}:${i + 1} is not a bare 64-hex sha256`);
+    denied.add(line.toLowerCase());
+  });
+  if (denied.has(sha.toLowerCase())) throw new Error(`seed-denylist: sha256 ${sha} is a denied seed artifact`);
+}
 
 export async function assertValidGlb(bytes) {
   if (!Buffer.isBuffer(bytes) || bytes.length < 20) throw new Error("glb: file is too small to be a valid GLB");
@@ -45,6 +77,7 @@ export async function assertValidGlb(bytes) {
   if (bytes.readUInt32LE(8) !== bytes.length) throw new Error("glb: header length does not match file size");
   let offset = 12;
   let chunkIndex = 0;
+  let doc;
   while (offset < bytes.length) {
     if (offset + 8 > bytes.length) throw new Error("glb: truncated chunk header");
     const chunkLen = bytes.readUInt32LE(offset);
@@ -54,7 +87,6 @@ export async function assertValidGlb(bytes) {
     }
     if (chunkIndex === 0) {
       if (chunkType !== GLB_JSON_CHUNK || chunkLen === 0) throw new Error("glb: first chunk must be non-empty JSON");
-      let doc;
       try {
         doc = JSON.parse(bytes.subarray(offset + 8, offset + 8 + chunkLen).toString("utf8"));
       } catch (err) {
@@ -87,6 +119,7 @@ export async function assertValidGlb(bytes) {
   } catch (err) {
     throw new Error(`glb: failed to decode binary glTF (${err.message})`);
   }
+  return doc;
 }
 
 export function deriveDestName(key, destName) {
@@ -176,8 +209,23 @@ async function findBySha(fetchImpl, token, baseUrl, want) {
   return null;
 }
 
+/** Mirrors validate.mjs step 4: every required state, plus each optional state the map names, resolves to clips in the GLB. */
+function assertClipsPresent(gltf, clipMap, kindConfig) {
+  const clips = (gltf.animations ?? []).map((a) => a?.name).filter((n) => typeof n === "string" && n !== "");
+  const optionalMapped = (kindConfig.optionalStates ?? []).filter((s) => clipMap[s] != null);
+  for (const state of [...(kindConfig.requiredStates ?? []), ...optionalMapped]) {
+    const mapped = clipMap[state];
+    if (mapped == null || mapped === "" || (Array.isArray(mapped) && mapped.length === 0)) {
+      throw new Error(`anims: required state '${state}' has no clip`);
+    }
+    for (const clip of Array.isArray(mapped) ? [...mapped] : [mapped]) {
+      if (!clips.includes(clip)) throw new Error(`anims: '${state}' references missing GLB clip '${clip}'`);
+    }
+  }
+}
+
 /** Everything that can be refused from the arguments and the local file, before any network or disk write. */
-async function prepare(opts) {
+async function prepare(opts, denylistPath) {
   const { glb, key, kind, tag, sourceCommit, verdict, rights, licence, author, visibility } = opts;
   if (!glb) throw new Error("a GLB path is required");
   const resolved = [path.resolve(glb)];
@@ -196,14 +244,36 @@ async function prepare(opts) {
   }
   const destName = deriveDestName(key, opts.destName);
   const slot = validateSlotJson(opts.slot, { sourceCommit, visibility });
+  let anims;
+  if (opts.anims != null) {
+    let parsed;
+    try { parsed = typeof opts.anims === "string" ? JSON.parse(opts.anims) : opts.anims; } catch (err) {
+      throw new Error(`--anims must be valid JSON (${err.message})`);
+    }
+    if (parsed !== null && (typeof parsed !== "object" || Array.isArray(parsed))) {
+      throw new Error("--anims must be a JSON object");
+    }
+    anims = parsed ?? undefined;
+  }
   const config = loadConfig();
   if (!Object.hasOwn(config.kinds, kind)) throw new Error(`--kind: unknown kind '${kind}'`);
+  const kindConfig = config.kinds[kind];
+  // Same default intake() applies, so prepare refuses exactly what intake would.
+  const effectiveAnims = anims ?? defaultAnimsFor(kind, config);
+  if (effectiveAnims != null) {
+    if (kindConfig.modular) throw new Error(`anims: ${kind} carries no clips; anims must be null`);
+    const animsFailure = checkAnims(effectiveAnims, kindConfig);
+    if (animsFailure) throw new Error(animsFailure);
+  }
   const failures = checkEntryV2Fields({ ...slot, sourceCommit });
   if (config.kinds[kind].modular) failures.push(...checkSlotMeta(kind, slot, config));
   if (failures.length) throw new Error(failures.join("; "));
   const bytes = readFileSync(glb);
-  await assertValidGlb(bytes);
-  return { bytes, expectedSha: sha256(bytes), destName, slot };
+  const gltf = await assertValidGlb(bytes);
+  if (!kindConfig.modular) assertClipsPresent(gltf, effectiveAnims ?? kindConfig.defaultClipMap ?? config.defaultClipMap ?? {}, kindConfig);
+  const expectedSha = sha256(bytes);
+  assertNotSeedDenied(expectedSha, denylistPath);
+  return { bytes, expectedSha, destName, slot, anims };
 }
 
 export async function promoteGlb(opts, deps = {}) {
@@ -212,7 +282,7 @@ export async function promoteGlb(opts, deps = {}) {
     baseUrl = studioUrl(), log = console.log,
   } = deps;
   const { glb, key, kind, tag, sourceCommit, verdict, rights, licence, author, visibility, dryRun = false } = opts;
-  const { bytes, expectedSha, destName, slot } = await prepare(opts);
+  const { bytes, expectedSha, destName, slot, anims } = await prepare(opts, deps.seedDenylistPath);
   const root = deps.root ?? repoRoot();
   const token = tokenFn();
   if (!token) throw new Error("no Asset Studio token (STUDIO_TOKEN unset and the kubectl route failed)");
@@ -236,7 +306,8 @@ export async function promoteGlb(opts, deps = {}) {
     if (!asset) {
       const form = new FormData();
       form.append("file", new Blob([bytes]), path.basename(glb));
-      const fields = { name: key, kind, tags: JSON.stringify([tag]), rights, licence, author, originNote: sourceCommit };
+      const studioKind = STUDIO_KIND_BY_FORGE_KIND[kind] ?? kind;
+      const fields = { name: key, kind: studioKind, tags: JSON.stringify([tag]), rights, licence, author, originNote: sourceCommit };
       for (const [k, v] of Object.entries(fields)) if (v !== undefined) form.append(k, v);
       const body = await callJson(fetchImpl, token, `${baseUrl}/v1/library/assets/upload?clientId=${STUDIO_CLIENT}`,
         { method: "POST", body: form, timeout: UPLOAD_MS });
@@ -263,7 +334,7 @@ export async function promoteGlb(opts, deps = {}) {
     assetId: asset.id, expectedSha, expectedTag: tag, expectedRights: asset.rights,
   });
   const result = await intakeFn(null, {
-    key, kind, root, destName, slot, sourceCommit, visibility, dryRun, driftGate,
+    key, kind, root, destName, slot, ...(anims !== undefined ? { anims } : {}), sourceCommit, visibility, dryRun, driftGate,
     studio: { assetId: asset.id, tag, token, baseUrl, fetchImpl: pinned },
   });
   for (const line of result.actions ?? []) log(line);
@@ -293,6 +364,7 @@ const OPTIONS = {
   key: { type: "string" }, kind: { type: "string" }, tag: { type: "string" },
   "source-commit": { type: "string" }, verdict: { type: "string" }, rights: { type: "string" },
   licence: { type: "string" }, author: { type: "string" }, slot: { type: "string" },
+  anims: { type: "string" },
   visibility: { type: "string" }, "dest-name": { type: "string" }, "dry-run": { type: "boolean" },
   "verify-live": { type: "string" }, manifest: { type: "string" }, "inspector-url": { type: "string" },
 };

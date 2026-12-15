@@ -4130,10 +4130,9 @@
     "title": "Town visual gate blocks on FAIL: stamp from check output, eye-level crops, ownership fix",
     "from_idea": "I-402",
     "created_at": "2026-12-03T18:04:36.676386+00:00",
-    "claimed_by": "claude-a6c35399",
-    "status": "claimed",
-    "release_version": null,
-    "claimed_at": "2026-12-03T18:05:03.284141+00:00"
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   },
   {
     "id": "F-318",
@@ -4647,10 +4646,9 @@
     "title": "Maro Bell hero corner: plaza, grand stair and bell arch clean kit sized to plan v3",
     "from_idea": "I-428",
     "created_at": "2026-12-07T12:15:34.943464+00:00",
-    "claimed_by": "claude-a6c35399",
-    "status": "claimed",
-    "release_version": null,
-    "claimed_at": "2026-12-08T01:15:49.501531+00:00"
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   },
   {
     "id": "F-358",
@@ -5325,10 +5323,9 @@
     "title": "Playtest ground checks against terrain height for avatar and 40 mobs with separated scale and HP assertions",
     "from_idea": "I-500",
     "created_at": "2026-12-12T10:19:19.172024+00:00",
-    "claimed_by": "3f08e7ed-712e-441d-bc94-0831baac38da",
-    "status": "claimed",
-    "release_version": null,
-    "claimed_at": "2026-12-12T10:21:30.278522+00:00"
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   },
   {
     "id": "F-411",
@@ -5547,5 +5544,122 @@
     "shipped_at": "2026-12-15T02:53:21.352025+00:00",
     "shipped_sha": "8ebc3b4d1bd682b8344f0dab6b20c5c45e6850be",
     "promoted_at": "2026-12-15T03:54:59.805606+00:00"
+  },
+  {
+    "id": "F-428",
+    "title": "Promote 6 Track 2 owned weapons to Asset Studio and manifest",
+    "from_idea": "I-517",
+    "created_at": "2026-12-15T03:57:22.468691+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.46",
+    "claimed_at": "2026-12-15T03:57:34.448348+00:00",
+    "shipped_at": "2026-12-15T04:09:11.920985+00:00",
+    "shipped_sha": "48a377dda9f2939c47ed73708912d9570e5cae0d"
+  },
+  {
+    "id": "F-429",
+    "title": "Wave 6C Master Map Hardening (MM-L07/MM-R08/MM-K04, Precheck Fail-Closed, Gate 2 Consumer Check)",
+    "from_idea": "I-518",
+    "created_at": "2026-12-15T04:28:28.196248+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.46",
+    "claimed_at": "2026-12-15T04:28:40.394258+00:00",
+    "shipped_at": "2026-12-15T08:07:04.894682+00:00",
+    "shipped_sha": "6fd39bc5250ebc24ee65ded5d3965cefdb97d71f"
+  },
+  {
+    "id": "F-430",
+    "title": "Wave 6C Step 4: Add Maro Bell -> Celadon feeder route",
+    "from_idea": "I-519",
+    "created_at": "2026-12-15T08:17:18.944172+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.46",
+    "claimed_at": "2026-12-15T08:17:30.119958+00:00",
+    "shipped_at": "2026-12-15T09:20:34.135391+00:00",
+    "shipped_sha": "2aaa1cc7e0febaf05281543575fe9e7b14dd2700"
+  },
+  {
+    "id": "F-431",
+    "title": "Add S4 seed-denylist.sha256 check to scripts/promote-glb.mjs (#590)",
+    "from_idea": "I-520",
+    "created_at": "2026-12-15T12:50:54.741358+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.46",
+    "claimed_at": "2026-12-15T12:51:05.956507+00:00",
+    "shipped_at": "2026-12-15T15:41:29.779370+00:00",
+    "shipped_sha": "77617ad5f3f0d85a191f3349be32626290dc9798"
+  },
+  {
+    "id": "F-432",
+    "title": "Wave 6C MM-L07 river_wet_region translation invariance fix (#617)",
+    "from_idea": "I-521",
+    "created_at": "2026-12-15T15:53:49.077161+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.46",
+    "claimed_at": "2026-12-15T15:54:00.913361+00:00",
+    "shipped_at": "2026-12-15T17:04:06.945019+00:00",
+    "shipped_sha": "2043c81212e82a8f8f5fa8670cb3751fe8b0b33e"
+  },
+  {
+    "id": "F-433",
+    "title": "Promote Elf Glaze Singer v1 vertical slice (char_elf_f_base internal_rig, hair_elf_glaze_bob, elf_f_glaze_singer) to Asset Studio and manifest (#603/#579)",
+    "from_idea": "I-522",
+    "created_at": "2026-12-15T16:05:43.272234+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.46",
+    "claimed_at": "2026-12-15T16:07:06.007857+00:00",
+    "shipped_at": "2026-12-15T16:42:22.098335+00:00",
+    "shipped_sha": "a6acc83705bf12011f278ef4d5d7143b1eca156a"
+  },
+  {
+    "id": "F-434",
+    "title": "Gate 1 correctness patch: precheck full-mode, no SKIP, promote-glb counts (task 613)",
+    "from_idea": "I-523",
+    "created_at": "2026-12-15T16:24:40.690179+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.46",
+    "claimed_at": "2026-12-15T16:25:11.512584+00:00",
+    "shipped_at": "2026-12-15T17:14:43.654935+00:00",
+    "shipped_sha": "3eaff21988b193492d4f28cb44744109f1b94777"
+  },
+  {
+    "id": "F-435",
+    "title": "Wave 6C Step 4 Celadon feeder fix MM-R07 RD02 RD04 (#618)",
+    "from_idea": "I-524",
+    "created_at": "2026-12-15T17:22:40.624349+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
+  },
+  {
+    "id": "F-436",
+    "title": "Validate promote-glb --anims kind/state map and GLB clips during prepare (#619)",
+    "from_idea": "I-525",
+    "created_at": "2026-12-15T17:52:35.236674+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.46",
+    "claimed_at": "2026-12-15T17:52:48.301037+00:00",
+    "shipped_at": "2026-12-15T18:44:52.373835+00:00",
+    "shipped_sha": "42d1c882ef7b6d1a6d93261b417fb9607f9778ef"
+  },
+  {
+    "id": "F-437",
+    "title": "Add optional via_km multi-leg A* routing support to step4_road_pipeline.py (#625)",
+    "from_idea": "I-526",
+    "created_at": "2026-12-15T18:22:31.073337+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.46",
+    "claimed_at": "2026-12-15T18:22:42.558397+00:00",
+    "shipped_at": "2026-12-15T19:38:15.571686+00:00",
+    "shipped_sha": "6502b365b85c3c419c616392b6344748f1a818a9"
   }
 ]

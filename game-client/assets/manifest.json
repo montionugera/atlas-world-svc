@@ -2511,6 +2511,164 @@
         ],
         "death": "death"
       }
+    },
+    "weapon:staff_lunar_glaze": {
+      "scene": "res://studio-cache/ff5a9fcfa044aa155a78d041bfe8739c6735fed38febb1f2a42a83ec6dc5fcba.glb",
+      "source": "Asset Studio library asset 01a277da-d8ae-780c-ab21-850909766142 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "kind": "weapon",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a277da-d8ae-780c-ab21-850909766142",
+        "tag": "weapons-t2-30-1215",
+        "sha256": "ff5a9fcfa044aa155a78d041bfe8739c6735fed38febb1f2a42a83ec6dc5fcba"
+      },
+      "sourceCommit": "5cb056daf471211c2b9178eb15cd116bef4807e6",
+      "visibility": "public"
+    },
+    "weapon:sword_p4_sergeant": {
+      "scene": "res://studio-cache/d61e06f4d18859eec37e185e6196b37b4926ba19c2922f88bc8b09b37502d626.glb",
+      "source": "Asset Studio library asset 01a277db-8d29-7843-adc6-630825febb94 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "kind": "weapon",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a277db-8d29-7843-adc6-630825febb94",
+        "tag": "weapons-t2-30-1215",
+        "sha256": "d61e06f4d18859eec37e185e6196b37b4926ba19c2922f88bc8b09b37502d626"
+      },
+      "sourceCommit": "5cb056daf471211c2b9178eb15cd116bef4807e6",
+      "visibility": "public"
+    },
+    "weapon:spear_r6_gateguard": {
+      "scene": "res://studio-cache/6cbf7b8adcffd705d1d65500de9284c99da1aaa0d37efe37a9f0fc8461c27360.glb",
+      "source": "Asset Studio library asset 01a277db-90e6-7526-b0a0-5112d11e6eab (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "kind": "weapon",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a277db-90e6-7526-b0a0-5112d11e6eab",
+        "tag": "weapons-t2-30-1215",
+        "sha256": "6cbf7b8adcffd705d1d65500de9284c99da1aaa0d37efe37a9f0fc8461c27360"
+      },
+      "sourceCommit": "5cb056daf471211c2b9178eb15cd116bef4807e6",
+      "visibility": "public"
+    },
+    "weapon:bow_r6_marksman": {
+      "scene": "res://studio-cache/bee82f70e69c67cf7309b5bbbe5b86d84b4671afcc2c80cbc8af4750d42e201d.glb",
+      "source": "Asset Studio library asset 01a277db-9497-73ff-9c96-6fdf07e976b1 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "kind": "weapon",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a277db-9497-73ff-9c96-6fdf07e976b1",
+        "tag": "weapons-t2-30-1215",
+        "sha256": "bee82f70e69c67cf7309b5bbbe5b86d84b4671afcc2c80cbc8af4750d42e201d"
+      },
+      "sourceCommit": "5cb056daf471211c2b9178eb15cd116bef4807e6",
+      "visibility": "public"
+    },
+    "weapon:shield_hk_steel": {
+      "scene": "res://studio-cache/c03e1b3ea0f1500cba1d276310e70eb0f0b454745add6fe9a72b1406cacb2549.glb",
+      "source": "Asset Studio library asset 01a277db-9856-745d-b220-a703df17b1be (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "kind": "weapon",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a277db-9856-745d-b220-a703df17b1be",
+        "tag": "weapons-t2-30-1215",
+        "sha256": "c03e1b3ea0f1500cba1d276310e70eb0f0b454745add6fe9a72b1406cacb2549"
+      },
+      "sourceCommit": "5cb056daf471211c2b9178eb15cd116bef4807e6",
+      "visibility": "public"
+    },
+    "weapon:shield_r6_gateguard": {
+      "scene": "res://studio-cache/675a1743da4a5a0377092273813b56926f923dcdde4fa9e05098f68de787a323.glb",
+      "source": "Asset Studio library asset 01a277db-9be6-7a47-89fa-74fc6df115f1 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "kind": "weapon",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a277db-9be6-7a47-89fa-74fc6df115f1",
+        "tag": "weapons-t2-30-1215",
+        "sha256": "675a1743da4a5a0377092273813b56926f923dcdde4fa9e05098f68de787a323"
+      },
+      "sourceCommit": "5cb056daf471211c2b9178eb15cd116bef4807e6",
+      "visibility": "public"
+    },
+    "char_elf_f_base": {
+      "scene": "res://studio-cache/8eb23849c9bf48096dd3825c00dd2caafabb856281cade4a627aa46b5abc66d2.glb",
+      "source": "Asset Studio library asset 01a27a75-6f9a-7e6f-b30e-24f59535c6c0 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "kind": "modularBase",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a27a75-6f9a-7e6f-b30e-24f59535c6c0",
+        "tag": "elf-f-glaze-singer-f029-1215",
+        "sha256": "8eb23849c9bf48096dd3825c00dd2caafabb856281cade4a627aa46b5abc66d2"
+      },
+      "anims": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "attack": "attack",
+        "death": "death"
+      },
+      "sourceCommit": "atlas-character-forge@396b6f22df4663444a5f3fa4f5a17c780c2cac4d",
+      "visibility": "internal_rig"
+    },
+    "hair:elf_glaze_bob": {
+      "scene": "res://studio-cache/7aa2ddcf4a0039f6a64821fcbf567008a9ccdeff25d06d124abf296e30c09cc5.glb",
+      "source": "Asset Studio library asset 01a27a77-3f26-73dc-90c2-7346efe91a7e (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "kind": "hairPart",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a27a77-3f26-73dc-90c2-7346efe91a7e",
+        "tag": "elf-f-glaze-singer-f029-1215",
+        "sha256": "7aa2ddcf4a0039f6a64821fcbf567008a9ccdeff25d06d124abf296e30c09cc5"
+      },
+      "slot": "hair",
+      "attachBone": "Head",
+      "rights": "owned",
+      "sourceCommit": "atlas-character-forge@396b6f22df4663444a5f3fa4f5a17c780c2cac4d",
+      "visibility": "public"
+    },
+    "outfit:elf_f_glaze_singer": {
+      "scene": "res://studio-cache/fe9d7ab8cbc1d4cb5b2b8f91fc0bb0bcc1a248dbd7f60015a947165d383d7084.glb",
+      "source": "Asset Studio library asset 01a27a77-431e-7d4e-a505-2f8f29ca349d (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "kind": "wholeBodyOutfit",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a27a77-431e-7d4e-a505-2f8f29ca349d",
+        "tag": "elf-f-glaze-singer-f029-1215",
+        "sha256": "fe9d7ab8cbc1d4cb5b2b8f91fc0bb0bcc1a248dbd7f60015a947165d383d7084"
+      },
+      "slot": "outfit",
+      "hideBodyRegions": [
+        "head",
+        "torso",
+        "arms",
+        "legs",
+        "hands",
+        "feet"
+      ],
+      "baseSkeleton": "char_elf_f_base",
+      "cappedScalp": true,
+      "faceMaterial": "Face",
+      "rights": "owned",
+      "sourceCommit": "atlas-character-forge@396b6f22df4663444a5f3fa4f5a17c780c2cac4d",
+      "visibility": "public"
     }
   }
 }

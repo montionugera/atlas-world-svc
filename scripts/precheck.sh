@@ -41,8 +41,8 @@ set -uo pipefail
 # tree and untracked files. An unavailable base, diff, or include scan runs
 # the section to fail closed.
 #
-# PIPELINE CHARACTERS (F-174, split by F-320): three "pipeline char" sub-gates, each run only
-# when one of its own paths changed (PRECHECK_FULL=1 forces all three):
+# PIPELINE CHARACTERS (F-174, split by F-320): three "pipeline char" sub-gates. Any
+# path off the safe-list runs all three (PRECHECK_FULL=1 forces them; a SKIP in a full run FAILS the gate):
 #   manifest_hygiene_gate  manifest clip gate, pull-only asset checks, asset-forge suite
 #   godot_char_env_probes  the Godot probes on the pinned mono build
 #   town_v3_slice_gate     town v3 bake --verify + town-v3-slice-check.sh
@@ -226,30 +226,23 @@ if [ "${1:-}" = "--print-rust-selector" ]; then
   exit 0
 fi
 
-# F-174 / F-320: the pipeline-character work runs as three sub-gates, each only when one of its paths changed.
-MANIFEST_HYGIENE_PATHS='^(game-client/|atelier/asset-forge/|\.gitignore$|\.github/workflows/ci\.yml$|content/asset-taxonomy\.json$|content/generated/asset-keys\.json$|contracts/bundle-sha256\.json$|art-source/LICENSES\.md$|scripts/check_asset_manifest\.mjs$|scripts/bake_thumbnails\.mjs$|scripts/lib/(anim-clips|pull-entry|studio-pull|studio-token|license-policy|thumbkey|contract-lock|entry-v2-fields)\.mjs$|scripts/studio-pull\.mjs$|scripts/precheck\.sh$|scripts/tests/(studio-pull|pull-entry|anim-clips|precheck-pipeline-char|precheck-docs-fastpath|bake-thumbnails-pull|manifest-v2-fields)\.test\.mjs$|scripts/tests/fixtures/studio/)'
-GODOT_CHAR_ENV_PATHS='^(game-client/|atelier/asset-forge/|\.github/workflows/ci\.yml$|scripts/godot-verify\.sh$|scripts/precheck\.sh$|content/maps/.*\.(json|height\.bin)$|scripts/verify_hunting_zone_stage1\.py$|content/mapkit/|server-rs/src/content/map\.rs$|server-rs/tests/fixtures/walkable_v1_|scripts/tests/(maro-bell|godot-verify|anim-clips)\.test\.mjs$)'
-# Matched case-insensitively: towns spell v3 as _v3, -v3 or _V3.
-TOWN_V3_PATHS='^(tools/town_pipeline_v3/|scripts/town[-_]v3[-_][a-z0-9_-]+\.(sh|py|mjs)$|game-client/assets/data/towns/.*[-_]v3|game-client/scenes/(towns|verify)/.*[-_]v3|game-client/src/World/.*(town|v3).*\.(cs|gd)$|game-client/src/World/EntityView\.cs$|game-client/(GameClient\.csproj|project\.godot|Directory\.Build\.)|scripts/precheck\.sh$|\.github/workflows/ci\.yml$)'
-TOWN_V3_DATA='^game-client/assets/data/towns/.*[-_]v3'
+# F-174 / F-320: the pipeline-character work runs as three sub-gates.
+# F-429: fail-closed routing. A sub-gate skips only when EVERY changed path is on the safe-list
+# (*.md, docs/*, .claude/*); any other path, known or not, runs all three.
+SUB_GATE_SAFE_PATHS='^(.*\.md|docs/.*|\.claude/.*)$'
 PIPELINE_SUB_GATES="manifest_hygiene_gate godot_char_env_probes town_v3_slice_gate"
 
 # sub_gate_selected <sub-gate> <paths>: path routing only (PRECHECK_FULL is the caller's job).
 # No `grep -v | grep -q` pipes: under pipefail an early grep -q exit can SIGPIPE the filter and read as SKIP.
 sub_gate_selected() {
-  local kept
   case "$1" in
     manifest_hygiene_gate)
-      # All of game-client/: check (W) scans the whole tree for studio-cache leaks.
-      # Only v3 town plan JSON leaves it; any tracked studio-cache/ file is a leak whatever its extension.
-      grep -qE '^game-client/studio-cache/' <<<"$2" && return 0
-      kept=$(grep -viE "${TOWN_V3_DATA}.*\.json$|^game-client/.*\.md$" <<<"$2"); grep -qE "$MANIFEST_HYGIENE_PATHS" <<<"$kept" ;;
-    godot_char_env_probes)
-      kept=$(grep -viE "${TOWN_V3_DATA}.*\.(json|md)$|\.md$" <<<"$2"); grep -qE "$GODOT_CHAR_ENV_PATHS" <<<"$kept" ;;
-    town_v3_slice_gate)
-      kept=$(grep -viE '\.md$' <<<"$2"); grep -qiE "$TOWN_V3_PATHS" <<<"$kept" ;;
+      # Never skipped: check (W) studio-cache leak scan and the LICENSES policy, whatever the extension.
+      grep -qiE '^game-client/studio-cache/|^art-source/licenses\.md$' <<<"$2" && return 0 ;;
+    godot_char_env_probes|town_v3_slice_gate) ;;
     *) echo "❌ unknown sub-gate: $1" >&2; return 2 ;;
   esac
+  grep -qvE "^$|$SUB_GATE_SAFE_PATHS" <<<"$2"
 }
 case "${1:-}" in
   --print-manifest-hygiene-selector|--print-godot-char-env-selector|--print-town-v3-selector|--print-pipeline-char-selector)
@@ -272,12 +265,13 @@ case "${1:-}" in
 esac
 
 # F-310: fail-closed docs/config-only fast path selector.
-# Eligible only when at least one path is present, EVERY path is .gitignore,
-# .claude/team-org.json, or a pure repo *.md (excluding .md files read by Gate 1:
-# art-source/LICENSES.md, content/**, combat-lab spec, and any server-rs Rust include).
+# Eligible only when at least one path is present, EVERY path is .claude/team-org.json
+# or a pure repo *.md (excluding .md files read by Gate 1: art-source/LICENSES.md,
+# content/**, game-client/studio-cache/** (check W), combat-lab spec, and any server-rs Rust include). F-429: .gitignore takes
+# full Gate 1, where manifest hygiene runs the studio-cache guard (studio-pull.test.mjs).
 docs_fastpath_paths_eligible() {
   local paths="$1" path lower count=0
-  local allow_re='^(\.gitignore|\.claude/team-org\.json|.*\.md)$'
+  local allow_re='^(\.claude/team-org\.json|.*\.md)$'
   [ -n "$paths" ] || return 1
   while IFS= read -r path || [ -n "$path" ]; do
     [ -n "$path" ] || continue
@@ -287,6 +281,7 @@ docs_fastpath_paths_eligible() {
     esac
     lower=$(printf '%s' "$path" | tr '[:upper:]' '[:lower:]')
     case "$lower" in
+      game-client/studio-cache/*|\
       art-source/licenses.md|\
       docs/superpowers/decisions/2026-10-18-e004-world-model-decision.md|\
       docs/superpowers/specs/2026-07-30-combat-stat-model-design.md)
@@ -397,6 +392,7 @@ run_section() {
     result=PASS; echo "✅ $name — PASS"
   elif [ "$rc" -eq "$SKIP_RC" ]; then
     result=SKIP; echo "⏭  $name — SKIP ($SKIP_REASON)"
+    echo "[gate-skip] $name ${SKIP_REASON:-no reason given}"
   else
     result=FAIL; echo "❌ $name — FAIL"
   fi
@@ -449,8 +445,8 @@ contracts_tests() { (cd "$REPO_ROOT/contracts" && pnpm exec jest --maxWorkers="$
 # Rust server-rs quality gate (fmt, clippy, unit tests)
 rust_gates() {
   if [ ! -d "$REPO_ROOT/server-rs" ]; then
-    echo "no server-rs on this branch — skipping"
-    return 0
+    SKIP_REASON="no server-rs on this branch"
+    return "$SKIP_RC"
   fi
   export PATH="$HOME/.cargo/bin:$PATH"
   # One target for the primary checkout and every worktree (F-316); see
@@ -488,8 +484,8 @@ rust_section() {
 # Skipped cleanly on branches without the client, same as combat_lab.
 client_tests() {
   if [ ! -f "$REPO_ROOT/client/react-client/package.json" ]; then
-    echo "no client/react-client on this branch — skipping"
-    return 0
+    SKIP_REASON="no client/react-client on this branch"
+    return "$SKIP_RC"
   fi
   # Distinguish "deps missing" from "tests failed" — react-scripts absent shows
   # up as a bare `command not found`, which reads like a broken suite.
@@ -505,8 +501,8 @@ client_tests() {
 # Skipped cleanly on branches predating the combat lab rather than failing them.
 combat_lab() {
   if [ ! -f "$REPO_ROOT/atelier/combat-lab/verify.mjs" ]; then
-    echo "no atelier/combat-lab on this branch — skipping"
-    return 0
+    SKIP_REASON="no atelier/combat-lab on this branch"
+    return "$SKIP_RC"
   fi
   node "$REPO_ROOT/atelier/combat-lab/verify.mjs"
 }
@@ -548,6 +544,13 @@ studio_hierarchy() {
   python3 -m pytest "$REPO_ROOT/tests/test_audit_town_plan.py" -q -p no:cacheprovider || return 1
   # F-418: Master Map Validator (MM-*, pure stdlib Draft 2020-12 + non-convex geometry + Alle L1/L2/L3).
   python3 -m pytest "$REPO_ROOT/tests/test_validate_master_map.py" -q -p no:cacheprovider || return 1
+  # F-429: gate fail-closed routing + Gate 2 consumer check (hermetic fake forges, ~3s).
+  python3 -m pytest "$REPO_ROOT/tests/test_precheck_and_integration.py" -q -p no:cacheprovider || return 1
+  # F-429: the live C01 master map passes every hard MM-* rule (MM-K04 legacy hits only via tracked
+  # waivers). MM-L07 SKIPs here (every C01 zone has plan: null); the D01 override replay covers it.
+  python3 "$REPO_ROOT/scripts/master_map/validate_master_map.py" \
+    --master-map "$REPO_ROOT/content/studio/maps/master/continent-01-hearthbloom-basin.master-map.json" \
+    --stage draft --repo-root "$REPO_ROOT" --topology "$REPO_ROOT/content/studio/world-topology.json" || return 1
 }
 
 # Godot 4.7 3D import invariants (--strict-3d): locks in the 5 zero-baseline
@@ -613,20 +616,31 @@ art_forge_tests() {
 # ATLAS_FORCE_STORYBOOK_SMOKE=1 always runs it.
 STORYBOOK_SMOKE_PATHS='^(atelier/atlas-world-panels/|atelier/art-forge/|atelier/mapforge/|atelier/map-builder/|content/|game-client/assets/|scripts/lib/|scripts/catalog_explorer_web\.py$|scripts/atlas_world_web/|tools/mac-observatory/vendor/|scripts/precheck\.sh$)'
 storybook_smoke_skip_reason() {
+  [ "${PRECHECK_FULL:-0}" = "1" ] && return 1
   [ "${ATLAS_FORCE_STORYBOOK_SMOKE:-0}" = "1" ] && return 1
   local changed
   changed=$(changed_paths) || return 1
   grep -qE "$STORYBOOK_SMOKE_PATHS" <<<"$changed" && return 1
-  echo "storybook smoke SKIPPED: no change under its inputs since gate base (CI still runs it; ATLAS_FORCE_STORYBOOK_SMOKE=1 forces)"
+  echo "storybook Forge smoke: no change under its inputs since gate base (CI still runs it; ATLAS_FORCE_STORYBOOK_SMOKE=1 forces)"
 }
 
 storybook_tests() {
   # F-038: taxonomy resolution, thumb-index join, verdict store. Pure modules,
   # so they run here with no browser and no Blender.
-  # F-053: plus the headless Forge smoke (skips loudly, exit 0, with no Chrome).
-  ( cd "$REPO_ROOT" && node --test --test-concurrency="$ATLAS_MAX_WORKERS" atelier/atlas-world-panels/tests/*.test.mjs ) || return 1
-  ( cd "$REPO_ROOT" && storybook_smoke_skip_reason ) && return 0
-  ( cd "$REPO_ROOT" && node atelier/atlas-world-panels/tests/smoke/run.mjs )
+  ( cd "$REPO_ROOT" && node --test --test-concurrency="$ATLAS_MAX_WORKERS" atelier/atlas-world-panels/tests/*.test.mjs )
+}
+
+# F-053: the headless Forge smoke (skips loudly, exit 0, with no Chrome). F-429: its own section,
+# so a path-skip reads SKIP with one [gate-skip] line instead of hiding inside the module-test PASS.
+storybook_smoke() {
+  local skip
+  if skip=$(cd "$REPO_ROOT" && storybook_smoke_skip_reason); then SKIP_REASON="$skip"; return "$SKIP_RC"; fi
+  # run.mjs exits 0 without Chrome unless told the smoke is required, and skips 4/9 scenarios when SMOKE_BASE is set.
+  if [ "${PRECHECK_FULL:-0}" = "1" ]; then
+    ( unset SMOKE_BASE; export STORYBOOK_SMOKE_REQUIRED=1; cd "$REPO_ROOT" && node atelier/atlas-world-panels/tests/smoke/run.mjs )
+  else
+    ( cd "$REPO_ROOT" && node atelier/atlas-world-panels/tests/smoke/run.mjs )
+  fi
 }
 
 # F-312: the Game DB map reads content/studio/maps/index.json only. Fail on hand-typed layer
@@ -679,16 +693,46 @@ pipeline_sub_gate_guard() {
   return 0
 }
 
+asset_forge_deps() {
+  ( cd "$REPO_ROOT/atelier/asset-forge" && { [ -d node_modules ] || CI=true pnpm install --frozen-lockfile --ignore-workspace --network-concurrency "$ATLAS_MAX_WORKERS" --child-concurrency "$ATLAS_MAX_WORKERS"; } )
+}
+
+# #613: both promote-glb suites, on every run (they import atelier/asset-forge). Plain `node`, not `node --test`:
+# --test counts an empty or early-exiting file as one passing test, plain node then prints no totals and fails here.
+promote_glb_tests() {
+  local suite tap out rc total pass fail skipped cancelled todo
+  asset_forge_deps || return 1
+  for suite in promote-glb promote-glb-denylist; do
+    tap=$(mktemp "${TMPDIR:-/tmp}/promote-glb-tap.XXXXXX") || return 1
+    out=$(cd "$REPO_ROOT" && env -u NODE_TEST_CONTEXT node --test-reporter=tap "--test-reporter-destination=$tap" "scripts/tests/$suite.test.mjs" 2>&1); rc=$?
+    total=""; pass=""; fail=""; skipped=""; cancelled=""; todo=""
+    if [ -s "$tap" ]; then
+      total=$(sed -n 's/^# tests \([0-9][0-9]*\)$/\1/p' "$tap" | tail -n 1)
+      pass=$(sed -n 's/^# pass \([0-9][0-9]*\)$/\1/p' "$tap" | tail -n 1)
+      fail=$(sed -n 's/^# fail \([0-9][0-9]*\)$/\1/p' "$tap" | tail -n 1)
+      skipped=$(sed -n 's/^# skipped \([0-9][0-9]*\)$/\1/p' "$tap" | tail -n 1)
+      cancelled=$(sed -n 's/^# cancelled \([0-9][0-9]*\)$/\1/p' "$tap" | tail -n 1)
+      todo=$(sed -n 's/^# todo \([0-9][0-9]*\)$/\1/p' "$tap" | tail -n 1)
+    fi
+    rm -f "$tap"
+    if [ "$rc" -ne 0 ] || [ -z "$total" ] || [ -z "$pass" ] || [ "$pass" = 0 ] || [ "$pass" != "$total" ] \
+      || [ "${fail:-1}" != 0 ] || [ "${skipped:-1}" != 0 ] || [ "${cancelled:-1}" != 0 ] || [ "${todo:-1}" != 0 ]; then
+      printf '%s\n' "$out"; echo "❌ $suite: exit $rc, ${pass:-no} of ${total:-no} tests passed (fail=${fail:-?} skip=${skipped:-?} cancel=${cancelled:-?} todo=${todo:-?})"; return 1
+    fi
+    echo "$suite: $pass tests passed"
+  done
+}
+
 # F-174 / F-320: manifest clip gate (V), the pull-only rules, and the asset-forge suite. No Godot.
 manifest_hygiene_gate() {
   pipeline_sub_gate_guard manifest_hygiene_gate || return
   studio_pull_required || return 1
   node "$REPO_ROOT/scripts/check_asset_manifest.mjs" || return 1
   ( cd "$REPO_ROOT" && node --test scripts/tests/anim-clips.test.mjs \
-      scripts/tests/precheck-pipeline-char.test.mjs scripts/tests/precheck-docs-fastpath.test.mjs \
+      scripts/tests/precheck-pipeline-char.test.mjs scripts/tests/precheck-docs-fastpath.test.mjs scripts/tests/precheck-full-mode.test.mjs \
       scripts/tests/studio-pull.test.mjs scripts/tests/pull-entry.test.mjs \
       scripts/tests/bake-thumbnails-pull.test.mjs scripts/tests/manifest-v2-fields.test.mjs ) || return 1
-  ( cd "$REPO_ROOT/atelier/asset-forge" && { [ -d node_modules ] || CI=true pnpm install --frozen-lockfile --ignore-workspace --network-concurrency "$ATLAS_MAX_WORKERS" --child-concurrency "$ATLAS_MAX_WORKERS"; } && pnpm test ) || return 1
+  asset_forge_deps && ( cd "$REPO_ROOT/atelier/asset-forge" && pnpm test ) || return 1
   node "$REPO_ROOT/atelier/asset-forge/validate.mjs" --manifest "$REPO_ROOT/game-client/assets/manifest.json"
 }
 
@@ -729,6 +773,7 @@ m6_kit_tests() { ( cd "$REPO_ROOT" && node --test scripts/tests/m6-kit-manifest.
 # install Chrome to enable) - the Python probe and tests/test_studio_web_perspectives.py still run.
 EXPLORER_PROBE_PATHS='^(scripts/build_catalog_db\.py|scripts/catalog_explorer_web\.py|scripts/atlas_world_web/|atelier/atlas-world-panels/|scripts/studio_|scripts/probes/atlas_|tests/test_studio_web_perspectives\.py|content/studio/maps/|scripts/precheck\.sh$)'
 explorer_probes_skip_reason() {
+  [ "${PRECHECK_FULL:-0}" = "1" ] && return 1
   [ "${ATLAS_FORCE_EXPLORER_PROBES:-0}" = "1" ] && return 1
   local changed
   changed=$(changed_paths) || return 1
@@ -753,8 +798,7 @@ explorer_probes() {
   if [ -z "$chrome" ]; then
     # fail closed in CI: a skipped probe there would hide B1-B7 regressions
     if [ -n "${CI:-}" ]; then echo "explorer Chrome probes FAILED: no Chrome found in CI (set CHROME_BIN)"; return 1; fi
-    echo "explorer Chrome probes SKIPPED: no Chrome found locally (set CHROME_BIN)"
-    SKIP_REASON="no Chrome found locally (set CHROME_BIN)"
+    SKIP_REASON="explorer Chrome probes: no Chrome found locally (set CHROME_BIN)"
     return "$SKIP_RC"
   fi
   export CHROME_BIN="$chrome"
@@ -868,6 +912,7 @@ GROUP_node=(
 )
 GROUP_explorer=(
   "atlas-world-panels: node --test suite|storybook_tests"
+  "atlas-world-panels: Forge smoke (F-053)|storybook_smoke"
   "atlas web: node --test suite|atlas_web_tests"
   "scale law docs + Observatory lineup (F-409)|scale_law_docs"
   "studio maps: layer-count lint + legacy denylist (F-312)|studio_maps_contract"
@@ -882,6 +927,7 @@ GROUP_py=(
 )
 GROUP_godot=(
   "pipeline char: manifest hygiene + asset-forge (F-174/F-320)|manifest_hygiene_gate"
+  "promote-glb: upload + denylist suites (F-431)|promote_glb_tests"
   "pipeline char: Godot char/env probes (F-174/F-320)|godot_char_env_probes"
   "pipeline char: town v3 bake + slice check (F-320)|town_v3_slice_gate"
 )
@@ -894,6 +940,7 @@ SERIAL_PLAN=(
   "disk hygiene: raw-blob guard + cargo target tests (F-316)|disk_hygiene_tests"
   "art-forge: node --test suite|art_forge_tests"
   "atlas-world-panels: node --test suite|storybook_tests"
+  "atlas-world-panels: Forge smoke (F-053)|storybook_smoke"
   "map-builder: node --test suite|map_builder_tests"
   "env camera parity (F-232)|env_cam_parity_tests"
   "M6 kit gates (F-234)|m6_kit_tests"
@@ -911,6 +958,7 @@ SERIAL_PLAN=(
   "hunting zone Stage-1 oracle (F-373)|hunting_zone_stage1"
   "mapkit baker, linter + schema smoke (F-405)|mapkit_gate"
   "pipeline char: manifest hygiene + asset-forge (F-174/F-320)|manifest_hygiene_gate"
+  "promote-glb: upload + denylist suites (F-431)|promote_glb_tests"
   "pipeline char: Godot char/env probes (F-174/F-320)|godot_char_env_probes"
   "pipeline char: town v3 bake + slice check (F-320)|town_v3_slice_gate"
 )
@@ -1033,10 +1081,6 @@ docs_fastpath_team_org() {
   fi
 }
 
-docs_fastpath_gitignore() {
-  ( cd "$REPO_ROOT" && env -u NODE_TEST_CONTEXT node --test "$REPO_ROOT/scripts/tests/studio-pull.test.mjs" )
-}
-
 run_docs_fastpath() {
   local paths="$1" p fp_exit=0 i
   echo ""
@@ -1055,9 +1099,6 @@ run_docs_fastpath() {
   fi
   if printf '%s\n' "$paths" | grep -Eq -- '^(\.claude/agents/|\.claude/rules/|\.agents/skills/|README\.md$)'; then
     run_section "fastpath: scale law docs (F-409)" scale_law_docs
-  fi
-  if printf '%s\n' "$paths" | grep -Fxq -- ".gitignore"; then
-    run_section "fastpath: .gitignore studio-cache guard (studio-pull.test.mjs)" docs_fastpath_gitignore
   fi
 
   echo ""
@@ -1120,6 +1161,9 @@ EXIT=0
 for i in "${!SECTION_NAMES[@]}"; do
   printf ' %-4s  %s\n' "${SECTION_RESULTS[$i]}" "${SECTION_NAMES[$i]}"
   [ "${SECTION_RESULTS[$i]}" = "FAIL" ] && EXIT=1
+  if [ "${SECTION_RESULTS[$i]}" = "SKIP" ] && [ "${PRECHECK_FULL:-0}" = "1" ]; then
+    echo "❌ PRECHECK_FULL=1 but '${SECTION_NAMES[$i]}' was skipped"; EXIT=1
+  fi
 done
 echo "======================================================================"
 echo "[gate-timing] total ${SECONDS}s"

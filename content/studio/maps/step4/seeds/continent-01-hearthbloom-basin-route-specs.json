@@ -517,6 +517,17 @@
           1.52
         ]
       ]
+    },
+    {
+      "id": "feeder-01-town-lantern-hollow--hunting-area-celadon-causeway",
+      "from_district": "district-teacup-meadows",
+      "to_district": "district-porcelain-cradle",
+      "from_poi_id": "town-lantern-hollow",
+      "to_poi_id": "hunting-area-celadon-causeway",
+      "gateway": "Maro Bell -> Celadon Causeway Road",
+      "gateway_type": "road",
+      "route_type": "wilderness_trail",
+      "priority": "P1"
     }
   ]
 }
