@@ -3246,5 +3246,11 @@
     "title": "Add optional via_km multi-leg A* routing support to step4_road_pipeline.py (#625)",
     "created_at": "2026-12-15T18:22:30.329078+00:00",
     "promoted_to": "F-437"
+  },
+  {
+    "id": "I-527",
+    "title": "Promote Alle-approved elf hero outfit set (glaze singer F-031 update, silvercrest vanguard, hearthbloom scout) to Asset Studio + manifest",
+    "created_at": "2026-12-16T07:09:40.884727+00:00",
+    "promoted_to": null
   }
 ]
