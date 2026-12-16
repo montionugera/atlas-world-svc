@@ -20,7 +20,7 @@ namespace AtlasWorld.Client.World
     {
         public const string CmdlineFlag = "--verify-modular-outfit";
         private const string Tag = "[ModularOutfitVerify]";
-        private const string HairId = "hair_elf_long_wave";
+        private const string HairId = "hair_elf_glaze_bob"; // manifest-backed; the long-wave pilot hair is not on disk
         private const string BobHairId = "hair_elf_glaze_bob";
         private const int MinHemLinks = 6;
         private const float MinHemDeflectionM = 0.01f;
@@ -128,7 +128,7 @@ namespace AtlasWorld.Client.World
                     assembler.GetSlotRoot("hair") != null && assembler.GetSlotRoot("armor") != null))
                 return;
             await NextFrames(2);
-            CheckMountedPart(assembler!, "hair", "hair_elf_long_wave");
+            CheckMountedPart(assembler!, "hair", HairId);
             CheckMountedPart(assembler!, "armor", "scout");
             CheckRebindParity("scout", "outfit:elf_f_hearthbloom_scout", "res://studio-cache/elf_f_hearthbloom_scout.glb");
             CheckMasks(assembler!, "scout", hidden: AllRegions);
