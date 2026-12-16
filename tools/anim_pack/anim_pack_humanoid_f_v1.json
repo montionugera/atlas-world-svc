@@ -1,0 +1,74 @@
+{
+ "schema": "atlas.anim_pack/2",
+ "output": "humanoid_f_v1.glb",
+ "sources": {
+  "mixamo_idle": {
+   "path": "res://src/mixamo_f_idle_classic.glb",
+   "sha256": "37d9ab50c250c1083a17a5a410b9850c9b53e899a0f73f95202ce86aa1bb8ee0"
+  },
+  "kevin_basic": {
+   "path": "res://src/kevin_f_basic_motions_2_6.glb",
+   "sha256": "307fda6a680c264f3a117e892174e467d7855ec58f541c817ea44d2d320e680d"
+  },
+  "kevin_melee": {
+   "path": "res://src/kevin_f_melee_2_1_1.glb",
+   "sha256": "026380c3665866b396f80f14e65f6927bcaa9608adb63055cae276f815e274c5"
+  }
+ },
+ "clips": {
+  "Idle": {
+   "source": "mixamo_idle",
+   "lengthSec": 10.0,
+   "tracks": 53,
+   "loop": true
+  },
+  "Walk": {
+   "source": "kevin_basic",
+   "lengthSec": 0.8,
+   "tracks": 56,
+   "loop": true
+  },
+  "Run": {
+   "source": "kevin_basic",
+   "lengthSec": 0.6,
+   "tracks": 56,
+   "loop": true
+  },
+  "CombatIdle": {
+   "source": "kevin_melee",
+   "lengthSec": 1.3333334,
+   "tracks": 57,
+   "loop": true
+  },
+  "Attack_1H_1": {
+   "source": "kevin_melee",
+   "lengthSec": 1.1,
+   "tracks": 57,
+   "loop": false
+  },
+  "Attack_1H_2": {
+   "source": "kevin_melee",
+   "lengthSec": 1.4,
+   "tracks": 57,
+   "loop": false
+  },
+  "Attack_1H_3": {
+   "source": "kevin_melee",
+   "lengthSec": 1.3,
+   "tracks": 57,
+   "loop": false
+  },
+  "Hit": {
+   "source": "kevin_melee",
+   "lengthSec": 1.0,
+   "tracks": 57,
+   "loop": false
+  },
+  "Death": {
+   "source": "kevin_melee",
+   "lengthSec": 1.5,
+   "tracks": 57,
+   "loop": false
+  }
+ }
+}
