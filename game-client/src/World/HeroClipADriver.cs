@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -18,12 +19,30 @@ namespace AtlasWorld.Client.World
         const string Env = "ATLAS_HERO_CLIP_A_DRIVER";
         const BindingFlags F = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
         const float RunMps = 6.5f, WalkMps = 1.5f, AttackGap = 0.85f;
+        // Frame-check in a 1280x720 frame: every sampled sword, hand and hem point stays CheckMarginPx inside the edges;
+        // close-ups are solved for FitMarginPx so a swing a little wider than the measured one still passes.
+        const float FrameW = 1280f, FrameH = 720f, CheckMarginPx = 16f, FitMarginPx = 40f, EnvelopePad = 0.1f;
+        const float CloseUpPitch = 0.18f, MinCloseUp = 2.3f, MaxCloseUp = 5.5f;
+        // Same focus height as VerticalSliceRoot.UpdateFollowCamera; the per-frame check below measures the real camera.
+        const float FocusHeight = 1.25f;
         static readonly Vector3 Away = new(0, 0, -1), Back = new(0, 0, 1);
 
         VerticalSliceRoot _v = null!;
         double _clock;
         float _defaultDistance, _defaultPitch, _defaultYaw;
         Vector3 _moveDir;
+        FrameCheck? _check;
+
+        /// <summary>One attack variant: the worst on-screen margin of every point, and the swing envelope around the hero.</summary>
+        sealed class FrameCheck
+        {
+            public required string Name;
+            public required List<(string Part, Func<Vector3> At)> Points;
+            public required Skeleton3D Master;
+            public int Frames;
+            public float MinMarginPx = float.MaxValue, R, YMin = float.MaxValue, YMax = float.MinValue;
+            public string Worst = "";
+        }
 
         public static bool Requested() => OS.GetEnvironment(Env) is "1" or "rollback";
 
@@ -117,8 +136,11 @@ namespace AtlasWorld.Client.World
             Expect(Anim.CurrentState is "idle" or "combat_idle", $"{name}: did not stop, state {Anim.CurrentState}");
         }
 
-        async Task Attacks(string name, bool running = false)
+        async Task<FrameCheck?> Attacks(string name, bool running = false)
         {
+            _check = _v.HeroReason == "ok" ? NewCheck(name) : null;
+            if (_check != null)
+                _check.Master.SkeletonUpdated += SampleCheck;
             for (int i = 1; i <= 3; i++)
             {
                 // The root also counts its server-position catch-up as movement, which would swing over walking legs.
@@ -134,16 +156,142 @@ namespace AtlasWorld.Client.World
                     Expect(clip == $"Attack_1H_{i}", $"{name} #{i}: played {clip}");
                 await Wait(AttackGap - 0.2);
             }
+            if (_check == null)
+                return null;
+            // The last swing is still on screen after the gap: keep checking until it ends.
+            for (int i = 0; i < 20 && (Anim.IsUpperBodyAttackActive || Anim.CurrentState == "attack"); i++)
+                await Wait(0.1);
+            FrameCheck k = _check;
+            _check = null;
+            k.Master.SkeletonUpdated -= SampleCheck;
+            float distance = Get<float>("_cameraDistance");
+            bool ok = k.Frames > 0 && k.MinMarginPx >= CheckMarginPx;
+            GD.Print($"{Tag} frame-check variant=\"{name}\" distance={distance:F2} pitch={Get<float>("_cameraPitch"):F2} frames={k.Frames} " +
+                     $"min_margin_px={k.MinMarginPx:F1} worst={k.Worst} envelope_r={k.R:F2} y={k.YMin:F2}..{k.YMax:F2} frame={FrameW}x{FrameH} " +
+                     $"result={(ok ? "PASS" : "FAIL")}");
+            Expect(ok, $"frame-check {name}: {k.Worst} {k.MinMarginPx:F1} px from the 1280x720 edge (need {CheckMarginPx})");
+            return k;
         }
 
-        async Task RunAttack(string name, Vector3 dir)
+        /// <summary>The sword hand, every corner of the sword mesh, and the hem: sec_hem_* bones, feet and toes, and the bottom corners
+        /// of the visible outfit mesh bounds.</summary>
+        FrameCheck NewCheck(string name)
+        {
+            Node3D hero = _v.PlayerAvatar;
+            var asm = hero.FindChild(ModularAvatarAssembler.NodeName, true, false) as ModularAvatarAssembler;
+            Expect(asm != null, $"frame-check {name}: no {ModularAvatarAssembler.NodeName}");
+            var points = new List<(string, Func<Vector3>)>();
+            foreach (Skeleton3D sk in hero.FindChildren("*", "Skeleton3D", true, false).Cast<Skeleton3D>()
+                         .Where(x => x.Name != KevinProfileRetargetModifier.SourceSkeletonName))
+                for (int i = 0; i < sk.GetBoneCount(); i++)
+                {
+                    string bone = sk.GetBoneName(i).ToLowerInvariant();
+                    int b = i;
+                    if (bone.StartsWith("sec_hem_") || bone.Contains("foot") || bone.Contains("toe"))
+                        points.Add(("hem", () => sk.GlobalTransform * sk.GetBoneGlobalPose(b).Origin));
+                }
+            Expect(points.Count > 0, $"frame-check {name}: no hem or foot bones");
+            Node3D? outfit = asm!.GetSlotRoot("armor");
+            Expect(outfit != null, $"frame-check {name}: no armor slot");
+            foreach (MeshInstance3D m in HeroAssembly.Meshes(outfit!).Where(x => x.IsVisibleInTree()))
+            {
+                Aabb box = m.GetAabb();
+                foreach (Vector3 corner in new[] { box.Position, box.Position + new Vector3(box.Size.X, 0, 0),
+                             box.Position + new Vector3(0, 0, box.Size.Z), box.Position + new Vector3(box.Size.X, 0, box.Size.Z) })
+                    points.Add(("hem", () => m.GlobalTransform * corner));
+            }
+            BoneAttachment3D? socket = hero.FindChildren("*", "BoneAttachment3D", true, false).Cast<BoneAttachment3D>()
+                .FirstOrDefault(x => x.BoneName == HeroAssembly.WeaponBone);
+            Expect(socket != null, $"frame-check {name}: no {HeroAssembly.WeaponBone} sword socket");
+            points.Add(("hand", () => socket!.GlobalPosition));
+            List<MeshInstance3D> sword = HeroAssembly.Meshes(socket!);
+            Expect(sword.Count > 0, $"frame-check {name}: sword has no mesh");
+            foreach (MeshInstance3D m in sword)
+                for (int c = 0; c < 8; c++)
+                {
+                    Vector3 corner = m.GetAabb().GetEndpoint(c);
+                    points.Add(("sword", () => m.GlobalTransform * corner));
+                }
+            return new FrameCheck { Name = name, Points = points, Master = asm.MasterSkeleton };
+        }
+
+        // GetBoneGlobalPose holds the retargeted pose only during skeleton_updated (see ModularAvatarAssembler), so points are read here.
+        void SampleCheck()
+        {
+            if (_check != null)
+                Sample(_check);
+        }
+
+        void Sample(FrameCheck k)
+        {
+            Camera3D? cam = GetViewport().GetCamera3D();
+            if (cam == null)
+                return;
+            Vector3 o = _v.PlayerAvatar.GlobalPosition;
+            foreach (var (part, at) in k.Points)
+            {
+                Vector3 p = at();
+                float m = MarginPx(cam.GlobalTransform, cam, p);
+                if (m < k.MinMarginPx)
+                    (k.MinMarginPx, k.Worst) = (m, part);
+                Vector3 d = p - o;
+                k.R = Mathf.Max(k.R, new Vector2(d.X, d.Z).Length());
+                k.YMin = Mathf.Min(k.YMin, d.Y);
+                k.YMax = Mathf.Max(k.YMax, d.Y);
+            }
+            k.Frames++;
+        }
+
+        /// <summary>Distance of <paramref name="p"/> from the nearest edge of a 1280x720 frame seen through <paramref name="cam"/>'s lens
+        /// from <paramref name="eye"/>; negative when outside, very negative when behind the lens. Independent of the window size.</summary>
+        static float MarginPx(Transform3D eye, Camera3D cam, Vector3 p)
+        {
+            Vector3 c = eye.AffineInverse() * p;
+            if (c.Z > -0.05f)
+                return -1e6f;
+            float t = Mathf.Tan(Mathf.DegToRad(cam.Fov) / 2f), aspect = FrameW / FrameH;
+            bool keepWidth = cam.KeepAspect == Camera3D.KeepAspectEnum.Width;
+            float tx = keepWidth ? t : t * aspect, ty = keepWidth ? t / aspect : t;
+            float x = (c.X / -c.Z / tx + 1f) * FrameW / 2f, y = (1f - c.Y / -c.Z / ty) * FrameH / 2f;
+            return Mathf.Min(Mathf.Min(x, FrameW - x), Mathf.Min(y, FrameH - y));
+        }
+
+        /// <summary>Nearest camera distance at which a cylinder around the hero holding the measured swing (padded) fits with FitMarginPx.</summary>
+        float FitDistance(FrameCheck env, float yaw)
+        {
+            Camera3D cam = GetViewport().GetCamera3D()!;
+            Vector3 o = _v.PlayerAvatar.GlobalPosition, focus = o + new Vector3(0, FocusHeight, 0);
+            float r = env.R + EnvelopePad;
+            for (float d = MinCloseUp; d <= MaxCloseUp; d += 0.05f)
+            {
+                float h = d * Mathf.Cos(CloseUpPitch);
+                var eye = new Transform3D(Basis.Identity, focus + new Vector3(Mathf.Sin(yaw) * h, d * Mathf.Sin(CloseUpPitch), Mathf.Cos(yaw) * h))
+                    .LookingAt(focus, Vector3.Up);
+                bool fits = true;
+                for (int i = 0; i < 24 && fits; i++)
+                {
+                    var ring = new Vector3(r * Mathf.Cos(i * Mathf.Tau / 24), 0, r * Mathf.Sin(i * Mathf.Tau / 24));
+                    fits = MarginPx(eye, cam, o + ring + Vector3.Up * (env.YMin - EnvelopePad)) >= FitMarginPx &&
+                           MarginPx(eye, cam, o + ring + Vector3.Up * (env.YMax + EnvelopePad)) >= FitMarginPx;
+                }
+                if (fits)
+                {
+                    GD.Print($"{Tag} frame-fit from \"{env.Name}\" envelope_r={env.R:F2} y={env.YMin:F2}..{env.YMax:F2} -> close-up distance={d:F2}");
+                    return d;
+                }
+            }
+            throw new InvalidOperationException($"frame-fit: no close-up up to {MaxCloseUp} m fits the \"{env.Name}\" swing");
+        }
+
+        async Task<FrameCheck?> RunAttack(string name, Vector3 dir)
         {
             Set("_basePlayerSpeed", RunMps);
             Vector3 from = _v.PlayerAvatar.Position;
             _moveDir = dir;
             await Wait(0.45);
-            await Attacks(name, running: true);
+            FrameCheck? k = await Attacks(name, running: true);
             await Stop(from, name, RunMps * 3f);
+            return k;
         }
 
         /// <summary>Eased over 1.2 s: a cut or a fast zoom is unpleasant to watch.</summary>
@@ -161,7 +309,7 @@ namespace AtlasWorld.Client.World
             Phase($"camera {name} distance={distance:F1}");
         }
 
-        Task CloseUp(float facingYaw, float side) => Camera("close-up", 2.3f, 0.18f, facingYaw - side);
+        Task CloseUp(float facingYaw, float side, FrameCheck env) => Camera("close-up", FitDistance(env, facingYaw - side), CloseUpPitch, facingYaw - side);
         Task Default() => Camera("default", _defaultDistance, _defaultPitch, _defaultYaw);
 
         async Task ClipA()
@@ -171,12 +319,12 @@ namespace AtlasWorld.Client.World
             await Idle(5);
             await Move("run", "run", RunMps, Away, 3);
             await Move("walk", "walk", WalkMps, Back, 3);
-            await Attacks("attacks default");
-            await CloseUp(_v.PlayerAvatar.Rotation.Y, 0.6f);
+            FrameCheck standing = (await Attacks("attacks default"))!;
+            await CloseUp(_v.PlayerAvatar.Rotation.Y, 0.6f, standing);
             await Attacks("attacks close-up");
             await Default();
-            await RunAttack("attack while running default", Back);
-            await CloseUp(Mathf.Atan2(Away.X, Away.Z), 0.9f);
+            FrameCheck running = (await RunAttack("attack while running default", Back))!;
+            await CloseUp(Mathf.Atan2(Away.X, Away.Z), 0.9f, running);
             await RunAttack("attack while running close-up", Away);
             await Default();
             await Wardrobe();
@@ -196,8 +344,8 @@ namespace AtlasWorld.Client.World
             PreviewIdle("open");
             var start = Worn();
             Phase("wardrobe open, preview Idle");
-            // "Adventurer Cut" has no model, so equipping it is how the bob comes off.
-            foreach (var (category, card) in new[] { ("armor", "Silvercrest Vanguard"), ("armor", "Lunar Glaze Singer Robe"), ("hair", "Adventurer Cut"), ("hair", "Glaze Singer Bob"), ("armor", "Hearthbloom Explorer") })
+            // Glaze Singer Bob is the only hair card with a model; any other hair card or taking it off shows a bald hero, so hair stays on.
+            foreach (var (category, card) in new[] { ("armor", "Silvercrest Vanguard"), ("armor", "Lunar Glaze Singer Robe"), ("armor", "Hearthbloom Explorer") })
             {
                 m.SelectCategory(category);
                 await Wait(0.3);

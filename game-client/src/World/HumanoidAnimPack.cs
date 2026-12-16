@@ -27,6 +27,11 @@ namespace AtlasWorld.Client.World
         public const string ContractPath = "res://assets/characters/animations/humanoid_f_v1.contract.json";
         public const string PlaybackPath = "res://assets/characters/animations/humanoid_f_v1.playback.json";
         public static string LibraryPath => $"res://studio-cache/{LibrarySha}.glb";
+        /// The library loads only when the asset manifest names exactly these bytes: kind, scene path and pull.sha256.
+        public const string ManifestKey = "anim:humanoid_f_v1";
+        /// Test and local-dev only (debug builds): a scratch manifest path read instead of the real one. Never a release path.
+        public const string TestManifestEnv = "ATLAS_TEST_ANIM_MANIFEST";
+        static string ManifestPath => OS.IsDebugBuild() && OS.GetEnvironment(TestManifestEnv) is { Length: > 0 } p ? p : Content.AssetRegistry.DefaultManifestPath;
 
         /// Test seams, set only by HeroM1aVerify in its own child process before anything loads the library.
         internal static string? LibraryPathForTest, ShaForTest, ContractPathForTest, PlaybackPathForTest;
@@ -46,12 +51,46 @@ namespace AtlasWorld.Client.World
             string contractPath = ContractPathForTest ?? ContractPath;
             string? json = FileAccess.FileExists(contractPath) ? FileAccess.GetFileAsString(contractPath) : null;
             string sha = ShaForTest ?? LibrarySha;
-            string reason = "contract: missing";
-            _shared = json == null ? null : Load(LibraryPathForTest ?? LibraryPath, sha, json, out reason);
+            string manifestPath = ManifestPath;
+            string manifest = CheckManifest(FileAccess.FileExists(manifestPath) ? FileAccess.GetFileAsString(manifestPath) : null);
+            string reason = manifest != "" ? "manifest: " + manifest : "contract: missing";
+            _shared = json == null || manifest != "" ? null : Load(LibraryPathForTest ?? LibraryPath, sha, json, out reason);
             Reason = reason;
             LoadedSha = _shared != null ? sha : "";
             if (_shared == null) GD.PushError($"[HumanoidAnimPack] unavailable: {reason}; using the old 3-clip library");
             return _shared;
+        }
+
+        /// Test only: writes the real manifest plus a ManifestKey entry with this scene and sha to path, for TestManifestEnv.
+        public static void WriteTestManifest(string path, string scene, string sha, string kind = "animationLibrary")
+        {
+            System.Text.Json.Nodes.JsonNode m = System.Text.Json.Nodes.JsonNode.Parse(FileAccess.GetFileAsString(Content.AssetRegistry.DefaultManifestPath))!;
+            m["entries"]![ManifestKey] = new System.Text.Json.Nodes.JsonObject
+            {
+                ["scene"] = scene, ["kind"] = kind, ["tier"] = "bespoke", ["visibility"] = "internal_rig",
+                ["pull"] = new System.Text.Json.Nodes.JsonObject { ["from"] = "asset-studio", ["sha256"] = sha },
+            };
+            System.IO.File.WriteAllText(path, m.ToJsonString());
+        }
+
+        /// "" when the manifest's ManifestKey entry is an animationLibrary whose scene is LibraryPath and whose pull.sha256 is
+        /// LibrarySha (Load then hashes the bytes at that path); otherwise which part differs.
+        public static string CheckManifest(string? json)
+        {
+            if (json == null) return "unreadable";
+            try
+            {
+                using var doc = JsonDocument.Parse(json);
+                JsonElement root = doc.RootElement;
+                if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("entries", out JsonElement entries) || entries.ValueKind != JsonValueKind.Object ||
+                    !entries.TryGetProperty(ManifestKey, out JsonElement e) || e.ValueKind != JsonValueKind.Object) return "missing " + ManifestKey;
+                string Str(JsonElement o, string name) => o.ValueKind == JsonValueKind.Object && o.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : "";
+                if (Str(e, "kind") != "animationLibrary") return "kind";
+                if (Str(e.TryGetProperty("pull", out JsonElement pull) ? pull : default, "sha256") != LibrarySha) return "sha";
+                if (Str(e, "scene") != LibraryPath) return "scene";
+                return "";
+            }
+            catch (JsonException) { return "not valid JSON"; }
         }
 
         /// Playback speed per clip and the combo chain time, read from PlaybackPath. Unreadable data logs one error and plays at 1.0

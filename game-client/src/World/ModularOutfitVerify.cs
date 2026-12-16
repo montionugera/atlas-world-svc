@@ -67,6 +67,13 @@ namespace AtlasWorld.Client.World
             ProcessPriority = 200;
             Engine.MaxFps = 60;
             _candidate = SelfTestRequested() || CandidateRequested();
+            // Real promotion of anim:humanoid_f_v1 is held, so the probe checks the pack against a scratch manifest entry.
+            if (OS.GetEnvironment(HumanoidAnimPack.TestManifestEnv) == "")
+            {
+                string manifest = ProjectSettings.GlobalizePath("user://f381_anim_manifest.json");
+                HumanoidAnimPack.WriteTestManifest(manifest, HumanoidAnimPack.LibraryPath, HumanoidAnimPack.LibrarySha);
+                OS.SetEnvironment(HumanoidAnimPack.TestManifestEnv, manifest);
+            }
             GD.Print($"{Tag} BEGIN");
             try
             {
@@ -93,8 +100,9 @@ namespace AtlasWorld.Client.World
             GetTree().Quit(pass ? 0 : 1);
         }
 
-        // Runs after the assembler (priority 100): the hair attachment must already sit on this frame's head pose.
-        public override void _Process(double delta)
+        // Connected after the assembler's skeleton_updated handler (which steps the springs): the hair attachment must already
+        // sit on this frame's modified head pose, which is readable only inside skeleton_updated.
+        private void SampleStepLag()
         {
             if (!_sampleStepLag || _hairAttachment == null || !IsInstanceValid(_hairAttachment))
                 return;
@@ -489,6 +497,7 @@ namespace AtlasWorld.Client.World
             _player.Seek(0.0, true);
             _maxStepLagM = 0f;
             _sampleStepLag = true;
+            _master.SkeletonUpdated += SampleStepLag;
             float maxSway = 0f, maxSocketErr = 0f, maxHairDetach = 0f;
             int nonFinite = 0, frames = 0;
             Vector3? handMin = null, handMax = null;
@@ -536,6 +545,7 @@ namespace AtlasWorld.Client.World
                     IsInstanceValid(shield) && shield.GetParent() == shieldSocket;
             }
             _sampleStepLag = false;
+            _master.SkeletonUpdated -= SampleStepLag;
             _avatar.Position = start;
             float handTravel = handMin is { } lo && handMax is { } hi ? (hi - lo).Length() : 0f;
 

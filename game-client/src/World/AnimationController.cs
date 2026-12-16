@@ -532,6 +532,8 @@ namespace AtlasWorld.Client.World
 
         private string StartOneShot(string state, ref bool restart)
         {
+            if (state is StateAttack or StateHit)
+                ClearUpperBodyAttack();
             _oneShotState = state;
             restart = true;
             return state;

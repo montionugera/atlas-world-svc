@@ -82,12 +82,14 @@ fn mob_kills_grant_experience_advance_level_and_scale_player_stats() {
     // Record both kills in HitLog (Route = 40 XP, Interior = 65 XP -> 105 XP total, crossing 100 XP threshold for Level 2).
     world.insert_resource(HitLog(vec![
         HitRecord {
+            kind: HitKind::Melee,
             attacker: player,
             target: mob_route,
             amount: 60.0,
             killed: true,
         },
         HitRecord {
+            kind: HitKind::Melee,
             attacker: player,
             target: mob_interior,
             amount: 80.0,

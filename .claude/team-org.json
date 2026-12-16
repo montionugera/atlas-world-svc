@@ -192,7 +192,10 @@
         "game-client/src/World/PlaytestSandbox*",
         "game-client/src/World/SecondarySpring*",
         "game-client/src/World/UpperBody*",
-        "game-client/src/World/WeaponSocket*"
+        "game-client/src/World/WeaponSocket*",
+        "game-client/src/World/Hero*",
+        "game-client/src/World/HumanoidAnimPack*",
+        "game-client/src/World/AnimPack*"
       ],
       "forbidden": [
         "pnpm-workspace.yaml",

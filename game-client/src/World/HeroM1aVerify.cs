@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Atlas.Protocol;
 using Google.FlatBuffers;
@@ -32,7 +33,10 @@ namespace AtlasWorld.Client.World
 
         // ---------------------------------------------------------------- parent
 
-        record Case(string Name, string Kind, string Map, string PlayerKey, string Fault, string Want, bool Wardrobe = false);
+        /// Manifest: which manifest HumanoidAnimPack reads. "pack" = the real one plus the approved anim:humanoid_f_v1 entry (scratch),
+        /// "real" = the real manifest as committed (no entry), "wrong_sha" / "wrong_path" / "wrong_kind" = scratch entries with one field
+        /// changed, "invalid" = a cut JSON file, "unreadable" = no file at the path.
+        record Case(string Name, string Kind, string Map, string PlayerKey, string Fault, string Want, bool Wardrobe = false, string Manifest = "pack");
 
         static readonly Case[] Cases =
         {
@@ -52,6 +56,12 @@ namespace AtlasWorld.Client.World
             new("freja_contract_walk_loop", "hero", "", "", "contract_walk_loop", "animation: contract: Walk loop"),
             new("freja_contract_lone_surrogate", "hero", "", "", "contract_lone_surrogate", "animation: contract: invalid text"),
             new("freja_playback_no_speed", "hero", "", "", "playback_no_speed", "animation: playback"),
+            new("freja_manifest_missing", "hero", "", "", "", "animation: manifest: missing anim:humanoid_f_v1", Manifest: "real"),
+            new("freja_manifest_wrong_sha", "hero", "", "", "", "animation: manifest: sha", Manifest: "wrong_sha"),
+            new("freja_manifest_wrong_path", "hero", "", "", "", "animation: manifest: scene", Manifest: "wrong_path"),
+            new("freja_manifest_wrong_kind", "hero", "", "", "", "animation: manifest: kind", Manifest: "wrong_kind"),
+            new("freja_manifest_unreadable", "hero", "", "", "", "animation: manifest: unreadable", Manifest: "unreadable"),
+            new("freja_manifest_invalid", "hero", "", "", "", "animation: manifest: not valid JSON", Manifest: "invalid"),
             new("maro_complete", "hero", "maro-bell", "", "", "ok", Wardrobe: true),
             new("maro_player", "hero", "maro-bell", "player", "", "not asked for"),
             new("maro_no_body", "hero", "maro-bell", "", "body", "body"),
@@ -63,7 +73,9 @@ namespace AtlasWorld.Client.World
             ("freja_no_body", "freja_player"), ("freja_no_outfit", "freja_player"), ("freja_no_hair", "freja_player"),
             ("freja_no_sword", "freja_player"), ("freja_library_missing", "freja_player"), ("freja_library_wrong_sha", "freja_player"),
             ("freja_contract_cut", "freja_player"), ("freja_contract_absent", "freja_player"), ("freja_contract_walk_loop", "freja_player"),
-            ("freja_contract_lone_surrogate", "freja_player"), ("freja_playback_no_speed", "freja_player"), ("maro_no_body", "maro_player"),
+            ("freja_contract_lone_surrogate", "freja_player"), ("freja_playback_no_speed", "freja_player"), ("freja_manifest_missing", "freja_player"),
+            ("freja_manifest_wrong_sha", "freja_player"), ("freja_manifest_wrong_path", "freja_player"), ("freja_manifest_wrong_kind", "freja_player"),
+            ("freja_manifest_unreadable", "freja_player"), ("freja_manifest_invalid", "freja_player"), ("maro_no_body", "maro_player"),
         };
 
         int _bad;
@@ -82,11 +94,11 @@ namespace AtlasWorld.Client.World
                 RunChild();
                 return;
             }
-            _outDir = ProjectSettings.GlobalizePath("user://hero_m1a");
+            // One directory per invocation: concurrent or later runs never delete each other's results.
+            _outDir = ProjectSettings.GlobalizePath($"user://hero_m1a/run_{OS.GetProcessId()}_{Time.GetTicksUsec()}");
             System.IO.Directory.CreateDirectory(_outDir);
-            foreach (string f in System.IO.Directory.GetFiles(_outDir))
-                System.IO.File.Delete(f);
-            GD.Print($"{Tag} {Cases.Length} cases, one Godot process each, {Parallel} at a time; Godot {Engine.GetVersionInfo()["string"]}");
+            WriteManifests();
+            GD.Print($"{Tag} {Cases.Length} cases, one Godot process each, {Parallel} at a time; Godot {Engine.GetVersionInfo()["string"]}; output {_outDir}");
         }
 
         public override void _Process(double delta)
@@ -95,7 +107,12 @@ namespace AtlasWorld.Client.World
             {
                 var t = _frame;
                 _frame = null;
-                t?.SetResult();
+                // Under Godot's SynchronizationContext .NET refuses to inline the continuation and queues it on the thread pool:
+                // the test then raced the main loop (and could null a fresh _frame, hanging the child until its timeout).
+                var godotContext = System.Threading.SynchronizationContext.Current;
+                System.Threading.SynchronizationContext.SetSynchronizationContext(null);
+                try { t?.SetResult(); }
+                finally { System.Threading.SynchronizationContext.SetSynchronizationContext(godotContext); }
                 return;
             }
             if (_done)
@@ -112,6 +129,11 @@ namespace AtlasWorld.Client.World
                 }
                 else if (_clock - _started[name] > ChildTimeoutSec)
                 {
+                    // Before the kill: what the stuck process is and where its threads wait (macOS sample), kept with the case log.
+                    var ps = new Godot.Collections.Array();
+                    OS.Execute("/bin/ps", new[] { "-o", "pid,ppid,stat,etime,command", "-p", pid.ToString() }, ps, true);
+                    OS.Execute("/usr/bin/sample", new[] { pid.ToString(), "2", "-file", $"{_outDir}/{name}.sample.txt" });
+                    GD.Print($"{Tag} case {name} stuck: {string.Join(" ", ps).Replace('\n', ' ')}; stack in {_outDir}/{name}.sample.txt");
                     OS.Kill(pid);
                     _running.Remove(name);
                     GD.Print($"{Tag} case {name} killed after {ChildTimeoutSec} s");
@@ -126,6 +148,17 @@ namespace AtlasWorld.Client.World
             }
         }
 
+        void WriteManifests()
+        {
+            void W(string name, string scene, string sha) => HumanoidAnimPack.WriteTestManifest($"{_outDir}/manifest_{name}.json", scene, sha);
+            W("pack", HumanoidAnimPack.LibraryPath, HumanoidAnimPack.LibrarySha);
+            W("wrong_sha", HumanoidAnimPack.LibraryPath, new string('0', 64));
+            W("wrong_path", "res://elsewhere/hero_m1a_elsewhere.glb", HumanoidAnimPack.LibrarySha);
+            HumanoidAnimPack.WriteTestManifest($"{_outDir}/manifest_wrong_kind.json", HumanoidAnimPack.LibraryPath, HumanoidAnimPack.LibrarySha, "animation");
+            System.IO.File.WriteAllText($"{_outDir}/manifest_invalid.json", "{\"entries\": {");
+            System.IO.File.Delete($"{_outDir}/manifest_unreadable.json");
+        }
+
         void Start(Case c)
         {
             OS.SetEnvironment(CaseEnv, c.Name);
@@ -138,7 +171,8 @@ namespace AtlasWorld.Client.World
             // A closed port: no live server (another session's included) can send this child snapshots.
             OS.SetEnvironment("ATLAS_SERVER_RS_ENDPOINT", "ws://127.0.0.1:9/ws?token=dev-token:hero-m1a");
             OS.SetEnvironment(OutEnv, $"{_outDir}/{c.Name}.txt");
-            string[] args = { "--headless", "--quiet", "--fixed-fps", "60", "--path", ProjectSettings.GlobalizePath("res://") };
+            OS.SetEnvironment(HumanoidAnimPack.TestManifestEnv, c.Manifest == "real" ? "" : $"{_outDir}/manifest_{c.Manifest}.json");
+            string[] args = { "--headless", "--quiet", "--fixed-fps", "60", "--log-file", $"{_outDir}/{c.Name}.log", "--path", ProjectSettings.GlobalizePath("res://") };
             int pid = OS.CreateProcess(OS.GetExecutablePath(), args);
             if (pid <= 0)
             {
@@ -161,7 +195,12 @@ namespace AtlasWorld.Client.World
                 int fails = lines.Count(l => l.StartsWith("FAIL", StringComparison.Ordinal));
                 bool verdict = lines.Contains("CASE PASS");
                 if (fails > 0 || !verdict)
+                {
                     Fail($"case {c.Name}", fails > 0 ? $"{fails} check(s) failed" : "no CASE PASS line (crashed, timed out or quit early)");
+                    string log = $"{_outDir}/{c.Name}.log";
+                    foreach (string l in System.IO.File.Exists(log) ? System.IO.File.ReadLines(log).TakeLast(25) : new[] { "no log file " + log })
+                        GD.Print($"{Tag} [{c.Name}] log| {l}");
+                }
                 else
                     GD.Print($"{Tag} ok   case {c.Name}: {lines.Count(l => l.StartsWith("ok", StringComparison.Ordinal))} checks");
                 if (lines.FirstOrDefault(l => l.StartsWith("SIG ", StringComparison.Ordinal)) is { } s)
@@ -194,7 +233,7 @@ namespace AtlasWorld.Client.World
             string contract = FileAccess.GetFileAsString(HumanoidAnimPack.ContractPath);
             string Temp(string text)
             {
-                string p = ProjectSettings.GlobalizePath($"user://hero_m1a_{fault}.json");
+                string p = $"{System.IO.Path.GetDirectoryName(OS.GetEnvironment(OutEnv))}/seam_{fault}.json";
                 System.IO.File.WriteAllText(p, text);
                 return p;
             }
@@ -208,7 +247,7 @@ namespace AtlasWorld.Client.World
                     HumanoidAnimPack.PlaybackPathForTest = Temp(playback.Replace("\"Attack_1H_2\"", "\"Idle\""));
                     break;
                 case "contract_cut": HumanoidAnimPack.ContractPathForTest = Temp(contract[..(contract.Length / 2)]); break;
-                case "contract_absent": HumanoidAnimPack.ContractPathForTest = ProjectSettings.GlobalizePath("user://hero_m1a_no_such_contract.json"); break;
+                case "contract_absent": HumanoidAnimPack.ContractPathForTest = $"{System.IO.Path.GetDirectoryName(OS.GetEnvironment(OutEnv))}/no_such_contract.json"; break;
                 case "contract_walk_loop":
                     int w = contract.IndexOf("\"Walk\"", StringComparison.Ordinal), l = w < 0 ? -1 : contract.IndexOf("\"loop\": true", w, StringComparison.Ordinal);
                     if (l < 0) throw new InvalidOperationException("control text not found: Walk loop");
@@ -225,7 +264,7 @@ namespace AtlasWorld.Client.World
         AnimationController C = null!;
         TaskCompletionSource? _frame;
         readonly List<string> _out = new();
-        int _childBad;
+        int _childBad, _offMain;
         uint _tick = 10;
 
         async void RunChild()
@@ -258,6 +297,7 @@ namespace AtlasWorld.Client.World
             {
                 T("no exception", false, e.ToString().Replace('\n', ' '));
             }
+            T("every Next() frame wait resumed on the main thread", _offMain == 0, $"{_offMain} resumptions on another thread");
             _out.Add(_childBad == 0 ? "CASE PASS" : $"CASE FAIL ({_childBad})");
             string outPath = OS.GetEnvironment(OutEnv);
             System.IO.File.WriteAllLines(outPath + ".tmp", _out);
@@ -272,6 +312,7 @@ namespace AtlasWorld.Client.World
             {
                 _frame = new TaskCompletionSource();
                 await _frame.Task.ConfigureAwait(false);
+                if (OS.GetThreadCallerId() != OS.GetMainThreadId()) _offMain++;
             }
         }
 
@@ -362,6 +403,11 @@ namespace AtlasWorld.Client.World
         {
             string want = OS.GetEnvironment(WantEnv);
             T("reason is exactly the fault", V.HeroReason == want, $"'{V.HeroReason}' (wanted '{want}')");
+            if (OS.GetEnvironment(CaseEnv).Contains("manifest"))
+            {
+                string cached = FileAccess.FileExists(HumanoidAnimPack.LibraryPath) ? FileAccess.GetSha256(HumanoidAnimPack.LibraryPath) : "";
+                T("warm cache: the approved library bytes are on disk, refused only by the manifest", cached == HumanoidAnimPack.LibrarySha && HumanoidAnimPack.LoadedSha == "", $"cache sha '{cached}', loaded '{HumanoidAnimPack.LoadedSha}'");
+            }
             bool elf = want == "ok";
             Skeleton3D sk = MasterSkeleton(P);
             string sig = Signature();
@@ -528,14 +574,14 @@ namespace AtlasWorld.Client.World
             var qs = MasterSkeleton(q);
             float pm = await Motion(q, qs, 90);
             T("preview plays its idle", pm > 1, $"bones moved {pm:F0} mm");
-            void Idle(string when)
+            async Task Idle(string when)
             {
-                var ap = q.FindChild(KevinProfileRetargetModifier.SourcePlayerName, true, false) as AnimationPlayer;
-                bool ok = ap != null && ap.IsPlaying() && ap.CurrentAnimation == "Idle";
-                T($"preview is playing Idle, not the bind pose ({when})", ok, ap == null ? "no animation player" : $"playing={ap.IsPlaying()} clip='{ap.CurrentAnimation}'");
+                await Posed(P, "hero", when);
+                await Posed(q, "preview", when);
             }
-            Idle("first open");
-            foreach (var (tab, card) in new[] { (m.TabArmor, "Silvercrest Vanguard"), (m.TabArmor, "Lunar Glaze Singer Robe"), (m.TabHair, "Adventurer Cut"), (m.TabHair, "Glaze Singer Bob"), (m.TabArmor, "Hearthbloom Explorer") })
+            await Idle("first open");
+            // Hair cards stay out: Glaze Singer Bob is the only one with a model, the others would show an empty card.
+            foreach (var (tab, card) in new[] { (m.TabArmor, "Silvercrest Vanguard"), (m.TabArmor, "Lunar Glaze Singer Robe"), (m.TabArmor, "Hearthbloom Explorer") })
             {
                 string a = Look(P), b = Look(q);
                 await Pick(m, tab, card);
@@ -544,7 +590,9 @@ namespace AtlasWorld.Client.World
                 await Click(m.EquipBtn);
                 string ea = Look(P), eb = Look(q);
                 T($"{card}: try on changes only the preview, equip changes both", ta == a && tb != b && ea == tb && eb == tb, $"hero {ea} | preview {eb}");
-                Idle("after " + card);
+                int HairVerts(Node3D a) => a.GetNodeOrNull<ModularAvatarAssembler>(ModularAvatarAssembler.NodeName)?.GetSlotRoot("hair") is { } h ? HeroAssembly.Verts(h) : 0;
+                T($"{card}: hero and preview both show a hair model", HairVerts(P) > 0 && HairVerts(q) > 0, $"hero {HairVerts(P)}v, preview {HairVerts(q)}v");
+                await Idle("after " + card);
             }
             T("back to the start look", Look(P) == start && Look(q) == start, Look(P));
             T("back to the start meshes and exact vertex counts", Signature() == startSig, Signature());
@@ -564,6 +612,103 @@ namespace AtlasWorld.Client.World
             await Click(V.NavigationTopBar.WardrobeButton);
             T("another weapon: hero and preview agree after reopen", ws != start && Look(P) == ws && Look(q) == ws, ws);
             await Click(m.CloseButton);
+        }
+
+        const float MinHandPoseMm = 50, MaxSwordGapMm = 150;
+
+        /// <summary>
+        /// The arms the player sees are posed and the sword is in that hand: every skeleton that skins a visible mesh (the master,
+        /// and an outfit's own skeleton when it keeps one) has its RightHand read through a BoneAttachment3D, after every modifier,
+        /// and compared with its bind position; the sword grip is measured against each of those hands.
+        /// </summary>
+        async Task Posed(Node3D root, string who, string when)
+        {
+            var meshes = HeroAssembly.Meshes(root).Where(m => m.IsVisibleInTree() && m.Skin != null).ToList();
+            var sks = root.FindChildren("*", "Skeleton3D", true, false).Cast<Skeleton3D>()
+                .Where(k => k.Name != KevinProfileRetargetModifier.SourceSkeletonName && k.FindBone("RightHand") >= 0 && meshes.Any(m => m.GetNodeOrNull(m.Skeleton) == k)).ToList();
+            var grip = root.FindChild("grip_main", true, false) as Node3D;
+            var hands = sks.Select(k => { var b = new BoneAttachment3D { BoneName = "RightHand" }; k.AddChild(b); return b; }).ToList();
+            await Next(2);
+            var pose = new float[sks.Count];
+            var gap = new float[sks.Count];
+            for (int f = 0; f < 20; f++)
+            {
+                for (int i = 0; i < sks.Count; i++)
+                {
+                    Vector3 rest = sks[i].GlobalTransform * sks[i].GetBoneGlobalRest(sks[i].FindBone("RightHand")).Origin;
+                    pose[i] = Mathf.Max(pose[i], hands[i].GlobalPosition.DistanceTo(rest) * 1000);
+                    gap[i] = Mathf.Max(gap[i], grip == null ? float.PositiveInfinity : grip.GlobalPosition.DistanceTo(hands[i].GlobalPosition) * 1000);
+                }
+                await Next(1);
+            }
+            foreach (var h in hands)
+                h.Free();
+            bool ok = sks.Count > 0 && pose.All(x => x >= MinHandPoseMm) && gap.All(x => x <= MaxSwordGapMm);
+            T($"{who} arms posed, sword in hand ({when})", ok,
+                string.Join(", ", sks.Select((k, i) => $"{root.GetPathTo(k)}: hand {pose[i]:F0} mm from bind (min {MinHandPoseMm}), grip {gap[i]:F0} mm from hand (max {MaxSwordGapMm})")) + (sks.Count == 0 ? "no skinned skeleton with RightHand" : ""));
+        }
+
+        /// <summary>
+        /// Run, attack (upper-body layer), stop while that layer is active, then the next attack: the full-body swing must own the
+        /// whole body (no upper layer on any frame) and the right hand must follow that clip's path from a clean standing swing.
+        /// </summary>
+        async Task SwitchSwings(Func<bool, Task> settleAt)
+        {
+            Skeleton3D sk = MasterSkeleton(P);
+            var hand = new BoneAttachment3D { BoneName = "RightHand" };
+            sk.AddChild(hand);
+            async Task<(string Clip, List<Vector3> Path, int Layered)> Swing()
+            {
+                Call("TriggerAttack");
+                await Next(1);
+                string clip = C.CurrentClip;
+                var path = new List<Vector3>();
+                int layered = 0;
+                for (int i = 0; i < 36; i++)
+                {
+                    if (C.IsUpperBodyAttackActive || C.CurrentState != "attack" || C.CurrentClip != clip) layered++;
+                    path.Add(sk.GlobalTransform.AffineInverse() * hand.GlobalPosition);
+                    await Next(1);
+                }
+                return (clip, path, layered);
+            }
+            var reference = new Dictionary<string, List<Vector3>>();
+            await settleAt(false);
+            for (int i = 0; i < 3; i++)
+            {
+                var r = await Swing();
+                reference[r.Clip] = r.Path;
+                await Next(50);
+            }
+            var covered = new HashSet<string>();
+            for (int k = 0; k < 3; k++)
+            {
+                await settleAt(true);
+                Call("TriggerAttack");
+                await Next(6);
+                string upper = C.UpperBodyAttackClip;
+                bool layerWhileRunning = C.IsUpperBodyAttackActive && C.CurrentState == "run";
+                Set("_touchMoveIntent", Vector2.Zero);
+                // The server catches up with the stop; until then the scene still counts the hero as moving.
+                for (int i = 0; i < 30 && (C.CurrentState is "run" or "walk" || Get<bool>(V, "_wasMovingLastFrame")); i++)
+                {
+                    Snap(true, 1.5f, false);
+                    await Next(1);
+                }
+                bool stillLayered = C.IsUpperBodyAttackActive && C.CurrentState is not ("run" or "walk");
+                var (clip, path, layered) = await Swing();
+                covered.Add(clip);
+                const int AfterBlend = 12;
+                float off = reference.TryGetValue(clip, out var want) ? path.Zip(want, (a, b) => a.DistanceTo(b) * 1000).Skip(AfterBlend).Max() : float.PositiveInfinity;
+                T($"switch swing | run {upper} > stop > {clip}", layerWhileRunning && stillLayered && clip != upper && clip.StartsWith("Attack_1H_", StringComparison.Ordinal) && layered == 0 && off <= 60,
+                    $"upper layer while running={layerWhileRunning}, still active at stop={stillLayered}, frames with a second layer or another clip={layered}/36, hand off the clean {clip} path by {off:F0} mm after frame {AfterBlend} (max 60)");
+                Set("_touchMoveIntent", Vector2.Zero);
+                await Next(60);
+            }
+            T("switch swing | every variant taken over a live upper layer", covered.SetEquals(KevinProfileRetargetModifier.LibraryAttackClips), string.Join(",", covered));
+            hand.Free();
+            await settleAt(false);
+            await Next(60);
         }
 
         // ---------------------------------------------------------------- anim: the 9 clips, speeds, attack while running, 6 death cases
@@ -762,6 +907,8 @@ namespace AtlasWorld.Client.World
             }
             T("10 presses at 0.8 s: 10 swings, each within 1 frame, all 3 variants", late == 0 && swings.Select(s => s[..11]).Distinct().Count() == 3, string.Join(" ", swings));
 
+            await SwitchSwings(SettleAt);
+
             // Reaction order, through the real own-hit event and the real attack button path.
             foreach (bool run in new[] { false, true })
             {
@@ -868,6 +1015,23 @@ namespace AtlasWorld.Client.World
                 }
                 T($"respawn | {sc} | logger changes nothing", runs[false].SequenceEqual(runs[true]), $"{string.Join(" > ", runs[false])} | {string.Join(" > ", runs[true])}");
             }
+
+            // Peaceful Mode (the default) hides monsters, never the server's word on our own death and revival.
+            V.SetPeacefulMode(true);
+            Set("_touchMoveIntent", Vector2.Zero);
+            for (int i = 0; i < 10; i++) { Snap(true, 10f, false); await Next(10); }
+            string pAlive = St;
+            Snap(false, 10f, false);
+            await Next(1);
+            string pDead = St;
+            await Next(90);
+            string pDead2 = St;
+            Snap(true, 10f, false);
+            await Next(1);
+            string pBack = St;
+            T("peaceful | server death and respawn", V.IsPeacefulMode && pAlive is "idle" or "combat_idle" && pDead == "death" && pDead2 == "death" && pBack == "idle",
+                $"peaceful={V.IsPeacefulMode} alive={pAlive} dead={pDead}/{pDead2} revived={pBack}");
+            V.SetPeacefulMode(false);
         }
     }
 

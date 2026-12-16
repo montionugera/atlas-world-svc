@@ -6,7 +6,7 @@ use crate::core::clock::SimClock;
 use crate::core::speed::scaled_speed;
 use crate::ecs::components::{
     knockback_speed, CastingState, CombatStats, CooldownTracker, ElementalAttributes, EntityId,
-    EquippedWeapon, Health, HealthRegen, HitLog, HitRecord, Mass, MobAi, MobSpawnAnchor,
+    EquippedWeapon, Health, HealthRegen, HitKind, HitLog, HitRecord, Mass, MobAi, MobSpawnAnchor,
     ParryState, PlayerAvatar, PlayerInputState, Position, Projectile, StatusEffects, Velocity,
     WeaponKind,
 };
@@ -271,6 +271,7 @@ pub fn combat_system(
                 let killed = was_alive && (!target_health.is_alive || target_health.current <= 0.0);
                 if let Some(ref mut log) = hit_log {
                     log.0.push(HitRecord {
+                        kind: HitKind::Melee,
                         attacker,
                         target,
                         amount: damage,

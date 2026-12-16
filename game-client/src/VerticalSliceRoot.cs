@@ -85,8 +85,8 @@ namespace AtlasWorld.Client
         private bool _playerWasAlive = true;
         /// Why the elf hero was not built ("ok" when she was; "not asked for" when ATLAS_PLAYER_KEY chose another avatar).
         public string HeroReason { get; private set; } = "";
-        /// False only when the server state is known and says dead, outside Peaceful Mode (which hides server damage, as the HP bar does).
-        private bool PlayerAlive => _peacefulNoMonsters || _entityManager is not { HasOwnPlayerState: true, OwnPlayerAlive: false };
+        /// False only when the server state is known and says dead; Peaceful Mode hides monsters, never a server-reported death.
+        private bool PlayerAlive => _entityManager is not { HasOwnPlayerState: true, OwnPlayerAlive: false };
         /// Input may act only when alive AND the revival frame has been processed.
         private bool PlayerCanAct => PlayerAlive && _playerWasAlive;
         private bool _autoApproachAttackPending = false;
