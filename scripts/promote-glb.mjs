@@ -31,6 +31,7 @@ export const STUDIO_KIND_BY_FORGE_KIND = Object.freeze({
   outfitPart: "creature",
   hairPart: "creature",
   wholeBodyOutfit: "creature",
+  animationLibrary: "creature",
 });
 const RESERVED_SLOT_KEYS = ["scene", "source", "license", "tier", "kind", "pull", "gen", "anims"];
 // Mirrors SLOT_FIELDS in atelier/asset-forge/intake.mjs, which does not export it; the test pins the two.
