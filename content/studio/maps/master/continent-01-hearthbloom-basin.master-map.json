@@ -2197,17 +2197,17 @@
     {
       "compass": "E",
       "heading_deg": 90.0,
-      "id": "dungeon-kiln-cellar:gate-cliff-stair",
+      "id": "dungeon-kiln-cellar:gate-forge-stair",
       "kind": "stair",
-      "pair": "town-lantern-hollow:gate-west-water",
+      "pair": "town-lantern-hollow:gate-kiln-cellar",
       "pair_kind": "gate",
       "pos": [
-        2970.0,
-        2480.0
+        3040.0,
+        2425.0
       ],
       "road_id": null,
       "width_m": 4.0,
-      "y": 26.0,
+      "y": 42.8,
       "zone_id": "dungeon-kiln-cellar"
     },
     {
@@ -2218,12 +2218,12 @@
       "pair": null,
       "pair_kind": "instance",
       "pos": [
-        2946.0,
-        2480.0
+        3030.0,
+        2425.0
       ],
       "road_id": null,
       "width_m": 3.0,
-      "y": 26.0,
+      "y": 42.8,
       "zone_id": "dungeon-kiln-cellar"
     },
     {
@@ -4211,6 +4211,22 @@
       "zone_id": "town-lantern-hollow"
     },
     {
+      "compass": "NW",
+      "heading_deg": 270.0,
+      "id": "town-lantern-hollow:gate-kiln-cellar",
+      "kind": "stair",
+      "pair": "dungeon-kiln-cellar:gate-forge-stair",
+      "pair_kind": "gate",
+      "pos": [
+        3040.0,
+        2425.0
+      ],
+      "road_id": null,
+      "width_m": 4.0,
+      "y": 42.8,
+      "zone_id": "town-lantern-hollow"
+    },
+    {
       "compass": "N",
       "heading_deg": 338.99,
       "id": "town-lantern-hollow:gate-north",
@@ -4246,15 +4262,15 @@
       "compass": "W",
       "heading_deg": 270.0,
       "id": "town-lantern-hollow:gate-west-water",
-      "kind": "stair",
-      "pair": "dungeon-kiln-cellar:gate-cliff-stair",
-      "pair_kind": "gate",
+      "kind": "bridge",
+      "pair": "hearthbloom-great-lake",
+      "pair_kind": "lake",
       "pos": [
         2970.0,
         2480.0
       ],
       "road_id": null,
-      "width_m": 4.0,
+      "width_m": 12.0,
       "y": 26.0,
       "zone_id": "town-lantern-hollow"
     },
@@ -5467,6 +5483,48 @@
             2708.2,
             2563.9
           ]
+        ],
+        [
+          [
+            2930.0,
+            2472.0
+          ],
+          [
+            2922.0,
+            2454.0
+          ],
+          [
+            2902.0,
+            2444.0
+          ],
+          [
+            2876.0,
+            2446.0
+          ],
+          [
+            2858.0,
+            2462.0
+          ],
+          [
+            2854.0,
+            2484.0
+          ],
+          [
+            2866.0,
+            2504.0
+          ],
+          [
+            2890.0,
+            2514.0
+          ],
+          [
+            2916.0,
+            2508.0
+          ],
+          [
+            2930.0,
+            2492.0
+          ]
         ]
       ],
       "polygon": [
@@ -6087,16 +6145,8 @@
           2455.0
         ],
         [
-          2934.0,
-          2451.0
-        ],
-        [
-          2920.0,
+          2970.0,
           2480.0
-        ],
-        [
-          2934.0,
-          2509.0
         ],
         [
           2972.0,
@@ -7239,7 +7289,7 @@
   "lineage": {
     "edit_ops_sha256": [
       "fadafa45aa1beebc292e9e2a550d1a7681fa43dcd73245a41af29a2c61258651",
-      "cc602aa6bb123c322259bb30ee82035295d5d04b8c53fd7b53d27e45775f8a47",
+      "9c4d0444969fabdf031c69fbb966549a86109e1740b872eade0d11a4f88906c8",
       "33c2059c43e717b0b3125f800bca1e329bb9d702dad924e4fc48fcd13cb86e13",
       "1ac47dca833a293fa6c0921f0356f44109e21c5c34ba434669df64ee9ec2dd99"
     ],
@@ -19991,18 +20041,30 @@
         },
         {
           "from_index": 31,
-          "kind": "shared",
-          "shared_with": "dungeon-kiln-cellar",
+          "kind": "shore",
+          "shared_with": null,
           "to_index": 33
         },
         {
           "from_index": 33,
           "kind": "cliff",
           "shared_with": null,
-          "to_index": 39
+          "to_index": 34
         },
         {
-          "from_index": 39,
+          "from_index": 34,
+          "kind": "shared",
+          "shared_with": "dungeon-kiln-cellar",
+          "to_index": 37
+        },
+        {
+          "from_index": 37,
+          "kind": "cliff",
+          "shared_with": null,
+          "to_index": 41
+        },
+        {
+          "from_index": 41,
           "kind": "wall",
           "shared_with": null,
           "to_index": 14
@@ -20148,6 +20210,14 @@
         [
           2978.5,
           2435.0
+        ],
+        [
+          3040.0,
+          2440.0
+        ],
+        [
+          3040.0,
+          2405.0
         ],
         [
           2985.1,
@@ -20386,52 +20456,44 @@
     },
     {
       "anchor": [
-        2946.0,
-        2480.0
+        3030.0,
+        2425.0
       ],
       "datum": {
-        "anchor_y": 26.0,
+        "anchor_y": 42.8,
         "water_y": 24.8
       },
       "district_id": "district-teacup-meadows",
       "edges": [
         {
           "from_index": 0,
-          "kind": "shared",
-          "shared_with": "town-lantern-hollow",
-          "to_index": 2
+          "kind": "cliff",
+          "shared_with": null,
+          "to_index": 1
         },
         {
-          "from_index": 2,
-          "kind": "shore",
-          "shared_with": null,
+          "from_index": 1,
+          "kind": "shared",
+          "shared_with": "town-lantern-hollow",
           "to_index": 0
         }
       ],
       "footprint": [
         [
-          2972.0,
-          2455.0
+          2978.5,
+          2435.0
         ],
         [
-          2970.0,
-          2480.0
+          2985.1,
+          2412.0
         ],
         [
-          2972.0,
-          2505.0
+          3040.0,
+          2405.0
         ],
         [
-          2934.0,
-          2509.0
-        ],
-        [
-          2920.0,
-          2480.0
-        ],
-        [
-          2934.0,
-          2451.0
+          3040.0,
+          2440.0
         ]
       ],
       "id": "dungeon-kiln-cellar",
