@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using AtlasWorld.Client.Content;
 
 namespace AtlasWorld.Client.World
 {
@@ -109,8 +110,34 @@ namespace AtlasWorld.Client.World
             return instance;
         }
 
+        /// <summary>
+        /// A manifest weapon with a <c>grip_main</c> marker: the grip sits exactly on the hand socket, at scale 1 (never
+        /// CatalogScaleFactor). No bespoke scene or no grip_main: refused with one error, nothing left in the hand.
+        /// </summary>
+        public Node3D? EquipByManifestId(string manifestId)
+        {
+            ResolveTier tier = ResolveTier.Capsule;
+            PackedScene? scene = AssetRegistry.Instance?.Resolve(manifestId, out tier);
+            Node3D? weapon = scene != null && tier == ResolveTier.Bespoke ? Equip(scene) : null;
+            if (weapon?.FindChild("grip_main", true, false) is not Node3D grip)
+            {
+                Unequip();
+                GD.PushError($"WeaponSocket: '{manifestId}' {(weapon == null ? "did not load" : "has no grip_main")}; not equipped.");
+                return null;
+            }
+            Transform3D gripInWeapon = Transform3D.Identity;
+            for (Node? n = grip; n != null && n != weapon; n = n.GetParent())
+            {
+                if (n is Node3D q)
+                    gripInWeapon = q.Transform * gripInWeapon;
+            }
+            weapon.Transform = gripInWeapon.AffineInverse();
+            return weapon;
+        }
+
         public void Unequip()
         {
+            Attachment ??= FindSocket(_modelRoot);
             if (Attachment != null && GodotObject.IsInstanceValid(Attachment))
                 ClearChildren(Attachment);
             Equipped = null;

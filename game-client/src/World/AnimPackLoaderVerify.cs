@@ -105,6 +105,41 @@ namespace AtlasWorld.Client.World
                 T("strict: extra field at root", cp, G, "{\"version\": 2, " + J.TrimStart()[1..], "contract: extra field version");
                 T("adversarial: lengthSec 10.0005", cp, G, R("\"lengthSec\": 10.0,", "\"lengthSec\": 10.0005,"), "contract: Idle lengthSec");
                 T("adversarial: tracks 53.0", cp, G, R("\"tracks\": 53,", "\"tracks\": 53.0,"), "contract: Idle tracks");
+
+                // A non-bone track inside the real file's clips, same track count: refused by name, never loaded.
+                void NonBone(string n, string want, Action<Animation> mutate)
+                {
+                    cases++;
+                    var doc = new GltfDocument();
+                    var state = new GltfState();
+                    Node? root = doc.AppendFromBuffer(FileAccess.GetFileAsBytes(cp), "", state) == Error.Ok ? doc.GenerateScene(state, 30, false, false) : null;
+                    string r = "parse";
+                    AnimationLibrary? l = null;
+                    try
+                    {
+                        if (root?.FindChildren("*", "AnimationPlayer", true, false) is { Count: 1 } ps)
+                        {
+                            var src = (AnimationPlayer)ps[0];
+                            int before = src.GetAnimation("Idle").GetTrackCount();
+                            mutate(src.GetAnimation("Idle"));
+                            if (src.GetAnimation("Idle").GetTrackCount() != before) r = "control changed the track count";
+                            else l = HumanoidAnimPack.BuildFrom(src, out r);
+                        }
+                    }
+                    catch (Exception e) { r = "THREW " + e.GetType().Name; }
+                    finally { root?.Free(); }
+                    bool ok = l == null && r == want;
+                    if (!ok) bad++;
+                    GD.Print($"{Tag} {(ok ? "ok  " : "FAIL")} {n} -> {(l == null ? "refused" : "9 clips")}, reason={r}{(ok ? "" : $" (wanted {want})")}");
+                }
+                NonBone("non-bone track: Idle rotation track moved onto node Prop", "bone Idle Prop", a => a.TrackSetPath(0, "Prop"));
+                NonBone("non-bone track: Idle track replaced by a value track", "track-type Idle Value", a =>
+                {
+                    a.RemoveTrack(0);
+                    int t = a.AddTrack(Animation.TrackType.Value);
+                    a.TrackSetPath(t, "Prop:visible");
+                    a.TrackInsertKey(t, 0.0, true);
+                });
             }
             catch (Exception e)
             {

@@ -79,6 +79,15 @@ namespace AtlasWorld.Client
         private float _dashDuration = 0f;
         private float _attackAnimHoldSec = 0f;
         private bool _wasMovingLastFrame = false;
+        /// Combat stance timer: 6 s after our last attack or an incoming hit.
+        private float _combatStanceSec = 0f;
+        private bool _playerWasAlive = true;
+        /// Why the elf hero was not built ("ok" when she was; "not asked for" when ATLAS_PLAYER_KEY chose another avatar).
+        public string HeroReason { get; private set; } = "";
+        /// False only when the server state is known and says dead, outside Peaceful Mode (which hides server damage, as the HP bar does).
+        private bool PlayerAlive => _peacefulNoMonsters || _entityManager is not { HasOwnPlayerState: true, OwnPlayerAlive: false };
+        /// Input may act only when alive AND the revival frame has been processed.
+        private bool PlayerCanAct => PlayerAlive && _playerWasAlive;
         private bool _autoApproachAttackPending = false;
         private bool _autoCombatEnabled = false;
         private bool _peacefulNoMonsters = true;
@@ -87,6 +96,7 @@ namespace AtlasWorld.Client
         private const int MaxSp = 3200;
         private float _spRegenAccum = 0f;
         private float _respawnRequestCooldownSec = 0f;
+        private const float CombatStanceHoldSec = 6f;
 
         // Quest progression state
         private Label? _questTitleLabel;
@@ -210,6 +220,28 @@ namespace AtlasWorld.Client
                 GetTree().Quit(code);
                 return;
             }
+            // F-440 hero probe: the parent runs no game and starts one child process per case; a child runs the real scene
+            // with its one fault set before the hero is built.
+            if (HeroM1aVerify.Requested())
+            {
+                if (!HeroM1aVerify.IsChild)
+                {
+                    SetProcess(false);
+                    SetPhysicsProcess(false);
+                    SetProcessInput(false);
+                    SetProcessUnhandledInput(false);
+                    AddChild(new HeroM1aVerify { Name = "HeroM1aVerify" });
+                    return;
+                }
+                HeroM1aVerify.ApplyCaseSeams();
+                AddChild(new HeroM1aVerify { Name = "HeroM1aVerify" });
+            }
+            // Live fight test (ATLAS_LIVE_DRIVE=1): the driver runs first and owns its timing; the logger runs last and only reads.
+            if (HeroLiveDriver.Requested())
+            {
+                AddChild(new HeroLiveDriver { Name = "HeroLiveDriver" });
+                AddChild(new HeroStateLog { Name = "HeroStateLog" });
+            }
             if (OS.GetEnvironment("ATLAS_VERIFY_ANIM_PACK") == "1")
             {
                 SetPhysicsProcess(false);
@@ -316,22 +348,42 @@ namespace AtlasWorld.Client
             // 2. Initialize Player Avatar & AnimationController from internal library
             string activeMapId = ResolveMapId(OS.GetEnvironment("ATLAS_MAP_ID"));
             _activeMapId = activeMapId;
-            bool useMaroGirlAvatar = activeMapId == "maro-bell" ||
-                OS.GetEnvironment("ATLAS_PLAYER_KEY") == PipelineCharVerify.MaroGirlKey;
-            string avatarKey = useMaroGirlAvatar ? PipelineCharVerify.MaroGirlKey : "player";
+            string requestedPlayerKey = OS.GetEnvironment("ATLAS_PLAYER_KEY");
+            // The old hero, unchanged: Maro Bell always used the Maro girl.
+            bool useMaroGirlAvatar = activeMapId == "maro-bell" || requestedPlayerKey == PipelineCharVerify.MaroGirlKey;
+            // All or nothing: the complete elf hero (ATLAS_PLAYER_KEY unset, every map), or the complete old hero plus one named reason.
+            Node3D? hero = null;
+            HeroReason = "not asked for";
+            if (PlayerAvatar != null && requestedPlayerKey == "")
+            {
+                hero = HeroAssembly.TryBuild(out string heroReason);
+                HeroReason = heroReason;
+                if (hero == null)
+                    GD.PushError($"[Hero] refused: {heroReason}; using the old hero");
+            }
+            string avatarKey = hero != null ? HeroAssembly.Body : useMaroGirlAvatar ? PipelineCharVerify.MaroGirlKey : "player";
             Node3D? activeAvatarModel = PlayerAvatar;
-            if (PlayerAvatar != null && AssetRegistry.Instance != null)
+            if (PlayerAvatar != null && hero != null)
+            {
+                ClearPlayerAvatarModel();
+                foreach (Node part in hero.GetChildren())
+                {
+                    hero.RemoveChild(part);
+                    PlayerAvatar.AddChild(part);
+                }
+                hero.Free();
+                activeAvatarModel = PlayerAvatar.GetNode<Node3D>("AvatarModel");
+                EquipmentWardrobeModal?.SetWorn("armor", HeroAssembly.Outfit);
+                EquipmentWardrobeModal?.SetWorn("hair", HeroAssembly.Hair);
+                EquipmentWardrobeModal?.SetWorn("weapon", HeroAssembly.Sword);
+                EnsurePlayerDropShadow(PlayerAvatar);
+            }
+            else if (PlayerAvatar != null && AssetRegistry.Instance != null)
             {
                 PackedScene avatarScene = AssetRegistry.Instance.Resolve(avatarKey, out ResolveTier avatarTier);
                 if (avatarTier == ResolveTier.Bespoke && avatarScene.Instantiate() is Node3D avatarNode)
                 {
-                    foreach (Node child in PlayerAvatar.GetChildren())
-                    {
-                        if (child.Name == "DropShadow")
-                            continue;
-                        PlayerAvatar.RemoveChild(child);
-                        child.QueueFree();
-                    }
+                    ClearPlayerAvatarModel();
                     avatarNode.Name = "AvatarModel";
                     avatarNode.Transform = Transform3D.Identity;
                     PlayerAvatar.AddChild(avatarNode);
@@ -1035,6 +1087,17 @@ namespace AtlasWorld.Client
             _playerAnimController.Update(isAlive: true, velocity: Vector3.Zero, isAttacking: false);
             bool ok = nanCount == 0 && maxAngleDeg <= 75.0f && maxStepJumpDeg <= 45.0f && secBones.Count > 0;
             GD.Print($"[MainSceneSpringBounds] sec_bones={secBones.Count} nan={nanCount} max_deflect_deg={maxAngleDeg:F2} max_step_jump_deg={maxStepJumpDeg:F2} {(ok ? "PASS" : "FAIL")}");
+        }
+
+        private void ClearPlayerAvatarModel()
+        {
+            foreach (Node child in PlayerAvatar!.GetChildren())
+            {
+                if (child.Name == "DropShadow")
+                    continue;
+                PlayerAvatar.RemoveChild(child);
+                child.QueueFree();
+            }
         }
 
         private static void EnsurePlayerDropShadow(Node3D avatarRoot)
@@ -1977,6 +2040,9 @@ namespace AtlasWorld.Client
                             continue;
                         }
 
+                        if (PlayerAlive)
+                            _combatStanceSec = CombatStanceHoldSec;
+                        _playerAnimController?.HitReaction();
                         Vector3 headWorldPos = PlayerAvatar.GlobalPosition + new Vector3(0f, 2.1f, 0f);
                         if (MainCamera.IsPositionBehind(headWorldPos))
                             continue;
@@ -2092,6 +2158,12 @@ namespace AtlasWorld.Client
                 _attackAnimHoldSec -= dt;
             }
 
+            if (StepPlayerLife(dt))
+            {
+                UpdateFollowCamera(dt);
+                return;
+            }
+
             // Suppress movement while typing in Chat or when a modal/shell captures input
             var focusOwner = GetViewport()?.GuiGetFocusOwner();
             if (focusOwner is LineEdit or TextEdit || MetaGateway.CapturesInput)
@@ -2104,7 +2176,7 @@ namespace AtlasWorld.Client
                 }
                 if (_attackAnimHoldSec <= 0f)
                 {
-                    _playerAnimController?.Update(isAlive: true, velocity: Vector3.Zero, isAttacking: false);
+                    _playerAnimController?.Update(isAlive: PlayerAlive, velocity: Vector3.Zero, isAttacking: false);
                 }
                 return;
             }
@@ -2283,7 +2355,7 @@ namespace AtlasWorld.Client
 
                 // Always allow movement to interrupt any completed or ongoing attack hold so the character never feels frozen!
                 _attackAnimHoldSec = 0f;
-                _playerAnimController?.Update(isAlive: true, velocity: velocity, isAttacking: false);
+                _playerAnimController?.Update(isAlive: PlayerAlive, velocity: velocity, isAttacking: false);
 
                 // Stream FlatBuffers movement intent to server-rs
                 var (targetId, targetX, targetY) = ResolveServerAimTarget();
@@ -2343,7 +2415,7 @@ namespace AtlasWorld.Client
 
                 if (_attackAnimHoldSec <= 0f)
                 {
-                    _playerAnimController?.Update(isAlive: true, velocity: Vector3.Zero, isAttacking: false);
+                    _playerAnimController?.Update(isAlive: PlayerAlive, velocity: Vector3.Zero, isAttacking: false);
                 }
             }
 
@@ -2368,6 +2440,43 @@ namespace AtlasWorld.Client
                 }
             }
 
+            UpdateFollowCamera(dt);
+        }
+
+        /// <summary>Death wins over modal, hold, auto and manual input. True while dead and on the first live frame.</summary>
+        private bool StepPlayerLife(float dt)
+        {
+            bool alive = PlayerAlive;
+            bool revived = alive && !_playerWasAlive;
+            if (alive != _playerWasAlive)
+            {
+                _playerWasAlive = alive;
+                _combatStanceSec = 0f;
+                _attackAnimHoldSec = 0f;
+                _dashDuration = 0f;
+                _autoAttackTimerSec = 0f;
+                _autoApproachAttackPending = false;
+                _touchMoveIntent = Vector2.Zero;
+            }
+            _combatStanceSec = Mathf.Max(0f, _combatStanceSec - dt);
+            if (_playerAnimController != null)
+                _playerAnimController.InCombat = alive && _combatStanceSec > 0f;
+            if (alive && !revived)
+                return false;
+            // Dead, or the first live frame: no input is read, one stop is sent, the pose is Death or a still Idle.
+            if (_wasMovingLastFrame)
+            {
+                _wasMovingLastFrame = false;
+                Connection?.SendInput(0f, 0f);
+            }
+            _entityManager?.SetLocalMoveHeld(false);
+            _playerAnimController?.Update(isAlive: alive, velocity: Vector3.Zero);
+            _playerAnimController?.StepSecondarySprings(dt);
+            return true;
+        }
+
+        private void UpdateFollowCamera(float dt)
+        {
             // Smooth spherical follow camera & Smart Auto-Transparent Camera Occlusion Fader + Roof Cutaway
             if (MainCamera != null && PlayerAvatar != null)
             {
@@ -2414,6 +2523,8 @@ namespace AtlasWorld.Client
 
         private void TriggerAttack()
         {
+            if (!PlayerCanAct)
+                return;
             // Ensure we have a target locked if live server mobs exist
             if (string.IsNullOrEmpty(_selectedServerTargetId) && _entityManager != null && _entityManager.Count > 0)
             {
@@ -2441,7 +2552,10 @@ namespace AtlasWorld.Client
 
         private void ExecuteMeleeSwing()
         {
+            if (!PlayerCanAct)
+                return;
             GD.Print("[VerticalSliceRoot] Attack triggered!");
+            _combatStanceSec = CombatStanceHoldSec;
             _attackAnimHoldSec = 0.55f;
 
             // Face currently selected target monster when attacking
@@ -2462,11 +2576,11 @@ namespace AtlasWorld.Client
                 {
                     _playerAnimController.Attack();
                     Vector3 moveVel = _wasMovingLastFrame ? new Vector3(0f, 0f, _playerSpeed) : Vector3.Zero;
-                    _playerAnimController.Update(isAlive: true, velocity: moveVel, isAttacking: true);
+                    _playerAnimController.Update(isAlive: PlayerAlive, velocity: moveVel, isAttacking: true);
                 }
                 else
                 {
-                    _playerAnimController.Update(isAlive: true, velocity: Vector3.Zero, isAttacking: true);
+                    _playerAnimController.Update(isAlive: PlayerAlive, velocity: Vector3.Zero, isAttacking: true);
                 }
             }
             AudioRegistry.Instance?.Play("sfx:attack", PlayerAvatar?.GlobalPosition ?? Vector3.Zero);
@@ -2490,6 +2604,8 @@ namespace AtlasWorld.Client
 
         private void TriggerDash()
         {
+            if (!PlayerCanAct)
+                return;
             GD.Print("[VerticalSliceRoot] Dash triggered!");
             _autoApproachAttackPending = false;
             _dashDuration = 0.30f;
@@ -2512,6 +2628,8 @@ namespace AtlasWorld.Client
 
         private void TriggerSkill(int slot)
         {
+            if (!PlayerCanAct)
+                return;
             var skills = _growth.GetCurrentJobSkills();
             var skill = skills[Math.Clamp(slot - 1, 0, skills.Length - 1)];
 

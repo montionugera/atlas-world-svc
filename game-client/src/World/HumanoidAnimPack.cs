@@ -22,6 +22,71 @@ namespace AtlasWorld.Client.World
             ["Hit"] = new(1.0, 57, false), ["Death"] = new(1.5, 57, false)
         };
 
+        /// The approved library bytes; the manifest's studio-cache rule stores them at studio-cache/<sha>.glb.
+        public const string LibrarySha = "3c9a7f6ce030862b1810e0b6edd568ee566d437ee727b3092bbed41920c60f77";
+        public const string ContractPath = "res://assets/characters/animations/humanoid_f_v1.contract.json";
+        public const string PlaybackPath = "res://assets/characters/animations/humanoid_f_v1.playback.json";
+        public static string LibraryPath => $"res://studio-cache/{LibrarySha}.glb";
+
+        /// Test seams, set only by HeroM1aVerify in its own child process before anything loads the library.
+        internal static string? LibraryPathForTest, ShaForTest, ContractPathForTest, PlaybackPathForTest;
+
+        static AnimationLibrary? _shared;
+        static bool _sharedTried;
+        /// Reason of the one shared load: "ok" or why the library was refused. Empty until something asked for it.
+        public static string Reason { get; private set; } = "";
+        /// SHA-256 of the bytes behind the shared library; empty when refused.
+        public static string LoadedSha { get; private set; } = "";
+
+        /// The one 9-clip library every Kevin-driven player shares, or null (one error line) when it was refused.
+        public static AnimationLibrary? Shared()
+        {
+            if (_sharedTried) return _shared;
+            _sharedTried = true;
+            string contractPath = ContractPathForTest ?? ContractPath;
+            string? json = FileAccess.FileExists(contractPath) ? FileAccess.GetFileAsString(contractPath) : null;
+            string sha = ShaForTest ?? LibrarySha;
+            string reason = "contract: missing";
+            _shared = json == null ? null : Load(LibraryPathForTest ?? LibraryPath, sha, json, out reason);
+            Reason = reason;
+            LoadedSha = _shared != null ? sha : "";
+            if (_shared == null) GD.PushError($"[HumanoidAnimPack] unavailable: {reason}; using the old 3-clip library");
+            return _shared;
+        }
+
+        /// Playback speed per clip and the combo chain time, read from PlaybackPath. Unreadable data logs one error and plays at 1.0
+        /// with no chaining; HeroM1aVerify asserts the real values, so that degradation cannot pass the gate.
+        static (IReadOnlyDictionary<string, float> Speeds, double ChainAtSec)? _playback;
+
+        /// Parsed once per process (one error line, not one per controller).
+        public static (IReadOnlyDictionary<string, float> Speeds, double ChainAtSec) Playback() => _playback ??= ReadPlayback();
+
+        static (IReadOnlyDictionary<string, float> Speeds, double ChainAtSec) ReadPlayback()
+        {
+            var speeds = new Dictionary<string, float>(StringComparer.Ordinal);
+            try
+            {
+                using var doc = JsonDocument.Parse(FileAccess.GetFileAsString(PlaybackPathForTest ?? PlaybackPath));
+                double chain = doc.RootElement.GetProperty("chainAtSec").GetDouble();
+                foreach (JsonProperty c in doc.RootElement.GetProperty("clips").EnumerateObject())
+                {
+                    if (!Table.ContainsKey(c.Name)) throw new InvalidOperationException($"unknown clip {c.Name}");
+                    float speed = (float)c.Value.GetProperty("speed").GetDouble();
+                    if (!(speed > 0f && float.IsFinite(speed))) throw new InvalidOperationException($"{c.Name} speed");
+                    speeds[c.Name] = speed;
+                }
+                if (!(chain > 0 && double.IsFinite(chain))) throw new InvalidOperationException("chainAtSec");
+                foreach (string clip in KevinProfileRetargetModifier.LibraryAttackClips)
+                    if (!speeds.ContainsKey(clip)) throw new InvalidOperationException($"{clip} has no speed");
+                return (speeds, chain);
+            }
+            catch (Exception e)
+            {
+                GD.PushError($"[HumanoidAnimPack] playback data unreadable ({e.GetType().Name}: {e.Message}); speed 1.0, no chaining");
+                return (new Dictionary<string, float>(), 0.0);
+            }
+        }
+
         static readonly UTF8Encoding StrictUtf8 = new(false, true);
         static readonly string[] ClipFields = { "lengthSec", "tracks", "loop" };
 
@@ -101,7 +166,17 @@ namespace AtlasWorld.Client.World
                 if (root == null) { reason = "parse"; return null; }
                 var players = root.FindChildren("*", "AnimationPlayer", true, false);
                 if (players.Count != 1) { reason = "player-count"; return null; }
-                var src = (AnimationPlayer)players[0];
+                return BuildFrom((AnimationPlayer)players[0], out reason);
+            }
+            catch (Exception e) { reason = "unexpected " + e.GetType().Name; return null; }
+            finally { root?.Free(); }
+        }
+
+        /// The checks after parsing: exact clip set, length, track count, and only bone transform tracks on profile bones.
+        internal static AnimationLibrary? BuildFrom(AnimationPlayer src, out string reason)
+        {
+            try
+            {
                 var got = src.GetAnimationList().Select(x => x.ToString()).ToHashSet();
                 if (!got.SetEquals(Table.Keys)) { reason = "clip-set " + string.Join(",", got.Except(Table.Keys).Select(x => "+" + x).Concat(Table.Keys.Except(got).Select(x => "-" + x))); return null; }
                 using var profile = new SkeletonProfileHumanoid();
@@ -127,7 +202,6 @@ namespace AtlasWorld.Client.World
                 return lib;
             }
             catch (Exception e) { reason = "unexpected " + e.GetType().Name; return null; }
-            finally { root?.Free(); }
         }
     }
 }

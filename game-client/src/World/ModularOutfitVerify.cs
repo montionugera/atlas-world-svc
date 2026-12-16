@@ -270,7 +270,7 @@ namespace AtlasWorld.Client.World
             using (FileAccess? f = FileAccess.Open(fixture, FileAccess.ModeFlags.Write))
             {
                 f?.StoreString("{\"version\":2,\"entries\":{" +
-                    "\"outfit:elf_f_silvercrest_vanguard\":{\"scene\":\"res://studio-cache/elf_f_silvercrest_vanguard.glb\",\"kind\":\"wholeBodyOutfit\",\"tier\":\"bespoke\"}," +
+                    "\"outfit:elf_f_silvercrest_vanguard\":{\"scene\":\"res://studio-cache/a76587e383e099c96db2d6d40e59bfbb6883d54a2dc162e4d368c2d933aea03e.glb\",\"kind\":\"wholeBodyOutfit\",\"tier\":\"bespoke\"}," +
                     "\"outfit:gone\":{\"scene\":\"res://studio-cache/f381_missing.glb\",\"kind\":\"wholeBodyOutfit\",\"tier\":\"bespoke\"}}}");
             }
             var reg = new AssetRegistry();
@@ -279,10 +279,10 @@ namespace AtlasWorld.Client.World
                 reg.LoadManifest(fixture);
                 PackedScene? hit = WardrobeModal.ResolvePart("outfit:elf_f_silvercrest_vanguard", "res://nowhere.glb", out string src, reg);
                 Report($"registered id resolves through the manifest (source={src})",
-                    hit != null && src == "outfit:elf_f_silvercrest_vanguard" && hit.ResourcePath.EndsWith("elf_f_silvercrest_vanguard.glb", StringComparison.Ordinal));
+                    hit != null && src == "outfit:elf_f_silvercrest_vanguard" && hit.ResourcePath.EndsWith("a76587e383e099c96db2d6d40e59bfbb6883d54a2dc162e4d368c2d933aea03e.glb", StringComparison.Ordinal));
                 PackedScene? gone = WardrobeModal.ResolvePart("outfit:gone", WardrobeModal.PilotBaseScenePath, out string goneSrc, reg);
                 Report("registered id with an unloadable scene yields null (no capsule, no pilot fallback)", gone == null && goneSrc == "outfit:gone");
-                PackedScene? pilot = WardrobeModal.ResolvePart("outfit:unregistered", "res://studio-cache/elf_f_hearthbloom_scout.glb", out string pilotSrc, reg);
+                PackedScene? pilot = WardrobeModal.ResolvePart("outfit:unregistered", "res://studio-cache/65f11b5c6404660730f3a573950f8656acc37527ef95a4d082f5af8bf76931ce.glb", out string pilotSrc, reg);
                 Report("unregistered id falls back to the pilot cache path", pilot != null && pilotSrc.StartsWith("res://studio-cache/", StringComparison.Ordinal));
             }
             finally
@@ -1459,14 +1459,15 @@ namespace AtlasWorld.Client.World
                 var baked = new List<string>();
                 foreach (AnimationPlayer p in playing)
                 {
-                    if (DrivesSkeleton(p, _master) && LibraryPath(p) != KevinResPath)
+                    if (DrivesSkeleton(p, _master) && LibraryPath(p) != ExpectedLibrary)
                         baked.Add($"{p.GetPath()}:{p.CurrentAnimation}<'{LibraryPath(p)}'");
                 }
                 Metric($"{state}_controller_clip", controller.CurrentClip);
+                Check(CauseFallback, $"{state}: HumanoidAnimPack reason '{HumanoidAnimPack.Reason}' == 'ok'", HumanoidAnimPack.Reason == "ok");
                 Check(CauseFallback, $"{state}: exactly one playing AnimationPlayer drives '{SourceSkeletonName}' with enabled keyed bone tracks (found {drivers.Count}: [{string.Join(",", drivers.ConvertAll(p => (string)p.GetPath()))}])",
                     drivers.Count == 1);
-                bool clipOk = driver != null && anim != null && BareClip(name) == clip && library == KevinResPath;
-                Check(CauseFallback, $"{state}: actually played clip '{name}' == '{clip}' from AnimationLibrary.ResourcePath '{library}' == '{KevinResPath}'", clipOk);
+                bool clipOk = driver != null && anim != null && BareClip(name) == clip && library == ExpectedLibrary;
+                Check(CauseFallback, $"{state}: actually played clip '{name}' == '{clip}' from library '{library}' == '{ExpectedLibrary}' (HumanoidAnimPack reason '{HumanoidAnimPack.Reason}')", clipOk);
                 Check(CauseFallback, $"{state}: no other playing player drives MasterSkeleton with enabled tracks from a non-.res library (baked=[{string.Join(",", baked)}])", baked.Count == 0);
                 if (driver != null)
                 {
@@ -2261,14 +2262,22 @@ namespace AtlasWorld.Client.World
 
         private static string BareClip(string name) => name.Contains('/') ? name[(name.LastIndexOf('/') + 1)..] : name;
 
+        /// <summary>The HumanoidAnimPack library is built from bytes (no ResourcePath), so it is named by the SHA it was loaded from.</summary>
         private static string LibraryPath(AnimationPlayer p)
         {
             string current = p.CurrentAnimation;
             if (string.IsNullOrEmpty(current) || !p.HasAnimation(current))
                 return "";
             StringName lib = p.FindAnimationLibrary(p.GetAnimation(current));
-            return p.HasAnimationLibrary(lib) ? p.GetAnimationLibrary(lib).ResourcePath : "";
+            if (!p.HasAnimationLibrary(lib))
+                return "";
+            AnimationLibrary l = p.GetAnimationLibrary(lib);
+            return l == HumanoidAnimPack.Shared() ? PackLabel(HumanoidAnimPack.LoadedSha) : l.ResourcePath;
         }
+
+        private static string PackLabel(string sha) => $"HumanoidAnimPack@{sha}";
+        /// <summary>Always the 9-clip library: a refused pack (the old .res fallback) is a failure here, never a pass.</summary>
+        private static string ExpectedLibrary => PackLabel(HumanoidAnimPack.LibrarySha);
 
         private static bool DrivesSkeleton(AnimationPlayer p, Skeleton3D skel)
         {

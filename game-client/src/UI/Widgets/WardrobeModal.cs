@@ -69,7 +69,7 @@ namespace AtlasWorld.Client.UI.Widgets
 
         /// <summary>Pull-only female-elf pilot base (W2A); tracked scenes never reference studio-cache (Guard W).</summary>
         public const string PilotBaseScenePath = "res://studio-cache/char_elf_f_base.glb";
-        public const string PilotBaseManifestId = "char:elf_f_base";
+        public const string PilotBaseManifestId = "char_elf_f_base";
         public const string FallbackBaseScenePath = "res://studio-cache/ea2829d7c7e95a31010276acea48363a6bb8c997a8bfc1f307f29db0e03b85f9.glb";
         public const string PreviewModelName = "PreviewModel";
 
@@ -616,6 +616,11 @@ namespace AtlasWorld.Client.UI.Widgets
             if (avatarRoot == null || !GodotObject.IsInstanceValid(avatarRoot))
                 return;
 
+            if (itemId.StartsWith("weapon:", StringComparison.Ordinal))
+            {
+                new WeaponSocket(avatarRoot).EquipByManifestId(itemId);
+                return;
+            }
             if (WeaponKeys.TryGetValue(itemId, out string? weaponKey))
             {
                 new WeaponSocket(avatarRoot).EquipByKey(weaponKey);
@@ -694,8 +699,30 @@ namespace AtlasWorld.Client.UI.Widgets
             EyebrowOverlayChanged?.Invoke(overlay, tint);
         }
 
+        /// <summary>Records what the hero wears, so the preview opens with the same look. Equip writes the same record.</summary>
+        public void SetWorn(string slot, string itemId) => _equippedSlots[slot] = itemId;
+
+        /// <summary>Preview = what is worn. Also drops anything that was only tried on.</summary>
+        private void ShowWornOnPreview()
+        {
+            if (PreviewAvatar == null)
+                return;
+            foreach (string slot in new[] { "armor", "hair", "accessory" })
+            {
+                if (!_equippedSlots.ContainsKey(slot))
+                    ModularAvatarAssembler.For(PreviewAvatar)?.Unequip(slot);
+            }
+            if (!_equippedSlots.ContainsKey("weapon"))
+                new WeaponSocket(PreviewAvatar).Unequip();
+            foreach (string itemId in _equippedSlots.Values)
+                AttachEquipmentToAvatar(PreviewAvatar, itemId);
+            EntityView.ApplyAnimeToonShading(PreviewAvatar, EntityKind.Player);
+            ReapplyFaceCustomization();
+        }
+
         public void Open()
         {
+            ShowWornOnPreview();
             RefreshGrowthDisplay();
             SetVisible(true);
             MetaGateway.CapturesInput = true;
