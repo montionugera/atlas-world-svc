@@ -73,6 +73,7 @@ namespace AtlasWorld.Client
         private Vector2 _touchMoveIntent = Vector2.Zero;
         private float _basePlayerSpeed = 3.0f; // F-184: player run is 3 m/s (server SPEED_SCALE 0.15 of the old 20)
         private float _playerSpeed = 3.0f;
+        private float _animVelocityScale = 2.0f;
         private float _meleeRangeWorld = MeleeAttackRangeWorld;
         private float _customSafeInset = 18.0f;
         private float _actionClusterScale = 1.0f;
@@ -242,6 +243,8 @@ namespace AtlasWorld.Client
                 AddChild(new HeroLiveDriver { Name = "HeroLiveDriver" });
                 AddChild(new HeroStateLog { Name = "HeroStateLog" });
             }
+            if (HeroClipADriver.Requested())
+                AddChild(new HeroClipADriver { Name = "HeroClipADriver" });
             if (OS.GetEnvironment("ATLAS_VERIFY_ANIM_PACK") == "1")
             {
                 SetPhysicsProcess(false);
@@ -427,18 +430,8 @@ namespace AtlasWorld.Client
                 _playerAnimController.Tick(0.0);
                 AlignAvatarModelToGround(PlayerAvatar, activeAvatarModel);
 
-                // Also ensure Wardrobe PreviewAvatar loops its Idle animation and uses anime cel-shading
                 if (EquipmentWardrobeModal?.PreviewAvatar != null)
-                {
                     EntityView.ApplyAnimeToonShading(EquipmentWardrobeModal.PreviewAvatar, EntityKind.Player);
-                    var previewAnim = EquipmentWardrobeModal.PreviewAvatar.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
-                    string previewIdle = previewAnim?.HasAnimation("Idle") == true ? "Idle" : "idle";
-                    if (previewAnim != null && previewAnim.HasAnimation(previewIdle))
-                    {
-                        SetClipLoop(previewAnim, previewIdle, Animation.LoopModeEnum.Linear);
-                        previewAnim.Play(previewIdle);
-                    }
-                }
             }
 
             // 3. Populate Stylized Meadow Foliage Ring via On-Demand MapChunkStreamer, Day/Night World Clock & Spawn 3D World Monsters
@@ -2307,7 +2300,7 @@ namespace AtlasWorld.Client
             if (isMoving && PlayerAvatar != null)
             {
                 Vector3 normDir = direction.Normalized();
-                Vector3 velocity = normDir * (_playerSpeed * 2.0f);
+                Vector3 velocity = normDir * (_playerSpeed * _animVelocityScale);
                 float curX = PlayerAvatar.Position.X;
                 float curY = PlayerAvatar.Position.Y;
                 float curZ = PlayerAvatar.Position.Z;

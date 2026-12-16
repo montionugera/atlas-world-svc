@@ -528,6 +528,13 @@ namespace AtlasWorld.Client.World
             var qs = MasterSkeleton(q);
             float pm = await Motion(q, qs, 90);
             T("preview plays its idle", pm > 1, $"bones moved {pm:F0} mm");
+            void Idle(string when)
+            {
+                var ap = q.FindChild(KevinProfileRetargetModifier.SourcePlayerName, true, false) as AnimationPlayer;
+                bool ok = ap != null && ap.IsPlaying() && ap.CurrentAnimation == "Idle";
+                T($"preview is playing Idle, not the bind pose ({when})", ok, ap == null ? "no animation player" : $"playing={ap.IsPlaying()} clip='{ap.CurrentAnimation}'");
+            }
+            Idle("first open");
             foreach (var (tab, card) in new[] { (m.TabArmor, "Silvercrest Vanguard"), (m.TabArmor, "Lunar Glaze Singer Robe"), (m.TabHair, "Adventurer Cut"), (m.TabHair, "Glaze Singer Bob"), (m.TabArmor, "Hearthbloom Explorer") })
             {
                 string a = Look(P), b = Look(q);
@@ -537,6 +544,7 @@ namespace AtlasWorld.Client.World
                 await Click(m.EquipBtn);
                 string ea = Look(P), eb = Look(q);
                 T($"{card}: try on changes only the preview, equip changes both", ta == a && tb != b && ea == tb && eb == tb, $"hero {ea} | preview {eb}");
+                Idle("after " + card);
             }
             T("back to the start look", Look(P) == start && Look(q) == start, Look(P));
             T("back to the start meshes and exact vertex counts", Signature() == startSig, Signature());

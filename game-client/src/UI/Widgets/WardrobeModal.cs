@@ -39,6 +39,7 @@ namespace AtlasWorld.Client.UI.Widgets
         [Export] public Button TabHair = null!;
         [Export] public Button TabSets = null!;
 
+        private AnimationController? _previewAnim;
         private string _activeCategory = "weapons";
         private string? _selectedItemId = null;
         private readonly Dictionary<string, string> _equippedSlots = new();
@@ -718,6 +719,19 @@ namespace AtlasWorld.Client.UI.Widgets
                 AttachEquipmentToAvatar(PreviewAvatar, itemId);
             EntityView.ApplyAnimeToonShading(PreviewAvatar, EntityKind.Player);
             ReapplyFaceCustomization();
+            PlayPreviewIdle();
+        }
+
+        // The elf base ships no clips of its own: without a controller it stays in its bind pose.
+        private void PlayPreviewIdle()
+        {
+            if (_previewAnim == null && PreviewAvatar.GetNodeOrNull<Node3D>(PreviewModelName) is { } model)
+            {
+                _previewAnim = new AnimationController(model,
+                    AssetRegistry.Instance?.ResolveAnimOverrides(HeroAssembly.Body),
+                    AssetRegistry.Instance?.ResolveAnimVariants(HeroAssembly.Body));
+            }
+            _previewAnim?.Update(isAlive: true, velocity: Vector3.Zero);
         }
 
         public void Open()
