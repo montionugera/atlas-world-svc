@@ -1907,7 +1907,9 @@ def test_frozen_maro_bell_replay_fails_l07_and_r08_under_10s(
         "town-lantern-hollow/river_west_reach",
     ]
     assert all("no receiver field and no wet contact" in e for e in zone_errors)
-    assert {k: v["status"] for k, v in rules.items() if v["status"] == "FAIL"} == {"MM-L07": "FAIL", "MM-R08": "FAIL"}
+    # MM-K03 compares the live spatial bundle with the map under test; a frozen map only matches until the live map moves.
+    fails = {k: v["status"] for k, v in rules.items() if v["status"] == "FAIL" and k != "MM-K03"}
+    assert fails == {"MM-L07": "FAIL", "MM-R08": "FAIL"}
 
 
 # map-forge 690b64e folds MM-S04 water, wet contact and level drift into one d1_mm_s04_water row;
