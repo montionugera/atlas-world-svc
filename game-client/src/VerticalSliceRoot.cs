@@ -210,6 +210,12 @@ namespace AtlasWorld.Client
                 GetTree().Quit(code);
                 return;
             }
+            if (OS.GetEnvironment("ATLAS_VERIFY_ANIM_PACK") == "1")
+            {
+                SetPhysicsProcess(false);
+                GetTree().Quit(AnimPackLoaderVerify.Run(this));
+                return;
+            }
             if (OS.GetEnvironment("ATLAS_VERIFY_FACING") == "1")
             {
                 SetPhysicsProcess(false);
