@@ -62,7 +62,7 @@ const APPROVED = {
   Death: { source: "kevin_melee", lengthSec: 1.5, tracks: 57, loop: false },
 };
 const V1_PINS = "tools/anim_pack/anim_pack_humanoid_f_v1.json";
-const V1_CONTRACT = "game-client/assets/characters/animations/humanoid_f_v1.contract.json";
+const V1_CONTRACT = "game-client/assets/data/animations/humanoid_f_v1.contract.json";
 const V1_CS = "game-client/src/World/HumanoidAnimPack.cs";
 
 const withoutSource = (clips) =>

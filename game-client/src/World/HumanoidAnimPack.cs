@@ -24,9 +24,10 @@ namespace AtlasWorld.Client.World
 
         /// The approved library bytes; the manifest's studio-cache rule stores them at studio-cache/<sha>.glb.
         public const string LibrarySha = "3c9a7f6ce030862b1810e0b6edd568ee566d437ee727b3092bbed41920c60f77";
-        public const string ContractPath = "res://assets/characters/animations/humanoid_f_v1.contract.json";
-        public const string PlaybackPath = "res://assets/characters/animations/humanoid_f_v1.playback.json";
-        public static string LibraryPath => $"res://studio-cache/{LibrarySha}.glb";
+        public const string ContractPath = "res://assets/data/animations/humanoid_f_v1.contract.json";
+        public const string PlaybackPath = "res://assets/data/animations/humanoid_f_v1.playback.json";
+        public static string LibraryPath => CachePath(LibrarySha);
+        public static string CachePath(string sha) => "res://studio-cache/" + sha + ".glb";
         /// The library loads only when the asset manifest names exactly these bytes: kind, scene path and pull.sha256.
         public const string ManifestKey = "anim:humanoid_f_v1";
         /// Test and local-dev only (debug builds): a scratch manifest path read instead of the real one. Never a release path.
@@ -61,6 +62,14 @@ namespace AtlasWorld.Client.World
             return _shared;
         }
 
+        /// Test only: writes the real manifest without its ManifestKey entry, if it has one, to path.
+        public static void WriteTestManifestWithoutEntry(string path)
+        {
+            System.Text.Json.Nodes.JsonNode m = System.Text.Json.Nodes.JsonNode.Parse(FileAccess.GetFileAsString(Content.AssetRegistry.DefaultManifestPath))!;
+            m["entries"]!.AsObject().Remove(ManifestKey);
+            System.IO.File.WriteAllText(path, m.ToJsonString());
+        }
+
         /// Test only: writes the real manifest plus a ManifestKey entry with this scene and sha to path, for TestManifestEnv.
         public static void WriteTestManifest(string path, string scene, string sha, string kind = "animationLibrary")
         {
@@ -80,7 +89,10 @@ namespace AtlasWorld.Client.World
             if (json == null) return "unreadable";
             try
             {
-                using var doc = JsonDocument.Parse(json);
+                byte[] utf8 = StrictUtf8.GetBytes(json);
+                using var doc = JsonDocument.Parse(utf8);
+                string structural = CheckTextAndDuplicates(utf8);
+                if (structural != "") return structural;
                 JsonElement root = doc.RootElement;
                 if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("entries", out JsonElement entries) || entries.ValueKind != JsonValueKind.Object ||
                     !entries.TryGetProperty(ManifestKey, out JsonElement e) || e.ValueKind != JsonValueKind.Object) return "missing " + ManifestKey;
@@ -91,6 +103,7 @@ namespace AtlasWorld.Client.World
                 return "";
             }
             catch (JsonException) { return "not valid JSON"; }
+            catch (EncoderFallbackException) { return "invalid text"; }
         }
 
         /// Playback speed per clip and the combo chain time, read from PlaybackPath. Unreadable data logs one error and plays at 1.0

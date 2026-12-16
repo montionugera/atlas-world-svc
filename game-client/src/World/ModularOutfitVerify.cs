@@ -28,6 +28,9 @@ namespace AtlasWorld.Client.World
         private const string VanguardId = "arm_elf_silvercrest_vanguard";
         private const string GlazeSingerId = "arm_elf_glaze_singer";
         private const string CapeletId = "acc_elf_silvercrest_capelet";
+        private const string CapeletManifestId = "acc:elf_silvercrest_capelet";
+        private const string CapeletCachePath = "res://studio-cache/acc_elf_silvercrest_capelet.glb";
+        private int _skipped;
         private const string Eyebrow01 = "res://assets/characters/face/eyebrow_01_soft_arch.png";
         private const string Eyebrow03 = "res://assets/characters/face/eyebrow_03_confident.png";
         private const int MaxHemBones = 12;
@@ -96,7 +99,7 @@ namespace AtlasWorld.Client.World
                     GD.Print($"{Tag} RED_CAUSE {kv.Key} failures={kv.Value}");
             }
             bool pass = _failures == 0;
-            GD.Print(pass ? $"{Tag} MODULAR_OUTFIT_VERIFY RESULT: PASS" : $"{Tag} MODULAR_OUTFIT_VERIFY RESULT: FAIL ({_failures} case(s))");
+            GD.Print(pass ? $"{Tag} MODULAR_OUTFIT_VERIFY RESULT: PASS{(_skipped > 0 ? $" ({_skipped} skipped, see SKIP lines)" : "")}" : $"{Tag} MODULAR_OUTFIT_VERIFY RESULT: FAIL ({_failures} case(s))");
             GetTree().Quit(pass ? 0 : 1);
         }
 
@@ -154,57 +157,71 @@ namespace AtlasWorld.Client.World
             await MotionCheck("attack", 1.2, 0f, weaponSocket, weapon, shieldSocket, shield);
 
             // F-402 W1B: Mount & verify capelet on Spine
-            WardrobeModal.AttachEquipmentToAvatar(_avatar, CapeletId);
-            await NextFrames(2);
-            Node3D? capeletSlot = assembler.GetSlotRoot("accessory");
-            Skeleton3D? capeletSkel = capeletSlot != null ? FindFirst<Skeleton3D>(capeletSlot) : null;
-            int capeBones = CountCapeBones(capeletSkel);
-            Metric("capelet_cape_bones", capeBones.ToString());
-            Report($"capelet mounts on accessory slot with {ExpectedCapeBones} cape bones (found {capeBones})",
-                capeletSlot != null && capeBones == ExpectedCapeBones);
+            if (CapeletAvailable())
+            {
+                WardrobeModal.AttachEquipmentToAvatar(_avatar, CapeletId);
+                await NextFrames(2);
+                Node3D? capeletSlot = assembler.GetSlotRoot("accessory");
+                Skeleton3D? capeletSkel = capeletSlot != null ? FindFirst<Skeleton3D>(capeletSlot) : null;
+                int capeBones = CountCapeBones(capeletSkel);
+                Metric("capelet_cape_bones", capeBones.ToString());
+                Report($"capelet mounts on accessory slot with {ExpectedCapeBones} cape bones (found {capeBones})",
+                    capeletSlot != null && capeBones == ExpectedCapeBones);
+            }
+            else
+            {
+                Skip($"capelet mount: {CapeletManifestId} has no manifest entry and {CapeletCachePath} is not on disk");
+            }
 
             // F-402 W1B: Verify cel_character_face.gdshader is active on "Face" material
             bool faceShaderActive = VerifyFaceShaderActive(_model);
             Report("cel_character_face.gdshader active on Face material", faceShaderActive);
 
-            AimCamera(0f, face: true);
-            _player.Play("idle");
-            _player.Seek(0.5, true);
-            await NextFrames(3);
-
-            // H4b: one freeze across every capture, so idle breathing between captures never inflates the deltas.
-            Engine.TimeScale = 0.0;
-            try
+            if (CanCapture)
             {
-                CharacterCustomization.SetEyeColor(_avatar, SkyBlue);
-                Image faceSkyBlue = await CaptureFaceCrop();
-                int repeatDelta = ComputePixelDelta(faceSkyBlue, await CaptureFaceCrop());
-                Metric("frozen_repeat_pixel_delta", repeatDelta.ToString());
-                Report($"frozen repeat face capture is pixel-identical (delta {repeatDelta} == 0)", repeatDelta == 0);
-                CharacterCustomization.SetEyeColor(_avatar, SkyBlue, RubyRed);
-                Image faceHetero = await CaptureFaceCrop();
-                int eyeDelta = ComputePixelDelta(faceSkyBlue, faceHetero);
-                Metric("eye_color_pixel_delta", eyeDelta.ToString());
-                Report($"heterochromia Sky Blue vs Ruby Red produces non-zero face pixel delta ({eyeDelta} > 0)", eyeDelta > 0);
+                AimCamera(0f, face: true);
+                _player.Play("idle");
+                _player.Seek(0.5, true);
+                await NextFrames(3);
 
-                CharacterCustomization.SetEyebrowOverlay(_avatar, ResourceLoader.Load<Texture2D>(Eyebrow01));
-                Image faceBrow01 = await CaptureFaceCrop();
-                CharacterCustomization.SetEyebrowOverlay(_avatar, ResourceLoader.Load<Texture2D>(Eyebrow03));
-                Image faceBrow03 = await CaptureFaceCrop();
-                int browDelta = ComputePixelDelta(faceBrow01, faceBrow03);
-                Metric("eyebrow_pixel_delta", browDelta.ToString());
-                Report($"eyebrow_01 vs eyebrow_03 produces non-zero face pixel delta ({browDelta} > 0)", browDelta > 0);
+                // H4b: one freeze across every capture, so idle breathing between captures never inflates the deltas.
+                Engine.TimeScale = 0.0;
+                try
+                {
+                    CharacterCustomization.SetEyeColor(_avatar, SkyBlue);
+                    Image faceSkyBlue = await CaptureFaceCrop();
+                    int repeatDelta = ComputePixelDelta(faceSkyBlue, await CaptureFaceCrop());
+                    Metric("frozen_repeat_pixel_delta", repeatDelta.ToString());
+                    Report($"frozen repeat face capture is pixel-identical (delta {repeatDelta} == 0)", repeatDelta == 0);
+                    CharacterCustomization.SetEyeColor(_avatar, SkyBlue, RubyRed);
+                    Image faceHetero = await CaptureFaceCrop();
+                    int eyeDelta = ComputePixelDelta(faceSkyBlue, faceHetero);
+                    Metric("eye_color_pixel_delta", eyeDelta.ToString());
+                    Report($"heterochromia Sky Blue vs Ruby Red produces non-zero face pixel delta ({eyeDelta} > 0)", eyeDelta > 0);
+
+                    CharacterCustomization.SetEyebrowOverlay(_avatar, ResourceLoader.Load<Texture2D>(Eyebrow01));
+                    Image faceBrow01 = await CaptureFaceCrop();
+                    CharacterCustomization.SetEyebrowOverlay(_avatar, ResourceLoader.Load<Texture2D>(Eyebrow03));
+                    Image faceBrow03 = await CaptureFaceCrop();
+                    int browDelta = ComputePixelDelta(faceBrow01, faceBrow03);
+                    Metric("eyebrow_pixel_delta", browDelta.ToString());
+                    Report($"eyebrow_01 vs eyebrow_03 produces non-zero face pixel delta ({browDelta} > 0)", browDelta > 0);
+                }
+                finally
+                {
+                    Engine.TimeScale = 1.0;
+                }
+
+                // F-402 W1B: Save labeled face+capelet+outfit contact sheet
+                string? w1bSheetPath = OS.GetEnvironment("ATLAS_W1B_CONTACT_SHEET");
+                if (string.IsNullOrEmpty(w1bSheetPath))
+                    w1bSheetPath = "/Users/pasitnusso/OpenBot/Shared/reviews/atlas-world-svc/whole-body-pilot/wave1b-godot-contact-sheet.png";
+                await RenderW1BContactSheet(w1bSheetPath);
             }
-            finally
+            else
             {
-                Engine.TimeScale = 1.0;
+                Skip("face pixel deltas and the W1B contact sheet: the headless display server draws no frames");
             }
-
-            // F-402 W1B: Save labeled face+capelet+outfit contact sheet
-            string? w1bSheetPath = OS.GetEnvironment("ATLAS_W1B_CONTACT_SHEET");
-            if (string.IsNullOrEmpty(w1bSheetPath))
-                w1bSheetPath = "/Users/pasitnusso/OpenBot/Shared/reviews/atlas-world-svc/whole-body-pilot/wave1b-godot-contact-sheet.png";
-            await RenderW1BContactSheet(w1bSheetPath);
 
             WardrobeModal.AttachEquipmentToAvatar(_avatar, VanguardId);
             await NextFrames(2);
@@ -232,7 +249,10 @@ namespace AtlasWorld.Client.World
             string? wave2SheetPath = OS.GetEnvironment("ATLAS_WAVE2_CONTACT_SHEET");
             if (string.IsNullOrEmpty(wave2SheetPath))
                 wave2SheetPath = "/Users/pasitnusso/OpenBot/Shared/reviews/atlas-world-svc/whole-body-pilot/wave2-hero-godot-contact-sheet.png";
-            await RenderWave2HeroSheet(assembler, weapon, shield, wave2SheetPath);
+            if (CanCapture)
+                await RenderWave2HeroSheet(assembler, weapon, shield, wave2SheetPath);
+            else
+                Skip("wave 2 hero sheet: the headless display server draws no frames");
 
             if (OutputDir() is { } dir)
             {
@@ -701,9 +721,22 @@ namespace AtlasWorld.Client.World
                 sheet.SavePng(path) == Error.Ok);
         }
 
+        private static bool CanCapture => DisplayServer.GetName() != "headless";
+
+        /// <summary>Skipped only while the capelet is neither registered nor cached; once it is either, the mount check runs and must pass.</summary>
+        private static bool CapeletAvailable() =>
+            FileAccess.FileExists(CapeletCachePath) ||
+            (System.Text.Json.Nodes.JsonNode.Parse(FileAccess.GetFileAsString(AssetRegistry.DefaultManifestPath))?["entries"]?[CapeletManifestId]) != null;
+
+        private void Skip(string what)
+        {
+            _skipped++;
+            GD.Print($"{Tag} SKIP {what}");
+        }
+
         private static string? OutputDir()
         {
-            if (DisplayServer.GetName() == "headless")
+            if (!CanCapture)
                 return null;
             string dir = OS.GetEnvironment("ATLAS_RENDER_MODULAR_OUTFIT");
             return string.IsNullOrEmpty(dir) ? "/tmp/elf-w2c-verify" : dir;

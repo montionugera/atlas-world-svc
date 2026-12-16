@@ -11,7 +11,7 @@ namespace AtlasWorld.Client.World
         const string Tag = "[AnimPackLoaderVerify]";
         const string Library = "3c9a7f6ce030862b1810e0b6edd568ee566d437ee727b3092bbed41920c60f77";
         const string SwappedIdle = "dd8e5cc94e3769ec86f1c337de0cc949e4819bb94eac3e3adde00c008ea4abe0";
-        const string ContractPath = "res://assets/characters/animations/humanoid_f_v1.contract.json";
+        const string ContractPath = "res://assets/data/animations/humanoid_f_v1.contract.json";
 
         // Typed here by hand, not read from HumanoidAnimPack.Table: the test must not borrow the answer from the code under test.
         static readonly (string n, double len, int tr, Animation.LoopModeEnum lp)[] Want = {
@@ -25,7 +25,7 @@ namespace AtlasWorld.Client.World
             string J;
             try { J = System.IO.File.ReadAllText(ProjectSettings.GlobalizePath(ContractPath)); }
             catch (Exception e) { GD.PrintErr($"{Tag} cannot read {ContractPath}: {e.Message}"); GD.Print($"{Tag} VERDICT FAIL (contract unreadable)"); return 1; }
-            string cp = $"res://studio-cache/{Library}.glb";
+            string cp = HumanoidAnimPack.CachePath(Library);
             string G = Library, SW = SwappedIdle;
 
             void T(string n, string p, string sha, string? j, string want)
@@ -81,9 +81,9 @@ namespace AtlasWorld.Client.World
                 T("contract: ten clips", cp, G, R("\"clips\": {", "\"clips\": { \"Extra\": { \"lengthSec\": 1.0, \"tracks\": 57, \"loop\": false }, "), "contract: extra clip Extra");
                 T("contract: tracks 53.5", cp, G, R("\"tracks\": 53", "\"tracks\": 53.5"), "contract: Idle tracks");
                 T("contract: length changed", cp, G, R("\"lengthSec\": 10", "\"lengthSec\": 9"), "contract: Idle lengthSec");
-                T("GLB missing", "res://studio-cache/none.glb", G, J, "missing");
+                T("GLB missing", "user://anim_pack_none.glb", G, J, "missing");
                 T("GLB hash differs", cp, SW, J, "sha");
-                T("swapped Idle, hash right for the wrong file", $"res://studio-cache/{SW}.glb", SW, J, "length Idle 2.700");
+                T("swapped Idle, hash right for the wrong file", HumanoidAnimPack.CachePath(SW), SW, J, "length Idle 2.700");
                 T("a PNG, hash agrees", "res://icon.png", FileAccess.GetSha256("res://icon.png"), J, "type");
                 string flipPath = "user://anim_pack_flip.glb";
                 byte[] b = FileAccess.GetFileAsBytes(cp);
@@ -105,6 +105,26 @@ namespace AtlasWorld.Client.World
                 T("strict: extra field at root", cp, G, "{\"version\": 2, " + J.TrimStart()[1..], "contract: extra field version");
                 T("adversarial: lengthSec 10.0005", cp, G, R("\"lengthSec\": 10.0,", "\"lengthSec\": 10.0005,"), "contract: Idle lengthSec");
                 T("adversarial: tracks 53.0", cp, G, R("\"tracks\": 53,", "\"tracks\": 53.0,"), "contract: Idle tracks");
+
+                void M(string n, string? json, string want)
+                {
+                    cases++;
+                    string r;
+                    try { r = HumanoidAnimPack.CheckManifest(json); }
+                    catch (Exception e) { r = "THREW " + e.GetType().Name; }
+                    if (r != want) bad++;
+                    GD.Print($"{Tag} {(r == want ? "ok  " : "FAIL")} manifest: {n} -> '{r}'{(r == want ? "" : $" (wanted '{want}')")}");
+                }
+                string Entry(string kind, string extra = "") =>
+                    $"{{\"entries\":{{\"anim:humanoid_f_v1\":{{\"kind\":\"{kind}\",{extra}\"scene\":\"{cp}\",\"pull\":{{\"sha256\":\"{G}\"}}}}}}}}";
+                M("valid", Entry("animationLibrary"), "");
+                M("kind is an escaped lone \\uD800", Entry("\\uD800"), "invalid text");
+                M("kind is an escaped lone \\uDEAD", Entry("\\uDEAD"), "invalid text");
+                M("kind holds a raw lone surrogate char", Entry("\uD800"), "invalid text");
+                M("a key is an escaped lone \\uD800", Entry("animationLibrary", "\"\\uD800\":1,"), "invalid text");
+                M("duplicate kind, right one last", Entry("animation", "\"kind\":\"animationLibrary\","), "duplicate kind");
+                M("file absent", null, "unreadable");
+                M("cut in half", Entry("animationLibrary")[..60], "not valid JSON");
 
                 // A non-bone track inside the real file's clips, same track count: refused by name, never loaded.
                 void NonBone(string n, string want, Action<Animation> mutate)

@@ -34,9 +34,14 @@ namespace AtlasWorld.Client.World
         // ---------------------------------------------------------------- parent
 
         /// Manifest: which manifest HumanoidAnimPack reads. "pack" = the real one plus the approved anim:humanoid_f_v1 entry (scratch),
-        /// "real" = the real manifest as committed (no entry), "wrong_sha" / "wrong_path" / "wrong_kind" = scratch entries with one field
-        /// changed, "invalid" = a cut JSON file, "unreadable" = no file at the path.
+        /// "real" = the real manifest as committed, read with no override, "missing" = the real one without that entry,
+        /// "wrong_sha" / "wrong_path" / "wrong_kind" / "surrogate_kind" = scratch entries with one field changed,
+        /// "invalid" = a cut JSON file, "unreadable" = no file at the path.
         record Case(string Name, string Kind, string Map, string PlayerKey, string Fault, string Want, bool Wardrobe = false, string Manifest = "pack");
+
+        const string MissingEntry = "animation: manifest: missing anim:humanoid_f_v1";
+        /// Promotion adds the entry to the real manifest. Before it the game must refuse the pack by name, after it the elf must load.
+        static readonly bool Promoted = JsonNode.Parse(FileAccess.GetFileAsString(AssetRegistry.DefaultManifestPath))?["entries"]?[HumanoidAnimPack.ManifestKey] != null;
 
         static readonly Case[] Cases =
         {
@@ -56,10 +61,12 @@ namespace AtlasWorld.Client.World
             new("freja_contract_walk_loop", "hero", "", "", "contract_walk_loop", "animation: contract: Walk loop"),
             new("freja_contract_lone_surrogate", "hero", "", "", "contract_lone_surrogate", "animation: contract: invalid text"),
             new("freja_playback_no_speed", "hero", "", "", "playback_no_speed", "animation: playback"),
-            new("freja_manifest_missing", "hero", "", "", "", "animation: manifest: missing anim:humanoid_f_v1", Manifest: "real"),
+            new("freja_manifest_real", "hero", "", "", "", Promoted ? "ok" : MissingEntry, Manifest: "real"),
+            new("freja_manifest_missing", "hero", "", "", "", MissingEntry, Manifest: "missing"),
             new("freja_manifest_wrong_sha", "hero", "", "", "", "animation: manifest: sha", Manifest: "wrong_sha"),
             new("freja_manifest_wrong_path", "hero", "", "", "", "animation: manifest: scene", Manifest: "wrong_path"),
             new("freja_manifest_wrong_kind", "hero", "", "", "", "animation: manifest: kind", Manifest: "wrong_kind"),
+            new("freja_manifest_surrogate_kind", "hero", "", "", "", "animation: manifest: invalid text", Manifest: "surrogate_kind"),
             new("freja_manifest_unreadable", "hero", "", "", "", "animation: manifest: unreadable", Manifest: "unreadable"),
             new("freja_manifest_invalid", "hero", "", "", "", "animation: manifest: not valid JSON", Manifest: "invalid"),
             new("maro_complete", "hero", "maro-bell", "", "", "ok", Wardrobe: true),
@@ -67,9 +74,10 @@ namespace AtlasWorld.Client.World
             new("maro_no_body", "hero", "maro-bell", "", "body", "body"),
         };
 
-        // Fallback runs that must be the exact same character as the old hero on request, on the same map.
-        static readonly (string Run, string Reference)[] SameAsOldHero =
+        // Runs that must be the exact same character: each fallback as the old hero on request, on the same map; the real manifest as whichever hero it selects.
+        static readonly (string Run, string Reference)[] SameCharacter =
         {
+            ("freja_manifest_real", Promoted ? "freja_complete" : "freja_player"), ("freja_manifest_surrogate_kind", "freja_player"),
             ("freja_no_body", "freja_player"), ("freja_no_outfit", "freja_player"), ("freja_no_hair", "freja_player"),
             ("freja_no_sword", "freja_player"), ("freja_library_missing", "freja_player"), ("freja_library_wrong_sha", "freja_player"),
             ("freja_contract_cut", "freja_player"), ("freja_contract_absent", "freja_player"), ("freja_contract_walk_loop", "freja_player"),
@@ -98,7 +106,7 @@ namespace AtlasWorld.Client.World
             _outDir = ProjectSettings.GlobalizePath($"user://hero_m1a/run_{OS.GetProcessId()}_{Time.GetTicksUsec()}");
             System.IO.Directory.CreateDirectory(_outDir);
             WriteManifests();
-            GD.Print($"{Tag} {Cases.Length} cases, one Godot process each, {Parallel} at a time; Godot {Engine.GetVersionInfo()["string"]}; output {_outDir}");
+            GD.Print($"{Tag} {Cases.Length} cases, one Godot process each, {Parallel} at a time; Godot {Engine.GetVersionInfo()["string"]}; real manifest {(Promoted ? "has" : "lacks")} {HumanoidAnimPack.ManifestKey}; output {_outDir}");
         }
 
         public override void _Process(double delta)
@@ -155,6 +163,11 @@ namespace AtlasWorld.Client.World
             W("wrong_sha", HumanoidAnimPack.LibraryPath, new string('0', 64));
             W("wrong_path", "res://elsewhere/hero_m1a_elsewhere.glb", HumanoidAnimPack.LibrarySha);
             HumanoidAnimPack.WriteTestManifest($"{_outDir}/manifest_wrong_kind.json", HumanoidAnimPack.LibraryPath, HumanoidAnimPack.LibrarySha, "animation");
+            HumanoidAnimPack.WriteTestManifestWithoutEntry($"{_outDir}/manifest_missing.json");
+            string pack = System.IO.File.ReadAllText($"{_outDir}/manifest_pack.json");
+            const string goodKind = "\"kind\":\"animationLibrary\"";
+            if (pack.Split(goodKind).Length != 2) throw new InvalidOperationException("control text not found exactly once: " + goodKind);
+            System.IO.File.WriteAllText($"{_outDir}/manifest_surrogate_kind.json", pack.Replace(goodKind, "\"kind\":\"\\uD800\""));
             System.IO.File.WriteAllText($"{_outDir}/manifest_invalid.json", "{\"entries\": {");
             System.IO.File.Delete($"{_outDir}/manifest_unreadable.json");
         }
@@ -206,7 +219,7 @@ namespace AtlasWorld.Client.World
                 if (lines.FirstOrDefault(l => l.StartsWith("SIG ", StringComparison.Ordinal)) is { } s)
                     sig[c.Name] = s;
             }
-            foreach ((string run, string reference) in SameAsOldHero)
+            foreach ((string run, string reference) in SameCharacter)
             {
                 bool same = sig.TryGetValue(run, out string? a) && sig.TryGetValue(reference, out string? b) && a == b;
                 if (same) GD.Print($"{Tag} ok   same {run} == {reference} (meshes, exact surface vertex counts, bones, clips)");
@@ -239,7 +252,7 @@ namespace AtlasWorld.Client.World
             }
             switch (fault)
             {
-                case "library_missing": HumanoidAnimPack.LibraryPathForTest = "res://studio-cache/hero_m1a_none.glb"; break;
+                case "library_missing": HumanoidAnimPack.LibraryPathForTest = "user://hero_m1a_none.glb"; break;
                 case "library_wrong_sha": HumanoidAnimPack.ShaForTest = new string('0', 64); break;
                 case "playback_no_speed":
                     string playback = FileAccess.GetFileAsString(HumanoidAnimPack.PlaybackPath);
@@ -403,7 +416,7 @@ namespace AtlasWorld.Client.World
         {
             string want = OS.GetEnvironment(WantEnv);
             T("reason is exactly the fault", V.HeroReason == want, $"'{V.HeroReason}' (wanted '{want}')");
-            if (OS.GetEnvironment(CaseEnv).Contains("manifest"))
+            if (OS.GetEnvironment(CaseEnv).Contains("manifest") && want != "ok")
             {
                 string cached = FileAccess.FileExists(HumanoidAnimPack.LibraryPath) ? FileAccess.GetSha256(HumanoidAnimPack.LibraryPath) : "";
                 T("warm cache: the approved library bytes are on disk, refused only by the manifest", cached == HumanoidAnimPack.LibrarySha && HumanoidAnimPack.LoadedSha == "", $"cache sha '{cached}', loaded '{HumanoidAnimPack.LoadedSha}'");
@@ -689,8 +702,7 @@ namespace AtlasWorld.Client.World
                 string upper = C.UpperBodyAttackClip;
                 bool layerWhileRunning = C.IsUpperBodyAttackActive && C.CurrentState == "run";
                 Set("_touchMoveIntent", Vector2.Zero);
-                // The server catches up with the stop; until then the scene still counts the hero as moving.
-                for (int i = 0; i < 30 && (C.CurrentState is "run" or "walk" || Get<bool>(V, "_wasMovingLastFrame")); i++)
+                for (int i = 0; i < 30 && (C.CurrentState is "run" or "walk"); i++)
                 {
                     Snap(true, 1.5f, false);
                     await Next(1);
@@ -907,7 +919,30 @@ namespace AtlasWorld.Client.World
             }
             T("10 presses at 0.8 s: 10 swings, each within 1 frame, all 3 variants", late == 0 && swings.Select(s => s[..11]).Distinct().Count() == 3, string.Join(" ", swings));
 
+            // Standing still while the server copy catches up (server 1 m behind): the swing owns the whole body, never run legs in place.
+            await SettleAt(false);
+            Snap(true, 1.5f, false);
+            P.Position += new Vector3(1, 0, 0);
+            await Next(2);
+            bool catchingUp = Get<bool>(V, "_wasMovingLastFrame");
+            Call("TriggerAttack");
+            await Next(1);
+            T("standing swing during server catch-up is a full-body swing", catchingUp && C.CurrentState == "attack" && !C.IsUpperBodyAttackActive,
+                $"catching up={catchingUp}, state={C.CurrentState}/{C.CurrentClip}, upper layer={C.IsUpperBodyAttackActive}");
+            await Next(60);
+
             await SwitchSwings(SettleAt);
+
+            await SettleAt(true);
+            Snap(true, 1.5f, false);
+            bool wasRunning = C.CurrentState == "run";
+            Set("_touchMoveIntent", Vector2.Zero);
+            Call("TriggerAttack");
+            await Next(2);
+            T("stick released and attack pressed on one frame: the legs stop, the swing plays", wasRunning && C.CurrentState is not ("run" or "walk") && (C.IsUpperBodyAttackActive || C.CurrentState == "attack"),
+                $"was running={wasRunning}, state={C.CurrentState}/{C.CurrentClip}, upper layer={C.IsUpperBodyAttackActive}");
+            await SettleAt(false);
+            await Next(60);
 
             // Reaction order, through the real own-hit event and the real attack button path.
             foreach (bool run in new[] { false, true })

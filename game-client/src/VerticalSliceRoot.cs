@@ -80,6 +80,8 @@ namespace AtlasWorld.Client
         private float _dashDuration = 0f;
         private float _attackAnimHoldSec = 0f;
         private bool _wasMovingLastFrame = false;
+        // The avatar itself walks. _wasMovingLastFrame is also true while a standing hero's server copy catches up.
+        private bool _avatarMoving = false;
         /// Combat stance timer: 6 s after our last attack or an incoming hit.
         private float _combatStanceSec = 0f;
         private bool _playerWasAlive = true;
@@ -2161,6 +2163,7 @@ namespace AtlasWorld.Client
             var focusOwner = GetViewport()?.GuiGetFocusOwner();
             if (focusOwner is LineEdit or TextEdit || MetaGateway.CapturesInput)
             {
+                _avatarMoving = false;
                 if (_wasMovingLastFrame)
                 {
                     _wasMovingLastFrame = false;
@@ -2254,6 +2257,7 @@ namespace AtlasWorld.Client
                         else
                         {
                             MobileControls?.AttackBtn?.TriggerCooldown(0.45f);
+                            _avatarMoving = false;
                             ExecuteMeleeSwing();
                             _autoAttackTimerSec = 0.80f;
                         }
@@ -2275,6 +2279,7 @@ namespace AtlasWorld.Client
                     else
                     {
                         _autoApproachAttackPending = false;
+                        _avatarMoving = false;
                         ExecuteMeleeSwing();
                     }
                 }
@@ -2295,6 +2300,8 @@ namespace AtlasWorld.Client
             }
 
             bool isMoving = PlayerAvatar != null && direction.LengthSquared() > 0.001f;
+            bool justStopped = _avatarMoving && !isMoving;
+            _avatarMoving = isMoving;
             _entityManager?.SetLocalMoveHeld(isMoving);
 
             if (isMoving && PlayerAvatar != null)
@@ -2406,7 +2413,8 @@ namespace AtlasWorld.Client
                         PlayerAvatar.Position.Z);
                 }
 
-                if (_attackAnimHoldSec <= 0f)
+                // A swing pressed on the frame the stick is released must not hold the run legs for its whole length.
+                if (_attackAnimHoldSec <= 0f || (justStopped && _playerAnimController?.IsCombatMapped == true))
                 {
                     _playerAnimController?.Update(isAlive: PlayerAlive, velocity: Vector3.Zero, isAttacking: false);
                 }
@@ -2457,6 +2465,7 @@ namespace AtlasWorld.Client
             if (alive && !revived)
                 return false;
             // Dead, or the first live frame: no input is read, one stop is sent, the pose is Death or a still Idle.
+            _avatarMoving = false;
             if (_wasMovingLastFrame)
             {
                 _wasMovingLastFrame = false;
@@ -2568,7 +2577,7 @@ namespace AtlasWorld.Client
                 if (_playerAnimController.IsCombatMapped)
                 {
                     _playerAnimController.Attack();
-                    Vector3 moveVel = _wasMovingLastFrame ? new Vector3(0f, 0f, _playerSpeed) : Vector3.Zero;
+                    Vector3 moveVel = _avatarMoving ? new Vector3(0f, 0f, _playerSpeed) : Vector3.Zero;
                     _playerAnimController.Update(isAlive: PlayerAlive, velocity: moveVel, isAttacking: true);
                 }
                 else
