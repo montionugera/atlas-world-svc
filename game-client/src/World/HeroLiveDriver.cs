@@ -10,7 +10,7 @@ namespace AtlasWorld.Client.World
     /// ATLAS_LIVE_DRIVE=1: test driver for a fight against a real local server (plan §5.4, §8 Clip B). It runs first every frame
     /// and owns its own timing from the server's alive flag; HeroStateLog only reads and never feeds it.
     /// Run without ATLAS_AUTO_COMBAT_ON_START: the driver turns Peaceful off itself so nothing auto-hunts.
-    /// 1. Walks to ApproachStopM from the nearest live mob (detouring around obstacles, skipping a mob it cannot reach), then stands still with no attack until the hero plays a standing
+    /// 1. Walks west to x = OpeningLegEndX, then to ApproachStopM from the nearest live mob (every mob aggros on proximity), then stands still with no attack until the hero plays a standing
     ///    Hit reaction (state "hit", stick released). None within ATLAS_LIVE_HIT_TIMEOUT_SEC (default 60) after arriving quits 1.
     /// 2. Then answers with an attack press every 0.3 s until the server says dead (dead presses are refused by the game).
     /// 3. After revival: 2 s still, 2 s stick forward, then quits 0 at revival + 5 s. No revival within
@@ -23,7 +23,7 @@ namespace AtlasWorld.Client.World
         const string Tag = "[HeroLiveDriver]";
         const BindingFlags F = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
         // Inside the 4.8 m radius VerticalSliceRoot.HasLiveHostileMobNearPlayer needs before it shows server damage as a Hit.
-        const float ApproachStopM = 3.5f, StillBeforeHitSec = 0.5f;
+        const float ApproachStopM = 3.5f, StillBeforeHitSec = 0.5f, OpeningLegEndX = -20f;
         enum Phase { Approach, AwaitHit, Fight, Dead, Revived }
 
         Phase _phase = Phase.Approach;
@@ -31,11 +31,7 @@ namespace AtlasWorld.Client.World
         double _t, _press, _phaseAt, _deadAt = -1, _revAt = -1, _timeout, _hitTimeout;
         bool _wasAlive = true, _peacefulOff;
         readonly Dictionary<string, float> _mobHp = new();
-        // Approach stuck escape: the zone has rocks and fences between spawn and the mobs; a blocked straight walk detours sideways.
-        readonly HashSet<EntityView> _skipMobs = new();
-        Vector3 _progressFrom;
-        double _progressAt, _detourUntil = -1, _approachLogAt = -1;
-        int _detours;
+        double _approachLogAt = -1;
         EntityView? _target;
 
         public static bool Requested() => OS.GetEnvironment("ATLAS_LIVE_DRIVE") == "1";
@@ -129,14 +125,16 @@ namespace AtlasWorld.Client.World
             {
                 case Phase.Approach:
                 {
-                    EntityView? mob = NearestLiveMob(em, hero, _skipMobs);
+                    // Opening leg: west on open meadow, clear of the x 9..12 wall east of spawn, until inside the beetle basins'
+                    // 30 m leash (client frame = server - (70,70)); a mob lured farther from home leashes and never hits.
+                    if (hero.GlobalPosition.X > OpeningLegEndX)
+                    {
+                        Steer(v, Vector3.Left);
+                        return;
+                    }
+                    EntityView? mob = NearestLiveMob(em, hero);
                     if (mob == null)
                     {
-                        if (_skipMobs.Count > 0 && NearestLiveMob(em, hero, new HashSet<EntityView>()) != null)
-                        {
-                            Fail($"approach: every live mob is unreachable ({_skipMobs.Count} skipped after 4 detours each)");
-                            return;
-                        }
                         Stick(v, Vector2.Zero);
                         if (_t - _approachLogAt > 5)
                         {
@@ -152,40 +150,9 @@ namespace AtlasWorld.Client.World
                         if (mob != _target)
                         {
                             _target = mob;
-                            _detours = 0;
-                            _progressFrom = hero.GlobalPosition;
-                            _progressAt = _t;
                             GD.Print($"{Tag} t={_t:F3} approach target {mob.RawMobType} wire={mob.WireId} at {to.Length():F1} m hero={hero.GlobalPosition}");
                         }
-                        Vector3 dir = to.Normalized();
-                        // Detour: back off the obstacle for 0.6 s, then walk sideways for 1.2 s along the obstacle; the side flips after 2 detours.
-                        if (_t < _detourUntil - 1.2)
-                            dir = -dir;
-                        else if (_t < _detourUntil)
-                            dir = dir.Rotated(Vector3.Up, (_detours <= 2 ? 1 : -1) * Mathf.Pi / 2);
-                        else if (_t - _progressAt >= 1.2)
-                        {
-                            if (hero.GlobalPosition.DistanceTo(_progressFrom) < 1f)
-                            {
-                                _detours++;
-                                if (_detours > 4)
-                                {
-                                    GD.Print($"{Tag} t={_t:F3} approach: {mob.RawMobType} wire={mob.WireId} unreachable after 4 detours, skipping it");
-                                    _skipMobs.Add(mob);
-                                    _target = null;
-                                    return;
-                                }
-                                _detourUntil = _t + 1.8;
-                                GD.Print($"{Tag} t={_t:F3} approach: blocked at {hero.GlobalPosition}, detour {_detours} sideways");
-                            }
-                            _progressFrom = hero.GlobalPosition;
-                            _progressAt = _t;
-                        }
-                        // The stick is camera-relative.
-                        float yaw = (float)typeof(VerticalSliceRoot).GetField("_cameraYaw", F)!.GetValue(v)!;
-                        var camRight = new Vector3(Mathf.Cos(yaw), 0, -Mathf.Sin(yaw));
-                        var camForward = new Vector3(-Mathf.Sin(yaw), 0, -Mathf.Cos(yaw));
-                        Stick(v, new Vector2(dir.Dot(camRight), -dir.Dot(camForward)));
+                        Steer(v, to.Normalized());
                         return;
                     }
                     Stick(v, Vector2.Zero);
@@ -232,9 +199,18 @@ namespace AtlasWorld.Client.World
             }
         }
 
-        static EntityView? NearestLiveMob(EntityManager em, Node3D hero, HashSet<EntityView> skip) =>
+        // The stick is camera-relative.
+        void Steer(VerticalSliceRoot v, Vector3 dir)
+        {
+            float yaw = (float)typeof(VerticalSliceRoot).GetField("_cameraYaw", F)!.GetValue(v)!;
+            var camRight = new Vector3(Mathf.Cos(yaw), 0, -Mathf.Sin(yaw));
+            var camForward = new Vector3(-Mathf.Sin(yaw), 0, -Mathf.Cos(yaw));
+            Stick(v, new Vector2(dir.Dot(camRight), -dir.Dot(camForward)));
+        }
+
+        static EntityView? NearestLiveMob(EntityManager em, Node3D hero) =>
             em.Views.Values
-                .Where(x => x.Kind == EntityKind.Mob && x.Alive && GodotObject.IsInstanceValid(x.Root) && !skip.Contains(x))
+                .Where(x => x.Kind == EntityKind.Mob && x.Alive && GodotObject.IsInstanceValid(x.Root))
                 .OrderBy(x => x.Root.GlobalPosition.DistanceSquaredTo(hero.GlobalPosition))
                 .FirstOrDefault();
 
