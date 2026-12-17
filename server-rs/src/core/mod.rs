@@ -1,4 +1,5 @@
 pub mod clock;
+pub mod combat_ts;
 pub mod prng;
 pub mod speed;
 

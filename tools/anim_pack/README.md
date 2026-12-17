@@ -58,3 +58,42 @@ a `.import` rebuilt from `import.subresources` has not been verified to give the
 With `retarget/remove_tracks/except_bone_transform` on, Godot 4.7.2 removes rotation tracks by a shifted
 index (Idle kept 1/56 tracks, 135-162 out-of-bounds errors). Keep the flag **off**; `build_res.gd` drops every
 track that is not a Position3D/Rotation3D/Scale3D bone track on `%GeneralSkeleton`.
+
+# `humanoid_f_v1.glb` (9-clip library, F-440)
+
+A GLB made only of bones and clips: `Idle`, `Walk`, `Run`, `CombatIdle`, `Attack_1H_1..3`, `Hit`, `Death`.
+The `.res` above and `build_res.gd` are untouched.
+
+- `anim_pack_humanoid_f_v1.json`: the pins (sources, SHAs, per-clip length, track count, loop). The builder reads it.
+- `animlib.gd`: shared clip loader. `build_glb_v1.gd`: writes the GLB. `verify_glb_v1.gd`: re-reads the GLB and compares every clip with its source at 120 samples per second (pass: worst <= 0.05 deg and <= 0.1 mm).
+- The scripts live here but run from a throwaway project that holds them as `res://tools/*.gd` (the builder preloads `res://tools/animlib.gd`).
+- The approved table is stated as literal values in `tests/contract-anim-pack.test.mjs`. It must equal the pins, `humanoid_f_v1.contract.json` and the C# table, so editing the pins alone fails.
+
+| Clip | Source | Length | Tracks | Loop |
+|---|---|---|---|---|
+| Idle | `mixamo_f_idle_classic.glb` `37d9ab50…8ee0` | 10.0 | 53 | yes |
+| Walk, Run | `kevin_f_basic_motions_2_6.glb` `307fda6a…680d` | 0.8, 0.6 | 56 | yes |
+| CombatIdle, Attack_1H_1/2/3, Hit, Death | `kevin_f_melee_2_1_1.glb` `026380c3…74c5` | 1.3333334, 1.1, 1.4, 1.3, 1.0, 1.5 | 57 | CombatIdle only |
+
+## Build and verify (Godot 4.7.2 mono: `godot-bg`, never 4.8)
+
+The vendor GLBs and their `.glb.import` files are never committed.
+
+```sh
+D=/tmp/anim-build-1; SRC=<dir holding the 3 GLBs and their .glb.import files>
+mkdir -p $D/src $D/tools
+printf 'config_version=5\n\n[application]\nconfig/name="anim-pack-v1-build"\n' > $D/project.godot
+cp tools/anim_pack/{animlib,build_glb_v1,verify_glb_v1}.gd $D/tools/
+cp tools/anim_pack/anim_pack_humanoid_f_v1.json $D/pins.json
+cp $SRC/*.glb $SRC/*.glb.import $D/src/
+godot-bg --headless --path $D --import; godot-bg --headless --path $D --import
+godot-bg --headless --path $D -s tools/build_glb_v1.gd -- $D/pins.json $D/humanoid_f_v1.glb
+godot-bg --headless --path $D -s tools/verify_glb_v1.gd -- $D/pins.json $D/humanoid_f_v1.glb
+```
+
+Build in two fresh folders. Both must hash to
+`3c9a7f6ce030862b1810e0b6edd568ee566d437ee727b3092bbed41920c60f77` (285,952 bytes); the verifier must print `VERDICT PASS`.
+Output of every run must have 0 lines matching `leaked|still in use`.
+A Kevin Idle in place of the Mixamo Idle fails the builder (`FAIL clip-pin Idle`) and the verifier (`FAIL Idle`).
+
+Delivery uses the positional form (there is no `--glb` option): see `scripts/tests/promote-glb-anim-cli.test.mjs`.

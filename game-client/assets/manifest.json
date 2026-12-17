@@ -2725,6 +2725,30 @@
       "rights": "owned",
       "sourceCommit": "atlas-character-forge@628db27",
       "visibility": "public"
+    },
+    "anim:humanoid_f_v1": {
+      "scene": "res://studio-cache/3c9a7f6ce030862b1810e0b6edd568ee566d437ee727b3092bbed41920c60f77.glb",
+      "source": "Asset Studio library asset 01a28565-c92e-79bb-add8-f60f0a680aa2 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "kind": "animationLibrary",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a28565-c92e-79bb-add8-f60f0a680aa2",
+        "tag": "hero-elf-m1a-f440-1217",
+        "sha256": "3c9a7f6ce030862b1810e0b6edd568ee566d437ee727b3092bbed41920c60f77"
+      },
+      "anims": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "run": "Run",
+        "combat_idle": "CombatIdle",
+        "attack": "Attack_1H_1",
+        "hit": "Hit",
+        "death": "Death"
+      },
+      "sourceCommit": "atlas-character-forge@d677524+atlas-world-svc@c87c68b5",
+      "visibility": "internal_rig"
     }
   }
 }

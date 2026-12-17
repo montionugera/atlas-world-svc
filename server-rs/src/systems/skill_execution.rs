@@ -3,9 +3,9 @@ use crate::combat::{get_skill, DamageCalculator, DamageOptions, SkillEffect};
 use crate::core::clock::SimClock;
 use crate::core::speed::{scaled_lifetime, scaled_speed};
 use crate::ecs::components::{
-    CastingState, CooldownTracker, DashState, ElementalAttributes, Health, HitLog, HitRecord,
-    LingeringZone, MobTag, PlayerInputState, PlayerTag, Position, Projectile, SkillLoadout,
-    StatusEffects, Velocity,
+    CastingState, CooldownTracker, DashState, ElementalAttributes, Health, HitKind, HitLog,
+    HitRecord, LingeringZone, MobTag, PlayerInputState, PlayerTag, Position, Projectile,
+    SkillLoadout, StatusEffects, Velocity,
 };
 use bevy_ecs::prelude::*;
 
@@ -422,6 +422,7 @@ pub fn lingering_zone_system(
 
                 if let Some(ref mut log) = hit_log {
                     log.0.push(HitRecord {
+                        kind: HitKind::Skill,
                         attacker: zone.owner,
                         target: t_entity,
                         amount: damage,

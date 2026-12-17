@@ -1,7 +1,9 @@
 use crate::core::clock::SimClock;
+use crate::core::combat_ts;
 use crate::core::speed::scaled_speed;
 use crate::ecs::components::{
-    BodyRadius, Health, LiveRules, PlayerRespawnTimer, PlayerTag, Position, SpawnPoint, Velocity,
+    BodyRadius, Health, LiveRules, PlayerAvatar, PlayerRespawnTimer, PlayerTag, Position,
+    SpawnPoint, Velocity,
 };
 use crate::systems::steering::ArenaBounds;
 use bevy_ecs::prelude::*;
@@ -298,6 +300,7 @@ pub fn player_respawn_system(
             &mut Velocity,
             Option<&SpawnPoint>,
             Option<&PlayerRespawnTimer>,
+            Option<&PlayerAvatar>,
         ),
         With<PlayerTag>,
     >,
@@ -306,12 +309,19 @@ pub fn player_respawn_system(
         return;
     };
     let now = clock.current_time_seconds();
-    for (entity, mut health, mut pos, mut vel, spawn, timer) in &mut query {
+    for (entity, mut health, mut pos, mut vel, spawn, timer, avatar) in &mut query {
         if health.is_alive {
             continue;
         }
+        // Every damage path runs earlier in the same tick, so the first dead tick is the kill tick.
+        let ts = |event: &str| {
+            if let Some(a) = avatar {
+                combat_ts::emit(event, &a.session_id, clock.tick(), "");
+            }
+        };
         match timer {
             None => {
+                ts("player_death");
                 commands.entity(entity).insert(PlayerRespawnTimer {
                     respawn_at: now + rules.player_respawn_sec,
                 });
@@ -319,6 +329,7 @@ pub fn player_respawn_system(
             Some(t) if now >= t.respawn_at => {
                 health.current = health.max;
                 health.is_alive = true;
+                ts("player_revive");
                 *pos = spawn
                     .map(|s| s.0)
                     .unwrap_or(Position::new(bounds.width / 2.0, bounds.height / 2.0));

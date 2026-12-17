@@ -31,6 +31,7 @@ export const STUDIO_KIND_BY_FORGE_KIND = Object.freeze({
   outfitPart: "creature",
   hairPart: "creature",
   wholeBodyOutfit: "creature",
+  animationLibrary: "creature",
 });
 const RESERVED_SLOT_KEYS = ["scene", "source", "license", "tier", "kind", "pull", "gen", "anims"];
 // Mirrors SLOT_FIELDS in atelier/asset-forge/intake.mjs, which does not export it; the test pins the two.
@@ -47,7 +48,7 @@ const FETCH_MS = 30000;
 const UPLOAD_MS = 180000;
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const DEFAULT_SEED_DENYLIST = "/Users/pasitnusso/OpenBot/Agents/agent-8e260a41-83f4-40ff-bedd-b6565fb448da/seed-denylist.sha256";
+export const DEFAULT_SEED_DENYLIST = "/Users/pasitnusso/OpenBot/Agents/agent-8e260a41-83f4-40ff-bedd-b6565fb448da/seed-denylist.sha256";
 const isText = (v) => typeof v === "string" && v.trim() !== "";
 const isValidAssetId = (v) => isText(v) && v !== "." && v !== ".." && !/[/?#\\]/.test(v);
 

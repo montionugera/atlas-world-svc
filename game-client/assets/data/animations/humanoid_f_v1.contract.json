@@ -1,0 +1,49 @@
+{
+ "clips": {
+  "Idle": {
+   "lengthSec": 10.0,
+   "tracks": 53,
+   "loop": true
+  },
+  "Walk": {
+   "lengthSec": 0.8,
+   "tracks": 56,
+   "loop": true
+  },
+  "Run": {
+   "lengthSec": 0.6,
+   "tracks": 56,
+   "loop": true
+  },
+  "CombatIdle": {
+   "lengthSec": 1.3333334,
+   "tracks": 57,
+   "loop": true
+  },
+  "Attack_1H_1": {
+   "lengthSec": 1.1,
+   "tracks": 57,
+   "loop": false
+  },
+  "Attack_1H_2": {
+   "lengthSec": 1.4,
+   "tracks": 57,
+   "loop": false
+  },
+  "Attack_1H_3": {
+   "lengthSec": 1.3,
+   "tracks": 57,
+   "loop": false
+  },
+  "Hit": {
+   "lengthSec": 1.0,
+   "tracks": 57,
+   "loop": false
+  },
+  "Death": {
+   "lengthSec": 1.5,
+   "tracks": 57,
+   "loop": false
+  }
+ }
+}

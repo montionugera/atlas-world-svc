@@ -9,7 +9,7 @@
 use bevy_ecs::prelude::*;
 use server_rs::content::bestiary::MobTier;
 use server_rs::ecs::components::{
-    CombatStats, EntityId, Health, HitLog, HitRecord, LootDrop, MobSpawnAnchor, MobTag,
+    CombatStats, EntityId, Health, HitKind, HitLog, HitRecord, LootDrop, MobSpawnAnchor, MobTag,
     PlayerInventory, PlayerProgression, PlayerTag, PlayerWallet, Position,
 };
 use server_rs::systems::{
@@ -54,6 +54,7 @@ fn replayed_kill_event_grants_xp_and_spawns_loot_at_most_once() {
         .id();
 
     let kill_hit = HitRecord {
+        kind: HitKind::Melee,
         attacker: player,
         target: mob,
         amount: 500.0,
