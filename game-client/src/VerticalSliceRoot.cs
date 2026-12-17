@@ -79,6 +79,8 @@ namespace AtlasWorld.Client
         private float _actionClusterScale = 1.0f;
         private float _dashDuration = 0f;
         private float _attackAnimHoldSec = 0f;
+        private const float MeleeImpactHoldSec = 0.32f;
+        private float _meleeImpactHoldSec = 0f;
         private const float ServerAttackCooldownSec = 0.80f;
         private float _attackReleaseSec = 0f;
         private float _sinceAttackSentSec = ServerAttackCooldownSec;
@@ -1944,8 +1946,8 @@ namespace AtlasWorld.Client
                 }
             }
 
-            // Auto-select nearest live server-rs mob if none is currently locked
-            if (string.IsNullOrEmpty(_selectedServerTargetId) && _entityManager.Count > 0)
+            // Auto-select nearest live server-rs mob if none is currently locked (deferred until melee impact finishes)
+            if (_meleeImpactHoldSec <= 0f && string.IsNullOrEmpty(_selectedServerTargetId) && _entityManager.Count > 0)
             {
                 LockNearestServerMob();
             }
@@ -1965,11 +1967,11 @@ namespace AtlasWorld.Client
                 }
                 else
                 {
-                    // Target died or despawned on the server -> immediately lock next nearest if Auto-Combat is active
+                    // Target died or despawned on the server -> defer next-target lock until melee impact finishes
                     _selectedServerTargetId = "";
                     _selectedServerTargetWireId = 0;
                     _autoApproachAttackPending = false;
-                    if (_autoCombatEnabled)
+                    if (_autoCombatEnabled && _meleeImpactHoldSec <= 0f)
                     {
                         LockNearestServerMob();
                     }
@@ -2156,6 +2158,10 @@ namespace AtlasWorld.Client
             {
                 _attackAnimHoldSec -= dt;
             }
+            if (_meleeImpactHoldSec > 0f)
+            {
+                _meleeImpactHoldSec -= dt;
+            }
 
             _sinceAttackSentSec += dt;
             SendDueAttack();
@@ -2214,7 +2220,10 @@ namespace AtlasWorld.Client
             if (hasManualSteerOrMove && PlayerAvatar != null)
             {
                 var loco = World.CharacterLocomotion.Step(PlayerAvatar.Rotation.Y, _cameraYaw, rightInput, forwardInput, dt);
-                PlayerAvatar.Rotation = new Vector3(0f, loco.NextYaw, 0f);
+                if (_meleeImpactHoldSec <= 0f)
+                {
+                    PlayerAvatar.Rotation = new Vector3(0f, loco.NextYaw, 0f);
+                }
                 direction = loco.WorldDirection;
             }
 
@@ -2578,6 +2587,7 @@ namespace AtlasWorld.Client
             GD.Print("[VerticalSliceRoot] Attack triggered!");
             _combatStanceSec = CombatStanceHoldSec;
             _attackAnimHoldSec = 0.55f;
+            _meleeImpactHoldSec = MeleeImpactHoldSec;
 
             // Face currently selected target monster when attacking
             Node3D? targetRoot = GetActiveTargetRoot();

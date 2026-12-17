@@ -35,7 +35,7 @@ namespace AtlasWorld.Client.World
         int _waypoint;
         Vector3 _runDir;
         /// Every attack clip lands its blow 0.25 s after it starts (contactSec / speed in humanoid_f_v1.playback.json).
-        const double VisualContactSec = 0.25, MaxAnswerSec = 0.1, MaxNumberGapSec = 0.3;
+        const double VisualContactSec = 0.25, ImpactFollowThroughSec = 0.32, MaxAnswerSec = 0.1, MaxNumberGapSec = 0.3;
         const float MaxFaceErrDeg = 35f;
         /// The server's 0.8 s attack cooldown (simulation.rs) plus one 50 ms tick, so no press arrives early.
         const double CooldownPressSec = 0.85;
@@ -46,9 +46,11 @@ namespace AtlasWorld.Client.World
         double _t, _press, _phaseAt, _deadAt = -1, _revAt = -1, _timeout, _hitTimeout;
         bool _wasAlive = true, _peacefulOff;
         readonly Dictionary<string, float> _mobHp = new();
-        double _approachLogAt = -1, _awaitSince = -1, _standingHitAt = -1, _swingAt = -1;
+        double _approachLogAt = -1, _awaitSince = -1, _standingHitAt = -1, _swingAt = -1, _impactCheckAt = -1;
         float _lastHp = float.PositiveInfinity;
-        string _swing = "", _swingTarget = "";
+        string _swing = "", _swingTarget = "", _impactVictimId = "";
+        Vector3 _impactVictimPos;
+        bool _impactChecked = true;
         int _presses, _contacts, _deflected;
         float _meleeDrop;
         double _worstGap;
@@ -247,6 +249,28 @@ namespace AtlasWorld.Client.World
                 }
                 case Phase.Fight:
                     _press += delta;
+                    if (!_impactChecked && _t >= _impactCheckAt)
+                    {
+                        _impactChecked = true;
+                        Vector3 toVictim = _impactVictimPos - hero.GlobalPosition;
+                        toVictim.Y = 0;
+                        float yaw = hero.GlobalRotation.Y;
+                        float impactFaceErr = toVictim.LengthSquared() > 1e-4f
+                            ? Mathf.RadToDeg(new Vector3(Mathf.Sin(yaw), 0, Mathf.Cos(yaw)).AngleTo(toVictim))
+                            : 0f;
+                        _worstFace = Math.Max(_worstFace, impactFaceErr);
+                        Event("impact_face_check", $"mob={_impactVictimId} since_swing={_t - _swingAt:F3}s face_err_deg={impactFaceErr:F1}");
+                        if (!(impactFaceErr <= MaxFaceErrDeg))
+                        {
+                            Fail($"at blade impact the hero faces {impactFaceErr:F1} deg away from {_impactVictimId} (max {MaxFaceErrDeg})");
+                            return;
+                        }
+                    }
+                    if (_swingAt >= 0 && _t - _swingAt < ImpactFollowThroughSec)
+                    {
+                        Stick(v, Vector2.Zero);
+                        return;
+                    }
                     EntityView? foe = LockedInReach(v, em, hero) ?? NearestLiveMob(em, hero);
                     Vector3 toFoe = foe == null ? Vector3.Zero : Flat(foe, hero);
                     float foeDist = foe == null ? float.PositiveInfinity : toFoe.Length();
@@ -375,6 +399,10 @@ namespace AtlasWorld.Client.World
                     _meleeDrop = Math.Max(_meleeDrop, before - hp);
                     _contactAt = _t;
                     _contacts++;
+                    _impactVictimId = id;
+                    _impactVictimPos = view.Root.GlobalPosition;
+                    _impactCheckAt = _swingAt + VisualContactSec;
+                    _impactChecked = false;
                     bool locked = view.WireId.ToString() == _swingTarget;
                     double gap = _t - _swingAt - VisualContactSec;
                     float yaw = hero.GlobalRotation.Y;
