@@ -51,7 +51,7 @@ namespace AtlasWorld.Client.World
         string _swing = "", _swingTarget = "", _impactVictimId = "";
         Vector3 _impactVictimPos;
         bool _impactChecked = true;
-        int _presses, _contacts, _deflected;
+        int _presses, _contacts, _deflected, _impactChecks, _impactIncomplete;
         float _meleeDrop;
         double _worstGap;
         float _worstFace;
@@ -135,6 +135,12 @@ namespace AtlasWorld.Client.World
                 {
                     Fail($"died in {_phase}, before a standing hit was answered");
                     return;
+                }
+                if (!_impactChecked)
+                {
+                    _impactIncomplete++;
+                    _impactChecked = true;
+                    Event("impact_face_check_incomplete", $"mob={_impactVictimId} reason=server_dead remaining={_impactCheckAt - _t:F3}s");
                 }
                 Stick(v, Vector2.Zero);
                 Enter(Phase.Dead);
@@ -252,6 +258,7 @@ namespace AtlasWorld.Client.World
                     if (!_impactChecked && _t >= _impactCheckAt)
                     {
                         _impactChecked = true;
+                        _impactChecks++;
                         Vector3 toVictim = _impactVictimPos - hero.GlobalPosition;
                         toVictim.Y = 0;
                         float yaw = hero.GlobalRotation.Y;
@@ -310,8 +317,13 @@ namespace AtlasWorld.Client.World
                             Fail("the hero never damaged a mob");
                             return;
                         }
+                        if (_impactChecks < _contacts || _impactIncomplete > 0)
+                        {
+                            Fail($"incomplete impact_face_check: {_impactChecks}/{_contacts} completed ({_impactIncomplete} interrupted by death)");
+                            return;
+                        }
                         SetProcess(false);
-                        GD.Print($"{Tag} t={_t:F3} done swings={_presses} contacts={_contacts} all_locked=True deflected_bolts={_deflected} worst_number_minus_visual={_worstGap:F3}s worst_face_err={_worstFace:F1}deg");
+                        GD.Print($"{Tag} t={_t:F3} done swings={_presses} contacts={_contacts} impact_checks={_impactChecks}/{_contacts} all_locked=True deflected_bolts={_deflected} worst_number_minus_visual={_worstGap:F3}s worst_face_err={_worstFace:F1}deg");
                         GetTree().Quit(0);
                     }
                     break;

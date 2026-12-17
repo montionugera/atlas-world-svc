@@ -2236,7 +2236,7 @@ namespace AtlasWorld.Client
             {
                 // ROX Auto-Combat AFK Loop:
                 // 1. Ensure a live server mob is targeted (or fallback to showcase mob)
-                if (string.IsNullOrEmpty(_selectedServerTargetId))
+                if (_meleeImpactHoldSec <= 0f && string.IsNullOrEmpty(_selectedServerTargetId))
                 {
                     LockNearestServerMob();
                 }
@@ -2360,7 +2360,7 @@ namespace AtlasWorld.Client
                 // Stream 3D chunks in/out on demand as the player walks across the map
                 _chunkStreamer?.UpdateStreaming(PlayerAvatar.Position);
 
-                if (!hasManualSteerOrMove)
+                if (!hasManualSteerOrMove && _meleeImpactHoldSec <= 0f)
                 {
                     // Auto-combat / auto-approach smoothly faces target movement vector
                     float targetAngle = Mathf.Atan2(normDir.X, normDir.Z);
