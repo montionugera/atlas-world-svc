@@ -148,15 +148,21 @@ pub fn combat_system(
                 continue;
             }
             let attack_range = stats.attack_range;
+            let selected = input.as_ref().and_then(|i| i.target_entity);
+            let mut selected_target = None;
             let mut nearest_target = None;
             let mut nearest_dist_sq = attack_range * attack_range;
 
             if is_player {
+                // The grid was filled with living entities this tick, so a dead selection falls back to the nearest mob.
                 grid.for_each_mob_in_radius(
                     pos.x,
                     pos.y,
                     attack_range,
                     |other_entity, _dx, _dy, dist_sq| {
+                        if selected == Some(other_entity) {
+                            selected_target = selected;
+                        }
                         if other_entity != entity && dist_sq <= nearest_dist_sq {
                             nearest_dist_sq = dist_sq;
                             nearest_target = Some(other_entity);
@@ -177,7 +183,7 @@ pub fn combat_system(
                 );
             }
 
-            if let Some(target_entity) = nearest_target {
+            if let Some(target_entity) = selected_target.or(nearest_target) {
                 stats.cooldown_timer = stats.attack_cooldown;
                 let player_user_id = if is_player {
                     entity_id
@@ -617,6 +623,63 @@ mod tests {
             mob_vel.vx
         );
         assert_eq!(mob_vel.vy, 0.0);
+    }
+
+    #[test]
+    fn test_melee_hits_selected_target_and_falls_back_to_nearest() {
+        use crate::systems::spatial_grid_rebuild_system;
+        use crate::{MobTag, PlayerTag};
+
+        // (selected mob x, its health, whether it is selected) -> whether the selected mob is hit.
+        // The unselected neighbour always stands nearer, at 1 m.
+        for (x, health, select, hits_selected) in [
+            (103.0, 100.0, true, true),
+            (104.0, 100.0, true, true),
+            (104.1, 100.0, true, false),
+            (103.0, 0.0, true, false),
+            (103.0, 100.0, false, false),
+        ] {
+            let mut world = World::new();
+            world.insert_resource(SimClock::new(50));
+            world.insert_resource(SpatialGrid::new(50.0));
+            let mut far_health = Health::new(100.0);
+            far_health.current = health;
+            far_health.is_alive = health > 0.0;
+            let far = world
+                .spawn((Position::new(x, 100.0), far_health, MobTag))
+                .id();
+            let near = world
+                .spawn((Position::new(101.0, 100.0), Health::new(100.0), MobTag))
+                .id();
+            world.spawn((
+                Position::new(100.0, 100.0),
+                Health::new(100.0),
+                PlayerTag,
+                PlayerAvatar::new("player-1", 200.0),
+                PlayerInputState {
+                    attack: true,
+                    target_entity: select.then_some(far),
+                    ..Default::default()
+                },
+                CombatStats {
+                    attack_power: 25.0,
+                    defense: 5.0,
+                    attack_range: 4.0,
+                    attack_cooldown: 0.8,
+                    cooldown_timer: 0.0,
+                    is_player: true,
+                },
+            ));
+
+            let mut schedule = Schedule::default();
+            schedule.add_systems((spatial_grid_rebuild_system, combat_system).chain());
+            schedule.run(&mut world);
+
+            let hp = |e| world.get::<Health>(e).unwrap().current;
+            let case = format!("x={x} health={health} select={select}");
+            assert_eq!(hp(far) < health, hits_selected, "selected mob, {case}");
+            assert_eq!(hp(near) < 100.0, !hits_selected, "nearer mob, {case}");
+        }
     }
 
     #[test]

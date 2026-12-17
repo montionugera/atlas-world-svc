@@ -29,6 +29,8 @@ namespace AtlasWorld.Client.Net
 
         private readonly WebSocketPeer _peer = new();
         private string _targetUrl = "ws://127.0.0.1:2567/ws";
+        private const ulong StreamIntervalMs = 33;
+        private ulong _lastStreamMs;
         private WebSocketPeer.State _lastState = WebSocketPeer.State.Closed;
 
         public bool IsConnectedToHost => _peer.GetReadyState() == WebSocketPeer.State.Open;
@@ -119,6 +121,8 @@ namespace AtlasWorld.Client.Net
 
         /// <summary>
         /// Sends movement and action intent to server-rs encoded as a FlatBuffers ClientInput.
+        /// Per-frame movement passes <paramref name="stream"/>: it is capped at 30 packets/s, because the server drops
+        /// everything past 60/s per connection, attack presses included.
         /// </summary>
         public bool SendInput(
             float moveX,
@@ -128,9 +132,20 @@ namespace AtlasWorld.Client.Net
             uint targetId = 0,
             float targetX = 0f,
             float targetY = 0f,
-            bool respawn = false)
+            bool respawn = false,
+            bool stream = false)
         {
             if (!IsConnectedToHost) return false;
+            if (stream)
+            {
+                ulong now = Time.GetTicksMsec();
+                if (now - _lastStreamMs < StreamIntervalMs) return false;
+                _lastStreamMs = now;
+            }
+            else
+            {
+                _lastStreamMs = 0; // movement resumes at once after an attack or a stop
+            }
 
             byte[] bytes = PacketCodec.EncodeClientInput(
                 moveX,

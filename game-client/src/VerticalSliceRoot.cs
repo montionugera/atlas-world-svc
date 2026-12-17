@@ -79,6 +79,10 @@ namespace AtlasWorld.Client
         private float _actionClusterScale = 1.0f;
         private float _dashDuration = 0f;
         private float _attackAnimHoldSec = 0f;
+        private const float ServerAttackCooldownSec = 0.80f;
+        private float _attackReleaseSec = 0f;
+        private float _sinceAttackSentSec = ServerAttackCooldownSec;
+        private bool _attackUnsent;
         private bool _wasMovingLastFrame = false;
         // The avatar itself walks. _wasMovingLastFrame is also true while a standing hero's server copy catches up.
         private bool _avatarMoving = false;
@@ -2153,6 +2157,19 @@ namespace AtlasWorld.Client
                 _attackAnimHoldSec -= dt;
             }
 
+            _sinceAttackSentSec += dt;
+            SendDueAttack();
+            if (_attackReleaseSec > 0f)
+            {
+                // The server treats an attack as held until the next input and would swing again on its own.
+                _attackReleaseSec -= dt;
+                if (_attackReleaseSec <= 0f)
+                {
+                    var (targetId, targetX, targetY) = ResolveServerAimTarget();
+                    Connection?.SendInput(0f, 0f, targetId: targetId, targetX: targetX, targetY: targetY);
+                }
+            }
+
             if (StepPlayerLife(dt))
             {
                 UpdateFollowCamera(dt);
@@ -2354,12 +2371,12 @@ namespace AtlasWorld.Client
                 }
 
                 // Always allow movement to interrupt any completed or ongoing attack hold so the character never feels frozen!
-                _attackAnimHoldSec = 0f;
+                _attackAnimHoldSec = _attackReleaseSec = 0f;
                 _playerAnimController?.Update(isAlive: PlayerAlive, velocity: velocity, isAttacking: false);
 
                 // Stream FlatBuffers movement intent to server-rs
                 var (targetId, targetX, targetY) = ResolveServerAimTarget();
-                Connection?.SendInput(normDir.X, normDir.Z, targetId: targetId, targetX: targetX, targetY: targetY);
+                Connection?.SendInput(normDir.X, normDir.Z, targetId: targetId, targetX: targetX, targetY: targetY, stream: true);
                 _wasMovingLastFrame = true;
             }
             else
@@ -2381,7 +2398,8 @@ namespace AtlasWorld.Client
                             skillSlot: srvDist > 4.5f ? (byte)5 : (byte)0,
                             targetId: targetId,
                             targetX: targetX,
-                            targetY: targetY);
+                            targetY: targetY,
+                            stream: true);
                         _wasMovingLastFrame = true;
                     }
                     else if (_wasMovingLastFrame)
@@ -2453,7 +2471,8 @@ namespace AtlasWorld.Client
             {
                 _playerWasAlive = alive;
                 _combatStanceSec = 0f;
-                _attackAnimHoldSec = 0f;
+                _attackAnimHoldSec = _attackReleaseSec = 0f;
+                _attackUnsent = false;
                 _dashDuration = 0f;
                 _autoAttackTimerSec = 0f;
                 _autoApproachAttackPending = false;
@@ -2587,8 +2606,8 @@ namespace AtlasWorld.Client
             }
             AudioRegistry.Instance?.Play("sfx:attack", PlayerAvatar?.GlobalPosition ?? Vector3.Zero);
 
-            var (targetId, targetX, targetY) = ResolveServerAimTarget();
-            Connection?.SendInput(0f, 0f, attack: true, targetId: targetId, targetX: targetX, targetY: targetY);
+            _attackUnsent = true;
+            SendDueAttack();
 
             // When connected to live server-rs, authoritative GameEventKind.Hit drives damage & HP bars;
             // only run local damage simulation when offline.
@@ -2602,6 +2621,21 @@ namespace AtlasWorld.Client
                 if (isCrit) dmg = (long)(dmg * 1.65f);
                 ApplyOfflineDamageToShowcaseTarget(dmg, isCrit);
             }
+        }
+
+        /// <summary>
+        /// Sends the attack once its swing plays and the server's cooldown is over. Sent earlier, a press queued behind
+        /// the current swing is dropped by the server and its swing hits nothing.
+        /// </summary>
+        private void SendDueAttack()
+        {
+            if (!_attackUnsent || _sinceAttackSentSec < ServerAttackCooldownSec || _playerAnimController?.HasPendingAttack == true)
+                return;
+            _attackUnsent = false;
+            _sinceAttackSentSec = 0f;
+            _attackReleaseSec = 0.55f;
+            var (targetId, targetX, targetY) = ResolveServerAimTarget();
+            Connection?.SendInput(0f, 0f, attack: true, targetId: targetId, targetX: targetX, targetY: targetY);
         }
 
         private void TriggerDash()
