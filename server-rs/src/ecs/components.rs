@@ -357,9 +357,29 @@ pub struct MobCorpse {
 #[derive(Resource, Debug, Clone, Default, PartialEq)]
 pub struct DespawnedIds(pub Vec<String>);
 
+/// Which system applied the damage; the `[combat-ts]` log names it so a projectile or skill
+/// hit is never read as melee contact.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HitKind {
+    Melee,
+    Projectile,
+    Skill,
+}
+
+impl HitKind {
+    pub fn log_event(self) -> &'static str {
+        match self {
+            HitKind::Melee => "melee_hit",
+            HitKind::Projectile => "projectile_hit",
+            HitKind::Skill => "skill_hit",
+        }
+    }
+}
+
 /// One damage application, recorded for the wire `events` (live runtime only).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct HitRecord {
+    pub kind: HitKind,
     pub attacker: Entity,
     pub target: Entity,
     pub amount: f32,

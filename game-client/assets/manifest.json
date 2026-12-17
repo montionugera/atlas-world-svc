@@ -2643,16 +2643,16 @@
       "visibility": "public"
     },
     "outfit:elf_f_glaze_singer": {
-      "scene": "res://studio-cache/fe9d7ab8cbc1d4cb5b2b8f91fc0bb0bcc1a248dbd7f60015a947165d383d7084.glb",
-      "source": "Asset Studio library asset 01a27a77-431e-7d4e-a505-2f8f29ca349d (client atlas-world); bytes not in this repo",
+      "scene": "res://studio-cache/2e66a2f5eb2f0283b2766c7199dcbf9823b4c522458173f95774183008b749ab.glb",
+      "source": "Asset Studio library asset 01a27db1-bca4-70c6-aab4-b297b6c244e7 (client atlas-world); bytes not in this repo",
       "license": "studio-private",
       "tier": "bespoke",
       "kind": "wholeBodyOutfit",
       "pull": {
         "from": "asset-studio",
-        "assetStudioAsset": "01a27a77-431e-7d4e-a505-2f8f29ca349d",
-        "tag": "elf-f-glaze-singer-f029-1215",
-        "sha256": "fe9d7ab8cbc1d4cb5b2b8f91fc0bb0bcc1a248dbd7f60015a947165d383d7084"
+        "assetStudioAsset": "01a27db1-bca4-70c6-aab4-b297b6c244e7",
+        "tag": "elf-f-glaze-singer-f031-1216",
+        "sha256": "2e66a2f5eb2f0283b2766c7199dcbf9823b4c522458173f95774183008b749ab"
       },
       "slot": "outfit",
       "hideBodyRegions": [
@@ -2667,8 +2667,88 @@
       "cappedScalp": true,
       "faceMaterial": "Face",
       "rights": "owned",
-      "sourceCommit": "atlas-character-forge@396b6f22df4663444a5f3fa4f5a17c780c2cac4d",
+      "visibility": "public",
+      "sourceCommit": "atlas-character-forge@628db27"
+    },
+    "outfit:elf_f_silvercrest_vanguard": {
+      "scene": "res://studio-cache/a76587e383e099c96db2d6d40e59bfbb6883d54a2dc162e4d368c2d933aea03e.glb",
+      "source": "Asset Studio library asset 01a27db1-c246-78db-8537-866d47e00cd8 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "kind": "wholeBodyOutfit",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a27db1-c246-78db-8537-866d47e00cd8",
+        "tag": "elf-f-silvercrest-vanguard-f031-1216",
+        "sha256": "a76587e383e099c96db2d6d40e59bfbb6883d54a2dc162e4d368c2d933aea03e"
+      },
+      "slot": "outfit",
+      "hideBodyRegions": [
+        "head",
+        "torso",
+        "arms",
+        "legs",
+        "hands",
+        "feet"
+      ],
+      "baseSkeleton": "char_elf_f_base",
+      "cappedScalp": true,
+      "faceMaterial": "Face",
+      "rights": "owned",
+      "sourceCommit": "atlas-character-forge@628db27",
       "visibility": "public"
+    },
+    "outfit:elf_f_hearthbloom_scout": {
+      "scene": "res://studio-cache/65f11b5c6404660730f3a573950f8656acc37527ef95a4d082f5af8bf76931ce.glb",
+      "source": "Asset Studio library asset 01a27db1-c427-7c7c-a074-75c020dd4e45 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "kind": "wholeBodyOutfit",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a27db1-c427-7c7c-a074-75c020dd4e45",
+        "tag": "elf-f-hearthbloom-scout-f031-1216",
+        "sha256": "65f11b5c6404660730f3a573950f8656acc37527ef95a4d082f5af8bf76931ce"
+      },
+      "slot": "outfit",
+      "hideBodyRegions": [
+        "head",
+        "torso",
+        "arms",
+        "legs",
+        "hands",
+        "feet"
+      ],
+      "baseSkeleton": "char_elf_f_base",
+      "cappedScalp": true,
+      "faceMaterial": "Face",
+      "rights": "owned",
+      "sourceCommit": "atlas-character-forge@628db27",
+      "visibility": "public"
+    },
+    "anim:humanoid_f_v1": {
+      "scene": "res://studio-cache/3c9a7f6ce030862b1810e0b6edd568ee566d437ee727b3092bbed41920c60f77.glb",
+      "source": "Asset Studio library asset 01a28565-c92e-79bb-add8-f60f0a680aa2 (client atlas-world); bytes not in this repo",
+      "license": "studio-private",
+      "tier": "bespoke",
+      "kind": "animationLibrary",
+      "pull": {
+        "from": "asset-studio",
+        "assetStudioAsset": "01a28565-c92e-79bb-add8-f60f0a680aa2",
+        "tag": "hero-elf-m1a-f440-1217",
+        "sha256": "3c9a7f6ce030862b1810e0b6edd568ee566d437ee727b3092bbed41920c60f77"
+      },
+      "anims": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "run": "Run",
+        "combat_idle": "CombatIdle",
+        "attack": "Attack_1H_1",
+        "hit": "Hit",
+        "death": "Death"
+      },
+      "sourceCommit": "atlas-character-forge@d677524+atlas-world-svc@c87c68b5",
+      "visibility": "internal_rig"
     }
   }
 }

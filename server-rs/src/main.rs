@@ -101,6 +101,7 @@ fn build_meta_doc_store_from_env() -> Result<Arc<dyn MetaDocStore>, String> {
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    server_rs::core::combat_ts::mark_process_start();
     // 1. Initialize tracing subscriber
     tracing_subscriber::fmt()
         .with_env_filter(

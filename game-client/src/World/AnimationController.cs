@@ -82,6 +82,14 @@ namespace AtlasWorld.Client.World
         private bool _pendingHit;
         private bool _blocking;
         private bool _inStance;
+        private bool _dead;
+        /// The pending or playing hit came from HitReaction (own player). A monster's Hit() never sets it.
+        private bool _ownFlinch;
+        /// Last clip the player reported finished; cleared on every Play.
+        private string _finishedClip = "";
+        private readonly IReadOnlyDictionary<string, float> _clipSpeeds = new Dictionary<string, float>();
+        /// Seconds of real time after which a pending attack cuts the playing one; 0 = no chaining.
+        private readonly double _chainAtSec;
 
         public AnimationController(Node modelRoot, IReadOnlyDictionary<string, string>? clipOverrides = null,
             IReadOnlyDictionary<string, IReadOnlyList<string>>? clipVariants = null)
@@ -93,19 +101,29 @@ namespace AtlasWorld.Client.World
             {
                 _player?.Stop();
                 _player = KevinProfileRetargetModifier.Attach(_modelRoot, _skeleton);
+                _player.AnimationFinished += name => _finishedClip = name.ToString();
                 IsKevinDriven = true;
             }
             _clipMap = PreferPipelineNames(MergeClipMap(clipOverrides), clipOverrides);
+            bool fromLibrary = IsKevinDriven && _player!.HasAnimation(KevinProfileRetargetModifier.LibraryCombatIdle);
             if (IsKevinDriven)
             {
-                foreach ((string state, string clip) in KevinProfileRetargetModifier.StateClips)
+                foreach ((string state, string clip) in fromLibrary ? KevinProfileRetargetModifier.LibraryStateClips : KevinProfileRetargetModifier.StateClips)
                     _clipMap[state] = clip;
             }
-            IsCombatMapped = clipOverrides != null &&
-                clipOverrides.TryGetValue(StateCombatIdle, out string? ci) && !string.IsNullOrEmpty(ci);
-            _attackClips = clipVariants != null && clipVariants.TryGetValue(StateAttack, out IReadOnlyList<string>? v) && v.Count > 0
-                ? v
-                : new[] { _clipMap[StateAttack] };
+            IsCombatMapped = fromLibrary || (clipOverrides != null &&
+                clipOverrides.TryGetValue(StateCombatIdle, out string? ci) && !string.IsNullOrEmpty(ci));
+            if (fromLibrary)
+            {
+                _attackClips = KevinProfileRetargetModifier.LibraryAttackClips;
+                (_clipSpeeds, _chainAtSec) = HumanoidAnimPack.Playback();
+            }
+            else
+            {
+                _attackClips = clipVariants != null && clipVariants.TryGetValue(StateAttack, out IReadOnlyList<string>? v) && v.Count > 0
+                    ? v
+                    : new[] { _clipMap[StateAttack] };
+            }
 
             if (_player != null)
                 ConfigureLoopModes();
@@ -132,11 +150,38 @@ namespace AtlasWorld.Client.World
         public double UpperBodyAttackTime { get; private set; }
         public double UpperBodyAttackLength { get; private set; }
         /// <summary>Queue one attack one-shot; variants rotate. No server signal for remote entities yet (I-255).</summary>
-        public void Attack() => _pendingAttack = true;
+        public void Attack() { if (!_dead) _pendingAttack = true; }
         /// <summary>Hold or release the block loop while InCombat. No server signal yet (I-255).</summary>
-        public void Block(bool active = true) => _blocking = active;
+        public void Block(bool active = true) => _blocking = active && !_dead;
         /// <summary>Queue one hit one-shot (wired from GameEvent.Hit).</summary>
-        public void Hit() => _pendingHit = true;
+        public void Hit()
+        {
+            if (_dead) return;
+            _pendingHit = true;
+            _ownFlinch = false;
+        }
+
+        /// <summary>Own-player hit reaction: never interrupts or delays an attack, never restarts itself.</summary>
+        public void HitReaction()
+        {
+            if (_pendingAttack || IsUpperBodyAttackActive || _oneShotState is StateAttack or StateHit) return;
+            Hit();
+            _ownFlinch = _pendingHit;
+        }
+
+        /// <summary>Playback speed of <paramref name="clip"/> (1 unless the library's playback data says otherwise).</summary>
+        public float SpeedOf(string clip) => _clipSpeeds.TryGetValue(clip, out float s) ? s : 1f;
+        public double ChainAtSec => _chainAtSec;
+        public bool HasPendingAttack => _pendingAttack;
+        public bool HasPendingHit => _pendingHit;
+
+        private void ResetCombat()
+        {
+            _pendingHit = _ownFlinch = _pendingAttack = _blocking = _inStance = false;
+            _oneShotState = null;
+            _oneShotClip = null;
+            ClearUpperBodyAttack();
+        }
 
         public bool HasPlayer => _player != null;
         /// <summary>True when the modular elf is driven by the shared Kevin .res through <see cref="KevinProfileRetargetModifier"/>.</summary>
@@ -264,6 +309,11 @@ namespace AtlasWorld.Client.World
         // Priority: death > running one-shot > hit > attack (upper-body when moving, full-body when still) > locomotion > stance.
         private string ResolveCombatState(bool isAlive, Vector3 velocity, ref bool restart)
         {
+            if (isAlive == _dead)
+            {
+                _dead = !isAlive;
+                ResetCombat();
+            }
             if (!isAlive)
             {
                 _oneShotState = null;
@@ -273,11 +323,22 @@ namespace AtlasWorld.Client.World
             float speed = velocity.Length();
             bool isMoving = speed >= WalkSpeedThreshold;
 
+            // Our own flinch yields to an accepted attack and to movement, queued or already playing, in either event order.
+            if (_ownFlinch && (_pendingAttack || isMoving))
+            {
+                _ownFlinch = _pendingHit = false;
+                if (_oneShotState == StateHit) _oneShotState = null;
+            }
             if (_oneShotState != null)
             {
                 if (_oneShotState == StateAttack && isMoving && _oneShotClip != null)
                 {
                     PromoteOneShotToUpperBody(_oneShotClip, _player?.CurrentAnimationPosition ?? 0.0);
+                    _oneShotState = null;
+                }
+                else if (_pendingAttack && _oneShotState == StateAttack && _chainAtSec > 0 && OneShotPlaying() &&
+                         _player!.CurrentAnimationPosition / SpeedOf(_oneShotClip!) >= _chainAtSec)
+                {
                     _oneShotState = null;
                 }
                 else if (OneShotPlaying())
@@ -376,7 +437,7 @@ namespace AtlasWorld.Client.World
         {
             if (!IsUpperBodyAttackActive)
                 return;
-            UpperBodyAttackTime += Math.Max(0.0, delta);
+            UpperBodyAttackTime += Math.Max(0.0, delta) * SpeedOf(UpperBodyAttackClip);
             if (UpperBodyAttackTime >= UpperBodyAttackLength)
             {
                 ClearUpperBodyAttack();
@@ -408,6 +469,8 @@ namespace AtlasWorld.Client.World
                 return;
 
             float weight = ComputeUpperBodyWeight(UpperBodyAttackTime, UpperBodyAttackLength);
+            // Kevin-driven: the retarget modifier reads SourceSkeleton, so the overlay must be written there.
+            Skeleton3D layer = IsKevinDriven && _modelRoot?.GetNodeOrNull<Skeleton3D>(KevinProfileRetargetModifier.SourceSkeletonName) is { } src ? src : _skeleton;
             int trackCount = anim.GetTrackCount();
             for (int t = 0; t < trackCount; t++)
             {
@@ -419,16 +482,16 @@ namespace AtlasWorld.Client.World
                 string boneName = path.GetSubName(0).ToString();
                 if (!IsUpperBodyBone(boneName))
                     continue;
-                int boneIdx = _skeleton.FindBone(boneName);
+                int boneIdx = layer.FindBone(boneName);
                 if (boneIdx < 0)
                     continue;
 
-                Quaternion baseRot = _skeleton.GetBonePoseRotation(boneIdx);
+                Quaternion baseRot = layer.GetBonePoseRotation(boneIdx);
                 Quaternion atkRot = anim.RotationTrackInterpolate(t, UpperBodyAttackTime);
                 if (!baseRot.IsFinite() || baseRot.LengthSquared() < 1e-6f ||
                     !atkRot.IsFinite() || atkRot.LengthSquared() < 1e-6f)
                     continue;
-                _skeleton.SetBonePoseRotation(boneIdx, baseRot.Normalized().Slerp(atkRot.Normalized(), weight));
+                layer.SetBonePoseRotation(boneIdx, baseRot.Normalized().Slerp(atkRot.Normalized(), weight));
             }
         }
 
@@ -469,6 +532,8 @@ namespace AtlasWorld.Client.World
 
         private string StartOneShot(string state, ref bool restart)
         {
+            if (state is StateAttack or StateHit)
+                ClearUpperBodyAttack();
             _oneShotState = state;
             restart = true;
             return state;
@@ -522,7 +587,9 @@ namespace AtlasWorld.Client.World
             if (!_clipMap.TryGetValue(state, out string? clip) || string.IsNullOrEmpty(clip))
                 return;
             // A paused Kevin player belongs to whoever paused it (frame stepping); never re-play or re-seek it.
-            if (IsKevinDriven && !_player.IsPlaying() && !string.IsNullOrEmpty(_player.AssignedAnimation))
+            // A clip that stopped because it finished is not paused: replay it, or the hero freezes after one swing.
+            if (IsKevinDriven && !_player.IsPlaying() && !string.IsNullOrEmpty(_player.AssignedAnimation) &&
+                _player.AssignedAnimation != _finishedClip)
                 return;
             if (state == StateAttack && (IsCombatMapped || _attackClips.Count > 1))
                 clip = _attackClips[_attackIndex++ % _attackClips.Count];
@@ -568,7 +635,8 @@ namespace AtlasWorld.Client.World
                 StateDeath or StateHit or StateReadyIn or StateReadyOut => OneShotBlendSec,
                 _ => LoopBlendSec,
             };
-            _player.Play(clip, customBlend: blend);
+            _finishedClip = "";
+            _player.Play(clip, customBlend: blend, customSpeed: SpeedOf(clip));
             LastBlendSec = blend;
             CurrentClip = clip;
             _lastFootstepPhase = -1.0;
@@ -832,6 +900,15 @@ namespace AtlasWorld.Client.World
         {
             (AnimationController.StateIdle, "Idle"), (AnimationController.StateWalk, "Walk"), (AnimationController.StateRun, "Run"),
         };
+        public const string LibraryCombatIdle = "CombatIdle";
+        /// <summary>States served by the 9-clip HumanoidAnimPack library; attack rotates through <see cref="LibraryAttackClips"/>.</summary>
+        public static readonly (string State, string Clip)[] LibraryStateClips =
+        {
+            (AnimationController.StateIdle, "Idle"), (AnimationController.StateWalk, "Walk"), (AnimationController.StateRun, "Run"),
+            (AnimationController.StateCombatIdle, LibraryCombatIdle), (AnimationController.StateAttack, "Attack_1H_1"),
+            (AnimationController.StateHit, "Hit"), (AnimationController.StateDeath, "Death"),
+        };
+        public static readonly IReadOnlyList<string> LibraryAttackClips = new[] { "Attack_1H_1", "Attack_1H_2", "Attack_1H_3" };
 
         // (source profile bone, master bone, index of the mapped child that sets the bone direction; -1 = leaf, reuse the parent's swing).
         private static readonly (string Source, string Master, int Child)[] Pairs =
@@ -922,7 +999,8 @@ namespace AtlasWorld.Client.World
             var player = new AnimationPlayer { Name = SourcePlayerName };
             modelRoot.AddChild(player);
             player.RootNode = "..";
-            player.AddAnimationLibrary("", GD.Load<AnimationLibrary>(KevinResPath));
+            // The old 3-clip .res is only the explicit fallback when HumanoidAnimPack refused its library (one error line).
+            player.AddAnimationLibrary("", HumanoidAnimPack.Shared() ?? GD.Load<AnimationLibrary>(KevinResPath));
 
             var modifier = new KevinProfileRetargetModifier(source);
             master.AddChild(modifier);

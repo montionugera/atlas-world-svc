@@ -145,6 +145,15 @@
       "rigReference": [
         "rig-reference/meshy-humanoid.bones.json"
       ]
+    },
+    "animationLibrary": {
+      "pivot": false,
+      "maxTriangles": 0,
+      "maxBytes": 524288,
+      "maxTextureSize": 1,
+      "requiredStates": ["idle", "walk", "run", "combat_idle", "attack", "hit", "death"],
+      "optionalStates": [],
+      "rigReference": []
     }
   },
   "faceUvLayout": {

@@ -6,6 +6,7 @@ The master-map compiler reads this folder and writes the compiled map, `content/
 |---|---|
 | `size-classes.json` | `size_classes` (footprint across, metres) and `road_tiers` (width and max grade per tier) from master plan §4.3. The compiler copies `size_classes` verbatim into the compiled map. |
 | `edit-ops.json` | The ordered list of edit-op patches applied after the seed import. Starts empty. |
+| `f439-west-shore-edit-ops.json` | F-439 Maro Bell v3 west shore, applied after `wave6-edit-ops.json`: lake headland trim, `islands[1]` islet (`set_lake_islands`, pending in the atlas-map-forge compiler), kiln cellar pocket at the Forge, `gate-west-water` as a 12 m lake bridge. |
 
 ## Canonical JSON (MM-K01)
 

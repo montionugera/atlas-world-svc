@@ -1,0 +1,8 @@
+{
+ "chainAtSec": 0.75,
+ "clips": {
+  "Attack_1H_1": { "speed": 1.15, "contactSec": 0.283 },
+  "Attack_1H_2": { "speed": 1.67, "contactSec": 0.417 },
+  "Attack_1H_3": { "speed": 1.40, "contactSec": 0.35 }
+ }
+}

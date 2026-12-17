@@ -1248,10 +1248,35 @@ impl AtlasSimulation {
                 .get::<EntityId>(e)
                 .map_or(0, |id| crate::protocol::fnv1a_32(&id.0))
         };
+        let session = |world: &World, e: Entity| {
+            world
+                .get::<crate::ecs::components::PlayerAvatar>(e)
+                .map(|a| a.session_id.clone())
+        };
         let mut events = Vec::with_capacity(hits.len());
         for hit in hits {
             let source_id = wire(&self.world, hit.attacker);
             let target_id = wire(&self.world, hit.target);
+            for (player, role, other) in [
+                (session(&self.world, hit.attacker), "attacker", hit.target),
+                (session(&self.world, hit.target), "victim", hit.attacker),
+            ] {
+                if let Some(player) = player {
+                    let other = self
+                        .world
+                        .get::<EntityId>(other)
+                        .map_or("?", |id| id.0.as_str());
+                    crate::core::combat_ts::emit(
+                        hit.kind.log_event(),
+                        &player,
+                        self.clock.tick(),
+                        &format!(
+                            "role={role} other={other} amount={:.1} killed={}",
+                            hit.amount, hit.killed
+                        ),
+                    );
+                }
+            }
             events.push(GameEventData {
                 kind: GameEventKind::Hit,
                 source_id,
@@ -2093,5 +2118,56 @@ mod tests {
         sim.apply_player_input("hero", &input);
         let st = sim.world.get::<PlayerInputState>(p_ent).unwrap();
         assert_eq!(st.target_pos, Some(Position::new(35.0, 25.0)));
+    }
+
+    #[test]
+    fn combat_ts_logs_hit_kind_death_and_revive_once() {
+        use crate::core::combat_ts::CAPTURED;
+        use crate::ecs::components::{HitKind, HitRecord};
+
+        let mut sim = AtlasSimulation::live(LiveConfig {
+            seed: 1,
+            arena_width: 100.0,
+            arena_height: 100.0,
+            bot_count: 0,
+            mob_count: 0,
+            mob_respawn_sec: 5.0,
+            player_respawn_sec: 1.0,
+            map_id: None,
+        });
+        let player = sim.spawn_player_avatar("hero", 20.0, 20.0);
+        let foe = sim.world.spawn(EntityId("foe-1".into())).id();
+        CAPTURED.with(|c| c.borrow_mut().clear());
+
+        {
+            let mut h = sim.world.get_mut::<Health>(player).unwrap();
+            h.current = 0.0;
+            h.is_alive = false;
+        }
+        sim.world.resource_mut::<HitLog>().0.push(HitRecord {
+            kind: HitKind::Projectile,
+            attacker: foe,
+            target: player,
+            amount: 9.0,
+            killed: true,
+        });
+        sim.drain_wire_events();
+        for _ in 0..2000 {
+            if sim.world.get::<Health>(player).unwrap().is_alive {
+                break;
+            }
+            sim.step();
+        }
+        assert!(sim.world.get::<Health>(player).unwrap().is_alive);
+
+        let lines = CAPTURED.with(|c| c.borrow().clone());
+        let count = |needle: &str| lines.iter().filter(|l| l.contains(needle)).count();
+        assert_eq!(count("event=player_death player=hero"), 1, "{lines:?}");
+        assert_eq!(count("event=player_revive player=hero"), 1, "{lines:?}");
+        assert_eq!(count("event=projectile_hit player=hero"), 1, "{lines:?}");
+        assert_eq!(count("event=melee_hit"), 0, "{lines:?}");
+        assert!(lines
+            .iter()
+            .any(|l| l.contains("role=victim other=foe-1 amount=9.0 killed=true")));
     }
 }

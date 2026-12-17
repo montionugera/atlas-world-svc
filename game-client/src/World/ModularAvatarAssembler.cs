@@ -232,7 +232,39 @@ namespace AtlasWorld.Client.World
             RefreshBodyMasks();
         }
 
+        // Modifier output (KevinProfileRetargetModifier) exists only between the modifier pass and skeleton_updated; GetBonePose
+        // anywhere else returns the unmodified bind pose, so slot skeletons copy the master here.
+        public override void _EnterTree() => MasterSkeleton.SkeletonUpdated += SyncSlots;
+
+        public override void _ExitTree()
+        {
+            if (IsInstanceValid(MasterSkeleton))
+                MasterSkeleton.SkeletonUpdated -= SyncSlots;
+        }
+
+        private ulong _springFrame = ulong.MaxValue, _signalFrame = ulong.MaxValue;
+
+        // skeleton_updated can fire several times a frame, or not at all once the master stops changing (finished Death):
+        // springs step at most once per process frame, from here when the signal stayed silent the previous frame.
         public override void _Process(double delta)
+        {
+            ulong frame = Engine.GetProcessFrames();
+            if (_springFrame == frame || _signalFrame + 1 == frame)
+                return;
+            StepSprings(frame, delta);
+        }
+
+        private void StepSprings(ulong frame, double delta)
+        {
+            _springFrame = frame;
+            foreach (Slot slot in _slots.Values)
+            {
+                if (IsInstanceValid(slot.Root))
+                    slot.Springs?.Step(delta);
+            }
+        }
+
+        private void SyncSlots()
         {
             foreach (Slot slot in _slots.Values)
             {
@@ -246,8 +278,11 @@ namespace AtlasWorld.Client.World
                     foreach ((int master, int part) in slot.CorePoseMap)
                         slot.PartSkeleton.SetBonePose(part, MasterSkeleton.GetBonePose(master));
                 }
-                slot.Springs?.Step(delta);
             }
+            ulong frame = Engine.GetProcessFrames();
+            _signalFrame = frame;
+            if (_springFrame != frame)
+                StepSprings(frame, GetProcessDeltaTime());
         }
 
         private HashSet<string> HiddenRegionSet()

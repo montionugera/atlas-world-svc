@@ -10,8 +10,8 @@
 use bevy_ecs::prelude::*;
 use server_rs::content::bestiary::MobTier;
 use server_rs::ecs::components::{
-    EntityId, Health, HitLog, HitRecord, LootDrop, MobSpawnAnchor, MobTag, PlayerInventory,
-    PlayerTag, PlayerWallet, Position,
+    EntityId, Health, HitKind, HitLog, HitRecord, LootDrop, MobSpawnAnchor, MobTag,
+    PlayerInventory, PlayerTag, PlayerWallet, Position,
 };
 use server_rs::systems::{loot_drop_on_kill_system, loot_pickup_system, LOOT_PICKUP_RADIUS};
 
@@ -46,6 +46,7 @@ fn killing_mob_spawns_loot_drop_at_death_location_and_walking_over_picks_it_up()
 
     // Record fatal hit on the mob.
     world.insert_resource(HitLog(vec![HitRecord {
+        kind: HitKind::Melee,
         attacker: player,
         target: mob,
         amount: 150.0,

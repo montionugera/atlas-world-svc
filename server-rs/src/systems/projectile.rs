@@ -3,9 +3,9 @@ use crate::combat::{DamageCalculator, DamageOptions, SkillEffect};
 use crate::core::clock::SimClock;
 use crate::core::speed::{scaled_lifetime, scaled_speed};
 use crate::ecs::components::{
-    knockback_speed, AttackFacingCone, ElementalAttributes, Health, HitLog, HitRecord, Mass,
-    MobTag, Parried, ParryState, PlayerInputState, PlayerTag, Position, Projectile, StatusEffects,
-    Velocity, PARRY_REFLECT_STAGGER_SEC,
+    knockback_speed, AttackFacingCone, ElementalAttributes, Health, HitKind, HitLog, HitRecord,
+    Mass, MobTag, Parried, ParryState, PlayerInputState, PlayerTag, Position, Projectile,
+    StatusEffects, Velocity, PARRY_REFLECT_STAGGER_SEC,
 };
 use crate::spatial::grid::SpatialGrid;
 use bevy_ecs::prelude::*;
@@ -257,6 +257,7 @@ pub fn projectile_collision_system(
 
                     if let Some(ref mut log) = hit_log {
                         log.0.push(HitRecord {
+                            kind: HitKind::Projectile,
                             attacker: target_entity,
                             target: proj_entity,
                             amount: 0.0,
@@ -375,6 +376,7 @@ pub fn projectile_collision_system(
 
                             if let Some(ref mut log) = hit_log {
                                 log.0.push(HitRecord {
+                                    kind: HitKind::Projectile,
                                     attacker: proj.owner,
                                     target: victim,
                                     amount: damage,
@@ -490,6 +492,7 @@ pub fn projectile_collision_system(
 
                     if let Some(ref mut log) = hit_log {
                         log.0.push(HitRecord {
+                            kind: HitKind::Projectile,
                             attacker: proj.owner,
                             target: target_entity,
                             amount: damage,
