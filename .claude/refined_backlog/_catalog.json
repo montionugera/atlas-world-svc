@@ -5709,5 +5709,14 @@
     "shipped_at": "2026-12-17T19:41:54.654767+00:00",
     "shipped_sha": "aae9c178ffc8db097e5f7e28e25979d9cba8e96a",
     "promoted_at": "2026-12-17T21:13:51.681743+00:00"
+  },
+  {
+    "id": "F-441",
+    "title": "Inspector auto-playback World contract and release gate (FF-20261218-f1f037ae563b)",
+    "from_idea": "I-530",
+    "created_at": "2026-12-18T23:29:26.804203+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   }
 ]
