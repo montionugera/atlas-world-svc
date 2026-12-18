@@ -5715,8 +5715,9 @@
     "title": "Inspector auto-playback World contract and release gate (FF-20261218-f1f037ae563b)",
     "from_idea": "I-530",
     "created_at": "2026-12-18T23:29:26.804203+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-18T23:29:38.737726+00:00"
   }
 ]
