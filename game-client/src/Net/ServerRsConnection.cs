@@ -29,8 +29,9 @@ namespace AtlasWorld.Client.Net
 
         private readonly WebSocketPeer _peer = new();
         private string _targetUrl = "ws://127.0.0.1:2567/ws";
-        private const ulong StreamIntervalMs = 33;
-        private ulong _lastStreamMs;
+        // At most 28.6 moves/s, each followed by at most one stop: under the server's 60 packets/s bucket.
+        private const ulong StreamIntervalMs = 35;
+        private ulong _nextStreamMs;
         private WebSocketPeer.State _lastState = WebSocketPeer.State.Closed;
 
         public bool IsConnectedToHost => TestTransport != null || _peer.GetReadyState() == WebSocketPeer.State.Open;
@@ -130,10 +131,11 @@ namespace AtlasWorld.Client.Net
             }
         }
 
-        public static bool TryTakeStreamSlot(ulong nowMs, ref ulong lastStreamMs)
+        // Slots stay on a fixed schedule, so frame quantisation does not lower the steady rate.
+        private bool TryTakeStreamSlot(ulong nowMs)
         {
-            if (nowMs - lastStreamMs < StreamIntervalMs) return false;
-            lastStreamMs = nowMs;
+            if (nowMs < _nextStreamMs) return false;
+            _nextStreamMs = (nowMs > _nextStreamMs + StreamIntervalMs ? nowMs : _nextStreamMs) + StreamIntervalMs;
             return true;
         }
 
@@ -161,7 +163,7 @@ namespace AtlasWorld.Client.Net
 
         /// <summary>
         /// Sends movement and action intent to server-rs encoded as a FlatBuffers ClientInput.
-        /// Per-frame movement passes <paramref name="stream"/>: it is capped at 30 packets/s, because the server drops
+        /// Per-frame movement passes <paramref name="stream"/>: it is capped below 30 packets/s, because the server drops
         /// everything past 60/s per connection, attack presses included.
         /// </summary>
         public bool SendInput(
@@ -178,7 +180,7 @@ namespace AtlasWorld.Client.Net
             if (!IsConnectedToHost) return false;
             if (stream)
             {
-                if (!TryTakeStreamSlot(TestClockMs?.Invoke() ?? Time.GetTicksMsec(), ref _lastStreamMs)) return false;
+                if (!TryTakeStreamSlot(TestClockMs?.Invoke() ?? Time.GetTicksMsec())) return false;
             }
 
             bool delivered = TestTransport?.Invoke(moveX, moveY, attack)

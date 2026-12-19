@@ -85,7 +85,6 @@ namespace AtlasWorld.Client
         /// Runs from the last attack the server accepted.
         private readonly SwingClock _sinceAttackSent = new();
         private bool _attackUnsent;
-        private bool _attackSendFailed;
         internal int AcceptedSwings { get; private set; }
         private bool _wasMovingLastFrame = false;
         // The avatar itself walks. _wasMovingLastFrame is also true while a standing hero's server copy catches up.
@@ -1864,6 +1863,7 @@ namespace AtlasWorld.Client
 
         private void OnServerConnected()
         {
+            DropUnsentAttack();
             _entityManager.Reset();
             if (Connection != null)
             {
@@ -2500,7 +2500,10 @@ namespace AtlasWorld.Client
         {
             _sinceAttackSent.Advance(dt);
             if (_playerAnimController != null)
-                _playerAnimController.HoldMovingSwing = !_sinceAttackSent.Ready;
+            {
+                _playerAnimController.SinceSwing.Advance(dt);
+                _playerAnimController.HoldMovingSwing = !_playerAnimController.SinceSwing.Ready;
+            }
             SendDueAttack();
         }
 
@@ -2623,8 +2626,10 @@ namespace AtlasWorld.Client
 
         private void ExecuteMeleeSwing()
         {
-            // An unsent swing is still waiting on the cooldown, or has only just started after waiting.
-            if (!PlayerCanAct || (_avatarMoving && (!_sinceAttackSent.Ready || (_attackUnsent && !_attackSendFailed))))
+            // Two clocks: the swing's own start (offline too) and the last attack the server accepted.
+            AnimationController? anim = _playerAnimController;
+            bool swingCooling = anim != null && (!anim.SinceSwing.Ready || anim.HasPendingAttack);
+            if (!PlayerCanAct || (_avatarMoving && (swingCooling || !_sinceAttackSent.Ready)))
                 return;
             AcceptedSwings++;
             GD.Print("[VerticalSliceRoot] Attack triggered!");
@@ -2654,13 +2659,14 @@ namespace AtlasWorld.Client
                 }
                 else
                 {
+                    _playerAnimController.SinceSwing.Restart();
                     _playerAnimController.Update(isAlive: PlayerAlive, velocity: Vector3.Zero, isAttacking: true);
                 }
             }
             AudioRegistry.Instance?.Play("sfx:attack", PlayerAvatar?.GlobalPosition ?? Vector3.Zero);
 
-            _attackUnsent = true;
-            _attackSendFailed = false;
+            // Only a connected press owes the server a packet, so an offline one can never arrive later.
+            _attackUnsent = Connection?.IsConnectedToHost == true;
             SendDueAttack();
 
             // When connected to live server-rs, authoritative GameEventKind.Hit drives damage & HP bars;
@@ -2685,15 +2691,13 @@ namespace AtlasWorld.Client
         {
             if (!_attackUnsent || !_sinceAttackSent.Ready || _playerAnimController?.HasPendingAttack == true)
                 return;
-            // Offline the swing is local only: there is no server cooldown to consume.
             if (Connection == null || !Connection.IsConnectedToHost)
             {
                 _attackUnsent = false;
                 return;
             }
             var (targetId, targetX, targetY) = ResolveServerAimTarget();
-            _attackSendFailed = !Connection.SendInput(0f, 0f, attack: true, targetId: targetId, targetX: targetX, targetY: targetY);
-            if (_attackSendFailed)
+            if (!Connection.SendInput(0f, 0f, attack: true, targetId: targetId, targetX: targetX, targetY: targetY))
                 return;
             _attackUnsent = false;
             _sinceAttackSent.Restart();

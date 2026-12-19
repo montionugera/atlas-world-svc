@@ -35,6 +35,37 @@ namespace AtlasWorld.Client.World
             public bool EndsStopped => Sent.Count > 0 && Sent[^1] is { X: 0f, Y: 0f };
         }
 
+        /// server-rs/src/net/ws.rs InputRateLimiter: 60 packets/s, burst 30.
+        private static int Flicker(Wire wire, Action<bool> frame)
+        {
+            const int fps = 181, seconds = 120;
+            double tokens = 30, lastRefillMs = 0;
+            int dropped = 0;
+            wire.NowMs += 1000;
+            ulong start = wire.NowMs;
+            wire.Connection.TestTransport = (x, y, attack) =>
+            {
+                double now = wire.NowMs - start;
+                tokens = Math.Min(30, tokens + (now - lastRefillMs) * 0.060);
+                lastRefillMs = now;
+                wire.Attempts++;
+                if (tokens < 1) { dropped++; return true; } // a server drop is invisible to the client
+                tokens -= 1;
+                wire.Sent.Add((x, y, attack));
+                return true;
+            };
+            wire.Sent.Clear();
+            wire.Attempts = 0;
+            for (int i = 0; i < fps * seconds; i++)
+            {
+                wire.NowMs = start + (ulong)(i * 1000L / fps);
+                frame(i % 2 == 0);
+            }
+            frame(false);
+            wire.Connect();
+            return dropped;
+        }
+
         public static int Run(Node host, Func<string, bool, int> report)
         {
             // An escaped exception would leave the probe running until the timeout.
@@ -170,6 +201,10 @@ namespace AtlasWorld.Client.World
             int flicker = Rate(i => sandbox.StepMovement(i % 2 == 0 ? North : Vector3.Zero, 1f / 144f));
             failures += report($"sandbox: 144 fps move/stop flicker sends {flicker} packets/s (<= 60)", flicker <= 60);
             failures += report("sandbox: flicker ends stopped", wire.EndsStopped);
+            Idle();
+            int lost = Flicker(wire, move => sandbox.StepMovement(move ? North : Vector3.Zero, 1f / 181f));
+            failures += report($"sandbox: 120 s of 181 fps flicker, {wire.Attempts / 120.0:F1} packets/s, {lost} dropped, ends stopped",
+                lost == 0 && wire.Attempts is >= 120 * 50 and < 120 * 60 && wire.EndsStopped);
 
             failures += RunSlice(host, report, anim);
             sandbox.QueueFree();
@@ -226,23 +261,47 @@ namespace AtlasWorld.Client.World
             Frames(6, 60, false);
             Frames(17, 60, true);
             failures += report("slice: queued swing still waits at 783 ms", anim.HasPendingAttack && Attacks() == 1);
-            Frames(2, 60, true);
-            failures += report("slice: queued swing starts and is sent at 800 ms", !anim.HasPendingAttack && Attacks() == 2);
+            Frames(1, 60, true);
+            bool startedAt48 = !anim.HasPendingAttack && anim.IsUpperBodyAttackActive;
+            Frames(1, 60, true);
+            failures += report("slice: queued swing starts at frame 48 (800 ms)", startedAt48);
+            failures += report("slice: its packet is delivered by frame 49", Attacks() == 2);
 
-            // M2: rejected and disconnected sends.
+            // M2: the swing cooldown holds offline and on a rejected send; delivery retries on its own.
+            bool SecondTapBlocked()
+            {
+                if (!Press(true)) return false;
+                for (int i = 0; i < 6; i++) anim.AdvanceUpperBody(1.0 / 60.0);
+                Frames(6, 60, true);
+                string clip = anim.UpperBodyAttackClip;
+                double time = anim.UpperBodyAttackTime;
+                bool blocked = !Press(true);
+                // Tolerance: six summed frames land a hair under 0.1 s.
+                return blocked && time >= 0.1 - 1e-6 && anim.UpperBodyAttackTime == time && anim.UpperBodyAttackClip == clip;
+            }
+
             Settle();
             wire.Accept = false;
-            Press(true);
-            failures += report("slice: rejected send does not consume the moving cooldown", Press(true));
+            failures += report("slice: rejected send, second moving tap at 100 ms is blocked, clip not reset", SecondTapBlocked());
+            failures += report("slice: rejected send delivers nothing", wire.Sent.Count == 0);
             wire.Accept = true;
             Frames(1, 60, true);
             failures += report("slice: rejected attack is delivered once on retry", Attacks() == 1);
+
             Settle();
             wire.Connection.TestTransport = null;
-            failures += report("slice: disconnected swing does not consume the moving cooldown", Press(true) && Press(true));
+            failures += report("slice: offline, second moving tap at 100 ms is blocked, clip not reset", SecondTapBlocked());
+            failures += report("slice: offline sends nothing", wire.Sent.Count == 0);
+
+            Settle();
+            Press(false);
+            Frames(24, 60, false);
+            Press(false);
             wire.Connect();
-            Frames(2, 60, true);
-            failures += report("slice: no stale attack after reconnect", Attacks() == 0);
+            Frames(90, 60, true);
+            failures += report("slice: offline standing combo leaks no attack after connect", Attacks() == 0);
+
+            Settle();
             wire.Accept = false;
             Press(false);
             slice.DropUnsentAttack();
@@ -267,6 +326,10 @@ namespace AtlasWorld.Client.World
                 failures += report($"slice: 144 fps {(flicker ? "flicker" : "steady")} sends {rate} packets/s (<= 60), ends stopped",
                     rate is >= 25 and <= 60 && wire.EndsStopped);
             }
+
+            int lost = Flicker(wire, move => slice.SendMoveIntent(move ? Vector2.Up : Vector2.Zero));
+            failures += report($"slice: 120 s of 181 fps flicker, {wire.Attempts / 120.0:F1} packets/s, {lost} dropped, ends stopped",
+                lost == 0 && wire.Attempts is >= 120 * 50 and < 120 * 60 && wire.EndsStopped);
 
             slice.Free();
             wire.Connection.Free();
