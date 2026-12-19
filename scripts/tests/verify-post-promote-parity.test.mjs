@@ -236,6 +236,17 @@ test("H3 fails closed: the Inspector drifts while GLBs download", async () => {
   assert.equal(r.code, 1, r.out);
 });
 
+for (const [where, checkoutOf] of [["main", (b) => b.root], ["_release", (b) => b.active]]) {
+  for (const [how, damage] of [["deleted", unlinkSync], ["corrupted", (file) => writeFileSync(file, "corrupt")]]) {
+    test(`H5 fails closed: ${where} cache entry ${how} while GLBs download`, async () => {
+      const box = fixture();
+      const r = await run(box, { onGlb: () => damage(box.cache(checkoutOf(box), RIG)) });
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.out, new RegExp(`changed during verification[^]*${where}: anim:humanoid_f_v1`));
+    });
+  }
+}
+
 test("H4 fails closed: an unchanged release-only rig is cold in main's cache", async () => {
   const box = fixture();
   const previous = advance(box, { [PUBLIC_KEY]: [NEW, "public"], [RIG_KEY]: [RIG, "internal_rig"] });

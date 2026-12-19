@@ -104,6 +104,19 @@ function checkRows(index, changed, rows) {
   if (failures.length) throw new Error(`${failures.length} failure(s)\n  ${failures.join("\n  ")}`);
 }
 
+function cacheFailures(repo, want, rows) {
+  const failures = [];
+  for (const [name, { root, sha }] of Object.entries(want.checkouts)) {
+    const needed = new Map([...pullRows(root, sha), ...rows].map((r) => [`${r.id} ${r.sha256}`, r]));
+    for (const r of needed.values()) {
+      if (!isCached(path.join(root, "game-client/studio-cache"), r.sha256)) {
+        failures.push(`${name}: ${r.id} has no matching studio-cache/${r.sha256}.glb`);
+      }
+    }
+  }
+  return failures;
+}
+
 export async function verifyParity({ base, head = "HEAD", all = false, inspectorUrl = INSPECTOR_URL }, deps) {
   const { repo, fetchImpl = fetch, log = console.log } = deps;
   if (all === (base !== undefined)) throw new Error(USAGE);
@@ -133,15 +146,7 @@ export async function verifyParity({ base, head = "HEAD", all = false, inspector
   };
   await checkInspector();
 
-  const failures = [];
-  for (const [name, { root, sha }] of Object.entries(want.checkouts)) {
-    const needed = new Map([...pullRows(root, sha), ...rows].map((r) => [`${r.id} ${r.sha256}`, r]));
-    for (const r of needed.values()) {
-      if (!isCached(path.join(root, "game-client/studio-cache"), r.sha256)) {
-        failures.push(`${name}: ${r.id} has no matching studio-cache/${r.sha256}.glb`);
-      }
-    }
-  }
+  const failures = cacheFailures(repo, want, rows);
   for (const r of changed) {
     try {
       const res = await get(`/assets/world/game-client/studio-cache/${r.sha256}.glb`);
@@ -156,6 +161,9 @@ export async function verifyParity({ base, head = "HEAD", all = false, inspector
   if (failures.length) throw new Error(`${failures.length} failure(s)\n  ${failures.join("\n  ")}`);
   if (JSON.stringify(snapshot(repo)) !== JSON.stringify(want)) throw new Error("local checkouts changed during verification");
   await checkInspector();
+  // The Inspector falls back to another checkout's cache, so bytes served mid-run prove nothing about a cache emptied since.
+  const lost = cacheFailures(repo, want, rows);
+  if (lost.length) throw new Error(`studio-cache changed during verification\n  ${lost.join("\n  ")}`);
   log(`PASS: world ${want.mode} ${want.branch}@${want.sha}; cache verified for ${rows.length} head entries on ${Object.keys(want.checkouts).join(" + ")}; live ${changed.length} ${all ? "pull-only" : "changed"}`);
 }
 
