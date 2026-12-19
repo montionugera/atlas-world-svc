@@ -731,7 +731,8 @@ manifest_hygiene_gate() {
   ( cd "$REPO_ROOT" && node --test scripts/tests/anim-clips.test.mjs \
       scripts/tests/precheck-pipeline-char.test.mjs scripts/tests/precheck-docs-fastpath.test.mjs scripts/tests/precheck-full-mode.test.mjs \
       scripts/tests/studio-pull.test.mjs scripts/tests/pull-entry.test.mjs \
-      scripts/tests/bake-thumbnails-pull.test.mjs scripts/tests/manifest-v2-fields.test.mjs ) || return 1
+      scripts/tests/bake-thumbnails-pull.test.mjs scripts/tests/manifest-v2-fields.test.mjs \
+      scripts/tests/retarget-contract.test.mjs ) || return 1
   asset_forge_deps && ( cd "$REPO_ROOT/atelier/asset-forge" && pnpm test ) || return 1
   node "$REPO_ROOT/atelier/asset-forge/validate.mjs" --manifest "$REPO_ROOT/game-client/assets/manifest.json"
 }
@@ -746,6 +747,7 @@ godot_char_env_probes() {
       scripts/tests/maro-bell.test.mjs ) || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_ANIM '^\[AnimationVerify\] RESULT: PASS' || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_MANIFEST '^\[ManifestVerify\] RESULT: PASS' || return 1
+  "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_RETARGET_CONTRACT '^\[RetargetContractVerify\] VERDICT PASS$' || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_MARO_BELL '^\[MaroBellVerify\] VERDICT PASS$' || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_PIPELINE_CHAR '^\[PipelineCharVerify\] VERDICT PASS$' || return 1
   "$REPO_ROOT/scripts/godot-verify.sh" ATLAS_VERIFY_HEIGHTGRID '^\[HeightGridVerify\] RESULT: PASS$' || return 1
