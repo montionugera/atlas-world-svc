@@ -3276,5 +3276,11 @@
     "title": "Reset omitted optional retarget tracks (UpperChest) to profile rest (FF-20261219-2867860648f9)",
     "created_at": "2026-12-19T04:57:45.579669+00:00",
     "promoted_to": "F-442"
+  },
+  {
+    "id": "I-532",
+    "title": "Post-promotion live serving parity guard (#709, incident #191)",
+    "created_at": "2026-12-19T05:46:43.459246+00:00",
+    "promoted_to": null
   }
 ]
