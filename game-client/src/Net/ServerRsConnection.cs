@@ -119,6 +119,13 @@ namespace AtlasWorld.Client.Net
             }
         }
 
+        public static bool TryTakeStreamSlot(ulong nowMs, ref ulong lastStreamMs)
+        {
+            if (nowMs - lastStreamMs < StreamIntervalMs) return false;
+            lastStreamMs = nowMs;
+            return true;
+        }
+
         /// <summary>
         /// Sends movement and action intent to server-rs encoded as a FlatBuffers ClientInput.
         /// Per-frame movement passes <paramref name="stream"/>: it is capped at 30 packets/s, because the server drops
@@ -138,9 +145,7 @@ namespace AtlasWorld.Client.Net
             if (!IsConnectedToHost) return false;
             if (stream)
             {
-                ulong now = Time.GetTicksMsec();
-                if (now - _lastStreamMs < StreamIntervalMs) return false;
-                _lastStreamMs = now;
+                if (!TryTakeStreamSlot(Time.GetTicksMsec(), ref _lastStreamMs)) return false;
             }
             else
             {

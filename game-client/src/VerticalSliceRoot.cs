@@ -81,7 +81,7 @@ namespace AtlasWorld.Client
         private float _attackAnimHoldSec = 0f;
         private const float MeleeImpactHoldSec = 0.32f;
         private float _meleeImpactHoldSec = 0f;
-        private const float ServerAttackCooldownSec = 0.80f;
+        private const float ServerAttackCooldownSec = AnimationController.ServerAttackCooldownSec;
         private float _attackReleaseSec = 0f;
         private float _sinceAttackSentSec = ServerAttackCooldownSec;
         private bool _attackUnsent;
@@ -2174,6 +2174,8 @@ namespace AtlasWorld.Client
             }
 
             _sinceAttackSentSec += dt;
+            if (_playerAnimController != null)
+                _playerAnimController.HoldMovingSwing = _sinceAttackSentSec < ServerAttackCooldownSec;
             SendDueAttack();
             if (_attackReleaseSec > 0f)
             {
@@ -2592,7 +2594,9 @@ namespace AtlasWorld.Client
 
         private void ExecuteMeleeSwing()
         {
-            if (!PlayerCanAct)
+            // An unsent swing is still waiting on the cooldown, or has only just started after waiting.
+            if (!PlayerCanAct || AnimationController.IsMovingSwingBlocked(_avatarMoving, _sinceAttackSentSec)
+                || (_avatarMoving && _attackUnsent))
                 return;
             GD.Print("[VerticalSliceRoot] Attack triggered!");
             _combatStanceSec = CombatStanceHoldSec;

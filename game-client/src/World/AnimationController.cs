@@ -173,6 +173,11 @@ namespace AtlasWorld.Client.World
         public float SpeedOf(string clip) => _clipSpeeds.TryGetValue(clip, out float s) ? s : 1f;
         public double ChainAtSec => _chainAtSec;
         public bool HasPendingAttack => _pendingAttack;
+        public const float ServerAttackCooldownSec = 0.80f;
+        /// The server drops a swing inside its cooldown, so one started on the move would show a hit that never lands.
+        public static bool IsMovingSwingBlocked(bool moving, float sinceSwingSec) => moving && sinceSwingSec < ServerAttackCooldownSec;
+        /// True inside the cooldown: a press queued while standing waits instead of swinging as soon as the hero moves.
+        public bool HoldMovingSwing { get; set; }
         public bool HasPendingHit => _pendingHit;
 
         private void ResetCombat()
@@ -357,7 +362,7 @@ namespace AtlasWorld.Client.World
                 if (HasClip(StateHit))
                     return StartOneShot(StateHit, ref restart);
             }
-            if (_pendingAttack)
+            if (_pendingAttack && !(isMoving && HoldMovingSwing))
             {
                 _pendingAttack = false;
                 if (isMoving)

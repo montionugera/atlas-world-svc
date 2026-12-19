@@ -139,6 +139,7 @@ namespace AtlasWorld.Client.World
         private float _currentSpeedMetersPerSec = 0f;
         private Vector3 _lastVelocity = Vector3.Zero;
         private float _attackHoldTimer = 0f;
+        private float _sinceSwingSec = AnimationController.ServerAttackCooldownSec;
         private int _comboCounter = 0;
         private float _cameraYaw = 0f;
         private float _cameraPitch = 0.28f;
@@ -1160,6 +1161,7 @@ namespace AtlasWorld.Client.World
                 float z = authored ? lm.Z : -2.5f;
                 float y = TerrainElevation.SampleWalkableHeight(x, z, _mapDoc, GetWorld3D(), float.NaN);
                 _avatarContainer.Position = new Vector3(x, y, z);
+                StopAvatar();
                 _avatarContainer.Rotation = new Vector3(0f, lm.Yaw, 0f);
                 if (clover)
                     _cameraYaw = lm.Yaw + Mathf.Pi;
@@ -1168,6 +1170,12 @@ namespace AtlasWorld.Client.World
                 SampleFootGrounding();
             }
             RefreshUiLabels($"Teleported -> {lm.Label}");
+        }
+
+        private void StopAvatar()
+        {
+            _currentSpeedMetersPerSec = 0f;
+            _lastVelocity = Vector3.Zero;
         }
 
         public void CycleLandmark() => TeleportToLandmark(_landmarkIndex + 1);
@@ -1185,6 +1193,7 @@ namespace AtlasWorld.Client.World
             {
                 float y = TerrainElevation.SampleWalkableHeight(pose.X, pose.Z, _mapDoc, GetWorld3D(), float.NaN);
                 _avatarContainer.Position = new Vector3(pose.X, y, pose.Z);
+                StopAvatar();
                 _avatarContainer.Rotation = new Vector3(0f, pose.Yaw, 0f);
                 _cameraYaw = 0f;
                 _smoothedFocusY = y + 0.45f;
@@ -1305,6 +1314,11 @@ namespace AtlasWorld.Client.World
             if (_avatarContainer == null)
                 return;
 
+            _sinceSwingSec += dt;
+            if (_animController != null)
+                _animController.HoldMovingSwing = _sinceSwingSec < AnimationController.ServerAttackCooldownSec;
+            bool swingQueued = _animController?.HasPendingAttack == true;
+
             if (IsHeadlessProbe && _attackHoldTimer > 0f)
                 _attackHoldTimer = Mathf.Max(0f, _attackHoldTimer - dt);
 
@@ -1359,7 +1373,7 @@ namespace AtlasWorld.Client.World
                 _animController?.Tick(dt);
 
                 if (_liveServerConnected)
-                    Connection?.SendInput(norm.X, norm.Z);
+                    Connection?.SendInput(norm.X, norm.Z, stream: true);
             }
             else
             {
@@ -1380,7 +1394,13 @@ namespace AtlasWorld.Client.World
                     _animController?.Update(isAlive: true, velocity: Vector3.Zero, isAttacking: false);
                 }
                 _animController?.Tick(dt);
+                if (wasMoving && _liveServerConnected)
+                    Connection?.SendInput(0f, 0f); // unthrottled: the server keeps the last input it received
             }
+
+            // A held press swings later than it was pressed, and the cooldown runs from the swing.
+            if (swingQueued && _animController?.HasPendingAttack == false)
+                _sinceSwingSec = 0f;
 
             if (IsHeadlessProbe)
                 SampleFootGrounding();
@@ -1388,9 +1408,11 @@ namespace AtlasWorld.Client.World
 
         public void TriggerSandboxAttack()
         {
-            if (_avatarContainer == null || _animController == null)
+            if (_avatarContainer == null || _animController == null
+                || AnimationController.IsMovingSwingBlocked(_currentSpeedMetersPerSec > 0.001f, _sinceSwingSec))
                 return;
 
+            _sinceSwingSec = 0f;
             _comboCounter = (_comboCounter % 3) + 1;
             _attackHoldTimer = 0.50f;
             _combatWeaponRevealTimer = 1.85f;

@@ -83,6 +83,33 @@ namespace AtlasWorld.Client.World
                 failures += ReportClip(modelRoot, "attacking (while moving) → attack", Clip("attack", "attack-melee-right"));
             }
 
+            // F-444: moving swings obey the server's 0.8 s cooldown; standing presses are never blocked.
+            failures += Report("moving press at 0.79 s is blocked", AnimationController.IsMovingSwingBlocked(true, 0.79f));
+            failures += Report("moving press at 0.80 s is accepted", !AnimationController.IsMovingSwingBlocked(true, 0.80f));
+            failures += Report("standing press inside the cooldown still queues the chain", !AnimationController.IsMovingSwingBlocked(false, 0.1f));
+            if (anim.IsCombatMapped)
+            {
+                var run = new Vector3(12f, 0f, 0f);
+                anim.ClearUpperBodyAttack();
+                anim.HoldMovingSwing = true;
+                anim.Attack();
+                anim.Update(isAlive: true, velocity: run, isAttacking: true);
+                failures += Report("queued press waits when the hero moves inside the cooldown",
+                    anim.HasPendingAttack && !anim.IsUpperBodyAttackActive);
+                anim.HoldMovingSwing = false;
+                anim.Update(isAlive: true, velocity: run, isAttacking: true);
+                failures += Report("queued press swings once the cooldown is over",
+                    !anim.HasPendingAttack && anim.IsUpperBodyAttackActive);
+            }
+
+            // F-444: per-frame movement at 144 fps must stay under the server's 60 packets/s.
+            ulong lastMs = 0;
+            int sent = 0;
+            for (int frame = 0; frame < 144; frame++)
+                if (AtlasWorld.Client.Net.ServerRsConnection.TryTakeStreamSlot(1000 + (ulong)(frame * 1000 / 144), ref lastMs))
+                    sent++;
+            failures += Report($"1 s of 144 fps movement sends {sent} packets (25..31)", sent is >= 25 and <= 31);
+
             // dead beats attacking and speed
             anim.Update(isAlive: false, velocity: new Vector3(12f, 0f, 0f), isAttacking: true);
             failures += ReportClip(modelRoot, "dead (while attacking+moving) → death", Clip("death", "die"));
