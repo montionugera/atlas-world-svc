@@ -386,6 +386,21 @@ The real-time game state replication protocol uses schema-compiled Google FlatBu
 
 ## 🧪 Development Workflow
 
+### Release checklist: post-promotion parity (#709)
+
+After a release is promoted and the Inspector is serving it, run the read-only guard. It exits 1 unless all of these hold:
+
+- `/api/index` is healthy, and `sources.world` matches the `_release` worktree (or `main` when there is none) by mode, branch and sha.
+- Every pull-only entry in `game-client/assets/manifest.json`, `internal_rig` included, is in `game-client/studio-cache/` on `main` and `_release` with a matching sha256.
+- The Inspector serves HTTP 200 with the exact bytes for each entry whose sha changed between `--base` and `--head`.
+
+```bash
+node scripts/verify-post-promote-parity.mjs --base <previous release commit> [--head HEAD] [--inspector-url http://127.0.0.1:4177]
+node scripts/verify-post-promote-parity.mjs --all-pull-entries
+```
+
+`--head` must carry the same manifest as the served checkout.
+
 ### Git / Deployment Rules
 - Create feature branch from `main`. Write tests.
 - CI pipeline triggers on Pull Request.
