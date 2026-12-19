@@ -3299,6 +3299,6 @@
     "id": "I-535",
     "title": "Fix stale promote-glb anim CLI test for F-441 playback report",
     "created_at": "2026-12-19T14:18:39.444004+00:00",
-    "promoted_to": null
+    "promoted_to": "F-446"
   }
 ]
