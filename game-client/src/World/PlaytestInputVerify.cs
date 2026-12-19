@@ -212,6 +212,83 @@ namespace AtlasWorld.Client.World
             return failures;
         }
 
+        /// FF-20261219-cf9e729b2edd: a delivered attack is always followed by a delivered release.
+        private static int RunRelease(Func<string, bool, int> report, VerticalSliceRoot slice, Wire wire)
+        {
+            int failures = 0;
+            slice.UseTestWorld();
+            var forward = new Vector2(0f, -1f);
+
+            void Frame(ulong atMs, Vector2 intent)
+            {
+                wire.NowMs = atMs;
+                slice.SetMoveIntentForTest(intent);
+                slice._Process(1.0 / 144.0);
+            }
+            ulong AttackWhileMoving()
+            {
+                wire.Connection.ForgetMovement();
+                slice.DropUnsentAttack();
+                for (int i = 0; i < 200; i++) Frame(wire.NowMs + 7, Vector2.Zero);
+                wire.Sent.Clear();
+                ulong t = wire.NowMs + 1000;
+                Frame(t, forward);
+                wire.NowMs = t + 7;
+                slice.TriggerAttack();
+                Frame(t + 7, forward);
+                return t;
+            }
+            int Attacks() => wire.Sent.FindAll(p => p.Attack).Count;
+            bool Released() => Attacks() == 1 && !wire.Sent[^1].Attack && !wire.Connection.AttackReleasePending;
+
+            ulong start = AttackWhileMoving();
+            failures += report("slice _Process: moving attack is delivered and its release is owed",
+                wire.Sent.Count == 2 && Attacks() == 1 && wire.Connection.AttackReleasePending);
+            Frame(start + 14, Vector2.Zero);
+            failures += report("slice _Process: idle 7 ms later releases at once, one attack", Released());
+
+            start = AttackWhileMoving();
+            for (ulong ms = 14; ms <= 98; ms += 7) Frame(start + ms, forward);
+            failures += report("slice _Process: continued movement releases, one attack", Released());
+
+            start = AttackWhileMoving();
+            wire.Accept = false;
+            Frame(start + 100, forward);
+            Frame(start + 107, Vector2.Zero);
+            failures += report("slice _Process: rejected move and stop keep the release pending",
+                wire.Connection.AttackReleasePending);
+            wire.Accept = true;
+            wire.Connection.FlushPendingStop();
+            wire.Connection.FlushPendingStop();
+            failures += report("slice _Process: rejected release is retried until accepted, once",
+                Released() && wire.Sent.Count == 3);
+
+            wire.Connection.ForgetMovement();
+            slice.DropUnsentAttack();
+            for (int i = 0; i < 200; i++) Frame(wire.NowMs + 7, Vector2.Zero);
+            wire.Sent.Clear();
+            slice.SetAvatarMovingForTest(false);
+            slice.TriggerAttack();
+            wire.Accept = false;
+            for (int i = 0; i < 100; i++) Frame(wire.NowMs + 7, Vector2.Zero);
+            wire.Accept = true;
+            wire.Connection.FlushPendingStop();
+            failures += report("slice _Process: standing release rejected at timer expiry is retried", Released());
+
+            start = AttackWhileMoving();
+            wire.Accept = false;
+            Frame(start + 14, Vector2.Zero);
+            wire.Accept = true;
+            wire.Connection.ForgetMovement();
+            slice.DropUnsentAttack();
+            int sent = wire.Sent.Count;
+            wire.Connection.FlushPendingStop();
+            for (int i = 0; i < 100; i++) Frame(wire.NowMs + 7, Vector2.Zero);
+            failures += report("slice _Process: disconnect clears the pending release",
+                !wire.Connection.AttackReleasePending && wire.Sent.Count == sent);
+            return failures;
+        }
+
         private static int RunSlice(Node host, Func<string, bool, int> report, AnimationController anim)
         {
             int failures = 0;
@@ -330,6 +407,8 @@ namespace AtlasWorld.Client.World
             int lost = Flicker(wire, move => slice.SendMoveIntent(move ? Vector2.Up : Vector2.Zero));
             failures += report($"slice: 120 s of 181 fps flicker, {wire.Attempts / 120.0:F1} packets/s, {lost} dropped, ends stopped",
                 lost == 0 && wire.Attempts is >= 120 * 50 and < 120 * 60 && wire.EndsStopped);
+
+            failures += RunRelease(report, slice, wire);
 
             slice.Free();
             wire.Connection.Free();

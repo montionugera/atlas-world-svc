@@ -41,6 +41,8 @@ namespace AtlasWorld.Client.Net
         internal Func<ulong>? TestClockMs;
 
         private bool _deliveredMoving;
+        /// The server keeps swinging after a delivered attack until it accepts a packet without one.
+        internal bool AttackReleasePending { get; private set; }
         private (uint Id, float X, float Y)? _pendingStop;
 
         /// <summary>Session name parsed from the endpoint token (e.g. "mont-ipad").</summary>
@@ -140,12 +142,12 @@ namespace AtlasWorld.Client.Net
         }
 
         /// <summary>
-        /// Halts the server copy. Does nothing when the last delivered input had no movement, which keeps
+        /// Halts the server copy and releases a held attack. Does nothing when neither is outstanding, which keeps
         /// move/stop flicker inside the packet budget. A rejected stop is retried until accepted or disconnect.
         /// </summary>
         public void SendStop(uint targetId = 0, float targetX = 0f, float targetY = 0f)
         {
-            if (_deliveredMoving)
+            if (_deliveredMoving || AttackReleasePending)
                 SendInput(0f, 0f, targetId: targetId, targetX: targetX, targetY: targetY);
         }
 
@@ -155,8 +157,9 @@ namespace AtlasWorld.Client.Net
                 SendStop(stop.Id, stop.X, stop.Y);
         }
 
-        private void ForgetMovement()
+        internal void ForgetMovement()
         {
+            AttackReleasePending = false;
             _deliveredMoving = false;
             _pendingStop = null;
         }
@@ -197,9 +200,10 @@ namespace AtlasWorld.Client.Net
             if (delivered)
             {
                 _deliveredMoving = moving;
+                AttackReleasePending = attack;
                 _pendingStop = null;
             }
-            else if (!moving && _deliveredMoving)
+            else if (!moving && !attack && (_deliveredMoving || AttackReleasePending))
             {
                 _pendingStop = (targetId, targetX, targetY);
             }

@@ -2187,10 +2187,10 @@ namespace AtlasWorld.Client
             {
                 // The server treats an attack as held until the next input and would swing again on its own.
                 _attackReleaseSec -= dt;
-                if (_attackReleaseSec <= 0f)
+                if (_attackReleaseSec <= 0f && Connection?.AttackReleasePending == true)
                 {
                     var (targetId, targetX, targetY) = ResolveServerAimTarget();
-                    Connection?.SendInput(0f, 0f, targetId: targetId, targetX: targetX, targetY: targetY);
+                    Connection.SendStop(targetId, targetX, targetY);
                 }
             }
 
@@ -2398,7 +2398,7 @@ namespace AtlasWorld.Client
                 }
 
                 // Always allow movement to interrupt any completed or ongoing attack hold so the character never feels frozen!
-                _attackAnimHoldSec = _attackReleaseSec = 0f;
+                _attackAnimHoldSec = 0f;
                 _playerAnimController?.Update(isAlive: PlayerAlive, velocity: velocity, isAttacking: false);
 
                 SendMoveIntent(new Vector2(normDir.X, normDir.Z));
@@ -2514,6 +2514,16 @@ namespace AtlasWorld.Client
             _selectedServerTargetId = "probe"; // a live target: skips the offline damage sim, which needs _Ready
         }
 
+        /// Enough of the scene for <see cref="_Process"/> to walk the avatar without _Ready.
+        internal void UseTestWorld()
+        {
+            PlayerAvatar = new Node3D();
+            AddChild(PlayerAvatar);
+            _mapDoc = UnifiedMapDocument.LoadOrDefault("maro-bell");
+        }
+
+        internal void SetMoveIntentForTest(Vector2 intent) => _touchMoveIntent = intent;
+
         internal void SetAvatarMovingForTest(bool moving) => _avatarMoving = moving;
 
         private bool StepPlayerLife(float dt)
@@ -2524,7 +2534,7 @@ namespace AtlasWorld.Client
             {
                 _playerWasAlive = alive;
                 _combatStanceSec = 0f;
-                _attackAnimHoldSec = _attackReleaseSec = 0f;
+                _attackAnimHoldSec = 0f;
                 _attackUnsent = false;
                 _dashDuration = 0f;
                 _autoAttackTimerSec = 0f;
