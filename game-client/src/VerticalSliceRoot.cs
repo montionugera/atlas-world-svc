@@ -81,10 +81,12 @@ namespace AtlasWorld.Client
         private float _attackAnimHoldSec = 0f;
         private const float MeleeImpactHoldSec = 0.32f;
         private float _meleeImpactHoldSec = 0f;
-        private const float ServerAttackCooldownSec = AnimationController.ServerAttackCooldownSec;
         private float _attackReleaseSec = 0f;
-        private float _sinceAttackSentSec = ServerAttackCooldownSec;
+        /// Runs from the last attack the server accepted.
+        private readonly SwingClock _sinceAttackSent = new();
         private bool _attackUnsent;
+        private bool _attackSendFailed;
+        internal int AcceptedSwings { get; private set; }
         private bool _wasMovingLastFrame = false;
         // The avatar itself walks. _wasMovingLastFrame is also true while a standing hero's server copy catches up.
         private bool _avatarMoving = false;
@@ -1873,12 +1875,19 @@ namespace AtlasWorld.Client
             ChatWidget?.AppendSystemMessage("Connected to server-rs WebSocket gateway.");
         }
 
+        internal void DropUnsentAttack()
+        {
+            _attackUnsent = false;
+            _attackReleaseSec = 0f;
+        }
+
         private void OnServerDisconnected(int code, string reason)
         {
             _entityManager.Reset();
             _selectedServerTargetId = "";
             _selectedServerTargetWireId = 0;
             _autoApproachAttackPending = false;
+            DropUnsentAttack();
             if (_worldMobsContainer != null)
             {
                 _worldMobsContainer.Visible = !_peacefulNoMonsters;
@@ -2173,10 +2182,7 @@ namespace AtlasWorld.Client
                 _meleeImpactHoldSec -= dt;
             }
 
-            _sinceAttackSentSec += dt;
-            if (_playerAnimController != null)
-                _playerAnimController.HoldMovingSwing = _sinceAttackSentSec < ServerAttackCooldownSec;
-            SendDueAttack();
+            StepAttackClock(delta);
             if (_attackReleaseSec > 0f)
             {
                 // The server treats an attack as held until the next input and would swing again on its own.
@@ -2203,7 +2209,7 @@ namespace AtlasWorld.Client
                 {
                     _wasMovingLastFrame = false;
                     _entityManager?.SetLocalMoveHeld(false);
-                    Connection?.SendInput(0f, 0f, targetId: _selectedServerTargetWireId);
+                    Connection?.SendStop(_selectedServerTargetWireId);
                 }
                 if (_attackAnimHoldSec <= 0f)
                 {
@@ -2395,10 +2401,7 @@ namespace AtlasWorld.Client
                 _attackAnimHoldSec = _attackReleaseSec = 0f;
                 _playerAnimController?.Update(isAlive: PlayerAlive, velocity: velocity, isAttacking: false);
 
-                // Stream FlatBuffers movement intent to server-rs
-                var (targetId, targetX, targetY) = ResolveServerAimTarget();
-                Connection?.SendInput(normDir.X, normDir.Z, targetId: targetId, targetX: targetX, targetY: targetY, stream: true);
-                _wasMovingLastFrame = true;
+                SendMoveIntent(new Vector2(normDir.X, normDir.Z));
             }
             else
             {
@@ -2423,19 +2426,14 @@ namespace AtlasWorld.Client
                             stream: true);
                         _wasMovingLastFrame = true;
                     }
-                    else if (_wasMovingLastFrame)
+                    else
                     {
-                        var (targetId, targetX, targetY) = ResolveServerAimTarget();
-                        Connection?.SendInput(0f, 0f, targetId: targetId, targetX: targetX, targetY: targetY);
-                        _wasMovingLastFrame = false;
+                        SendMoveIntent(Vector2.Zero);
                     }
                 }
-                else if (_wasMovingLastFrame)
+                else
                 {
-                    // Send a zero-velocity stop frame so server-rs halts our avatar immediately
-                    var (targetId, targetX, targetY) = ResolveServerAimTarget();
-                    Connection?.SendInput(0f, 0f, targetId: targetId, targetX: targetX, targetY: targetY);
-                    _wasMovingLastFrame = false;
+                    SendMoveIntent(Vector2.Zero);
                 }
 
 
@@ -2484,6 +2482,37 @@ namespace AtlasWorld.Client
         }
 
         /// <summary>Death wins over modal, hold, auto and manual input. True while dead and on the first live frame.</summary>
+        /// Streams movement to server-rs; a zero direction halts the server copy.
+        internal void SendMoveIntent(Vector2 direction)
+        {
+            bool moving = direction != Vector2.Zero;
+            if (!moving && !_wasMovingLastFrame)
+                return;
+            var (targetId, targetX, targetY) = ResolveServerAimTarget();
+            if (moving)
+                Connection?.SendInput(direction.X, direction.Y, targetId: targetId, targetX: targetX, targetY: targetY, stream: true);
+            else
+                Connection?.SendStop(targetId, targetX, targetY);
+            _wasMovingLastFrame = moving;
+        }
+
+        internal void StepAttackClock(double dt)
+        {
+            _sinceAttackSent.Advance(dt);
+            if (_playerAnimController != null)
+                _playerAnimController.HoldMovingSwing = !_sinceAttackSent.Ready;
+            SendDueAttack();
+        }
+
+        internal void UseTestRig(ServerRsConnection connection, AnimationController animation)
+        {
+            Connection = connection;
+            _playerAnimController = animation;
+            _selectedServerTargetId = "probe"; // a live target: skips the offline damage sim, which needs _Ready
+        }
+
+        internal void SetAvatarMovingForTest(bool moving) => _avatarMoving = moving;
+
         private bool StepPlayerLife(float dt)
         {
             bool alive = PlayerAlive;
@@ -2509,7 +2538,7 @@ namespace AtlasWorld.Client
             if (_wasMovingLastFrame)
             {
                 _wasMovingLastFrame = false;
-                Connection?.SendInput(0f, 0f);
+                Connection?.SendStop();
             }
             _entityManager?.SetLocalMoveHeld(false);
             _playerAnimController?.Update(isAlive: alive, velocity: Vector3.Zero);
@@ -2563,7 +2592,7 @@ namespace AtlasWorld.Client
             return (0u, 0f, 0f);
         }
 
-        private void TriggerAttack()
+        internal void TriggerAttack()
         {
             if (!PlayerCanAct)
                 return;
@@ -2595,9 +2624,9 @@ namespace AtlasWorld.Client
         private void ExecuteMeleeSwing()
         {
             // An unsent swing is still waiting on the cooldown, or has only just started after waiting.
-            if (!PlayerCanAct || AnimationController.IsMovingSwingBlocked(_avatarMoving, _sinceAttackSentSec)
-                || (_avatarMoving && _attackUnsent))
+            if (!PlayerCanAct || (_avatarMoving && (!_sinceAttackSent.Ready || (_attackUnsent && !_attackSendFailed))))
                 return;
+            AcceptedSwings++;
             GD.Print("[VerticalSliceRoot] Attack triggered!");
             _combatStanceSec = CombatStanceHoldSec;
             _attackAnimHoldSec = 0.55f;
@@ -2631,6 +2660,7 @@ namespace AtlasWorld.Client
             AudioRegistry.Instance?.Play("sfx:attack", PlayerAvatar?.GlobalPosition ?? Vector3.Zero);
 
             _attackUnsent = true;
+            _attackSendFailed = false;
             SendDueAttack();
 
             // When connected to live server-rs, authoritative GameEventKind.Hit drives damage & HP bars;
@@ -2653,13 +2683,21 @@ namespace AtlasWorld.Client
         /// </summary>
         private void SendDueAttack()
         {
-            if (!_attackUnsent || _sinceAttackSentSec < ServerAttackCooldownSec || _playerAnimController?.HasPendingAttack == true)
+            if (!_attackUnsent || !_sinceAttackSent.Ready || _playerAnimController?.HasPendingAttack == true)
+                return;
+            // Offline the swing is local only: there is no server cooldown to consume.
+            if (Connection == null || !Connection.IsConnectedToHost)
+            {
+                _attackUnsent = false;
+                return;
+            }
+            var (targetId, targetX, targetY) = ResolveServerAimTarget();
+            _attackSendFailed = !Connection.SendInput(0f, 0f, attack: true, targetId: targetId, targetX: targetX, targetY: targetY);
+            if (_attackSendFailed)
                 return;
             _attackUnsent = false;
-            _sinceAttackSentSec = 0f;
+            _sinceAttackSent.Restart();
             _attackReleaseSec = 0.55f;
-            var (targetId, targetX, targetY) = ResolveServerAimTarget();
-            Connection?.SendInput(0f, 0f, attack: true, targetId: targetId, targetX: targetX, targetY: targetY);
         }
 
         private void TriggerDash()

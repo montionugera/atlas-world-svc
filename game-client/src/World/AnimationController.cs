@@ -5,6 +5,17 @@ using AtlasWorld.Client.Audio;
 
 namespace AtlasWorld.Client.World
 {
+    /// Server attack cooldown. The server drops a swing inside it, so one started on the move would show a hit that never lands.
+    public sealed class SwingClock
+    {
+        public const double CooldownSec = 0.80;
+        private double _sinceSec = CooldownSec;
+        public void Advance(double dt) => _sinceSec += dt;
+        public void Restart() => _sinceSec = 0;
+        // Tolerance: summed frame deltas land a hair under 0.8 on the frame that completes it.
+        public bool Ready => _sinceSec >= CooldownSec - 1e-6;
+    }
+
     /// <summary>
     /// Drives a spawned character model's built-in glTF <see cref="AnimationPlayer"/> from
     /// the entity's SYNCED logical state (alive/dead, speed, attacking) — never from
@@ -173,9 +184,8 @@ namespace AtlasWorld.Client.World
         public float SpeedOf(string clip) => _clipSpeeds.TryGetValue(clip, out float s) ? s : 1f;
         public double ChainAtSec => _chainAtSec;
         public bool HasPendingAttack => _pendingAttack;
-        public const float ServerAttackCooldownSec = 0.80f;
-        /// The server drops a swing inside its cooldown, so one started on the move would show a hit that never lands.
-        public static bool IsMovingSwingBlocked(bool moving, float sinceSwingSec) => moving && sinceSwingSec < ServerAttackCooldownSec;
+        /// Restarted when a swing starts, not when it is queued.
+        public SwingClock SinceSwing { get; } = new();
         /// True inside the cooldown: a press queued while standing waits instead of swinging as soon as the hero moves.
         public bool HoldMovingSwing { get; set; }
         public bool HasPendingHit => _pendingHit;
@@ -365,6 +375,7 @@ namespace AtlasWorld.Client.World
             if (_pendingAttack && !(isMoving && HoldMovingSwing))
             {
                 _pendingAttack = false;
+                SinceSwing.Restart();
                 if (isMoving)
                 {
                     StartUpperBodyAttack();
