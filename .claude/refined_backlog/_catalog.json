@@ -5753,5 +5753,14 @@
     "status": "claimed",
     "release_version": null,
     "claimed_at": "2026-12-19T06:11:09.280992+00:00"
+  },
+  {
+    "id": "F-445",
+    "title": "Explicit hit_kind on GameEvent (#736 IMP-2026-W51-game_world-02)",
+    "from_idea": "I-534",
+    "created_at": "2026-12-19T07:53:39.199380+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   }
 ]
