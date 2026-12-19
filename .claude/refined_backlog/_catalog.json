@@ -5775,8 +5775,9 @@
     "title": "Fix stale promote-glb anim CLI test for F-441 playback report",
     "from_idea": "I-535",
     "created_at": "2026-12-19T14:18:44.041780+00:00",
-    "claimed_by": null,
-    "status": "open",
-    "release_version": null
+    "claimed_by": "claude-a6c35399",
+    "status": "claimed",
+    "release_version": null,
+    "claimed_at": "2026-12-19T14:18:57.051030+00:00"
   }
 ]
