@@ -5733,5 +5733,14 @@
     "claimed_at": "2026-12-19T04:58:27.085219+00:00",
     "shipped_at": "2026-12-19T05:38:38.416055+00:00",
     "shipped_sha": "316892e5cb0c7721964bd16b14cfc229941b5b0f"
+  },
+  {
+    "id": "F-443",
+    "title": "Post-promotion live serving parity guard (#709, incident #191)",
+    "from_idea": "I-532",
+    "created_at": "2026-12-19T05:46:59.077847+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   }
 ]
