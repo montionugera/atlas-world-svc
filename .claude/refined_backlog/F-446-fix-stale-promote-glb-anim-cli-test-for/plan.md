@@ -1,3 +1,3 @@
-# Fix stale promote-glb anim CLI test for F-441 playback report Implementation Plan
+# Plan
 
-> Fill via `/superpowers:writing-plans` once the spec is final.
+Apply the verified test-only patch, run the test (3/3), commit, ship --no-deploy.
