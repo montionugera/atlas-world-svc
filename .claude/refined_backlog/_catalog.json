@@ -5709,5 +5709,77 @@
     "shipped_at": "2026-12-17T19:41:54.654767+00:00",
     "shipped_sha": "aae9c178ffc8db097e5f7e28e25979d9cba8e96a",
     "promoted_at": "2026-12-17T21:13:51.681743+00:00"
+  },
+  {
+    "id": "F-441",
+    "title": "Inspector auto-playback World contract and release gate (FF-20261218-f1f037ae563b)",
+    "from_idea": "I-530",
+    "created_at": "2026-12-18T23:29:26.804203+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.48",
+    "claimed_at": "2026-12-18T23:29:38.737726+00:00",
+    "shipped_at": "2026-12-19T01:14:54.302163+00:00",
+    "shipped_sha": "46dd0342346b5a12552212cb55a829beada9bcb9"
+  },
+  {
+    "id": "F-442",
+    "title": "Reset omitted optional retarget tracks (UpperChest) to profile rest (FF-20261219-2867860648f9)",
+    "from_idea": "I-531",
+    "created_at": "2026-12-19T04:58:01.127063+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.48",
+    "claimed_at": "2026-12-19T04:58:27.085219+00:00",
+    "shipped_at": "2026-12-19T05:38:38.416055+00:00",
+    "shipped_sha": "316892e5cb0c7721964bd16b14cfc229941b5b0f"
+  },
+  {
+    "id": "F-443",
+    "title": "Post-promotion live serving parity guard (#709, incident #191)",
+    "from_idea": "I-532",
+    "created_at": "2026-12-19T05:46:59.077847+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.48",
+    "claimed_at": "2026-12-19T05:47:20.404335+00:00",
+    "shipped_at": "2026-12-19T11:02:37.914478+00:00",
+    "shipped_sha": "0899f762bae656b4fd7c2c50e480e2f34389fcf2"
+  },
+  {
+    "id": "F-444",
+    "title": "Playtest movement stream flag and moving melee cooldown gate (#717)",
+    "from_idea": "I-533",
+    "created_at": "2026-12-19T06:10:50.933423+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.48",
+    "claimed_at": "2026-12-19T06:11:09.280992+00:00",
+    "shipped_at": "2026-12-19T08:38:24.136379+00:00",
+    "shipped_sha": "d386073c5683504729ef64923b1d78fc52bd1414"
+  },
+  {
+    "id": "F-445",
+    "title": "Explicit hit_kind on GameEvent (#736 IMP-2026-W51-game_world-02)",
+    "from_idea": "I-534",
+    "created_at": "2026-12-19T07:53:39.199380+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.48",
+    "claimed_at": "2026-12-19T07:53:58.238428+00:00",
+    "shipped_at": "2026-12-19T11:46:27.073250+00:00",
+    "shipped_sha": "3929280ef9443c1168be61625037d64171a956f2"
+  },
+  {
+    "id": "F-446",
+    "title": "Fix stale promote-glb anim CLI test for F-441 playback report",
+    "from_idea": "I-535",
+    "created_at": "2026-12-19T14:18:44.041780+00:00",
+    "claimed_by": "claude-a6c35399",
+    "status": "shipped",
+    "release_version": "1.48",
+    "claimed_at": "2026-12-19T14:18:57.051030+00:00",
+    "shipped_at": "2026-12-19T14:37:07.635961+00:00",
+    "shipped_sha": "f0c9196b3ce4a7f965f39cc534af61ae7eecddbc"
   }
 ]

@@ -2748,7 +2748,30 @@
         "death": "Death"
       },
       "sourceCommit": "atlas-character-forge@d677524+atlas-world-svc@c87c68b5",
-      "visibility": "internal_rig"
+      "visibility": "internal_rig",
+      "rigProfile": "SkeletonProfileHumanoid",
+      "compatibleSkeletons": [
+        "char_elf_f_base"
+      ],
+      "retargetContract": "game-client/assets/data/animations/humanoid_retarget_v1.contract.json",
+      "clipContract": "game-client/assets/data/animations/humanoid_f_v1.contract.json",
+      "animatedPoseContract": "game-client/assets/data/animations/humanoid_f_v1_animated_poses.contract.json",
+      "attacks": [
+        "Attack_1H_1",
+        "Attack_1H_2",
+        "Attack_1H_3"
+      ],
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "CombatIdle",
+        "Attack_1H_1",
+        "Attack_1H_2",
+        "Attack_1H_3",
+        "Hit",
+        "Death"
+      ]
     }
   }
 }

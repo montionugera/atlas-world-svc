@@ -5,6 +5,17 @@ using AtlasWorld.Client.Audio;
 
 namespace AtlasWorld.Client.World
 {
+    /// Server attack cooldown. The server drops a swing inside it, so one started on the move would show a hit that never lands.
+    public sealed class SwingClock
+    {
+        public const double CooldownSec = 0.80;
+        private double _sinceSec = CooldownSec;
+        public void Advance(double dt) => _sinceSec += dt;
+        public void Restart() => _sinceSec = 0;
+        // Tolerance: summed frame deltas land a hair under 0.8 on the frame that completes it.
+        public bool Ready => _sinceSec >= CooldownSec - 1e-6;
+    }
+
     /// <summary>
     /// Drives a spawned character model's built-in glTF <see cref="AnimationPlayer"/> from
     /// the entity's SYNCED logical state (alive/dead, speed, attacking) — never from
@@ -173,6 +184,10 @@ namespace AtlasWorld.Client.World
         public float SpeedOf(string clip) => _clipSpeeds.TryGetValue(clip, out float s) ? s : 1f;
         public double ChainAtSec => _chainAtSec;
         public bool HasPendingAttack => _pendingAttack;
+        /// Restarted when a swing starts, not when it is queued.
+        public SwingClock SinceSwing { get; } = new();
+        /// True inside the cooldown: a press queued while standing waits instead of swinging as soon as the hero moves.
+        public bool HoldMovingSwing { get; set; }
         public bool HasPendingHit => _pendingHit;
 
         private void ResetCombat()
@@ -357,9 +372,10 @@ namespace AtlasWorld.Client.World
                 if (HasClip(StateHit))
                     return StartOneShot(StateHit, ref restart);
             }
-            if (_pendingAttack)
+            if (_pendingAttack && !(isMoving && HoldMovingSwing))
             {
                 _pendingAttack = false;
+                SinceSwing.Restart();
                 if (isMoving)
                 {
                     StartUpperBodyAttack();
@@ -921,8 +937,19 @@ namespace AtlasWorld.Client.World
         };
         private static readonly int[] LeafParent = BuildLeafParents();
         private static readonly string[] PropSlotBones = { "handslot.l", "handslot.r", "prop_weapon_r", "prop_shield_l" };
+        private static readonly string[] SwingBones = { "LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm" };
+
+        // Read by RetargetContractVerify, which exports and checks humanoid_retarget_v1.contract.json.
+        internal static IReadOnlyList<(string Source, string Master, int Child)> ContractPairs => Pairs;
+        internal static IReadOnlyList<int> ContractLeafParents => LeafParent;
+        internal static IReadOnlyList<string> ContractPropSlotBones => PropSlotBones;
+        internal static IReadOnlyList<string> ContractSwingBones => SwingBones;
+
+        private sealed record OmittedChannels(int[] Pos, int[] Rot, int[] Scale);
 
         private readonly Skeleton3D? _source;
+        private readonly AnimationPlayer? _player;
+        private readonly Dictionary<Animation, OmittedChannels> _omittedCache = new();
         private readonly int[] _src = new int[Pairs.Length], _tgt = new int[Pairs.Length];
         private readonly Quaternion[] _bind = new Quaternion[Pairs.Length];
         private int[] _order = Array.Empty<int>();
@@ -936,9 +963,10 @@ namespace AtlasWorld.Client.World
 
         public KevinProfileRetargetModifier() { }
 
-        private KevinProfileRetargetModifier(Skeleton3D source)
+        private KevinProfileRetargetModifier(Skeleton3D source, AnimationPlayer player)
         {
             _source = source;
+            _player = player;
             Name = ModifierName;
             Influence = 1.0f;
         }
@@ -1002,7 +1030,7 @@ namespace AtlasWorld.Client.World
             // The old 3-clip .res is only the explicit fallback when HumanoidAnimPack refused its library (one error line).
             player.AddAnimationLibrary("", HumanoidAnimPack.Shared() ?? GD.Load<AnimationLibrary>(KevinResPath));
 
-            var modifier = new KevinProfileRetargetModifier(source);
+            var modifier = new KevinProfileRetargetModifier(source, player);
             master.AddChild(modifier);
             modifier.Bind(master, masterInRoot);
             return player;
@@ -1039,7 +1067,7 @@ namespace AtlasWorld.Client.World
             for (int i = 0; i < Pairs.Length; i++)
             {
                 int c = Pairs[i].Child;
-                if (c < 0 || Pairs[i].Source is not ("LeftUpperArm" or "LeftLowerArm" or "RightUpperArm" or "RightLowerArm"))
+                if (c < 0 || Array.IndexOf(SwingBones, Pairs[i].Source) < 0)
                     continue;
                 Vector3 ds = _srcToMasterRot * (source.GetBoneGlobalRest(_src[c]).Origin - source.GetBoneGlobalRest(_src[i]).Origin);
                 Vector3 dt = master.GetBoneGlobalRest(_tgt[c]).Origin - master.GetBoneGlobalRest(_tgt[i]).Origin;
@@ -1056,12 +1084,68 @@ namespace AtlasWorld.Client.World
             _bound = true;
         }
 
+        private void ResetOmittedChannels(Skeleton3D source)
+        {
+            if (_player == null || !IsInstanceValid(_player))
+                return;
+            string clip = _player.CurrentAnimation;
+            if (string.IsNullOrEmpty(clip))
+                clip = _player.AssignedAnimation;
+            if (string.IsNullOrEmpty(clip) || !_player.HasAnimation(clip))
+                return;
+            Animation anim = _player.GetAnimation(clip);
+            if (!_omittedCache.TryGetValue(anim, out OmittedChannels? omitted))
+            {
+                var pos = new HashSet<int>();
+                var rot = new HashSet<int>();
+                var scale = new HashSet<int>();
+                for (int t = 0; t < anim.GetTrackCount(); t++)
+                {
+                    if (!anim.TrackIsEnabled(t) || anim.TrackGetKeyCount(t) == 0)
+                        continue;
+                    Animation.TrackType type = anim.TrackGetType(t);
+                    if (type is not (Animation.TrackType.Position3D or Animation.TrackType.Rotation3D or Animation.TrackType.Scale3D))
+                        continue;
+                    NodePath p = anim.TrackGetPath(t);
+                    if (p.GetSubNameCount() == 0)
+                        continue;
+                    if (p.GetNameCount() > 0 && p.GetName(p.GetNameCount() - 1) != SourceSkeletonName)
+                        continue;
+                    int b = source.FindBone(p.GetSubName(0));
+                    if (b < 0)
+                        continue;
+                    if (type == Animation.TrackType.Position3D) pos.Add(b);
+                    else if (type == Animation.TrackType.Rotation3D) rot.Add(b);
+                    else scale.Add(b);
+                }
+                var oPos = new List<int>();
+                var oRot = new List<int>();
+                var oScale = new List<int>();
+                int count = source.GetBoneCount();
+                for (int b = 0; b < count; b++)
+                {
+                    if (!pos.Contains(b)) oPos.Add(b);
+                    if (!rot.Contains(b)) oRot.Add(b);
+                    if (!scale.Contains(b)) oScale.Add(b);
+                }
+                omitted = new OmittedChannels(oPos.ToArray(), oRot.ToArray(), oScale.ToArray());
+                _omittedCache[anim] = omitted;
+            }
+            foreach (int b in omitted.Pos)
+                source.SetBonePosePosition(b, source.GetBoneRest(b).Origin);
+            foreach (int b in omitted.Rot)
+                source.SetBonePoseRotation(b, source.GetBoneRest(b).Basis.GetRotationQuaternion());
+            foreach (int b in omitted.Scale)
+                source.SetBonePoseScale(b, source.GetBoneRest(b).Basis.Scale);
+        }
+
         public override void _ProcessModificationWithDelta(double delta)
         {
             Skeleton3D? master = GetSkeleton();
             if (!_bound || master == null || _source == null || !IsInstanceValid(_source))
                 return;
             Skeleton3D source = _source;
+            ResetOmittedChannels(source);
             int srcHips = _src[0];
             Vector3 hipsDelta = _srcToMaster * (source.GetBoneGlobalPose(srcHips).Origin - source.GetBoneGlobalRest(srcHips).Origin) * _hipsScale;
             foreach (int b in _order)

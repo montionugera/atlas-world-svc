@@ -83,6 +83,8 @@ namespace AtlasWorld.Client.World
                 failures += ReportClip(modelRoot, "attacking (while moving) → attack", Clip("attack", "attack-melee-right"));
             }
 
+            failures += PlaytestInputVerify.Run(host, Report);
+
             // dead beats attacking and speed
             anim.Update(isAlive: false, velocity: new Vector3(12f, 0f, 0f), isAttacking: true);
             failures += ReportClip(modelRoot, "dead (while attacking+moving) → death", Clip("death", "die"));

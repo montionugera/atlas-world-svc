@@ -171,12 +171,14 @@ mod tests {
                 source_id: viewer_id,
                 target_id: 10,
                 amount: 15.0,
+                hit_kind: crate::protocol::HitKind::Melee,
             },
             GameEventData {
                 kind: GameEventKind::Hit,
                 source_id: 30,
                 target_id: 30,
                 amount: 99.0,
+                hit_kind: crate::protocol::HitKind::Melee,
             },
         ];
         let (vis1, rem1, ev1) = aoi.filter_for_viewer(viewer_id, &entities_t1, &[], &events_t1);

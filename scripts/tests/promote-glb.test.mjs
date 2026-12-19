@@ -9,7 +9,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkSlotMeta, intake } from "../../atelier/asset-forge/intake.mjs";
-import { createPinnedFetch, deriveDestName, main, promoteGlb, SLOT_FIELDS, validateSlotJson } from "../promote-glb.mjs";
+import {
+  CLICKTHROUGH_SCHEMA, CONTRACT_PATHS, createPinnedFetch, deriveDestName, main, PLAYBACK_SCHEMA, promoteGlb, SLOT_FIELDS,
+  validateSlotJson,
+} from "../promote-glb.mjs";
 
 const BASE = "http://studio.test";
 const KEY = "weapon:test-blade";
@@ -109,6 +112,76 @@ async function run(box, fake, { args = {}, drop = [], flags = [], deps = {} } = 
     seedDenylistPath: EMPTY_DENYLIST, ...deps,
   });
   return { code, errors: errors.join("\n") };
+}
+
+const REPO = fileURLToPath(new URL("../..", import.meta.url));
+const CLIP_NAMES = Object.keys(JSON.parse(readFileSync(path.join(REPO, CONTRACT_PATHS.clipContract), "utf8")).clips);
+const OUTFITS = ["outfit:elf_f_glaze_singer", "outfit:elf_f_silvercrest_vanguard", "outfit:elf_f_hearthbloom_scout"];
+
+/** Copies the real F-441 contracts into a sandbox root; returns { relPath: sha256 }. */
+function withContracts(root) {
+  return Object.fromEntries(Object.values(CONTRACT_PATHS).map((rel) => {
+    const bytes = readFileSync(path.join(REPO, rel));
+    mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+    writeFileSync(path.join(root, rel), bytes);
+    return [rel, hash(bytes)];
+  }));
+}
+
+const POSE_CONTRACT = JSON.parse(readFileSync(path.join(REPO, CONTRACT_PATHS.animatedPoseContract), "utf8"));
+const OUTFIT_SHAS = Object.fromEntries(OUTFITS.map((o, i) => [o, String(i + 1).repeat(64)]));
+const OUTFIT_ENTRIES = Object.fromEntries(OUTFITS.map((o) => [o, { pull: { sha256: OUTFIT_SHAS[o] } }]));
+const VIEWS = { phone: [390, 844], desktop: [1280, 800] };
+
+/** 54 measured rows: every outfit x clip x viewport, within the pose contract's tolerances, with real motion. */
+const evidenceRows = () => OUTFITS.flatMap((outfit) => CLIP_NAMES.flatMap((clip) => Object.entries(VIEWS).map(([viewport, [width, height]]) => ({
+  outfit, clip, viewport, width, height, sampleFractions: [...POSE_CONTRACT.sampleFractions],
+  maxAngularErrDeg: 0.12, maxPosErrM: 0.0004, nonZeroMotion: true, motionDeg: 14.5, pass: true,
+}))));
+
+/** Adds the 3 outfit manifest entries the evidence check pins against, keeping box.before in step. */
+function withOutfitEntries(box) {
+  const m = JSON.parse(readFileSync(box.manifest, "utf8"));
+  Object.assign(m.entries, structuredClone(OUTFIT_ENTRIES));
+  writeFileSync(box.manifest, `${JSON.stringify(m, null, 2)}\n`);
+  box.before = readFileSync(box.manifest, "utf8");
+}
+
+/** Writes a passing Forge playback report for candidate sha into box (mutate edits it first); returns its path. */
+function playbackReport(box, sha, mutate = () => {}) {
+  const root = box.root;
+  withOutfitEntries(box);
+  const shas = withContracts(root);
+  const report = {
+    schema: PLAYBACK_SCHEMA,
+    candidate: { sha256: sha },
+    retargetContract: { path: CONTRACT_PATHS.retargetContract, sha256: shas[CONTRACT_PATHS.retargetContract] },
+    clipContract: { path: CONTRACT_PATHS.clipContract, sha256: shas[CONTRACT_PATHS.clipContract] },
+    animatedPoseContract: { path: CONTRACT_PATHS.animatedPoseContract, sha256: shas[CONTRACT_PATHS.animatedPoseContract] },
+    servedOutfitSha256: { ...OUTFIT_SHAS },
+    results: evidenceRows(),
+    all_pass: true,
+  };
+  mutate(report);
+  const file = path.join(root, `playback-${TMP.length}-${Math.random().toString(36).slice(2)}.json`);
+  writeFileSync(file, JSON.stringify(report));
+  return file;
+}
+
+const SOURCES = {
+  forge: { mounted: true, mode: "release", branch: "release/1.6", sha: "6b75081", dirty: false },
+  world: { mounted: true, mode: "release", branch: "release/1.48", sha: "661a383", dirty: false },
+};
+const healthyIndex = () => ({ sources: structuredClone(SOURCES), warnings: [], status: { stale: false, lastError: null, degraded: false } });
+
+/** Inspector double: /api/index answers index(), every other path answers glb(). */
+function inspector({ index = healthyIndex, glb = () => new Response(GLB) } = {}) {
+  const seen = [];
+  const fetchImpl = async (url, init = {}) => {
+    seen.push({ url, init });
+    return new URL(url).pathname === "/api/index" ? json(index()) : glb();
+  };
+  return { seen, fetchImpl };
 }
 
 const untouched = (box) => {
@@ -289,7 +362,11 @@ test("--verify-live requests the studio-cache path and exits 0 only on a byte ma
   const seen = [];
   const check = (key, res, env = {}) => main(["--verify-live", key, "--manifest", box.manifest], {
     env, log: () => {}, error: () => {},
-    fetchImpl: async (url) => { seen.push(url); return res(); },
+    fetchImpl: async (url) => {
+      if (new URL(url).pathname === "/api/index") return json(healthyIndex());
+      seen.push(url);
+      return res();
+    },
   });
   assert.equal(await check(KEY, () => new Response(GLB)), 0);
   assert.equal(seen[0], `http://127.0.0.1:4177/assets/world/game-client/studio-cache/${SHA}.glb`);
@@ -490,7 +567,7 @@ test("--anims forwards parsed clip map to intake and rejects malformed JSON or n
     const fake = studio({ list: [ANIM_ASSET], verdictBody: { verdict: { sha256: ANIM_SHA, value: "keep" } } });
     let captured = null;
     const r = await run(box, fake, {
-      args: { kind, anims: JSON.stringify(anims) },
+      args: { kind, anims: JSON.stringify(anims), ...(kind === "character" ? { "playback-report": playbackReport(box, ANIM_SHA) } : {}) },
       deps: {
         intakeFn: async (_p, opts) => {
           captured = opts.anims;
@@ -630,4 +707,259 @@ test("#619: a sparse clip array is refused in prepare with zero token, fetch or 
       noCache(box);
     }
   }
+});
+
+// F-441: Forge playback report gate (pre-promotion) and live Inspector parity gate (post-pull).
+const ANIM_FULL = JSON.stringify(FULL);
+const LIB_GLB = await animatedGlb(CLIP_NAMES);
+const LIB_ANIMS = JSON.stringify({ idle: "Idle", walk: "Walk", run: "Run", combat_idle: "CombatIdle", attack: "Attack_1H_1", hit: "Hit", death: "Death" });
+const OUTFIT_SLOT = JSON.stringify({
+  slot: "outfit", hideBodyRegions: ["head", "torso", "arms", "legs", "hands", "feet"], baseSkeleton: "char_elf_f_base",
+  cappedScalp: true, faceMaterial: "Face", rights: "owned",
+});
+async function promoteAnim(box, { report, kind = "character", flags = [], anims = ANIM_FULL, slot } = {}) {
+  const fake = studio({ list: [ANIM_ASSET], verdictBody: { verdict: { sha256: ANIM_SHA, value: "keep" } } });
+  let intakes = 0;
+  const r = await run(box, fake, {
+    args: { kind, anims, ...(slot ? { slot } : {}), ...(report ? { "playback-report": report } : {}) },
+    flags,
+    deps: {
+      intakeFn: async () => {
+        intakes += 1;
+        mkdirSync(path.join(box.root, "game-client/studio-cache"), { recursive: true });
+        writeFileSync(path.join(box.root, "game-client/studio-cache", `${ANIM_SHA}.glb`), ANIM_GLB);
+        return { ok: true, actions: [] };
+      },
+    },
+  });
+  return { ...r, intakes, fake };
+}
+
+test("F-441 playback report: a valid 3 x 9 report promotes; a missing one refuses rigged kinds before any network", async () => {
+  const ok = animBox();
+  const pass = await promoteAnim(ok, { report: playbackReport(ok, ANIM_SHA) });
+  assert.equal(pass.code, 0, pass.errors);
+  assert.equal(pass.intakes, 1);
+  for (const kind of ["character", "animationLibrary", "wholeBodyOutfit"]) {
+    const box = animBox();
+    if (kind === "animationLibrary") writeFileSync(box.glb, LIB_GLB);
+    const r = await promoteAnim(box, {
+      kind, anims: { animationLibrary: LIB_ANIMS, wholeBodyOutfit: "null" }[kind], slot: kind === "wholeBodyOutfit" ? OUTFIT_SLOT : undefined,
+    });
+    assert.equal(r.code, 1, kind);
+    assert.match(r.errors, /--playback-report is required/, kind);
+    assert.equal(r.fake.calls.length, 0, kind);
+    assert.equal(r.intakes, 0, kind);
+    untouched(box);
+  }
+  const weapon = sandbox();
+  const w = await run(weapon, studio({ list: [ASSET] }));
+  assert.equal(w.code, 0, `weapons need no playback report: ${w.errors}`);
+});
+
+test("F-441 playback report: unreadable, mismatched, stale or incomplete reports fail closed with zero network", async () => {
+  const cases = [
+    ["missing file", (box) => path.join(box.root, "nope.json"), /playback-report: cannot read/],
+    ["not JSON", (box) => { const f = path.join(box.root, "bad.json"); writeFileSync(f, "{"); return f; }, /playback-report: cannot read/],
+    ["wrong schema", (box) => playbackReport(box, ANIM_SHA, (r) => { r.schema = "x"; }), /schema/],
+    ["other candidate", (box) => playbackReport(box, SHA), /candidate sha256/],
+    ["stale retarget contract", (box) => playbackReport(box, ANIM_SHA, (r) => { r.retargetContract.sha256 = "0".repeat(64); }), /retargetContract sha256 .*\(stale report\)/],
+    ["stale clip contract", (box) => playbackReport(box, ANIM_SHA, (r) => { r.clipContract.sha256 = SHA; }), /clipContract sha256/],
+    ["one clip failed", (box) => playbackReport(box, ANIM_SHA, (r) => { r.results[13].pass = false; }), /did not pass/],
+    ["53 of 54", (box) => playbackReport(box, ANIM_SHA, (r) => { r.results.pop(); }), /53\/54 outfit x clip x viewport results; missing outfit:elf_f_hearthbloom_scout x Death @ desktop/],
+    ["duplicate row", (box) => playbackReport(box, ANIM_SHA, (r) => { r.results[1] = { ...r.results[0] }; }), /duplicate result/],
+    ["two outfits", (box) => playbackReport(box, ANIM_SHA, (r) => { r.results = r.results.filter((x) => x.outfit !== OUTFITS[2]); }), /36\/54 outfit x clip x viewport results/],
+    ["made-up outfits", (box) => playbackReport(box, ANIM_SHA, (r) => { r.results.forEach((x, i) => { x.outfit = "abc"[Math.floor(i / 18)]; }); }), /unknown outfit 'a'/],
+    ["stale animated pose contract", (box) => playbackReport(box, ANIM_SHA, (r) => { delete r.animatedPoseContract; }), /animatedPoseContract sha256 undefined/],
+    ["unknown clip", (box) => playbackReport(box, ANIM_SHA, (r) => { r.results[0].clip = "Dance"; }), /unknown clip 'Dance'/],
+    ["all_pass false", (box) => playbackReport(box, ANIM_SHA, (r) => { r.all_pass = false; }), /all_pass/],
+    ["results not array", (box) => playbackReport(box, ANIM_SHA, (r) => { r.results = {}; }), /results is not an array/],
+  ];
+  for (const [name, make, err] of cases) {
+    for (const flags of [[], ["--dry-run"]]) {
+      const box = animBox();
+      const r = await promoteAnim(box, { report: make(box), flags });
+      assert.equal(r.code, 1, name);
+      assert.match(r.errors, err, name);
+      assert.equal(r.fake.calls.length, 0, name);
+      assert.equal(r.intakes, 0, name);
+      untouched(box);
+      noCache(box);
+    }
+  }
+  const box = animBox();
+  const report = playbackReport(box, ANIM_SHA);
+  writeFileSync(path.join(box.root, CONTRACT_PATHS.clipContract), "{\"clips\":{}}");
+  const edited = await promoteAnim(box, { report });
+  assert.equal(edited.code, 1, "a contract edited after the playback run makes the report stale");
+  assert.match(edited.errors, /clipContract sha256/);
+});
+
+/** A live sandbox: manifest with KEY pulled at SHA, contracts on disk, and a matching passing clickthrough report. */
+function liveBox(mutate = () => {}) {
+  const box = sandbox();
+  writeFileSync(box.manifest, JSON.stringify({ entries: { [KEY]: { pull: { sha256: SHA } }, ...structuredClone(OUTFIT_ENTRIES) } }));
+  const contracts = withContracts(box.root);
+  const report = {
+    schema: CLICKTHROUGH_SCHEMA, all_pass: true, clickthrough_verified: true, failures: [],
+    sources: { forge: { branch: SOURCES.forge.branch, sha: SOURCES.forge.sha }, world: { branch: SOURCES.world.branch, sha: SOURCES.world.sha } },
+    manifestSha256: hash(readFileSync(box.manifest)), contracts, live_glb_sha256s: { [KEY]: SHA },
+    servedOutfitSha256: { ...OUTFIT_SHAS }, results: evidenceRows(),
+  };
+  mutate(report);
+  const file = path.join(box.root, "clickthrough-report.json");
+  writeFileSync(file, JSON.stringify(report));
+  return { ...box, report: file };
+}
+
+async function live(box, { index, glb, click = true } = {}) {
+  const errors = [];
+  const fake = inspector({ index, glb });
+  const code = await main(["--verify-live", KEY, "--manifest", box.manifest, ...(click ? ["--require-live-clickthrough", box.report] : [])], {
+    log: () => {}, error: (m) => errors.push(m), fetchImpl: fake.fetchImpl,
+  });
+  return { code, errors: errors.join("\n"), seen: fake.seen };
+}
+
+test("F-441 --verify-live: healthy index + served bytes + pinned clickthrough passes; index is checked first", async () => {
+  const box = liveBox();
+  const r = await live(box);
+  assert.equal(r.code, 0, r.errors);
+  assert.equal(new URL(r.seen[0].url).pathname, "/api/index");
+  assert.equal(r.seen.every((s) => s.init.redirect === "manual"), true);
+  assert.equal((await live(box, { click: false })).code, 0, "clickthrough is opt-in on the command line");
+});
+
+test("F-441 --verify-live: a degraded, stale or non-release /api/index fails even when the GLB bytes match", async () => {
+  const bad = [
+    ["degraded", (i) => { i.status.degraded = true; i.warnings = ["x"]; }, /degraded/],
+    ["no status", (i) => { delete i.status; }, /degraded/],
+    ["stale", (i) => { i.status.stale = true; i.status.lastError = "scan failed"; }, /stale \(scan failed\)/],
+    ["forge unmounted", (i) => { i.sources.forge.mounted = false; }, /forge source is not a clean active release/],
+    ["world on main", (i) => { i.sources.world.mode = "main"; }, /world source is not a clean active release/],
+    ["world dirty", (i) => { i.sources.world.dirty = true; }, /world source/],
+    ["world-only build", (i) => { delete i.sources.forge; }, /forge source/],
+  ];
+  for (const [name, edit, err] of bad) {
+    const box = liveBox();
+    const r = await live(box, { index: () => { const i = healthyIndex(); edit(i); return i; }, click: false });
+    assert.equal(r.code, 1, name);
+    assert.match(r.errors, err, name);
+  }
+  const box = liveBox();
+  const r503 = await main(["--verify-live", KEY, "--manifest", box.manifest], {
+    log: () => {}, error: () => {}, fetchImpl: async () => json({ error: "no snapshot yet" }, 503),
+  });
+  assert.equal(r503, 1);
+});
+
+test("F-441 --require-live-clickthrough: missing, failing, stale-revision and mismatched-SHA reports fail closed", async () => {
+  const cases = [
+    ["missing report", null, /live-clickthrough: cannot read/],
+    ["wrong schema", (r) => { r.schema = "atlas.inspector-clickthrough/v0"; }, /schema/],
+    ["failing run", (r) => { r.all_pass = false; }, /not a pass/],
+    ["failures listed", (r) => { r.failures = [{ id: "x" }]; }, /not a pass/],
+    ["no failures field", (r) => { delete r.failures; }, /not a pass/],
+    ["failures not an array", (r) => { r.failures = ""; }, /not a pass/],
+    ["stale forge revision", (r) => { r.sources.forge.sha = "735a28a"; }, /forge revision .*\(stale report\)/],
+    ["stale world branch", (r) => { r.sources.world.branch = "release/1.47"; }, /world revision/],
+    ["no revisions", (r) => { delete r.sources; }, /forge revision/],
+    ["manifest changed", (r) => { r.manifestSha256 = "0".repeat(64); }, /manifestSha256/],
+    ["retarget contract sha", (r) => { r.contracts[CONTRACT_PATHS.retargetContract] = SHA; }, /contract .*humanoid_retarget_v1/],
+    ["animated pose contract missing", (r) => { delete r.contracts[CONTRACT_PATHS.animatedPoseContract]; }, /animated_poses/],
+    ["served glb sha", (r) => { r.live_glb_sha256s[KEY] = "0".repeat(64); }, /live_glb_sha256s/],
+    ["glb missing from report", (r) => { r.live_glb_sha256s = {}; }, /live_glb_sha256s/],
+  ];
+  for (const [name, mutate, err] of cases) {
+    const box = liveBox(mutate ?? (() => {}));
+    if (mutate === null) rmSync(box.report);
+    const r = await live(box);
+    assert.equal(r.code, 1, name);
+    assert.match(r.errors, err, name);
+  }
+  const edited = liveBox();
+  writeFileSync(path.join(edited.root, CONTRACT_PATHS.clipContract), "{}");
+  const e = await live(edited);
+  assert.equal(e.code, 1, "a contract edited after the clickthrough makes it stale");
+  assert.match(e.errors, /humanoid_f_v1\.contract\.json/);
+  const wrongBytes = liveBox();
+  const w = await live(wrongBytes, { glb: () => new Response("other") });
+  assert.equal(w.code, 1);
+  assert.match(w.errors, /served sha256/);
+});
+
+test("F-441 cross-mode: --playback-report is promote-only and --require-live-clickthrough verify-only", async () => {
+  const box = liveBox();
+  const errors = [];
+  const code = await main(["--verify-live", KEY, "--manifest", box.manifest, "--playback-report", box.report], {
+    log: () => {}, error: (m) => errors.push(m), fetchImpl: inspector().fetchImpl,
+  });
+  assert.equal(code, 1);
+  assert.match(errors.join("\n"), /--playback-report cannot be used with --verify-live/);
+  const p = sandbox();
+  const fake = studio({ list: [ASSET] });
+  const r = await run(p, fake, { args: { "require-live-clickthrough": box.report } });
+  assert.equal(r.code, 1);
+  assert.match(r.errors, /only supported with --verify-live/);
+  assert.equal(fake.calls.length, 0);
+});
+
+// F-441 tightening: aggregate pass booleans are never evidence; both paths need measured rows per outfit x clip x viewport.
+const EVIDENCE_CASES = [
+  ["missing phone viewport", (r) => { r.results = r.results.filter((x) => x.viewport !== "phone"); }, /27\/54 .*missing outfit:elf_f_glaze_singer x Idle @ phone/],
+  ["missing desktop viewport", (r) => { r.results = r.results.filter((x) => x.viewport !== "desktop"); }, /27\/54 .*missing outfit:elf_f_glaze_singer x Idle @ desktop/],
+  ["one desktop tuple missing", (r) => { r.results.splice(r.results.findIndex((x) => x.clip === "Attack_1H_2" && x.viewport === "desktop"), 1); }, /53\/54 .*Attack_1H_2 @ desktop/],
+  ["unknown viewport", (r) => { r.results[0].viewport = "tablet"; }, /unknown viewport 'tablet'/],
+  ["phone at the wrong size", (r) => { r.results[0].width = 1280; }, /viewport 1280x844 != 390x844/],
+  ["absent angular evidence", (r) => { delete r.results[5].maxAngularErrDeg; }, /maxAngularErrDeg undefined is not a measured value/],
+  ["non-numeric angular evidence", (r) => { r.results[5].maxAngularErrDeg = "0.1"; }, /maxAngularErrDeg "0.1"/],
+  ["angular error over tolerance", (r) => { r.results[5].maxAngularErrDeg = 1.5; }, /maxAngularErrDeg 1.5 is not a measured value <= 1/],
+  ["absent positional evidence", (r) => { delete r.results[6].maxPosErrM; }, /maxPosErrM undefined/],
+  ["positional error over tolerance", (r) => { r.results[6].maxPosErrM = 0.01; }, /maxPosErrM 0.01 is not a measured value <= 0.002/],
+  ["null positional evidence", (r) => { r.results[6].maxPosErrM = null; }, /maxPosErrM null/],
+  ["no motion flag", (r) => { r.results[7].nonZeroMotion = false; }, /no measured motion/],
+  ["zero measured motion", (r) => { r.results[7].motionDeg = 0; }, /no measured motion \(nonZeroMotion=true, motionDeg=0\)/],
+  ["empty sample fractions", (r) => { r.results[8].sampleFractions = []; }, /sampleFractions \[\] !=/],
+  ["missing sample fractions", (r) => { delete r.results[8].sampleFractions; }, /sampleFractions undefined !=/],
+  ["bare boolean-only rows", (r) => { r.results = r.results.map(({ outfit, clip, viewport, pass }) => ({ outfit, clip, viewport, pass })); }, /viewport undefinedxundefined/],
+  ["bare aggregate pass, no rows", (r) => { delete r.results; }, /results is not an array/],
+  ["row is not an object", (r) => { r.results[0] = true; }, /a result row is not an object/],
+  ["missing per-outfit sha map", (r) => { delete r.servedOutfitSha256; }, /servedOutfitSha256\["outfit:elf_f_glaze_singer"\] undefined != manifest/],
+  ["one per-outfit sha missing", (r) => { delete r.servedOutfitSha256[OUTFITS[2]]; }, /servedOutfitSha256\["outfit:elf_f_hearthbloom_scout"\] undefined/],
+  ["per-outfit sha swapped", (r) => { r.servedOutfitSha256[OUTFITS[0]] = OUTFIT_SHAS[OUTFITS[1]]; }, /servedOutfitSha256\["outfit:elf_f_glaze_singer"\] 2{64} != manifest 1{64}/],
+];
+
+test("F-441 playback report: missing viewports, measured evidence or per-outfit SHAs fail closed with zero network", async () => {
+  for (const [name, mutate, err] of EVIDENCE_CASES) {
+    const box = animBox();
+    const r = await promoteAnim(box, { report: playbackReport(box, ANIM_SHA, mutate) });
+    assert.equal(r.code, 1, name);
+    assert.match(r.errors, new RegExp(`playback-report: .*${err.source}`), name);
+    assert.equal(r.fake.calls.length, 0, name);
+    assert.equal(r.intakes, 0, name);
+    untouched(box);
+  }
+  const unpulled = animBox();
+  const report = playbackReport(unpulled, ANIM_SHA);
+  writeFileSync(unpulled.manifest, JSON.stringify({ version: 2, entries: {} }));
+  unpulled.before = readFileSync(unpulled.manifest, "utf8");
+  const u = await promoteAnim(unpulled, { report });
+  assert.equal(u.code, 1);
+  assert.match(u.errors, /manifest entries\["outfit:elf_f_glaze_singer"\]\.pull\.sha256 is missing/);
+});
+
+test("F-441 --require-live-clickthrough: the same measured evidence and per-outfit SHAs are required post-pull", async () => {
+  for (const [name, mutate, err] of EVIDENCE_CASES) {
+    const box = liveBox(mutate);
+    const r = await live(box);
+    assert.equal(r.code, 1, name);
+    assert.match(r.errors, new RegExp(`live-clickthrough: .*${err.source}`), name);
+  }
+  const moved = liveBox();
+  const m = JSON.parse(readFileSync(moved.manifest, "utf8"));
+  m.entries[OUTFITS[1]].pull.sha256 = "f".repeat(64);
+  writeFileSync(moved.manifest, JSON.stringify(m));
+  const r = await live(moved);
+  assert.equal(r.code, 1, "an outfit re-pulled after the clickthrough fails (manifest and per-outfit SHA)");
+  assert.match(r.errors, /manifestSha256|servedOutfitSha256/);
 });

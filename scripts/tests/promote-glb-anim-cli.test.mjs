@@ -9,7 +9,7 @@ import http from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { DEFAULT_SEED_DENYLIST as DENYLIST } from "../promote-glb.mjs";
+import { CONTRACT_PATHS, DEFAULT_SEED_DENYLIST as DENYLIST, PLAYBACK_SCHEMA, VIEWPORTS } from "../promote-glb.mjs";
 
 const SCRIPT = fileURLToPath(new URL("../promote-glb.mjs", import.meta.url));
 const SKIP = existsSync(DENYLIST) ? false : `promote-glb fails closed without its seed denylist (${DENYLIST})`;
@@ -63,7 +63,33 @@ function makeFixture() {
   return Buffer.concat([head, chunk(json.length, 0x4e4f534a), json, chunk(bin.length, 0x004e4942), bin]);
 }
 
-let dir, repo, server, baseUrl, fixture, fixturePath, fixtureSha, requests, store;
+const REPO = fileURLToPath(new URL("../..", import.meta.url));
+
+// A passing Forge playback report for the fixture, against copies of the real contracts in the mock repo.
+function writePlaybackReport(candidateSha) {
+  const contracts = Object.fromEntries(Object.entries(CONTRACT_PATHS).map(([name, rel]) => {
+    const bytes = readFileSync(path.join(REPO, rel));
+    mkdirSync(path.dirname(path.join(repo, rel)), { recursive: true });
+    writeFileSync(path.join(repo, rel), bytes);
+    return [name, { path: rel, sha256: sha256(bytes), json: JSON.parse(bytes) }];
+  }));
+  const poses = contracts.animatedPoseContract.json;
+  const outfits = poses.outfits.map((o) => o.key);
+  const served = Object.fromEntries(outfits.map((o) => [o, sha256(o)]));
+  const entries = Object.fromEntries(outfits.map((o) => [o, { pull: { sha256: served[o] } }]));
+  writeFileSync(manifestPath, JSON.stringify({ version: 2, entries }, null, 2) + "\n");
+  const results = outfits.flatMap((outfit) => Object.keys(contracts.clipContract.json.clips).flatMap((clip) =>
+    Object.entries(VIEWPORTS).map(([viewport, [width, height]]) => ({
+      outfit, clip, viewport, width, height, sampleFractions: poses.sampleFractions,
+      maxAngularErrDeg: 0, maxPosErrM: 0, nonZeroMotion: true, motionDeg: 1, pass: true,
+    }))));
+  const pinned = Object.fromEntries(Object.entries(contracts).map(([name, { path: rel, sha256: sha }]) => [name, { path: rel, sha256: sha }]));
+  writeFileSync(reportPath, JSON.stringify({
+    schema: PLAYBACK_SCHEMA, candidate: { sha256: candidateSha }, ...pinned, servedOutfitSha256: served, results, all_pass: true,
+  }));
+}
+
+let reportPath, dir, repo, server, baseUrl, fixture, fixturePath, fixtureSha, requests, store;
 let manifestPath, licencesPath;
 
 before(async () => {
@@ -75,13 +101,14 @@ before(async () => {
   writeFileSync(path.join(repo, "scripts/check_asset_manifest.mjs"), "process.exit(0);\n"); // intake's drift gate runs from the repo root; not under test here
   manifestPath = path.join(repo, "game-client/assets/manifest.json");
   licencesPath = path.join(repo, "art-source/LICENSES.md");
-  writeFileSync(manifestPath, JSON.stringify({ version: 2, entries: {} }, null, 2) + "\n");
   writeFileSync(licencesPath, "# Licences\n\n| File | Origin | Class | Owner | Date | Notes |\n|---|---|---|---|---|---|\n");
   execFileSync("git", ["init", "-q"], { cwd: repo });
   fixture = makeFixture();
   fixtureSha = sha256(fixture);
   fixturePath = path.join(dir, "fixture.glb");
   writeFileSync(fixturePath, fixture);
+  reportPath = path.join(dir, "playback.json");
+  writePlaybackReport(fixtureSha);
 
   requests = { all: 0, uploads: 0 };
   store = new Map();
@@ -132,6 +159,7 @@ const promoteArgs = (extra = []) => [
   ...extra, "--key", "anim:delivery_fixture", "--kind", "animationLibrary", "--tag", "anim-delivery-fixture",
   "--source-commit", "atlas-world-svc@test", "--verdict", "delivery fixture", "--rights", "owned",
   "--licence", "own work", "--visibility", "internal_rig", "--anims", ANIMS, "--dest-name", "delivery_fixture.glb",
+  "--playback-report", reportPath,
 ];
 
 test("--glb is not an option: exit 1, nothing sent, manifest unchanged", { skip: SKIP }, async () => {

@@ -8,6 +8,7 @@ export { EntityDelta } from './protocol/entity-delta';
 export { EntityType } from './protocol/entity-type';
 export { GameEvent } from './protocol/game-event';
 export { GameEventKind } from './protocol/game-event-kind';
+export { HitKind } from './protocol/hit-kind';
 export { Race } from './protocol/race';
 export { Vec2 } from './protocol/vec2';
 export { WorldSnapshot } from './protocol/world-snapshot';

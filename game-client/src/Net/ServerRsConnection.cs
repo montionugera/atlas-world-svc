@@ -29,11 +29,21 @@ namespace AtlasWorld.Client.Net
 
         private readonly WebSocketPeer _peer = new();
         private string _targetUrl = "ws://127.0.0.1:2567/ws";
-        private const ulong StreamIntervalMs = 33;
-        private ulong _lastStreamMs;
+        // At most 28.6 moves/s, each followed by at most one stop: under the server's 60 packets/s bucket.
+        private const ulong StreamIntervalMs = 35;
+        private ulong _nextStreamMs;
         private WebSocketPeer.State _lastState = WebSocketPeer.State.Closed;
 
-        public bool IsConnectedToHost => _peer.GetReadyState() == WebSocketPeer.State.Open;
+        public bool IsConnectedToHost => TestTransport != null || _peer.GetReadyState() == WebSocketPeer.State.Open;
+
+        /// Probe seams: a recording sender (moveX, moveY, attack) -> accepted, and the stream clock.
+        internal Func<float, float, bool, bool>? TestTransport;
+        internal Func<ulong>? TestClockMs;
+
+        private bool _deliveredMoving;
+        /// The server keeps swinging after a delivered attack until it accepts a packet without one.
+        internal bool AttackReleasePending { get; private set; }
+        private (uint Id, float X, float Y)? _pendingStop;
 
         /// <summary>Session name parsed from the endpoint token (e.g. "mont-ipad").</summary>
         public string SessionName { get; private set; } = "mont-ipad";
@@ -50,6 +60,7 @@ namespace AtlasWorld.Client.Net
 
         public Error ConnectToHost(string url)
         {
+            ForgetMovement();
             _targetUrl = url;
             SessionName = PacketCodec.ExtractSessionName(url);
             LocalWireId = PacketCodec.Fnv1a32(SessionName);
@@ -87,12 +98,15 @@ namespace AtlasWorld.Client.Net
                 }
                 else if (state == WebSocketPeer.State.Closed)
                 {
+                    ForgetMovement();
                     int code = _peer.GetCloseCode();
                     string reason = _peer.GetCloseReason();
                     EmitSignal(SignalName.Disconnected, code, reason);
                 }
                 _lastState = state;
             }
+
+            FlushPendingStop();
 
             if (state == WebSocketPeer.State.Open)
             {
@@ -119,9 +133,40 @@ namespace AtlasWorld.Client.Net
             }
         }
 
+        // Slots stay on a fixed schedule, so frame quantisation does not lower the steady rate.
+        private bool TryTakeStreamSlot(ulong nowMs)
+        {
+            if (nowMs < _nextStreamMs) return false;
+            _nextStreamMs = (nowMs > _nextStreamMs + StreamIntervalMs ? nowMs : _nextStreamMs) + StreamIntervalMs;
+            return true;
+        }
+
+        /// <summary>
+        /// Halts the server copy and releases a held attack. Does nothing when neither is outstanding, which keeps
+        /// move/stop flicker inside the packet budget. A rejected stop is retried until accepted or disconnect.
+        /// </summary>
+        public void SendStop(uint targetId = 0, float targetX = 0f, float targetY = 0f)
+        {
+            if (_deliveredMoving || AttackReleasePending)
+                SendInput(0f, 0f, targetId: targetId, targetX: targetX, targetY: targetY);
+        }
+
+        internal void FlushPendingStop()
+        {
+            if (_pendingStop is { } stop)
+                SendStop(stop.Id, stop.X, stop.Y);
+        }
+
+        internal void ForgetMovement()
+        {
+            AttackReleasePending = false;
+            _deliveredMoving = false;
+            _pendingStop = null;
+        }
+
         /// <summary>
         /// Sends movement and action intent to server-rs encoded as a FlatBuffers ClientInput.
-        /// Per-frame movement passes <paramref name="stream"/>: it is capped at 30 packets/s, because the server drops
+        /// Per-frame movement passes <paramref name="stream"/>: it is capped below 30 packets/s, because the server drops
         /// everything past 60/s per connection, attack presses included.
         /// </summary>
         public bool SendInput(
@@ -138,26 +183,31 @@ namespace AtlasWorld.Client.Net
             if (!IsConnectedToHost) return false;
             if (stream)
             {
-                ulong now = Time.GetTicksMsec();
-                if (now - _lastStreamMs < StreamIntervalMs) return false;
-                _lastStreamMs = now;
-            }
-            else
-            {
-                _lastStreamMs = 0; // movement resumes at once after an attack or a stop
+                if (!TryTakeStreamSlot(TestClockMs?.Invoke() ?? Time.GetTicksMsec())) return false;
             }
 
-            byte[] bytes = PacketCodec.EncodeClientInput(
-                moveX,
-                moveY,
-                attack,
-                skillSlot,
-                targetId,
-                targetX,
-                targetY,
-                respawn);
-            Error err = _peer.PutPacket(bytes);
-            return err == Error.Ok;
+            bool delivered = TestTransport?.Invoke(moveX, moveY, attack)
+                ?? _peer.PutPacket(PacketCodec.EncodeClientInput(
+                    moveX,
+                    moveY,
+                    attack,
+                    skillSlot,
+                    targetId,
+                    targetX,
+                    targetY,
+                    respawn)) == Error.Ok;
+            bool moving = moveX != 0f || moveY != 0f;
+            if (delivered)
+            {
+                _deliveredMoving = moving;
+                AttackReleasePending = attack;
+                _pendingStop = null;
+            }
+            else if (!moving && !attack && (_deliveredMoving || AttackReleasePending))
+            {
+                _pendingStop = (targetId, targetX, targetY);
+            }
+            return delivered;
         }
     }
 }

@@ -3264,5 +3264,41 @@
     "title": "Hero Elf M1a: AnimPack, Combat, WeaponSocket & Hero Swap",
     "created_at": "2026-12-16T15:31:53.845250+00:00",
     "promoted_to": "F-440"
+  },
+  {
+    "id": "I-530",
+    "title": "Inspector auto-playback World contract and release gate (FF-20261218-f1f037ae563b)",
+    "created_at": "2026-12-18T23:29:25.968466+00:00",
+    "promoted_to": "F-441"
+  },
+  {
+    "id": "I-531",
+    "title": "Reset omitted optional retarget tracks (UpperChest) to profile rest (FF-20261219-2867860648f9)",
+    "created_at": "2026-12-19T04:57:45.579669+00:00",
+    "promoted_to": "F-442"
+  },
+  {
+    "id": "I-532",
+    "title": "Post-promotion live serving parity guard (#709, incident #191)",
+    "created_at": "2026-12-19T05:46:43.459246+00:00",
+    "promoted_to": "F-443"
+  },
+  {
+    "id": "I-533",
+    "title": "Playtest movement stream flag and moving melee cooldown gate (#717)",
+    "created_at": "2026-12-19T06:10:38.920437+00:00",
+    "promoted_to": "F-444"
+  },
+  {
+    "id": "I-534",
+    "title": "Explicit hit_kind on GameEvent (#736 IMP-2026-W51-game_world-02)",
+    "created_at": "2026-12-19T07:53:08.864686+00:00",
+    "promoted_to": "F-445"
+  },
+  {
+    "id": "I-535",
+    "title": "Fix stale promote-glb anim CLI test for F-441 playback report",
+    "created_at": "2026-12-19T14:18:39.444004+00:00",
+    "promoted_to": "F-446"
   }
 ]
