@@ -259,6 +259,16 @@ namespace AtlasWorld.Client
                 GetTree().Quit(AnimPackLoaderVerify.Run(this));
                 return;
             }
+            // F-441: multi-frame (outfits mount, then the retarget modifier is sampled), so a child Node that quits the tree.
+            if (RetargetContractVerify.Requested())
+            {
+                SetProcess(false);
+                SetPhysicsProcess(false);
+                SetProcessInput(false);
+                SetProcessUnhandledInput(false);
+                AddChild(new RetargetContractVerify { Name = "RetargetContractVerify" });
+                return;
+            }
             if (OS.GetEnvironment("ATLAS_VERIFY_FACING") == "1")
             {
                 SetPhysicsProcess(false);

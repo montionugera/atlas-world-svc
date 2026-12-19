@@ -921,6 +921,13 @@ namespace AtlasWorld.Client.World
         };
         private static readonly int[] LeafParent = BuildLeafParents();
         private static readonly string[] PropSlotBones = { "handslot.l", "handslot.r", "prop_weapon_r", "prop_shield_l" };
+        private static readonly string[] SwingBones = { "LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm" };
+
+        // Read by RetargetContractVerify, which exports and checks humanoid_retarget_v1.contract.json.
+        internal static IReadOnlyList<(string Source, string Master, int Child)> ContractPairs => Pairs;
+        internal static IReadOnlyList<int> ContractLeafParents => LeafParent;
+        internal static IReadOnlyList<string> ContractPropSlotBones => PropSlotBones;
+        internal static IReadOnlyList<string> ContractSwingBones => SwingBones;
 
         private readonly Skeleton3D? _source;
         private readonly int[] _src = new int[Pairs.Length], _tgt = new int[Pairs.Length];
@@ -1039,7 +1046,7 @@ namespace AtlasWorld.Client.World
             for (int i = 0; i < Pairs.Length; i++)
             {
                 int c = Pairs[i].Child;
-                if (c < 0 || Pairs[i].Source is not ("LeftUpperArm" or "LeftLowerArm" or "RightUpperArm" or "RightLowerArm"))
+                if (c < 0 || Array.IndexOf(SwingBones, Pairs[i].Source) < 0)
                     continue;
                 Vector3 ds = _srcToMasterRot * (source.GetBoneGlobalRest(_src[c]).Origin - source.GetBoneGlobalRest(_src[i]).Origin);
                 Vector3 dt = master.GetBoneGlobalRest(_tgt[c]).Origin - master.GetBoneGlobalRest(_tgt[i]).Origin;
