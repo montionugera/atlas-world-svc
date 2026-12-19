@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Atlas.Protocol;
+using AtlasWorld.Client.Net;
 using Godot;
 
 namespace AtlasWorld.Client.World
@@ -46,6 +48,9 @@ namespace AtlasWorld.Client.World
         double _t, _press, _phaseAt, _deadAt = -1, _revAt = -1, _timeout, _hitTimeout;
         bool _wasAlive = true, _peacefulOff;
         readonly Dictionary<string, float> _mobHp = new();
+        // One entry per hit event our hero landed, until the frame that looks at its target.
+        readonly List<Hit> _hits = new();
+        ServerRsConnection? _wired;
         double _approachLogAt = -1, _awaitSince = -1, _standingHitAt = -1, _swingAt = -1, _impactCheckAt = -1;
         float _lastHp = float.PositiveInfinity;
         string _swing = "", _swingTarget = "", _impactVictimId = "";
@@ -124,6 +129,11 @@ namespace AtlasWorld.Client.World
             }
             Node3D hero = v.PlayerAvatar;
             AnimationController? anim = (AnimationController?)typeof(VerticalSliceRoot).GetField("_playerAnimController", F)!.GetValue(v);
+            if (_wired == null)
+            {
+                _wired = v.Connection;
+                _wired.RawSnapshotReceived += OnSnapshot;
+            }
             TrackSwing(anim);
             TrackContacts(em, hero);
             bool alive = em.OwnPlayerAlive;
@@ -331,6 +341,39 @@ namespace AtlasWorld.Client.World
             }
         }
 
+        void OnSnapshot(WorldSnapshot snapshot) => RecordHits(snapshot, _wired!.LocalWireId, _hits);
+
+        public override void _ExitTree()
+        {
+            if (_wired != null)
+                _wired.RawSnapshotReceived -= OnSnapshot;
+        }
+
+        public readonly record struct Hit(uint Target, HitKind Kind, float Amount);
+
+        static void RecordHits(WorldSnapshot snapshot, uint me, List<Hit> hits)
+        {
+            for (int i = 0; i < snapshot.EventsLength; i++)
+                if (snapshot.Events(i) is { Kind: GameEventKind.Hit } ev && ev.SourceId == me && ev.Amount > 0f)
+                    hits.Add(new Hit(ev.TargetId, ev.HitKind, ev.Amount));
+        }
+
+        /// <summary>
+        /// Takes the target's queued hits and says which were sword contacts and which parried bolts. A named hit_kind counts
+        /// once each with its own amount; Projectile and Skill are neither. Only when no hit is named (an old server, or no
+        /// event) is the frame's whole HP drop one hit, a bolt if under half the largest melee hit and not lethal.
+        /// </summary>
+        static List<(bool Bolt, float Damage)> TakeHits(List<Hit> queue, uint target, float drop, float hpAfter, float largestMelee)
+        {
+            List<Hit> mine = queue.FindAll(h => h.Target == target);
+            queue.RemoveAll(h => h.Target == target);
+            if (mine.TrueForAll(h => h.Kind == HitKind.Unknown))
+                return drop > 0 ? new() { (hpAfter > 0 && drop < largestMelee / 2, drop) } : new();
+            return mine.Where(h => h.Kind is HitKind.Melee or HitKind.DeflectedBolt)
+                .Select(h => (h.Kind == HitKind.DeflectedBolt, h.Amount))
+                .ToList();
+        }
+
         static Vector3 Flat(EntityView mob, Node3D hero)
         {
             Vector3 to = mob.Root.GlobalPosition - hero.GlobalPosition;
@@ -387,8 +430,7 @@ namespace AtlasWorld.Client.World
         /// <summary>
         /// attack_contact: a mob's server HP drops while the hero fights, the frame the damage number appears. locked: it is the mob the swing was aimed at
         /// (a kill clears the game's own selection before this runs, so the aim is kept from the press).
-        /// deflected_bolt: a swing also parries a mob's projectile back into a mob. The wire event carries no hit kind, so a drop under half the fight's largest
-        /// melee hit that leaves the mob alive is logged as one; the server's [combat-ts] projectile_hit / melee_hit lines are the authority.
+        /// deflected_bolt: a swing also parries a mob's projectile back into a mob; <see cref="TakeHits"/> tells the two apart.
         /// number_minus_visual is that frame minus the moment the blade visibly lands: swing start + VisualContactSec.
         /// </summary>
         void TrackContacts(EntityManager em, Node3D hero)
@@ -398,17 +440,18 @@ namespace AtlasWorld.Client.World
                 if (view.Kind != EntityKind.Mob)
                     continue;
                 float hp = view.CurrentHealth;
-                if (_phase == Phase.Fight && _mobHp.TryGetValue(id, out float before) && hp < before &&
-                    GodotObject.IsInstanceValid(view.Root))
+                float before = _mobHp.GetValueOrDefault(id, hp);
+                foreach ((bool bolt, float damage) in TakeHits(_hits, view.WireId, before - hp, hp, _meleeDrop))
                 {
-                    if (hp > 0 && before - hp < _meleeDrop / 2)
+                    if (_phase != Phase.Fight || !GodotObject.IsInstanceValid(view.Root))
+                        continue;
+                    if (bolt)
                     {
                         _deflected++;
-                        Event("deflected_bolt", $"mob={id} type={view.RawMobType} hp={before:F0}->{hp:F0} dist={view.Root.GlobalPosition.DistanceTo(hero.GlobalPosition):F2}m");
-                        _mobHp[id] = hp;
+                        Event("deflected_bolt", $"mob={id} type={view.RawMobType} damage={damage:F0} hp={before:F0}->{hp:F0} dist={view.Root.GlobalPosition.DistanceTo(hero.GlobalPosition):F2}m");
                         continue;
                     }
-                    _meleeDrop = Math.Max(_meleeDrop, before - hp);
+                    _meleeDrop = Math.Max(_meleeDrop, damage);
                     _contactAt = _t;
                     _contacts++;
                     _impactVictimId = id;

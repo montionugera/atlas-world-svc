@@ -136,6 +136,7 @@ pub struct GameEventData {
     pub source_id: u32,
     pub target_id: u32,
     pub amount: f32,
+    pub hit_kind: HitKind,
 }
 
 /// Interns a mob type id so `EntitySnapshotData` stays `Copy` and the per-tick snapshot
@@ -265,6 +266,7 @@ impl SnapshotBuilder {
                             source_id: ev.source_id,
                             target_id: ev.target_id,
                             amount: ev.amount,
+                            hit_kind: ev.hit_kind,
                         },
                     )
                 })

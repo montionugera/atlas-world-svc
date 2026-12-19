@@ -279,6 +279,7 @@ namespace AtlasWorld.Client.World
         readonly List<string> _out = new();
         int _childBad, _offMain;
         uint _tick = 10;
+        Action<WorldSnapshot>? _tap;
 
         async void RunChild()
         {
@@ -302,7 +303,12 @@ namespace AtlasWorld.Client.World
                     V.SetAutoCombat(false);
                     if (kind == "hero") await HeroCase();
                     else if (kind == "anim") await AnimCase();
-                    else if (kind == "combat") await CombatCase();
+                    else if (kind == "combat")
+                    {
+                        await CombatCase();
+                        // Last: its snapshots leave a locked mob in the scene.
+                        await HitKindCase();
+                    }
                     else T("known case kind", false, kind);
                 }
             }
@@ -342,7 +348,7 @@ namespace AtlasWorld.Client.World
         Node3D P => V.PlayerAvatar;
 
         /// <summary>A real FlatBuffers snapshot through the scene's own handler: our player alive/dead and one slime.</summary>
-        void Snap(bool alive, float mobDist, bool hit)
+        void Snap(bool alive, float mobDist, bool hit, float mobHp = 100, params (HitKind? Kind, float Amount)[] mobHits)
         {
             var b = new FlatBufferBuilder(512);
             uint me = V.Connection.LocalWireId;
@@ -364,12 +370,71 @@ namespace AtlasWorld.Client.World
                 l.Add(EntityDelta.EndEntityDelta(b));
             }
             E(me, EntityType.Player, p.X, p.Z, alive ? 100 : 0, alive, "");
-            E(Mob, EntityType.Mob, p.X + mobDist, p.Z, 100, true, "slime");
+            E(Mob, EntityType.Mob, p.X + mobDist, p.Z, mobHp, true, "slime");
             var ev = hit ? new[] { GameEvent.CreateGameEvent(b, GameEventKind.Hit, Mob, me, 5f) } : Array.Empty<Offset<GameEvent>>();
+            if (mobHits.Length > 0)
+                ev = mobHits.Select(h => h.Kind is { } k
+                    ? GameEvent.CreateGameEvent(b, GameEventKind.Hit, me, Mob, h.Amount, k)
+                    : GameEvent.CreateGameEvent(b, GameEventKind.Hit, me, Mob, h.Amount)).ToArray();
             var e = WorldSnapshot.CreateEntitiesVector(b, l.ToArray());
             var v = WorldSnapshot.CreateEventsVector(b, ev);
             b.Finish(WorldSnapshot.CreateWorldSnapshot(b, ++_tick, _tick * 50, e, default, v).Value);
-            Call("OnRawSnapshotReceived", WorldSnapshot.GetRootAsWorldSnapshot(new ByteBuffer(b.SizedByteArray())));
+            WorldSnapshot snap = WorldSnapshot.GetRootAsWorldSnapshot(new ByteBuffer(b.SizedByteArray()));
+            Call("OnRawSnapshotReceived", snap);
+            _tap?.Invoke(snap);
+        }
+
+        /// <summary>Real snapshots through HeroLiveDriver's own queue and contact tracking: what its counters read after one frame.</summary>
+        async Task HitKindCase()
+        {
+            const float sword = 12f;
+            (HitKind?, float) melee = (HitKind.Melee, sword), bolt = (HitKind.DeflectedBolt, sword);
+            var cases = new List<(string Name, float Largest, (HitKind?, float)[][] Packets, int Contacts, int Bolts)>
+            {
+                ("melee then bolt, one snapshot", 0, new[] { new[] { melee, bolt } }, 1, 1),
+                ("bolt then melee, one snapshot", 0, new[] { new[] { bolt, melee } }, 1, 1),
+                ("melee and bolt, two packets", 0, new[] { new[] { melee }, new[] { bolt } }, 1, 1),
+                ("old payload, melee-sized drop", 0, new[] { new[] { ((HitKind?)null, sword) } }, 1, 0),
+                ("old payload, small drop", sword, new[] { new[] { ((HitKind?)null, 3f) } }, 0, 1),
+            };
+            foreach (HitKind kind in new[] { HitKind.Projectile, HitKind.Skill })
+                foreach (float amount in new[] { 3f, sword, 20f })
+                    cases.Add(($"{kind} of {amount}", sword, new[] { new[] { ((HitKind?)kind, amount) } }, 0, 0));
+
+            Type type = typeof(HeroLiveDriver);
+            foreach (var c in cases)
+            {
+                Snap(true, 1.5f, false);
+                await Next(10);
+                var driver = new HeroLiveDriver { ProcessMode = ProcessModeEnum.Disabled };
+                V.AddChild(driver);
+                void Put(string n, object value) => type.GetField(n, F)!.SetValue(driver, value);
+                EntityView view = V.Entities.Views[Mob.ToString()];
+                Vector3 to = view.Root.GlobalPosition - P.GlobalPosition;
+                P.GlobalRotation = new Vector3(0, Mathf.Atan2(to.X, to.Z), 0);
+                FieldInfo phase = type.GetField("_phase", F)!;
+                phase.SetValue(driver, Enum.Parse(phase.FieldType, "Fight"));
+                Put("_wired", V.Connection);
+                Put("_presses", 9);
+                Put("_swingAt", -0.25);
+                Put("_swingTarget", Mob.ToString());
+                Put("_meleeDrop", c.Largest);
+                Get<Dictionary<string, float>>(driver, "_mobHp")[Mob.ToString()] = 100f;
+                _tap = s => type.GetMethod("OnSnapshot", F)!.Invoke(driver, new object[] { s });
+                float hp = 100;
+                foreach ((HitKind?, float)[] packet in c.Packets)
+                {
+                    hp -= packet.Sum(h => h.Item2);
+                    Snap(true, 1.5f, false, hp, packet);
+                }
+                _tap = null;
+                type.GetMethod("TrackContacts", F)!.Invoke(driver, new object[] { V.Entities, P });
+                int contacts = Get<int>(driver, "_contacts"), bolts = Get<int>(driver, "_deflected");
+                float largest = Get<float>(driver, "_meleeDrop");
+                T($"hit kind | {c.Name}", contacts == c.Contacts && bolts == c.Bolts && largest == sword,
+                    $"contacts={contacts}/{c.Contacts} bolts={bolts}/{c.Bolts} largestMelee={largest}");
+                driver.QueueFree();
+            }
         }
 
         static Skeleton3D MasterSkeleton(Node3D root) =>

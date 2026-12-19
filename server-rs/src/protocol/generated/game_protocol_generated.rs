@@ -415,6 +415,112 @@ pub mod atlas {
         }
 
         impl ::flatbuffers::SimpleToVerifyInSlice for GameEventKind {}
+        #[deprecated(
+            since = "2.0.0",
+            note = "Use associated constants instead. This will no longer be generated in 2021."
+        )]
+        pub const ENUM_MIN_HIT_KIND: u8 = 0;
+        #[deprecated(
+            since = "2.0.0",
+            note = "Use associated constants instead. This will no longer be generated in 2021."
+        )]
+        pub const ENUM_MAX_HIT_KIND: u8 = 4;
+        #[deprecated(
+            since = "2.0.0",
+            note = "Use associated constants instead. This will no longer be generated in 2021."
+        )]
+        #[allow(non_camel_case_types)]
+        pub const ENUM_VALUES_HIT_KIND: [HitKind; 5] = [
+            HitKind::Unknown,
+            HitKind::Melee,
+            HitKind::DeflectedBolt,
+            HitKind::Projectile,
+            HitKind::Skill,
+        ];
+
+        #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+        #[repr(transparent)]
+        pub struct HitKind(pub u8);
+        #[allow(non_upper_case_globals)]
+        impl HitKind {
+            pub const Unknown: Self = Self(0);
+            pub const Melee: Self = Self(1);
+            pub const DeflectedBolt: Self = Self(2);
+            pub const Projectile: Self = Self(3);
+            pub const Skill: Self = Self(4);
+
+            pub const ENUM_MIN: u8 = 0;
+            pub const ENUM_MAX: u8 = 4;
+            pub const ENUM_VALUES: &'static [Self] = &[
+                Self::Unknown,
+                Self::Melee,
+                Self::DeflectedBolt,
+                Self::Projectile,
+                Self::Skill,
+            ];
+            /// Returns the variant's name or "" if unknown.
+            pub fn variant_name(self) -> Option<&'static str> {
+                match self {
+                    Self::Unknown => Some("Unknown"),
+                    Self::Melee => Some("Melee"),
+                    Self::DeflectedBolt => Some("DeflectedBolt"),
+                    Self::Projectile => Some("Projectile"),
+                    Self::Skill => Some("Skill"),
+                    _ => None,
+                }
+            }
+        }
+        impl ::core::fmt::Debug for HitKind {
+            fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+                if let Some(name) = self.variant_name() {
+                    f.write_str(name)
+                } else {
+                    f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+                }
+            }
+        }
+        impl<'a> ::flatbuffers::Follow<'a> for HitKind {
+            type Inner = Self;
+            #[inline]
+            unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+                let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+                Self(b)
+            }
+        }
+
+        impl ::flatbuffers::Push for HitKind {
+            type Output = HitKind;
+            #[inline]
+            unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+                unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+            }
+        }
+
+        impl ::flatbuffers::EndianScalar for HitKind {
+            type Scalar = u8;
+            #[inline]
+            fn to_little_endian(self) -> u8 {
+                self.0.to_le()
+            }
+            #[inline]
+            #[allow(clippy::wrong_self_convention)]
+            fn from_little_endian(v: u8) -> Self {
+                let b = u8::from_le(v);
+                Self(b)
+            }
+        }
+
+        impl<'a> ::flatbuffers::Verifiable for HitKind {
+            #[inline]
+            fn run_verifier(
+                v: &mut ::flatbuffers::Verifier,
+                pos: usize,
+            ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+                u8::run_verifier(v, pos)
+            }
+        }
+
+        impl ::flatbuffers::SimpleToVerifyInSlice for HitKind {}
         // struct Vec2, aligned to 4
         #[repr(transparent)]
         #[derive(Clone, Copy, PartialEq)]
@@ -989,6 +1095,7 @@ pub mod atlas {
             pub const VT_SOURCE_ID: ::flatbuffers::VOffsetT = 6;
             pub const VT_TARGET_ID: ::flatbuffers::VOffsetT = 8;
             pub const VT_AMOUNT: ::flatbuffers::VOffsetT = 10;
+            pub const VT_HIT_KIND: ::flatbuffers::VOffsetT = 12;
 
             #[inline]
             pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1008,6 +1115,7 @@ pub mod atlas {
                 builder.add_amount(args.amount);
                 builder.add_target_id(args.target_id);
                 builder.add_source_id(args.source_id);
+                builder.add_hit_kind(args.hit_kind);
                 builder.add_kind(args.kind);
                 builder.finish()
             }
@@ -1056,6 +1164,17 @@ pub mod atlas {
                         .unwrap()
                 }
             }
+            #[inline]
+            pub fn hit_kind(&self) -> HitKind {
+                // Safety:
+                // Created from valid Table for this object
+                // which contains a valid value in this slot
+                unsafe {
+                    self._tab
+                        .get::<HitKind>(GameEvent::VT_HIT_KIND, Some(HitKind::Unknown))
+                        .unwrap()
+                }
+            }
         }
 
         impl ::flatbuffers::Verifiable for GameEvent<'_> {
@@ -1069,6 +1188,7 @@ pub mod atlas {
                     .visit_field::<u32>("source_id", Self::VT_SOURCE_ID, false)?
                     .visit_field::<u32>("target_id", Self::VT_TARGET_ID, false)?
                     .visit_field::<f32>("amount", Self::VT_AMOUNT, false)?
+                    .visit_field::<HitKind>("hit_kind", Self::VT_HIT_KIND, false)?
                     .finish();
                 Ok(())
             }
@@ -1078,6 +1198,7 @@ pub mod atlas {
             pub source_id: u32,
             pub target_id: u32,
             pub amount: f32,
+            pub hit_kind: HitKind,
         }
         impl<'a> Default for GameEventArgs {
             #[inline]
@@ -1087,6 +1208,7 @@ pub mod atlas {
                     source_id: 0,
                     target_id: 0,
                     amount: 0.0,
+                    hit_kind: HitKind::Unknown,
                 }
             }
         }
@@ -1117,6 +1239,11 @@ pub mod atlas {
                     .push_slot::<f32>(GameEvent::VT_AMOUNT, amount, 0.0);
             }
             #[inline]
+            pub fn add_hit_kind(&mut self, hit_kind: HitKind) {
+                self.fbb_
+                    .push_slot::<HitKind>(GameEvent::VT_HIT_KIND, hit_kind, HitKind::Unknown);
+            }
+            #[inline]
             pub fn new(
                 _fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
             ) -> GameEventBuilder<'a, 'b, A> {
@@ -1140,6 +1267,7 @@ pub mod atlas {
                 ds.field("source_id", &self.source_id());
                 ds.field("target_id", &self.target_id());
                 ds.field("amount", &self.amount());
+                ds.field("hit_kind", &self.hit_kind());
                 ds.finish()
             }
         }

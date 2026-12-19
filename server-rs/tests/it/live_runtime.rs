@@ -736,6 +736,8 @@ fn row10_kill_and_hit_events_on_the_wire_and_queue_drained() {
         .expect("no hit event on the mob in live frames");
     assert_eq!(hit.source_id, fnv1a_32("p1"));
     assert!(hit.amount > 0.0);
+    assert_eq!(hit.hit_kind, server_rs::protocol::HitKind::Melee);
+    assert_eq!(kill.hit_kind, server_rs::protocol::HitKind::Unknown);
     assert!(
         sim.drain_match_events().is_empty(),
         "live_tick must drain MatchEventQueue"
@@ -750,6 +752,7 @@ fn row10_kill_and_hit_events_on_the_wire_and_queue_drained() {
     assert_eq!(e0.kind(), frame.events[0].kind);
     assert_eq!(e0.source_id(), frame.events[0].source_id);
     assert_eq!(e0.target_id(), frame.events[0].target_id);
+    assert_eq!(e0.hit_kind(), frame.events[0].hit_kind);
 }
 
 #[test]

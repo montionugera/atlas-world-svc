@@ -364,13 +364,15 @@ pub enum HitKind {
     Melee,
     Projectile,
     Skill,
+    /// A parried bolt: the parry itself and every hit it lands afterwards.
+    DeflectedBolt,
 }
 
 impl HitKind {
     pub fn log_event(self) -> &'static str {
         match self {
             HitKind::Melee => "melee_hit",
-            HitKind::Projectile => "projectile_hit",
+            HitKind::Projectile | HitKind::DeflectedBolt => "projectile_hit",
             HitKind::Skill => "skill_hit",
         }
     }
@@ -1036,6 +1038,10 @@ mod opt_entity_serde {
         Ok(opt.map(Entity::from_bits))
     }
 }
+
+/// A projectile that stands for a mob's sword swing, so its hits count as melee.
+#[derive(Component, Debug, Clone, Copy)]
+pub struct MeleeSwing;
 
 #[derive(Component, Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Projectile {

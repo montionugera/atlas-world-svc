@@ -4,8 +4,8 @@ use crate::core::clock::SimClock;
 use crate::core::speed::{scaled_lifetime, scaled_speed};
 use crate::ecs::components::{
     knockback_speed, AttackFacingCone, ElementalAttributes, Health, HitKind, HitLog, HitRecord,
-    Mass, MobTag, Parried, ParryState, PlayerInputState, PlayerTag, Position, Projectile,
-    StatusEffects, Velocity, PARRY_REFLECT_STAGGER_SEC,
+    Mass, MeleeSwing, MobTag, Parried, ParryState, PlayerInputState, PlayerTag, Position,
+    Projectile, StatusEffects, Velocity, PARRY_REFLECT_STAGGER_SEC,
 };
 use crate::spatial::grid::SpatialGrid;
 use bevy_ecs::prelude::*;
@@ -30,6 +30,16 @@ pub fn projectile_kinematics_system(
     }
 }
 
+fn landed_kind(parried: bool, melee_swing: bool) -> HitKind {
+    if parried {
+        HitKind::DeflectedBolt
+    } else if melee_swing {
+        HitKind::Melee
+    } else {
+        HitKind::Projectile
+    }
+}
+
 #[allow(clippy::type_complexity)]
 pub fn projectile_collision_system(
     mut commands: Commands,
@@ -42,6 +52,7 @@ pub fn projectile_collision_system(
         Option<&mut Velocity>,
         &mut Projectile,
         Has<Parried>,
+        Has<MeleeSwing>,
         Option<&AttackFacingCone>,
     )>,
     mut targets: Query<
@@ -65,7 +76,8 @@ pub fn projectile_collision_system(
     let now = clock.map_or(0.0, |c| c.current_time_seconds());
     let default_attrs = ElementalAttributes::default();
 
-    for (proj_entity, pos, mut proj_vel_opt, mut proj, already_parried, opt_cone) in &mut proj_query
+    for (proj_entity, pos, mut proj_vel_opt, mut proj, already_parried, is_swing, opt_cone) in
+        &mut proj_query
     {
         let hit_radius = if proj.aoe_radius > 0.0 {
             proj.aoe_radius
@@ -257,7 +269,7 @@ pub fn projectile_collision_system(
 
                     if let Some(ref mut log) = hit_log {
                         log.0.push(HitRecord {
-                            kind: HitKind::Projectile,
+                            kind: HitKind::DeflectedBolt,
                             attacker: target_entity,
                             target: proj_entity,
                             amount: 0.0,
@@ -376,7 +388,7 @@ pub fn projectile_collision_system(
 
                             if let Some(ref mut log) = hit_log {
                                 log.0.push(HitRecord {
-                                    kind: HitKind::Projectile,
+                                    kind: landed_kind(already_parried, is_swing),
                                     attacker: proj.owner,
                                     target: victim,
                                     amount: damage,
@@ -492,7 +504,7 @@ pub fn projectile_collision_system(
 
                     if let Some(ref mut log) = hit_log {
                         log.0.push(HitRecord {
-                            kind: HitKind::Projectile,
+                            kind: landed_kind(already_parried, is_swing),
                             attacker: proj.owner,
                             target: target_entity,
                             amount: damage,
@@ -999,6 +1011,7 @@ mod tests {
     #[test]
     fn test_projectile_melee_parry_deflects_and_recoils() {
         let mut world = World::new();
+        world.insert_resource(HitLog::default());
         world.insert_resource(SpatialGrid::default());
 
         let player = world
@@ -1075,6 +1088,7 @@ mod tests {
             world.get::<Parried>(proj).is_some(),
             "a reflected projectile must be marked as already parried"
         );
+        assert_eq!(world.resource::<HitLog>().0[0].kind, HitKind::DeflectedBolt);
     }
 
     #[test]
@@ -1186,5 +1200,66 @@ mod tests {
             world.get::<Health>(player).unwrap().current < 100.0,
             "without a swing, an already-parried projectile must still deal damage"
         );
+    }
+
+    #[test]
+    fn equal_damage_bolts_and_swings_are_logged_with_their_own_hit_kind() {
+        let mut world = World::new();
+        world.insert_resource(SpatialGrid::default());
+        world.insert_resource(HitLog::default());
+
+        let shooter = world.spawn_empty().id();
+        let mob = world
+            .spawn((Position::new(50.0, 50.0), Health::new(100.0), MobTag))
+            .id();
+        let player = world
+            .spawn((Position::new(200.0, 50.0), Health::new(100.0), PlayerTag))
+            .id();
+        let bolt = |x: f32, is_player_projectile: bool| {
+            (
+                Position::new(x, 50.0),
+                Projectile {
+                    owner: shooter,
+                    target: None,
+                    damage: 20.0,
+                    damage_type: DamageType::Physical,
+                    element: Element::Neutral,
+                    speed: 200.0,
+                    radius: 4.0,
+                    max_range: 300.0,
+                    traveled_distance: 0.0,
+                    lifetime: 1.5,
+                    effects: vec![],
+                    is_player_projectile,
+                    aoe_radius: 0.0,
+                    skill_id: None,
+                    detonated: false,
+                },
+            )
+        };
+        let mut schedule = Schedule::default();
+        schedule.add_systems(projectile_collision_system);
+
+        let mut landed = |world: &mut World| {
+            schedule.run(world);
+            std::mem::take(&mut world.resource_mut::<HitLog>().0)
+        };
+
+        world.spawn((bolt(51.0, true), Parried));
+        let deflected = landed(&mut world);
+        world.spawn(bolt(51.0, true));
+        let plain = landed(&mut world);
+        world.spawn((bolt(201.0, false), MeleeSwing));
+        let swing = landed(&mut world);
+
+        for (hits, target, kind) in [
+            (&deflected, mob, HitKind::DeflectedBolt),
+            (&plain, mob, HitKind::Projectile),
+            (&swing, player, HitKind::Melee),
+        ] {
+            assert_eq!(hits.len(), 1, "{hits:?}");
+            assert_eq!((hits[0].target, hits[0].kind), (target, kind));
+        }
+        assert_eq!(deflected[0].amount, plain[0].amount);
     }
 }

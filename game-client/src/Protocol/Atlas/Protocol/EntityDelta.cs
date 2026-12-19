@@ -35,8 +35,13 @@ public struct EntityDelta : IFlatbufferObject
 #endif
   public byte[] GetMobTypeArray() { return __p.__vector_as_array<byte>(20); }
   public uint OwnerId { get { int o = __p.__offset(22); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  public uint InputAck { get { int o = __p.__offset(24); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  public uint Level { get { int o = __p.__offset(26); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  public uint Xp { get { int o = __p.__offset(28); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  public Atlas.Protocol.Race Race { get { int o = __p.__offset(30); return o != 0 ? (Atlas.Protocol.Race)__p.bb.GetSbyte(o + __p.bb_pos) : Atlas.Protocol.Race.HumanDemiHuman; } }
+  public Atlas.Protocol.EnchantVisualGlow EnchantGlow { get { int o = __p.__offset(32); return o != 0 ? (Atlas.Protocol.EnchantVisualGlow)__p.bb.GetSbyte(o + __p.bb_pos) : Atlas.Protocol.EnchantVisualGlow.None; } }
 
-  public static void StartEntityDelta(FlatBufferBuilder builder) { builder.StartTable(10); }
+  public static void StartEntityDelta(FlatBufferBuilder builder) { builder.StartTable(15); }
   public static void AddId(FlatBufferBuilder builder, uint id) { builder.AddUint(0, id, 0); }
   public static void AddEntityType(FlatBufferBuilder builder, Atlas.Protocol.EntityType entityType) { builder.AddSbyte(1, (sbyte)entityType, 0); }
   public static void AddPos(FlatBufferBuilder builder, Offset<Atlas.Protocol.Vec2> posOffset) { builder.AddStruct(2, posOffset.Value, 0); }
@@ -47,6 +52,11 @@ public struct EntityDelta : IFlatbufferObject
   public static void AddTargetId(FlatBufferBuilder builder, uint targetId) { builder.AddUint(7, targetId, 0); }
   public static void AddMobType(FlatBufferBuilder builder, StringOffset mobTypeOffset) { builder.AddOffset(8, mobTypeOffset.Value, 0); }
   public static void AddOwnerId(FlatBufferBuilder builder, uint ownerId) { builder.AddUint(9, ownerId, 0); }
+  public static void AddInputAck(FlatBufferBuilder builder, uint inputAck) { builder.AddUint(10, inputAck, 0); }
+  public static void AddLevel(FlatBufferBuilder builder, uint level) { builder.AddUint(11, level, 0); }
+  public static void AddXp(FlatBufferBuilder builder, uint xp) { builder.AddUint(12, xp, 0); }
+  public static void AddRace(FlatBufferBuilder builder, Atlas.Protocol.Race race) { builder.AddSbyte(13, (sbyte)race, 0); }
+  public static void AddEnchantGlow(FlatBufferBuilder builder, Atlas.Protocol.EnchantVisualGlow enchantGlow) { builder.AddSbyte(14, (sbyte)enchantGlow, 0); }
   public static Offset<Atlas.Protocol.EntityDelta> EndEntityDelta(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<Atlas.Protocol.EntityDelta>(o);
@@ -69,6 +79,11 @@ static public class EntityDeltaVerify
       && verifier.VerifyField(tablePos, 18 /*TargetId*/, 4 /*uint*/, 4, false)
       && verifier.VerifyString(tablePos, 20 /*MobType*/, false)
       && verifier.VerifyField(tablePos, 22 /*OwnerId*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyField(tablePos, 24 /*InputAck*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyField(tablePos, 26 /*Level*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyField(tablePos, 28 /*Xp*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyField(tablePos, 30 /*Race*/, 1 /*Atlas.Protocol.Race*/, 1, false)
+      && verifier.VerifyField(tablePos, 32 /*EnchantGlow*/, 1 /*Atlas.Protocol.EnchantVisualGlow*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }
