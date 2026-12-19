@@ -44,7 +44,7 @@ function fixture({ release = true } = {}) {
     for (const bytes of [OLD, RIG]) writeFileSync(cache(checkout, bytes), bytes);
   }
   const world = { mounted: true, dirty: false, mode: release ? "release" : "main", branch: release ? "release/1.0" : "main", sha: sha.slice(0, 7) };
-  return { root, active, base, sha, cache, world };
+  return { root, active, base, sha, cache, world, commit };
 }
 
 async function run(box, { index = {}, world = {}, serve = {}, args } = {}) {
@@ -106,6 +106,14 @@ for (const [where, checkoutOf] of [["main", (b) => b.root], ["_release", (b) => 
     assert.equal((await run(box)).code, 1);
   });
 }
+
+test("fails closed: a main-only hotfix entry is cold in main's cache", async () => {
+  const box = fixture();
+  box.commit(box.root, { [PUBLIC_KEY]: [OLD, "public"], "weapon:hotfix": [Buffer.from("hotfix"), "public"] });
+  const r = await run(box);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /main: weapon:hotfix.*studio-cache/);
+});
 
 test("fails closed: bad arguments, unknown ref, same base and head, head manifest not the served one", async () => {
   const box = fixture();

@@ -75,7 +75,8 @@ export async function verifyParity({ base, head = "HEAD", all = false, inspector
 
   const failures = [];
   for (const [name, root] of Object.entries(want.checkouts)) {
-    for (const r of rows) {
+    const needed = new Map([...pullRows(root, "HEAD"), ...changed].map((r) => [`${r.id} ${r.sha256}`, r]));
+    for (const r of needed.values()) {
       if (!isCached(path.join(root, "game-client/studio-cache"), r.sha256)) {
         failures.push(`${name}: ${r.id} has no matching studio-cache/${r.sha256}.glb`);
       }
@@ -93,7 +94,7 @@ export async function verifyParity({ base, head = "HEAD", all = false, inspector
     }
   }
   if (failures.length) throw new Error(`${failures.length} failure(s)\n  ${failures.join("\n  ")}`);
-  log(`PASS: world ${want.mode} ${want.branch}@${want.sha}; cache ${rows.length} entries on ${Object.keys(want.checkouts).join(" + ")}; live ${changed.length} ${all ? "pull-only" : "changed"}`);
+  log(`PASS: world ${want.mode} ${want.branch}@${want.sha}; cache verified for ${rows.length} head entries on ${Object.keys(want.checkouts).join(" + ")}; live ${changed.length} ${all ? "pull-only" : "changed"}`);
 }
 
 /** Returns the process exit code. */

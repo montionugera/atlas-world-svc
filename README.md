@@ -391,7 +391,7 @@ The real-time game state replication protocol uses schema-compiled Google FlatBu
 After a release is promoted and the Inspector is serving it, run the read-only guard. It exits 1 unless all of these hold:
 
 - `/api/index` is healthy, and `sources.world` matches the `_release` worktree (or `main` when there is none) by mode, branch and sha.
-- Every pull-only entry in `game-client/assets/manifest.json`, `internal_rig` included, is in `game-client/studio-cache/` on `main` and `_release` with a matching sha256.
+- On `main` and on `_release`, every pull-only entry of that checkout's `game-client/assets/manifest.json`, plus every changed entry, `internal_rig` included, is in `game-client/studio-cache/` with a matching sha256.
 - The Inspector serves HTTP 200 with the exact bytes for each entry whose sha changed between `--base` and `--head`.
 
 ```bash
