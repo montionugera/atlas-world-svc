@@ -697,12 +697,12 @@ asset_forge_deps() {
   ( cd "$REPO_ROOT/atelier/asset-forge" && { [ -d node_modules ] || CI=true pnpm install --frozen-lockfile --ignore-workspace --network-concurrency "$ATLAS_MAX_WORKERS" --child-concurrency "$ATLAS_MAX_WORKERS"; } )
 }
 
-# #613: both promote-glb suites, on every run (they import atelier/asset-forge). Plain `node`, not `node --test`:
+# #613: the promote-glb suites and the #709 parity guard suite, on every run (they import atelier/asset-forge). Plain `node`, not `node --test`:
 # --test counts an empty or early-exiting file as one passing test, plain node then prints no totals and fails here.
 promote_glb_tests() {
   local suite tap out rc total pass fail skipped cancelled todo
   asset_forge_deps || return 1
-  for suite in promote-glb promote-glb-denylist; do
+  for suite in promote-glb promote-glb-denylist verify-post-promote-parity; do
     tap=$(mktemp "${TMPDIR:-/tmp}/promote-glb-tap.XXXXXX") || return 1
     out=$(cd "$REPO_ROOT" && env -u NODE_TEST_CONTEXT node --test-reporter=tap "--test-reporter-destination=$tap" "scripts/tests/$suite.test.mjs" 2>&1); rc=$?
     total=""; pass=""; fail=""; skipped=""; cancelled=""; todo=""

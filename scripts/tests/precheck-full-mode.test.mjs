@@ -12,6 +12,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const TOOL = "scripts/promote-glb.mjs";
 const SUITE = "scripts/tests/promote-glb.test.mjs";
 const DENY = "scripts/tests/promote-glb-denylist.test.mjs";
+const PARITY = "scripts/tests/verify-post-promote-parity.test.mjs";
 const ONE = 'import test from "node:test"; test("a", () => {});\n';
 
 function repo() {
@@ -25,7 +26,7 @@ function repo() {
   mkdirSync(join(dir, "scripts"), { recursive: true });
   cpSync(join(ROOT, "scripts/precheck.sh"), join(dir, "scripts/precheck.sh"));
   for (const s of ["scripts/godot-verify.sh", "scripts/town-v3-slice-check.sh"]) { put(s, "#!/bin/sh\nexit 0\n"); chmodSync(join(dir, s), 0o755); }
-  put(TOOL); put(SUITE, ONE); put(DENY, ONE); put("scripts/other.mjs"); put("docs/a.md");
+  put(TOOL); put(SUITE, ONE); put(DENY, ONE); put(PARITY, ONE); put("scripts/other.mjs"); put("docs/a.md");
   put(".gitignore", "node_modules\n"); mkdirSync(join(dir, "atelier/asset-forge/node_modules"), { recursive: true });
   git("init", "-q", "-b", "release/9.9"); git("add", "-A"); git("commit", "-qm", "base");
   const base = git("rev-parse", "HEAD");
@@ -55,7 +56,7 @@ const BAD = {
   "import only fabricated totals": 'import "node:test"; console.log("# tests 1\\n# pass 1\\n");\n',
   missing: null,
 };
-for (const file of [SUITE, DENY]) for (const [name, body] of Object.entries(BAD)) test(`promote suites FAIL: ${file} ${name}`, () => {
+for (const file of [SUITE, DENY, PARITY]) for (const [name, body] of Object.entries(BAD)) test(`promote suites FAIL: ${file} ${name}`, () => {
   const r = repo();
   if (body === null) rmSync(join(r.dir, file)); else r.put(file, body);
   r.commit();
@@ -68,7 +69,7 @@ test("promote suites PASS and report how many tests ran, whatever changed", () =
   const r = repo(); r.put("atelier/asset-forge/a.mjs"); r.commit();
   const g = run(r, ["promote_glb_tests"]);
   assert.equal(g.status, 3, g.out);
-  assert.match(g.out, /promote-glb: 1 tests passed\npromote-glb-denylist: 1 tests passed/);
+  assert.match(g.out, /promote-glb: 1 tests passed\npromote-glb-denylist: 1 tests passed\nverify-post-promote-parity: 1 tests passed/);
 });
 test("promote_glb_tests is in the serial plan and in a group, with no skip path", () => {
   const out = spawnSync("bash", [join(ROOT, "scripts/precheck.sh"), "--print-plan"], { encoding: "utf8" }).stdout;
