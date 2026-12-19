@@ -3270,5 +3270,11 @@
     "title": "Inspector auto-playback World contract and release gate (FF-20261218-f1f037ae563b)",
     "created_at": "2026-12-18T23:29:25.968466+00:00",
     "promoted_to": "F-441"
+  },
+  {
+    "id": "I-531",
+    "title": "Reset omitted optional retarget tracks (UpperChest) to profile rest (FF-20261219-2867860648f9)",
+    "created_at": "2026-12-19T04:57:45.579669+00:00",
+    "promoted_to": null
   }
 ]
