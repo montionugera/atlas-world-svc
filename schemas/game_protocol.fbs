@@ -62,11 +62,21 @@ enum GameEventKind : ubyte {
     Kill = 1
 }
 
+// Unknown is the default: what a payload written before hit_kind existed decodes to, and what non-hit events carry.
+enum HitKind : ubyte {
+    Unknown = 0,
+    Melee = 1,
+    DeflectedBolt = 2,
+    Projectile = 3,
+    Skill = 4
+}
+
 table GameEvent {
     kind: GameEventKind;
     source_id: uint32;
     target_id: uint32;
     amount: float;
+    hit_kind: HitKind = Unknown;
 }
 
 table WorldSnapshot {

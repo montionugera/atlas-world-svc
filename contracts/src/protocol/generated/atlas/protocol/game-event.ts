@@ -5,6 +5,7 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { GameEventKind } from '../../atlas/protocol/game-event-kind.js';
+import { HitKind } from '../../atlas/protocol/hit-kind.js';
 
 
 export class GameEvent {
@@ -45,8 +46,13 @@ amount():number {
   return offset ? this.bb!.readFloat32(this.bb_pos + offset) : 0.0;
 }
 
+hitKind():HitKind {
+  const offset = this.bb!.__offset(this.bb_pos, 12);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : HitKind.Unknown;
+}
+
 static startGameEvent(builder:flatbuffers.Builder) {
-  builder.startObject(4);
+  builder.startObject(5);
 }
 
 static addKind(builder:flatbuffers.Builder, kind:GameEventKind) {
@@ -65,17 +71,22 @@ static addAmount(builder:flatbuffers.Builder, amount:number) {
   builder.addFieldFloat32(3, amount, 0.0);
 }
 
+static addHitKind(builder:flatbuffers.Builder, hitKind:HitKind) {
+  builder.addFieldInt8(4, hitKind, HitKind.Unknown);
+}
+
 static endGameEvent(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createGameEvent(builder:flatbuffers.Builder, kind:GameEventKind, sourceId:number, targetId:number, amount:number):flatbuffers.Offset {
+static createGameEvent(builder:flatbuffers.Builder, kind:GameEventKind, sourceId:number, targetId:number, amount:number, hitKind:HitKind):flatbuffers.Offset {
   GameEvent.startGameEvent(builder);
   GameEvent.addKind(builder, kind);
   GameEvent.addSourceId(builder, sourceId);
   GameEvent.addTargetId(builder, targetId);
   GameEvent.addAmount(builder, amount);
+  GameEvent.addHitKind(builder, hitKind);
   return GameEvent.endGameEvent(builder);
 }
 }

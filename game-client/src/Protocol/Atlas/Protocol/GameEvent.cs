@@ -23,25 +23,29 @@ public struct GameEvent : IFlatbufferObject
   public uint SourceId { get { int o = __p.__offset(6); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
   public uint TargetId { get { int o = __p.__offset(8); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
   public float Amount { get { int o = __p.__offset(10); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)0.0f; } }
+  public Atlas.Protocol.HitKind HitKind { get { int o = __p.__offset(12); return o != 0 ? (Atlas.Protocol.HitKind)__p.bb.Get(o + __p.bb_pos) : Atlas.Protocol.HitKind.Unknown; } }
 
   public static Offset<Atlas.Protocol.GameEvent> CreateGameEvent(FlatBufferBuilder builder,
       Atlas.Protocol.GameEventKind kind = Atlas.Protocol.GameEventKind.Hit,
       uint source_id = 0,
       uint target_id = 0,
-      float amount = 0.0f) {
-    builder.StartTable(4);
+      float amount = 0.0f,
+      Atlas.Protocol.HitKind hit_kind = Atlas.Protocol.HitKind.Unknown) {
+    builder.StartTable(5);
     GameEvent.AddAmount(builder, amount);
     GameEvent.AddTargetId(builder, target_id);
     GameEvent.AddSourceId(builder, source_id);
+    GameEvent.AddHitKind(builder, hit_kind);
     GameEvent.AddKind(builder, kind);
     return GameEvent.EndGameEvent(builder);
   }
 
-  public static void StartGameEvent(FlatBufferBuilder builder) { builder.StartTable(4); }
+  public static void StartGameEvent(FlatBufferBuilder builder) { builder.StartTable(5); }
   public static void AddKind(FlatBufferBuilder builder, Atlas.Protocol.GameEventKind kind) { builder.AddByte(0, (byte)kind, 0); }
   public static void AddSourceId(FlatBufferBuilder builder, uint sourceId) { builder.AddUint(1, sourceId, 0); }
   public static void AddTargetId(FlatBufferBuilder builder, uint targetId) { builder.AddUint(2, targetId, 0); }
   public static void AddAmount(FlatBufferBuilder builder, float amount) { builder.AddFloat(3, amount, 0.0f); }
+  public static void AddHitKind(FlatBufferBuilder builder, Atlas.Protocol.HitKind hitKind) { builder.AddByte(4, (byte)hitKind, 0); }
   public static Offset<Atlas.Protocol.GameEvent> EndGameEvent(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<Atlas.Protocol.GameEvent>(o);
@@ -58,6 +62,7 @@ static public class GameEventVerify
       && verifier.VerifyField(tablePos, 6 /*SourceId*/, 4 /*uint*/, 4, false)
       && verifier.VerifyField(tablePos, 8 /*TargetId*/, 4 /*uint*/, 4, false)
       && verifier.VerifyField(tablePos, 10 /*Amount*/, 4 /*float*/, 4, false)
+      && verifier.VerifyField(tablePos, 12 /*HitKind*/, 1 /*Atlas.Protocol.HitKind*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

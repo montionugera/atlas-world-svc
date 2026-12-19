@@ -8,13 +8,16 @@ use crate::core::clock::SimClock;
 use crate::core::prng::{Lcg, Mulberry32};
 use crate::ecs::components::{
     AiAgent, BodyRadius, BotAgent, CastingState, CombatStats, CooldownTracker, DashState,
-    DeadMobTracker, DespawnedIds, ElementalAttributes, EntityId, Health, HitLog, LiveRules, Mass,
-    MobSpawnAnchor, MobTag, PlayerAvatar, PlayerInputState, PlayerProgression, PlayerTag, Position,
-    Projectile, SpawnPoint, StatusEffects, Velocity, MOB_BODY_RADIUS, PLAYER_BODY_RADIUS,
+    DeadMobTracker, DespawnedIds, ElementalAttributes, EntityId, Health, HitKind, HitLog,
+    LiveRules, Mass, MobSpawnAnchor, MobTag, PlayerAvatar, PlayerInputState, PlayerProgression,
+    PlayerTag, Position, Projectile, SpawnPoint, StatusEffects, Velocity, MOB_BODY_RADIUS,
+    PLAYER_BODY_RADIUS,
 };
 use crate::net::ClientPacket;
 use crate::physics::world::PhysicsWorld;
-use crate::protocol::{EntitySnapshotData, EntityType, GameEventData, GameEventKind};
+use crate::protocol::{
+    EntitySnapshotData, EntityType, GameEventData, GameEventKind, HitKind as WireHitKind,
+};
 use crate::spatial::grid::SpatialGrid;
 use crate::storage::{
     CharacterStateSnapshot, DeadMobRespawnRecord, LoadoutSnapshot, MatchEvent, MatchEventQueue,
@@ -1282,6 +1285,12 @@ impl AtlasSimulation {
                 source_id,
                 target_id,
                 amount: hit.amount,
+                hit_kind: match hit.kind {
+                    HitKind::Melee => WireHitKind::Melee,
+                    HitKind::Projectile => WireHitKind::Projectile,
+                    HitKind::Skill => WireHitKind::Skill,
+                    HitKind::DeflectedBolt => WireHitKind::DeflectedBolt,
+                },
             });
             if hit.killed {
                 events.push(GameEventData {
@@ -1289,6 +1298,7 @@ impl AtlasSimulation {
                     source_id,
                     target_id,
                     amount: 0.0,
+                    hit_kind: WireHitKind::Unknown,
                 });
             }
         }
@@ -2169,5 +2179,41 @@ mod tests {
         assert!(lines
             .iter()
             .any(|l| l.contains("role=victim other=foe-1 amount=9.0 killed=true")));
+    }
+
+    #[test]
+    fn equal_damage_melee_and_deflected_bolt_differ_on_the_wire() {
+        use crate::ecs::components::{HitKind, HitRecord};
+        use crate::protocol::{root_as_world_snapshot, SnapshotBuilder};
+
+        let mut sim = AtlasSimulation::live(LiveConfig {
+            seed: 1,
+            arena_width: 100.0,
+            arena_height: 100.0,
+            bot_count: 0,
+            mob_count: 0,
+            mob_respawn_sec: 5.0,
+            player_respawn_sec: 1.0,
+            map_id: None,
+        });
+        let attacker = sim.world.spawn(EntityId("a".into())).id();
+        let target = sim.world.spawn(EntityId("t".into())).id();
+        for kind in [HitKind::Melee, HitKind::DeflectedBolt] {
+            sim.world.resource_mut::<HitLog>().0.push(HitRecord {
+                kind,
+                attacker,
+                target,
+                amount: 12.0,
+                killed: false,
+            });
+        }
+        let events = sim.drain_wire_events();
+        let bytes = SnapshotBuilder::new()
+            .build_frame(1, 0, &[], &[], &events)
+            .to_vec();
+        let wire = root_as_world_snapshot(&bytes).unwrap().events().unwrap();
+        assert_eq!(wire.get(0).amount(), wire.get(1).amount());
+        assert_eq!(wire.get(0).hit_kind(), WireHitKind::Melee);
+        assert_eq!(wire.get(1).hit_kind(), WireHitKind::DeflectedBolt);
     }
 }

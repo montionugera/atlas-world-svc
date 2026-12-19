@@ -302,7 +302,11 @@ namespace AtlasWorld.Client.World
                     V.SetAutoCombat(false);
                     if (kind == "hero") await HeroCase();
                     else if (kind == "anim") await AnimCase();
-                    else if (kind == "combat") await CombatCase();
+                    else if (kind == "combat")
+                    {
+                        HitKindCase();
+                        await CombatCase();
+                    }
                     else T("known case kind", false, kind);
                 }
             }
@@ -370,6 +374,33 @@ namespace AtlasWorld.Client.World
             var v = WorldSnapshot.CreateEventsVector(b, ev);
             b.Finish(WorldSnapshot.CreateWorldSnapshot(b, ++_tick, _tick * 50, e, default, v).Value);
             Call("OnRawSnapshotReceived", WorldSnapshot.GetRootAsWorldSnapshot(new ByteBuffer(b.SizedByteArray())));
+        }
+
+        /// <summary>HeroLiveDriver tells a sword hit from a parried bolt of the same damage, from bytes as the server writes them.</summary>
+        void HitKindCase()
+        {
+            const uint me = 1;
+            const float damage = 12f, largestMelee = 12f;
+            foreach ((string name, HitKind? sent, float drop, bool bolt) in new (string, HitKind?, float, bool)[]
+            {
+                ("melee hit", HitKind.Melee, damage, false),
+                ("deflected bolt of the same damage", HitKind.DeflectedBolt, damage, true),
+                ("old payload, melee-sized drop", null, damage, false),
+                ("old payload, small drop", null, damage / 3, true),
+            })
+            {
+                var b = new FlatBufferBuilder(128);
+                var ev = sent is { } k
+                    ? GameEvent.CreateGameEvent(b, GameEventKind.Hit, me, Mob, drop, k)
+                    : GameEvent.CreateGameEvent(b, GameEventKind.Hit, me, Mob, drop);
+                var events = WorldSnapshot.CreateEventsVector(b, new[] { ev });
+                b.Finish(WorldSnapshot.CreateWorldSnapshot(b, 1, 50, default, default, events).Value);
+                var kinds = new Dictionary<uint, int>();
+                HeroLiveDriver.RecordHits(WorldSnapshot.GetRootAsWorldSnapshot(new ByteBuffer(b.SizedByteArray())), me, kinds);
+                int got = kinds.GetValueOrDefault(Mob);
+                bool deflected = HeroLiveDriver.IsDeflectedBolt(got, drop, 100 - drop, largestMelee);
+                T($"hit kind | {name}", got == 1 << (int)(sent ?? HitKind.Unknown) && deflected == bolt, $"kinds={got} deflected={deflected}");
+            }
         }
 
         static Skeleton3D MasterSkeleton(Node3D root) =>

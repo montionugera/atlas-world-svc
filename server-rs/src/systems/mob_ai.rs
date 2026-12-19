@@ -4,8 +4,8 @@ use crate::content::map::TerrainZones;
 use crate::core::clock::SimClock;
 use crate::core::speed::{scaled_lifetime, scaled_speed};
 use crate::ecs::components::{
-    AiState, AttackFacingCone, CombatStats, ElementalAttributes, Health, MobAi, MobAttackAbility,
-    MobWindupConfig, PlayerTag, Position, Projectile, StatusEffects, Velocity,
+    AiState, AttackFacingCone, CombatStats, ElementalAttributes, Health, MeleeSwing, MobAi,
+    MobAttackAbility, MobWindupConfig, PlayerTag, Position, Projectile, StatusEffects, Velocity,
     KNOCKBACK_DECAY_PER_SEC, MELEE_SWING_SPEED,
 };
 use bevy_ecs::prelude::*;
@@ -50,7 +50,7 @@ fn spawn_mob_ability_projectile(
     } else {
         ability.max_range + 2.0
     };
-    commands.spawn((
+    let mut spawned = commands.spawn((
         Projectile {
             owner: mob_entity,
             target: Some(target_entity),
@@ -72,6 +72,9 @@ fn spawn_mob_ability_projectile(
         Velocity::new(dir_x * speed, dir_y * speed),
         cone,
     ));
+    if !ability.is_ranged {
+        spawned.insert(MeleeSwing);
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -136,6 +139,7 @@ fn spawn_mob_attack_projectile(
             Position::new(pos.x, pos.y),
             Velocity::new(dir_x * speed, dir_y * speed),
             cone,
+            MeleeSwing,
         ));
     }
 }
@@ -668,5 +672,52 @@ mod tests {
 
         let ai = world.get::<MobAi>(mob).unwrap();
         assert_ne!(ai.state, AiState::Chase);
+    }
+
+    #[test]
+    fn only_non_ranged_mob_attacks_are_marked_as_melee_swings() {
+        for ranged in [false, true] {
+            let mut world = World::new();
+            let (mob, target) = (world.spawn_empty().id(), world.spawn_empty().id());
+            let ability = if ranged {
+                MobAttackAbility::ranged_bolt(0.0, 20.0)
+            } else {
+                MobAttackAbility::melee_cleave(4.0)
+            };
+            let mut queue = bevy_ecs::world::CommandQueue::default();
+            let mut commands = Commands::new(&mut queue, &world);
+            let at = Position::new(0.0, 0.0);
+            spawn_mob_attack_projectile(
+                &mut commands,
+                mob,
+                target,
+                at,
+                1.0,
+                0.0,
+                ranged,
+                4.0,
+                10.0,
+                Element::Neutral,
+                0.5,
+            );
+            spawn_mob_ability_projectile(
+                &mut commands,
+                mob,
+                target,
+                at,
+                1.0,
+                0.0,
+                &ability,
+                10.0,
+                Element::Neutral,
+                0.5,
+            );
+            queue.apply(&mut world);
+            let marked = world
+                .query_filtered::<(), With<MeleeSwing>>()
+                .iter(&world)
+                .count();
+            assert_eq!(marked, if ranged { 0 } else { 2 });
+        }
     }
 }

@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Atlas.Protocol;
+using AtlasWorld.Client.Net;
 using Godot;
 
 namespace AtlasWorld.Client.World
@@ -46,6 +48,9 @@ namespace AtlasWorld.Client.World
         double _t, _press, _phaseAt, _deadAt = -1, _revAt = -1, _timeout, _hitTimeout;
         bool _wasAlive = true, _peacefulOff;
         readonly Dictionary<string, float> _mobHp = new();
+        // Hit kinds our hero landed on each wire id since that mob's HP was last seen to drop, one bit per HitKind.
+        readonly Dictionary<uint, int> _hitKinds = new();
+        ServerRsConnection? _wired;
         double _approachLogAt = -1, _awaitSince = -1, _standingHitAt = -1, _swingAt = -1, _impactCheckAt = -1;
         float _lastHp = float.PositiveInfinity;
         string _swing = "", _swingTarget = "", _impactVictimId = "";
@@ -124,6 +129,11 @@ namespace AtlasWorld.Client.World
             }
             Node3D hero = v.PlayerAvatar;
             AnimationController? anim = (AnimationController?)typeof(VerticalSliceRoot).GetField("_playerAnimController", F)!.GetValue(v);
+            if (_wired == null)
+            {
+                _wired = v.Connection;
+                _wired.RawSnapshotReceived += OnSnapshot;
+            }
             TrackSwing(anim);
             TrackContacts(em, hero);
             bool alive = em.OwnPlayerAlive;
@@ -331,6 +341,34 @@ namespace AtlasWorld.Client.World
             }
         }
 
+        void OnSnapshot(WorldSnapshot snapshot) => RecordHits(snapshot, _wired!.LocalWireId, _hitKinds);
+
+        public override void _ExitTree()
+        {
+            if (_wired != null)
+                _wired.RawSnapshotReceived -= OnSnapshot;
+        }
+
+        public static void RecordHits(WorldSnapshot snapshot, uint me, Dictionary<uint, int> kinds)
+        {
+            for (int i = 0; i < snapshot.EventsLength; i++)
+                if (snapshot.Events(i) is { Kind: GameEventKind.Hit } ev && ev.SourceId == me && ev.Amount > 0f)
+                    kinds[ev.TargetId] = kinds.GetValueOrDefault(ev.TargetId) | 1 << (int)ev.HitKind;
+        }
+
+        /// <summary>
+        /// Whether an HP drop was a parried bolt and not the sword. hit_kind decides; a swing in the same drop wins.
+        /// With no usable kind (an old server), a drop under half the largest melee hit that leaves the mob alive is a bolt.
+        /// </summary>
+        public static bool IsDeflectedBolt(int kinds, float drop, float hpAfter, float largestMelee)
+        {
+            if ((kinds & 1 << (int)HitKind.Melee) != 0)
+                return false;
+            if ((kinds & 1 << (int)HitKind.DeflectedBolt) != 0)
+                return true;
+            return hpAfter > 0 && drop < largestMelee / 2;
+        }
+
         static Vector3 Flat(EntityView mob, Node3D hero)
         {
             Vector3 to = mob.Root.GlobalPosition - hero.GlobalPosition;
@@ -387,8 +425,7 @@ namespace AtlasWorld.Client.World
         /// <summary>
         /// attack_contact: a mob's server HP drops while the hero fights, the frame the damage number appears. locked: it is the mob the swing was aimed at
         /// (a kill clears the game's own selection before this runs, so the aim is kept from the press).
-        /// deflected_bolt: a swing also parries a mob's projectile back into a mob. The wire event carries no hit kind, so a drop under half the fight's largest
-        /// melee hit that leaves the mob alive is logged as one; the server's [combat-ts] projectile_hit / melee_hit lines are the authority.
+        /// deflected_bolt: a swing also parries a mob's projectile back into a mob; <see cref="IsDeflectedBolt"/> tells the two apart.
         /// number_minus_visual is that frame minus the moment the blade visibly lands: swing start + VisualContactSec.
         /// </summary>
         void TrackContacts(EntityManager em, Node3D hero)
@@ -398,10 +435,13 @@ namespace AtlasWorld.Client.World
                 if (view.Kind != EntityKind.Mob)
                     continue;
                 float hp = view.CurrentHealth;
+                int kinds = 0;
+                if (_mobHp.TryGetValue(id, out float seen) && hp < seen)
+                    _hitKinds.Remove(view.WireId, out kinds);
                 if (_phase == Phase.Fight && _mobHp.TryGetValue(id, out float before) && hp < before &&
                     GodotObject.IsInstanceValid(view.Root))
                 {
-                    if (hp > 0 && before - hp < _meleeDrop / 2)
+                    if (IsDeflectedBolt(kinds, before - hp, hp, _meleeDrop))
                     {
                         _deflected++;
                         Event("deflected_bolt", $"mob={id} type={view.RawMobType} hp={before:F0}->{hp:F0} dist={view.Root.GlobalPosition.DistanceTo(hero.GlobalPosition):F2}m");
