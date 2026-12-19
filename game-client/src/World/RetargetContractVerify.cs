@@ -183,6 +183,7 @@ namespace AtlasWorld.Client.World
                 if (!KevinProfileRetargetModifier.ShouldDrive(model, master))
                     throw new InvalidOperationException($"{key}: KevinProfileRetargetModifier refuses this skeleton");
                 AnimationPlayer player = KevinProfileRetargetModifier.Attach(model, master);
+                Skeleton3D sourceSkel = model.GetNode<Skeleton3D>(KevinProfileRetargetModifier.SourceSkeletonName);
                 master.ModifierCallbackModeProcess = Skeleton3D.ModifierCallbackModeProcessEnum.Manual;
                 player.CallbackModeProcess = AnimationMixer.AnimationCallbackModeProcess.Manual;
                 skelInModel = Transform3D.Identity;
@@ -205,6 +206,7 @@ namespace AtlasWorld.Client.World
                     async Task<float[][]> At(float f)
                     {
                         captured = null;
+                        sourceSkel.ResetBonePoses();
                         player.Play(clip);
                         player.Seek(Math.Round(len * f, 6), true);
                         master.Advance(0);
@@ -231,7 +233,8 @@ namespace AtlasWorld.Client.World
             }
 
             GD.Print($"{Tag} {(lagged == 0 ? "ok  " : "FAIL")} {live.Count} samples re-read in reverse order match (no stale or lagged capture)");
-            int bad = lagged + Distinguish(live, clips.Select(c => c.Name).ToArray());
+            int historyBad = await VerifyHistoryIndependence(clips, bones);
+            int bad = lagged + historyBad + Distinguish(live, clips.Select(c => c.Name).ToArray());
             string path = ProjectSettings.GlobalizePath(AnimatedPosePath);
             string text = Serialize(live, bones, clips.Count, skelInModel);
             if (write)
@@ -240,6 +243,150 @@ namespace AtlasWorld.Client.World
                 GD.Print($"{Tag} wrote {AnimatedPosePath} ({live.Count} samples)");
             }
             return bad + Compare(path, live, bones, text[..text.IndexOf(SamplesKey, StringComparison.Ordinal)]);
+        }
+
+        // FF-20261219-2867860648f9: omitted optional channels (UpperChest) must stay at profile rest regardless of prior clip history.
+        async Task<int> VerifyHistoryIndependence(List<(string Name, double Len)> clips, string[] bones)
+        {
+            double walkLen = clips.First(c => c.Name == "Walk").Len;
+            double idleLen = clips.First(c => c.Name == "Idle").Len;
+            PackedScene? baseScene = WardrobeModal.ResolveBaseScene(out string source);
+            if (baseScene == null || source == WardrobeModal.FallbackBaseScenePath)
+                throw new InvalidOperationException($"modular elf base is not pulled (source={source})");
+            var avatar = new Node3D { Name = "RetargetHistoryAvatar" };
+            AddChild(avatar);
+            int bad = 0;
+            try
+            {
+                Node3D model = baseScene.Instantiate<Node3D>();
+                avatar.AddChild(model);
+                Skeleton3D master = model.FindChildren("*", nameof(Skeleton3D), true, false).OfType<Skeleton3D>().First();
+                foreach (AnimationPlayer p in model.FindChildren("*", nameof(AnimationPlayer), true, false).OfType<AnimationPlayer>())
+                    p.Stop();
+                WardrobeModal.AttachEquipmentToAvatar(avatar, Outfits[0].WardrobeId);
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                AnimationPlayer player = KevinProfileRetargetModifier.Attach(model, master);
+                Skeleton3D sourceSkel = model.GetNode<Skeleton3D>(KevinProfileRetargetModifier.SourceSkeletonName);
+                master.ModifierCallbackModeProcess = Skeleton3D.ModifierCallbackModeProcessEnum.Manual;
+                player.CallbackModeProcess = AnimationMixer.AnimationCallbackModeProcess.Manual;
+                int[] idx = bones.Select(b => master.FindBone(b)).ToArray();
+                int upperChest = sourceSkel.FindBone("UpperChest");
+                Quaternion upperChestRest = sourceSkel.GetBoneRest(upperChest).Basis.GetRotationQuaternion();
+                float[] restQ = { upperChestRest.X, upperChestRest.Y, upperChestRest.Z, upperChestRest.W };
+
+                float[][]? captured = null;
+                void Capture() => captured = idx.Select(b =>
+                {
+                    Transform3D g = master.GetBoneGlobalPose(b);
+                    Quaternion gq = g.Basis.GetRotationQuaternion(), lq = master.GetBonePoseRotation(b);
+                    return new[] { g.Origin.X, g.Origin.Y, g.Origin.Z, gq.X, gq.Y, gq.Z, gq.W, lq.X, lq.Y, lq.Z, lq.W };
+                }).ToArray();
+                master.SkeletonUpdated += Capture;
+                try
+                {
+                    async Task<float[][]> SampleNoReset(string clip, double t)
+                    {
+                        captured = null;
+                        player.Play(clip);
+                        player.Seek(Math.Round(t, 6), true);
+                        master.Advance(0);
+                        for (int i = 0; captured == null && i < 3; i++)
+                            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                        return captured ?? throw new InvalidOperationException($"history check {clip}@{t}: skeleton_updated never fired");
+                    }
+                    float UpperChestOffRestDeg()
+                    {
+                        Quaternion q = sourceSkel.GetBonePoseRotation(upperChest);
+                        return AngleDeg(new[] { q.X, q.Y, q.Z, q.W }, restQ, 0);
+                    }
+
+                    // 1. Fresh Walk (never played Idle).
+                    var freshWalk = new List<float[][]>();
+                    foreach (float f in Fractions)
+                    {
+                        freshWalk.Add(await SampleNoReset("Walk", walkLen * f));
+                        float off = UpperChestOffRestDeg();
+                        if (off > 0.001f)
+                        {
+                            bad++;
+                            GD.PrintErr($"{Tag} FAIL fresh Walk@{f}: UpperChest {off:F4} deg off profile rest");
+                        }
+                    }
+
+                    // 2. Non-vacuous check: Idle at 5% and 55% must move UpperChest away from rest.
+                    await SampleNoReset("Idle", idleLen * 0.05);
+                    float idle05Off = UpperChestOffRestDeg();
+                    Quaternion idle05Q = sourceSkel.GetBonePoseRotation(upperChest);
+                    if (idle05Off < 0.5f)
+                    {
+                        bad++;
+                        GD.PrintErr($"{Tag} FAIL vacuous Idle@0.05: UpperChest only {idle05Off:F4} deg off rest");
+                    }
+
+                    // 3. Walk immediately after Idle@5% (no manual reset).
+                    for (int k = 0; k < Fractions.Length; k++)
+                    {
+                        float[][] got = await SampleNoReset("Walk", walkLen * Fractions[k]);
+                        float off = UpperChestOffRestDeg();
+                        if (off > 0.001f || Enumerable.Range(0, got.Length).Any(i =>
+                            new Vector3(got[i][0] - freshWalk[k][i][0], got[i][1] - freshWalk[k][i][1], got[i][2] - freshWalk[k][i][2]).Length() > 0.0001f
+                            || AngleDeg(got[i], freshWalk[k][i], 3) > 0.01f || AngleDeg(got[i], freshWalk[k][i], 7) > 0.01f))
+                        {
+                            bad++;
+                            GD.PrintErr($"{Tag} FAIL Walk@{Fractions[k]} after Idle@0.05 diverged from fresh Walk (UpperChest off rest {off:F4} deg)");
+                        }
+                    }
+
+                    // 4. Walk immediately after Idle@55% (different exit time, no manual reset).
+                    await SampleNoReset("Idle", idleLen * 0.55);
+                    float idle55Off = UpperChestOffRestDeg();
+                    Quaternion idle55Q = sourceSkel.GetBonePoseRotation(upperChest);
+                    float idleDiff = AngleDeg(new[] { idle05Q.X, idle05Q.Y, idle05Q.Z, idle05Q.W }, new[] { idle55Q.X, idle55Q.Y, idle55Q.Z, idle55Q.W }, 0);
+                    if (idle55Off < 0.5f || idleDiff < 0.1f)
+                    {
+                        bad++;
+                        GD.PrintErr($"{Tag} FAIL vacuous Idle@0.55: offRest={idle55Off:F4} deg, diffFrom05={idleDiff:F4} deg");
+                    }
+                    for (int k = 0; k < Fractions.Length; k++)
+                    {
+                        float[][] got = await SampleNoReset("Walk", walkLen * Fractions[k]);
+                        float off = UpperChestOffRestDeg();
+                        if (off > 0.001f || Enumerable.Range(0, got.Length).Any(i =>
+                            new Vector3(got[i][0] - freshWalk[k][i][0], got[i][1] - freshWalk[k][i][1], got[i][2] - freshWalk[k][i][2]).Length() > 0.0001f
+                            || AngleDeg(got[i], freshWalk[k][i], 3) > 0.01f || AngleDeg(got[i], freshWalk[k][i], 7) > 0.01f))
+                        {
+                            bad++;
+                            GD.PrintErr($"{Tag} FAIL Walk@{Fractions[k]} after Idle@0.55 diverged from fresh Walk (UpperChest off rest {off:F4} deg)");
+                        }
+                    }
+
+                    // 5. Blended transition Idle@55% -> Walk (customBlend=0.15, advance 0.20s past blend).
+                    await SampleNoReset("Idle", idleLen * 0.55);
+                    captured = null;
+                    player.Play("Walk", customBlend: 0.15);
+                    player.Advance(0.20);
+                    master.Advance(0);
+                    for (int i = 0; captured == null && i < 3; i++)
+                        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                    float blendOff = UpperChestOffRestDeg();
+                    if (blendOff > 0.001f)
+                    {
+                        bad++;
+                        GD.PrintErr($"{Tag} FAIL blended Idle@0.55->Walk: UpperChest {blendOff:F4} deg off profile rest");
+                    }
+                }
+                finally
+                {
+                    master.SkeletonUpdated -= Capture;
+                }
+            }
+            finally
+            {
+                avatar.QueueFree();
+            }
+            GD.Print($"{Tag} {(bad == 0 ? "ok  " : "FAIL")} omitted-track history independence: fresh Walk == Walk after Idle@5%/55% & blended transition (UpperChest at profile rest)");
+            return bad;
         }
 
         // Every clip must differ from every other clip beyond tolerance, else the fixture cannot catch a substitution.

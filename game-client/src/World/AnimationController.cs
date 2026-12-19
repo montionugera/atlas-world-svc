@@ -929,7 +929,11 @@ namespace AtlasWorld.Client.World
         internal static IReadOnlyList<string> ContractPropSlotBones => PropSlotBones;
         internal static IReadOnlyList<string> ContractSwingBones => SwingBones;
 
+        private sealed record OmittedChannels(int[] Pos, int[] Rot, int[] Scale);
+
         private readonly Skeleton3D? _source;
+        private readonly AnimationPlayer? _player;
+        private readonly Dictionary<Animation, OmittedChannels> _omittedCache = new();
         private readonly int[] _src = new int[Pairs.Length], _tgt = new int[Pairs.Length];
         private readonly Quaternion[] _bind = new Quaternion[Pairs.Length];
         private int[] _order = Array.Empty<int>();
@@ -943,9 +947,10 @@ namespace AtlasWorld.Client.World
 
         public KevinProfileRetargetModifier() { }
 
-        private KevinProfileRetargetModifier(Skeleton3D source)
+        private KevinProfileRetargetModifier(Skeleton3D source, AnimationPlayer player)
         {
             _source = source;
+            _player = player;
             Name = ModifierName;
             Influence = 1.0f;
         }
@@ -1009,7 +1014,7 @@ namespace AtlasWorld.Client.World
             // The old 3-clip .res is only the explicit fallback when HumanoidAnimPack refused its library (one error line).
             player.AddAnimationLibrary("", HumanoidAnimPack.Shared() ?? GD.Load<AnimationLibrary>(KevinResPath));
 
-            var modifier = new KevinProfileRetargetModifier(source);
+            var modifier = new KevinProfileRetargetModifier(source, player);
             master.AddChild(modifier);
             modifier.Bind(master, masterInRoot);
             return player;
@@ -1063,12 +1068,68 @@ namespace AtlasWorld.Client.World
             _bound = true;
         }
 
+        private void ResetOmittedChannels(Skeleton3D source)
+        {
+            if (_player == null || !IsInstanceValid(_player))
+                return;
+            string clip = _player.CurrentAnimation;
+            if (string.IsNullOrEmpty(clip))
+                clip = _player.AssignedAnimation;
+            if (string.IsNullOrEmpty(clip) || !_player.HasAnimation(clip))
+                return;
+            Animation anim = _player.GetAnimation(clip);
+            if (!_omittedCache.TryGetValue(anim, out OmittedChannels? omitted))
+            {
+                var pos = new HashSet<int>();
+                var rot = new HashSet<int>();
+                var scale = new HashSet<int>();
+                for (int t = 0; t < anim.GetTrackCount(); t++)
+                {
+                    if (!anim.TrackIsEnabled(t) || anim.TrackGetKeyCount(t) == 0)
+                        continue;
+                    Animation.TrackType type = anim.TrackGetType(t);
+                    if (type is not (Animation.TrackType.Position3D or Animation.TrackType.Rotation3D or Animation.TrackType.Scale3D))
+                        continue;
+                    NodePath p = anim.TrackGetPath(t);
+                    if (p.GetSubNameCount() == 0)
+                        continue;
+                    if (p.GetNameCount() > 0 && p.GetName(p.GetNameCount() - 1) != SourceSkeletonName)
+                        continue;
+                    int b = source.FindBone(p.GetSubName(0));
+                    if (b < 0)
+                        continue;
+                    if (type == Animation.TrackType.Position3D) pos.Add(b);
+                    else if (type == Animation.TrackType.Rotation3D) rot.Add(b);
+                    else scale.Add(b);
+                }
+                var oPos = new List<int>();
+                var oRot = new List<int>();
+                var oScale = new List<int>();
+                int count = source.GetBoneCount();
+                for (int b = 0; b < count; b++)
+                {
+                    if (!pos.Contains(b)) oPos.Add(b);
+                    if (!rot.Contains(b)) oRot.Add(b);
+                    if (!scale.Contains(b)) oScale.Add(b);
+                }
+                omitted = new OmittedChannels(oPos.ToArray(), oRot.ToArray(), oScale.ToArray());
+                _omittedCache[anim] = omitted;
+            }
+            foreach (int b in omitted.Pos)
+                source.SetBonePosePosition(b, source.GetBoneRest(b).Origin);
+            foreach (int b in omitted.Rot)
+                source.SetBonePoseRotation(b, source.GetBoneRest(b).Basis.GetRotationQuaternion());
+            foreach (int b in omitted.Scale)
+                source.SetBonePoseScale(b, source.GetBoneRest(b).Basis.Scale);
+        }
+
         public override void _ProcessModificationWithDelta(double delta)
         {
             Skeleton3D? master = GetSkeleton();
             if (!_bound || master == null || _source == null || !IsInstanceValid(_source))
                 return;
             Skeleton3D source = _source;
+            ResetOmittedChannels(source);
             int srcHips = _src[0];
             Vector3 hipsDelta = _srcToMaster * (source.GetBoneGlobalPose(srcHips).Origin - source.GetBoneGlobalRest(srcHips).Origin) * _hipsScale;
             foreach (int b in _order)
