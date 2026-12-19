@@ -5716,11 +5716,12 @@
     "from_idea": "I-530",
     "created_at": "2026-12-18T23:29:26.804203+00:00",
     "claimed_by": "claude-a6c35399",
-    "status": "shipped",
+    "status": "promoted",
     "release_version": "1.48",
     "claimed_at": "2026-12-18T23:29:38.737726+00:00",
     "shipped_at": "2026-12-19T01:14:54.302163+00:00",
-    "shipped_sha": "46dd0342346b5a12552212cb55a829beada9bcb9"
+    "shipped_sha": "46dd0342346b5a12552212cb55a829beada9bcb9",
+    "promoted_at": "2026-12-19T15:07:55.515377+00:00"
   },
   {
     "id": "F-442",
@@ -5728,11 +5729,12 @@
     "from_idea": "I-531",
     "created_at": "2026-12-19T04:58:01.127063+00:00",
     "claimed_by": "claude-a6c35399",
-    "status": "shipped",
+    "status": "promoted",
     "release_version": "1.48",
     "claimed_at": "2026-12-19T04:58:27.085219+00:00",
     "shipped_at": "2026-12-19T05:38:38.416055+00:00",
-    "shipped_sha": "316892e5cb0c7721964bd16b14cfc229941b5b0f"
+    "shipped_sha": "316892e5cb0c7721964bd16b14cfc229941b5b0f",
+    "promoted_at": "2026-12-19T15:07:56.428870+00:00"
   },
   {
     "id": "F-443",
@@ -5740,11 +5742,12 @@
     "from_idea": "I-532",
     "created_at": "2026-12-19T05:46:59.077847+00:00",
     "claimed_by": "claude-a6c35399",
-    "status": "shipped",
+    "status": "promoted",
     "release_version": "1.48",
     "claimed_at": "2026-12-19T05:47:20.404335+00:00",
     "shipped_at": "2026-12-19T11:02:37.914478+00:00",
-    "shipped_sha": "0899f762bae656b4fd7c2c50e480e2f34389fcf2"
+    "shipped_sha": "0899f762bae656b4fd7c2c50e480e2f34389fcf2",
+    "promoted_at": "2026-12-19T15:07:57.275804+00:00"
   },
   {
     "id": "F-444",
@@ -5752,11 +5755,12 @@
     "from_idea": "I-533",
     "created_at": "2026-12-19T06:10:50.933423+00:00",
     "claimed_by": "claude-a6c35399",
-    "status": "shipped",
+    "status": "promoted",
     "release_version": "1.48",
     "claimed_at": "2026-12-19T06:11:09.280992+00:00",
     "shipped_at": "2026-12-19T08:38:24.136379+00:00",
-    "shipped_sha": "d386073c5683504729ef64923b1d78fc52bd1414"
+    "shipped_sha": "d386073c5683504729ef64923b1d78fc52bd1414",
+    "promoted_at": "2026-12-19T15:07:58.131228+00:00"
   },
   {
     "id": "F-445",
@@ -5764,11 +5768,12 @@
     "from_idea": "I-534",
     "created_at": "2026-12-19T07:53:39.199380+00:00",
     "claimed_by": "claude-a6c35399",
-    "status": "shipped",
+    "status": "promoted",
     "release_version": "1.48",
     "claimed_at": "2026-12-19T07:53:58.238428+00:00",
     "shipped_at": "2026-12-19T11:46:27.073250+00:00",
-    "shipped_sha": "3929280ef9443c1168be61625037d64171a956f2"
+    "shipped_sha": "3929280ef9443c1168be61625037d64171a956f2",
+    "promoted_at": "2026-12-19T15:07:58.961071+00:00"
   },
   {
     "id": "F-446",
@@ -5776,10 +5781,11 @@
     "from_idea": "I-535",
     "created_at": "2026-12-19T14:18:44.041780+00:00",
     "claimed_by": "claude-a6c35399",
-    "status": "shipped",
+    "status": "promoted",
     "release_version": "1.48",
     "claimed_at": "2026-12-19T14:18:57.051030+00:00",
     "shipped_at": "2026-12-19T14:37:07.635961+00:00",
-    "shipped_sha": "f0c9196b3ce4a7f965f39cc534af61ae7eecddbc"
+    "shipped_sha": "f0c9196b3ce4a7f965f39cc534af61ae7eecddbc",
+    "promoted_at": "2026-12-19T15:07:59.829303+00:00"
   }
 ]
